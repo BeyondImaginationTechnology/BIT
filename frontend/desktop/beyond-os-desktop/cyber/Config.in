@@ -1,3 +1,0 @@
-menu "BIT OS Cyber"
-source "$BR2_EXTERNAL_BEYOND_CYBER_PATH/package/beyond-cyber/Config.in"
-endmenu

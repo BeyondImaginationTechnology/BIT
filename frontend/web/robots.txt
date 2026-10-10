@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://beyondimagination.co.technology/sitemap.xml

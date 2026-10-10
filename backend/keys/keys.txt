@@ -1,3 +1,0 @@
-alias=daily-breath-upload
-storePassword=D0_EUeNse-tAXaKUM1i1eqCMS4f8TTgL
-keyPassword=PrbD-WzQMF9Exv8IuXUTLQLDueSwZzA3

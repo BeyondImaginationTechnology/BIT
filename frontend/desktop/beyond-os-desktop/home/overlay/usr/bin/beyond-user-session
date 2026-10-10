@@ -1,7 +1,0 @@
-#!/bin/sh
-export HOME=/home/home
-export DISPLAY=:0
-export XAUTHORITY=/home/home/.Xauthority
-export SDL_VIDEODRIVER=x11
-cd "$HOME" || exit 1
-exec openbox --startup '/bin/sh -c "beyond-home; openbox --exit"'
