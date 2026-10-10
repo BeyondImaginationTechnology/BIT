@@ -1,7 +1,12 @@
 <?php
 declare(strict_types=1);
 
-$beyondSessionBootstrap = __DIR__ . '/../beyond-id/includes/session.php';
+$webRoot = defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web' : dirname(__DIR__, 2) . '/frontend/web';
+if (!is_dir($webRoot)) {
+    $webRoot = dirname(__DIR__, 2);
+}
+
+$beyondSessionBootstrap = $webRoot . '/beyond-id/includes/session.php';
 if (is_file($beyondSessionBootstrap)) {
     require_once $beyondSessionBootstrap;
 } elseif (session_status() !== PHP_SESSION_ACTIVE) {
@@ -16,7 +21,7 @@ if (is_file($beyondSessionBootstrap)) {
     session_start();
 }
 
-$beyondFunctionsBootstrap = __DIR__ . '/../beyond-id/includes/functions.php';
+$beyondFunctionsBootstrap = $webRoot . '/beyond-id/includes/functions.php';
 if (is_file($beyondFunctionsBootstrap)) {
     require_once $beyondFunctionsBootstrap;
 }
@@ -29,10 +34,8 @@ if (!function_exists('e')) {
 function beyond_base_path(): string {
     $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
 
-    // Resolve the installation root from the filesystem first. This keeps every
-    // app folder (including future ones) anchored to the shared site assets.
     $documentRoot = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
-    $projectRoot = realpath(__DIR__ . '/..');
+    $projectRoot = realpath(defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web' : __DIR__ . '/..');
     if (is_string($documentRoot) && is_string($projectRoot)) {
         $documentRoot = rtrim(str_replace('\\', '/', $documentRoot), '/');
         $projectRoot = rtrim(str_replace('\\', '/', $projectRoot), '/');
@@ -44,7 +47,6 @@ function beyond_base_path(): string {
         }
     }
 
-    // Fallback for hosts that do not expose a usable DOCUMENT_ROOT.
     $known = ['/app-store/','/academy/','/coding-school/','/beyond-id/','/beyond-math/','/beyond-french/','/dailybreath/','/beyond-health/','/beyond-tv/','/beyond-media/','/beyond-games/','/beyond-jobs/','/beyond-radio/','/beyond-casino/','/beyond-skate/','/beyond-catering/','/beyond-kitchen/','/beyond-baby-names/','/beyond-tattoo/','/beyond-space/','/beyond-ancient/','/beyond-careers/','/beyond-sell/','/beyond-market/','/beyond-finance/','/beyond-investing/','/dashboard/','/admin/','/api-hub/'];
     foreach ($known as $marker) {
         $position = strpos($script, $marker);
@@ -57,6 +59,9 @@ function beyond_url(string $path = ''): string { return rtrim(beyond_base_path()
 function beyond_return_url(): string { $uri = $_SERVER['REQUEST_URI'] ?? beyond_url(); return str_starts_with($uri, '/') ? $uri : beyond_url(); }
 
 function beyond_app_icon(string $appName): string {
+    $webRoot = defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web' : dirname(__DIR__, 2) . '/frontend/web';
+    if (!is_dir($webRoot)) $webRoot = dirname(__DIR__, 2);
+
     $fallback = 'assets/icons/app-store/beyond-imagination.jpg';
     $key = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $appName), '-'));
     $aliases = [
@@ -74,13 +79,13 @@ function beyond_app_icon(string $appName): string {
     $slug = $aliases[$key] ?? $key;
     if ($slug === 'daily-breath') {
         $dailyBreathIcon = 'dailybreath/assets/icons/dailybreath-mark-v2.png';
-        return is_file(__DIR__ . '/../' . $dailyBreathIcon)
+        return is_file($webRoot . '/' . $dailyBreathIcon)
             ? beyond_url($dailyBreathIcon . '?v=20260903-1')
-            : (is_file(__DIR__ . '/../' . $fallback) ? beyond_url($fallback) : '');
+            : (is_file($webRoot . '/' . $fallback) ? beyond_url($fallback) : '');
     }
     $supported = ['beyond-os','beyond-id','daily-breath','beyond-health','beyond-tv','beyond-french','beyond-ancient','beyond-space','beyond-baby-names','beyond-tattoo'];
     if (!in_array($slug, $supported, true)) {
-        return is_file(__DIR__ . '/../' . $fallback) ? beyond_url($fallback) : '';
+        return is_file($webRoot . '/' . $fallback) ? beyond_url($fallback) : '';
     }
     $versioned = [
         'beyond-baby-names' => 'beyond-baby-names-v2-192.webp?v=20260717-3',
@@ -88,8 +93,8 @@ function beyond_app_icon(string $appName): string {
     ];
     $file = $versioned[$slug] ?? ($slug . '-192.webp');
     $diskFile = preg_replace('/\?.*$/', '', $file);
-    if (!is_file(__DIR__ . '/../assets/icons/' . $diskFile)) {
-        return is_file(__DIR__ . '/../' . $fallback) ? beyond_url($fallback) : '';
+    if (!is_file($webRoot . '/assets/icons/' . $diskFile)) {
+        return is_file($webRoot . '/' . $fallback) ? beyond_url($fallback) : '';
     }
     return beyond_url('assets/icons/' . $file);
 }
@@ -105,7 +110,10 @@ function beyond_inject_splash_assets(string $html): string {
 }
 function require_beyond_id(): void { if (empty($_SESSION['user_id']) || !beyond_refresh_browser_identity(beyond_db())) { $_SESSION['beyond_return_to'] = beyond_return_url(); header('Location: ' . beyond_url('beyond-id/auth/login.php?required=1')); exit; } }
 function beyond_db(): PDO {
-    $databaseBootstrap = __DIR__ . '/../beyond-id/includes/db.php';
+    $webRoot = defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web' : dirname(__DIR__, 2) . '/frontend/web';
+    if (!is_dir($webRoot)) $webRoot = dirname(__DIR__, 2);
+
+    $databaseBootstrap = $webRoot . '/beyond-id/includes/db.php';
     if (!is_file($databaseBootstrap)) {
         throw new RuntimeException('Beyond ID database bootstrap is not installed.');
     }
@@ -134,13 +142,11 @@ function beyond_wallet(): array {
     return $wallet;
 }
 
-/** Render whole or fractional BIT$ values without insignificant trailing zeroes. */
 function beyond_format_bits(float $amount): string {
     $formatted = number_format($amount, 2, '.', '');
     return rtrim(rtrim($formatted, '0'), '.');
 }
 
-/** Credit a completion reward to the shared Beyond Wallet exactly once. */
 function beyond_award_reward(int $userId,string $appSlug,string $activityType,string $activityId,float $amount,string $description): array {
     $amount=round($amount,2);
     $result=['ok'=>false,'awarded'=>false,'amount'=>$amount,'balance'=>null,'message'=>''];
@@ -215,9 +221,6 @@ function beyond_nav_bootstrap(string $appName, ?array $wallet = null): array {
 }
 
 function beyond_app_bootstrap(string $appName, bool $requireIdentity = true): array {
-    // Product demos can render publicly while account-only areas keep the
-    // existing Beyond ID gate. Anonymous visitors still get a session-local
-    // experience; signed-in visitors keep the normal synced behavior.
     if ($requireIdentity) {
         require_beyond_id();
     }
@@ -232,7 +235,6 @@ function beyond_shell_markup(string $appName, array $wallet): string {
     $signedIn = !empty($_SESSION['user_id']);
     $app = e($appName);
     $home = e(beyond_url());
-    // Version the navbar asset so browsers receive logo updates immediately.
     $homeIcon = '<span class="bos-logo-mark" aria-hidden="true"><img src="' . e(beyond_url('assets/images/bos-logo-mark.svg?v=20260930-1')) . '" alt=""></span>';
     $currentIconPath = beyond_app_icon($appName);
     $currentIcon = $currentIconPath ? '<img class="bos-current-icon" src="' . e($currentIconPath) . '" alt="">' : '';
@@ -283,7 +285,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
 #beyond-os-shell .bos-row{width:100%;max-width:1320px;min-width:0;margin:auto;display:flex;align-items:center;gap:12px}
 #beyond-os-shell .bos-home{color:#a5b4fc;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap}
 #beyond-os-shell .bos-home-label{display:inline-flex;font-size:15px;line-height:1;font-weight:700;letter-spacing:-.045em;background:linear-gradient(100deg,#fff 0 52%,#f05ab8 76%,#9b82ff);background-clip:text;-webkit-background-clip:text;color:transparent}
-#beyond-os-shell .bos-home img,#beyond-os-shell .bos-current-icon{width:30px;height:30px;border-radius:9px;object-fit:cover;border:1px solid rgba(255,255,255,.18)}
+#beyond-os-shell .bos-home img,#beyond-os-shell .bos-current-icon{width:30px;height:30px;border-radius:99px;object-fit:cover;border:1px solid rgba(255,255,255,.18)}
 #beyond-os-shell .bos-logo-mark{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;min-width:38px;overflow:hidden;isolation:isolate;border:1px solid rgba(181,137,255,.44);border-radius:12px;background:radial-gradient(circle at 35% 30%,#31245d,#0b0b1d 68%);box-shadow:0 7px 22px rgba(112,74,255,.34),inset 0 0 14px rgba(118,88,255,.15)}
 #beyond-os-shell .bos-logo-mark img{display:block;width:34px;height:34px;border:0;border-radius:0;object-fit:contain}
 #beyond-os-shell .bos-app{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
