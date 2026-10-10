@@ -1,0 +1,17 @@
+{
+    "request": {
+        "id": "d6ba4a3fda26b8b045f9446a",
+        "branch": "main",
+        "requested_at": "2026-10-03T23:45:31+00:00",
+        "requested_by_id": 1,
+        "requested_by": "rosiergreg@gmail.com"
+    },
+    "result": "failed",
+    "branch": "main",
+    "commit": "1501be6e995bfeb78a066773107dd3b7cf78a43a",
+    "started_at": "2026-10-03T23:46:03+00:00",
+    "finished_at": "2026-10-03T23:46:19+00:00",
+    "exit_code": 1,
+    "stdout": "Updating aa6e428..1501be6\nFast-forward\n .../beyondspace/MainActivity.java                  |  90 ++++++++++++++++++++\n BeyondSpaceApple/Sources/DailySpaceService.swift   |  24 ++++++\n BeyondSpaceApple/Sources/HoroscopeView.swift       |  20 ++++-\n beyond-space/api/daily-horoscope.php               |  39 +++++++++\n beyond-space/beyond-space-v1/assets/js/app.js      |   1 +\n .../media/space-tv/cosmic-compass-2026-10-03.mp4   | Bin 0 -> 35711808 bytes\n beyond-tv/channel.php                              |   2 +-\n beyond-tv/data/daily-astrology-show.json           |  18 ++++\n beyond-tv/data/space-tv-slate.json                 |   9 +-\n beyond-tv/embed-player.php                         |   2 +\n beyond-tv/includes/space-schedule.php              |  25 ++++++\n tools/daily-stencil-video/src/Root.tsx             |   9 +-\n .../src/SpaceHoroscopeVideo.tsx                    |  92 +++++++++------------\n 13 files changed, 269 insertions(+), 62 deletions(-)\n create mode 100644 beyond-tv/assets/media/space-tv/cosmic-compass-2026-10-03.mp4\n create mode 100644 beyond-tv/data/daily-astrology-show.json\n",
+    "stderr": "From https://github.com/BeyondImaginationTechnology/Beyond_OS\n * branch            main       -> FETCH_HEAD\n   aa6e428..1501be6  main       -> origin/main\nUpdating files: 100% (13/13)\rUpdating files: 100% (13/13), done.\nRefusing to deploy unexpected untracked files:\nreleases/creator/0.1/SHA256SUMS\nreleases/creator/0.1/bit-os-creator-0.1-installer.img.gz\nreleases/creator/0.1/bitCreatoros.iso.gz\nreleases/cyber/0.1/SHA256SUMS\nreleases/cyber/0.1/bit-os-cyber-0.1-installer.img.gz\nreleases/cyber/0.1/bitCyberos.iso.gz\n"
+}

@@ -1,0 +1,17 @@
+{
+    "request": {
+        "id": "62709b6948873648ee54c072",
+        "branch": "main",
+        "requested_at": "2026-10-03T18:37:32+00:00",
+        "requested_by_id": 1,
+        "requested_by": "rosiergreg@gmail.com"
+    },
+    "result": "failed",
+    "branch": "main",
+    "commit": "c0d163c21ac14615fee2708dae2ff2eb2a58ea8d",
+    "started_at": "2026-10-03T18:38:07+00:00",
+    "finished_at": "2026-10-03T18:38:09+00:00",
+    "exit_code": 1,
+    "stdout": "Already up to date.\n",
+    "stderr": "From https://github.com/BeyondImaginationTechnology/Beyond_OS\n * branch            main       -> FETCH_HEAD\nRefusing to deploy unexpected untracked files:\nreleases/cyber/0.1/SHA256SUMS\nreleases/cyber/0.1/bit-os-cyber-0.1-installer.img.gz\nreleases/cyber/0.1/bitCyberos.iso.gz\n"
+}

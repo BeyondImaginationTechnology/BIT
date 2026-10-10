@@ -1,0 +1,44 @@
+# Operating System & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.tmp
+
+# Temp & Lock Files
+.tmp.driveupload/
+.tmp.drivedownload/
+*.lock
+
+# Build & Compiled Binaries
+node_modules/
+dist/
+build/
+.cache/
+*.aab
+*.apk
+*.zip
+*.tar.gz
+*.iso
+*.img
+
+# Large Media & 3D Assets (>10MB) stay local on developer/render machine
+**/*.mp4
+**/*.mov
+**/*.avi
+**/*.wav
+**/*.mp3
+**/assets/blender/
+**/assets/videos/*.blend
+**/assets/videos/*.blend1
+**/*.glb
+**/*.fbx
+**/*.blend
+**/*.blend1
+
+# Private Runtime Logs & Temp Buffers in Backend Storage
+backend/logs/*.log
+backend/tmp/*
+!backend/logs/.gitkeep
+!backend/tmp/.gitkeep

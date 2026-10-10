@@ -1,0 +1,17 @@
+{
+    "request": {
+        "id": "7a0ee3df91bd53ce981d02d8",
+        "branch": "main",
+        "requested_at": "2026-09-25T19:42:53+00:00",
+        "requested_by_id": 1,
+        "requested_by": "rosiergreg@gmail.com"
+    },
+    "result": "success",
+    "branch": "main",
+    "commit": "df6be62a7b3dfd600b24d2e5d86a5652630ff99d",
+    "started_at": "2026-09-25T19:43:02+00:00",
+    "finished_at": "2026-09-25T19:43:08+00:00",
+    "exit_code": 0,
+    "stdout": "Updating 04827a9..df6be62\nFast-forward\n .gitignore                                         |   1 +\n BeyondFrenchAndroid/app/release/app-release.aab    | Bin 43483 -> 1289790 bytes\n beyond-id/auth/resend-verification.php             |   2 +-\n beyond-id/auth/verify-email.php                    |   2 +-\n beyond-id/dashboard/notifications.php              |   4 +-\n .../20260925_02_dailybreath_subscribers_sqlite.sql |  10 ++\n beyond-id/database/sqlite-schema.sql               |  11 ++\n config/config.php                                  |  14 +-\n config/db.php                                      |  17 +-\n config/verify-email.php                            |  66 +------\n dailybreath/assets/css/quran-forest.css            | 194 +++++++++++++++++++++\n .../assets/images/quran-forest-landscape.png       | Bin 0 -> 2281539 bytes\n .../assets/images/quran-forest-portrait.png        | Bin 0 -> 2255925 bytes\n dailybreath/config/database.php                    |  18 +-\n dailybreath/index.php                              |   3 +-\n dailybreath/scripture.php                          |   3 +-\n dailybreath/service-worker.js                      |   4 +-\n includes/platform.php                              |   2 +-\n server/classes/Activity.php                        |   2 +-\n server/classes/Auth.php                            |   6 +-\n server/classes/Database.php                        |   9 +-\n server/config/database.php                         |  11 +-\n tools/deploy-production.sh                         |   2 +-\n 23 files changed, 256 insertions(+), 125 deletions(-)\n create mode 100644 beyond-id/database/migrations/20260925_02_dailybreath_subscribers_sqlite.sql\n create mode 100644 dailybreath/assets/css/quran-forest.css\n create mode 100644 dailybreath/assets/images/quran-forest-landscape.png\n create mode 100644 dailybreath/assets/images/quran-forest-portrait.png\nDeployed df6be62a7b3d from main to /home/sites/42b/a/a9823859bb/beyondimagination.co.technology/www.\n",
+    "stderr": "From https://github.com/BeyondImaginationTechnology/Beyond_OS\n * branch            main       -> FETCH_HEAD\n   04827a9..df6be62  main       -> origin/main\n"
+}

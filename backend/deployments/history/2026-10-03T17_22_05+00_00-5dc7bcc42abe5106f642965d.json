@@ -1,0 +1,17 @@
+{
+    "request": {
+        "id": "5dc7bcc42abe5106f642965d",
+        "branch": "main",
+        "requested_at": "2026-10-03T17:21:38+00:00",
+        "requested_by_id": 1,
+        "requested_by": "rosiergreg@gmail.com"
+    },
+    "result": "failed",
+    "branch": "main",
+    "commit": "7cd812c3601719cd2b41f3bed3cc98cf51163e2d",
+    "started_at": "2026-10-03T17:22:03+00:00",
+    "finished_at": "2026-10-03T17:22:05+00:00",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Refusing to deploy unexpected untracked files.\n"
+}

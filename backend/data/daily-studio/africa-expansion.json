@@ -1,0 +1,4503 @@
+[
+    {
+        "english": "Thank you.",
+        "french_bridge": "Merci.",
+        "meaning": "A polite way to express gratitude.",
+        "lingala": "Matondo.",
+        "lingala_pronunciation": "Matondo.",
+        "darija": "شكرا لك.",
+        "darija_transliteration": "shukran lak.",
+        "egyptian_arabic": "شكراً أوي.",
+        "egyptian_transliteration": "shokran awi.",
+        "swahili": "Asante.",
+        "swahili_pronunciation": "Asante.",
+        "culture_note": "Use this phrase to thank someone in everyday conversation.",
+        "id": 1,
+        "pack": "africa-v1",
+        "publish_date": "2026-08-23",
+        "translation_policy": "azure-plus-gpt-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-23-ln_cd-2ea43fdbad.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-23-ar_ma-4dc5e9eb04.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-23-ar_eg-235cfeb00d.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-23-sw_ke-0475c39108.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.2.0",
+            "translation": "azure-plus-gpt-dialects",
+            "saved_by": 1,
+            "saved_at": "2026-08-23T16:09:20-07:00"
+        },
+        "dialect_model": "gpt-4.1-mini"
+    },
+    {
+        "english": "Keep going.",
+        "french_bridge": "Continue.",
+        "meaning": "A positive phrase used to support and motivate someone.",
+        "lingala": "Kende.",
+        "lingala_pronunciation": "Kende.",
+        "darija": "كمّل هكّا",
+        "darija_transliteration": "kammel hakka",
+        "egyptian_arabic": "كمّل كده",
+        "egyptian_transliteration": "kammel keda",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Endelea.",
+        "swahili_pronunciation": "Endelea.",
+        "culture_note": "Encouragement phrases are most useful when practiced aloud in a real situation.",
+        "id": 2,
+        "source_id": "1",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-25",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-25-ln_cd-8351365462.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-25-ar_ma-c77f9d9414.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-25-ar_eg-0aa5b40503.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-25-sw_ke-3786df3e78.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:18:31-07:00"
+        }
+    },
+    {
+        "english": "You can do it.",
+        "french_bridge": "Tu peux le faire.",
+        "meaning": "A positive phrase used to support and motivate someone.",
+        "lingala": "Okoki kosala yango.",
+        "lingala_pronunciation": "Okoki kosala yango.",
+        "darija": "تقدر تديرها",
+        "darija_transliteration": "tqder dirha",
+        "egyptian_arabic": "تقدر تعملها",
+        "egyptian_transliteration": "te'dar te'melha",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Unaweza kuifanya.",
+        "swahili_pronunciation": "Unaweza kuifanya.",
+        "culture_note": "Encouragement phrases are most useful when practiced aloud in a real situation.",
+        "id": 3,
+        "source_id": "2",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-26",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-26-ln_cd-c145de9a79.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-26-ar_ma-6400e4cb38.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-26-ar_eg-0bc3421000.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-26-sw_ke-ef8a4a4de7.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:18:57-07:00"
+        }
+    },
+    {
+        "english": "Take your time.",
+        "french_bridge": "Prends ton temps.",
+        "meaning": "A common phrase for daily situations.",
+        "lingala": "Kozwa mwa ngonga.",
+        "lingala_pronunciation": "Kozwa mwa ngonga.",
+        "darija": "خود راحتك",
+        "darija_transliteration": "khod rahtek",
+        "egyptian_arabic": "خد راحتك",
+        "egyptian_transliteration": "khod rahtak",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Chukua muda wako.",
+        "swahili_pronunciation": "Chukua muda wako.",
+        "culture_note": "Everyday phrases are most useful when practiced aloud in a real situation.",
+        "id": 4,
+        "source_id": "3",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-27",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-27-ln_cd-4fea5c548a.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-27-ar_ma-6a0bad09bc.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-27-ar_eg-95bc8c1926.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-27-sw_ke-ece05842d7.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:00-07:00"
+        }
+    },
+    {
+        "english": "I am proud of you.",
+        "french_bridge": "Je suis fier de toi.",
+        "meaning": "A positive phrase used to support and motivate someone.",
+        "lingala": "Nazali na lolendo mpo na yo.",
+        "lingala_pronunciation": "Nazali na lolendo mpo na yo.",
+        "darija": "راني فخور بيك",
+        "darija_transliteration": "rani fakhour bik",
+        "egyptian_arabic": "أنا فخور بيك",
+        "egyptian_transliteration": "ana fakhour bik",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ninajivunia wewe.",
+        "swahili_pronunciation": "Ninajivunia wewe.",
+        "culture_note": "Encouragement phrases are most useful when practiced aloud in a real situation.",
+        "id": 5,
+        "source_id": "4",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-28",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-28-ln_cd-7efd612177.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-28-ar_ma-a5bb3396a7.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-28-ar_eg-5635b336ec.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-28-sw_ke-4bff10b81e.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:04-07:00"
+        }
+    },
+    {
+        "english": "Never give up.",
+        "french_bridge": "N’abandonne jamais.",
+        "meaning": "A positive phrase used to support and motivate someone.",
+        "lingala": "Kotika te.",
+        "lingala_pronunciation": "Kotika te.",
+        "darija": "ما تيأسش",
+        "darija_transliteration": "ma tye'asch",
+        "egyptian_arabic": "إوعى تستسلم",
+        "egyptian_transliteration": "ew3a testaslem",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Usikate tamaa.",
+        "swahili_pronunciation": "Usikate tamaa.",
+        "culture_note": "Encouragement phrases are most useful when practiced aloud in a real situation.",
+        "id": 6,
+        "source_id": "5",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-29",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-29-ln_cd-782dac681d.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-29-ar_ma-dbb2144ec2.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-29-ar_eg-d5c89e2960.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-29-sw_ke-58ed5735ed.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:06-07:00"
+        }
+    },
+    {
+        "english": "Have a good day.",
+        "french_bridge": "Bonne journée.",
+        "meaning": "A useful phrase for friendly everyday greetings.",
+        "lingala": "Zala na mokolo malamu.",
+        "lingala_pronunciation": "Zala na mokolo malamu.",
+        "darija": "نهارك مبروك",
+        "darija_transliteration": "nharek mabrouk",
+        "egyptian_arabic": "يومك جميل",
+        "egyptian_transliteration": "yomak gamil",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Kuwa na siku njema.",
+        "swahili_pronunciation": "Kuwa na siku njema.",
+        "culture_note": "Greetings phrases are most useful when practiced aloud in a real situation.",
+        "id": 7,
+        "source_id": "6",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-30",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-30-ln_cd-56a35e16c8.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-30-ar_ma-fdfc27679e.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-30-ar_eg-19323c0f1a.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-30-sw_ke-5dff55c634.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:09-07:00"
+        }
+    },
+    {
+        "english": "See you tomorrow.",
+        "french_bridge": "À demain.",
+        "meaning": "A useful phrase for friendly everyday greetings.",
+        "lingala": "Tokomonana lobi.",
+        "lingala_pronunciation": "Tokomonana lobi.",
+        "darija": "نشوفك غدّا",
+        "darija_transliteration": "nchoufek ghedda",
+        "egyptian_arabic": "أشوفك بكرة",
+        "egyptian_transliteration": "ashoufak bokra",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Tukutane kesho.",
+        "swahili_pronunciation": "Tukutane kesho.",
+        "culture_note": "Greetings phrases are most useful when practiced aloud in a real situation.",
+        "id": 8,
+        "source_id": "7",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-31",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-31-ln_cd-13705c15e4.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-31-ar_ma-55b9f10a3b.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-31-ar_eg-9900c948ce.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-31-sw_ke-7de573cb46.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:12-07:00"
+        }
+    },
+    {
+        "english": "How are you?",
+        "french_bridge": "Comment ça va ?",
+        "meaning": "A useful phrase for friendly everyday greetings.",
+        "lingala": "Ozali ndenge nini?",
+        "lingala_pronunciation": "Ozali ndenge nini?",
+        "darija": "كيف داير؟",
+        "darija_transliteration": "kif dayr?",
+        "egyptian_arabic": "عامل إيه؟",
+        "egyptian_transliteration": "amel eh?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Habari yako?",
+        "swahili_pronunciation": "Habari yako?",
+        "culture_note": "Greetings phrases are most useful when practiced aloud in a real situation.",
+        "id": 9,
+        "source_id": "8",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-01",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-01-ln_cd-bcb7caae39.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-01-ar_ma-9197174f8e.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-01-ar_eg-fb66f64ba8.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-01-sw_ke-91b8630b1a.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:15-07:00"
+        }
+    },
+    {
+        "english": "I am doing well.",
+        "french_bridge": "Je vais bien.",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Nazali malamu.",
+        "lingala_pronunciation": "Nazali malamu.",
+        "darija": "أنا لاباس",
+        "darija_transliteration": "ana labas",
+        "egyptian_arabic": "أنا كويس",
+        "egyptian_transliteration": "ana kowayes",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ninaendelea vizuri.",
+        "swahili_pronunciation": "Ninaendelea vizuri.",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 10,
+        "source_id": "9",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-02",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-02-ln_cd-8d63df92dd.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-02-ar_ma-e1e916e730.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-02-ar_eg-214b0f9ab4.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-02-sw_ke-e01fec9f2b.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:18-07:00"
+        }
+    },
+    {
+        "english": "What is your name?",
+        "french_bridge": "Comment tu t’appelles ?",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Nkombo na yo ezali nini?",
+        "lingala_pronunciation": "Nkombo na yo ezali nini?",
+        "darija": "شنو سميتك؟",
+        "darija_transliteration": "chno smitek?",
+        "egyptian_arabic": "اسمك إيه؟",
+        "egyptian_transliteration": "esmak eh?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Jina lako ni nani?",
+        "swahili_pronunciation": "Jina lako ni nani?",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 11,
+        "source_id": "10",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-03",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-03-ln_cd-aa5a518e14.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-03-ar_ma-499f16c493.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-03-ar_eg-a2b4df9bd4.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-03-sw_ke-2b1fa21bda.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:21-07:00"
+        }
+    },
+    {
+        "english": "My name is…",
+        "french_bridge": "Je m’appelle…",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "kombo na nga eza... - My name is...",
+        "lingala_pronunciation": "kombo na nga eza... - My name is...",
+        "darija": "سميتي…",
+        "darija_transliteration": "smiti…",
+        "egyptian_arabic": "اسمي…",
+        "egyptian_transliteration": "esmi…",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Jina langu ni...",
+        "swahili_pronunciation": "Jina langu ni...",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 12,
+        "source_id": "11",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-04",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-04-ln_cd-c2a9b154ad.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-04-ar_ma-27f2603c4f.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-04-ar_eg-8ff561ecec.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-04-sw_ke-61bbd01e44.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:25-07:00"
+        }
+    },
+    {
+        "english": "Nice to meet you.",
+        "french_bridge": "Enchanté.",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Malamu koyeba yo.",
+        "lingala_pronunciation": "Malamu koyeba yo.",
+        "darija": "تشرّفنا",
+        "darija_transliteration": "tcherrefna",
+        "egyptian_arabic": "اتشرّفنا",
+        "egyptian_transliteration": "etsharrafna",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nimefurahi kukutana nawe.",
+        "swahili_pronunciation": "Nimefurahi kukutana nawe.",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 13,
+        "source_id": "12",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-05",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-05-ln_cd-eaccc545ea.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-05-ar_ma-c5fc243d31.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-05-ar_eg-d1669f590c.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-05-sw_ke-239730de64.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:28-07:00"
+        }
+    },
+    {
+        "english": "Where are you from?",
+        "french_bridge": "Tu viens d’où ?",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Owuti wapi?",
+        "lingala_pronunciation": "Owuti wapi?",
+        "darija": "منين نتا؟",
+        "darija_transliteration": "mnin nta?",
+        "egyptian_arabic": "انت منين؟",
+        "egyptian_transliteration": "enta menein?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Unatoka wapi?",
+        "swahili_pronunciation": "Unatoka wapi?",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 14,
+        "source_id": "13",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-06",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-06-ln_cd-4073da039a.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-06-ar_ma-7d43ae3662.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-06-ar_eg-6fcbbef915.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-06-sw_ke-bd8b21b61b.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:31-07:00"
+        }
+    },
+    {
+        "english": "I am from Canada.",
+        "french_bridge": "Je viens du Canada.",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Ngai moto ya Canada.",
+        "lingala_pronunciation": "Ngai moto ya Canada.",
+        "darija": "جاي من كندا",
+        "darija_transliteration": "jay men kanada",
+        "egyptian_arabic": "أنا من كندا",
+        "egyptian_transliteration": "ana men kanada",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ninatoka Kanada.",
+        "swahili_pronunciation": "Ninatoka Kanada.",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 15,
+        "source_id": "14",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-07",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-07-ln_cd-ac78fde08f.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-07-ar_ma-f66fc2800c.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-07-ar_eg-a192aaf707.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-07-sw_ke-f6613dc1b9.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:34-07:00"
+        }
+    },
+    {
+        "english": "Please.",
+        "french_bridge": "S’il vous plaît.",
+        "meaning": "A courteous phrase that helps conversations feel respectful.",
+        "lingala": "Bolimbisi.",
+        "lingala_pronunciation": "Bolimbisi.",
+        "darija": "عافاك",
+        "darija_transliteration": "afak",
+        "egyptian_arabic": "لو سمحت",
+        "egyptian_transliteration": "law samaht",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Tafadhali.",
+        "swahili_pronunciation": "Tafadhali.",
+        "culture_note": "Politeness phrases are most useful when practiced aloud in a real situation.",
+        "id": 16,
+        "source_id": "15",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-08",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-08-ln_cd-adb98b7df6.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-08-ar_ma-0c826628ab.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-08-ar_eg-e0a4b64166.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-08-sw_ke-726bc0a848.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:19:36-07:00"
+        }
+    },
+    {
+        "english": "You’re welcome.",
+        "french_bridge": "De rien.",
+        "meaning": "A courteous phrase that helps conversations feel respectful.",
+        "lingala": "Likambo te.",
+        "lingala_pronunciation": "Likambo te.",
+        "darija": "العفو",
+        "darija_transliteration": "l3afw",
+        "egyptian_arabic": "على إيه",
+        "egyptian_transliteration": "3ala eh",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Unakaribishwa.",
+        "swahili_pronunciation": "Unakaribishwa.",
+        "culture_note": "Politeness phrases are most useful when practiced aloud in a real situation.",
+        "id": 17,
+        "source_id": "17",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-09",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-09-ln_cd-f75088e64f.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-09-ar_ma-d9495158ec.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-09-ar_eg-7819839713.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-09-sw_ke-512d35f8bc.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:21:43-07:00"
+        }
+    },
+    {
+        "english": "Excuse me.",
+        "french_bridge": "Excusez-moi.",
+        "meaning": "A courteous phrase that helps conversations feel respectful.",
+        "lingala": "Limbisa ngai.",
+        "lingala_pronunciation": "Limbisa ngai.",
+        "darija": "سمح ليا",
+        "darija_transliteration": "smah liya",
+        "egyptian_arabic": "بعد إذنك",
+        "egyptian_transliteration": "ba'd eznak",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Samahani.",
+        "swahili_pronunciation": "Samahani.",
+        "culture_note": "Politeness phrases are most useful when practiced aloud in a real situation.",
+        "id": 18,
+        "source_id": "18",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-10",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-10-ln_cd-d9c563150f.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-10-ar_ma-4784ad0de3.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-10-ar_eg-689d12a1eb.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-10-sw_ke-7268a81be4.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:21:46-07:00"
+        }
+    },
+    {
+        "english": "I am sorry.",
+        "french_bridge": "Je suis désolé.",
+        "meaning": "A courteous phrase that helps conversations feel respectful.",
+        "lingala": "Nasengi bolimbisi.",
+        "lingala_pronunciation": "Nasengi bolimbisi.",
+        "darija": "أنا سمح ليا",
+        "darija_transliteration": "ana smah liya",
+        "egyptian_arabic": "أنا آسف",
+        "egyptian_transliteration": "ana asef",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Samahani.",
+        "swahili_pronunciation": "Samahani.",
+        "culture_note": "Politeness phrases are most useful when practiced aloud in a real situation.",
+        "id": 19,
+        "source_id": "19",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-11",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-11-ln_cd-be66a14607.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-11-ar_ma-f976ec9dca.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-11-ar_eg-7d68aac4b6.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-11-sw_ke-7268a81be4.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:21:48-07:00"
+        }
+    },
+    {
+        "english": "I understand.",
+        "french_bridge": "Je comprends.",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Nasosoli.",
+        "lingala_pronunciation": "Nasosoli.",
+        "darija": "فهمت",
+        "darija_transliteration": "fhemt",
+        "egyptian_arabic": "فاهم",
+        "egyptian_transliteration": "fahem",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ninaelewa.",
+        "swahili_pronunciation": "Ninaelewa.",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 20,
+        "source_id": "20",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-12",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-12-ln_cd-12bf14c7c8.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-12-ar_ma-19e55f7f37.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-12-ar_eg-474d212f93.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-12-sw_ke-b8f6d2b95d.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:21:51-07:00"
+        }
+    },
+    {
+        "english": "I don’t understand.",
+        "french_bridge": "Je ne comprends pas.",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Nasosoli te.",
+        "lingala_pronunciation": "Nasosoli te.",
+        "darija": "ما فهمتش",
+        "darija_transliteration": "ma fhemtch",
+        "egyptian_arabic": "مش فاهم",
+        "egyptian_transliteration": "mesh fahem",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Sielewi.",
+        "swahili_pronunciation": "Sielewi.",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 21,
+        "source_id": "21",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-13",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-13-ln_cd-d7654200ca.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-13-ar_ma-986fd91a0f.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-13-ar_eg-a0500edbd7.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-13-sw_ke-573dcca186.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:21:54-07:00"
+        }
+    },
+    {
+        "english": "Can you repeat that?",
+        "french_bridge": "Pouvez-vous répéter ?",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Okoki kozongela yango?",
+        "lingala_pronunciation": "Okoki kozongela yango?",
+        "darija": "تقدر تعاودها؟",
+        "darija_transliteration": "tqder t3awedha?",
+        "egyptian_arabic": "ممكن تعيدها؟",
+        "egyptian_transliteration": "momken te'idha?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Je, unaweza kurudia hilo?",
+        "swahili_pronunciation": "Je, unaweza kurudia hilo?",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 22,
+        "source_id": "22",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-14",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-14-ln_cd-337594baf3.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-14-ar_ma-f56e8fc897.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-14-ar_eg-4542f2bfb8.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-14-sw_ke-998d321f9f.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:21:57-07:00"
+        }
+    },
+    {
+        "english": "Speak more slowly, please.",
+        "french_bridge": "Parlez plus lentement, s’il vous plaît.",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Nabondeli yo, loba malɛmbɛmalɛmbɛ.",
+        "lingala_pronunciation": "Nabondeli yo, loba malɛmbɛmalɛmbɛ.",
+        "darija": "هضر بشوية عافاك",
+        "darija_transliteration": "hdar bchwiya afak",
+        "egyptian_arabic": "اتكلم براحة لو سمحت",
+        "egyptian_transliteration": "etkallem beraha law samaht",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ongea polepole zaidi, tafadhali.",
+        "swahili_pronunciation": "Ongea polepole zaidi, tafadhali.",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 23,
+        "source_id": "23",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-15",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-15-ln_cd-15c84a7e9b.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-15-ar_ma-a04a618bf1.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-15-ar_eg-5b94309570.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-15-sw_ke-79ed793e69.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:01-07:00"
+        }
+    },
+    {
+        "english": "Where is the bathroom?",
+        "french_bridge": "Où sont les toilettes ?",
+        "meaning": "A helpful phrase for getting around while travelling.",
+        "lingala": "Esika ya kosukola ezali wapi?",
+        "lingala_pronunciation": "Esika ya kosukola ezali wapi?",
+        "darija": "فين كاين الطواليط؟",
+        "darija_transliteration": "fin kayen toilette?",
+        "egyptian_arabic": "فين الحمام؟",
+        "egyptian_transliteration": "fein el hammam?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Bafuni iko wapi?",
+        "swahili_pronunciation": "Bafuni iko wapi?",
+        "culture_note": "Travel phrases are most useful when practiced aloud in a real situation.",
+        "id": 24,
+        "source_id": "24",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-16",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-16-ln_cd-93593ab2dd.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-16-ar_ma-fca6eb3f70.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-16-ar_eg-c3dbac5bae.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-16-sw_ke-6e1d9303f8.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:05-07:00"
+        }
+    },
+    {
+        "english": "How much does it cost?",
+        "french_bridge": "Combien ça coûte ?",
+        "meaning": "A useful phrase for stores, markets, and purchases.",
+        "lingala": "Ezali boni?",
+        "lingala_pronunciation": "Ezali boni?",
+        "darija": "شحال داير؟",
+        "darija_transliteration": "chhal dayr?",
+        "egyptian_arabic": "بكام ده؟",
+        "egyptian_transliteration": "bekam da?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Inagharimu kiasi gani?",
+        "swahili_pronunciation": "Inagharimu kiasi gani?",
+        "culture_note": "Shopping phrases are most useful when practiced aloud in a real situation.",
+        "id": 25,
+        "source_id": "25",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-17",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-17-ln_cd-30c7db8e1a.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-17-ar_ma-4c3e47099f.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-17-ar_eg-678c173791.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-17-sw_ke-c4910d1368.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:07-07:00"
+        }
+    },
+    {
+        "english": "I would like this.",
+        "french_bridge": "Je voudrais ceci.",
+        "meaning": "A useful phrase for stores, markets, and purchases.",
+        "lingala": "Nalingi yango.",
+        "lingala_pronunciation": "Nalingi yango.",
+        "darija": "بغيت هادا",
+        "darija_transliteration": "bghit hada",
+        "egyptian_arabic": "عايز ده",
+        "egyptian_transliteration": "ayez da",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ningependa hii.",
+        "swahili_pronunciation": "Ningependa hii.",
+        "culture_note": "Shopping phrases are most useful when practiced aloud in a real situation.",
+        "id": 26,
+        "source_id": "26",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-18",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-18-ln_cd-57447575db.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-18-ar_ma-456c980228.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-18-ar_eg-0763116f51.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-18-sw_ke-b6cb2a7b18.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:10-07:00"
+        }
+    },
+    {
+        "english": "Do you accept cards?",
+        "french_bridge": "Vous acceptez les cartes ?",
+        "meaning": "A useful phrase for stores, markets, and purchases.",
+        "lingala": "Ondimaka bakarte?",
+        "lingala_pronunciation": "Ondimaka bakarte?",
+        "darija": "واش كتقبلو لاكارط؟",
+        "darija_transliteration": "wach katqeblo la carte?",
+        "egyptian_arabic": "بتقبلوا فيزا؟",
+        "egyptian_transliteration": "bte'belu visa?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Je, unakubali kadi?",
+        "swahili_pronunciation": "Je, unakubali kadi?",
+        "culture_note": "Shopping phrases are most useful when practiced aloud in a real situation.",
+        "id": 27,
+        "source_id": "27",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-19",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-19-ln_cd-024cdf6357.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-19-ar_ma-49ea62f7f3.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-19-ar_eg-22727786d4.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-19-sw_ke-090089c80c.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:13-07:00"
+        }
+    },
+    {
+        "english": "I need help.",
+        "french_bridge": "J’ai besoin d’aide.",
+        "meaning": "An important phrase for urgent or unfamiliar situations.",
+        "lingala": "Nalingi lisungi.",
+        "lingala_pronunciation": "Nalingi lisungi.",
+        "darija": "خاصني المساعدة",
+        "darija_transliteration": "khasni lmosa3ada",
+        "egyptian_arabic": "محتاج مساعدة",
+        "egyptian_transliteration": "mehtag mosa'da",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nahitaji msaada.",
+        "swahili_pronunciation": "Nahitaji msaada.",
+        "culture_note": "Safety phrases are most useful when practiced aloud in a real situation.",
+        "id": 28,
+        "source_id": "28",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-20",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-20-ln_cd-31e27656ec.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-20-ar_ma-5702d8687b.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-20-ar_eg-244dfee7ac.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-20-sw_ke-43767d1cad.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:17-07:00"
+        }
+    },
+    {
+        "english": "Call the police.",
+        "french_bridge": "Appelez la police.",
+        "meaning": "An important phrase for urgent or unfamiliar situations.",
+        "lingala": "Benga lapolice.",
+        "lingala_pronunciation": "Benga lapolice.",
+        "darija": "عيّط للبوليس",
+        "darija_transliteration": "3ayyet lbolis",
+        "egyptian_arabic": "اتصل بالبوليس",
+        "egyptian_transliteration": "ettesel bel bolis",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ita polisi.",
+        "swahili_pronunciation": "Ita polisi.",
+        "culture_note": "Safety phrases are most useful when practiced aloud in a real situation.",
+        "id": 29,
+        "source_id": "29",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-21",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-21-ln_cd-8040cbc35f.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-21-ar_ma-6d84494fa7.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-21-ar_eg-9c6342604b.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-21-sw_ke-cbf5d4cc9c.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:20-07:00"
+        }
+    },
+    {
+        "english": "I am lost.",
+        "french_bridge": "Je suis perdu.",
+        "meaning": "A helpful phrase for getting around while travelling.",
+        "lingala": "Nabungi.",
+        "lingala_pronunciation": "Nabungi.",
+        "darija": "تلفّيت",
+        "darija_transliteration": "tleffit",
+        "egyptian_arabic": "أنا تايه",
+        "egyptian_transliteration": "ana tayeh",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nimepotea.",
+        "swahili_pronunciation": "Nimepotea.",
+        "culture_note": "Travel phrases are most useful when practiced aloud in a real situation.",
+        "id": 30,
+        "source_id": "30",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-22",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-22-ln_cd-8b36237c3e.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-22-ar_ma-d25cd29212.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-22-ar_eg-12971a864e.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-22-sw_ke-8c34b4527a.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:23-07:00"
+        }
+    },
+    {
+        "english": "Where is the station?",
+        "french_bridge": "Où est la gare ?",
+        "meaning": "A helpful phrase for getting around while travelling.",
+        "lingala": "Gare yango ezali wapi?",
+        "lingala_pronunciation": "Gare yango ezali wapi?",
+        "darija": "فين كاينة المحطة؟",
+        "darija_transliteration": "fin kayna lmahatta?",
+        "egyptian_arabic": "فين المحطة؟",
+        "egyptian_transliteration": "fein el mahatta?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Kituo kiko wapi?",
+        "swahili_pronunciation": "Kituo kiko wapi?",
+        "culture_note": "Travel phrases are most useful when practiced aloud in a real situation.",
+        "id": 31,
+        "source_id": "31",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-23",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-23-ln_cd-e9a6fdce9d.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-23-ar_ma-939256c980.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-23-ar_eg-4b5e3a03e3.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-23-sw_ke-8fd5fec027.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:26-07:00"
+        }
+    },
+    {
+        "english": "One ticket, please.",
+        "french_bridge": "Un billet, s’il vous plaît.",
+        "meaning": "A helpful phrase for getting around while travelling.",
+        "lingala": "Ticket moko, nasengi yo.",
+        "lingala_pronunciation": "Ticket moko, nasengi yo.",
+        "darija": "تيكي واحد عافاك",
+        "darija_transliteration": "tiki wahed afak",
+        "egyptian_arabic": "تذكرة واحدة لو سمحت",
+        "egyptian_transliteration": "tazkara wahda law samaht",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Tiketi moja, tafadhali.",
+        "swahili_pronunciation": "Tiketi moja, tafadhali.",
+        "culture_note": "Travel phrases are most useful when practiced aloud in a real situation.",
+        "id": 32,
+        "source_id": "32",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-24",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-24-ln_cd-b7e52f228e.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-24-ar_ma-65fd158ff1.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-24-ar_eg-c3c95a3642.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-24-sw_ke-dd47f799ca.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:30-07:00"
+        }
+    },
+    {
+        "english": "What time is it?",
+        "french_bridge": "Quelle heure est-il ?",
+        "meaning": "A common phrase for daily situations.",
+        "lingala": "Ngonga ezali nini?",
+        "lingala_pronunciation": "Ngonga ezali nini?",
+        "darija": "شحال فالساعة؟",
+        "darija_transliteration": "chhal f sa3a?",
+        "egyptian_arabic": "الساعة كام؟",
+        "egyptian_transliteration": "essa3a kam?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ni saa ngapi?",
+        "swahili_pronunciation": "Ni saa ngapi?",
+        "culture_note": "Everyday phrases are most useful when practiced aloud in a real situation.",
+        "id": 33,
+        "source_id": "33",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-25",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-25-ln_cd-ac0a17442a.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-25-ar_ma-7c4478ead3.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-25-ar_eg-788cb0d8c6.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-25-sw_ke-546e881987.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:33-07:00"
+        }
+    },
+    {
+        "english": "I am hungry.",
+        "french_bridge": "J’ai faim.",
+        "meaning": "A practical phrase for restaurants and meals.",
+        "lingala": "Nazali na nzala.",
+        "lingala_pronunciation": "Nazali na nzala.",
+        "darija": "أنا جيعان",
+        "darija_transliteration": "ana ji3an",
+        "egyptian_arabic": "أنا جعان",
+        "egyptian_transliteration": "ana ga'an",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nina njaa.",
+        "swahili_pronunciation": "Nina njaa.",
+        "culture_note": "Food phrases are most useful when practiced aloud in a real situation.",
+        "id": 34,
+        "source_id": "34",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-26",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-26-ln_cd-6ac246d54b.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-26-ar_ma-37984fe911.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-26-ar_eg-f89f2ca63b.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-26-sw_ke-1747f43075.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:36-07:00"
+        }
+    },
+    {
+        "english": "I am thirsty.",
+        "french_bridge": "J’ai soif.",
+        "meaning": "A practical phrase for restaurants and meals.",
+        "lingala": "Nazali na mposa ya mai.",
+        "lingala_pronunciation": "Nazali na mposa ya mai.",
+        "darija": "فيّا العطش",
+        "darija_transliteration": "fiya l3tach",
+        "egyptian_arabic": "أنا عطشان",
+        "egyptian_transliteration": "ana atshan",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nina kiu.",
+        "swahili_pronunciation": "Nina kiu.",
+        "culture_note": "Food phrases are most useful when practiced aloud in a real situation.",
+        "id": 35,
+        "source_id": "35",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-27",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-27-ln_cd-94ff1a59d2.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-27-ar_ma-1a09936625.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-27-ar_eg-16560a63a9.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-27-sw_ke-d7302c1e15.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:39-07:00"
+        }
+    },
+    {
+        "english": "The food is delicious.",
+        "french_bridge": "La nourriture est délicieuse.",
+        "meaning": "A practical phrase for restaurants and meals.",
+        "lingala": "Biloko ya kolya ezali elengi.",
+        "lingala_pronunciation": "Biloko ya kolya ezali elengi.",
+        "darija": "الماكلة بنينة",
+        "darija_transliteration": "lmakla bnina",
+        "egyptian_arabic": "الأكل لذيذ",
+        "egyptian_transliteration": "el akl laziz",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Chakula ni kitamu.",
+        "swahili_pronunciation": "Chakula ni kitamu.",
+        "culture_note": "Food phrases are most useful when practiced aloud in a real situation.",
+        "id": 36,
+        "source_id": "36",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-28",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-28-ln_cd-d26c339314.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-28-ar_ma-32bf05356c.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-28-ar_eg-4101e3eb94.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-28-sw_ke-a403f38446.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:42-07:00"
+        }
+    },
+    {
+        "english": "The check, please.",
+        "french_bridge": "L’addition, s’il vous plaît.",
+        "meaning": "A practical phrase for restaurants and meals.",
+        "lingala": "Nasengi yo ozala na chèque.",
+        "lingala_pronunciation": "Nasengi yo ozala na chèque.",
+        "darija": "الحساب عافاك",
+        "darija_transliteration": "l7sab afak",
+        "egyptian_arabic": "الحساب لو سمحت",
+        "egyptian_transliteration": "el hesab law samaht",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Hundi, tafadhali.",
+        "swahili_pronunciation": "Hundi, tafadhali.",
+        "culture_note": "Food phrases are most useful when practiced aloud in a real situation.",
+        "id": 37,
+        "source_id": "37",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-29",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-29-ln_cd-75c559a4d1.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-29-ar_ma-84b23dc12f.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-29-ar_eg-43e08dd14d.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-29-sw_ke-ef70323d8f.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:46-07:00"
+        }
+    },
+    {
+        "english": "No meat, please.",
+        "french_bridge": "Sans viande, s’il vous plaît.",
+        "meaning": "A practical phrase for restaurants and meals.",
+        "lingala": "Mosuni te, nasengi yo.",
+        "lingala_pronunciation": "Mosuni te, nasengi yo.",
+        "darija": "بلا لحم عافاك",
+        "darija_transliteration": "bla lham afak",
+        "egyptian_arabic": "من غير لحمة لو سمحت",
+        "egyptian_transliteration": "men gheir lahma law samaht",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Hakuna nyama, tafadhali.",
+        "swahili_pronunciation": "Hakuna nyama, tafadhali.",
+        "culture_note": "Food phrases are most useful when practiced aloud in a real situation.",
+        "id": 38,
+        "source_id": "38",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-30",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-30-ln_cd-d5c230d478.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-30-ar_ma-cdb51418b8.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-30-ar_eg-e6a8d68737.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-30-sw_ke-96190c49dc.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:49-07:00"
+        }
+    },
+    {
+        "english": "I love you.",
+        "french_bridge": "Je t’aime.",
+        "meaning": "A warm phrase for people you care about.",
+        "lingala": "Nalingi yo.",
+        "lingala_pronunciation": "Nalingi yo.",
+        "darija": "كنبغيك",
+        "darija_transliteration": "kanbghik",
+        "egyptian_arabic": "بحبك",
+        "egyptian_transliteration": "bahibbak",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nakupenda.",
+        "swahili_pronunciation": "Nakupenda.",
+        "culture_note": "Family phrases are most useful when practiced aloud in a real situation.",
+        "id": 39,
+        "source_id": "39",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-01",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-01-ln_cd-986313af6a.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-01-ar_ma-6915b07d18.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-01-ar_eg-86fa462cee.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-01-sw_ke-33e7023bc7.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:52-07:00"
+        }
+    },
+    {
+        "english": "I miss you.",
+        "french_bridge": "Tu me manques.",
+        "meaning": "A warm phrase for people you care about.",
+        "lingala": "Ngai nazangi yo.",
+        "lingala_pronunciation": "Ngai nazangi yo.",
+        "darija": "توحّشتك",
+        "darija_transliteration": "tweheshtek",
+        "egyptian_arabic": "وحشتني",
+        "egyptian_transliteration": "wahesh'teni",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ninakukosa.",
+        "swahili_pronunciation": "Ninakukosa.",
+        "culture_note": "Family phrases are most useful when practiced aloud in a real situation.",
+        "id": 40,
+        "source_id": "40",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-02",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-02-ln_cd-8abee14358.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-02-ar_ma-fc6f1ad886.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-02-ar_eg-a0ed6cc43c.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-02-sw_ke-548a938c28.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:55-07:00"
+        }
+    },
+    {
+        "english": "Welcome home.",
+        "french_bridge": "Bienvenue à la maison.",
+        "meaning": "A warm phrase for people you care about.",
+        "lingala": "Oye ndako malamu.",
+        "lingala_pronunciation": "Oye ndako malamu.",
+        "darija": "مرحبا بيك فالدار",
+        "darija_transliteration": "merhba bik f dar",
+        "egyptian_arabic": "حمدالله على السلامة",
+        "egyptian_transliteration": "hamdella 3al salama",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Karibu nyumbani.",
+        "swahili_pronunciation": "Karibu nyumbani.",
+        "culture_note": "Family phrases are most useful when practiced aloud in a real situation.",
+        "id": 41,
+        "source_id": "41",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-03",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-03-ln_cd-d8375b136c.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-03-ar_ma-087fce787d.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-03-ar_eg-f7f76f97b4.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-03-sw_ke-4d71452894.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:22:58-07:00"
+        }
+    },
+    {
+        "english": "Be careful.",
+        "french_bridge": "Fais attention.",
+        "meaning": "An important phrase for urgent or unfamiliar situations.",
+        "lingala": "Okeba.",
+        "lingala_pronunciation": "Okeba.",
+        "darija": "ردّ بالك",
+        "darija_transliteration": "redd balek",
+        "egyptian_arabic": "خد بالك",
+        "egyptian_transliteration": "khod balak",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Kuwa mwangalifu.",
+        "swahili_pronunciation": "Kuwa mwangalifu.",
+        "culture_note": "Safety phrases are most useful when practiced aloud in a real situation.",
+        "id": 42,
+        "source_id": "42",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-04",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-04-ln_cd-3be19d5d7a.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-04-ar_ma-fc242d200a.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-04-ar_eg-75c4c66126.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-04-sw_ke-6d8faee78d.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:01-07:00"
+        }
+    },
+    {
+        "english": "Good luck.",
+        "french_bridge": "Bonne chance.",
+        "meaning": "A positive phrase used to support and motivate someone.",
+        "lingala": "Makila malamu.",
+        "lingala_pronunciation": "Makila malamu.",
+        "darija": "الله يسهّل",
+        "darija_transliteration": "allah ysahel",
+        "egyptian_arabic": "بالتوفيق",
+        "egyptian_transliteration": "bettawfi'",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Bahati nzuri.",
+        "swahili_pronunciation": "Bahati nzuri.",
+        "culture_note": "Encouragement phrases are most useful when practiced aloud in a real situation.",
+        "id": 43,
+        "source_id": "43",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-05",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-05-ln_cd-73394554f2.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-05-ar_ma-ac7f0196b0.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-05-ar_eg-7a9666b991.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-05-sw_ke-9f5a3cc892.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:03-07:00"
+        }
+    },
+    {
+        "english": "Congratulations!",
+        "french_bridge": "Félicitations !",
+        "meaning": "A cheerful phrase for special moments.",
+        "lingala": "Longonya!",
+        "lingala_pronunciation": "Longonya!",
+        "darija": "مبروك!",
+        "darija_transliteration": "mabrouk!",
+        "egyptian_arabic": "ألف مبروك!",
+        "egyptian_transliteration": "alf mabrouk!",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Hongera!",
+        "swahili_pronunciation": "Hongera!",
+        "culture_note": "Celebration phrases are most useful when practiced aloud in a real situation.",
+        "id": 44,
+        "source_id": "44",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-06",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-06-ln_cd-01c9fefba4.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-06-ar_ma-fa70f294fb.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-06-ar_eg-5152e05dfe.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-06-sw_ke-ab8eef1aa1.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:06-07:00"
+        }
+    },
+    {
+        "english": "Happy birthday!",
+        "french_bridge": "Joyeux anniversaire !",
+        "meaning": "A cheerful phrase for special moments.",
+        "lingala": "Mbotama elamu!",
+        "lingala_pronunciation": "Mbotama elamu!",
+        "darija": "عيد ميلاد سعيد!",
+        "darija_transliteration": "3id milad sa3id!",
+        "egyptian_arabic": "كل سنة وانت طيب!",
+        "egyptian_transliteration": "kol sana wenta tayeb!",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Heri ya kuzaliwa!",
+        "swahili_pronunciation": "Heri ya kuzaliwa!",
+        "culture_note": "Celebration phrases are most useful when practiced aloud in a real situation.",
+        "id": 45,
+        "source_id": "45",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-07",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-07-ln_cd-0ad158fdc5.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-07-ar_ma-ef0f92c19c.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-07-ar_eg-0500e20108.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-07-sw_ke-11802971c1.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:09-07:00"
+        }
+    },
+    {
+        "english": "Let’s go.",
+        "french_bridge": "Allons-y.",
+        "meaning": "A common phrase for daily situations.",
+        "lingala": "Tokende.",
+        "lingala_pronunciation": "Tokende.",
+        "darija": "يلّا نمشيو",
+        "darija_transliteration": "yalla nemchiw",
+        "egyptian_arabic": "يلا بينا",
+        "egyptian_transliteration": "yalla bina",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Twende.",
+        "swahili_pronunciation": "Twende.",
+        "culture_note": "Everyday phrases are most useful when practiced aloud in a real situation.",
+        "id": 46,
+        "source_id": "46",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-08",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-08-ln_cd-f2931e0b78.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-08-ar_ma-a6a15ca05b.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-08-ar_eg-453a625d78.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-08-sw_ke-9784b81a1f.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:12-07:00"
+        }
+    },
+    {
+        "english": "Wait for me.",
+        "french_bridge": "Attends-moi.",
+        "meaning": "A common phrase for daily situations.",
+        "lingala": "Zela mpona ngai.",
+        "lingala_pronunciation": "Zela mpona ngai.",
+        "darija": "تسنّاني",
+        "darija_transliteration": "tsennani",
+        "egyptian_arabic": "استناني",
+        "egyptian_transliteration": "estannani",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nisubiri.",
+        "swahili_pronunciation": "Nisubiri.",
+        "culture_note": "Everyday phrases are most useful when practiced aloud in a real situation.",
+        "id": 47,
+        "source_id": "47",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-09",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-09-ln_cd-275d3e2c4f.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-09-ar_ma-e45c8a7dc7.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-09-ar_eg-ddd364de71.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-09-sw_ke-e8630f014f.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:15-07:00"
+        }
+    },
+    {
+        "english": "I am ready.",
+        "french_bridge": "Je suis prêt.",
+        "meaning": "A common phrase for daily situations.",
+        "lingala": "Nabongami.",
+        "lingala_pronunciation": "Nabongami.",
+        "darija": "أنا واجد",
+        "darija_transliteration": "ana wajed",
+        "egyptian_arabic": "أنا جاهز",
+        "egyptian_transliteration": "ana gahez",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Niko tayari.",
+        "swahili_pronunciation": "Niko tayari.",
+        "culture_note": "Everyday phrases are most useful when practiced aloud in a real situation.",
+        "id": 48,
+        "source_id": "48",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-10",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-10-ln_cd-5958ac6ecf.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-10-ar_ma-a75d769ac6.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-10-ar_eg-1011cc15b4.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-10-sw_ke-23a20e39bf.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:18-07:00"
+        }
+    },
+    {
+        "english": "Not yet.",
+        "french_bridge": "Pas encore.",
+        "meaning": "A common phrase for daily situations.",
+        "lingala": "Siko oyo te.",
+        "lingala_pronunciation": "Siko oyo te.",
+        "darija": "مازال",
+        "darija_transliteration": "mazal",
+        "egyptian_arabic": "لسه",
+        "egyptian_transliteration": "lessa",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Bado.",
+        "swahili_pronunciation": "Bado.",
+        "culture_note": "Everyday phrases are most useful when practiced aloud in a real situation.",
+        "id": 49,
+        "source_id": "49",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-11",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-11-ln_cd-5b91e9c8e2.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-11-ar_ma-f03a01a21f.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-11-ar_eg-a68f804296.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-11-sw_ke-ea763a0a62.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:21-07:00"
+        }
+    },
+    {
+        "english": "Maybe later.",
+        "french_bridge": "Peut-être plus tard.",
+        "meaning": "A common phrase for daily situations.",
+        "lingala": "Ntangu mosusu sima.",
+        "lingala_pronunciation": "Ntangu mosusu sima.",
+        "darija": "من بعد",
+        "darija_transliteration": "men ba3d",
+        "egyptian_arabic": "يمكن بعدين",
+        "egyptian_transliteration": "yemken ba'dein",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Labda baadaye.",
+        "swahili_pronunciation": "Labda baadaye.",
+        "culture_note": "Everyday phrases are most useful when practiced aloud in a real situation.",
+        "id": 50,
+        "source_id": "50",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-12",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-12-ln_cd-4f0e389c50.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-12-ar_ma-a0d8ae3cb0.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-12-ar_eg-89d0a02b0b.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-12-sw_ke-8eada1f768.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:24-07:00"
+        }
+    },
+    {
+        "english": "That’s a good idea.",
+        "french_bridge": "C’est une bonne idée.",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Yango ezali likanisi ya malamu.",
+        "lingala_pronunciation": "Yango ezali likanisi ya malamu.",
+        "darija": "هادي فكرة زوينة",
+        "darija_transliteration": "hadi fikra zwina",
+        "egyptian_arabic": "دي فكرة حلوة",
+        "egyptian_transliteration": "di fikra helwa",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Hilo ni wazo nzuri.",
+        "swahili_pronunciation": "Hilo ni wazo nzuri.",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 51,
+        "source_id": "51",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-13",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-13-ln_cd-68feb6dc93.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-13-ar_ma-c6a2faaa4e.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-13-ar_eg-d394423659.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-13-sw_ke-c0147c4ad6.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:27-07:00"
+        }
+    },
+    {
+        "english": "I agree.",
+        "french_bridge": "Je suis d’accord.",
+        "meaning": "A practical phrase for everyday conversation.",
+        "lingala": "Nandimi.",
+        "lingala_pronunciation": "Nandimi.",
+        "darija": "متّافق",
+        "darija_transliteration": "mettafeq",
+        "egyptian_arabic": "موافق",
+        "egyptian_transliteration": "mowafe'",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nakubali.",
+        "swahili_pronunciation": "Nakubali.",
+        "culture_note": "Conversation phrases are most useful when practiced aloud in a real situation.",
+        "id": 52,
+        "source_id": "52",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-14",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-14-ln_cd-869cda7ab5.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-14-ar_ma-6aef05b70a.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-14-ar_eg-16d1cf933f.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-14-sw_ke-32c21f1718.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:30-07:00"
+        }
+    },
+    {
+        "english": "See you soon.",
+        "french_bridge": "À bientôt.",
+        "meaning": "A useful phrase for friendly everyday greetings.",
+        "lingala": "Tokomonana kala te.",
+        "lingala_pronunciation": "Tokomonana kala te.",
+        "darija": "نشوفك قريب",
+        "darija_transliteration": "nchoufek qrib",
+        "egyptian_arabic": "أشوفك قريب",
+        "egyptian_transliteration": "ashoufak orayeb",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Tukutane hivi karibuni.",
+        "swahili_pronunciation": "Tukutane hivi karibuni.",
+        "culture_note": "Greetings phrases are most useful when practiced aloud in a real situation.",
+        "id": 53,
+        "source_id": "53",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-15",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-15-ln_cd-390e5ba030.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-15-ar_ma-fe0e80bafe.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-15-ar_eg-422001d95a.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-15-sw_ke-1763546dcf.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:33-07:00"
+        }
+    },
+    {
+        "english": "I need a little help.",
+        "french_bridge": "J’ai besoin d’un peu d’aide.",
+        "meaning": "A polite way to ask for support with something.",
+        "lingala": "Naza na mposa ya mosala mwa moke.",
+        "lingala_pronunciation": "Naza na mposa ya mosala mwa moke.",
+        "darija": "خاصني شوية ديال المساعدة",
+        "darija_transliteration": "khasni chwiya dyal lmosa3ada",
+        "egyptian_arabic": "محتاج شوية مساعدة",
+        "egyptian_transliteration": "mehtag shwayet mosa'da",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ninahitaji msaada kidogo.",
+        "swahili_pronunciation": "Ninahitaji msaada kidogo.",
+        "culture_note": "Adding a small word like please makes help requests feel warmer in any language.",
+        "id": 54,
+        "source_id": "54",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-16",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-16-ln_cd-f594e7e8a0.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-16-ar_ma-75630dffc0.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-16-ar_eg-1e94eb7cab.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-16-sw_ke-298cec6524.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:37-07:00"
+        }
+    },
+    {
+        "english": "Where is the bus stop?",
+        "french_bridge": "Où est l’arrêt de bus ?",
+        "meaning": "A travel phrase for finding local transportation.",
+        "lingala": "Bus etelemaka wapi ?",
+        "lingala_pronunciation": "Bus etelemaka wapi ?",
+        "darija": "فين لاري ديال الطوبيس؟",
+        "darija_transliteration": "fin lari dyal tobiss?",
+        "egyptian_arabic": "فين محطة الأتوبيس؟",
+        "egyptian_transliteration": "fein mahattet el otobis?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Kituo cha basi kiko wapi?",
+        "swahili_pronunciation": "Kituo cha basi kiko wapi?",
+        "culture_note": "Transport questions are most useful when paired with a place name or landmark.",
+        "id": 55,
+        "source_id": "56",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-17",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-17-ln_cd-eadc8ccba2.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-17-ar_ma-605618fed9.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-17-ar_eg-2d7a04643b.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-17-sw_ke-addfefead6.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:40-07:00"
+        }
+    },
+    {
+        "english": "I would like some water, please.",
+        "french_bridge": "Je voudrais de l’eau, s’il vous plaît.",
+        "meaning": "A polite sentence for ordering or asking for water.",
+        "lingala": "Nasengi yo omɛla mai.",
+        "lingala_pronunciation": "Nasengi yo omɛla mai.",
+        "darija": "بغيت شوية دالما عافاك",
+        "darija_transliteration": "bghit chwiya del ma afak",
+        "egyptian_arabic": "عايز شوية مياه لو سمحت",
+        "egyptian_transliteration": "ayez shwayet mayah law samaht",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ningependa maji, tafadhali.",
+        "swahili_pronunciation": "Ningependa maji, tafadhali.",
+        "culture_note": "In restaurants and homes, polite request forms are small details that matter.",
+        "id": 56,
+        "source_id": "57",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-18",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-18-ln_cd-fe874a0463.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-18-ar_ma-24b9f701dc.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-18-ar_eg-139b50a3e3.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-18-sw_ke-2b0e453dbe.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:44-07:00"
+        }
+    },
+    {
+        "english": "I am on my way.",
+        "french_bridge": "Je suis en route.",
+        "meaning": "A quick sentence to let someone know you are coming.",
+        "lingala": "Nazali na nzela.",
+        "lingala_pronunciation": "Nazali na nzela.",
+        "darija": "أنا جاي فالطريق",
+        "darija_transliteration": "ana jay f triq",
+        "egyptian_arabic": "أنا جاي في السكة",
+        "egyptian_transliteration": "ana gay fel sekka",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Niko njiani.",
+        "swahili_pronunciation": "Niko njiani.",
+        "culture_note": "Short status updates help keep plans friendly and clear.",
+        "id": 57,
+        "source_id": "58",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-19",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-19-ln_cd-fdbda619b7.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-19-ar_ma-59271549b2.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-19-ar_eg-a6cf991939.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-19-sw_ke-6d5a2e43cf.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:47-07:00"
+        }
+    },
+    {
+        "english": "That makes sense.",
+        "french_bridge": "Ça a du sens.",
+        "meaning": "A natural way to show understanding in conversation.",
+        "lingala": "Yango ezali na ntina.",
+        "lingala_pronunciation": "Yango ezali na ntina.",
+        "darija": "عندك الحق",
+        "darija_transliteration": "3ndek lhaq",
+        "egyptian_arabic": "عندك حق",
+        "egyptian_transliteration": "3andak ha'",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Hiyo inaeleweka.",
+        "swahili_pronunciation": "Hiyo inaeleweka.",
+        "culture_note": "Agreement phrases keep a conversation moving without interrupting too much.",
+        "id": 58,
+        "source_id": "59",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-20",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-20-ln_cd-5ed4f33f50.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-20-ar_ma-6c3e3374a0.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-20-ar_eg-16eb6e03cd.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-20-sw_ke-33a690d165.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:51-07:00"
+        }
+    },
+    {
+        "english": "You are getting better every day.",
+        "french_bridge": "Tu t’améliores chaque jour.",
+        "meaning": "An encouraging sentence for noticing someone’s progress.",
+        "lingala": "Bomikundola tozali kokola banso mokolo na mokolo.",
+        "lingala_pronunciation": "Bomikundola tozali kokola banso mokolo na mokolo.",
+        "darija": "راك كتزيان كل نهار",
+        "darija_transliteration": "rak katzyan kol nhar",
+        "egyptian_arabic": "انت بتتحسن كل يوم",
+        "egyptian_transliteration": "enta betethassen kol youm",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Unazidi kuwa bora kila siku.",
+        "swahili_pronunciation": "Unazidi kuwa bora kila siku.",
+        "culture_note": "Specific encouragement feels stronger when it names the progress you see.",
+        "id": 59,
+        "source_id": "60",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-21",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-21-ln_cd-b2e1abdabf.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-21-ar_ma-c30aaad807.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-21-ar_eg-517b06fff4.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-21-sw_ke-68ee0f410c.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:55-07:00"
+        }
+    },
+    {
+        "english": "How much does this cost?",
+        "french_bridge": "Combien ça coûte ?",
+        "meaning": "A shopping and travel phrase for asking the price.",
+        "lingala": "Yango ezali ntalo boni?",
+        "lingala_pronunciation": "Yango ezali ntalo boni?",
+        "darija": "شحال كيدير هادا؟",
+        "darija_transliteration": "chhal kaydir hada?",
+        "egyptian_arabic": "ده بكام؟",
+        "egyptian_transliteration": "da bekam?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Hii inagharimu kiasi gani?",
+        "swahili_pronunciation": "Hii inagharimu kiasi gani?",
+        "culture_note": "Pointing politely at the item can make this sentence easier to use while traveling.",
+        "id": 60,
+        "source_id": "61",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-22",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-22-ln_cd-f3126c3d55.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-22-ar_ma-f3e727aac5.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-22-ar_eg-5e3a1364f9.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-22-sw_ke-d0fafdffc2.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:23:58-07:00"
+        }
+    },
+    {
+        "english": "I forgot my phone.",
+        "french_bridge": "J’ai oublié mon téléphone.",
+        "meaning": "A useful sentence for explaining a common problem.",
+        "lingala": "Nabosani phone na ngai.",
+        "lingala_pronunciation": "Nabosani phone na ngai.",
+        "darija": "نسيت تيليفوني",
+        "darija_transliteration": "nsit tilifoni",
+        "egyptian_arabic": "نسيت موبايلي",
+        "egyptian_transliteration": "nesit mobayli",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nilisahau simu yangu.",
+        "swahili_pronunciation": "Nilisahau simu yangu.",
+        "culture_note": "Everyday problem sentences are easier to remember when connected to real routines.",
+        "id": 61,
+        "source_id": "62",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-23",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-23-ln_cd-d3bd42035a.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-23-ar_ma-38249be2ed.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-23-ar_eg-c3516a8947.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-23-sw_ke-a2cda9a556.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:02-07:00"
+        }
+    },
+    {
+        "english": "Thanks for your patience.",
+        "french_bridge": "Merci pour ta patience.",
+        "meaning": "A kind sentence for thanking someone who waited or understood.",
+        "lingala": "Matondo mingi mpo na motema molai na yo.",
+        "lingala_pronunciation": "Matondo mingi mpo na motema molai na yo.",
+        "darija": "شكرا على الصبر ديالك",
+        "darija_transliteration": "chokran 3la sbar dyalek",
+        "egyptian_arabic": "شكرا على صبرك",
+        "egyptian_transliteration": "shokran 3ala sabrak",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Asante kwa uvumilivu wako.",
+        "swahili_pronunciation": "Asante kwa uvumilivu wako.",
+        "culture_note": "Thank-you sentences work well at the end of requests or after a delay.",
+        "id": 62,
+        "source_id": "63",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-24",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-24-ln_cd-028ef45916.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-24-ar_ma-9565aa1088.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-24-ar_eg-4603b81806.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-24-sw_ke-0d83e156b9.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:06-07:00"
+        }
+    },
+    {
+        "english": "Let’s talk about it tomorrow.",
+        "french_bridge": "Parlons-en demain.",
+        "meaning": "A calm sentence for postponing a conversation.",
+        "lingala": "Nakolobela yango lobi.",
+        "lingala_pronunciation": "Nakolobela yango lobi.",
+        "darija": "نهضرو عليها غدّا",
+        "darija_transliteration": "nehdro 3liha ghedda",
+        "egyptian_arabic": "نتكلم عنها بكرة",
+        "egyptian_transliteration": "netkallem 3anha bokra",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Wacha tuzungumze juu yake kesho.",
+        "swahili_pronunciation": "Wacha tuzungumze juu yake kesho.",
+        "culture_note": "Time-setting phrases help make plans clear without sounding abrupt.",
+        "id": 63,
+        "source_id": "64",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-25",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-25-ln_cd-2fee9b130e.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-25-ar_ma-e249f80a1e.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-25-ar_eg-2bd93aadff.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-25-sw_ke-a4ed6f344b.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:09-07:00"
+        }
+    },
+    {
+        "english": "This tastes really good.",
+        "french_bridge": "C’est vraiment bon.",
+        "meaning": "A friendly sentence for complimenting food or a drink.",
+        "lingala": "Oyo ezali elɛngi mpenza.",
+        "lingala_pronunciation": "Oyo ezali elɛngi mpenza.",
+        "darija": "هادشي بنين بزّاف",
+        "darija_transliteration": "hadchi bnin bzaf",
+        "egyptian_arabic": "طعمه حلو أوي",
+        "egyptian_transliteration": "ta'mo helw awi",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Hii ina ladha nzuri sana.",
+        "swahili_pronunciation": "Hii ina ladha nzuri sana.",
+        "culture_note": "Food compliments are an easy way to practice warmth and gratitude.",
+        "id": 64,
+        "source_id": "65",
+        "pack": "africa-v1",
+        "publish_date": "2026-10-26",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-26-ln_cd-e4958ab5e8.mp3",
+            "ma": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-26-ar_ma-768f79b634.mp3",
+            "eg": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-26-ar_eg-5b411fda8a.mp3",
+            "sw": "/beyond-french/assets/audio/2026/10/francais-du-jour-2026-10-26-sw_ke-05b1d75571.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_by": 1,
+            "saved_at": "2026-08-23T17:35:50-07:00"
+        }
+    },
+    {
+        "english": "Welcome!",
+        "french_bridge": "Bienvenue !",
+        "meaning": "A practical greetings phrase for confident everyday conversation.",
+        "lingala": "Boyei malamu!",
+        "lingala_pronunciation": "Boyei malamu!",
+        "darija": "مرحبا!",
+        "darija_transliteration": "merhba!",
+        "egyptian_arabic": "أهلا وسهلا!",
+        "egyptian_transliteration": "ahlan wa sahlan!",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Karibu!",
+        "swahili_pronunciation": "Karibu!",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 65,
+        "source_id": "66",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-16",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-16-ln_cd-d52fe9c7eb.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-16-ar_ma-446d8b856f.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-16-ar_eg-5741b8b783.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-16-sw_ke-3925aaa2d2.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:19-07:00"
+        }
+    },
+    {
+        "english": "Good afternoon.",
+        "french_bridge": "Bon après-midi.",
+        "meaning": "A practical greetings phrase for confident everyday conversation.",
+        "lingala": "Mbote ya midi.",
+        "lingala_pronunciation": "Mbote ya midi.",
+        "darija": "مسا الخير",
+        "darija_transliteration": "msa lkhir",
+        "egyptian_arabic": "مساء الخير",
+        "egyptian_transliteration": "masa' el kheir",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Mchana mwema.",
+        "swahili_pronunciation": "Mchana mwema.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 66,
+        "source_id": "67",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-17",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-17-ln_cd-5a4866fb20.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-17-ar_ma-83f14fd73a.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-17-ar_eg-c8834f942a.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-17-sw_ke-0295934c59.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:21-07:00"
+        }
+    },
+    {
+        "english": "Sleep well.",
+        "french_bridge": "Dors bien.",
+        "meaning": "A practical greetings phrase for confident everyday conversation.",
+        "lingala": "Lala malamu.",
+        "lingala_pronunciation": "Lala malamu.",
+        "darija": "نعس مزيان",
+        "darija_transliteration": "n3as mzyan",
+        "egyptian_arabic": "نوم هادي",
+        "egyptian_transliteration": "noum hadi",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Kulala vizuri.",
+        "swahili_pronunciation": "Kulala vizuri.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 67,
+        "source_id": "68",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-18",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-18-ln_cd-ac337dba2d.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-18-ar_ma-b0ddd80534.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-18-ar_eg-ab992ce9a9.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-18-sw_ke-d7bd6e048d.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:24-07:00"
+        }
+    },
+    {
+        "english": "Have a nice weekend.",
+        "french_bridge": "Bon week-end.",
+        "meaning": "A practical greetings phrase for confident everyday conversation.",
+        "lingala": "Zala na nsuka ya poso malamu.",
+        "lingala_pronunciation": "Zala na nsuka ya poso malamu.",
+        "darija": "ويكاند زوين",
+        "darija_transliteration": "weekend zwin",
+        "egyptian_arabic": "ويك إند سعيد",
+        "egyptian_transliteration": "weekend sa3id",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Kuwa na wikendi njema.",
+        "swahili_pronunciation": "Kuwa na wikendi njema.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 68,
+        "source_id": "69",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-19",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-19-ln_cd-f86176102f.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-19-ar_ma-5d6825a512.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-19-ar_eg-a733692934.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-19-sw_ke-326e36fea2.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:28-07:00"
+        }
+    },
+    {
+        "english": "It is good to see you.",
+        "french_bridge": "Ça fait plaisir de te voir.",
+        "meaning": "A practical greetings phrase for confident everyday conversation.",
+        "lingala": "Nasepeli komona yo.",
+        "lingala_pronunciation": "Nasepeli komona yo.",
+        "darija": "توحّشناك",
+        "darija_transliteration": "tweheshnak",
+        "egyptian_arabic": "كويس إني شفتك",
+        "egyptian_transliteration": "kwayes enni shoftak",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ni vizuri kukuona.",
+        "swahili_pronunciation": "Ni vizuri kukuona.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 69,
+        "source_id": "70",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-20",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-20-ln_cd-4876bdeea9.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-20-ar_ma-dd70f78785.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-20-ar_eg-147cb5b75f.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-20-sw_ke-7d24aa6354.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:31-07:00"
+        }
+    },
+    {
+        "english": "How have you been?",
+        "french_bridge": "Comment vas-tu depuis ?",
+        "meaning": "A practical greetings phrase for confident everyday conversation.",
+        "lingala": "Ozalaki ndenge nini?",
+        "lingala_pronunciation": "Ozalaki ndenge nini?",
+        "darija": "كيداير هاد اليامات؟",
+        "darija_transliteration": "kidayr had liyamat?",
+        "egyptian_arabic": "أخبارك إيه اليومين دول؟",
+        "egyptian_transliteration": "akhbarak eh el youmein dol?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Umekuwaje?",
+        "swahili_pronunciation": "Umekuwaje?",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 70,
+        "source_id": "71",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-21",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-21-ln_cd-5679ebf778.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-21-ar_ma-6e7c1ea040.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-21-ar_eg-9eddce50bb.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-21-sw_ke-b90455613f.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:34-07:00"
+        }
+    },
+    {
+        "english": "Please come in.",
+        "french_bridge": "Entrez, s’il vous plaît.",
+        "meaning": "A practical greetings phrase for confident everyday conversation.",
+        "lingala": "Nasengi yo okota na kati.",
+        "lingala_pronunciation": "Nasengi yo okota na kati.",
+        "darija": "تفضّل دخل",
+        "darija_transliteration": "tfeddel dkhol",
+        "egyptian_arabic": "اتفضل ادخل",
+        "egyptian_transliteration": "etfaddal odkhol",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Tafadhali ingia.",
+        "swahili_pronunciation": "Tafadhali ingia.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 71,
+        "source_id": "72",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-22",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-22-ln_cd-be178d6bcd.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-22-ar_ma-17c3180c0d.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-22-ar_eg-75a5b25cb5.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-22-sw_ke-004d0bba68.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:38-07:00"
+        }
+    },
+    {
+        "english": "Make yourself at home.",
+        "french_bridge": "Fais comme chez toi.",
+        "meaning": "A practical greetings phrase for confident everyday conversation.",
+        "lingala": "Mibongisa yo moko na ndako.",
+        "lingala_pronunciation": "Mibongisa yo moko na ndako.",
+        "darija": "دير بحال دارك",
+        "darija_transliteration": "dir bhal darek",
+        "egyptian_arabic": "اعتبر البيت بيتك",
+        "egyptian_transliteration": "e'teber el beit beitak",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Jifanye nyumbani.",
+        "swahili_pronunciation": "Jifanye nyumbani.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 72,
+        "source_id": "73",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-23",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-23-ln_cd-e7a6d0a936.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-23-ar_ma-1801c89c6a.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-23-ar_eg-b2d6738d4a.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-23-sw_ke-a6de23e35f.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:41-07:00"
+        }
+    },
+    {
+        "english": "Give me a call.",
+        "french_bridge": "Appelle-moi.",
+        "meaning": "A practical greetings phrase for confident everyday conversation.",
+        "lingala": "Benga ngai.",
+        "lingala_pronunciation": "Benga ngai.",
+        "darija": "عيّط ليا",
+        "darija_transliteration": "3ayyet liya",
+        "egyptian_arabic": "كلّمني",
+        "egyptian_transliteration": "kallemni",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nipigie simu.",
+        "swahili_pronunciation": "Nipigie simu.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 73,
+        "source_id": "74",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-24",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-24-ln_cd-05e537df9a.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-24-ar_ma-f386fa5b6f.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-24-ar_eg-0d68c44a15.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-24-sw_ke-870f8053cb.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:44-07:00"
+        }
+    },
+    {
+        "english": "See you next week.",
+        "french_bridge": "À la semaine prochaine.",
+        "meaning": "A practical greetings phrase for confident everyday conversation.",
+        "lingala": "Tokomona yo na pɔsɔ ekoya.",
+        "lingala_pronunciation": "Tokomona yo na pɔsɔ ekoya.",
+        "darija": "نشوفك السيمانة الجاية",
+        "darija_transliteration": "nchoufek simana jaya",
+        "egyptian_arabic": "أشوفك الأسبوع الجاي",
+        "egyptian_transliteration": "ashoufak el osbou3 el gay",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Tukutane wiki ijayo.",
+        "swahili_pronunciation": "Tukutane wiki ijayo.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 74,
+        "source_id": "75",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-25",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-25-ln_cd-69c2405640.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-25-ar_ma-5d5d0332a0.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-25-ar_eg-31cfc20603.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-25-sw_ke-bcdcd81691.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:48-07:00"
+        }
+    },
+    {
+        "english": "What do you mean?",
+        "french_bridge": "Qu’est-ce que tu veux dire ?",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Olobi nini?",
+        "lingala_pronunciation": "Olobi nini?",
+        "darija": "شنو كتقصد؟",
+        "darija_transliteration": "chno katqsed?",
+        "egyptian_arabic": "قصدك إيه؟",
+        "egyptian_transliteration": "asdak eh?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Unamaanisha nini?",
+        "swahili_pronunciation": "Unamaanisha nini?",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 75,
+        "source_id": "76",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-26",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-26-ln_cd-f111d700f6.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-26-ar_ma-2272877dc0.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-26-ar_eg-3d37112d60.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-26-sw_ke-6ba34aa811.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:51-07:00"
+        }
+    },
+    {
+        "english": "I have a question.",
+        "french_bridge": "J’ai une question.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Nazali na motuna moko.",
+        "lingala_pronunciation": "Nazali na motuna moko.",
+        "darija": "عندي واحد السؤال",
+        "darija_transliteration": "3andi wahed soual",
+        "egyptian_arabic": "عندي سؤال",
+        "egyptian_transliteration": "3andi soual",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nina swali.",
+        "swahili_pronunciation": "Nina swali.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 76,
+        "source_id": "77",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-27",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-27-ln_cd-b2e3ea89b1.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-27-ar_ma-3026234640.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-27-ar_eg-a3de9ea601.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-27-sw_ke-f6dfa6cddf.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:54-07:00"
+        }
+    },
+    {
+        "english": "That is interesting.",
+        "french_bridge": "C’est intéressant.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Ezali likambo ya kosepelisa.",
+        "lingala_pronunciation": "Ezali likambo ya kosepelisa.",
+        "darija": "هادي ممتعة",
+        "darija_transliteration": "hadi momti3a",
+        "egyptian_arabic": "دي حاجة شيّقة",
+        "egyptian_transliteration": "di haga shayeqa",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Hiyo inavutia.",
+        "swahili_pronunciation": "Hiyo inavutia.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 77,
+        "source_id": "78",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-28",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-28-ln_cd-aebda87be4.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-28-ar_ma-14f7165174.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-28-ar_eg-6fe774fcb5.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-28-sw_ke-36c2142c66.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:24:57-07:00"
+        }
+    },
+    {
+        "english": "I think so.",
+        "french_bridge": "Je pense que oui.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Namoni ete.",
+        "lingala_pronunciation": "Namoni ete.",
+        "darija": "كنظن آه",
+        "darija_transliteration": "kanden ah",
+        "egyptian_arabic": "أظن آه",
+        "egyptian_transliteration": "azon ah",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nadhani hivyo.",
+        "swahili_pronunciation": "Nadhani hivyo.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 78,
+        "source_id": "79",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-29",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-29-ln_cd-a12d6ad58e.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-29-ar_ma-307eb758c2.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-29-ar_eg-610248ba21.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-29-sw_ke-96fee5b679.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:00-07:00"
+        }
+    },
+    {
+        "english": "I do not think so.",
+        "french_bridge": "Je ne pense pas.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Nakanisi te.",
+        "lingala_pronunciation": "Nakanisi te.",
+        "darija": "ما كنظنش",
+        "darija_transliteration": "ma kandench",
+        "egyptian_arabic": "ما أظنش",
+        "egyptian_transliteration": "ma azonsh",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Sidhani hivyo.",
+        "swahili_pronunciation": "Sidhani hivyo.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 79,
+        "source_id": "80",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-30",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-30-ln_cd-0597dd9413.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-30-ar_ma-4aacd72a05.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-30-ar_eg-fe9228dc00.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-30-sw_ke-dff235f92c.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:03-07:00"
+        }
+    },
+    {
+        "english": "That is a good idea.",
+        "french_bridge": "C’est une bonne idée.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Wana ezali likanisi ya malamu.",
+        "lingala_pronunciation": "Wana ezali likanisi ya malamu.",
+        "darija": "فكرة زوينة هادي",
+        "darija_transliteration": "fikra zwina hadi",
+        "egyptian_arabic": "فكرة كويسة",
+        "egyptian_transliteration": "fikra kowayesa",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Hilo ni wazo nzuri.",
+        "swahili_pronunciation": "Hilo ni wazo nzuri.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 80,
+        "source_id": "81",
+        "pack": "africa-v1",
+        "publish_date": "2026-08-31",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-31-ln_cd-f1cb2a1314.mp3",
+            "ma": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-31-ar_ma-377e72dc2c.mp3",
+            "eg": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-31-ar_eg-3a4657ca5a.mp3",
+            "sw": "/beyond-french/assets/audio/2026/08/francais-du-jour-2026-08-31-sw_ke-c0147c4ad6.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:06-07:00"
+        }
+    },
+    {
+        "english": "I am not sure.",
+        "french_bridge": "Je ne suis pas sûr.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Nayebi mpenza te.",
+        "lingala_pronunciation": "Nayebi mpenza te.",
+        "darija": "ما متأكّدش",
+        "darija_transliteration": "ma mtaakedch",
+        "egyptian_arabic": "مش متأكد",
+        "egyptian_transliteration": "mesh mota'akked",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Sina uhakika.",
+        "swahili_pronunciation": "Sina uhakika.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 81,
+        "source_id": "82",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-01",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-01-ln_cd-ae0ba5c75c.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-01-ar_ma-0062550047.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-01-ar_eg-cfaefdc62c.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-01-sw_ke-581799cfc5.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:09-07:00"
+        }
+    },
+    {
+        "english": "Can you explain it?",
+        "french_bridge": "Peux-tu l’expliquer ?",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Okoki kolimbola yango?",
+        "lingala_pronunciation": "Okoki kolimbola yango?",
+        "darija": "تقدر تشرحها؟",
+        "darija_transliteration": "tqder techre7ha?",
+        "egyptian_arabic": "ممكن تشرحها؟",
+        "egyptian_transliteration": "momken teshre7ha?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Je, unaweza kuelezea?",
+        "swahili_pronunciation": "Je, unaweza kuelezea?",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 82,
+        "source_id": "83",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-02",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-02-ln_cd-871888299c.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-02-ar_ma-f3329e983b.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-02-ar_eg-6b4ada189d.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-02-sw_ke-7949a5860b.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:12-07:00"
+        }
+    },
+    {
+        "english": "What happened?",
+        "french_bridge": "Qu’est-ce qui s’est passé ?",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Nini esalemaki?",
+        "lingala_pronunciation": "Nini esalemaki?",
+        "darija": "شنو وقع؟",
+        "darija_transliteration": "chno wqa3?",
+        "egyptian_arabic": "إيه اللي حصل؟",
+        "egyptian_transliteration": "eh elli hasal?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nini kimetokea?",
+        "swahili_pronunciation": "Nini kimetokea?",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 83,
+        "source_id": "84",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-03",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-03-ln_cd-578b4f4ae7.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-03-ar_ma-0897b7ea32.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-03-ar_eg-4b924c3dff.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-03-sw_ke-619203fec1.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:15-07:00"
+        }
+    },
+    {
+        "english": "Everything is fine.",
+        "french_bridge": "Tout va bien.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Makambo nyonso ezali malamu.",
+        "lingala_pronunciation": "Makambo nyonso ezali malamu.",
+        "darija": "كلشي مزيان",
+        "darija_transliteration": "kolchi mzyan",
+        "egyptian_arabic": "كله تمام",
+        "egyptian_transliteration": "kollo tamam",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Kila kitu kiko sawa.",
+        "swahili_pronunciation": "Kila kitu kiko sawa.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 84,
+        "source_id": "85",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-04",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-04-ln_cd-243841f3a4.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-04-ar_ma-b12efd035b.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-04-ar_eg-afd13d1a13.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-04-sw_ke-9df59878f0.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:18-07:00"
+        }
+    },
+    {
+        "english": "I am listening.",
+        "french_bridge": "Je t’écoute.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Nazali koyoka.",
+        "lingala_pronunciation": "Nazali koyoka.",
+        "darija": "راني كنسمع",
+        "darija_transliteration": "rani kansme3",
+        "egyptian_arabic": "أنا سامعك",
+        "egyptian_transliteration": "ana same'ak",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ninasikiliza.",
+        "swahili_pronunciation": "Ninasikiliza.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 85,
+        "source_id": "86",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-05",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-05-ln_cd-7b95c2bccc.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-05-ar_ma-906fd32b7d.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-05-ar_eg-909d6fa350.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-05-sw_ke-b73f1c61bf.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:21-07:00"
+        }
+    },
+    {
+        "english": "Tell me more.",
+        "french_bridge": "Dis-m’en plus.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Yebisá ngai makambo mosusu.",
+        "lingala_pronunciation": "Yebisá ngai makambo mosusu.",
+        "darija": "عاود ليا كتر",
+        "darija_transliteration": "3awed liya kter",
+        "egyptian_arabic": "احكيلي أكتر",
+        "egyptian_transliteration": "ehkili aktar",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Niambie zaidi.",
+        "swahili_pronunciation": "Niambie zaidi.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 86,
+        "source_id": "87",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-06",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-06-ln_cd-684713fd65.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-06-ar_ma-4a2571ac4a.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-06-ar_eg-6ad9850d5f.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-06-sw_ke-edb26fab4a.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:24-07:00"
+        }
+    },
+    {
+        "english": "Could you write it down?",
+        "french_bridge": "Pouvez-vous l’écrire ?",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Okoki kokoma yango?",
+        "lingala_pronunciation": "Okoki kokoma yango?",
+        "darija": "تقدر تكتبها؟",
+        "darija_transliteration": "tqder tektebha?",
+        "egyptian_arabic": "ممكن تكتبها؟",
+        "egyptian_transliteration": "momken tektebha?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Unaweza kuiandika?",
+        "swahili_pronunciation": "Unaweza kuiandika?",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 87,
+        "source_id": "88",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-07",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-07-ln_cd-dbeb37ddcc.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-07-ar_ma-725be2185f.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-07-ar_eg-43fb546afb.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-07-sw_ke-e808e3d5c3.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:27-07:00"
+        }
+    },
+    {
+        "english": "How do you say this in French?",
+        "french_bridge": "Comment dit-on cela en français ?",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Yo moko olobaka yango na français ndenge nini ?",
+        "lingala_pronunciation": "Yo moko olobaka yango na français ndenge nini ?",
+        "darija": "كيفاش كنقولو هادي بالفرونسي؟",
+        "darija_transliteration": "kifach kangolo hadi bel fransi?",
+        "egyptian_arabic": "بتتقال إزاي بالفرنساوي؟",
+        "egyptian_transliteration": "bette'al ezzay bel faransawi?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Unasemaje hivi kwa Kifaransa?",
+        "swahili_pronunciation": "Unasemaje hivi kwa Kifaransa?",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 88,
+        "source_id": "89",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-08",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-08-ln_cd-799c96ca14.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-08-ar_ma-313a6e9198.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-08-ar_eg-b3b1417ca6.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-08-sw_ke-cc47da6cf5.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:31-07:00"
+        }
+    },
+    {
+        "english": "What does this word mean?",
+        "french_bridge": "Que veut dire ce mot ?",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Liloba yango elimboli nini?",
+        "lingala_pronunciation": "Liloba yango elimboli nini?",
+        "darija": "شنو كتعني هاد الكلمة؟",
+        "darija_transliteration": "chno kat3ni had lkelma?",
+        "egyptian_arabic": "الكلمة دي معناها إيه؟",
+        "egyptian_transliteration": "el kelma di ma'naha eh?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Neno hili linamaanisha nini?",
+        "swahili_pronunciation": "Neno hili linamaanisha nini?",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 89,
+        "source_id": "90",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-09",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-09-ln_cd-0185533821.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-09-ar_ma-68761b07ab.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-09-ar_eg-5c152a97e9.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-09-sw_ke-1a6fe8888c.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:34-07:00"
+        }
+    },
+    {
+        "english": "I am learning French.",
+        "french_bridge": "J’apprends le français.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "nayekoli francais.",
+        "lingala_pronunciation": "nayekoli francais.",
+        "darija": "كنتعلّم الفرونسي",
+        "darija_transliteration": "kanta3llem fransi",
+        "egyptian_arabic": "بتعلم فرنساوي",
+        "egyptian_transliteration": "bat'allem faransawi",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ninajifunza Kifaransa.",
+        "swahili_pronunciation": "Ninajifunza Kifaransa.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 90,
+        "source_id": "91",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-10",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-10-ln_cd-f39ea59c48.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-10-ar_ma-1b9a52058a.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-10-ar_eg-78839af196.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-10-sw_ke-bd6cad18f8.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:38-07:00"
+        }
+    },
+    {
+        "english": "I need more practice.",
+        "french_bridge": "J’ai besoin de plus de pratique.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Nazali na mposa ya exercices mingi.",
+        "lingala_pronunciation": "Nazali na mposa ya exercices mingi.",
+        "darija": "خاصني نتمرّن كتر",
+        "darija_transliteration": "khasni ntmarren kter",
+        "egyptian_arabic": "محتاج أتمرن أكتر",
+        "egyptian_transliteration": "mehtag atmarren aktar",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ninahitaji mazoezi zaidi.",
+        "swahili_pronunciation": "Ninahitaji mazoezi zaidi.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 91,
+        "source_id": "92",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-11",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-11-ln_cd-50e3e974a1.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-11-ar_ma-0cd21dd6e3.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-11-ar_eg-6dea738c16.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-11-sw_ke-4c2230c74c.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:41-07:00"
+        }
+    },
+    {
+        "english": "Please correct me.",
+        "french_bridge": "Corrigez-moi, s’il vous plaît.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Nasengi osembola ngai.",
+        "lingala_pronunciation": "Nasengi osembola ngai.",
+        "darija": "صحّح ليا عافاك",
+        "darija_transliteration": "sehah liya afak",
+        "egyptian_arabic": "صحّحلي لو سمحت",
+        "egyptian_transliteration": "sahahli law samaht",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Tafadhali nisahihishe.",
+        "swahili_pronunciation": "Tafadhali nisahihishe.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 92,
+        "source_id": "93",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-12",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-12-ln_cd-0fbf7a4199.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-12-ar_ma-6f0a2d6793.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-12-ar_eg-28fd0dbd7d.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-12-sw_ke-1ec55b28a7.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:45-07:00"
+        }
+    },
+    {
+        "english": "Let me think.",
+        "french_bridge": "Laisse-moi réfléchir.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Tika ngai nakanisa.",
+        "lingala_pronunciation": "Tika ngai nakanisa.",
+        "darija": "خلّيني نفكّر",
+        "darija_transliteration": "khellini nfekker",
+        "egyptian_arabic": "سيبني أفكّر",
+        "egyptian_transliteration": "sebni afakkar",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Acha nifikirie.",
+        "swahili_pronunciation": "Acha nifikirie.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 93,
+        "source_id": "94",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-13",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-13-ln_cd-237c841b10.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-13-ar_ma-18eaeaa163.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-13-ar_eg-995dabed4d.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-13-sw_ke-bcd4d03ee0.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:48-07:00"
+        }
+    },
+    {
+        "english": "I will try again.",
+        "french_bridge": "Je vais réessayer.",
+        "meaning": "A practical conversation phrase for confident everyday conversation.",
+        "lingala": "Nakomeka lisusu.",
+        "lingala_pronunciation": "Nakomeka lisusu.",
+        "darija": "غادي نعاود نجرّب",
+        "darija_transliteration": "ghadi n3awed njarreb",
+        "egyptian_arabic": "هحاول تاني",
+        "egyptian_transliteration": "hahawel tani",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Nitajaribu tena.",
+        "swahili_pronunciation": "Nitajaribu tena.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 94,
+        "source_id": "95",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-14",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-14-ln_cd-0b8d864d3c.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-14-ar_ma-e0a13b9867.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-14-ar_eg-80b2f6eba6.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-14-sw_ke-a50915dec6.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:51-07:00"
+        }
+    },
+    {
+        "english": "Where is the train station?",
+        "french_bridge": "Où est la gare ?",
+        "meaning": "A practical travel phrase for confident everyday conversation.",
+        "lingala": "Nzela ya train ezali wapi?",
+        "lingala_pronunciation": "Nzela ya train ezali wapi?",
+        "darija": "فين محطة التران؟",
+        "darija_transliteration": "fin mahattat tran?",
+        "egyptian_arabic": "فين محطة القطر؟",
+        "egyptian_transliteration": "fein mahattet el atr?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Kituo cha gari moshi kiko wapi?",
+        "swahili_pronunciation": "Kituo cha gari moshi kiko wapi?",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 95,
+        "source_id": "96",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-15",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-15-ln_cd-291a7b68ce.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-15-ar_ma-8ce62c94b0.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-15-ar_eg-ec439ebb24.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-15-sw_ke-1390d27321.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:55-07:00"
+        }
+    },
+    {
+        "english": "I need a taxi.",
+        "french_bridge": "J’ai besoin d’un taxi.",
+        "meaning": "A practical travel phrase for confident everyday conversation.",
+        "lingala": "Nazali na mposa ya taxi.",
+        "lingala_pronunciation": "Nazali na mposa ya taxi.",
+        "darija": "خاصني طاكسي",
+        "darija_transliteration": "khasni taxi",
+        "egyptian_arabic": "محتاج تاكسي",
+        "egyptian_transliteration": "mehtag taxi",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Ninahitaji teksi.",
+        "swahili_pronunciation": "Ninahitaji teksi.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 96,
+        "source_id": "97",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-16",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-16-ln_cd-87dd0aaaff.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-16-ar_ma-90ae9d6ae4.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-16-ar_eg-5ead9b404b.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-16-sw_ke-5132e2cd3d.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:25:58-07:00"
+        }
+    },
+    {
+        "english": "Please take me to this address.",
+        "french_bridge": "Conduisez-moi à cette adresse, s’il vous plaît.",
+        "meaning": "A practical travel phrase for confident everyday conversation.",
+        "lingala": "Nabondeli yo, mema ngai na adresse oyo.",
+        "lingala_pronunciation": "Nabondeli yo, mema ngai na adresse oyo.",
+        "darija": "دّيني لهاد العنوان عافاك",
+        "darija_transliteration": "ddini lhad l3onwan afak",
+        "egyptian_arabic": "ودّيني للعنوان ده لو سمحت",
+        "egyptian_transliteration": "waddini lel 3onwan da law samaht",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Tafadhali nipeleke kwenye anwani hii.",
+        "swahili_pronunciation": "Tafadhali nipeleke kwenye anwani hii.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 97,
+        "source_id": "98",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-17",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-17-ln_cd-0313952d8e.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-17-ar_ma-154e2f0cf6.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-17-ar_eg-348295757d.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-17-sw_ke-195b8eecf7.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:26:02-07:00"
+        }
+    },
+    {
+        "english": "How long does it take?",
+        "french_bridge": "Combien de temps faut-il ?",
+        "meaning": "A practical travel phrase for confident everyday conversation.",
+        "lingala": "Ekozwa ntango boni?",
+        "lingala_pronunciation": "Ekozwa ntango boni?",
+        "darija": "شحال ديال الوقت كتاخد؟",
+        "darija_transliteration": "chhal dyal lwakt katakhod?",
+        "egyptian_arabic": "بتاخد وقت قد إيه؟",
+        "egyptian_transliteration": "betakhod wa't add eh?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Inachukua muda gani?",
+        "swahili_pronunciation": "Inachukua muda gani?",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 98,
+        "source_id": "99",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-18",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-18-ln_cd-6f695d9b03.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-18-ar_ma-309768d781.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-18-ar_eg-bffb57dac0.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-18-sw_ke-ee8863ea9a.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:26:05-07:00"
+        }
+    },
+    {
+        "english": "Is it far from here?",
+        "french_bridge": "C’est loin d’ici ?",
+        "meaning": "A practical travel phrase for confident everyday conversation.",
+        "lingala": "Ezali mosika awa?",
+        "lingala_pronunciation": "Ezali mosika awa?",
+        "darija": "واش بعيدة من هنا؟",
+        "darija_transliteration": "wach b3ida men hna?",
+        "egyptian_arabic": "هي بعيدة من هنا؟",
+        "egyptian_transliteration": "hiya be'ida men hena?",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Je, ni mbali na hapa?",
+        "swahili_pronunciation": "Je, ni mbali na hapa?",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 99,
+        "source_id": "100",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-19",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-19-ln_cd-5cf9cefe7b.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-19-ar_ma-e544fd851f.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-19-ar_eg-66e49b4a91.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-19-sw_ke-9ae6454440.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:26:08-07:00"
+        }
+    },
+    {
+        "english": "Turn left.",
+        "french_bridge": "Tournez à gauche.",
+        "meaning": "A practical travel phrase for confident everyday conversation.",
+        "lingala": "Baluka na lobɔkɔ ya mwasi.",
+        "lingala_pronunciation": "Baluka na lobɔkɔ ya mwasi.",
+        "darija": "دور على الليسر",
+        "darija_transliteration": "dour 3la lliser",
+        "egyptian_arabic": "حوّد شمال",
+        "egyptian_transliteration": "hawwed shemal",
+        "dialect_model": "meta-ai-batch-2026-08-23",
+        "swahili": "Pinduka kushoto.",
+        "swahili_pronunciation": "Pinduka kushoto.",
+        "culture_note": "Practice this phrase aloud, then use it in a short conversation of your own.",
+        "id": 100,
+        "source_id": "101",
+        "pack": "africa-v1",
+        "publish_date": "2026-09-20",
+        "translation_policy": "azure-plus-meta-dialects-v1",
+        "azure_translation_accepted": true,
+        "native_reviewed": false,
+        "audio_urls": {
+            "ln": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-20-ln_cd-6bbcebc513.mp3",
+            "ma": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-20-ar_ma-cd1a864280.mp3",
+            "eg": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-20-ar_eg-7da0f6200e.mp3",
+            "sw": "/beyond-french/assets/audio/2026/09/francais-du-jour-2026-09-20-sw_ke-33264e9b79.mp3"
+        },
+        "audio_voices": {
+            "ln": "hpp4J3VqNfWAUOO0d1Us",
+            "ma": "ar-MA-MounaNeural",
+            "eg": "ar-EG-ShakirNeural",
+            "sw": "sw-KE-ZuriNeural"
+        },
+        "audio_providers": {
+            "ln": "elevenlabs",
+            "ma": "azure",
+            "eg": "azure",
+            "sw": "azure"
+        },
+        "generator": {
+            "version": "1.3.0",
+            "translation": "azure-plus-meta-dialects",
+            "saved_at": "2026-08-23T16:28:38-07:00"
+        }
+    }
+]
