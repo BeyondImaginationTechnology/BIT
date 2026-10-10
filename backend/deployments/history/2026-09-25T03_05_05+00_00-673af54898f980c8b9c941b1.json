@@ -1,0 +1,17 @@
+{
+    "request": {
+        "id": "673af54898f980c8b9c941b1",
+        "branch": "main",
+        "requested_at": "2026-09-25T03:04:45+00:00",
+        "requested_by_id": 1,
+        "requested_by": "rosiergreg@gmail.com"
+    },
+    "result": "failed",
+    "branch": "main",
+    "commit": "e5a4f0c3fe87d1fc1d0a90c707f17e433a547511",
+    "started_at": "2026-09-25T03:05:03+00:00",
+    "finished_at": "2026-09-25T03:05:05+00:00",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Refusing to deploy a repository with local changes or untracked files.\n"
+}

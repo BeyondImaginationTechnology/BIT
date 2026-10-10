@@ -1,0 +1,31 @@
+{
+  "name": "needle-bot-beyond-tattoo-stencil-editor",
+  "version": "0.1",
+  "scope": "beyond-tattoo",
+  "assistant": "needle-bot",
+  "target_app": "beyond-tattoo",
+  "status": "approved_for_retrieval",
+  "base_revision": "5e974800ff80ccace2b4c8b61a89a38f6679877b",
+  "dataset": "needle-bot-beyond-tattoo-stencil-editor-v0.1.jsonl",
+  "sources": [
+    {
+      "path": "beyond-tattoo/stencil-editor.php",
+      "sha256": "83F84EB1A6527B6CEB6702E9A72E9A86AC41574AE3C5F06880932427A20BFB74"
+    },
+    {
+      "path": "JaguarApple/Sources/JaguarDrawStudioView.swift",
+      "sha256": "DB299613129B6D3D71CBE753D8916FE18B8FC8EDE27509F17B201B92083A3AC3"
+    },
+    {
+      "path": "JaguarApple/Sources/RootView.swift",
+      "sha256": "AC52EF3481531629956A03683E56D38DC2B1F61C52AF2DD4B2B3861EDB6C365A"
+    },
+    {
+      "path": "JaguarApple/project.yml",
+      "sha256": "64516AF4D47649F130348F33A98595089E3F95F90EED1A74A55F21FD6819F2FE"
+    }
+  ],
+  "created_at": "2026-09-26",
+  "reviewed_at": "2026-10-04",
+  "training_status": "approved by product owner against the pinned source revision; eligible for a separate Needle Bot retrieval or adapter experiment, but not connected to a live endpoint"
+}

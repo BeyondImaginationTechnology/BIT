@@ -1,0 +1,950 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		300000000000000000000001 /* AcademyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000001 /* AcademyView.swift */; };
+		300000000000000000000002 /* BibleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000002 /* BibleView.swift */; };
+		300000000000000000000003 /* BreatheView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000003 /* BreatheView.swift */; };
+		300000000000000000000004 /* DailyBreathApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000004 /* DailyBreathApp.swift */; };
+		300000000000000000000005 /* DailyBreathStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000005 /* DailyBreathStore.swift */; };
+		300000000000000000000006 /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000006 /* JournalView.swift */; };
+		300000000000000000000007 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000007 /* Models.swift */; };
+		300000000000000000000008 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000008 /* RootView.swift */; };
+		300000000000000000000009 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000009 /* TodayView.swift */; };
+		300000000000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000010 /* Assets.xcassets */; };
+		300000000000000000000011 /* DailyBreathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000011 /* DailyBreathTests.swift */; };
+		300000000000000000000012 /* engwebp_vpl.txt in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000014 /* engwebp_vpl.txt */; };
+		300000000000000000000013 /* DailyBreathClipApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000015 /* DailyBreathClipApp.swift */; };
+		300000000000000000000014 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000010 /* Assets.xcassets */; };
+		300000000000000000000015 /* The Daily Breath Clip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = 100000000000000000000016 /* The Daily Breath Clip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		300000000000000000000016 /* DailyBreathTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000017 /* DailyBreathTheme.swift */; };
+		300000000000000000000018 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000018 /* LaunchScreen.storyboard */; };
+		300000000000000000000019 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000020 /* NotificationService.swift */; };
+		300000000000000000000020 /* ReminderSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000021 /* ReminderSettingsView.swift */; };
+		300000000000000000000022 /* daily-verses.json in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000023 /* daily-verses.json */; };
+		300000000000000000000023 /* daily-devotionals.json in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000024 /* daily-devotionals.json */; };
+		300000000000000000000024 /* recovery-challenges.json in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000025 /* recovery-challenges.json */; };
+		300000000000000000000025 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000026 /* PrivacyInfo.xcprivacy */; };
+		300000000000000000000026 /* daily-verses.json in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000023 /* daily-verses.json */; };
+		300000000000000000000027 /* FeatureViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000028 /* FeatureViews.swift */; };
+		300000000000000000000028 /* DailyBreathWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000030 /* DailyBreathWidget.swift */; };
+		300000000000000000000029 /* daily-verses.json in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000023 /* daily-verses.json */; };
+		300000000000000000000030 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000033 /* PrivacyInfo.xcprivacy */; };
+		300000000000000000000031 /* Daily Breath Widget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 100000000000000000000032 /* Daily Breath Widget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		300000000000000000000032 /* InterfaithScripture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000035 /* InterfaithScripture.swift */; };
+		300000000000000000000033 /* ScriptureLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000036 /* ScriptureLibraryView.swift */; };
+		300000000000000000000034 /* quran-pickthall-vpl.txt in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000037 /* quran-pickthall-vpl.txt */; };
+		300000000000000000000035 /* fraLSG_vpl.txt in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000038 /* fraLSG_vpl.txt */; };
+		300000000000000000000036 /* spaRV1909_vpl.txt in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000039 /* spaRV1909_vpl.txt */; };
+		300000000000000000000037 /* heb_vpl.txt in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000040 /* heb_vpl.txt */; };
+		300000000000000000000038 /* quran-ar.json in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000041 /* quran-ar.json */; };
+		300000000000000000000040 /* QURAN_JSON_LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000043 /* QURAN_JSON_LICENSE.txt */; };
+		300000000000000000000041 /* SCRIPTURE_SOURCES.md in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000044 /* SCRIPTURE_SOURCES.md */; };
+		300000000000000000000042 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000045 /* AppLanguage.swift */; };
+		300000000000000000000043 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000049 /* Localizable.strings */; };
+		300000000000000000000044 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000049 /* Localizable.strings */; };
+		300000000000000000000045 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000049 /* Localizable.strings */; };
+		300000000000000000000046 /* BeyondIDAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000050 /* BeyondIDAuth.swift */; };
+		300000000000000000000047 /* JaguarScriptureChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000051 /* JaguarScriptureChatView.swift */; };
+		300000000000000000000048 /* DailyBreathTriviaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000052 /* DailyBreathTriviaView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		400000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 111111111111111111111111;
+			remoteInfo = TheDailyBreath;
+		};
+		400000000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 333333333333333333333333;
+			remoteInfo = TheDailyBreathClip;
+		};
+		400000000000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 444444444444444444444444;
+			remoteInfo = DailyBreathWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		600000000000000000000006 /* Embed App Clips */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 16;
+			files = (
+				300000000000000000000015 /* The Daily Breath Clip.app in Embed App Clips */,
+			);
+			name = "Embed App Clips";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000009 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				300000000000000000000031 /* Daily Breath Widget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		100000000000000000000001 /* AcademyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcademyView.swift; sourceTree = "<group>"; };
+		100000000000000000000002 /* BibleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleView.swift; sourceTree = "<group>"; };
+		100000000000000000000003 /* BreatheView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreatheView.swift; sourceTree = "<group>"; };
+		100000000000000000000004 /* DailyBreathApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathApp.swift; sourceTree = "<group>"; };
+		100000000000000000000005 /* DailyBreathStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathStore.swift; sourceTree = "<group>"; };
+		100000000000000000000006 /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalView.swift; sourceTree = "<group>"; };
+		100000000000000000000007 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		100000000000000000000008 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		100000000000000000000009 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		100000000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		100000000000000000000011 /* DailyBreathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathTests.swift; sourceTree = "<group>"; };
+		100000000000000000000012 /* The Daily Breath.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "The Daily Breath.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000013 /* TheDailyBreathTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TheDailyBreathTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000014 /* engwebp_vpl.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = engwebp_vpl.txt; sourceTree = "<group>"; };
+		100000000000000000000015 /* DailyBreathClipApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathClipApp.swift; sourceTree = "<group>"; };
+		100000000000000000000016 /* The Daily Breath Clip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "The Daily Breath Clip.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000017 /* DailyBreathTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathTheme.swift; sourceTree = "<group>"; };
+		100000000000000000000018 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		100000000000000000000019 /* TheDailyBreathClip.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TheDailyBreathClip.entitlements; sourceTree = "<group>"; };
+		100000000000000000000020 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		100000000000000000000021 /* ReminderSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderSettingsView.swift; sourceTree = "<group>"; };
+		100000000000000000000023 /* daily-verses.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "daily-verses.json"; sourceTree = "<group>"; };
+		100000000000000000000024 /* daily-devotionals.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "daily-devotionals.json"; sourceTree = "<group>"; };
+		100000000000000000000025 /* recovery-challenges.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "recovery-challenges.json"; sourceTree = "<group>"; };
+		100000000000000000000026 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		100000000000000000000027 /* TheDailyBreath.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TheDailyBreath.entitlements; sourceTree = "<group>"; };
+		100000000000000000000028 /* FeatureViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureViews.swift; sourceTree = "<group>"; };
+		100000000000000000000029 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		100000000000000000000030 /* DailyBreathWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathWidget.swift; sourceTree = "<group>"; };
+		100000000000000000000031 /* DailyBreathWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DailyBreathWidget.entitlements; sourceTree = "<group>"; };
+		100000000000000000000032 /* Daily Breath Widget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Daily Breath Widget.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000033 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		100000000000000000000034 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		100000000000000000000035 /* InterfaithScripture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaithScripture.swift; sourceTree = "<group>"; };
+		100000000000000000000036 /* ScriptureLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptureLibraryView.swift; sourceTree = "<group>"; };
+		100000000000000000000037 /* quran-pickthall-vpl.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "quran-pickthall-vpl.txt"; sourceTree = "<group>"; };
+		100000000000000000000038 /* fraLSG_vpl.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = fraLSG_vpl.txt; sourceTree = "<group>"; };
+		100000000000000000000039 /* spaRV1909_vpl.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = spaRV1909_vpl.txt; sourceTree = "<group>"; };
+		100000000000000000000040 /* heb_vpl.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = heb_vpl.txt; sourceTree = "<group>"; };
+		100000000000000000000041 /* quran-ar.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "quran-ar.json"; sourceTree = "<group>"; };
+		100000000000000000000043 /* QURAN_JSON_LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = QURAN_JSON_LICENSE.txt; sourceTree = "<group>"; };
+		100000000000000000000044 /* SCRIPTURE_SOURCES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SCRIPTURE_SOURCES.md; sourceTree = "<group>"; };
+		100000000000000000000045 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
+		100000000000000000000046 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		100000000000000000000047 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		100000000000000000000048 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		100000000000000000000050 /* BeyondIDAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeyondIDAuth.swift; sourceTree = "<group>"; };
+		100000000000000000000051 /* JaguarScriptureChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JaguarScriptureChatView.swift; sourceTree = "<group>"; };
+		100000000000000000000052 /* DailyBreathTriviaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathTriviaView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		500000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		500000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		500000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		500000000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		200000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000002 /* Sources */,
+				200000000000000000000006 /* AppClip */,
+				200000000000000000000007 /* Widget */,
+				200000000000000000000003 /* Resources */,
+				200000000000000000000004 /* Tests */,
+				200000000000000000000005 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		200000000000000000000002 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000050 /* BeyondIDAuth.swift */,
+				100000000000000000000045 /* AppLanguage.swift */,
+				100000000000000000000001 /* AcademyView.swift */,
+				100000000000000000000002 /* BibleView.swift */,
+				100000000000000000000003 /* BreatheView.swift */,
+				100000000000000000000004 /* DailyBreathApp.swift */,
+				100000000000000000000005 /* DailyBreathStore.swift */,
+				100000000000000000000052 /* DailyBreathTriviaView.swift */,
+				100000000000000000000017 /* DailyBreathTheme.swift */,
+				100000000000000000000028 /* FeatureViews.swift */,
+				100000000000000000000029 /* Info.plist */,
+				100000000000000000000035 /* InterfaithScripture.swift */,
+				100000000000000000000006 /* JournalView.swift */,
+				100000000000000000000051 /* JaguarScriptureChatView.swift */,
+				100000000000000000000007 /* Models.swift */,
+				100000000000000000000020 /* NotificationService.swift */,
+				100000000000000000000021 /* ReminderSettingsView.swift */,
+				100000000000000000000008 /* RootView.swift */,
+				100000000000000000000036 /* ScriptureLibraryView.swift */,
+				100000000000000000000009 /* TodayView.swift */,
+				100000000000000000000027 /* TheDailyBreath.entitlements */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		200000000000000000000003 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000049 /* Localizable.strings */,
+				100000000000000000000010 /* Assets.xcassets */,
+				100000000000000000000014 /* engwebp_vpl.txt */,
+				100000000000000000000018 /* LaunchScreen.storyboard */,
+				100000000000000000000023 /* daily-verses.json */,
+				100000000000000000000024 /* daily-devotionals.json */,
+				100000000000000000000025 /* recovery-challenges.json */,
+				100000000000000000000026 /* PrivacyInfo.xcprivacy */,
+				100000000000000000000037 /* quran-pickthall-vpl.txt */,
+				100000000000000000000038 /* fraLSG_vpl.txt */,
+				100000000000000000000039 /* spaRV1909_vpl.txt */,
+				100000000000000000000040 /* heb_vpl.txt */,
+				100000000000000000000041 /* quran-ar.json */,
+				100000000000000000000043 /* QURAN_JSON_LICENSE.txt */,
+				100000000000000000000044 /* SCRIPTURE_SOURCES.md */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		200000000000000000000004 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000011 /* DailyBreathTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		200000000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000012 /* The Daily Breath.app */,
+				100000000000000000000016 /* The Daily Breath Clip.app */,
+				100000000000000000000032 /* Daily Breath Widget.appex */,
+				100000000000000000000013 /* TheDailyBreathTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		200000000000000000000006 /* AppClip */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000015 /* DailyBreathClipApp.swift */,
+				100000000000000000000019 /* TheDailyBreathClip.entitlements */,
+			);
+			path = AppClip;
+			sourceTree = "<group>";
+		};
+		200000000000000000000007 /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000030 /* DailyBreathWidget.swift */,
+				100000000000000000000031 /* DailyBreathWidget.entitlements */,
+				100000000000000000000034 /* Info.plist */,
+				100000000000000000000033 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		111111111111111111111111 /* TheDailyBreath */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 700000000000000000000001 /* Build configuration list for PBXNativeTarget "TheDailyBreath" */;
+			buildPhases = (
+				600000000000000000000001 /* Sources */,
+				500000000000000000000001 /* Frameworks */,
+				600000000000000000000002 /* Resources */,
+				600000000000000000000006 /* Embed App Clips */,
+				600000000000000000000009 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				400000000000000000000004 /* PBXTargetDependency */,
+				400000000000000000000006 /* PBXTargetDependency */,
+			);
+			name = TheDailyBreath;
+			packageProductDependencies = (
+			);
+			productName = "The Daily Breath";
+			productReference = 100000000000000000000012 /* The Daily Breath.app */;
+			productType = "com.apple.product-type.application";
+		};
+		222222222222222222222222 /* TheDailyBreathTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 700000000000000000000002 /* Build configuration list for PBXNativeTarget "TheDailyBreathTests" */;
+			buildPhases = (
+				600000000000000000000003 /* Sources */,
+				500000000000000000000002 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				400000000000000000000002 /* PBXTargetDependency */,
+			);
+			name = TheDailyBreathTests;
+			packageProductDependencies = (
+			);
+			productName = DailyBreathTests;
+			productReference = 100000000000000000000013 /* TheDailyBreathTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		333333333333333333333333 /* TheDailyBreathClip */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 700000000000000000000004 /* Build configuration list for PBXNativeTarget "TheDailyBreathClip" */;
+			buildPhases = (
+				600000000000000000000004 /* Sources */,
+				500000000000000000000003 /* Frameworks */,
+				600000000000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TheDailyBreathClip;
+			packageProductDependencies = (
+			);
+			productName = "The Daily Breath Clip";
+			productReference = 100000000000000000000016 /* The Daily Breath Clip.app */;
+			productType = "com.apple.product-type.application.on-demand-install-capable";
+		};
+		444444444444444444444444 /* DailyBreathWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 700000000000000000000005 /* Build configuration list for PBXNativeTarget "DailyBreathWidget" */;
+			buildPhases = (
+				600000000000000000000007 /* Sources */,
+				500000000000000000000004 /* Frameworks */,
+				600000000000000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DailyBreathWidget;
+			packageProductDependencies = (
+			);
+			productName = "Daily Breath Widget";
+			productReference = 100000000000000000000032 /* Daily Breath Widget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					111111111111111111111111 = {
+						DevelopmentTeam = FK9QM3VUNH;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = { enabled = 1; };
+							com.apple.AssociatedDomains = { enabled = 1; };
+							com.apple.iCloud = { enabled = 1; };
+						};
+					};
+					222222222222222222222222 = {
+						DevelopmentTeam = FK9QM3VUNH;
+						ProvisioningStyle = Automatic;
+					};
+					333333333333333333333333 = {
+						DevelopmentTeam = FK9QM3VUNH;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.AssociatedDomains = { enabled = 1; };
+							com.apple.OnDemandInstallCapable = { enabled = 1; };
+						};
+					};
+					444444444444444444444444 = {
+						DevelopmentTeam = FK9QM3VUNH;
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = { enabled = 1; };
+						};
+					};
+				};
+			};
+			buildConfigurationList = 700000000000000000000003 /* Build configuration list for PBXProject "TheDailyBreath" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				fr,
+				es,
+			);
+			mainGroup = 200000000000000000000001;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 200000000000000000000005 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				111111111111111111111111 /* TheDailyBreath */,
+				333333333333333333333333 /* TheDailyBreathClip */,
+				444444444444444444444444 /* DailyBreathWidget */,
+				222222222222222222222222 /* TheDailyBreathTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		600000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				300000000000000000000043 /* Localizable.strings in Resources */,
+				300000000000000000000010 /* Assets.xcassets in Resources */,
+				300000000000000000000012 /* engwebp_vpl.txt in Resources */,
+				300000000000000000000018 /* LaunchScreen.storyboard in Resources */,
+				300000000000000000000022 /* daily-verses.json in Resources */,
+				300000000000000000000023 /* daily-devotionals.json in Resources */,
+				300000000000000000000024 /* recovery-challenges.json in Resources */,
+				300000000000000000000025 /* PrivacyInfo.xcprivacy in Resources */,
+				300000000000000000000034 /* quran-pickthall-vpl.txt in Resources */,
+				300000000000000000000035 /* fraLSG_vpl.txt in Resources */,
+				300000000000000000000036 /* spaRV1909_vpl.txt in Resources */,
+				300000000000000000000037 /* heb_vpl.txt in Resources */,
+				300000000000000000000038 /* quran-ar.json in Resources */,
+				300000000000000000000040 /* QURAN_JSON_LICENSE.txt in Resources */,
+				300000000000000000000041 /* SCRIPTURE_SOURCES.md in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				300000000000000000000044 /* Localizable.strings in Resources */,
+				300000000000000000000014 /* Assets.xcassets in Resources */,
+				300000000000000000000026 /* daily-verses.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				300000000000000000000045 /* Localizable.strings in Resources */,
+				300000000000000000000029 /* daily-verses.json in Resources */,
+				300000000000000000000030 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		100000000000000000000049 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				100000000000000000000046 /* en */,
+				100000000000000000000047 /* fr */,
+				100000000000000000000048 /* es */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin PBXSourcesBuildPhase section */
+		600000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				300000000000000000000046 /* BeyondIDAuth.swift in Sources */,
+				300000000000000000000042 /* AppLanguage.swift in Sources */,
+				300000000000000000000001 /* AcademyView.swift in Sources */,
+				300000000000000000000002 /* BibleView.swift in Sources */,
+				300000000000000000000003 /* BreatheView.swift in Sources */,
+				300000000000000000000004 /* DailyBreathApp.swift in Sources */,
+				300000000000000000000005 /* DailyBreathStore.swift in Sources */,
+				300000000000000000000048 /* DailyBreathTriviaView.swift in Sources */,
+				300000000000000000000016 /* DailyBreathTheme.swift in Sources */,
+				300000000000000000000027 /* FeatureViews.swift in Sources */,
+				300000000000000000000032 /* InterfaithScripture.swift in Sources */,
+				300000000000000000000006 /* JournalView.swift in Sources */,
+				300000000000000000000047 /* JaguarScriptureChatView.swift in Sources */,
+				300000000000000000000007 /* Models.swift in Sources */,
+				300000000000000000000019 /* NotificationService.swift in Sources */,
+				300000000000000000000020 /* ReminderSettingsView.swift in Sources */,
+				300000000000000000000008 /* RootView.swift in Sources */,
+				300000000000000000000033 /* ScriptureLibraryView.swift in Sources */,
+				300000000000000000000009 /* TodayView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				300000000000000000000011 /* DailyBreathTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				300000000000000000000013 /* DailyBreathClipApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		600000000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				300000000000000000000028 /* DailyBreathWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		400000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 111111111111111111111111 /* TheDailyBreath */;
+			targetProxy = 400000000000000000000001 /* PBXContainerItemProxy */;
+		};
+		400000000000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 333333333333333333333333 /* TheDailyBreathClip */;
+			targetProxy = 400000000000000000000003 /* PBXContainerItemProxy */;
+		};
+		400000000000000000000006 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 444444444444444444444444 /* DailyBreathWidget */;
+			targetProxy = 400000000000000000000005 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		800000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Sources/TheDailyBreath.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = FK9QM3VUNH;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "The Daily Breath";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath;
+				PRODUCT_MODULE_NAME = DailyBreath;
+				PRODUCT_NAME = "The Daily Breath";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		800000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Sources/TheDailyBreath.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = FK9QM3VUNH;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "The Daily Breath";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath;
+				PRODUCT_MODULE_NAME = DailyBreath;
+				PRODUCT_NAME = "The Daily Breath";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		800000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.tests;
+				PRODUCT_MODULE_NAME = DailyBreathTests;
+				PRODUCT_NAME = TheDailyBreathTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/The Daily Breath.app/The Daily Breath";
+			};
+			name = Debug;
+		};
+		800000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.tests;
+				PRODUCT_MODULE_NAME = DailyBreathTests;
+				PRODUCT_NAME = TheDailyBreathTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/The Daily Breath.app/The Daily Breath";
+			};
+			name = Release;
+		};
+		800000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 5;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = FK9QM3VUNH;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.4;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		800000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 5;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = FK9QM3VUNH;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.4;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		800000000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = AppClip/TheDailyBreathClip.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = FK9QM3VUNH;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AppClip/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Daily Breath Clip";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.Clip;
+				PRODUCT_MODULE_NAME = DailyBreathClip;
+				PRODUCT_NAME = "The Daily Breath Clip";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		800000000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = AppClip/TheDailyBreathClip.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = FK9QM3VUNH;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AppClip/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Daily Breath Clip";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.Clip;
+				PRODUCT_MODULE_NAME = DailyBreathClip;
+				PRODUCT_NAME = "The Daily Breath Clip";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		800000000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/DailyBreathWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = FK9QM3VUNH;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.widget;
+				PRODUCT_MODULE_NAME = DailyBreathWidget;
+				PRODUCT_NAME = "Daily Breath Widget";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		800000000000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/DailyBreathWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = FK9QM3VUNH;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.widget;
+				PRODUCT_MODULE_NAME = DailyBreathWidget;
+				PRODUCT_NAME = "Daily Breath Widget";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		700000000000000000000001 /* Build configuration list for PBXNativeTarget "TheDailyBreath" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				800000000000000000000001 /* Debug */,
+				800000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		700000000000000000000002 /* Build configuration list for PBXNativeTarget "TheDailyBreathTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				800000000000000000000003 /* Debug */,
+				800000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		700000000000000000000003 /* Build configuration list for PBXProject "TheDailyBreath" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				800000000000000000000005 /* Debug */,
+				800000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		700000000000000000000004 /* Build configuration list for PBXNativeTarget "TheDailyBreathClip" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				800000000000000000000007 /* Debug */,
+				800000000000000000000008 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		700000000000000000000005 /* Build configuration list for PBXNativeTarget "DailyBreathWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				800000000000000000000009 /* Debug */,
+				800000000000000000000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
+}

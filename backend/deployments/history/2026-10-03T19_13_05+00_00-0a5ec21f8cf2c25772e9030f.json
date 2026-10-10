@@ -1,0 +1,17 @@
+{
+    "request": {
+        "id": "0a5ec21f8cf2c25772e9030f",
+        "branch": "main",
+        "requested_at": "2026-10-03T19:12:29+00:00",
+        "requested_by_id": 1,
+        "requested_by": "rosiergreg@gmail.com"
+    },
+    "result": "failed",
+    "branch": "main",
+    "commit": "e97e958f2050da12423e27240fe5e89950a324e5",
+    "started_at": "2026-10-03T19:13:02+00:00",
+    "finished_at": "2026-10-03T19:13:05+00:00",
+    "exit_code": 1,
+    "stdout": "Updating 573207a..e97e958\nFast-forward\n beyond-id/auth/verify-email.php | 61 ++++++++++++++++++++++++++++++++++++++---\n 1 file changed, 57 insertions(+), 4 deletions(-)\n",
+    "stderr": "From https://github.com/BeyondImaginationTechnology/Beyond_OS\n * branch            main       -> FETCH_HEAD\n   573207a..e97e958  main       -> origin/main\nRefusing to deploy unexpected untracked files:\nreleases/cyber/0.1/SHA256SUMS\nreleases/cyber/0.1/bit-os-cyber-0.1-installer.img.gz\nreleases/cyber/0.1/bitCyberos.iso.gz\n"
+}

@@ -1,0 +1,17 @@
+{
+    "request": {
+        "id": "385ca7da35f226e4c4b646a7",
+        "branch": "main",
+        "requested_at": "2026-09-26T20:05:08+00:00",
+        "requested_by_id": 1,
+        "requested_by": "rosiergreg@gmail.com"
+    },
+    "result": "success",
+    "branch": "main",
+    "commit": "c39656cc84b732416fc1d387400cacd0764783cf",
+    "started_at": "2026-09-26T20:06:05+00:00",
+    "finished_at": "2026-09-26T20:06:08+00:00",
+    "exit_code": 0,
+    "stdout": "Updating 9e7dd76..c39656c\nFast-forward\n beyond-french/api/voice.php                        |  29 ++++++---\n beyond-french/assets/css/style.css                 |   1 +\n beyond-french/assets/js/app.js                     |   2 +-\n beyond-french/assets/js/quest.js                   |  32 +++++++---\n beyond-french/game.php                             |   3 +-\n .../20260926_01_tattoo_consent_mysql.sql           |  30 +++++++++\n .../20260926_01_tattoo_consent_sqlite.sql          |  30 +++++++++\n beyond-tattoo/consent-dashboard.php                |  50 +++++++++++++++\n beyond-tattoo/consent-record.php                   |  11 ++++\n beyond-tattoo/consent.php                          |  63 +++++++++++++++++++\n beyond-tattoo/dashboard.php                        |   7 ++-\n .../downloads/tattoo-procedure-consent-bc.pdf      | Bin 0 -> 30863 bytes\n beyond-tattoo/includes/repository.php              |  68 +++++++++++++++++++++\n beyond-tattoo/index.php                            |  10 +--\n 14 files changed, 309 insertions(+), 27 deletions(-)\n create mode 100644 beyond-id/database/migrations/20260926_01_tattoo_consent_mysql.sql\n create mode 100644 beyond-id/database/migrations/20260926_01_tattoo_consent_sqlite.sql\n create mode 100644 beyond-tattoo/consent-dashboard.php\n create mode 100644 beyond-tattoo/consent-record.php\n create mode 100644 beyond-tattoo/consent.php\n create mode 100644 beyond-tattoo/downloads/tattoo-procedure-consent-bc.pdf\nDeployed c39656cc84b7 from main to /home/sites/42b/a/a9823859bb/beyondimagination.co.technology/www.\n",
+    "stderr": "From https://github.com/BeyondImaginationTechnology/Beyond_OS\n * branch            main       -> FETCH_HEAD\n   9e7dd76..c39656c  main       -> origin/main\n"
+}
