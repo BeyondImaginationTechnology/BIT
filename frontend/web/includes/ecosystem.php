@@ -1,2 +1,2 @@
 <?php
-require_once dirname(__DIR__, 2) . '/lib/core/includes/ecosystem.php';
+require_once dirname(__DIR__, 3) . '/lib/core/includes/ecosystem.php';
