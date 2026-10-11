@@ -45,9 +45,9 @@ git fetch --prune origin main
 git reset --hard origin/main
 
 # Ensure backend/server is linked or copied to public server/ directory
-if [[ -d "${REPOSITORY_ROOT}/backend/server" ]]; then
+if [[ -d "${REPOSITORY_ROOT}/backend/server" && -d "${PUBLIC_ROOT}" ]]; then
   rm -rf "${PUBLIC_ROOT}/server"
-  ln -s "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server" 2>/dev/null || cp -r "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server"
+  ln -s "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server" 2>/dev/null || cp -r "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server" 2>/dev/null || true
 fi
 
 NEW_COMMIT="$(git rev-parse HEAD)"
