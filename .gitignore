@@ -37,8 +37,13 @@ build/
 **/*.blend
 **/*.blend1
 
-# Private Runtime Logs & Temp Buffers in Backend Storage
+# Private Runtime Logs, Databases & Temp Buffers
 backend/logs/*.log
 backend/tmp/*
+backend/db/*.sqlite
+backend/db/*.sqlite-journal
+backend/db/*.sqlite-wal
+backend/db/*.sqlite-shm
+backend/data/beyond-tv/*.json
 !backend/logs/.gitkeep
 !backend/tmp/.gitkeep

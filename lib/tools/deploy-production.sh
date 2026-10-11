@@ -18,6 +18,10 @@ command -v git >/dev/null 2>&1 || { echo "git is unavailable." >&2; exit 1; }
 
 cd "${REPOSITORY_ROOT}"
 
+# Configure git pull strategies to prevent divergent branch errors
+git config pull.rebase false 2>/dev/null || true
+git config pull.ff only 2>/dev/null || true
+
 # Set origin remote URL if missing or unconfigured
 TARGET_REPO_URL="https://github.com/BeyondImaginationTechnology/BIT.git"
 CURRENT_ORIGIN="$(git remote get-url origin 2>/dev/null || true)"
@@ -31,11 +35,8 @@ if [[ -n "${CURRENT_BRANCH}" && "${CURRENT_BRANCH}" != "main" ]]; then
 fi
 
 # Discard tracked local edits on production host so fast-forward merge never fails
-TRACKED_CHANGES="$(git diff --name-only; git diff --cached --name-only)"
-if [[ -n "${TRACKED_CHANGES}" ]]; then
-  echo "Cleaning local tracked changes before fast-forwarding to origin/main..."
-  git reset --hard HEAD || true
-fi
+git stash 2>/dev/null || true
+git reset --hard HEAD 2>/dev/null || true
 
 PREV_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo "000000000000")"
 
