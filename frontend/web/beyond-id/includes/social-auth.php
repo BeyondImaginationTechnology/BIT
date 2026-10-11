@@ -69,8 +69,6 @@ function beyond_social_authorization_url(string $provider, string $state, string
         'state' => $state,
     ];
     if ($provider === 'google') {
-        $parameters['code_challenge'] = $codeChallenge;
-        $parameters['code_challenge_method'] = 'S256';
         $parameters['prompt'] = 'select_account';
     } elseif ($provider === 'x') {
         $parameters['code_challenge'] = $codeChallenge;
@@ -95,7 +93,7 @@ function beyond_social_exchange_code(string $provider, string $code, string $cod
         'code' => $code,
         'grant_type' => 'authorization_code',
     ];
-    if (in_array($provider, ['google', 'x'], true)) $post['code_verifier'] = $codeVerifier;
+    if ($provider === 'x') $post['code_verifier'] = $codeVerifier;
     $options = ['post' => $post];
     if ($provider === 'x') {
         $options['headers'] = ['Authorization: Basic ' . base64_encode((string)$config['client_id'] . ':' . (string)$config['client_secret'])];
