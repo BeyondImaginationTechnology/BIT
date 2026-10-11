@@ -233,7 +233,7 @@ html[data-theme="light"] .world.wallet{background:linear-gradient(130deg,#eef5ff
   outline:2px solid #fff;
   outline-offset:3px;
 }
-html[data-theme="light"] .home-page :is(.login-btn,.explore,.home-live-button,.home-jaguar__chip,.theme-toggle,.menu-toggle,.drawer-close) {
+html[data-theme="light"] .home-page :is(.login-btn,.explore,.home-jaguar__chip,.theme-toggle,.menu-toggle,.drawer-close) {
   border-color:rgba(63,50,151,.26)!important;
   background-color:rgba(248,248,255,.92)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.86),inset 0 -3px 5px rgba(54,48,92,.12),0 8px 0 rgba(47,54,92,.16),0 15px 28px rgba(59,66,112,.16)!important;
