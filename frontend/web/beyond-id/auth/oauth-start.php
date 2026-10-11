@@ -73,7 +73,5 @@ if ($provider === 'google' || $provider === 'x' || $provider === 'github') {
         'samesite' => 'Lax',
     ]);
 }
-    ]);
-}
 header('Location: ' . beyond_social_authorization_url($provider, $state, $challenge));
 exit;
