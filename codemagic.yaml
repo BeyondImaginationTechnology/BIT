@@ -2,6 +2,44 @@
 # Documentation: https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/
 
 workflows:
+  ios-startcp-deployer-testflight:
+    name: StartCP Deployer iOS TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    integrations:
+      app_store_connect: api_key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: technology.co.beyondimagination.startcpdeployer
+      vars:
+        XCODE_PROJECT: "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj"
+        XCODE_SCHEME: "StartCPDeployer"
+      xcode: latest
+    scripts:
+      - name: Generate Xcode Project
+        script: |
+          brew install xcodegen || true
+          cd frontend/IOS/StartCPDeployer
+          xcodegen generate
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
+      - name: Build IPA for TestFlight
+        script: |
+          xcode-project build-ipa \
+            --project "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj" \
+            --scheme "StartCPDeployer"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers
+
   ios-beyond-tv-testflight:
     name: Beyond TV iOS TestFlight
     max_build_duration: 60
