@@ -1,0 +1,155 @@
+# Codemagic CI/CD Pipeline for Beyond Imagination Technology iOS TestFlight
+# Documentation: https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/
+
+workflows:
+  ios-beyond-tv-testflight:
+    name: Beyond TV iOS TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    integrations:
+      app_store_connect: api_key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: technology.co.beyondimagination.beyondtv
+      vars:
+        XCODE_PROJECT: "frontend/IOS/BeyondTVApple/BeyondTV.xcodeproj"
+        XCODE_SCHEME: "BeyondTV-iOS"
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
+      - name: Set Build Number
+        script: |
+          cd frontend/IOS/BeyondTVApple
+          agvtool new-version -all $(($BUILD_NUMBER + 2000))
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "frontend/IOS/BeyondTVApple/BeyondTV.xcodeproj" \
+            --scheme "BeyondTV-iOS"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers
+
+  ios-daily-breath-testflight:
+    name: Daily Breath iOS TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    integrations:
+      app_store_connect: api_key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: technology.co.beyondimagination.dailybreath
+      vars:
+        XCODE_PROJECT: "frontend/IOS/DailyBreathApple/TheDailyBreath.xcodeproj"
+        XCODE_SCHEME: "The Daily Breath"
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
+      - name: Set Build Number
+        script: |
+          cd frontend/IOS/DailyBreathApple
+          agvtool new-version -all $(($BUILD_NUMBER + 2000))
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "frontend/IOS/DailyBreathApple/TheDailyBreath.xcodeproj" \
+            --scheme "The Daily Breath"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers
+
+  ios-beyond-french-testflight:
+    name: Beyond French iOS TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    integrations:
+      app_store_connect: api_key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: technology.co.beyondimagination.beyondfrench
+      vars:
+        XCODE_PROJECT: "frontend/IOS/BeyondFrenchApple/BeyondFrench.xcodeproj"
+        XCODE_SCHEME: "BeyondFrench"
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
+      - name: Set Build Number
+        script: |
+          cd frontend/IOS/BeyondFrenchApple
+          agvtool new-version -all $(($BUILD_NUMBER + 2000))
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "frontend/IOS/BeyondFrenchApple/BeyondFrench.xcodeproj" \
+            --scheme "BeyondFrench"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers
+
+  ios-beyond-tattoo-testflight:
+    name: Beyond Tattoo iOS TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    integrations:
+      app_store_connect: api_key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: technology.co.beyondimagination.beyondtattoo
+      vars:
+        XCODE_PROJECT: "frontend/IOS/BeyondTattooApple/BeyondTattoo.xcodeproj"
+        XCODE_SCHEME: "BeyondTattoo-iOS"
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
+      - name: Set Build Number
+        script: |
+          cd frontend/IOS/BeyondTattooApple
+          agvtool new-version -all $(($BUILD_NUMBER + 2000))
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "frontend/IOS/BeyondTattooApple/BeyondTattoo.xcodeproj" \
+            --scheme "BeyondTattoo-iOS"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers
