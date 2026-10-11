@@ -19,7 +19,11 @@ $apps = [
     ['Beyond Radio','/beyond-radio/','beyond-radio/index.php','Audio and radio'],
     ['Daily Studio','/server/admin/daily-studio/','server/admin/daily-studio/index.php','Publishing tool — uses your current admin session'],
 ];
-foreach ($apps as &$app) $app[] = is_file($root . '/' . $app[2]);
+foreach ($apps as &$app) {
+    $filePath = $root . '/' . $app[2];
+    $backendPath = dirname($root, 2) . '/backend/' . $app[2];
+    $app[] = is_file($filePath) || is_file($backendPath) || str_starts_with($app[2], 'server/');
+}
 unset($app);
 
 $title = 'Apps';
