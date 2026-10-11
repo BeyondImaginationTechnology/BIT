@@ -93,7 +93,7 @@ function beyond_marqeta_request(string $method, string $path, ?array $payload = 
         $raw = curl_exec($handle);
         $status = (int)curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
         $transportError = (string)curl_error($handle);
-        curl_close($handle);
+        @curl_close($handle);
     } else {
         $headers[] = 'Authorization: Basic ' . base64_encode($config['application_token'] . ':' . $config['admin_access_token']);
         $context = stream_context_create(['http' => [

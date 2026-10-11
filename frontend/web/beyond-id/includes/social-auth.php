@@ -48,7 +48,7 @@ function beyond_social_http(string $url, array $options = []): array
     $body = curl_exec($curl);
     $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
     $error = curl_error($curl);
-    curl_close($curl);
+    @curl_close($curl);
     if ($body === false || $error !== '') throw new RuntimeException('Social provider request failed.');
     $json = json_decode($body, true);
     if ($status < 200 || $status >= 300 || !is_array($json)) {
