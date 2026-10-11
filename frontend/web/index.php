@@ -506,7 +506,7 @@ html[data-theme="light"] .bg-particle-light {
 <body class="home-page">
 <div id="theme-animated-bg" class="theme-animated-bg" aria-hidden="true"></div>
 <header class="top wrap site-header">
-    <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20260930-1" alt=""></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
+    <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20261011-1" alt=""></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
     <nav class="nav" aria-label="Primary navigation">
           <a href="/academy/">Academy</a><a href="/beyond-tv/">TV</a><a href="/beyond-games/">Games</a><a href="https://host.beyondimagination.co.technology/">VPS</a><a href="/ai/">AI</a><a href="https://os.beyondimagination.co.technology/">OS</a><a href="/release-notes.php">What’s New</a><a href="/investors.php">Investors</a>
           <a href="/beyond-market/">Store</a>
