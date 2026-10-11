@@ -1,0 +1,15 @@
+name: StartCPDeployer
+options:
+  bundleIdPrefix: technology.co.beyondimagination
+  deploymentTarget:
+    iOS: 16.0
+targets:
+  StartCPDeployer:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.startcpdeployer
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
