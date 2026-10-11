@@ -134,7 +134,9 @@ try {
     $pdo->commit();
     beyond_social_login_session($pdo, $user, $provider, beyond_social_destination($flow));
 } catch (Throwable $exception) {
-    if ($pdo->inTransaction()) $pdo->rollBack();
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        try { $pdo->rollBack(); } catch (Throwable $_) {}
+    }
     header('Content-Type: text/html; charset=utf-8');
     echo '<h1>OAuth Error Debug</h1>';
     echo '<p><strong>Class:</strong> ' . htmlspecialchars(get_class($exception)) . '</p>';
