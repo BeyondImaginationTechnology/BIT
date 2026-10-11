@@ -22,7 +22,7 @@ function beyond_start_session(): void
         : '';
 
     session_name('BEYOND_ID');
-    session_set_cookie_params([
+    @session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',
         'domain' => $cookieDomain,
@@ -30,10 +30,18 @@ function beyond_start_session(): void
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
-    ini_set('session.use_strict_mode', '1');
-    ini_set('session.use_only_cookies', '1');
-    ini_set('session.cookie_httponly', '1');
-    session_start();
+    @ini_set('session.use_strict_mode', '1');
+    @ini_set('session.use_only_cookies', '1');
+    @ini_set('session.cookie_httponly', '1');
+    try {
+        if (!@session_start()) {
+            @session_id('');
+            @session_start();
+        }
+    } catch (Throwable $e) {
+        @session_id('');
+        @session_start();
+    }
 }
 
 beyond_start_session();
