@@ -15,6 +15,7 @@ workflows:
       vars:
         XCODE_PROJECT: "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj"
         XCODE_SCHEME: "StartCPDeployer"
+        APPLE_TEAM_ID: "FK9QM3VUNH"
       xcode: latest
     scripts:
       - name: Generate Xcode Project
@@ -53,6 +54,7 @@ workflows:
       vars:
         XCODE_PROJECT: "frontend/IOS/BeyondTVApple/BeyondTV.xcodeproj"
         XCODE_SCHEME: "BeyondTV-iOS"
+        APPLE_TEAM_ID: "FK9QM3VUNH"
       xcode: latest
       cocoapods: default
     scripts:
@@ -87,10 +89,11 @@ workflows:
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: technology.co.beyondimagination.dailybreath
+        bundle_identifier: technology.co.beyondimagination.thedailybreath
       vars:
         XCODE_PROJECT: "frontend/IOS/DailyBreathApple/TheDailyBreath.xcodeproj"
         XCODE_SCHEME: "The Daily Breath"
+        APPLE_TEAM_ID: "FK9QM3VUNH"
       xcode: latest
       cocoapods: default
     scripts:
@@ -129,6 +132,7 @@ workflows:
       vars:
         XCODE_PROJECT: "frontend/IOS/BeyondFrenchApple/BeyondFrench.xcodeproj"
         XCODE_SCHEME: "BeyondFrench"
+        APPLE_TEAM_ID: "FK9QM3VUNH"
       xcode: latest
       cocoapods: default
     scripts:
@@ -167,6 +171,7 @@ workflows:
       vars:
         XCODE_PROJECT: "frontend/IOS/BeyondTattooApple/BeyondTattoo.xcodeproj"
         XCODE_SCHEME: "BeyondTattoo-iOS"
+        APPLE_TEAM_ID: "FK9QM3VUNH"
       xcode: latest
       cocoapods: default
     scripts:
