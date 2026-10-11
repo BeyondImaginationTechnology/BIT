@@ -23,14 +23,35 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
 <body class="bos-page">
 <main class="bos-main whats-new-main">
   <section class="bos-hero whats-new-hero">
-    <span class="bos-kicker">BIT 3.0 Platform Release · <time datetime="2026-10-06">Tuesday, October 6, 2026</time></span>
+    <span class="bos-kicker">BIT 3.0 Platform Release · <time datetime="2026-10-11">Sunday, October 11, 2026</time></span>
     <h1>BIT 3.0 Release Notes.</h1>
-    <p>Introducing BIT 3.0 across Beyond Imagination Technology: Jaguar Runtime model-neutral AI architecture, Daily Breath 1.2 with Settings-driven faith traditions, auto-filtered TV streams, and 3D glassmorphism button design.</p>
+    <p>Introducing BIT 3.0 updates across Beyond Imagination Technology: 7 dynamic themes with animated particle backgrounds, seasonal Fall-to-Winter scheduling, theme-customized 3-ring brand logo aesthetics, expanded Beyond After Dark EPG featuring <em>Are You Afraid of the Dark?</em>, and streamlined production deployment workflows.</p>
     <div class="bos-actions">
-      <a class="bos-btn" href="#jaguar">Jaguar Runtime 3.0</a>
-      <a class="bos-btn secondary" href="#dailybreath">Daily Breath 1.2</a>
+      <a class="bos-btn" href="#themes">7 Dynamic Themes</a>
+      <a class="bos-btn secondary" href="#jaguar">Jaguar Runtime 3.0</a>
+      <a class="bos-btn secondary" href="#after-dark">Beyond After Dark</a>
       <a class="bos-btn secondary" href="#core-v02">BIT OS Core v0.2</a>
-      <a class="bos-btn secondary" href="#projects">Creator tools</a>
+    </div>
+  </section>
+
+  <section class="bos-section" id="themes">
+    <span class="bos-kicker">UI & Appearance · 7 Dynamic Themes</span>
+    <h2>Immersive themes with live particle animations.</h2>
+    <p>BIT 3.0 introduces 7 distinct themes (Fall, Winter, Forest, Ocean, Sunset, Dark, Light) equipped with real-time animated background particles: snowfall for winter, falling leaves for fall, swaying pine trees for forest, rising bubbles for ocean, floating embers for sunset, twinkling stars for dark, and drifting clouds for light.</p>
+    <div class="progress-grid">
+      <article class="progress-card complete"><span>AVAILABLE</span><h3>Seasonal Auto-Switching</h3><p>Fall theme defaults through October, automatically transitioning to the Winter theme with snowflake animations on November 1st.</p></article>
+      <article class="progress-card complete"><span>AVAILABLE</span><h3>Theme-Customized Brand Logo</h3><p>The 3-ring brand atom logo dynamically adapts its background gradient, border aura, and color filters to match your active theme.</p></article>
+      <article class="progress-card complete"><span>AVAILABLE</span><h3>Smooth Toggle Controls</h3><p>Instant switching across all 7 themes via the ecosystem navigation bar with full motion-reduction accessibility support.</p></article>
+    </div>
+  </section>
+
+  <section class="bos-section" id="after-dark">
+    <span class="bos-kicker">Beyond TV · Channel Programming</span>
+    <h2>Beyond After Dark expanded with 90s classic horror.</h2>
+    <p>Season 1 of <em>Are You Afraid of the Dark?</em> (all 13 classic episodes) has been added to the Beyond After Dark live stream rotation alongside <em>Goosebumps</em>, <em>Ghost Stories</em>, and a curated selection of <em>The Haunting Hour</em>.</p>
+    <div class="progress-grid">
+      <article class="progress-card complete"><span>AVAILABLE</span><h3>Are You Afraid of the Dark? S1</h3><p>Full integration of the Midnight Society's classic Season 1 archive files into the 24/7 EPG and stream lineup.</p></article>
+      <article class="progress-card complete"><span>AVAILABLE</span><h3>Balanced Curation</h3><p>The Haunting Hour catalog has been scaled back to a curated 12-episode highlight block for a more varied late-night rotation.</p></article>
     </div>
   </section>
 

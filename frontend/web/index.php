@@ -77,17 +77,11 @@ if (is_file($frenchLessonsPath)) {
 
   function themeForCurrentTime() {
     var now = new Date();
-    var month = now.getMonth(); // 0 = Jan, 9 = Oct, 10 = Nov
-    var isWinterEffective = (month >= 10 || month < 2); // Nov 1 or later until end of Feb
-
-    var hour = now.getHours();
-    if (hour >= 5 && hour < 8) return 'light';
-    if (hour >= 8 && hour < 11) return 'forest';
-    if (hour >= 11 && hour < 14) return 'ocean';
-    if (hour >= 14 && hour < 17) return 'fall';
-    if (hour >= 17 && hour < 20) return 'sunset';
-    if (hour >= 20 && hour < 23) return isWinterEffective ? 'winter' : 'fall';
-    return 'dark';
+    var month = now.getMonth(); // 0 = Jan, 9 = Oct, 10 = Nov, 11 = Dec
+    var date = now.getDate();
+    // Default to Fall until November 1st, then Winter takes effect
+    var isWinterEffective = (month >= 10 || month < 2);
+    return isWinterEffective ? 'winter' : 'fall';
   }
 
   function updateTheme(theme) {
@@ -107,13 +101,6 @@ if (is_file($frenchLessonsPath)) {
 
   var scheduledTheme = themeForCurrentTime();
   updateTheme(scheduledTheme);
-  window.setInterval(function () {
-    var nextScheduledTheme = themeForCurrentTime();
-    if (nextScheduledTheme !== scheduledTheme) {
-      scheduledTheme = nextScheduledTheme;
-      updateTheme(scheduledTheme);
-    }
-  }, 60000);
 
   try {
     var currency = localStorage.getItem('beyond-currency');
