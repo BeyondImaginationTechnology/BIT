@@ -1,9 +1,9 @@
 (function () {
   'use strict';
   var root = document.documentElement;
-  var themes = ['fall', 'dark', 'light', 'sunset', 'ocean', 'forest'];
-  var icons = { fall: '\uD83C\uDF42', dark: '\uD83C\uDF19', light: '\u2600\uFE0F', sunset: '\uD83C\uDF05', ocean: '\uD83C\uDF0A', forest: '\uD83C\uDF32' };
-  var labels = { fall: 'Fall', dark: 'Dark', light: 'Light', sunset: 'Sunset', ocean: 'Ocean', forest: 'Forest' };
+  var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light'];
+  var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF07', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
+  var labels = { fall: 'Fall', winter: 'Winter', forest: 'Forest', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Light' };
   function validTheme(theme) { return themes.indexOf(theme) !== -1; }
   function defaultTheme() { var preferred = root.getAttribute('data-default-theme'); return validTheme(preferred) ? preferred : 'dark'; }
   // Pages may opt into a deliberate default without overwriting the visitor's global choice.
@@ -19,7 +19,8 @@
       button.setAttribute('aria-label', 'Current theme ' + labels[theme] + '. Switch to ' + labels[next] + ' theme');
     });
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'fall' ? '#24140d' : theme === 'light' ? '#f4f6fc' : theme === 'sunset' ? '#32113d' : theme === 'ocean' ? '#071E2E' : theme === 'forest' ? '#101C16' : '#050817');
+    if (meta) meta.setAttribute('content', theme === 'fall' ? '#24140d' : theme === 'winter' ? '#0e1d33' : theme === 'light' ? '#f4f6fc' : theme === 'sunset' ? '#32113d' : theme === 'ocean' ? '#071E2E' : theme === 'forest' ? '#101C16' : '#050817');
+    if (window.renderThemeBgAnimations) window.renderThemeBgAnimations(theme);
   }
   function closestByClass(node, className) { while (node && node !== document) { if (node.classList && node.classList.contains(className)) return node; node = node.parentNode; } return null; }
   function emitLocale(locale) {

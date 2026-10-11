@@ -71,7 +71,7 @@ if (is_file($frenchLessonsPath)) {
 (function () {
   var root = document.documentElement;
   var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light'];
-  var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF05', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
+  var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF07', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
   var labels = { fall: 'Fall', winter: 'Winter', forest: 'Forest', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Light' };
   var colors = { fall: '#24140d', winter: '#0e1d33', forest: '#101C16', ocean: '#071E2E', sunset: '#32113d', dark: '#050817', light: '#f4f6fc' };
 
@@ -1140,7 +1140,7 @@ const orbit=document.querySelector('.orbit');if(orbit){const copy=document.creat
         classSpore: 'bg-particle-forest-spore'
       },
       ocean: { items: ['🫧', '⚪', '💧'], count: 20, class: 'bg-particle-ocean' },
-      sunset: { items: ['🔥', '✨', '⚡', '🌅'], count: 20, class: 'bg-particle-sunset' },
+      sunset: { items: ['✨', '🟠', '🟡', '🧡'], count: 20, class: 'bg-particle-sunset' },
       dark: { items: ['⭐', '✨', '💫', '🌟'], count: 28, class: 'bg-particle-dark' },
       light: { items: ['☁️', '🌤️', '☁️'], count: 6, class: 'bg-particle-light' }
     };
