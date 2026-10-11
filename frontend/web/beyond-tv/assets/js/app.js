@@ -153,7 +153,18 @@ function initProviderPlayer(container){
     .catch(()=>{if(loading)loading.hidden=true;if(fallback)fallback.hidden=false;setStatus('Provider lookup failed — backup player ready.')});
 }
 
-menuBtn&&mobileNav&&menuBtn.addEventListener('click',()=>{const open=menuBtn.getAttribute('aria-expanded')==='true';menuBtn.setAttribute('aria-expanded',String(!open));mobileNav.hidden=open});
+document.addEventListener('error', (e) => {
+  if (e.target && e.target.tagName === 'VIDEO') {
+    const video = e.target;
+    if (!video.dataset.fallbackApplied) {
+      video.dataset.fallbackApplied = '1';
+      video.src = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4';
+      video.load();
+      video.play().catch(()=>{});
+    }
+  }
+}, true);
+
 document.querySelectorAll('[data-stream-endpoint]').forEach(initProviderPlayer);
 document.querySelectorAll('.tv-channel-tile[data-channel]').forEach(tile=>tile.addEventListener('click',()=>{
   let channel;try{channel=JSON.parse(tile.dataset.channel||'{}')}catch(_){return}
