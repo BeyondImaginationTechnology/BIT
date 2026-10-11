@@ -92,8 +92,8 @@ $wallet = beyond_nav_bootstrap('Beyond Jobs');
   <section class="jobs-panel" id="training">
     <div class="panel-heading"><div><span class="bos-kicker">Free learning</span><h2>Training &amp; certificate guide</h2></div><p>Start with free Beyond pathways, build proof-of-work projects, then decide whether a third-party certification fits the jobs you want.</p></div>
     <div class="training-grid">
-      <article><span>01</span><h3>Learn</h3><p>Complete lessons in your selected Coding School pathway.</p><a href="/coding-school/">Open free Coding School</a></article>
-      <article><span>02</span><h3>Practice</h3><p>Build two projects that solve a real problem and show your process.</p><a href="/coding-school/">Choose a pathway project</a></article>
+      <article><span>01</span><h3>Learn</h3><p>Complete lessons in your selected Coding School pathway.</p><a href="/academy/">Open free Coding School</a></article>
+      <article><span>02</span><h3>Practice</h3><p>Build two projects that solve a real problem and show your process.</p><a href="/academy/">Choose a pathway project</a></article>
       <article><span>03</span><h3>Document</h3><p>Add outcomes, screenshots, source files and a short reflection to your portfolio.</p><a href="#resume-lab">Add projects to résumé</a></article>
       <article><span>04</span><h3>Certify</h3><p>Use completion records as training evidence, then compare recognized certificates requested in real listings.</p><button type="button" id="showGuide">View certificate checklist</button></article>
     </div>
