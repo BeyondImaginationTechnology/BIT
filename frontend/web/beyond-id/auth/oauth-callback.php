@@ -137,6 +137,8 @@ try {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
         try { $pdo->rollBack(); } catch (Throwable $_) {}
     }
+    while (ob_get_level()) ob_end_clean();
+    http_response_code(200);
     header('Content-Type: text/html; charset=utf-8');
     echo '<h1>OAuth Error Debug</h1>';
     echo '<p><strong>Class:</strong> ' . htmlspecialchars(get_class($exception)) . '</p>';
