@@ -12,21 +12,23 @@ function beyond_security_bootstrap(): void
     static $started = false;
     if ($started || PHP_SAPI === 'cli') return;
     $started = true;
-    ini_set('session.use_strict_mode', '1');
-    ini_set('session.use_only_cookies', '1');
-    ini_set('session.cookie_httponly', '1');
-    ini_set('session.cookie_samesite', 'Lax');
-    if (beyond_is_https()) ini_set('session.cookie_secure', '1');
     if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>beyond_is_https(),'httponly'=>true,'samesite'=>'Lax']);
-        session_start();
+        @ini_set('session.use_strict_mode', '1');
+        @ini_set('session.use_only_cookies', '1');
+        @ini_set('session.cookie_httponly', '1');
+        @ini_set('session.cookie_samesite', 'Lax');
+        if (beyond_is_https()) @ini_set('session.cookie_secure', '1');
+        @session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>beyond_is_https(),'httponly'=>true,'samesite'=>'Lax']);
+        @session_start();
     }
-    header('X-Content-Type-Options: nosniff');
-    header('Referrer-Policy: strict-origin-when-cross-origin');
-    header('X-Frame-Options: SAMEORIGIN');
-    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-    header("Content-Security-Policy: default-src 'self' https: data: blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; font-src 'self' https: data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'");
-    if (beyond_is_https()) header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    if (!headers_sent()) {
+        header('X-Content-Type-Options: nosniff');
+        header('Referrer-Policy: strict-origin-when-cross-origin');
+        header('X-Frame-Options: SAMEORIGIN');
+        header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+        header("Content-Security-Policy: default-src 'self' https: data: blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; font-src 'self' https: data:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'");
+        if (beyond_is_https()) header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    }
 }
 
 function beyond_csrf_token(): string
