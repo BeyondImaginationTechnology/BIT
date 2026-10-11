@@ -3,7 +3,13 @@ declare(strict_types=1);
 require __DIR__ . '/../includes/admin-check.php';
 require_once __DIR__ . '/../includes/functions.php';
 require __DIR__ . '/../includes/db.php';
-require_once dirname(__DIR__, 2) . '/includes/visitor-analytics.php';
+$analyticsInclude = dirname(__DIR__, 4) . '/lib/core/includes/visitor-analytics.php';
+if (!is_file($analyticsInclude)) {
+    $analyticsInclude = dirname(__DIR__, 2) . '/includes/visitor-analytics.php';
+}
+if (is_file($analyticsInclude)) {
+    require_once $analyticsInclude;
+}
 
 $title = 'Visitor Analytics';
 $allowedRanges = [7, 30, 90];
