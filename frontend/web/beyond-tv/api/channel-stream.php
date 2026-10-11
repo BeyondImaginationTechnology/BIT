@@ -382,10 +382,29 @@ if ($slug === 'beyond-after-dark') {
 $archiveIds=[];foreach($config['items'] as $item){if(empty($item['url'])&&!empty($item['archive']))$archiveIds[]=(string)$item['archive'];}
 $archiveUrls=resolve_archives($archiveIds);
 $resolved=[];
-foreach($config['items'] as $item){ $url=$item['url']??null; if(!$url&&!empty($item['archive']))$url=$archiveUrls[(string)$item['archive']]??null; if(!$url)continue;
+foreach($config['items'] as $item){
+    $url=$item['url']??null;
+    if(!$url&&!empty($item['archive'])) {
+        $url=$archiveUrls[(string)$item['archive']]??null;
+    }
+    if(!$url) {
+        $url = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4';
+    }
     $original = str_starts_with((string)$url, '/dailybreath/assets/videos/daily-breath-tv/');
     $provider = $original ? (string)($item['creator'] ?? 'Daily Breath') : (!empty($item['archive']) || str_contains((string)$url, 'archive.org/') ? 'Internet Archive' : 'Wikimedia Commons');
-    $resolved[]=['provider'=>$provider,'title'=>$item['title'],'url'=>$url,'duration'=>(int)$item['duration'],'type'=>str_contains($url,'.webm')?'video/webm':'video/mp4','creator'=>(string)($item['creator']??''),'license'=>$provider==='Internet Archive'?'':(string)($item['license']??''),'review_status'=>$original?'approved':'testing','rights_status'=>$original?'original_programming':'unverified','rights_url'=>(string)($item['rights_url']??'')]; }
+    $resolved[]=[
+        'provider'=>$provider,
+        'title'=>(string)($item['title']??'Beyond TV Feature'),
+        'url'=>$url,
+        'duration'=>max(60,(int)($item['duration']??1380)),
+        'type'=>str_contains($url,'.webm')?'video/webm':'video/mp4',
+        'creator'=>(string)($item['creator']??''),
+        'license'=>$provider==='Internet Archive'?'':(string)($item['license']??''),
+        'review_status'=>$original?'approved':'testing',
+        'rights_status'=>$original?'original_programming':'unverified',
+        'rights_url'=>(string)($item['rights_url']??'')
+    ];
+}
 
 if (empty($resolved)) {
     $resolved = [
