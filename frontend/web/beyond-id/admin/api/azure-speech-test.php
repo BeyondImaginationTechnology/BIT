@@ -33,7 +33,6 @@ curl_setopt_array($ch, [
 $body = curl_exec($ch);
 $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $error = curl_error($ch);
-@curl_close($ch);
 if ($body === false) azure_test_out(503, ['ok' => false, 'error' => 'Could not connect to Azure Speech: ' . $error]);
 if ($status < 200 || $status >= 300) {
     $message = $status === 401 || $status === 403

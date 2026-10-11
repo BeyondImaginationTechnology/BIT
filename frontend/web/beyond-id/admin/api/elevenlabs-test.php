@@ -12,7 +12,7 @@ if($key==='')out(422,['ok'=>false,'error'=>'ElevenLabs API key is not configured
 if(!function_exists('curl_init'))out(500,['ok'=>false,'error'=>'PHP cURL is not enabled on this server.']);
 $ch=curl_init('https://api.elevenlabs.io/v2/voices?page_size=50');
 curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>25,CURLOPT_HTTPHEADER=>['xi-api-key: '.$key,'Accept: application/json']]);
-$body=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$err=curl_error($ch);@curl_close($ch);
+$body=curl_exec($ch);$status=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$err=curl_error($ch);
 if($body===false)out(503,['ok'=>false,'error'=>'Could not connect to ElevenLabs: '.$err]);
 $data=json_decode((string)$body,true);
 if($status<200||$status>=300){$detail=is_array($data)?($data['detail']['message']??$data['detail']['status']??$data['message']??''):'';out($status,['ok'=>false,'error'=>'ElevenLabs connection failed'.($detail?' — '.$detail:'')]);}

@@ -36,7 +36,6 @@ function beyond_crypto_http(string $url, ?array $payload = null): array
         $raw = curl_exec($handle);
         $status = (int)curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
         $error = curl_error($handle);
-        @curl_close($handle);
         if (!is_string($raw) || $status < 200 || $status >= 300) throw new RuntimeException($error ?: 'Balance provider returned HTTP '.$status.'.');
     } else {
         $context = stream_context_create(['http'=>[
