@@ -16,8 +16,8 @@ function read_json(string $file, array $fallback = []): array {
     return is_array($decoded) ? $decoded : $fallback;
 }
 
-function h(string $value): string {
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+function h(mixed $value): string {
+    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
 function is_admin(): bool {

@@ -16,15 +16,10 @@ function beyond_private_root(): string
     if (is_string($configured) && $configured !== '') {
         return rtrim($configured, DIRECTORY_SEPARATOR);
     }
-    // In BIT Monorepo, curated private storage resides inside backend/
     if (defined('BIT_BACKEND') && is_dir(BIT_BACKEND)) {
         return BIT_BACKEND;
     }
-    $parentVar = dirname(BIT_ROOT) . DIRECTORY_SEPARATOR . 'var';
-    if (is_dir($parentVar)) {
-        return $parentVar;
-    }
-    return BIT_ROOT . DIRECTORY_SEPARATOR . 'var';
+    return BIT_ROOT . DIRECTORY_SEPARATOR . 'backend';
 }
 
 /** Keep the private storage layout stable for the lifetime of each request. */
@@ -35,7 +30,7 @@ function beyond_private_migration_lock(): void
         return;
     }
     $directory = beyond_private_root() . '/tmp';
-    if (!is_dir($directory) && !@mkdir($directory, 0750, true) && !is_dir($directory)) {
+    if (!is_dir($directory) && !@mkdir($directory, 0777, true) && !is_dir($directory)) {
         return;
     }
     $handle = @fopen($directory . '/var-layout.lock', 'c');
@@ -81,11 +76,11 @@ function beyond_live_config(): array
         $file = BIT_BACKEND . '/config/live.php';
     }
     if (!is_file($file)) {
-        throw new RuntimeException('Protected configuration is unavailable.');
+        return [];
     }
     $loaded = require $file;
     if (!is_array($loaded)) {
-        throw new RuntimeException('Protected configuration is invalid.');
+        return [];
     }
     $config = $loaded;
     return $config;

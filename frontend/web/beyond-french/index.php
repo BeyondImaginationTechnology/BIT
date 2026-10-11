@@ -72,7 +72,7 @@ body.app-shell{background:#061633;color:#fff}body.app-shell>.site-header{backgro
             <span class="eyebrow">FRANÇAIS DU JOUR</span>
             <h2><?= lesson_is_today($lesson) ? "Today’s phrase" : "Latest phrase" ?></h2>
         </div>
-        <span class="date-badge"><?= h(date('M j', strtotime($lesson['date']))) ?></span>
+        <span class="date-badge"><?= h(date('M j', strtotime($lesson['date'] ?? ''))) ?></span>
     </div>
     <div class="language-set-control"><label for="language-set">Language Region:</label><select id="language-set"><option value="core">Caribbean · French, Haitian Kreyòl, Jamaican Patois, Spanish</option><option value="euro">Europe · French, Italian, German, Portuguese, Russian</option><option value="africa">Africa · French, Lingala, Swahili, Arabic</option></select><small id="language-set-note">Caribbean bridge · four voices, one daily phrase.</small></div>
 

@@ -1,9 +1,16 @@
 <?php
 declare(strict_types=1);
 
-$webRoot = defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web' : dirname(__DIR__, 2) . '/frontend/web';
+if (!defined('BIT_ROOT')) {
+    define('BIT_ROOT', dirname(__DIR__, 3));
+    define('BIT_FRONTEND', BIT_ROOT . DIRECTORY_SEPARATOR . 'frontend');
+    define('BIT_BACKEND', BIT_ROOT . DIRECTORY_SEPARATOR . 'backend');
+    define('BIT_LIB', BIT_ROOT . DIRECTORY_SEPARATOR . 'lib');
+}
+
+$webRoot = BIT_FRONTEND . '/web';
 if (!is_dir($webRoot)) {
-    $webRoot = dirname(__DIR__, 2);
+    $webRoot = dirname(__DIR__, 3) . '/frontend/web';
 }
 
 $beyondSessionBootstrap = $webRoot . '/beyond-id/includes/session.php';
@@ -35,7 +42,7 @@ function beyond_base_path(): string {
     $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
 
     $documentRoot = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
-    $projectRoot = realpath(defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web' : __DIR__ . '/..');
+    $projectRoot = realpath(defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web' : __DIR__ . '/../../frontend/web');
     if (is_string($documentRoot) && is_string($projectRoot)) {
         $documentRoot = rtrim(str_replace('\\', '/', $documentRoot), '/');
         $projectRoot = rtrim(str_replace('\\', '/', $projectRoot), '/');
@@ -59,8 +66,8 @@ function beyond_url(string $path = ''): string { return rtrim(beyond_base_path()
 function beyond_return_url(): string { $uri = $_SERVER['REQUEST_URI'] ?? beyond_url(); return str_starts_with($uri, '/') ? $uri : beyond_url(); }
 
 function beyond_app_icon(string $appName): string {
-    $webRoot = defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web' : dirname(__DIR__, 2) . '/frontend/web';
-    if (!is_dir($webRoot)) $webRoot = dirname(__DIR__, 2);
+    $webRoot = BIT_FRONTEND . '/web';
+    if (!is_dir($webRoot)) $webRoot = dirname(__DIR__, 3) . '/frontend/web';
 
     $fallback = 'assets/icons/app-store/beyond-imagination.jpg';
     $key = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $appName), '-'));
@@ -98,20 +105,24 @@ function beyond_app_icon(string $appName): string {
     }
     return beyond_url('assets/icons/' . $file);
 }
+
 function beyond_splash_assets_markup(): string {
     return '<link rel="stylesheet" href="' . e(beyond_url('assets/css/beyond-splash.css?v=20260828-1')) . '">'
         . '<script src="' . e(beyond_url('assets/js/beyond-splash.js?v=20260904-1')) . '" defer></script>';
 }
+
 function beyond_inject_splash_assets(string $html): string {
     if (stripos($html, '</head>') === false || str_contains($html, 'beyond-splash.js')) {
         return $html;
     }
     return preg_replace('/<\/head>/i', beyond_splash_assets_markup() . '</head>', $html, 1) ?? $html;
 }
+
 function require_beyond_id(): void { if (empty($_SESSION['user_id']) || !beyond_refresh_browser_identity(beyond_db())) { $_SESSION['beyond_return_to'] = beyond_return_url(); header('Location: ' . beyond_url('beyond-id/auth/login.php?required=1')); exit; } }
+
 function beyond_db(): PDO {
-    $webRoot = defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web' : dirname(__DIR__, 2) . '/frontend/web';
-    if (!is_dir($webRoot)) $webRoot = dirname(__DIR__, 2);
+    $webRoot = BIT_FRONTEND . '/web';
+    if (!is_dir($webRoot)) $webRoot = dirname(__DIR__, 3) . '/frontend/web';
 
     $databaseBootstrap = $webRoot . '/beyond-id/includes/db.php';
     if (!is_file($databaseBootstrap)) {

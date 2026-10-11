@@ -26,10 +26,10 @@ if ($query !== '') {
     </form>
     <div class="archive-grid">
         <?php foreach ($lessons as $lesson): ?>
-        <a class="archive-card" href="lesson.php?id=<?= (int)$lesson['id'] ?>">
-            <small><?= h($lesson['date']) ?> · <?= h($lesson['category']) ?></small>
-            <h3><?= h($lesson['english']) ?></h3>
-            <p>🇫🇷 <?= h($lesson['french']) ?></p>
+        <a class="archive-card" href="lesson.php?id=<?= (int)($lesson['id'] ?? 0) ?>">
+            <small><?= h($lesson['date'] ?? '') ?> · <?= h($lesson['category'] ?? '') ?></small>
+            <h3><?= h($lesson['english'] ?? '') ?></h3>
+            <p>🇫🇷 <?= h($lesson['french'] ?? '') ?></p>
         </a>
         <?php endforeach; ?>
     </div>
