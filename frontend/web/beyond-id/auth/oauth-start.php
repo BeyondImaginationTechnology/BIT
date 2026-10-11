@@ -55,7 +55,7 @@ if ($provider === 'apple') {
         'samesite' => 'None',
     ]);
 }
-if ($provider === 'google' || $provider === 'x') {
+if ($provider === 'google' || $provider === 'x' || $provider === 'github') {
     setcookie('beyond_oauth_verifier', $verifier, [
         'expires' => time() + 600,
         'path' => '/',
@@ -63,6 +63,16 @@ if ($provider === 'google' || $provider === 'x') {
         'secure' => $isSecureRequest,
         'httponly' => true,
         'samesite' => 'Lax',
+    ]);
+    setcookie('beyond_oauth_state', $state, [
+        'expires' => time() + 600,
+        'path' => '/',
+        'domain' => (string)ini_get('session.cookie_domain'),
+        'secure' => $isSecureRequest,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
     ]);
 }
 header('Location: ' . beyond_social_authorization_url($provider, $state, $challenge));
