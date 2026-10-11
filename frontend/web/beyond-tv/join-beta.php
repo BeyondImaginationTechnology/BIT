@@ -1,5 +1,6 @@
-<?php
-require_once __DIR__ . '/../config/security.php';
+$secFile = dirname(__DIR__, 3) . '/lib/core/config/security.php';
+if (!is_file($secFile)) $secFile = dirname(__DIR__) . '/config/security.php';
+if (is_file($secFile)) require_once $secFile;
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Location: index.php'); exit; }
 beyond_require_csrf();
 $name = trim($_POST['name'] ?? ''); $email = trim($_POST['email'] ?? '');

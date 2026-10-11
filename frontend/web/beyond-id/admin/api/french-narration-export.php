@@ -12,7 +12,9 @@ function studio_mp3_fatal_catcher() {
 register_shutdown_function('studio_mp3_fatal_catcher');
 
 require __DIR__ . '/../../includes/admin-check.php';
-require_once __DIR__ . '/../../../includes/narration/StudioNarration.php';
+$narrationFile = dirname(__DIR__, 5) . '/lib/core/includes/narration/StudioNarration.php';
+if (!is_file($narrationFile)) $narrationFile = dirname(__DIR__, 3) . '/includes/narration/StudioNarration.php';
+if (is_file($narrationFile)) require_once $narrationFile;
 function failx(int $s,string $m): void {http_response_code($s);header('Content-Type: application/json');echo json_encode(['error'=>$m]);exit;}
 if($_SERVER['REQUEST_METHOD']!=='POST') failx(405,'POST required.');
 $csrf=(string)($_SERVER['HTTP_X_CSRF_TOKEN']??'');if(empty($_SESSION['verse_generator_csrf'])||!hash_equals((string)$_SESSION['verse_generator_csrf'],$csrf)) failx(419,'Reload the generator and try again.');

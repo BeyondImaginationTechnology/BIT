@@ -1,13 +1,18 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__,2) . '/config/bootstrap.php';
-require_once dirname(__DIR__,2) . '/beyond-french/includes/narration/NarrationProvider.php';
-require_once dirname(__DIR__,2) . '/beyond-french/includes/narration/NarrationService.php';
-require_once dirname(__DIR__,2) . '/beyond-french/includes/narration/OpenAIProvider.php';
-require_once dirname(__DIR__,2) . '/beyond-french/includes/narration/ElevenLabsProvider.php';
-require_once dirname(__DIR__,2) . '/beyond-french/includes/narration/AzureSpeechProvider.php';
+$frenchDir = defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web/beyond-french' : dirname(__DIR__, 4) . '/frontend/web/beyond-french';
+if (!is_dir($frenchDir)) $frenchDir = dirname(__DIR__, 3) . '/frontend/web/beyond-french';
+require_once $frenchDir . '/includes/narration/NarrationProvider.php';
+require_once $frenchDir . '/includes/narration/NarrationService.php';
+require_once $frenchDir . '/includes/narration/OpenAIProvider.php';
+require_once $frenchDir . '/includes/narration/ElevenLabsProvider.php';
+require_once $frenchDir . '/includes/narration/AzureSpeechProvider.php';
 
-function studio_narration_config(): array { return require dirname(__DIR__,2) . '/beyond-french/config/narration.php'; }
+function studio_narration_config(): array {
+    $frenchDir = defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web/beyond-french' : dirname(__DIR__, 4) . '/frontend/web/beyond-french';
+    return require $frenchDir . '/config/narration.php';
+}
 
 function studio_elevenlabs_first_voice(array $providerConfig, string $language = ''): string {
   $apiKey=trim((string)($providerConfig['api_key']??''));

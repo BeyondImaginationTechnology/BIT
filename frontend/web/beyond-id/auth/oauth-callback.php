@@ -4,7 +4,9 @@ require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/functions.php';
 require __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/social-auth.php';
-require_once __DIR__ . '/../../config/roles.php';
+$rolesFile = dirname(__DIR__, 4) . '/lib/core/config/roles.php';
+if (!is_file($rolesFile)) $rolesFile = dirname(__DIR__, 2) . '/config/roles.php';
+if (is_file($rolesFile)) require_once $rolesFile;
 
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Referrer-Policy: no-referrer');

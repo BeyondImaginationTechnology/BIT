@@ -44,7 +44,9 @@ try {
 
 $academyBadges = [];
 try {
-    require_once __DIR__ . '/../../includes/academy-certificates.php';
+    $certInclude = dirname(__DIR__, 4) . '/lib/core/includes/academy-certificates.php';
+    if (!is_file($certInclude)) $certInclude = dirname(__DIR__, 2) . '/includes/academy-certificates.php';
+    if (is_file($certInclude)) require_once $certInclude;
     $academyBadges = academy_badges($uid);
 } catch (Throwable $exception) {
 }

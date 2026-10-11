@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__.'/../../includes/platform.php';
+$platformInclude = dirname(__DIR__, 4) . '/lib/core/includes/platform.php';
+if (!is_file($platformInclude)) $platformInclude = dirname(__DIR__, 2) . '/includes/platform.php';
+if (is_file($platformInclude)) require_once $platformInclude;
 $cryptoInclude=__DIR__.'/../includes/crypto-watch.php';
 $cryptoIntegrationAvailable=is_file($cryptoInclude);
 if($cryptoIntegrationAvailable)require_once $cryptoInclude;

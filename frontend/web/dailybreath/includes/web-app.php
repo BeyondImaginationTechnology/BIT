@@ -126,7 +126,9 @@ function dailybreath_audio_for_script(PDO $pdo, string $date, string $tradition,
     if (!is_array($audio) || !hash_equals(hash('sha256', $script), (string)$audio['script_hash'])) return null;
     // A matching passage recorded with Ryan is not a valid Chris recording.
     if ($tradition === 'bible' && $locale === 'en') {
-        require_once __DIR__ . '/../../includes/narration/StudioNarration.php';
+        $snInclude = dirname(__DIR__, 4) . '/lib/core/includes/narration/StudioNarration.php';
+        if (!is_file($snInclude)) $snInclude = dirname(__DIR__, 2) . '/includes/narration/StudioNarration.php';
+        if (is_file($snInclude)) require_once $snInclude;
         if ((string)$audio['voice_id'] !== studio_character_voice('chris', 'en-US')) return null;
     }
     return $audio;

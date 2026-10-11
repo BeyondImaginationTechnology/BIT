@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/includes/functions.php';
-require_once __DIR__ . '/../config/mail.php';
+$mailFile = dirname(__DIR__, 3) . '/lib/core/config/mail.php';
+if (!is_file($mailFile)) $mailFile = dirname(__DIR__) . '/config/mail.php';
+if (is_file($mailFile)) require_once $mailFile;
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ios-beta.php');

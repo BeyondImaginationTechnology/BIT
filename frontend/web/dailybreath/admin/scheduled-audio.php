@@ -72,7 +72,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $notice = 'This verse already has matching narration.';
         } else {
             try {
-                require_once __DIR__ . '/../../includes/narration/StudioNarration.php';
+                $snInclude = dirname(__DIR__, 4) . '/lib/core/includes/narration/StudioNarration.php';
+                if (!is_file($snInclude)) $snInclude = dirname(__DIR__, 2) . '/includes/narration/StudioNarration.php';
+                if (is_file($snInclude)) require_once $snInclude;
                 $voiceLocale = ['en'=>'en-US','fr'=>'fr-FR','es'=>'es-ES','he'=>'he-IL','ar'=>'ar-SA'][$locale] ?? '';
                 $voice = $tradition === 'bible' && $voiceLocale === 'en-US'
                     ? studio_character_voice('chris', $voiceLocale)

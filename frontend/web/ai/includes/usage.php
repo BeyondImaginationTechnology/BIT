@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../../includes/visitor-analytics.php';
+$analyticsFile = dirname(__DIR__, 4) . '/lib/core/includes/visitor-analytics.php';
+if (!is_file($analyticsFile)) $analyticsFile = dirname(__DIR__, 2) . '/includes/visitor-analytics.php';
+if (is_file($analyticsFile)) require_once $analyticsFile;
 
 const JAGUAR_MONTHLY_REQUEST_LIMIT = 5;
 const JAGUAR_MONTHLY_BIT_MICRO_LIMIT = 100000; // 0.10 BIT$, at 1 BIT$ = 1 Modal credit.

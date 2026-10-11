@@ -4,7 +4,9 @@ declare(strict_types=1);
 require __DIR__ . '/../../includes/admin-check.php';
 require_once __DIR__ . '/../../includes/functions.php';
 require __DIR__ . '/../../includes/db.php';
-require_once __DIR__ . '/../../../config/mail.php';
+$mailFile = dirname(__DIR__, 5) . '/lib/core/config/mail.php';
+if (!is_file($mailFile)) $mailFile = dirname(__DIR__, 3) . '/config/mail.php';
+if (is_file($mailFile)) require_once $mailFile;
 
 header('Content-Type: application/json; charset=utf-8');
 

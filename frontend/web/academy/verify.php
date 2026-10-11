@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/academy-certificates.php';
+$certFile = dirname(__DIR__, 3) . '/lib/core/includes/academy-certificates.php';
+if (!is_file($certFile)) $certFile = dirname(__DIR__) . '/includes/academy-certificates.php';
+if (is_file($certFile)) require_once $certFile;
 require_once __DIR__ . '/../includes/ecosystem.php';
 $credentialId = strtoupper(trim((string)($_GET['id'] ?? '')));
 $credential = $credentialId !== '' ? academy_credential($credentialId) : null;

@@ -3,9 +3,17 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../../config/mail.php';
-require_once __DIR__ . '/../../config/admin-alerts.php';
-require_once __DIR__ . '/../../config/roles.php';
+$mailFile = dirname(__DIR__, 4) . '/lib/core/config/mail.php';
+if (!is_file($mailFile)) $mailFile = dirname(__DIR__, 2) . '/config/mail.php';
+if (is_file($mailFile)) require_once $mailFile;
+
+$alertsFile = dirname(__DIR__, 4) . '/lib/core/config/admin-alerts.php';
+if (!is_file($alertsFile)) $alertsFile = dirname(__DIR__, 2) . '/config/admin-alerts.php';
+if (is_file($alertsFile)) require_once $alertsFile;
+
+$rolesFile = dirname(__DIR__, 4) . '/lib/core/config/roles.php';
+if (!is_file($rolesFile)) $rolesFile = dirname(__DIR__, 2) . '/config/roles.php';
+if (is_file($rolesFile)) require_once $rolesFile;
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['ok'=>false,'error'=>'Method not allowed']); exit; }

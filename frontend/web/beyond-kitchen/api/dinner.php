@@ -2,7 +2,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../config/bootstrap.php';
-require_once __DIR__ . '/../../includes/beyond-ai.php';
+$aiFile = dirname(__DIR__, 4) . '/lib/core/includes/beyond-ai.php';
+if (!is_file($aiFile)) $aiFile = dirname(__DIR__, 2) . '/includes/beyond-ai.php';
+if (is_file($aiFile)) require_once $aiFile;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');

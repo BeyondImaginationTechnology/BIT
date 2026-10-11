@@ -1,7 +1,12 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/academy-certificates.php';
-require_once __DIR__ . '/../includes/app-layout.php';
+$certFile = dirname(__DIR__, 3) . '/lib/core/includes/academy-certificates.php';
+if (!is_file($certFile)) $certFile = dirname(__DIR__) . '/includes/academy-certificates.php';
+if (is_file($certFile)) require_once $certFile;
+
+$layoutFile = dirname(__DIR__, 3) . '/lib/core/includes/app-layout.php';
+if (!is_file($layoutFile)) $layoutFile = dirname(__DIR__) . '/includes/app-layout.php';
+if (is_file($layoutFile)) require_once $layoutFile;
 $userId = academy_require_user();
 $courses = academy_courses();
 $progressByCourse = [];

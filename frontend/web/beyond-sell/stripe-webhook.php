@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/marketplace-stripe.php';
+$stripeFile = dirname(__DIR__, 3) . '/lib/core/includes/marketplace-stripe.php';
+if (!is_file($stripeFile)) $stripeFile = dirname(__DIR__) . '/includes/marketplace-stripe.php';
+if (is_file($stripeFile)) require_once $stripeFile;
 header('Content-Type: application/json; charset=UTF-8');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {

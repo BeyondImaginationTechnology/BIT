@@ -28,7 +28,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$content) $error = 'Approve the reading before generating narration.';
         else {
             try {
-                require_once __DIR__ . '/../../includes/narration/StudioNarration.php';
+                $snInclude = dirname(__DIR__, 4) . '/lib/core/includes/narration/StudioNarration.php';
+                if (!is_file($snInclude)) $snInclude = dirname(__DIR__, 2) . '/includes/narration/StudioNarration.php';
+                if (is_file($snInclude)) require_once $snInclude;
                 $script = dailybreath_narration_script($content);
                 $voiceLocale = preg_match('/[\x{0590}-\x{05FF}]/u', $script) ? 'he-IL'
                     : (preg_match('/[\x{0600}-\x{06FF}]/u', $script) ? 'ar-SA'

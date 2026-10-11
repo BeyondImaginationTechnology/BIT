@@ -4,7 +4,9 @@ declare(strict_types=1);
 require __DIR__ . '/../includes/admin-check.php';
 require_once __DIR__ . '/../includes/functions.php';
 require __DIR__ . '/../includes/db.php';
-require_once dirname(__DIR__, 2) . '/server/lib/deployment.php';
+$deployFile = dirname(__DIR__, 4) . '/backend/server/lib/deployment.php';
+if (!is_file($deployFile)) $deployFile = dirname(__DIR__, 2) . '/server/lib/deployment.php';
+if (is_file($deployFile)) require_once $deployFile;
 
 $flash = $_SESSION['deployment_notice'] ?? null;
 unset($_SESSION['deployment_notice']);

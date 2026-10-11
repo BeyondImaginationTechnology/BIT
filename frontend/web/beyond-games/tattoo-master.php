@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/app-layout.php';
+$layoutFile = dirname(__DIR__, 3) . '/lib/core/includes/app-layout.php';
+if (!is_file($layoutFile)) $layoutFile = dirname(__DIR__) . '/includes/app-layout.php';
+if (is_file($layoutFile)) require_once $layoutFile;
 require_once __DIR__ . '/../beyond-tattoo/includes/library-catalog.php';
 $wallet = beyond_nav_bootstrap('Beyond Games');
 $isBreakEmbed = isset($_GET['break']) && $_GET['break'] === '1';

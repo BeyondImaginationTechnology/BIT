@@ -1,9 +1,17 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/platform.php';
-require_once __DIR__ . '/../includes/academy-certificates.php';
-require_once __DIR__ . '/../includes/app-layout.php';
+$platformFile = dirname(__DIR__, 3) . '/lib/core/includes/platform.php';
+if (!is_file($platformFile)) $platformFile = dirname(__DIR__) . '/includes/platform.php';
+if (is_file($platformFile)) require_once $platformFile;
+
+$certFile = dirname(__DIR__, 3) . '/lib/core/includes/academy-certificates.php';
+if (!is_file($certFile)) $certFile = dirname(__DIR__) . '/includes/academy-certificates.php';
+if (is_file($certFile)) require_once $certFile;
+
+$layoutFile = dirname(__DIR__, 3) . '/lib/core/includes/app-layout.php';
+if (!is_file($layoutFile)) $layoutFile = dirname(__DIR__) . '/includes/app-layout.php';
+if (is_file($layoutFile)) require_once $layoutFile;
 
 bos_require_admin();
 $message = '';

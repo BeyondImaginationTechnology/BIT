@@ -2,7 +2,9 @@
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/functions.php';
 require __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../../config/mail.php';
+$mailFile = dirname(__DIR__, 4) . '/lib/core/config/mail.php';
+if (!is_file($mailFile)) $mailFile = dirname(__DIR__, 2) . '/config/mail.php';
+if (is_file($mailFile)) require_once $mailFile;
 
 $message = '';
 $error = '';

@@ -2,7 +2,9 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../includes/ecosystem.php';
 require_once __DIR__ . '/../../config/bootstrap.php';
-require_once __DIR__ . '/../../includes/stencil-tracking.php';
+$stFile = dirname(__DIR__, 4) . '/lib/core/includes/stencil-tracking.php';
+if (!is_file($stFile)) $stFile = dirname(__DIR__, 2) . '/includes/stencil-tracking.php';
+if (is_file($stFile)) require_once $stFile;
 require_once __DIR__ . '/../includes/stencil-content.php';
 require_once __DIR__ . '/../includes/stencil-package.php';
 $stencil = bt_stencil_content();

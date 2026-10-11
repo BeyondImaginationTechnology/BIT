@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/app-layout.php';
+$layoutFile = dirname(__DIR__, 3) . '/lib/core/includes/app-layout.php';
+if (!is_file($layoutFile)) $layoutFile = dirname(__DIR__) . '/includes/app-layout.php';
+if (is_file($layoutFile)) require_once $layoutFile;
 $wallet = bos_page_start('Beyond Sell', 'Product Pricing', 'Set seller profit across the Beyond Market physical product catalog.');
 $catalogFile = __DIR__ . '/../beyond-market/data/product-catalog.json';
 $catalog = json_decode((string)file_get_contents($catalogFile), true);

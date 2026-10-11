@@ -6,7 +6,9 @@ require_once __DIR__ . '/../../config/bootstrap.php';
 require_once __DIR__ . '/../includes/verse-of-day.php';
 require_once __DIR__ . '/../includes/sacred-text.php';
 require_once __DIR__ . '/../includes/web-app.php';
-require_once __DIR__ . '/../../includes/narration/StudioNarration.php';
+$snInclude = dirname(__DIR__, 4) . '/lib/core/includes/narration/StudioNarration.php';
+if (!is_file($snInclude)) $snInclude = dirname(__DIR__, 2) . '/includes/narration/StudioNarration.php';
+if (is_file($snInclude)) require_once $snInclude;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
