@@ -316,6 +316,25 @@ foreach ((array)($config['episode_maps'] ?? []) as $episodeMap) {
     $config['items'] = array_merge((array)($config['items'] ?? []), $mappedItems);
 }
 if ($slug === 'beyond-after-dark') {
+    // Cut back Haunting Hour items to a curated 15-episode subset
+    if (!empty($config['items']) && count($config['items']) > 15) {
+        $config['items'] = array_slice($config['items'], 0, 15);
+    }
+
+    // Add Are You Afraid of the Dark? (Season 1)
+    $ayaotdRows = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/are-you-afraid-of-the-dark-season-1.json'), true) ?: [];
+    foreach ($ayaotdRows as $episode) {
+        if (!is_array($episode) || empty($episode['archive_file'])) continue;
+        $config['items'][] = [
+            'url' => 'https://archive.org/download/are-you-afraid-of-the-dark-season-1/' . rawurlencode((string)$episode['archive_file']),
+            'title' => 'Are You Afraid of the Dark? · S1 E' . (int)($episode['episode'] ?? 1) . ' · ' . (string)($episode['title'] ?? 'Episode'),
+            'duration' => 1440,
+            'creator' => 'YTV / Nickelodeon',
+            'license' => 'Testing',
+            'rights_url' => 'https://archive.org/details/are-you-afraid-of-the-dark-season-1',
+        ];
+    }
+
     $catalog = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/catalog.json'), true) ?: [];
     foreach (beyond_tv_catalog_entries_for_channel($catalog, $slug) as $entry) {
         if (($entry['archive_id'] ?? '') !== 'comedy-collection' || empty($entry['video_url'])) continue;

@@ -85,7 +85,23 @@ function beyond_tv_after_dark_hourly_rows(): array {
         $episode['series'] = 'The Haunting Hour';
         if (!isset($preferred[$number]) || $extension === 'mp4') $preferred[$number] = $episode;
     }
-    ksort($preferred); $playlist = array_values($preferred);
+    ksort($preferred);
+    // Scaled back Haunting Hour to a curated 12-episode subset so it doesn't dominate
+    $playlist = array_slice(array_values($preferred), 0, 12);
+
+    // Add Are You Afraid of the Dark? (Season 1)
+    $ayaotd = json_decode((string)@file_get_contents(__DIR__ . '/../data/are-you-afraid-of-the-dark-season-1.json'), true) ?: [];
+    foreach ($ayaotd as $episode) {
+        if (!is_array($episode) || empty($episode['archive_file'])) continue;
+        $playlist[] = [
+            'series' => 'Are You Afraid of the Dark?',
+            'episode' => (int)($episode['episode'] ?? 1),
+            'title' => 'Are You Afraid of the Dark? · S1 E' . (int)($episode['episode'] ?? 1) . ' · ' . (string)($episode['title'] ?? 'Episode'),
+            'runtime_seconds' => 1440,
+            'video_url' => 'https://archive.org/download/are-you-afraid-of-the-dark-season-1/' . rawurlencode((string)$episode['archive_file']),
+        ];
+    }
+
     $goosebumps = json_decode((string)@file_get_contents(__DIR__ . '/../data/goosebumps-library.json'), true) ?: [];
     foreach ($goosebumps as $episode) { if (is_array($episode) && !empty($episode['video_url'])) $playlist[] = $episode; }
     for ($episode = 1; $episode <= 20; $episode++) {
@@ -117,9 +133,9 @@ function beyond_tv_after_dark_hourly_rows(): array {
         $position = $day->setTime($hour, 0)->getTimestamp() % $total; $index = 0;
         foreach ($durations as $candidate => $duration) { if ($position < $duration) { $index = $candidate; break; } $position -= $duration; }
         $episode = $playlist[$index];
-        $series = (string)($episode['series'] ?? 'The Haunting Hour');
+        $series = (string)($episode['series'] ?? 'Are You Afraid of the Dark?');
         $lineup = !empty($episode['is_movie']) ? 'Feature film' : 'S1 E'.(int)($episode['episode'] ?? ($index+1)).' · '.(string)($episode['title'] ?? 'Episode');
-        $rows[] = ['start'=>$hour,'end'=>$hour+1,'icon'=>in_array($series, ['Goosebumps','Ghost Stories'], true) ? '👻' : '🌙','title'=>$series,'lineup'=>$lineup];
+        $rows[] = ['start'=>$hour,'end'=>$hour+1,'icon'=>in_array($series, ['Are You Afraid of the Dark?','Goosebumps','Ghost Stories'], true) ? '👻' : '🌙','title'=>$series,'lineup'=>$lineup];
     }
     return $rows;
 }
