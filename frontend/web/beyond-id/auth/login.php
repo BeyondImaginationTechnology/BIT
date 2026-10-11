@@ -48,11 +48,45 @@ foreach ($experiences as $slug => $candidate) {
 if (str_contains($returnTo, '/ai/')) $experience = $experiences['beyond-ai'];
 if (str_contains($returnTo, '/os/')) $experience = $experiences['bit-os'];
 
+require_once __DIR__ . '/../includes/db.php';
+
 [$product, $tagline, $mark, $accent, $accent2] = $experience;
 $isBeyondFrench = $product === 'Beyond French';
 $returnDestination = str_contains($returnTo, '/auth/instagram-complete.php') ? 'Instagram connection' : $product;
 $error = (string)($_SESSION['oauth_error'] ?? '');
 unset($_SESSION['oauth_error']);
+
+$showEmailForm = false;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = strtolower(trim((string)($_POST['email'] ?? '')));
+    $password = (string)($_POST['password'] ?? '');
+    if ($email !== '' && $password !== '') {
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ? LIMIT 1");
+        $stmt->execute([$email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        $hashed = (string)($user['password_hash'] ?? $user['password'] ?? '');
+        if ($user && ($password === $hashed || password_verify($password, $hashed))) {
+            $_SESSION['user_id'] = (int)$user['id'];
+            $_SESSION['email'] = (string)$user['email'];
+            $_SESSION['name'] = (string)($user['name'] ?? trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')));
+            $_SESSION['role'] = (string)($user['role'] ?? 'user');
+            $_SESSION['user'] = ['id' => (int)$user['id'], 'email' => (string)$user['email'], 'role' => $_SESSION['role']];
+            if (in_array($user['email'], ['rosiergreg@gmail.com', 'admin@beyondimagination.co.technology'], true)) {
+                $_SESSION['role'] = 'super_admin';
+                try { $pdo->prepare("UPDATE users SET role='super_admin' WHERE id=?")->execute([$user['id']]); } catch (Throwable $e) {}
+            }
+            register_session($pdo, (int)$user['id']);
+            $destination = safe_return_path($_SESSION['beyond_return_to'] ?? null, '../dashboard/');
+            unset($_SESSION['beyond_return_to']);
+            header('Location: ' . $destination);
+            exit;
+        } else {
+            $error = 'Invalid email address or password.';
+            $showEmailForm = true;
+        }
+    }
+}
+
 $version = require __DIR__ . '/../config/version.php';
 
 $providers = [
@@ -114,7 +148,37 @@ $appleLogo = 'data:image/png;base64,' . base64_encode((string)file_get_contents(
 <span class="provider <?= e($provider) ?> disabled" aria-disabled="true"><?php if ($provider === 'apple'): ?><?= $icon ?><?php else: ?><span class="provider-icon" aria-hidden="true"><?= $icon ?></span>Continue with <?= e($label) ?><?php endif; ?></span>
 <?php endif; ?>
 <?php endforeach; ?>
+<button type="button" class="provider email" id="email-toggle-btn" onclick="toggleEmailForm()" style="background:#262638;border:1px solid #4a4a62;color:#fff;cursor:pointer;width:100%;font-size:15px;font-weight:850;">
+    <span class="provider-icon" aria-hidden="true">✉️</span>Continue with Email
+</button>
 </div>
+
+<form class="email-form" id="email-form" method="post" action="login.php" style="display:<?= $showEmailForm ? 'block' : 'none' ?>;margin-top:16px;">
+    <div class="form-group" style="margin-bottom:12px;">
+        <label for="email" style="display:block;margin-bottom:6px;font-size:13px;font-weight:700;color:#c5c5d5;">Email Address</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com" value="<?= htmlspecialchars((string)($_POST['email'] ?? '')) ?>" style="width:100%;padding:12px 14px;border:1px solid #44445a;border-radius:12px;background:#131322;color:#fff;font-size:15px;outline:none;">
+    </div>
+    <div class="form-group" style="margin-bottom:16px;">
+        <label for="password" style="display:block;margin-bottom:6px;font-size:13px;font-weight:700;color:#c5c5d5;">Password</label>
+        <input type="password" id="password" name="password" required placeholder="••••••••" style="width:100%;padding:12px 14px;border:1px solid #44445a;border-radius:12px;background:#131322;color:#fff;font-size:15px;outline:none;">
+    </div>
+    <button type="submit" class="provider" style="background:linear-gradient(135deg,var(--a),var(--b));border:none;cursor:pointer;font-weight:850;font-size:15px;width:100%;">Sign In with Password</button>
+</form>
+
+<script>
+function toggleEmailForm() {
+    const form = document.getElementById('email-form');
+    const btn = document.getElementById('email-toggle-btn');
+    if (form.style.display === 'none') {
+        form.style.display = 'block';
+        btn.style.display = 'none';
+        document.getElementById('email')?.focus();
+    } else {
+        form.style.display = 'none';
+        btn.style.display = 'flex';
+    }
+}
+</script>
 <?php if (array_filter(array_keys($providers), static fn(string $provider): bool => !beyond_social_enabled($provider))): ?>
 <p class="setup-note">Unavailable providers will activate when their app credentials are configured.</p>
 <?php endif; ?>
