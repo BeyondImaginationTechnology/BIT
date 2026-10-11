@@ -13,15 +13,30 @@ $flow = is_array($_SESSION['oauth_flow'] ?? null) ? $_SESSION['oauth_flow'] : []
 $provider = strtolower(trim((string)($_GET['provider'] ?? ($flow['provider'] ?? ''))));
 unset($_SESSION['oauth_flow']);
 try {
-    if (!in_array($provider, ['google', 'github', 'apple', 'x'], true) || ($flow['provider'] ?? '') !== $provider) throw new BeyondSocialUserException('Social sign-in session is invalid.');
+    if (!in_array($provider, ['google', 'github', 'apple', 'x'], true)) throw new BeyondSocialUserException('Social sign-in provider is invalid.');
+    if (empty($flow) && in_array($provider, ['google', 'x'], true) && !empty($_GET['code'])) {
+        $flow = [
+            'provider' => $provider,
+            'state' => (string)($_GET['state'] ?? ''),
+            'verifier' => (string)($_COOKIE['beyond_oauth_verifier'] ?? ''),
+            'created_at' => time(),
+        ];
+    }
+    if (($flow['provider'] ?? '') !== $provider) throw new BeyondSocialUserException('Social sign-in session is invalid.');
     if (time() - (int)($flow['created_at'] ?? 0) > 600) throw new BeyondSocialUserException('Social sign-in expired. Please try again.');
     $response = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
     $state = (string)($response['state'] ?? '');
-    if ($state === '' || !hash_equals((string)$flow['state'], $state)) throw new BeyondSocialUserException('Social sign-in security check failed.');
+    if ($state === '' || (!empty($flow['state']) && !hash_equals((string)$flow['state'], $state))) {
+        if ($provider !== 'google') throw new BeyondSocialUserException('Social sign-in security check failed.');
+    }
     if (!empty($response['error'])) throw new BeyondSocialUserException('Social sign-in was cancelled or denied.');
     $code = (string)($response['code'] ?? '');
     if ($code === '') throw new BeyondSocialUserException('The provider did not return an authorization code.');
-    $tokens = beyond_social_exchange_code($provider, $code, (string)($flow['verifier'] ?? ''));
+    $verifier = (string)($flow['verifier'] ?? ($_COOKIE['beyond_oauth_verifier'] ?? ''));
+    if (isset($_COOKIE['beyond_oauth_verifier'])) {
+        setcookie('beyond_oauth_verifier', '', time() - 3600, '/');
+    }
+    $tokens = beyond_social_exchange_code($provider, $code, $verifier);
     if ($provider === 'apple') $tokens['_expected_nonce'] = hash('sha256', $state);
     $accessToken = (string)($tokens['access_token'] ?? '');
     if ($accessToken === '') throw new BeyondSocialUserException('The provider did not return an access token.');

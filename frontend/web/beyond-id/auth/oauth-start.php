@@ -55,5 +55,15 @@ if ($provider === 'apple') {
         'samesite' => 'None',
     ]);
 }
+if ($provider === 'google' || $provider === 'x') {
+    setcookie('beyond_oauth_verifier', $verifier, [
+        'expires' => time() + 600,
+        'path' => '/',
+        'domain' => (string)ini_get('session.cookie_domain'),
+        'secure' => $isSecureRequest,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
 header('Location: ' . beyond_social_authorization_url($provider, $state, $challenge));
 exit;
