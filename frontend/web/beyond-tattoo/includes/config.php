@@ -1,7 +1,12 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__, 2) . '/includes/ecosystem.php';
-require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+$ecoFile = dirname(__DIR__, 4) . '/lib/core/includes/ecosystem.php';
+if (!is_file($ecoFile)) $ecoFile = dirname(__DIR__, 2) . '/includes/ecosystem.php';
+if (is_file($ecoFile)) require_once $ecoFile;
+
+$bootFile = dirname(__DIR__, 4) . '/lib/core/config/bootstrap.php';
+if (!is_file($bootFile)) $bootFile = dirname(__DIR__, 2) . '/config/bootstrap.php';
+if (is_file($bootFile)) require_once $bootFile;
 
 ini_set('display_errors', '0');
 ini_set('display_startup_errors', '0');
