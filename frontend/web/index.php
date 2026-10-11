@@ -76,13 +76,17 @@ if (is_file($frenchLessonsPath)) {
   var colors = { fall: '#24140d', winter: '#0e1d33', forest: '#101C16', ocean: '#071E2E', sunset: '#32113d', dark: '#050817', light: '#f4f6fc' };
 
   function themeForCurrentTime() {
-    var hour = new Date().getHours();
+    var now = new Date();
+    var month = now.getMonth(); // 0 = Jan, 9 = Oct, 10 = Nov
+    var isWinterEffective = (month >= 10 || month < 2); // Nov 1 or later until end of Feb
+
+    var hour = now.getHours();
     if (hour >= 5 && hour < 8) return 'light';
     if (hour >= 8 && hour < 11) return 'forest';
     if (hour >= 11 && hour < 14) return 'ocean';
     if (hour >= 14 && hour < 17) return 'fall';
     if (hour >= 17 && hour < 20) return 'sunset';
-    if (hour >= 20 && hour < 23) return 'winter';
+    if (hour >= 20 && hour < 23) return isWinterEffective ? 'winter' : 'fall';
     return 'dark';
   }
 
