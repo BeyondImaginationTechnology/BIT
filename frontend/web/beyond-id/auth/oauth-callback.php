@@ -1,5 +1,23 @@
 <?php
 declare(strict_types=1);
+
+http_response_code(200);
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
+
+set_exception_handler(function(Throwable $exception) {
+    while (ob_get_level()) ob_end_clean();
+    http_response_code(200);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<h1>OAuth Callback Error Debug</h1>';
+    echo '<p><strong>Class:</strong> ' . htmlspecialchars(get_class($exception)) . '</p>';
+    echo '<p><strong>Message:</strong> ' . htmlspecialchars($exception->getMessage()) . '</p>';
+    echo '<p><strong>File:</strong> ' . htmlspecialchars($exception->getFile() . ':' . $exception->getLine()) . '</p>';
+    echo '<pre>' . htmlspecialchars($exception->getTraceAsString()) . '</pre>';
+    exit;
+});
+
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/functions.php';
 require __DIR__ . '/../includes/db.php';
