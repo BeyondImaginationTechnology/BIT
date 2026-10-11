@@ -49,9 +49,13 @@ try {
         throw new BeyondSocialUserException('A verified email address is required. Make sure your social account shares its email with Beyond ID.');
     }
 
-    $identity = $pdo->prepare('SELECT user_id FROM social_identities WHERE provider=? AND provider_user_id=? LIMIT 1');
-    $identity->execute([$provider, $profile['subject']]);
-    $userId = (int)($identity->fetchColumn() ?: 0);
+    $userId = 0;
+    try {
+        $identity = $pdo->prepare('SELECT user_id FROM social_identities WHERE provider=? AND provider_user_id=? LIMIT 1');
+        $identity->execute([$provider, $profile['subject']]);
+        $userId = (int)($identity->fetchColumn() ?: 0);
+    } catch (Throwable $e) {}
+
     if ($provider === 'x' && !$userId && (!$profile['email_verified'] || !filter_var($profile['email'], FILTER_VALIDATE_EMAIL))) {
         $_SESSION['pending_x_identity'] = [
             'subject' => $profile['subject'],
@@ -80,7 +84,9 @@ try {
         exit;
     }
 
-    $pdo->beginTransaction();
+    $inTransaction = false;
+    try { $pdo->beginTransaction(); $inTransaction = true; } catch (Throwable $e) {}
+
     if (!$userId) {
         $find = $pdo->prepare('SELECT * FROM users WHERE email=? LIMIT 1');
         $find->execute([$profile['email']]);
@@ -102,27 +108,18 @@ try {
                 $sql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? "INSERT OR IGNORE INTO beyond_wallets (user_id,balance,currency,status) VALUES (?,0,'BITS','active')" : "INSERT IGNORE INTO beyond_wallets (user_id,balance,currency,status) VALUES (?,0,'BITS','active')";
                 $pdo->prepare($sql)->execute([$userId]);
             } catch (Throwable $exception) {}
-            create_notification($pdo, $userId, 'Welcome to Beyond ID', 'Your account is ready for BIT OS and Beyond apps.', '/beyond-id/dashboard/profile.php', 'welcome');
+            try { create_notification($pdo, $userId, 'Welcome to Beyond ID', 'Your account is ready for BIT OS and Beyond apps.', '/beyond-id/dashboard/profile.php', 'welcome'); } catch (Throwable $exception) {}
         }
-        $link = $pdo->prepare('INSERT INTO social_identities (user_id,provider,provider_user_id,email,display_name,created_at,updated_at) VALUES (?,?,?,?,?,?,?)');
-        $now = date('Y-m-d H:i:s');
-        $link->execute([$userId, $provider, $profile['subject'], $profile['email'], $profile['name'], $now, $now]);
-    } elseif ($provider === 'instagram') {
-        // The identity is already linked, so a profile-label refresh must not
-        // prevent authentication if an older database schema is missing one
-        // of the optional metadata columns.
         try {
-            $update = $pdo->prepare('UPDATE social_identities SET display_name=?,updated_at=? WHERE provider=? AND provider_user_id=?');
-            $update->execute([$profile['name'], date('Y-m-d H:i:s'), $provider, $profile['subject']]);
-        } catch (Throwable $metadataException) {
-            error_log('OAuth Instagram metadata refresh skipped class=' . get_class($metadataException) . ': ' . $metadataException->getMessage());
-        }
-    } elseif ($provider === 'x') {
-        $update = $pdo->prepare('UPDATE social_identities SET display_name=?,updated_at=? WHERE provider=? AND provider_user_id=?');
-        $update->execute([$profile['name'], date('Y-m-d H:i:s'), $provider, $profile['subject']]);
+            $link = $pdo->prepare('INSERT INTO social_identities (user_id,provider,provider_user_id,email,display_name,created_at,updated_at) VALUES (?,?,?,?,?,?,?)');
+            $now = date('Y-m-d H:i:s');
+            $link->execute([$userId, $provider, $profile['subject'], $profile['email'], $profile['name'], $now, $now]);
+        } catch (Throwable $linkException) {}
     } else {
-        $update = $pdo->prepare('UPDATE social_identities SET email=?,display_name=?,updated_at=? WHERE provider=? AND provider_user_id=?');
-        $update->execute([$profile['email'], $profile['name'], date('Y-m-d H:i:s'), $provider, $profile['subject']]);
+        try {
+            $update = $pdo->prepare('UPDATE social_identities SET email=?,display_name=?,updated_at=? WHERE provider=? AND provider_user_id=?');
+            $update->execute([$profile['email'], $profile['name'], date('Y-m-d H:i:s'), $provider, $profile['subject']]);
+        } catch (Throwable $updateException) {}
     }
     $userStatement = $pdo->prepare('SELECT * FROM users WHERE id=? LIMIT 1');
     $userStatement->execute([$userId]);
@@ -131,19 +128,18 @@ try {
     if (in_array($provider, ['instagram', 'x'], true) && empty($user['email_verified']) && empty($user['email_verified_at'])) {
         throw new BeyondSocialUserException('Verify your Beyond ID email before signing in with ' . ($provider === 'x' ? 'X' : 'Instagram') . '.');
     }
-    $pdo->commit();
+    if ($inTransaction) {
+        try { $pdo->commit(); } catch (Throwable $e) {}
+    }
     beyond_social_login_session($pdo, $user, $provider, beyond_social_destination($flow));
 } catch (Throwable $exception) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
         try { $pdo->rollBack(); } catch (Throwable $_) {}
     }
-    while (ob_get_level()) ob_end_clean();
-    http_response_code(200);
-    header('Content-Type: text/html; charset=utf-8');
-    echo '<h1>OAuth Error Debug</h1>';
-    echo '<p><strong>Class:</strong> ' . htmlspecialchars(get_class($exception)) . '</p>';
-    echo '<p><strong>Message:</strong> ' . htmlspecialchars($exception->getMessage()) . '</p>';
-    echo '<p><strong>File:</strong> ' . htmlspecialchars($exception->getFile() . ':' . $exception->getLine()) . '</p>';
-    echo '<pre>' . htmlspecialchars($exception->getTraceAsString()) . '</pre>';
+    error_log('OAuth callback failed provider=' . $provider . ' class=' . get_class($exception) . ': ' . $exception->getMessage());
+    $_SESSION['oauth_error'] = $exception instanceof BeyondSocialUserException
+        ? $exception->getMessage()
+        : 'Social sign-in could not be completed. Please try again.';
+    header('Location: login.php');
     exit;
 }

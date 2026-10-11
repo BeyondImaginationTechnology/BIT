@@ -19,32 +19,36 @@ function beyondRememberCookieOptions(int $expires): array
 function beyondRememberIssue(PDO $pdo, int $userId): void
 {
     if ($userId < 1) {
-        throw new InvalidArgumentException('A valid user ID is required.');
+        return;
     }
 
-    $selector = bin2hex(random_bytes(12));
-    $validator = bin2hex(random_bytes(32));
-    $validatorHash = hash('sha256', $validator);
-    $agentHash = hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
-    $expires = new DateTimeImmutable('+' . BEYOND_REMEMBER_DAYS . ' days', new DateTimeZone('UTC'));
+    try {
+        $selector = bin2hex(random_bytes(12));
+        $validator = bin2hex(random_bytes(32));
+        $validatorHash = hash('sha256', $validator);
+        $agentHash = hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        $expires = new DateTimeImmutable('+' . BEYOND_REMEMBER_DAYS . ' days', new DateTimeZone('UTC'));
 
-    $pdo->prepare(
-        'INSERT INTO auth_remember_tokens
-         (user_id, selector, validator_hash, user_agent_hash, expires_at)
-         VALUES (:user_id, :selector, :validator_hash, :agent_hash, :expires_at)'
-    )->execute([
-        'user_id' => $userId,
-        'selector' => $selector,
-        'validator_hash' => $validatorHash,
-        'agent_hash' => $agentHash,
-        'expires_at' => $expires->format('Y-m-d H:i:s'),
-    ]);
+        $pdo->prepare(
+            'INSERT INTO auth_remember_tokens
+             (user_id, selector, validator_hash, user_agent_hash, expires_at)
+             VALUES (:user_id, :selector, :validator_hash, :agent_hash, :expires_at)'
+        )->execute([
+            'user_id' => $userId,
+            'selector' => $selector,
+            'validator_hash' => $validatorHash,
+            'agent_hash' => $agentHash,
+            'expires_at' => $expires->format('Y-m-d H:i:s'),
+        ]);
 
-    setcookie(
-        BEYOND_REMEMBER_COOKIE,
-        $selector . ':' . $validator,
-        beyondRememberCookieOptions($expires->getTimestamp())
-    );
+        setcookie(
+            BEYOND_REMEMBER_COOKIE,
+            $selector . ':' . $validator,
+            beyondRememberCookieOptions($expires->getTimestamp())
+        );
+    } catch (Throwable $e) {
+        error_log('Remember token issue skipped: ' . $e->getMessage());
+    }
 }
 
 function beyondRememberRestore(PDO $pdo): ?int
