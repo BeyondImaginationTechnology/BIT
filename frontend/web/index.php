@@ -70,18 +70,19 @@ if (is_file($frenchLessonsPath)) {
 <script>
 (function () {
   var root = document.documentElement;
-  var themes = ['fall', 'dark', 'light', 'sunset', 'ocean', 'forest'];
-  var icons = { fall: '\uD83C\uDF42', dark: '\uD83C\uDF19', light: '\u2600\uFE0F', sunset: '\uD83C\uDF05', ocean: '\uD83C\uDF0A', forest: '\uD83C\uDF32' };
-  var labels = { fall: 'Fall', dark: 'Dark', light: 'Light', sunset: 'Sunset', ocean: 'Ocean', forest: 'Forest' };
-  var colors = { fall: '#24140d', dark: '#050817', light: '#f4f6fc', sunset: '#32113d', ocean: '#071E2E', forest: '#101C16' };
+  var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light'];
+  var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF05', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
+  var labels = { fall: 'Fall', winter: 'Winter', forest: 'Forest', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Light' };
+  var colors = { fall: '#24140d', winter: '#0e1d33', forest: '#101C16', ocean: '#071E2E', sunset: '#32113d', dark: '#050817', light: '#f4f6fc' };
 
   function themeForCurrentTime() {
     var hour = new Date().getHours();
-    if (hour >= 5 && hour < 9) return 'light';
-    if (hour >= 9 && hour < 13) return 'forest';
-    if (hour >= 13 && hour < 17) return 'ocean';
-    if (hour >= 17 && hour < 19) return 'fall';
-    if (hour >= 19 && hour < 22) return 'sunset';
+    if (hour >= 5 && hour < 8) return 'light';
+    if (hour >= 8 && hour < 11) return 'forest';
+    if (hour >= 11 && hour < 14) return 'ocean';
+    if (hour >= 14 && hour < 17) return 'fall';
+    if (hour >= 17 && hour < 20) return 'sunset';
+    if (hour >= 20 && hour < 23) return 'winter';
     return 'dark';
   }
 
@@ -97,6 +98,7 @@ if (is_file($frenchLessonsPath)) {
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', colors[theme]);
+    if (window.renderThemeBgAnimations) window.renderThemeBgAnimations(theme);
   }
 
   var scheduledTheme = themeForCurrentTime();
@@ -335,9 +337,171 @@ html[data-theme="light"] .menu-toggle,html[data-theme="light"] .drawer-close{bor
 .loop-steps{perspective:1000px;gap:12px}.loop-step{position:relative;min-height:116px;padding:19px 12px;border-color:rgba(198,184,255,.3);background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 43%,rgba(5,7,20,.24));box-shadow:inset 0 1px rgba(255,255,255,.2),inset 0 -12px 20px rgba(3,5,18,.18),0 10px 0 rgba(5,5,20,.22),0 22px 30px rgba(4,2,20,.2);transform:rotateX(7deg);transform-style:preserve-3d;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}.loop-step b{transform:translateZ(20px)}.loop-step span{color:#d2cde3;transform:translateZ(14px)}.loop-step:hover{transform:rotateX(0) translateY(-7px) scale(1.025);border-color:rgba(221,210,255,.68);box-shadow:inset 0 1px rgba(255,255,255,.28),0 16px 0 rgba(5,5,20,.2),0 31px 36px rgba(4,2,20,.3)}
 @media(max-width:1080px){.nav-quick-actions{display:none}}
 @media(prefers-reduced-motion:reduce){.loop-step{transition:none}.loop-step:hover{transform:none}}
+
+/* Winter Theme Base Styling */
+html[data-theme="winter"] { background: #081222; }
+html[data-theme="winter"] body {
+  color: #f0f7ff;
+  background: radial-gradient(circle at 75% 10%, rgba(56, 189, 248, 0.25), transparent 32%),
+              radial-gradient(circle at 20% 40%, rgba(14, 165, 233, 0.15), transparent 35%),
+              linear-gradient(180deg, #0e1d33 0%, #081222 52%, #040914 100%);
+}
+html[data-theme="winter"] .brand small,
+html[data-theme="winter"] .intro,
+html[data-theme="winter"] .world p,
+html[data-theme="winter"] .identity p { color: #bae6fd; }
+html[data-theme="winter"] .login-btn,
+html[data-theme="winter"] .ghost,
+html[data-theme="winter"] .theme-toggle {
+  border-color: rgba(186, 230, 253, 0.28);
+  background: rgba(14, 45, 80, 0.52);
+}
+html[data-theme="winter"] .core {
+  background: radial-gradient(circle at 40% 35%, #f0f9ff, #38bdf8 58%, #0284c7);
+  box-shadow: 0 0 0 12px rgba(56, 189, 248, 0.12), 0 0 52px rgba(56, 189, 248, 0.55), inset 0 0 35px rgba(224, 242, 254, 0.55);
+}
+html[data-theme="winter"] .planet {
+  background: rgba(12, 35, 65, 0.92);
+  border-color: rgba(186, 230, 253, 0.35);
+}
+html[data-theme="winter"] .world:before {
+  background: linear-gradient(90deg, rgba(8, 25, 48, 0.95), rgba(14, 42, 75, 0.72) 42%, rgba(56, 189, 248, 0.12) 78%, rgba(8, 25, 48, 0.68));
+}
+html[data-theme="winter"] .app {
+  background: rgba(12, 35, 65, 0.78);
+  border-color: rgba(186, 230, 253, 0.18);
+}
+html[data-theme="winter"] .footer {
+  border-color: rgba(186, 230, 253, 0.14);
+  color: #93c5fd;
+}
+html[data-theme="winter"] .footer h4 { color: #e0f2fe; }
+
+/* Animated Homepage Backgrounds for All 7 Themes */
+.theme-animated-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  user-select: none;
+}
+.theme-bg-particle {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* 1. Fall Theme: Falling Leaves */
+html[data-theme="fall"] .bg-particle-fall {
+  font-size: clamp(16px, 2.2vw, 30px);
+  animation: fall-leaf-anim var(--dur, 10s) ease-in-out infinite var(--delay, 0s);
+  filter: drop-shadow(0 2px 6px rgba(180, 80, 20, 0.45));
+}
+@keyframes fall-leaf-anim {
+  0% { transform: translateY(-10vh) rotate(0deg) translateX(0); opacity: 0; }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.85; }
+  100% { transform: translateY(108vh) rotate(420deg) translateX(90px); opacity: 0; }
+}
+
+/* 2. Winter Theme: Snowfall */
+html[data-theme="winter"] .bg-particle-winter {
+  font-size: clamp(14px, 1.9vw, 26px);
+  color: #e0f2fe;
+  animation: winter-snow-anim var(--dur, 8s) linear infinite var(--delay, 0s);
+  filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.7));
+}
+@keyframes winter-snow-anim {
+  0% { transform: translateY(-8vh) translateX(0) scale(0.7); opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { transform: translateY(108vh) translateX(-40px) scale(1.1); opacity: 0; }
+}
+
+/* 3. Forest Theme: Swaying Pine Trees & Spores */
+html[data-theme="forest"] .bg-particle-forest-tree {
+  bottom: -4px;
+  font-size: clamp(42px, 6.5vw, 82px);
+  transform-origin: bottom center;
+  animation: forest-tree-sway-anim var(--dur, 6s) ease-in-out infinite var(--delay, 0s);
+  filter: drop-shadow(0 0 14px rgba(34, 197, 94, 0.3));
+  opacity: 0.88;
+}
+html[data-theme="forest"] .bg-particle-forest-spore {
+  font-size: clamp(12px, 1.5vw, 20px);
+  animation: forest-spore-anim var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+  filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.65));
+}
+@keyframes forest-tree-sway-anim {
+  0%, 100% { transform: rotate(0deg) skewX(0deg); }
+  50% { transform: rotate(4deg) skewX(1.8deg); }
+}
+@keyframes forest-spore-anim {
+  0% { transform: translateY(105vh) translateX(0) scale(0.5); opacity: 0; }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.85; }
+  100% { transform: translateY(-10vh) translateX(55px) scale(1.2); opacity: 0; }
+}
+
+/* 4. Ocean Theme: Rising Bubbles */
+html[data-theme="ocean"] .bg-particle-ocean {
+  font-size: clamp(14px, 2vw, 28px);
+  animation: ocean-bubble-anim var(--dur, 7s) ease-in-out infinite var(--delay, 0s);
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+}
+@keyframes ocean-bubble-anim {
+  0% { transform: translateY(105vh) translateX(0) scale(0.5); opacity: 0; }
+  15% { opacity: 0.85; }
+  85% { opacity: 0.85; }
+  100% { transform: translateY(-10vh) translateX(-38px) scale(1.25); opacity: 0; }
+}
+
+/* 5. Sunset Theme: Floating Embers */
+html[data-theme="sunset"] .bg-particle-sunset {
+  font-size: clamp(12px, 1.6vw, 22px);
+  animation: sunset-ember-anim var(--dur, 8s) ease-in-out infinite var(--delay, 0s);
+  filter: drop-shadow(0 0 12px rgba(251, 146, 60, 0.85));
+}
+@keyframes sunset-ember-anim {
+  0% { transform: translateY(105vh) translateX(0) scale(0.6); opacity: 0; }
+  20% { opacity: 0.9; }
+  80% { opacity: 0.9; }
+  100% { transform: translateY(-10vh) translateX(-45px) scale(1.3); opacity: 0; }
+}
+
+/* 6. Dark Theme: Twinkling Stars */
+html[data-theme="dark"] .bg-particle-dark {
+  font-size: clamp(12px, 1.8vw, 24px);
+  animation: dark-star-anim var(--dur, 4s) ease-in-out infinite var(--delay, 0s);
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+}
+@keyframes dark-star-anim {
+  0%, 100% { transform: scale(0.7); opacity: 0.2; }
+  50% { transform: scale(1.35); opacity: 1; filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.9)); }
+}
+
+/* 7. Light Theme: Floating Clouds */
+html[data-theme="light"] .bg-particle-light {
+  font-size: clamp(28px, 4vw, 55px);
+  animation: light-cloud-anim var(--dur, 22s) linear infinite var(--delay, 0s);
+  filter: drop-shadow(0 4px 14px rgba(100, 116, 139, 0.15));
+  opacity: 0.75;
+}
+@keyframes light-cloud-anim {
+  0% { transform: translateX(-25vw); opacity: 0; }
+  10% { opacity: 0.75; }
+  90% { opacity: 0.75; }
+  100% { transform: translateX(115vw); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-animated-bg { display: none !important; }
+}
 </style>
 </head>
 <body class="home-page">
+<div id="theme-animated-bg" class="theme-animated-bg" aria-hidden="true"></div>
 <header class="top wrap site-header">
     <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20260930-1" alt=""></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
     <nav class="nav" aria-label="Primary navigation">
@@ -950,5 +1114,84 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
 const orbit=document.querySelector('.orbit');if(orbit){const copy=document.createElement('div');copy.className='orbit-copy';copy.innerHTML='<strong>Live &bull; Learn &bull; Earn &bull; Explore &bull; Protect</strong><span>Five pillars · one BIT ecosystem</span>';orbit.appendChild(copy);}
 })();
 </script>
-<script src="assets/js/pwa-install.js" defer></script><script src="/assets/js/visitor-analytics.js" defer></script></body>
+<script src="assets/js/pwa-install.js" defer></script><script src="/assets/js/visitor-analytics.js" defer></script>
+<script>
+(function () {
+  function renderThemeBgAnimations(theme) {
+    var container = document.getElementById('theme-animated-bg');
+    if (!container) return;
+    container.innerHTML = '';
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    var particleConfigs = {
+      fall: { items: ['🍂', '🍁', '🍃'], count: 18, class: 'bg-particle-fall' },
+      winter: { items: ['❄️', '❄', '🌨️', '✨'], count: 24, class: 'bg-particle-winter' },
+      forest: {
+        trees: ['🌲', '🌲', '🌲', '🌲', '🌲', '🌲'],
+        spores: ['✨', '🍃', '🌱'],
+        countSpores: 14,
+        classTree: 'bg-particle-forest-tree',
+        classSpore: 'bg-particle-forest-spore'
+      },
+      ocean: { items: ['🫧', '⚪', '💧'], count: 20, class: 'bg-particle-ocean' },
+      sunset: { items: ['🔥', '✨', '⚡', '🌅'], count: 20, class: 'bg-particle-sunset' },
+      dark: { items: ['⭐', '✨', '💫', '🌟'], count: 28, class: 'bg-particle-dark' },
+      light: { items: ['☁️', '🌤️', '☁️'], count: 6, class: 'bg-particle-light' }
+    };
+
+    var cfg = particleConfigs[theme];
+    if (!cfg) return;
+
+    if (theme === 'forest') {
+      cfg.trees.forEach(function (tree, idx) {
+        var el = document.createElement('div');
+        el.className = 'theme-bg-particle ' + cfg.classTree;
+        el.textContent = tree;
+        el.style.left = (8 + idx * 17) + '%';
+        el.style.setProperty('--dur', (5.5 + (idx % 3) * 1.5) + 's');
+        el.style.setProperty('--delay', (- (idx % 4) * 1.2) + 's');
+        container.appendChild(el);
+      });
+      for (var i = 0; i < cfg.countSpores; i++) {
+        var sp = document.createElement('div');
+        sp.className = 'theme-bg-particle ' + cfg.classSpore;
+        sp.textContent = cfg.spores[i % cfg.spores.length];
+        sp.style.left = (Math.random() * 95) + '%';
+        sp.style.top = (Math.random() * 95) + '%';
+        sp.style.setProperty('--dur', (7 + Math.random() * 6) + 's');
+        sp.style.setProperty('--delay', (-Math.random() * 8) + 's');
+        container.appendChild(sp);
+      }
+      return;
+    }
+
+    for (var j = 0; j < cfg.count; j++) {
+      var p = document.createElement('div');
+      p.className = 'theme-bg-particle ' + cfg.class;
+      p.textContent = cfg.items[j % cfg.items.length];
+      p.style.left = (Math.random() * 96) + '%';
+      if (theme === 'dark') {
+        p.style.top = (Math.random() * 90) + '%';
+      } else if (theme === 'light') {
+        p.style.top = (5 + (j * 15) % 70) + '%';
+      }
+      p.style.setProperty('--dur', (6 + Math.random() * (theme === 'light' ? 16 : 8)) + 's');
+      p.style.setProperty('--delay', (-Math.random() * 12) + 's');
+      container.appendChild(p);
+    }
+  }
+
+  window.renderThemeBgAnimations = renderThemeBgAnimations;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var root = document.documentElement;
+    var currentTheme = root.dataset.theme || 'fall';
+    renderThemeBgAnimations(currentTheme);
+  });
+})();
+</script>
+</body>
 </html>
