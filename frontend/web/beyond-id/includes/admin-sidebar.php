@@ -2,7 +2,6 @@
 $beyondIdVersion = require __DIR__ . '/../config/version.php';
 $adminNavGroups = [
     'Workspace' => [
-        ['/server/admin/daily-studio/', 'Studio Home', 'magic'],
         ['overview.php', 'System overview', 'overview'],
         ['review.php', 'Admin Review', 'review'],
         ['/dailybreath/admin/daily-content.php', 'Daily Breath content', 'content'],
@@ -55,7 +54,7 @@ $adminIcon = static function (string $name) use ($adminIconPaths): string {
 ?>
 <button class="sidebar-scrim" type="button" data-sidebar-close aria-label="Close navigation"></button>
 <aside class="sidebar" id="admin-sidebar" aria-label="Admin navigation">
-  <a class="brand" href="/server/admin/daily-studio/" aria-label="Studio Home">
+  <a class="brand" href="overview.php" aria-label="System overview">
     <span class="brand-mark" aria-hidden="true">
       <svg viewBox="0 0 48 48" fill="none">
         <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2" opacity=".45"/>
