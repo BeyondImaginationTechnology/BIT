@@ -135,10 +135,11 @@ try {
     beyond_social_login_session($pdo, $user, $provider, beyond_social_destination($flow));
 } catch (Throwable $exception) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    error_log('OAuth callback failed provider=' . $provider . ' class=' . get_class($exception) . ': ' . $exception->getMessage());
-    $_SESSION['oauth_error'] = $exception instanceof BeyondSocialUserException
-        ? $exception->getMessage()
-        : 'Social sign-in could not be completed. Please try again.';
-    header('Location: login.php');
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<h1>OAuth Error Debug</h1>';
+    echo '<p><strong>Class:</strong> ' . htmlspecialchars(get_class($exception)) . '</p>';
+    echo '<p><strong>Message:</strong> ' . htmlspecialchars($exception->getMessage()) . '</p>';
+    echo '<p><strong>File:</strong> ' . htmlspecialchars($exception->getFile() . ':' . $exception->getLine()) . '</p>';
+    echo '<pre>' . htmlspecialchars($exception->getTraceAsString()) . '</pre>';
     exit;
 }
