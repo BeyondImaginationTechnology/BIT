@@ -268,6 +268,9 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
         if (!str_starts_with($url, '/dailybreath/assets/videos/daily-breath-tv/') || !str_ends_with(strtolower($url), '.mp4')) continue;
         $items[] = ['url' => $url, 'title' => (string)($episode['title'] ?? 'Daily Breath'), 'duration' => max(30, (int)($episode['duration_seconds'] ?? 180)), 'creator' => $dailyBreathName, 'license' => 'Original production', 'rights_url' => ''];
     }
+    if (!$items) {
+        $items[] = ['url' => '/dailybreath/assets/videos/daily-breath-tv/daily-breath-story.mp4', 'title' => $dailyBreathName . ' · Feature Presentation', 'duration' => 200, 'creator' => $dailyBreathName, 'license' => 'Original production', 'rights_url' => ''];
+    }
     $channels[$slug] = ['name' => $dailyBreathName, 'items' => $items, 'embed' => ''];
 }
 $config=$channels[$slug];
