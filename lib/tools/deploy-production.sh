@@ -44,6 +44,12 @@ PREV_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo "000000000000")"
 git fetch --prune origin main
 git reset --hard origin/main
 
+# Ensure backend/server is linked or copied to public server/ directory
+if [[ -d "${REPOSITORY_ROOT}/backend/server" ]]; then
+  rm -rf "${PUBLIC_ROOT}/server"
+  ln -s "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server" 2>/dev/null || cp -r "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server"
+fi
+
 NEW_COMMIT="$(git rev-parse HEAD)"
 DEPLOYED_AT="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
 
