@@ -217,7 +217,6 @@ html[data-theme="light"] .world.wallet{background:linear-gradient(130deg,#eef5ff
   position:relative;
   isolation:isolate;
   border-color:rgba(255,255,255,.34)!important;
-  background-color:rgba(40,31,88,.9)!important;
   background-image:linear-gradient(165deg,rgba(255,255,255,.18),rgba(255,255,255,.035) 42%,rgba(0,0,0,.2))!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.36),inset 0 -3px 5px rgba(0,0,0,.34),0 8px 0 rgba(4,6,18,.32),0 15px 30px rgba(0,0,0,.24)!important;
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease;
