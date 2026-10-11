@@ -520,23 +520,6 @@ html[data-theme="light"] .bg-particle-light {
                 <a class="primary" href="https://host.beyondimagination.co.technology/">Open Desktop &nbsp;→</a>
                 <a class="ghost" href="/beyond-tv/">Watch TV ▶</a>
             </div>
-            <section class="home-jaguar" aria-label="Jaguar Runtime prompt demo">
-                <h2 class="home-jaguar__heading"><i aria-hidden="true"></i>Jaguar Runtime</h2>
-                <div class="home-jaguar__model"><span><strong id="homeJaguarModelLabel">Llama 3.1 · Jaguar Adapter</strong></span><details><summary>Change model</summary><select id="homeJaguarModel" aria-label="Select Jaguar model"><option value="Llama 3.1 · Jaguar Adapter" selected>Llama 3.1 · Jaguar Adapter</option><option value="Gemma (Google)">Gemma (Google)</option><option value="Qwen (Alibaba)">Qwen (Alibaba)</option><option value="DeepSeek">DeepSeek</option><option value="Phi (Microsoft)">Phi (Microsoft)</option></select></details></div>
-                <div class="home-jaguar__chips" role="group" aria-label="Example prompt suggestions">
-                    <button type="button" class="home-jaguar__chip" data-prompt="Explain this PHP function">Explain this PHP function</button>
-                    <button type="button" class="home-jaguar__chip" data-prompt="Find the bug">Find the bug</button>
-                    <button type="button" class="home-jaguar__chip" data-prompt="Refactor this code">Refactor this code</button>
-                    <button type="button" class="home-jaguar__chip" data-prompt="Write a unit test">Write a unit test</button>
-                    <button type="button" class="home-jaguar__chip" data-prompt="Summarize this file">Summarize this file</button>
-                </div>
-                <form class="home-jaguar__composer" id="homeJaguarForm">
-                    <textarea class="home-jaguar__prompt" id="homeJaguarPrompt" rows="2" maxlength="8000" placeholder="Ask Jaguar Runtime anything…" aria-label="Prompt Jaguar Runtime" required></textarea>
-                    <button class="home-jaguar__send" id="homeJaguarSend" type="submit">Run Demo</button>
-                </form>
-                <p class="home-jaguar__note">Jaguar runtime preview. Model choice is available when needed.</p>
-                <div class="home-jaguar__response" id="homeJaguarResponse" role="status" aria-live="polite"></div>
-            </section>
         </div>
         <div class="benefits"><span><b>∞</b> Every possibility, connected</span></div>
     </div>
@@ -688,29 +671,6 @@ $homeLiveControls = [
 ];
 $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/data/home-primetime.json'), true) ?: [];
 ?>
-<section class="home-primetime" aria-labelledby="homePrimetimeHeading">
-  <div class="home-primetime__head">
-    <div>
-      <span class="home-live-kicker">Movies &amp; TV · YouTube</span>
-      <h2 id="homePrimetimeHeading">Free Primetime movies</h2>
-      <p>Selected from YouTube Movies · Free with ads where available</p>
-    </div>
-    <div class="home-primetime__controls">
-      <button type="button" class="home-primetime__arrow prev" id="homePrimetimePrev" aria-label="Scroll movies left" title="Scroll left">‹</button>
-      <button type="button" class="home-primetime__arrow next" id="homePrimetimeNext" aria-label="Scroll movies right" title="Scroll right">›</button>
-      <a href="https://www.youtube.com/movies" target="_blank" rel="noopener noreferrer">Browse YouTube Movies ↗</a>
-    </div>
-  </div>
-  <div class="home-primetime__rail" id="homePrimetimeRail" aria-label="Free Primetime movie posters">
-  <?php foreach ($homePrimetime as $homeMovie):
-    $homeMovieId = (string)($homeMovie['youtube_id'] ?? '');
-    if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $homeMovieId)) continue;
-    $homeMovieTitle = (string)($homeMovie['title'] ?? 'Movie');
-  ?>
-    <article class="home-primetime__card"><img class="home-primetime__art" src="https://i.ytimg.com/vi/<?=htmlspecialchars($homeMovieId)?>/hqdefault.jpg" alt="<?=htmlspecialchars($homeMovieTitle)?> on YouTube" loading="lazy"><div class="home-primetime__body"><span class="home-primetime__source">YouTube Movies · Free with ads</span><h3><?=htmlspecialchars($homeMovieTitle)?></h3><p class="home-primetime__meta"><?=htmlspecialchars((string)($homeMovie['genre'] ?? 'Movie'))?> · <?=htmlspecialchars((string)($homeMovie['year'] ?? ''))?> · <?=htmlspecialchars((string)($homeMovie['duration'] ?? ''))?></p><div class="home-primetime__actions"><a class="home-primetime__signin" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;continue=<?=htmlspecialchars(urlencode('https://www.youtube.com/watch?v=' . $homeMovieId))?>" target="_blank" rel="noopener noreferrer" title="Sign in with Google to watch with ads">Sign in</a><a href="https://www.youtube.com/watch?v=<?=htmlspecialchars($homeMovieId)?>" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div></div></article>
-  <?php endforeach; ?>
-  </div>
-</section>
 <section class="home-live-stage" data-channel-theme="after-dark" data-sync-owner="page" data-tv-version="<?=htmlspecialchars($homeTvVersion)?>" data-tv-build="<?=$homeTvBuild?>" aria-labelledby="homeLiveHeading">
   <div class="home-live-stage__background" aria-hidden="true"></div>
   <div class="home-live-stage__inner">
@@ -755,6 +715,48 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
       <?php endforeach; ?>
     </div>
   </div>
+</section>
+
+<section class="home-primetime" aria-labelledby="homePrimetimeHeading">
+  <div class="home-primetime__head">
+    <div>
+      <span class="home-live-kicker">Movies &amp; TV · YouTube</span>
+      <h2 id="homePrimetimeHeading">Free Primetime movies</h2>
+      <p>Selected from YouTube Movies · Free with ads where available</p>
+    </div>
+    <div class="home-primetime__controls">
+      <button type="button" class="home-primetime__arrow prev" id="homePrimetimePrev" aria-label="Scroll movies left" title="Scroll left">‹</button>
+      <button type="button" class="home-primetime__arrow next" id="homePrimetimeNext" aria-label="Scroll movies right" title="Scroll right">›</button>
+      <a href="https://www.youtube.com/movies" target="_blank" rel="noopener noreferrer">Browse YouTube Movies ↗</a>
+    </div>
+  </div>
+  <div class="home-primetime__rail" id="homePrimetimeRail" aria-label="Free Primetime movie posters">
+  <?php foreach ($homePrimetime as $homeMovie):
+    $homeMovieId = (string)($homeMovie['youtube_id'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $homeMovieId)) continue;
+    $homeMovieTitle = (string)($homeMovie['title'] ?? 'Movie');
+  ?>
+    <article class="home-primetime__card"><img class="home-primetime__art" src="https://i.ytimg.com/vi/<?=htmlspecialchars($homeMovieId)?>/hqdefault.jpg" alt="<?=htmlspecialchars($homeMovieTitle)?> on YouTube" loading="lazy"><div class="home-primetime__body"><span class="home-primetime__source">YouTube Movies · Free with ads</span><h3><?=htmlspecialchars($homeMovieTitle)?></h3><p class="home-primetime__meta"><?=htmlspecialchars((string)($homeMovie['genre'] ?? 'Movie'))?> · <?=htmlspecialchars((string)($homeMovie['year'] ?? ''))?> · <?=htmlspecialchars((string)($homeMovie['duration'] ?? ''))?></p><div class="home-primetime__actions"><a class="home-primetime__signin" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;continue=<?=htmlspecialchars(urlencode('https://www.youtube.com/watch?v=' . $homeMovieId))?>" target="_blank" rel="noopener noreferrer" title="Sign in with Google to watch with ads">Sign in</a><a href="https://www.youtube.com/watch?v=<?=htmlspecialchars($homeMovieId)?>" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div></div></article>
+  <?php endforeach; ?>
+  </div>
+</section>
+
+<section class="home-jaguar wrap" style="margin:0 auto 42px;" aria-label="Jaguar Runtime prompt demo">
+    <h2 class="home-jaguar__heading"><i aria-hidden="true"></i>Jaguar Runtime</h2>
+    <div class="home-jaguar__model"><span><strong id="homeJaguarModelLabel">Llama 3.1 · Jaguar Adapter</strong></span><details><summary>Change model</summary><select id="homeJaguarModel" aria-label="Select Jaguar model"><option value="Llama 3.1 · Jaguar Adapter" selected>Llama 3.1 · Jaguar Adapter</option><option value="Gemma (Google)">Gemma (Google)</option><option value="Qwen (Alibaba)">Qwen (Alibaba)</option><option value="DeepSeek">DeepSeek</option><option value="Phi (Microsoft)">Phi (Microsoft)</option></select></details></div>
+    <div class="home-jaguar__chips" role="group" aria-label="Example prompt suggestions">
+        <button type="button" class="home-jaguar__chip" data-prompt="Explain this PHP function">Explain this PHP function</button>
+        <button type="button" class="home-jaguar__chip" data-prompt="Find the bug">Find the bug</button>
+        <button type="button" class="home-jaguar__chip" data-prompt="Refactor this code">Refactor this code</button>
+        <button type="button" class="home-jaguar__chip" data-prompt="Write a unit test">Write a unit test</button>
+        <button type="button" class="home-jaguar__chip" data-prompt="Summarize this file">Summarize this file</button>
+    </div>
+    <form class="home-jaguar__composer" id="homeJaguarForm">
+        <textarea class="home-jaguar__prompt" id="homeJaguarPrompt" rows="2" maxlength="8000" placeholder="Ask Jaguar Runtime anything…" aria-label="Prompt Jaguar Runtime" required></textarea>
+        <button class="home-jaguar__send" id="homeJaguarSend" type="submit">Run Demo</button>
+    </form>
+    <p class="home-jaguar__note">Jaguar runtime preview. Model choice is available when needed.</p>
+    <div class="home-jaguar__response" id="homeJaguarResponse" role="status" aria-live="polite"></div>
 </section>
 
 <nav class="home-shortcuts wrap" aria-label="Beyond Imagination Technology quick destinations">
