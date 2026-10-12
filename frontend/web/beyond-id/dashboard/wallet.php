@@ -92,7 +92,38 @@ if($cryptoIntegrationAvailable){
 $transactions=[];
 try{$stmt=$pdo->prepare('SELECT t.* FROM beyond_wallet_transactions t JOIN beyond_wallets w ON w.id=t.wallet_id WHERE w.user_id=? ORDER BY t.created_at DESC LIMIT 50');$stmt->execute([(int)$_SESSION['user_id']]);$transactions=$stmt->fetchAll(PDO::FETCH_ASSOC);}catch(Throwable $e){}
 $earned=0.0;$spent=0.0;
-foreach($transactions as $item){$amount=(float)($item['amount']??0);if(($item['type']??'')==='credit')$earned+=abs($amount);else $spent+=abs($amount);}
+$sourceBreakdown = [
+    'Beyond TV' => ['icon' => '📺', 'earned' => 0.0, 'count' => 0, 'url' => '/beyond-tv/'],
+    'Beyond Games' => ['icon' => '🎮', 'earned' => 0.0, 'count' => 0, 'url' => '/beyond-games/'],
+    'Beyond Market' => ['icon' => '🛒', 'earned' => 0.0, 'count' => 0, 'url' => '/beyond-market/'],
+    'Daily Breath & Academy' => ['icon' => '📖', 'earned' => 0.0, 'count' => 0, 'url' => '/dailybreath/'],
+    'Other Beyond Apps' => ['icon' => '✦', 'earned' => 0.0, 'count' => 0, 'url' => '/app-store/'],
+];
+foreach($transactions as $item){
+    $amount=(float)($item['amount']??0);
+    if(($item['type']??'')==='credit') {
+        $earned+=abs($amount);
+        $slug=strtolower((string)($item['app_slug']??$item['description']??''));
+        if (str_contains($slug, 'tv')) {
+            $sourceBreakdown['Beyond TV']['earned'] += abs($amount);
+            $sourceBreakdown['Beyond TV']['count']++;
+        } elseif (str_contains($slug, 'game') || str_contains($slug, 'runner') || str_contains($slug, 'quest') || str_contains($slug, 'hoop')) {
+            $sourceBreakdown['Beyond Games']['earned'] += abs($amount);
+            $sourceBreakdown['Beyond Games']['count']++;
+        } elseif (str_contains($slug, 'market') || str_contains($slug, 'sell') || str_contains($slug, 'order') || str_contains($slug, 'checkout')) {
+            $sourceBreakdown['Beyond Market']['earned'] += abs($amount);
+            $sourceBreakdown['Beyond Market']['count']++;
+        } elseif (str_contains($slug, 'breath') || str_contains($slug, 'academy') || str_contains($slug, 'lesson') || str_contains($slug, 'french')) {
+            $sourceBreakdown['Daily Breath & Academy']['earned'] += abs($amount);
+            $sourceBreakdown['Daily Breath & Academy']['count']++;
+        } else {
+            $sourceBreakdown['Other Beyond Apps']['earned'] += abs($amount);
+            $sourceBreakdown['Other Beyond Apps']['count']++;
+        }
+    } else {
+        $spent+=abs($amount);
+    }
+}
 $balance=(float)($wallet['balance']??0);
 $displayBalance=beyond_format_bits($balance);
 $displayEarned=beyond_format_bits($earned);
@@ -109,6 +140,7 @@ $usdEstimate=$balance/$bitsPerUsd;
 </style></head><body><main class="content wallet-page">
 <section class="card wallet-hero"><div class="wallet-balance"><span class="badge">BEYOND BITS</span><h1><?=$displayBalance?> <?=e((string)($wallet['currency']??'BITS'))?></h1><p>Your reward balance follows your Beyond ID across every connected app. Earn 10 bit$ for each completed lesson and 50 bit$ for each completed module.</p></div><div class="balance-mark">bit$</div></section>
 <section class="metric-grid" aria-label="Wallet summary"><article class="metric"><small>Available</small><strong><?=$displayBalance?> bit$</strong></article><article class="metric"><small>Lifetime earned</small><strong><?=$displayEarned?> bit$</strong></article><article class="metric"><small>Lifetime spent</small><strong><?=$displaySpent?> bit$</strong></article><article class="metric"><small>Transactions</small><strong><?=count($transactions)?></strong></article></section>
+<section class="card value-card"><div class="value-heading"><div><span class="badge">ECOSYSTEM REWARDS</span><h2>bit$ Earned Across Beyond Apps</h2><p>A unified breakdown of bit$ earned across Beyond TV, Beyond Games, Beyond Market, and Daily Breath Academy.</p></div><span class="rate-pill">Centralized Ecosystem Wallet</span></div><div class="value-grid" aria-label="Ecosystem bit$ rewards breakdown"><?php foreach ($sourceBreakdown as $appName => $appData): ?><article class="value-tile"><span><?= $appData['icon'] ?> <?= e($appName) ?></span><strong><?= beyond_format_bits($appData['earned']) ?> bit$</strong><small><?= (int)$appData['count'] ?> transaction<?= $appData['count'] === 1 ? '' : 's' ?> · <a href="<?= e($appData['url']) ?>" style="color:var(--accent);text-decoration:none;">Open App →</a></small></article><?php endforeach; ?></div></section>
 <section class="card value-card"><div class="value-heading"><div><span class="badge">VALUE COMPARISON</span><h2>Your bit$ in USD and CAD</h2><p>See the estimated purchasing value of your Beyond balance in both currencies.</p></div><span class="rate-pill">100 bit$ = US$1.00</span></div><div class="value-grid" aria-label="bit$ value comparison"><article class="value-tile"><span>Beyond balance</span><strong><?=$displayBalance?> bit$</strong><small>Your available rewards</small></article><article class="value-tile"><span>USD estimate</span><strong><?=number_format($usdEstimate,2)?> USD</strong><small>At the Beyond reference rate</small></article><article class="value-tile"><span>CAD estimate</span><strong id="balanceCad">Loading…</strong><small id="cadRate">Checking today’s USD/CAD rate</small></article></div><div class="conversion-tool"><label for="bitsToCompare">Compare another bit$ amount<input id="bitsToCompare" type="number" min="0" step="0.01" inputmode="decimal" value="<?=e((string)$balance)?>"></label><span class="conversion-arrow" aria-hidden="true">→</span><div class="conversion-result" aria-live="polite"><div><span>USD</span><strong id="compareUsd">—</strong></div><div><span>CAD</span><strong id="compareCad">—</strong></div></div></div><p class="disclaimer">This is a reference comparison for purchases inside Beyond OS. bit$ are closed-loop ecosystem rewards—not cryptocurrency, legal tender, or a cash balance—and have no guaranteed cash-out value.</p></section>
 <section class="card cash-card"><div class="value-heading"><div><span class="badge">BEYOND CASH</span><h2>Provider-backed money</h2><p>CAD and USD funds will live here after a regulated wallet provider is activated. This balance is entirely separate from bit$ Rewards.</p></div><span class="rate-pill">Provider onboarding pending</span></div><?php if($cashError):?><p class="message error"><?=e($cashError)?></p><?php endif;?><div class="cash-grid"><?php foreach(['CAD','USD'] as $currency):$account=$cashAccounts[$currency]??[];?><article class="cash-account"><header><span><?=e($currency)?> balance</span><small><?=($account['status']??'pending_provider')==='active'?'Available':'Not activated'?></small></header><strong><?=number_format((float)($account['available_balance']??0),2)?> <?=e($currency)?></strong><p><?=number_format((float)($account['pending_balance']??0),2)?> pending</p></article><?php endforeach;?></div><div class="ledger-note"><b>Two-ledger protection</b><span>Only reconciled provider funds may enter Beyond Cash. Learning rewards remain in bit$ and can never increase a cash balance.</span></div></section>
 <?php $mq=$cardProgram['config'];$cardCustomer=$cardProgram['customer'];$issuedCards=$cardProgram['cards'];$displayCard=$issuedCards[0]??null;?>
