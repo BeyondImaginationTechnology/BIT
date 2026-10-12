@@ -31,6 +31,9 @@ workflows:
           brew install xcodegen || true
           cd frontend/IOS/StartCPDeployer
           xcodegen generate
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
       - name: Build IPA for TestFlight
         script: |
           xcode-project build-ipa \
@@ -69,6 +72,9 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondTVApple
@@ -111,6 +117,9 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
       - name: Set Build Number
         script: |
           cd frontend/IOS/DailyBreathApple
@@ -153,6 +162,9 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondFrenchApple
@@ -195,6 +207,9 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondTattooApple
