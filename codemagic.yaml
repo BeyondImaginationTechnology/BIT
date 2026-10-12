@@ -11,6 +11,15 @@ workflows:
         XCODE_PROJECT: "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj"
         XCODE_SCHEME: "StartCPDeployer"
         APPLE_TEAM_ID: "FK9QM3VUNH"
+        APP_STORE_CONNECT_KEY_IDENTIFIER: "7VMMBJ5ZPG"
+        APP_STORE_CONNECT_ISSUER_ID: "69a6de70-0000-47e3-e053-5b8c7c11a4d1"
+        APP_STORE_CONNECT_PRIVATE_KEY: |
+          -----BEGIN PRIVATE KEY-----
+          MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg309pN+SmidbeQ5hS
+          4nRGAGb0M+KiD8Pl9ju37toeDpmgCgYIKoZIzj0DAQehRANCAARBTCfXl9n0GaOK
+          Iv0qogWIexpYm3jjJRIxnLwoAjli34VXrdmHMZ3LA3mWieeaTfqgaPIcf+Auho4P
+          KTZpSEhE
+          -----END PRIVATE KEY-----
       xcode: latest
     scripts:
       - name: Install Provisioning Profile
@@ -48,6 +57,15 @@ workflows:
         XCODE_PROJECT: "frontend/IOS/BeyondTVApple/BeyondTV.xcodeproj"
         XCODE_SCHEME: "BeyondTV-iOS"
         APPLE_TEAM_ID: "FK9QM3VUNH"
+        APP_STORE_CONNECT_KEY_IDENTIFIER: "7VMMBJ5ZPG"
+        APP_STORE_CONNECT_ISSUER_ID: "69a6de70-0000-47e3-e053-5b8c7c11a4d1"
+        APP_STORE_CONNECT_PRIVATE_KEY: |
+          -----BEGIN PRIVATE KEY-----
+          MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg309pN+SmidbeQ5hS
+          4nRGAGb0M+KiD8Pl9ju37toeDpmgCgYIKoZIzj0DAQehRANCAARBTCfXl9n0GaOK
+          Iv0qogWIexpYm3jjJRIxnLwoAjli34VXrdmHMZ3LA3mWieeaTfqgaPIcf+Auho4P
+          KTZpSEhE
+          -----END PRIVATE KEY-----
       xcode: latest
       cocoapods: default
     scripts:
@@ -81,6 +99,15 @@ workflows:
         XCODE_PROJECT: "frontend/IOS/DailyBreathApple/TheDailyBreath.xcodeproj"
         XCODE_SCHEME: "The Daily Breath"
         APPLE_TEAM_ID: "FK9QM3VUNH"
+        APP_STORE_CONNECT_KEY_IDENTIFIER: "7VMMBJ5ZPG"
+        APP_STORE_CONNECT_ISSUER_ID: "69a6de70-0000-47e3-e053-5b8c7c11a4d1"
+        APP_STORE_CONNECT_PRIVATE_KEY: |
+          -----BEGIN PRIVATE KEY-----
+          MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg309pN+SmidbeQ5hS
+          4nRGAGb0M+KiD8Pl9ju37toeDpmgCgYIKoZIzj0DAQehRANCAARBTCfXl9n0GaOK
+          Iv0qogWIexpYm3jjJRIxnLwoAjli34VXrdmHMZ3LA3mWieeaTfqgaPIcf+Auho4P
+          KTZpSEhE
+          -----END PRIVATE KEY-----
       xcode: latest
       cocoapods: default
     scripts:
@@ -114,6 +141,15 @@ workflows:
         XCODE_PROJECT: "frontend/IOS/BeyondFrenchApple/BeyondFrench.xcodeproj"
         XCODE_SCHEME: "BeyondFrench"
         APPLE_TEAM_ID: "FK9QM3VUNH"
+        APP_STORE_CONNECT_KEY_IDENTIFIER: "7VMMBJ5ZPG"
+        APP_STORE_CONNECT_ISSUER_ID: "69a6de70-0000-47e3-e053-5b8c7c11a4d1"
+        APP_STORE_CONNECT_PRIVATE_KEY: |
+          -----BEGIN PRIVATE KEY-----
+          MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg309pN+SmidbeQ5hS
+          4nRGAGb0M+KiD8Pl9ju37toeDpmgCgYIKoZIzj0DAQehRANCAARBTCfXl9n0GaOK
+          Iv0qogWIexpYm3jjJRIxnLwoAjli34VXrdmHMZ3LA3mWieeaTfqgaPIcf+Auho4P
+          KTZpSEhE
+          -----END PRIVATE KEY-----
       xcode: latest
       cocoapods: default
     scripts:
@@ -147,6 +183,15 @@ workflows:
         XCODE_PROJECT: "frontend/IOS/BeyondTattooApple/BeyondTattoo.xcodeproj"
         XCODE_SCHEME: "BeyondTattoo-iOS"
         APPLE_TEAM_ID: "FK9QM3VUNH"
+        APP_STORE_CONNECT_KEY_IDENTIFIER: "7VMMBJ5ZPG"
+        APP_STORE_CONNECT_ISSUER_ID: "69a6de70-0000-47e3-e053-5b8c7c11a4d1"
+        APP_STORE_CONNECT_PRIVATE_KEY: |
+          -----BEGIN PRIVATE KEY-----
+          MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg309pN+SmidbeQ5hS
+          4nRGAGb0M+KiD8Pl9ju37toeDpmgCgYIKoZIzj0DAQehRANCAARBTCfXl9n0GaOK
+          Iv0qogWIexpYm3jjJRIxnLwoAjli34VXrdmHMZ3LA3mWieeaTfqgaPIcf+Auho4P
+          KTZpSEhE
+          -----END PRIVATE KEY-----
       xcode: latest
       cocoapods: default
     scripts:
