@@ -9,9 +9,6 @@ workflows:
     integrations:
       app_store_connect: api_key
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: technology.co.beyondimagination.startcpdeployer
       vars:
         XCODE_PROJECT: "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj"
         XCODE_SCHEME: "StartCPDeployer"
@@ -27,14 +24,12 @@ workflows:
           brew install xcodegen || true
           cd frontend/IOS/StartCPDeployer
           xcodegen generate
-      - name: Initialize Code Signing
-        script: |
-          xcode-project use-profiles
       - name: Build IPA for TestFlight
         script: |
           xcode-project build-ipa \
             --project "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj" \
-            --scheme "StartCPDeployer"
+            --scheme "StartCPDeployer" \
+            --profile "frontend/IOS/StartCPDeployer/CP.mobileprovision"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
