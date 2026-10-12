@@ -26,8 +26,7 @@ workflows:
         script: |
           xcode-project build-ipa \
             --project "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj" \
-            --scheme "StartCPDeployer" \
-            --profile "frontend/IOS/StartCPDeployer/CP.mobileprovision"
+            --scheme "StartCPDeployer"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
