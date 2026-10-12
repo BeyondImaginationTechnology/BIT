@@ -12,8 +12,6 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: technology.co.beyondimagination.startcpdeployer
-        provisioning_profiles:
-          - CP
       vars:
         XCODE_PROJECT: "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj"
         XCODE_SCHEME: "StartCPDeployer"
