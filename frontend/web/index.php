@@ -668,11 +668,6 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
   </div>
 </section>
 
-<section class="jaguar-banner wrap" id="jaguar" aria-labelledby="jaguar-title">
-    <div><span class="platform-kicker">Jaguar Runtime</span><h2 id="jaguar-title">Built for BIT.</h2><p>Jaguar begins with Llama 3.1 and the Jaguar Adapter, giving BIT a consistent assistant for learning, creating, and connected experiences.</p></div>
-    <a class="ghost" href="https://ai.beyondimagination.co.technology/">Open Jaguar →</a>
-</section>
-
 <section class="home-primetime" aria-labelledby="homePrimetimeHeading">
   <div class="home-primetime__head">
     <div>
@@ -695,6 +690,11 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
     <article class="home-primetime__card"><img class="home-primetime__art" src="https://i.ytimg.com/vi/<?=htmlspecialchars($homeMovieId)?>/hqdefault.jpg" alt="<?=htmlspecialchars($homeMovieTitle)?> on YouTube" loading="lazy"><div class="home-primetime__body"><span class="home-primetime__source">YouTube Movies · Free with ads</span><h3><?=htmlspecialchars($homeMovieTitle)?></h3><p class="home-primetime__meta"><?=htmlspecialchars((string)($homeMovie['genre'] ?? 'Movie'))?> · <?=htmlspecialchars((string)($homeMovie['year'] ?? ''))?> · <?=htmlspecialchars((string)($homeMovie['duration'] ?? ''))?></p><div class="home-primetime__actions"><a class="home-primetime__signin" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;continue=<?=htmlspecialchars(urlencode('https://www.youtube.com/watch?v=' . $homeMovieId))?>" target="_blank" rel="noopener noreferrer" title="Sign in with Google to watch with ads">Sign in</a><a href="https://www.youtube.com/watch?v=<?=htmlspecialchars($homeMovieId)?>" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div></div></article>
   <?php endforeach; ?>
   </div>
+</section>
+
+<section class="jaguar-banner wrap" id="jaguar" aria-labelledby="jaguar-title">
+    <div><span class="platform-kicker">Jaguar Runtime</span><h2 id="jaguar-title">Built for BIT.</h2><p>Jaguar begins with Llama 3.1 and the Jaguar Adapter, giving BIT a consistent assistant for learning, creating, and connected experiences.</p></div>
+    <a class="ghost" href="https://ai.beyondimagination.co.technology/">Open Jaguar →</a>
 </section>
 
 <section class="home-jaguar wrap" style="margin:0 auto 42px;" aria-label="Jaguar Runtime prompt demo">
