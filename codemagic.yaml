@@ -25,7 +25,7 @@ workflows:
           xcodegen generate
       - name: Initialize Code Signing
         script: |
-          xcode-project use-profiles
+          xcode-project use-profiles --create
       - name: Build IPA for TestFlight
         script: |
           xcode-project build-ipa \
@@ -60,7 +60,7 @@ workflows:
     scripts:
       - name: Initialize Code Signing
         script: |
-          xcode-project use-profiles
+          xcode-project use-profiles --create
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondTVApple
@@ -99,7 +99,7 @@ workflows:
     scripts:
       - name: Initialize Code Signing
         script: |
-          xcode-project use-profiles
+          xcode-project use-profiles --create
       - name: Set Build Number
         script: |
           cd frontend/IOS/DailyBreathApple
@@ -138,7 +138,7 @@ workflows:
     scripts:
       - name: Initialize Code Signing
         script: |
-          xcode-project use-profiles
+          xcode-project use-profiles --create
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondFrenchApple
@@ -177,7 +177,7 @@ workflows:
     scripts:
       - name: Initialize Code Signing
         script: |
-          xcode-project use-profiles
+          xcode-project use-profiles --create
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondTattooApple
