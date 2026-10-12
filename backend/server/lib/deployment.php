@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+$bootInclude = dirname(__DIR__, 4) . '/lib/core/config/bootstrap.php';
+if (!is_file($bootInclude)) $bootInclude = dirname(__DIR__, 2) . '/config/bootstrap.php';
+if (is_file($bootInclude)) require_once $bootInclude;
 
 function beyond_deployment_directory(): string
 {
