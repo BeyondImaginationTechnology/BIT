@@ -77,15 +77,21 @@ function dailybreath_render_tv_verse(string $tradition = 'bible', string $locale
 
     $config = [
         'brand' => 'Daily Breath',
-        'series' => $profile['series'],
-        'title' => $profile['kind'] . ' of the Day',
-        'subtitle' => $reference . ' · ' . $label,
-        'beats' => [
-            ['id'=>'intro', 'label'=>'Daily Breath', 'startSeconds'=>0, 'durationSeconds'=>7, 'narration'=>$profile['intro'], 'onScreenText'=>$reference, 'visualPrompt'=>'Daily sacred-text opening.'],
-            ['id'=>'reading', 'label'=>$profile['kind'] . ' of the Day', 'startSeconds'=>7, 'durationSeconds'=>20, 'narration'=>$passage, 'onScreenText'=>$passage, 'visualPrompt'=>'Sacred-text reading.'],
-            ['id'=>'reflection', 'label'=>'Carry this with you', 'startSeconds'=>27, 'durationSeconds'=>12, 'narration'=>$profile['reflection'], 'onScreenText'=>'One reading. One breath. One faithful step.', 'visualPrompt'=>'Quiet reflection.'],
-            ['id'=>'resolution', 'label'=>'Daily Breath', 'startSeconds'=>39, 'durationSeconds'=>7, 'narration'=>'This has been your Daily Breath.', 'onScreenText'=>$profile['closing'], 'visualPrompt'=>'Daily Breath closing.'],
-        ],
+        $readingSecs = max(8, min(40, (int)ceil(mb_strlen($passage) / 11)));
+        $reflectionStart = 7 + $readingSecs;
+        $resolutionStart = $reflectionStart + 12;
+
+        $config = [
+            'brand' => 'Daily Breath',
+            'series' => $profile['series'],
+            'title' => $profile['kind'] . ' of the Day',
+            'subtitle' => $reference . ' · ' . $label,
+            'beats' => [
+                ['id'=>'intro', 'label'=>'Daily Breath', 'startSeconds'=>0, 'durationSeconds'=>7, 'narration'=>$profile['intro'], 'onScreenText'=>$reference, 'visualPrompt'=>'Daily sacred-text opening.'],
+                ['id'=>'reading', 'label'=>$profile['kind'] . ' of the Day', 'startSeconds'=>7, 'durationSeconds'=>$readingSecs, 'narration'=>$passage, 'onScreenText'=>$passage, 'visualPrompt'=>'Sacred-text reading with ' . $profile['guide'] . ' character animation.'],
+                ['id'=>'reflection', 'label'=>'Carry this with you', 'startSeconds'=>$reflectionStart, 'durationSeconds'=>12, 'narration'=>$profile['reflection'], 'onScreenText'=>'One reading. One breath. One faithful step.', 'visualPrompt'=>'Quiet reflection.'],
+                ['id'=>'resolution', 'label'=>'Daily Breath', 'startSeconds'=>$resolutionStart, 'durationSeconds'=>7, 'narration'=>'This has been your Daily Breath.', 'onScreenText'=>$profile['closing'], 'visualPrompt'=>'Daily Breath closing.'],
+            ],
         'sourceSeconds' => 5,
         'outroSeconds' => 6,
         'sources' => [[
