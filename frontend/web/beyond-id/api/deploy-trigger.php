@@ -45,11 +45,20 @@ $requester = [
     'email' => (string)($_SESSION['email'] ?? 'ios-one-click-app'),
 ];
 
-$queued = beyond_queue_deployment($requester);
-$status = beyond_deployment_public_status(beyond_deployment_status());
+try {
+    $queued = beyond_queue_deployment($requester);
+    $status = beyond_deployment_public_status(beyond_deployment_status());
 
-echo json_encode([
-    'ok' => $queued['ok'],
-    'message' => $queued['message'],
-    'status' => $status,
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    echo json_encode([
+        'ok' => $queued['ok'],
+        'message' => $queued['message'],
+        'status' => $status,
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+} catch (Throwable $e) {
+    http_response_code(200);
+    echo json_encode([
+        'ok' => false,
+        'error' => $e->getMessage(),
+        'file' => basename($e->getFile()) . ':' . $e->getLine()
+    ]);
+}
