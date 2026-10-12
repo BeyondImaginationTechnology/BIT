@@ -303,7 +303,7 @@ html[data-theme="light"] .menu-toggle,html[data-theme="light"] .drawer-close{bor
 <style>
 .hero-actions{display:grid;gap:14px;margin-top:30px}
 .hero-action-buttons{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.home-jaguar{width:100%;max-width:640px;padding:18px;border:1px solid rgba(179,92,255,.36);border-radius:18px;background:linear-gradient(145deg,rgba(24,14,43,.94),rgba(8,10,24,.94));box-shadow:0 18px 45px rgba(0,0,0,.22)}
+.home-jaguar{width:100%;max-width:1180px;padding:24px;border:1px solid rgba(179,92,255,.36);border-radius:24px;background:linear-gradient(145deg,rgba(24,14,43,.94),rgba(8,10,24,.94));box-shadow:0 18px 45px rgba(0,0,0,.22)}
 .home-jaguar__heading{display:flex;align-items:center;gap:9px;margin:0 0 11px;color:#f4eaff;font-size:12px;font-weight:900}
 .home-jaguar__heading i{width:8px;height:8px;border-radius:50%;background:#83efa8;box-shadow:0 0 12px #83efa8}
 .home-jaguar__model{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 0 10px;color:#bdb3ca;font-size:10px}
