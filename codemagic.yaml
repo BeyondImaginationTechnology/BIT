@@ -12,12 +12,18 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: technology.co.beyondimagination.startcpdeployer
+        provisioning_profiles:
+          - CP
       vars:
         XCODE_PROJECT: "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj"
         XCODE_SCHEME: "StartCPDeployer"
         APPLE_TEAM_ID: "FK9QM3VUNH"
       xcode: latest
     scripts:
+      - name: Install Provisioning Profile
+        script: |
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          cp frontend/IOS/StartCPDeployer/CP.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/142be753-c6b3-4e82-9c08-06e98c9223c7.mobileprovision
       - name: Generate Xcode Project
         script: |
           brew install xcodegen || true
@@ -25,7 +31,7 @@ workflows:
           xcodegen generate
       - name: Initialize Code Signing
         script: |
-          xcode-project use-profiles --create
+          xcode-project use-profiles
       - name: Build IPA for TestFlight
         script: |
           xcode-project build-ipa \
