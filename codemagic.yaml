@@ -6,8 +6,6 @@ workflows:
     name: StartCP Deployer iOS TestFlight
     max_build_duration: 60
     instance_type: mac_mini_m1
-    integrations:
-      app_store_connect: api_key
     environment:
       vars:
         XCODE_PROJECT: "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj"
@@ -44,12 +42,7 @@ workflows:
     name: Beyond TV iOS TestFlight
     max_build_duration: 60
     instance_type: mac_mini_m1
-    integrations:
-      app_store_connect: api_key
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: technology.co.beyondimagination.beyondtv
       vars:
         XCODE_PROJECT: "frontend/IOS/BeyondTVApple/BeyondTV.xcodeproj"
         XCODE_SCHEME: "BeyondTV-iOS"
@@ -57,9 +50,6 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Initialize Code Signing
-        script: |
-          xcode-project use-profiles --create
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondTVApple
@@ -83,12 +73,7 @@ workflows:
     name: Daily Breath iOS TestFlight
     max_build_duration: 60
     instance_type: mac_mini_m1
-    integrations:
-      app_store_connect: api_key
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: technology.co.beyondimagination.thedailybreath
       vars:
         XCODE_PROJECT: "frontend/IOS/DailyBreathApple/TheDailyBreath.xcodeproj"
         XCODE_SCHEME: "The Daily Breath"
@@ -96,9 +81,6 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Initialize Code Signing
-        script: |
-          xcode-project use-profiles --create
       - name: Set Build Number
         script: |
           cd frontend/IOS/DailyBreathApple
@@ -122,12 +104,7 @@ workflows:
     name: Beyond French iOS TestFlight
     max_build_duration: 60
     instance_type: mac_mini_m1
-    integrations:
-      app_store_connect: api_key
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: technology.co.beyondimagination.beyondfrench
       vars:
         XCODE_PROJECT: "frontend/IOS/BeyondFrenchApple/BeyondFrench.xcodeproj"
         XCODE_SCHEME: "BeyondFrench"
@@ -135,9 +112,6 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Initialize Code Signing
-        script: |
-          xcode-project use-profiles --create
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondFrenchApple
@@ -161,12 +135,7 @@ workflows:
     name: Beyond Tattoo iOS TestFlight
     max_build_duration: 60
     instance_type: mac_mini_m1
-    integrations:
-      app_store_connect: api_key
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: technology.co.beyondimagination.beyondtattoo
       vars:
         XCODE_PROJECT: "frontend/IOS/BeyondTattooApple/BeyondTattoo.xcodeproj"
         XCODE_SCHEME: "BeyondTattoo-iOS"
@@ -174,9 +143,6 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Initialize Code Signing
-        script: |
-          xcode-project use-profiles --create
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondTattooApple
