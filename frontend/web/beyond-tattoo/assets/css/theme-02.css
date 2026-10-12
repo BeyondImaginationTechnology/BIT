@@ -98,6 +98,31 @@ a { color: inherit; }
     var(--bt-needle-sketch-bg) center / cover fixed;
 }
 
+/* Needle Bot compact sizing overrides */
+.bt-needle-app-hero {
+  padding-block: 28px !important;
+}
+.bt-needle-app-container {
+  max-width: 820px !important;
+  padding: 24px !important;
+}
+.bt-needle-app-avatar, .bt-needle-feature-art img {
+  width: 140px !important;
+  height: 140px !important;
+  max-height: 140px !important;
+  object-fit: contain !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+}
+.bt-needle-app-intro h1 {
+  font-size: 26px !important;
+  margin: 10px 0 6px !important;
+}
+.bt-needle-feature-art {
+  min-height: 180px !important;
+  max-height: 220px !important;
+}
+
 body[data-theme="dark"] { background: #09050e; color: #f7f4ff; }
 body[data-theme="dark"] .panel, body[data-theme="dark"] .card, body[data-theme="dark"] .auth-card { background: #130b1b; border-color: rgba(255,255,255,.14); color: #f7f4ff; }
 
