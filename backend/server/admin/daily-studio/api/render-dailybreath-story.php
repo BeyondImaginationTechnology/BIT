@@ -147,7 +147,13 @@ try {
             }
             @chmod($audioPath, 0600);
             $audioFiles[] = $audioPath;
-            $props['audioSegments'][] = ['audioFile' => $audioFile, 'startSeconds' => $beat['startSeconds']];
+            $props['audioSegments'][] = [
+                'audioFile' => $audioFile,
+                'startSeconds' => $beat['startSeconds'],
+                'durationSeconds' => $beat['durationSeconds'],
+                'guide' => $template['guide'],
+                'visemeTrack' => 'audio-envelope-30fps',
+            ];
         }
     }
     $encoded = json_encode($props, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
