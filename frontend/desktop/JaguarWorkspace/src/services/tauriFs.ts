@@ -1,8 +1,42 @@
 import { FileNode } from '../types/workspace';
+import { invoke } from '@tauri-apps/api/core';
 
 // Check if running inside Tauri runtime
 export function isTauriAvailable(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+export async function executeCmd(command: string, cwd?: string): Promise<string> {
+  if (isTauriAvailable()) {
+    try {
+      return await invoke<string>('execute_cmd', { command, cwd });
+    } catch (e) {
+      return `Error executing command: ${String(e)}`;
+    }
+  }
+  return `[Mock Command Output]: Executed '${command}' in ${cwd || 'root'}`;
+}
+
+export async function readTextFile(path: string): Promise<string> {
+  if (isTauriAvailable()) {
+    try {
+      return await invoke<string>('read_text_file', { path });
+    } catch (e) {
+      throw new Error(String(e));
+    }
+  }
+  return `// Mock content for ${path}`;
+}
+
+export async function writeTextFile(path: string, content: string): Promise<boolean> {
+  if (isTauriAvailable()) {
+    try {
+      return await invoke<boolean>('write_text_file', { path, content });
+    } catch (e) {
+      throw new Error(String(e));
+    }
+  }
+  return true;
 }
 
 export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
@@ -68,10 +102,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
           path: `${rootPath}\\api\\model.py`,
           isFolder: false,
           extension: '.py',
-          content: `# Jaguar Python Inference Bridge\nimport json\nimport sys\n\ndef run_inference(prompt: str) -> str:\n    return f"Jaguar Local Python Output: {prompt[::-1]}"\n\nif __name__ == "__main__":
-    prompt = sys.argv[1] if len(sys.argv) > 1 else "Hello Jaguar"
-    print(run_inference(prompt))
-`,
+          content: `# Jaguar Python Inference Bridge\nimport json\nimport sys\n\ndef run_inference(prompt: str) -> str:\n    return f"Jaguar Local Python Output: {prompt[::-1]}"\n\nif __name__ == "__main__":\n    prompt = sys.argv[1] if len(sys.argv) > 1 else "Hello Jaguar"\n    print(run_inference(prompt))\n`,
         },
       ],
     },
@@ -87,7 +118,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
           path: `${rootPath}\\scripts\\build.sh`,
           isFolder: false,
           extension: '.sh',
-          content: `#!/bin/bash\necho "Building Jaguar Workspace Standalone Executable..."\n npm run build\n echo "Build complete."\n`,
+          content: `#!/bin/bash\necho "Building Jaguar Workspace Standalone Executable..."\nnpm run build\necho "Build complete."\n`,
         },
       ],
     },

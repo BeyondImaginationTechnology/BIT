@@ -7,6 +7,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { TerminalEntry } from '../types/workspace';
+import { executeCmd, isTauriAvailable } from '../services/tauriFs';
 
 interface TerminalPanelProps {
   workingDir: string;
@@ -41,9 +42,15 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
 
   if (!isOpen) return null;
 
-  const handleRunCommand = (cmdToRun?: string) => {
+  const handleRunCommand = async (cmdToRun?: string) => {
     const cmd = (cmdToRun || inputCommand).trim();
     if (!cmd || isRunning) return;
+
+    if (cmd === 'clear' || cmd === 'cls') {
+      setEntries([]);
+      setInputCommand('');
+      return;
+    }
 
     const cmdEntry: TerminalEntry = {
       id: Date.now().toString(),
@@ -58,16 +65,27 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
     setInputCommand('');
     setIsRunning(true);
 
-    // Simulated local command execution output
+    if (isTauriAvailable()) {
+      const outputText = await executeCmd(cmd, workingDir);
+      setEntries((prev) => [
+        ...prev,
+        {
+          id: (Date.now() + 1).toString(),
+          type: outputText.toLowerCase().includes('error') ? 'stderr' : 'stdout',
+          text: outputText,
+          timestamp: new Date().toLocaleTimeString(),
+        },
+      ]);
+      setIsRunning(false);
+      return;
+    }
+
+    // Simulated local fallback when running in web browser
     setTimeout(() => {
       let outputText = `Executed: ${cmd}`;
       let type: 'stdout' | 'stderr' = 'stdout';
 
-      if (cmd === 'clear' || cmd === 'cls') {
-        setEntries([]);
-        setIsRunning(false);
-        return;
-      } else if (cmd.startsWith('npm') || cmd.startsWith('node')) {
+      if (cmd.startsWith('npm') || cmd.startsWith('node')) {
         outputText = `[Jaguar CLI Node v24.19.0]\nRunning: ${cmd}\nTask completed successfully.`;
       } else if (cmd.startsWith('git')) {
         outputText = `[git] On branch main. Workspace clean.`;
@@ -88,7 +106,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
         },
       ]);
       setIsRunning(false);
-    }, 600);
+    }, 400);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
