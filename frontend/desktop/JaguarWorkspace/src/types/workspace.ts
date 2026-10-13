@@ -24,15 +24,15 @@ export interface EditorTab {
 export interface JaguarModelMeta {
   id: string;
   vendor: string;
-  provider: 'Local' | 'Ollama' | 'LM Studio' | 'OpenAI-compatible' | 'Cloud';
-  modelFamily: 'Gemma' | 'Qwen' | 'Llama' | 'DeepSeek' | 'Phi';
+  provider: 'Local' | 'Ollama' | 'LM Studio' | 'OpenAI-compatible' | 'Cloud' | 'Gemini Cloud API' | 'Ollama Local' | 'LM Studio Server' | 'Mock Local Engine';
+  modelFamily: 'Gemma' | 'Qwen' | 'Llama' | 'DeepSeek' | 'Phi' | 'Gemini' | 'OpenAI Format';
   modelName: string;
   version: string;
   size: string;
   license: string;
   licenseUrl?: string;
-  capability: 'Local' | 'Cloud' | 'Local / Cloud';
-  status: 'Ready' | 'Connected' | 'Download Available';
+  capability: 'Local' | 'Cloud' | 'Local / Cloud' | 'Cloud / API Key' | '100% Local On-Device' | 'Local Server' | 'Offline Simulation';
+  status: 'Ready' | 'Connected' | 'Download Available' | 'Local';
 }
 
 export interface ChatMessage {

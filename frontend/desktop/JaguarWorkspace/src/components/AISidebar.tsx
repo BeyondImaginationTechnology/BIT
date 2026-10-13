@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Bot,
   Send,
   Square,
   Sparkles,
   FileCode2,
-  CheckCircle2,
   Cpu,
   ShieldCheck,
+  Key,
 } from 'lucide-react';
 import { ChatMessage, JaguarModelMeta } from '../types/workspace';
+import { sendJaguarAiQuery } from '../services/jaguarAiService';
 
 interface AISidebarProps {
   activeFileName?: string;
@@ -19,63 +20,75 @@ interface AISidebarProps {
 
 const SAMPLE_MODELS: JaguarModelMeta[] = [
   {
+    id: 'gemini-1.5-flash',
+    vendor: 'Google',
+    provider: 'Gemini Cloud API',
+    modelFamily: 'Gemini',
+    modelName: 'Google Gemini 1.5 Flash (Cloud API)',
+    version: '1.5.0',
+    size: 'Fast',
+    license: 'Google AI Terms',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
+    id: 'gemini-1.5-pro',
+    vendor: 'Google',
+    provider: 'Gemini Cloud API',
+    modelFamily: 'Gemini',
+    modelName: 'Google Gemini 1.5 Pro (Cloud API)',
+    version: '1.5.0',
+    size: 'Pro Reasoning',
+    license: 'Google AI Terms',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
+    id: 'llama-3.1-local',
+    vendor: 'Meta',
+    provider: 'Ollama Local',
+    modelFamily: 'Llama',
+    modelName: 'Llama 3.1 8B Instruct (Ollama Local)',
+    version: '3.1.0',
+    size: '8B (4.7 GB)',
+    license: 'Meta Llama 3.1 License',
+    capability: '100% Local On-Device',
+    status: 'Local',
+  },
+  {
+    id: 'gemma-2-local',
+    vendor: 'Google',
+    provider: 'Ollama Local',
+    modelFamily: 'Gemma',
+    modelName: 'Gemma 2 2B (Ollama Local)',
+    version: '2.0.0',
+    size: '2B (1.6 GB)',
+    license: 'Gemma Terms of Use',
+    capability: '100% Local On-Device',
+    status: 'Local',
+  },
+  {
+    id: 'lm-studio-local',
+    vendor: 'Local Provider',
+    provider: 'LM Studio Server',
+    modelFamily: 'OpenAI Format',
+    modelName: 'LM Studio Local Server (http://localhost:1234)',
+    version: '1.0.0',
+    size: 'Custom Local',
+    license: 'Local',
+    capability: 'Local Server',
+    status: 'Ready',
+  },
+  {
     id: 'mock-runtime',
     vendor: 'Qwen / Alibaba',
-    provider: 'Local',
+    provider: 'Mock Local Engine',
     modelFamily: 'Qwen',
-    modelName: 'Qwen 2.5 Coder 7B (Mock Runtime)',
+    modelName: 'Qwen 2.5 Coder 7B (Mock Engine)',
     version: '2.5.0',
     size: '7B',
     license: 'Apache 2.0',
-    capability: 'Local',
-    status: 'Ready',
-  },
-  {
-    id: 'gemma-2-9b',
-    vendor: 'Google',
-    provider: 'Ollama',
-    modelFamily: 'Gemma',
-    modelName: 'Gemma 2 9B (Ollama)',
-    version: '2.0',
-    size: '9B',
-    license: 'Gemma Terms of Use',
-    capability: 'Local / Cloud',
-    status: 'Ready',
-  },
-  {
-    id: 'llama-3-8b',
-    vendor: 'Meta',
-    provider: 'LM Studio',
-    modelFamily: 'Llama',
-    modelName: 'Llama 3.1 8B Instruct (LM Studio)',
-    version: '3.1.0',
-    size: '8B',
-    license: 'Meta Llama 3.1 Community License',
-    capability: 'Local / Cloud',
-    status: 'Connected',
-  },
-  {
-    id: 'deepseek-coder',
-    vendor: 'DeepSeek',
-    provider: 'Local',
-    modelFamily: 'DeepSeek',
-    modelName: 'DeepSeek Coder V2 (Local server)',
-    version: '2.0.0',
-    size: '16B',
-    license: 'MIT',
-    capability: 'Local',
-    status: 'Ready',
-  },
-  {
-    id: 'phi-3-mini',
-    vendor: 'Microsoft',
-    provider: 'Local',
-    modelFamily: 'Phi',
-    modelName: 'Phi-3 Mini 3.8B (Local)',
-    version: '3.0.0',
-    size: '3.8B',
-    license: 'MIT',
-    capability: 'Local',
+    capability: 'Offline Simulation',
     status: 'Ready',
   },
 ];
@@ -84,13 +97,15 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   activeFileName,
   isOpen,
 }) => {
-  const [selectedModelId, setSelectedModelId] = useState<string>('mock-runtime');
+  const [selectedModelId, setSelectedModelId] = useState<string>('gemini-1.5-flash');
+  const [geminiApiKey, setGeminiApiKey] = useState<string>('');
+  const [showApiKeyInput, setShowApiKeyInput] = useState<boolean>(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
       role: 'assistant',
       content:
-        '👋 Welcome to Jaguar Runtime. I am running provider-neutrally. Select any local or cloud model family (Gemma, Qwen, Llama, DeepSeek, Phi) to assist your coding session.',
+        '👋 Welcome to Jaguar Runtime. I am running provider-neutrally. Select Google Gemini 1.5, Llama 3.1, Gemma 2, or LM Studio to assist your coding session.',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -98,12 +113,22 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   const [isGenerating, setIsGenerating] = useState(false);
   const [includeActiveFile, setIncludeActiveFile] = useState(true);
 
+  useEffect(() => {
+    const savedKey = localStorage.getItem('jaguar_gemini_api_key');
+    if (savedKey) setGeminiApiKey(savedKey);
+  }, []);
+
+  const handleSaveApiKey = (key: string) => {
+    setGeminiApiKey(key);
+    localStorage.setItem('jaguar_gemini_api_key', key);
+  };
+
   if (!isOpen) return null;
 
   const currentModelMeta =
     SAMPLE_MODELS.find((m) => m.id === selectedModelId) || SAMPLE_MODELS[0];
 
-  const handleSend = (overrideText?: string) => {
+  const handleSend = async (overrideText?: string) => {
     const textToSend = overrideText || inputText;
     if (!textToSend.trim() || isGenerating) return;
 
@@ -118,18 +143,22 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     if (!overrideText) setInputText('');
     setIsGenerating(true);
 
-    setTimeout(() => {
-      const assistantMsg: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: `[Jaguar Runtime Response via ${currentModelMeta.modelName}]\n\nProcessed query for ${
-          includeActiveFile && activeFileName ? `file "${activeFileName}"` : 'workspace context'
-        }.\n\nSuggestions:\n1. Code structures validated.\n2. All syntax constructs adhere to standard development patterns.`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
-      setIsGenerating(false);
-    }, 900);
+    const responseText = await sendJaguarAiQuery({
+      prompt: textToSend,
+      modelId: selectedModelId,
+      geminiApiKey: geminiApiKey,
+      activeFileName: includeActiveFile ? activeFileName : undefined,
+    });
+
+    const assistantMsg: ChatMessage = {
+      id: (Date.now() + 1).toString(),
+      role: 'assistant',
+      content: responseText,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+
+    setMessages((prev) => [...prev, assistantMsg]);
+    setIsGenerating(false);
   };
 
   const handleStop = () => {
@@ -164,12 +193,40 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       {/* Model Selector & Metadata */}
       <div className="p-2.5 border-b border-[#1e293b] bg-[#0b0f19] space-y-2 text-xs">
         <div className="flex items-center justify-between text-slate-400">
-          <span>Active Model</span>
-          <span className="flex items-center space-x-1 text-emerald-400 text-[11px]">
-            <CheckCircle2 className="w-3 h-3" />
-            <span>Ready</span>
-          </span>
+          <span>Active AI Model</span>
+          <button
+            onClick={() => setShowApiKeyInput(!showApiKeyInput)}
+            className="flex items-center space-x-1 text-amber-400 text-[11px] hover:text-amber-300"
+            title="Configure Gemini API Key"
+          >
+            <Key className="w-3 h-3" />
+            <span>API Key</span>
+          </button>
         </div>
+
+        {/* Gemini API Key Input Bar */}
+        {(showApiKeyInput || (selectedModelId.startsWith('gemini') && !geminiApiKey)) && (
+          <div className="p-2 bg-[#162032] border border-amber-500/40 rounded space-y-1.5">
+            <div className="text-[10px] text-amber-300 font-semibold flex items-center justify-between">
+              <span>Google Gemini API Key:</span>
+              <a
+                href="https://aistudio.google.com/app/apikey"
+                target="_blank"
+                rel="noreferrer"
+                className="text-amber-400 underline"
+              >
+                Get Key ↗
+              </a>
+            </div>
+            <input
+              type="password"
+              value={geminiApiKey}
+              onChange={(e) => handleSaveApiKey(e.target.value)}
+              placeholder="Paste AIZASy... key"
+              className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+            />
+          </div>
+        )}
 
         <select
           value={selectedModelId}
@@ -188,11 +245,11 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         <div className="p-2 bg-[#121b2d] border border-[#23334d] rounded space-y-1 text-[11px] font-mono">
           <div className="flex items-center justify-between text-amber-300">
             <span>Family: {currentModelMeta.modelFamily}</span>
-            <span className="text-[10px] text-slate-400">v{currentModelMeta.version}</span>
+            <span className="text-[10px] text-slate-400">{currentModelMeta.size}</span>
           </div>
           <div className="text-slate-400 flex items-center space-x-1">
             <ShieldCheck className="w-3 h-3 text-teal-400 shrink-0" />
-            <span className="truncate">License: {currentModelMeta.license}</span>
+            <span className="truncate">Capability: {currentModelMeta.capability}</span>
           </div>
         </div>
 
@@ -227,14 +284,14 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               </span>
               <span>{msg.timestamp}</span>
             </div>
-            <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+            <p className="whitespace-pre-wrap leading-relaxed font-sans">{msg.content}</p>
           </div>
         ))}
 
         {isGenerating && (
           <div className="p-2.5 rounded-lg text-xs bg-[#162032] border border-amber-500/30 text-amber-300 flex items-center space-x-2 animate-pulse">
             <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
-            <span>Jaguar Runtime is generating response...</span>
+            <span>Jaguar Runtime is querying {currentModelMeta.modelFamily}...</span>
           </div>
         )}
       </div>
@@ -250,8 +307,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             <button
               key={prompt}
               onClick={() => handleSend(prompt)}
-              disabled={isGenerating}
-              className="text-[10px] px-2 py-0.5 bg-[#162032] hover:bg-amber-500/20 hover:text-amber-300 text-slate-300 border border-[#2d3f5e] rounded transition-colors"
+              className="px-2 py-1 bg-[#162032] hover:bg-[#23334d] border border-[#2d3f5e] rounded text-[10px] text-slate-300 font-sans transition-colors"
             >
               {prompt}
             </button>
@@ -259,9 +315,10 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         </div>
       </div>
 
-      {/* Input Area */}
-      <div className="p-2.5 border-t border-[#1e293b] bg-[#0d1322] space-y-2">
+      {/* Composer Input */}
+      <div className="p-2.5 bg-[#0b0f19] border-t border-[#1e293b] flex items-center space-x-2">
         <textarea
+          rows={2}
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           onKeyDown={(e) => {
@@ -270,37 +327,28 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               handleSend();
             }
           }}
-          placeholder="Ask Jaguar Runtime about code, bugs, or refactoring..."
-          rows={3}
-          className="w-full bg-[#162032] border border-[#2d3f5e] rounded-lg p-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none font-sans"
+          placeholder="Ask Jaguar AI about code, refactoring..."
+          className="flex-1 bg-[#162032] border border-[#2d3f5e] rounded p-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none font-sans"
         />
 
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] text-slate-500">Press Enter to send</span>
-
-          {isGenerating ? (
-            <button
-              onClick={handleStop}
-              className="flex items-center space-x-1 px-3 py-1 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs rounded transition-colors font-medium"
-            >
-              <Square className="w-3 h-3" />
-              <span>Stop</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => handleSend()}
-              disabled={!inputText.trim()}
-              className={`flex items-center space-x-1 px-3 py-1 text-xs rounded transition-colors font-medium ${
-                inputText.trim()
-                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold'
-                  : 'bg-[#162032] text-slate-600 cursor-not-allowed border border-[#2d3f5e]'
-              }`}
-            >
-              <Send className="w-3 h-3" />
-              <span>Send</span>
-            </button>
-          )}
-        </div>
+        {isGenerating ? (
+          <button
+            onClick={handleStop}
+            className="p-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded transition-colors"
+            title="Stop Generation"
+          >
+            <Square className="w-4 h-4" />
+          </button>
+        ) : (
+          <button
+            onClick={() => handleSend()}
+            disabled={!inputText.trim()}
+            className="p-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold rounded transition-colors"
+            title="Send Prompt"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </div>
   );
