@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$bootInclude = dirname(__DIR__, 4) . '/lib/core/config/bootstrap.php';
+$bootInclude = dirname(__DIR__, 3) . '/lib/core/config/bootstrap.php';
 if (!is_file($bootInclude)) $bootInclude = dirname(__DIR__, 2) . '/config/bootstrap.php';
 if (is_file($bootInclude)) require_once $bootInclude;
 
