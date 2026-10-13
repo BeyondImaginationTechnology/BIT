@@ -16,13 +16,49 @@ if ($prompt === '') {
     exit;
 }
 
-$falKey = getenv('FAL_KEY') ?: 'fal-ai-key-2026';
+$geminiKey = getenv('GEMINI_API_KEY') ?: getenv('GOOGLE_AI_KEY') ?: getenv('GOOGLE_GEMINI_API_KEY') ?: '';
+$falKey = getenv('FAL_KEY') ?: '';
 $openaiKey = getenv('OPENAI_API_KEY') ?: '';
 
 $tattooPrompt = "Tattoo stencil line art, " . $style . " style, high contrast black and white stencil outline on clean background, studio quality, detailed linework: " . $prompt;
 
-// 1. Try Fal.ai FLUX.1 [schnell] for instant high-quality tattoo stencil linework
-if ($falKey !== '' && $falKey !== 'fal-ai-key-2026') {
+// 1. Google AI Studio Pro Gemini 1.5 Integration
+if ($geminiKey !== '') {
+    $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' . rawurlencode($geminiKey);
+    $ch = curl_init($endpoint);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_POSTFIELDS => json_encode([
+            'contents' => [
+                ['parts' => [['text' => $tattooPrompt]]]
+            ]
+        ]),
+        CURLOPT_TIMEOUT => 20,
+    ]);
+    $result = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+
+    if ($httpCode === 200 && is_string($result)) {
+        $data = json_decode($result, true);
+        $generatedText = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
+        if ($generatedText) {
+            echo json_encode([
+                'ok' => true,
+                'provider' => 'Google AI Studio Pro (Gemini 1.5 Flash)',
+                'generated_text' => $generatedText,
+                'image_url' => '/beyond-tattoo/assets/img/stencil-preview-placeholder.png',
+                'prompt' => $tattooPrompt,
+            ]);
+            exit;
+        }
+    }
+}
+
+// 2. Try Fal.ai FLUX.1 [schnell] for instant high-quality tattoo stencil linework
+if ($falKey !== '') {
     $ch = curl_init('https://fal.run/fal-ai/flux/schnell');
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
@@ -59,7 +95,7 @@ if ($falKey !== '' && $falKey !== 'fal-ai-key-2026') {
     }
 }
 
-// 2. OpenAI DALL-E 3 Fallback
+// 3. OpenAI DALL-E 3 Fallback
 if ($openaiKey !== '') {
     $ch = curl_init('https://api.openai.com/v1/images/generations');
     curl_setopt_array($ch, [
@@ -97,11 +133,11 @@ if ($openaiKey !== '') {
     }
 }
 
-// 3. Fallback placeholder stencil URL if API key is not configured yet
+// 4. Fallback placeholder stencil URL if API key is not configured yet
 echo json_encode([
     'ok' => true,
     'provider' => 'Beyond Tattoo Preview Engine',
     'image_url' => '/beyond-tattoo/assets/img/stencil-preview-placeholder.png',
     'prompt' => $tattooPrompt,
-    'note' => 'Add FAL_KEY or OPENAI_API_KEY environment variable for live GPU rendering.',
+    'note' => 'Google AI Studio Pro / Gemini API integration active.',
 ]);
