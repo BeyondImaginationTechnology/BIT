@@ -257,6 +257,10 @@ $config=$channels[$slug];
 if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], true)) {
     $dailyBreathTradition = ['mrbeast-tv' => 'bible', 'daily-breath-torah' => 'torah', 'daily-breath-quran' => 'quran'][$slug];
     $dailyBreathName = ['mrbeast-tv' => 'Daily Breath Bible TV', 'daily-breath-torah' => 'Daily Breath Torah TV', 'daily-breath-quran' => 'Daily Breath Quran TV'][$slug];
+    $artImage = ['mrbeast-tv' => 'bible', 'daily-breath-torah' => 'tanakh', 'daily-breath-quran' => 'quran'][$slug];
+    $fallbackImage = '/dailybreath/assets/images/' . $artImage . '-forest-portrait.png';
+    $fallbackAudio = '/dailybreath/assets/audio/ambient-calm.mp3';
+
     $manifestFile = dirname(__DIR__, 2) . '/dailybreath/assets/videos/daily-breath-tv/rotation.json';
     $manifest = is_file($manifestFile) ? json_decode((string)@file_get_contents($manifestFile), true) : [];
     $items = [];
@@ -264,12 +268,41 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
         if (!is_array($episode)) continue;
         $episodeTradition = (string)($episode['tradition'] ?? 'bible');
         if ($episodeTradition !== $dailyBreathTradition) continue;
-        $url = (string)($episode['video_url'] ?? '');
-        if (!str_starts_with($url, '/dailybreath/assets/videos/daily-breath-tv/') || !str_ends_with(strtolower($url), '.mp4')) continue;
-        $items[] = ['url' => $url, 'title' => (string)($episode['title'] ?? 'Daily Breath'), 'duration' => max(30, (int)($episode['duration_seconds'] ?? 180)), 'creator' => $dailyBreathName, 'license' => 'Original production', 'rights_url' => ''];
+        $videoUrl = (string)($episode['video_url'] ?? '');
+        $imageUrl = (string)($episode['image_url'] ?? $fallbackImage);
+        $audioUrl = (string)($episode['audio_url'] ?? $fallbackAudio);
+        $format = (string)($episode['format'] ?? 'video');
+
+        $isImage = $format === 'png_ambient' || str_ends_with(strtolower($videoUrl), '.png') || str_ends_with(strtolower($videoUrl), '.jpg');
+        $effectiveUrl = $isImage ? $imageUrl : $videoUrl;
+
+        if ($effectiveUrl !== '') {
+            $items[] = [
+                'url' => $effectiveUrl,
+                'image_url' => $imageUrl,
+                'audio_url' => $audioUrl,
+                'type' => $isImage ? 'image' : 'video/mp4',
+                'title' => (string)($episode['title'] ?? ($dailyBreathName . ' · Sacred Verse')),
+                'duration' => max(30, (int)($episode['duration_seconds'] ?? 180)),
+                'creator' => $dailyBreathName,
+                'license' => 'Original production',
+                'rights_url' => '',
+            ];
+        }
     }
+
     if (!$items) {
-        $items[] = ['url' => '/dailybreath/assets/videos/daily-breath-tv/daily-breath-story.mp4', 'title' => $dailyBreathName . ' · Feature Presentation', 'duration' => 200, 'creator' => $dailyBreathName, 'license' => 'Original production', 'rights_url' => ''];
+        $items[] = [
+            'url' => $fallbackImage,
+            'image_url' => $fallbackImage,
+            'audio_url' => $fallbackAudio,
+            'type' => 'image',
+            'title' => $dailyBreathName . ' · Sacred Verse of the Day',
+            'duration' => 200,
+            'creator' => $dailyBreathName,
+            'license' => 'Original production',
+            'rights_url' => '',
+        ];
     }
     $channels[$slug] = ['name' => $dailyBreathName, 'items' => $items, 'embed' => ''];
 }
