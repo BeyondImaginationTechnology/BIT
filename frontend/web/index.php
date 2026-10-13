@@ -639,6 +639,7 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
 
     <div class="home-live-player">
       <iframe id="homeBeyondTvPlayer" src="/beyond-tv/embed-player.php?slug=beyond-after-dark" title="Beyond After Dark live on Beyond TV" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <img id="homeBeyondTvImage" style="display:none;width:100%;height:100%;object-fit:cover;" alt="Daily Breath TV artwork">
       <video id="homeBeyondTvVideo" controls autoplay muted playsinline preload="metadata" hidden></video>
       <button class="home-live-sound" id="homeLiveSound" type="button" aria-pressed="false"><span aria-hidden="true">🔇</span> Sound off</button>
       <div id="homeLivePlayerStatus" role="status" hidden style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#090b16;color:#fff;font-weight:700">Connecting to the live program…</div>
@@ -854,7 +855,20 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
       embed=scheduledUrl.href;
     }
     const directVideo=source&&sourceType!=='youtube'?source.url:'';
-    if(directVideo){
+    const imageEl=document.getElementById('homeBeyondTvImage');
+    const isImageSource=source&&(/\.(png|jpe?g|webp)$/i.test(source.url||'')||source.type==='image');
+
+    if(isImageSource){
+      frame.hidden=true;
+      if(imageEl){imageEl.src=source.url;imageEl.style.display='block';}
+      if(playerStatus)playerStatus.hidden=true;
+      const audioUrl=source.audio_url||'/dailybreath/assets/audio/ambient-calm.mp3';
+      const nextAudio=new URL(audioUrl,window.location.href).href;
+      if(video.src!==nextAudio)video.src=nextAudio;
+      video.hidden=true;
+      video.play().catch(()=>{});
+    }else if(directVideo){
+      if(imageEl)imageEl.style.display='none';
       frame.hidden=true;
       video.hidden=false;
       if(playerStatus)playerStatus.hidden=true;
@@ -868,6 +882,7 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
       }
       video.play().catch(()=>{});
     }else if(embed){
+      if(imageEl)imageEl.style.display='none';
       video.pause();
       video.hidden=true;
       frame.hidden=false;

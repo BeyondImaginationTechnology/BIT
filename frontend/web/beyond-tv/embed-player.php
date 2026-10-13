@@ -23,6 +23,7 @@ $streamEndpoint = $streamEndpoints[$slug] ?? ('api/channel-stream.php?slug=' . r
 </head>
 <body>
 <main class="player">
+  <img id="image" style="display:none;width:100%;height:100%;object-fit:cover;" alt="Live stream artwork">
   <video id="video" controls playsinline autoplay muted preload="metadata"></video>
   <button class="unmute" id="unmute" type="button">🔊 Tap for sound</button>
     <div class="status" id="status" role="status" aria-live="polite"><i></i><b>Tuning Beyond TV…</b><span class="countdown" id="status-countdown" hidden aria-label="Overlay countdown"></span></div>
@@ -32,6 +33,7 @@ $streamEndpoint = $streamEndpoints[$slug] ?? ('api/channel-stream.php?slug=' . r
 (()=>{'use strict';
 const endpoint=<?=json_encode($streamEndpoint, JSON_UNESCAPED_SLASHES)?>;
 const video=document.getElementById('video');
+const image=document.getElementById('image');
 const status=document.getElementById('status');
 const label=status.querySelector('b');
 const countdown=document.getElementById('status-countdown');
@@ -84,7 +86,23 @@ function playCurrent(){
     return;
   }
   showStatus(item.title||'Beyond TV live');
-  video.src=item.url;
+
+  const isImage = /\.(png|jpe?g|webp)$/i.test(item.url || '') || item.type === 'image';
+  if (isImage) {
+    if (image) {
+      image.src = item.url;
+      image.style.display = 'block';
+    }
+    const audioUrl = item.audio_url || '/dailybreath/assets/audio/ambient-calm.mp3';
+    video.style.display = 'none';
+    video.src = audioUrl;
+    video.play().catch(()=>{});
+  } else {
+    if (image) image.style.display = 'none';
+    video.style.display = 'block';
+    video.src = item.url;
+  }
+
   video.onloadedmetadata=()=>{
     failures=0;
     if(offset>0&&Number.isFinite(video.duration))video.currentTime=Math.min(offset,Math.max(0,video.duration-2));
