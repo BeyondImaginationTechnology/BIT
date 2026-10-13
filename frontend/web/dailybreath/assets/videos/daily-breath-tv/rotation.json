@@ -1,17 +1,19 @@
 {
   "channel": "Daily Breath TV",
-  "updated_at": "2026-10-03T19:20:00Z",
+  "updated_at": "2026-10-12T21:30:00Z",
   "episodes": [
     {
       "id": "a-strong-tower",
-      "title": "A Strong Tower",
+      "title": "A Strong Tower · Bible Verse of the Day",
       "subtitle": "A reflection on Proverbs 18:10",
       "show": "Daily Breath",
       "tradition": "bible",
-      "video_url": "/dailybreath/assets/videos/daily-breath-tv/daily-breath-story.mp4",
+      "format": "png_ambient",
+      "image_url": "/dailybreath/assets/images/bible-forest-portrait.png",
+      "audio_url": "/dailybreath/assets/audio/ambient-calm.mp3",
+      "video_url": "/dailybreath/assets/images/bible-forest-portrait.png",
       "duration_seconds": 200,
-      "published_at": "2026-10-03T19:20:00Z",
-      "voiceover": "captioned draft"
+      "published_at": "2026-10-12T21:30:00Z"
     },
     {
       "id": "torah-wisdom",
@@ -19,10 +21,12 @@
       "subtitle": "Daily Tanakh and Heritage Study",
       "show": "Daily Breath Torah",
       "tradition": "torah",
-      "video_url": "/dailybreath/assets/videos/daily-breath-tv/daily-breath-story.mp4",
+      "format": "png_ambient",
+      "image_url": "/dailybreath/assets/images/tanakh-forest-portrait.png",
+      "audio_url": "/dailybreath/assets/audio/ambient-calm.mp3",
+      "video_url": "/dailybreath/assets/images/tanakh-forest-portrait.png",
       "duration_seconds": 200,
-      "published_at": "2026-10-03T19:20:00Z",
-      "voiceover": "captioned draft"
+      "published_at": "2026-10-12T21:30:00Z"
     },
     {
       "id": "quran-reflection",
@@ -30,10 +34,12 @@
       "subtitle": "Daily Surah and Moral Reflection",
       "show": "Daily Breath Quran",
       "tradition": "quran",
-      "video_url": "/dailybreath/assets/videos/daily-breath-tv/daily-breath-story.mp4",
+      "format": "png_ambient",
+      "image_url": "/dailybreath/assets/images/quran-forest-portrait.png",
+      "audio_url": "/dailybreath/assets/audio/ambient-calm.mp3",
+      "video_url": "/dailybreath/assets/images/quran-forest-portrait.png",
       "duration_seconds": 200,
-      "published_at": "2026-10-03T19:20:00Z",
-      "voiceover": "captioned draft"
+      "published_at": "2026-10-12T21:30:00Z"
     }
   ]
 }

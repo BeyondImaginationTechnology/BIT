@@ -273,7 +273,8 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
         $audioUrl = (string)($episode['audio_url'] ?? $fallbackAudio);
         $format = (string)($episode['format'] ?? 'video');
 
-        $isImage = $format === 'png_ambient' || str_ends_with(strtolower($videoUrl), '.png') || str_ends_with(strtolower($videoUrl), '.jpg');
+        $localPath = dirname(__DIR__, 2) . str_replace('/', DIRECTORY_SEPARATOR, $videoUrl);
+        $isImage = $format === 'png_ambient' || str_ends_with(strtolower($videoUrl), '.png') || str_ends_with(strtolower($videoUrl), '.jpg') || !is_file($localPath);
         $effectiveUrl = $isImage ? $imageUrl : $videoUrl;
 
         if ($effectiveUrl !== '') {
