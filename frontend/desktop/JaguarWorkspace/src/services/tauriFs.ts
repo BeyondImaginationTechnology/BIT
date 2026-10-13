@@ -21,7 +21,7 @@ export async function pickFolderDialog(): Promise<string | null> {
       return null;
     }
   }
-  return 'C:\\Users\\Greg\\Documents\\BIT';
+  return null;
 }
 
 export async function readDirectoryTree(path: string): Promise<FileNode[]> {

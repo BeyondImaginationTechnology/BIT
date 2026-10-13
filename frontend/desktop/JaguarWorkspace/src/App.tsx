@@ -25,18 +25,21 @@ export const App: React.FC = () => {
   const [cursorPos, setCursorPos] = useState({ line: 1, column: 1 });
   const [isSaveAsOpen, setIsSaveAsOpen] = useState<boolean>(false);
 
-  // Initialize with real workspace folder (default: BIT repository) and persist selection
+  // Consumer initialization: Load user's saved workspace or start with clean welcome screen
   useEffect(() => {
     async function initWorkspace() {
-      const savedFolder = localStorage.getItem('jaguar_active_workspace_folder') || 'C:\\Users\\Greg\\Documents\\BIT';
-      setCurrentFolder(savedFolder);
-
-      const realTree = await readDirectoryTree(savedFolder);
-      if (realTree && realTree.length > 0) {
-        setFileTree(realTree);
+      const savedFolder = localStorage.getItem('jaguar_active_workspace_folder');
+      if (savedFolder) {
+        setCurrentFolder(savedFolder);
+        const realTree = await readDirectoryTree(savedFolder);
+        if (realTree && realTree.length > 0) {
+          setFileTree(realTree);
+        } else {
+          setFileTree([]);
+        }
       } else {
-        const sample = createSampleProject();
-        setFileTree(sample.tree);
+        setCurrentFolder('');
+        setFileTree([]);
       }
 
       const overviewTab: EditorTab = {
@@ -65,8 +68,14 @@ export const App: React.FC = () => {
       setCurrentFolder(selectedFolder);
       localStorage.setItem('jaguar_active_workspace_folder', selectedFolder);
       const treeNodes = await readDirectoryTree(selectedFolder);
-      setFileTree(treeNodes.length > 0 ? treeNodes : createSampleProject().tree);
+      setFileTree(treeNodes.length > 0 ? treeNodes : []);
     }
+  };
+
+  const handleLoadSampleProject = () => {
+    const sample = createSampleProject();
+    setCurrentFolder(sample.rootPath);
+    setFileTree(sample.tree);
   };
 
   const handleOpenOverview = () => {
@@ -94,10 +103,14 @@ export const App: React.FC = () => {
   };
 
   const handleStartCoding = () => {
-    const firstFile = fileTree[0]?.children?.[0] || fileTree[0];
-    if (firstFile) {
-      handleOpenFile(firstFile);
+    if (fileTree.length > 0) {
+      const firstFile = fileTree[0]?.children?.[0] || fileTree[0];
+      if (firstFile) {
+        handleOpenFile(firstFile);
+        return;
+      }
     }
+    handleLoadSampleProject();
   };
 
   const handleOpenFile = async (file: FileNode) => {
