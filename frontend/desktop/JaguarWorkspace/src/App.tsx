@@ -25,33 +25,45 @@ export const App: React.FC = () => {
   const [cursorPos, setCursorPos] = useState({ line: 1, column: 1 });
   const [isSaveAsOpen, setIsSaveAsOpen] = useState<boolean>(false);
 
-  // Auto-initialize sample project & open Overview tab on load
+  // Initialize with real workspace folder (default: BIT repository) and persist selection
   useEffect(() => {
-    const sample = createSampleProject();
-    setCurrentFolder(sample.rootPath);
-    setFileTree(sample.tree);
+    async function initWorkspace() {
+      const savedFolder = localStorage.getItem('jaguar_active_workspace_folder') || 'C:\\Users\\Greg\\Documents\\BIT';
+      setCurrentFolder(savedFolder);
 
-    const overviewTab: EditorTab = {
-      id: 'overview-tab',
-      path: 'overview://runtime',
-      name: 'Overview ⚡',
-      content: '',
-      savedContent: '',
-      language: 'plaintext',
-      isDirty: false,
-      cursorLine: 1,
-      cursorColumn: 1,
-      isOverview: true,
-    };
+      const realTree = await readDirectoryTree(savedFolder);
+      if (realTree && realTree.length > 0) {
+        setFileTree(realTree);
+      } else {
+        const sample = createSampleProject();
+        setFileTree(sample.tree);
+      }
 
-    setTabs([overviewTab]);
-    setActiveTabId(overviewTab.id);
+      const overviewTab: EditorTab = {
+        id: 'overview-tab',
+        path: 'overview://runtime',
+        name: 'Overview ⚡',
+        content: '',
+        savedContent: '',
+        language: 'plaintext',
+        isDirty: false,
+        cursorLine: 1,
+        cursorColumn: 1,
+        isOverview: true,
+      };
+
+      setTabs([overviewTab]);
+      setActiveTabId(overviewTab.id);
+    }
+
+    initWorkspace();
   }, []);
 
   const handleOpenFolder = async () => {
     const selectedFolder = await pickFolderDialog();
     if (selectedFolder) {
       setCurrentFolder(selectedFolder);
+      localStorage.setItem('jaguar_active_workspace_folder', selectedFolder);
       const treeNodes = await readDirectoryTree(selectedFolder);
       setFileTree(treeNodes.length > 0 ? treeNodes : createSampleProject().tree);
     }
