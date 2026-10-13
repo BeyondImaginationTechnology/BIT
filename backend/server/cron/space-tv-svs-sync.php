@@ -10,7 +10,9 @@ declare(strict_types=1);
  * NASA SVS sources are downloaded only from the reviewed seed manifest.
  */
 
-require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+$bootInclude = dirname(__DIR__, 4) . '/lib/core/config/bootstrap.php';
+if (!is_file($bootInclude)) $bootInclude = dirname(__DIR__, 2) . '/config/bootstrap.php';
+if (is_file($bootInclude)) require_once $bootInclude;
 
 function space_tv_sync_run_process(array $command, int $timeoutSeconds, string $label): void
 {
