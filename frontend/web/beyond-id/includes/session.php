@@ -21,18 +21,21 @@ function beyond_start_session(): void
         ? '.beyondimagination.co.technology'
         : '';
 
+    $thirtyDays = 2592000;
     session_name('BEYOND_ID');
+    @ini_set('session.gc_maxlifetime', (string)$thirtyDays);
+    @ini_set('session.cookie_lifetime', (string)$thirtyDays);
+    @ini_set('session.use_strict_mode', '1');
+    @ini_set('session.use_only_cookies', '1');
+    @ini_set('session.cookie_httponly', '1');
     @session_set_cookie_params([
-        'lifetime' => 0,
+        'lifetime' => $thirtyDays,
         'path' => '/',
         'domain' => $cookieDomain,
         'secure' => $secure,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
-    @ini_set('session.use_strict_mode', '1');
-    @ini_set('session.use_only_cookies', '1');
-    @ini_set('session.cookie_httponly', '1');
     try {
         if (!@session_start()) {
             @session_id('');
