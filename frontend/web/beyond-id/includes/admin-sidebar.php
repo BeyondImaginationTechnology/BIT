@@ -5,6 +5,7 @@ $adminNavGroups = [
         ['overview.php', 'System overview', 'overview'],
         ['review.php', 'Admin Review', 'review'],
         ['/dailybreath/admin/daily-content.php', 'Daily Breath content', 'content'],
+        ['/server/admin/daily-studio/index.php', 'Daily Studio Workspace', 'spark'],
     ],
     'Management' => [
         ['users.php', 'Users', 'users'],
