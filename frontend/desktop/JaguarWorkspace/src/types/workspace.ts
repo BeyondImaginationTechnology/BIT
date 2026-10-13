@@ -31,7 +31,7 @@ export interface JaguarModelMeta {
   size: string;
   license: string;
   licenseUrl?: string;
-  capability: 'Local' | 'Cloud' | 'Local / Cloud' | 'Cloud / API Key' | '100% Local On-Device' | 'Local Server' | 'Offline Simulation';
+  capability: 'Local' | 'Cloud' | 'Local / Cloud' | 'Cloud / API Key' | 'Cloud / Free Tier' | '100% Local On-Device' | 'Local Server' | 'Offline Simulation';
   status: 'Ready' | 'Connected' | 'Download Available' | 'Local';
 }
 

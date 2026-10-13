@@ -8,6 +8,7 @@ import {
   Cpu,
   ShieldCheck,
   Key,
+  Globe,
 } from 'lucide-react';
 import { ChatMessage, JaguarModelMeta } from '../types/workspace';
 import { sendJaguarAiQuery } from '../services/jaguarAiService';
@@ -18,49 +19,121 @@ interface AISidebarProps {
   onClose: () => void;
 }
 
-const SAMPLE_MODELS: JaguarModelMeta[] = [
+const FREE_LLM_MODELS: JaguarModelMeta[] = [
   {
     id: 'gemini-1.5-flash',
     vendor: 'Google',
     provider: 'Gemini Cloud API',
     modelFamily: 'Gemini',
-    modelName: 'Google Gemini 1.5 Flash (Cloud API)',
+    modelName: 'Google Gemini 1.5 Flash (Free Tier)',
     version: '1.5.0',
-    size: 'Fast',
+    size: 'Fast API',
     license: 'Google AI Terms',
     capability: 'Cloud / API Key',
     status: 'Ready',
   },
   {
-    id: 'gemini-1.5-pro',
-    vendor: 'Google',
-    provider: 'Gemini Cloud API',
-    modelFamily: 'Gemini',
-    modelName: 'Google Gemini 1.5 Pro (Cloud API)',
-    version: '1.5.0',
-    size: 'Pro Reasoning',
-    license: 'Google AI Terms',
+    id: 'openrouter-deepseek/deepseek-r1:free',
+    vendor: 'DeepSeek',
+    provider: 'Cloud',
+    modelFamily: 'DeepSeek',
+    modelName: 'OpenRouter: DeepSeek R1 (:free)',
+    version: '1.0.0',
+    size: 'Reasoning',
+    license: 'MIT',
+    capability: 'Cloud / Free Tier',
+    status: 'Ready',
+  },
+  {
+    id: 'openrouter-meta-llama/llama-3.3-70b-instruct:free',
+    vendor: 'Meta',
+    provider: 'Cloud',
+    modelFamily: 'Llama',
+    modelName: 'OpenRouter: Llama 3.3 70B (:free)',
+    version: '3.3.0',
+    size: '70B',
+    license: 'Meta Llama 3.3',
+    capability: 'Cloud / Free Tier',
+    status: 'Ready',
+  },
+  {
+    id: 'openrouter-qwen/qwen-2.5-coder-32b-instruct:free',
+    vendor: 'Alibaba',
+    provider: 'Cloud',
+    modelFamily: 'Qwen',
+    modelName: 'OpenRouter: Qwen 2.5 Coder 32B (:free)',
+    version: '2.5.0',
+    size: '32B',
+    license: 'Apache 2.0',
+    capability: 'Cloud / Free Tier',
+    status: 'Ready',
+  },
+  {
+    id: 'groq-llama-3.3-70b-versatile',
+    vendor: 'GroqCloud',
+    provider: 'Cloud',
+    modelFamily: 'Llama',
+    modelName: 'GroqCloud: Llama 3.3 70B (High-Speed)',
+    version: '3.3.0',
+    size: '70B Ultra-Fast',
+    license: 'Meta Llama 3.3',
     capability: 'Cloud / API Key',
     status: 'Ready',
   },
   {
-    id: 'llama-3.1-local',
+    id: 'groq-deepseek-r1-distill-llama-70b',
+    vendor: 'GroqCloud',
+    provider: 'Cloud',
+    modelFamily: 'DeepSeek',
+    modelName: 'GroqCloud: DeepSeek R1 Distill 70B',
+    version: '1.0.0',
+    size: '70B Reasoning',
+    license: 'MIT',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
+    id: 'mistral-mistral-small-latest',
+    vendor: 'Mistral AI',
+    provider: 'Cloud',
+    modelFamily: 'Phi',
+    modelName: 'Mistral AI: Mistral Small 3 (Free Tier)',
+    version: '3.0.0',
+    size: '24B',
+    license: 'Apache 2.0',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
+    id: 'nvidia-meta/llama-3.1-70b-instruct',
+    vendor: 'Nvidia NIM',
+    provider: 'Cloud',
+    modelFamily: 'Llama',
+    modelName: 'Nvidia NIM: Llama 3.1 70B (Accelerated)',
+    version: '3.1.0',
+    size: '70B GPU',
+    license: 'Nvidia License',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
+    id: 'ollama-llama3.1',
     vendor: 'Meta',
     provider: 'Ollama Local',
     modelFamily: 'Llama',
-    modelName: 'Llama 3.1 8B Instruct (Ollama Local)',
+    modelName: 'Ollama Local: Llama 3.1 8B (On-Device)',
     version: '3.1.0',
     size: '8B (4.7 GB)',
-    license: 'Meta Llama 3.1 License',
+    license: 'Meta Llama 3.1',
     capability: '100% Local On-Device',
     status: 'Local',
   },
   {
-    id: 'gemma-2-local',
+    id: 'ollama-gemma2',
     vendor: 'Google',
     provider: 'Ollama Local',
     modelFamily: 'Gemma',
-    modelName: 'Gemma 2 2B (Ollama Local)',
+    modelName: 'Ollama Local: Gemma 2 2B (On-Device)',
     version: '2.0.0',
     size: '2B (1.6 GB)',
     license: 'Gemma Terms of Use',
@@ -69,7 +142,7 @@ const SAMPLE_MODELS: JaguarModelMeta[] = [
   },
   {
     id: 'lm-studio-local',
-    vendor: 'Local Provider',
+    vendor: 'LM Studio',
     provider: 'LM Studio Server',
     modelFamily: 'OpenAI Format',
     modelName: 'LM Studio Local Server (http://localhost:1234)',
@@ -79,18 +152,6 @@ const SAMPLE_MODELS: JaguarModelMeta[] = [
     capability: 'Local Server',
     status: 'Ready',
   },
-  {
-    id: 'mock-runtime',
-    vendor: 'Qwen / Alibaba',
-    provider: 'Mock Local Engine',
-    modelFamily: 'Qwen',
-    modelName: 'Qwen 2.5 Coder 7B (Mock Engine)',
-    version: '2.5.0',
-    size: '7B',
-    license: 'Apache 2.0',
-    capability: 'Offline Simulation',
-    status: 'Ready',
-  },
 ];
 
 export const AISidebar: React.FC<AISidebarProps> = ({
@@ -98,14 +159,14 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   isOpen,
 }) => {
   const [selectedModelId, setSelectedModelId] = useState<string>('gemini-1.5-flash');
-  const [geminiApiKey, setGeminiApiKey] = useState<string>('');
+  const [apiKey, setApiKey] = useState<string>('');
   const [showApiKeyInput, setShowApiKeyInput] = useState<boolean>(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
       role: 'assistant',
       content:
-        '👋 Welcome to Jaguar Runtime. I am running provider-neutrally. Select Google Gemini 1.5, Llama 3.1, Gemma 2, or LM Studio to assist your coding session.',
+        '👋 Welcome to Jaguar Runtime. Choose from 10+ Free LLM API Providers & Local Models (Gemini, OpenRouter :free, GroqCloud, Mistral, Nvidia NIM, Ollama, LM Studio).',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -114,19 +175,19 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   const [includeActiveFile, setIncludeActiveFile] = useState(true);
 
   useEffect(() => {
-    const savedKey = localStorage.getItem('jaguar_gemini_api_key');
-    if (savedKey) setGeminiApiKey(savedKey);
+    const savedKey = localStorage.getItem('jaguar_ai_api_key');
+    if (savedKey) setApiKey(savedKey);
   }, []);
 
   const handleSaveApiKey = (key: string) => {
-    setGeminiApiKey(key);
-    localStorage.setItem('jaguar_gemini_api_key', key);
+    setApiKey(key);
+    localStorage.setItem('jaguar_ai_api_key', key);
   };
 
   if (!isOpen) return null;
 
   const currentModelMeta =
-    SAMPLE_MODELS.find((m) => m.id === selectedModelId) || SAMPLE_MODELS[0];
+    FREE_LLM_MODELS.find((m) => m.id === selectedModelId) || FREE_LLM_MODELS[0];
 
   const handleSend = async (overrideText?: string) => {
     const textToSend = overrideText || inputText;
@@ -146,7 +207,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     const responseText = await sendJaguarAiQuery({
       prompt: textToSend,
       modelId: selectedModelId,
-      geminiApiKey: geminiApiKey,
+      apiKey: apiKey,
       activeFileName: includeActiveFile ? activeFileName : undefined,
     });
 
@@ -193,36 +254,32 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       {/* Model Selector & Metadata */}
       <div className="p-2.5 border-b border-[#1e293b] bg-[#0b0f19] space-y-2 text-xs">
         <div className="flex items-center justify-between text-slate-400">
-          <span>Active AI Model</span>
+          <span className="flex items-center space-x-1">
+            <Globe className="w-3.5 h-3.5 text-sky-400" />
+            <span>Select LLM Model</span>
+          </span>
           <button
             onClick={() => setShowApiKeyInput(!showApiKeyInput)}
             className="flex items-center space-x-1 text-amber-400 text-[11px] hover:text-amber-300"
-            title="Configure Gemini API Key"
+            title="Configure Cloud Provider API Key"
           >
             <Key className="w-3 h-3" />
             <span>API Key</span>
           </button>
         </div>
 
-        {/* Gemini API Key Input Bar */}
-        {(showApiKeyInput || (selectedModelId.startsWith('gemini') && !geminiApiKey)) && (
+        {/* API Key Input Bar */}
+        {(showApiKeyInput || (!selectedModelId.startsWith('ollama') && !selectedModelId.includes('lm-studio') && !apiKey)) && (
           <div className="p-2 bg-[#162032] border border-amber-500/40 rounded space-y-1.5">
             <div className="text-[10px] text-amber-300 font-semibold flex items-center justify-between">
-              <span>Google Gemini API Key:</span>
-              <a
-                href="https://aistudio.google.com/app/apikey"
-                target="_blank"
-                rel="noreferrer"
-                className="text-amber-400 underline"
-              >
-                Get Key ↗
-              </a>
+              <span>Cloud Provider API Key:</span>
+              <span className="text-slate-400 text-[9px]">(Gemini / OpenRouter / Groq / Mistral)</span>
             </div>
             <input
               type="password"
-              value={geminiApiKey}
+              value={apiKey}
               onChange={(e) => handleSaveApiKey(e.target.value)}
-              placeholder="Paste AIZASy... key"
+              placeholder="Paste API Key here..."
               className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
             />
           </div>
@@ -234,7 +291,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           aria-label="Select Active Model"
           className="w-full bg-[#162032] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-sans"
         >
-          {SAMPLE_MODELS.map((m) => (
+          {FREE_LLM_MODELS.map((m) => (
             <option key={m.id} value={m.id}>
               {m.modelName}
             </option>
@@ -244,12 +301,12 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         {/* Model License / Provider Badge */}
         <div className="p-2 bg-[#121b2d] border border-[#23334d] rounded space-y-1 text-[11px] font-mono">
           <div className="flex items-center justify-between text-amber-300">
-            <span>Family: {currentModelMeta.modelFamily}</span>
+            <span>Vendor: {currentModelMeta.vendor}</span>
             <span className="text-[10px] text-slate-400">{currentModelMeta.size}</span>
           </div>
           <div className="text-slate-400 flex items-center space-x-1">
             <ShieldCheck className="w-3 h-3 text-teal-400 shrink-0" />
-            <span className="truncate">Capability: {currentModelMeta.capability}</span>
+            <span className="truncate">Cap: {currentModelMeta.capability}</span>
           </div>
         </div>
 
@@ -291,7 +348,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         {isGenerating && (
           <div className="p-2.5 rounded-lg text-xs bg-[#162032] border border-amber-500/30 text-amber-300 flex items-center space-x-2 animate-pulse">
             <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
-            <span>Jaguar Runtime is querying {currentModelMeta.modelFamily}...</span>
+            <span>Jaguar AI is querying {currentModelMeta.modelName}...</span>
           </div>
         )}
       </div>

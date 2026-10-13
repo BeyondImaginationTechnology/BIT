@@ -1,9 +1,39 @@
 import { FileNode } from '../types/workspace';
 import { invoke } from '@tauri-apps/api/core';
+import { open } from '@tauri-apps/plugin-dialog';
 
 // Check if running inside Tauri runtime
 export function isTauriAvailable(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+export async function pickFolderDialog(): Promise<string | null> {
+  if (isTauriAvailable()) {
+    try {
+      const selected = await open({
+        directory: true,
+        multiple: false,
+        title: 'Select Project Folder for Jaguar Workspace',
+      });
+      return typeof selected === 'string' ? selected : null;
+    } catch (e) {
+      console.warn('Folder picker dialog cancelled or error:', e);
+      return null;
+    }
+  }
+  return 'C:\\Users\\Greg\\Documents\\BIT';
+}
+
+export async function readDirectoryTree(path: string): Promise<FileNode[]> {
+  if (isTauriAvailable()) {
+    try {
+      return await invoke<FileNode[]>('read_directory_tree', { path });
+    } catch (e) {
+      console.error('Error reading directory tree:', e);
+      return [];
+    }
+  }
+  return createSampleProject().tree;
 }
 
 export async function executeCmd(command: string, cwd?: string): Promise<string> {

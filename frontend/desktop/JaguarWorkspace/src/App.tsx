@@ -7,7 +7,13 @@ import { TerminalPanel } from './components/TerminalPanel';
 import { StatusBar } from './components/StatusBar';
 import { SaveAsModal } from './components/SaveAsModal';
 import { FileNode, EditorTab, getLanguageFromPath } from './types/workspace';
-import { createSampleProject } from './services/tauriFs';
+import {
+  createSampleProject,
+  pickFolderDialog,
+  readDirectoryTree,
+  readTextFile,
+  writeTextFile,
+} from './services/tauriFs';
 
 export const App: React.FC = () => {
   const [currentFolder, setCurrentFolder] = useState<string>('');
@@ -42,10 +48,13 @@ export const App: React.FC = () => {
     setActiveTabId(overviewTab.id);
   }, []);
 
-  const handleOpenFolder = () => {
-    const sample = createSampleProject();
-    setCurrentFolder(sample.rootPath);
-    setFileTree(sample.tree);
+  const handleOpenFolder = async () => {
+    const selectedFolder = await pickFolderDialog();
+    if (selectedFolder) {
+      setCurrentFolder(selectedFolder);
+      const treeNodes = await readDirectoryTree(selectedFolder);
+      setFileTree(treeNodes.length > 0 ? treeNodes : createSampleProject().tree);
+    }
   };
 
   const handleOpenOverview = () => {
@@ -73,13 +82,13 @@ export const App: React.FC = () => {
   };
 
   const handleStartCoding = () => {
-    const firstFile = fileTree[0]?.children?.[0];
+    const firstFile = fileTree[0]?.children?.[0] || fileTree[0];
     if (firstFile) {
       handleOpenFile(firstFile);
     }
   };
 
-  const handleOpenFile = (file: FileNode) => {
+  const handleOpenFile = async (file: FileNode) => {
     if (file.isFolder) return;
 
     const existingTab = tabs.find((t) => t.path === file.path);
@@ -88,7 +97,14 @@ export const App: React.FC = () => {
       return;
     }
 
-    const initialContent = file.content || `// ${file.name}\n`;
+    let initialContent = file.content;
+    if (!initialContent) {
+      try {
+        initialContent = await readTextFile(file.path);
+      } catch (e) {
+        initialContent = `// ${file.name}\n// Could not load content: ${String(e)}`;
+      }
+    }
 
     const newTab: EditorTab = {
       id: Date.now().toString(),
@@ -133,18 +149,26 @@ export const App: React.FC = () => {
     );
   };
 
-  const handleSaveCurrentFile = () => {
+  const handleSaveCurrentFile = async () => {
     if (!activeTabId) return;
 
-    setTabs((prev) =>
-      prev.map((tab) => {
-        if (tab.id === activeTabId && !tab.isOverview) {
-          updateFileContentInTree(fileTree, tab.path, tab.content);
-          return { ...tab, savedContent: tab.content, isDirty: false };
-        }
-        return tab;
-      })
-    );
+    const activeTab = tabs.find((t) => t.id === activeTabId);
+    if (!activeTab || activeTab.isOverview) return;
+
+    try {
+      await writeTextFile(activeTab.path, activeTab.content);
+      setTabs((prev) =>
+        prev.map((tab) => {
+          if (tab.id === activeTabId) {
+            updateFileContentInTree(fileTree, tab.path, tab.content);
+            return { ...tab, savedContent: tab.content, isDirty: false };
+          }
+          return tab;
+        })
+      );
+    } catch (e) {
+      console.error('Failed to save file:', e);
+    }
   };
 
   const updateFileContentInTree = (nodes: FileNode[], path: string, newContent: string): boolean => {
@@ -178,13 +202,19 @@ export const App: React.FC = () => {
     return paths;
   };
 
-  const handleConfirmSaveAs = (newPath: string) => {
+  const handleConfirmSaveAs = async (newPath: string) => {
     if (!activeTabId) return;
 
     const activeTab = tabs.find((t) => t.id === activeTabId);
     if (!activeTab || activeTab.isOverview) return;
 
     const fileName = newPath.substring(newPath.lastIndexOf('\\') + 1) || 'new-file.txt';
+
+    try {
+      await writeTextFile(newPath, activeTab.content);
+    } catch (e) {
+      console.error('Save As error:', e);
+    }
 
     setTabs((prev) =>
       prev.map((tab) => {
