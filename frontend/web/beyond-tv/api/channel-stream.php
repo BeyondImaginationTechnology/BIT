@@ -429,12 +429,14 @@ foreach($config['items'] as $item){
     }
     $original = str_starts_with((string)$url, '/dailybreath/assets/videos/daily-breath-tv/');
     $provider = $original ? (string)($item['creator'] ?? 'Daily Breath') : (!empty($item['archive']) || str_contains((string)$url, 'archive.org/') ? 'Internet Archive' : 'Wikimedia Commons');
+    $type = (($item['type'] ?? '') === 'image' || str_contains($url, '.png') || str_contains($url, '.jpg') || str_contains($url, '.jpeg') || str_contains($url, '.webp')) ? 'image' : (str_contains($url, '.webm') ? 'video/webm' : 'video/mp4');
     $resolved[]=[
         'provider'=>$provider,
         'title'=>(string)($item['title']??'Beyond TV Feature'),
         'url'=>$url,
+        'audio_url'=>(string)($item['audio_url'] ?? '/dailybreath/assets/audio/ambient-calm.mp3'),
         'duration'=>max(60,(int)($item['duration']??1380)),
-        'type'=>str_contains($url,'.webm')?'video/webm':'video/mp4',
+        'type'=>$type,
         'creator'=>(string)($item['creator']??''),
         'license'=>$provider==='Internet Archive'?'':(string)($item['license']??''),
         'review_status'=>$original?'approved':'testing',
