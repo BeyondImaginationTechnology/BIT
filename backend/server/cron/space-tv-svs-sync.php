@@ -5,10 +5,9 @@ declare(strict_types=1);
  * Builds the reviewed local visual library for Space TV.
  *
  * Suggested server schedule (four runs per day, one source per run):
- * 17 */6 * * * /usr/bin/php /path/to/public_html/server/cron/space-tv-svs-sync.php >> /path/to/var/log/space-tv-svs-sync.log 2>&1
+ * 17 [every 6 hours] php /path/to/server/cron/space-tv-svs-sync.php
  *
- * NASA SVS sources are downloaded only from the reviewed seed manifest. The
- * published master contains video only; original source audio is never exposed.
+ * NASA SVS sources are downloaded only from the reviewed seed manifest.
  */
 
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
