@@ -34,11 +34,16 @@ workflows:
       - name: Initialize Code Signing
         script: |
           xcode-project use-profiles
+      - name: Set Build Number
+        script: |
+          cd frontend/IOS/StartCPDeployer
+          agvtool new-version -all $(($BUILD_NUMBER + 2000)) || true
       - name: Build IPA for TestFlight
         script: |
           xcode-project build-ipa \
             --project "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj" \
-            --scheme "StartCPDeployer"
+            --scheme "StartCPDeployer" \
+            --archive-flags "PROVISIONING_PROFILE_SPECIFIER=CP DEVELOPMENT_TEAM=FK9QM3VUNH"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
