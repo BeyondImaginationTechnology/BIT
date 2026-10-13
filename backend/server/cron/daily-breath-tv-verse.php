@@ -75,17 +75,15 @@ function dailybreath_render_tv_verse(string $tradition = 'bible', string $locale
         throw new RuntimeException('The Daily Breath TV story template is invalid.');
     }
 
+    $readingSecs = max(8, min(40, (int)ceil(mb_strlen($passage) / 11)));
+    $reflectionStart = 7 + $readingSecs;
+    $resolutionStart = $reflectionStart + 12;
+
     $config = [
         'brand' => 'Daily Breath',
-        $readingSecs = max(8, min(40, (int)ceil(mb_strlen($passage) / 11)));
-        $reflectionStart = 7 + $readingSecs;
-        $resolutionStart = $reflectionStart + 12;
-
-        $config = [
-            'brand' => 'Daily Breath',
-            'series' => $profile['series'],
-            'title' => $profile['kind'] . ' of the Day',
-            'subtitle' => $reference . ' · ' . $label,
+        'series' => $profile['series'],
+        'title' => $profile['kind'] . ' of the Day',
+        'subtitle' => $reference . ' · ' . $label,
             'beats' => [
                 ['id'=>'intro', 'label'=>'Daily Breath', 'startSeconds'=>0, 'durationSeconds'=>7, 'narration'=>$profile['intro'], 'onScreenText'=>$reference, 'visualPrompt'=>'Daily sacred-text opening.'],
                 ['id'=>'reading', 'label'=>$profile['kind'] . ' of the Day', 'startSeconds'=>7, 'durationSeconds'=>$readingSecs, 'narration'=>$passage, 'onScreenText'=>$passage, 'visualPrompt'=>'Sacred-text reading with ' . $profile['guide'] . ' character animation.'],

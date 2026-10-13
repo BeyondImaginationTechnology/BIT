@@ -75,17 +75,21 @@ function dailybreath_render_tv_verse(string $tradition = 'bible', string $locale
         throw new RuntimeException('The Daily Breath TV story template is invalid.');
     }
 
+    $readingSecs = max(8, min(40, (int)ceil(mb_strlen($passage) / 11)));
+    $reflectionStart = 7 + $readingSecs;
+    $resolutionStart = $reflectionStart + 12;
+
     $config = [
         'brand' => 'Daily Breath',
         'series' => $profile['series'],
         'title' => $profile['kind'] . ' of the Day',
         'subtitle' => $reference . ' · ' . $label,
-        'beats' => [
-            ['id'=>'intro', 'label'=>'Daily Breath', 'startSeconds'=>0, 'durationSeconds'=>7, 'narration'=>$profile['intro'], 'onScreenText'=>$reference, 'visualPrompt'=>'Daily sacred-text opening.'],
-            ['id'=>'reading', 'label'=>$profile['kind'] . ' of the Day', 'startSeconds'=>7, 'durationSeconds'=>20, 'narration'=>$passage, 'onScreenText'=>$passage, 'visualPrompt'=>'Sacred-text reading.'],
-            ['id'=>'reflection', 'label'=>'Carry this with you', 'startSeconds'=>27, 'durationSeconds'=>12, 'narration'=>$profile['reflection'], 'onScreenText'=>'One reading. One breath. One faithful step.', 'visualPrompt'=>'Quiet reflection.'],
-            ['id'=>'resolution', 'label'=>'Daily Breath', 'startSeconds'=>39, 'durationSeconds'=>7, 'narration'=>'This has been your Daily Breath.', 'onScreenText'=>$profile['closing'], 'visualPrompt'=>'Daily Breath closing.'],
-        ],
+            'beats' => [
+                ['id'=>'intro', 'label'=>'Daily Breath', 'startSeconds'=>0, 'durationSeconds'=>7, 'narration'=>$profile['intro'], 'onScreenText'=>$reference, 'visualPrompt'=>'Daily sacred-text opening.'],
+                ['id'=>'reading', 'label'=>$profile['kind'] . ' of the Day', 'startSeconds'=>7, 'durationSeconds'=>$readingSecs, 'narration'=>$passage, 'onScreenText'=>$passage, 'visualPrompt'=>'Sacred-text reading with ' . $profile['guide'] . ' character animation.'],
+                ['id'=>'reflection', 'label'=>'Carry this with you', 'startSeconds'=>$reflectionStart, 'durationSeconds'=>12, 'narration'=>$profile['reflection'], 'onScreenText'=>'One reading. One breath. One faithful step.', 'visualPrompt'=>'Quiet reflection.'],
+                ['id'=>'resolution', 'label'=>'Daily Breath', 'startSeconds'=>$resolutionStart, 'durationSeconds'=>7, 'narration'=>'This has been your Daily Breath.', 'onScreenText'=>$profile['closing'], 'visualPrompt'=>'Daily Breath closing.'],
+            ],
         'sourceSeconds' => 5,
         'outroSeconds' => 6,
         'sources' => [[
@@ -149,36 +153,75 @@ function dailybreath_render_tv_verse(string $tradition = 'bible', string $locale
         $manifestPath = $outputDirectory . '/rotation.json';
         $manifest = json_decode((string)@file_get_contents($manifestPath), true);
         $episodes = is_array($manifest['episodes'] ?? null) ? $manifest['episodes'] : [];
-        $episodeId = 'daily-' . $tradition . '-verse-' . $date;
-        $episodes = array_values(array_filter($episodes, static fn($episode): bool => is_array($episode) && ($episode['id'] ?? '') !== $episodeId));
+
+        $pngId = 'daily-' . $tradition . '-png-ambient-' . $date;
+        $remotionId = 'daily-' . $tradition . '-remotion-narration-' . $date;
+
+        // Remove prior entries for this date/tradition
+        $episodes = array_values(array_filter($episodes, static fn($episode): bool => is_array($episode) && !in_array($episode['id'] ?? '', [$pngId, $remotionId], true)));
+
         $programming = ['bible' => 'christian', 'torah' => 'judaism', 'quran' => 'muslim'][$tradition];
-        $airings = match ($tradition) {
-            'bible' => [['start' => '06:00', 'end' => '06:15'], ['start' => '07:00', 'end' => '08:00']],
-            'torah' => [['start' => '06:00', 'end' => '06:15'], ['start' => '08:00', 'end' => '09:00']],
-            'quran' => [['start' => '06:00', 'end' => '06:15'], ['start' => '12:00', 'end' => '13:00']],
+        $artImage = ['bible' => 'bible', 'torah' => 'tanakh', 'quran' => 'quran'][$tradition] ?? 'bible';
+        $imageUrl = '/dailybreath/assets/images/' . $artImage . '-forest-portrait.png';
+
+        // Format A: PNG + Ambient Music
+        $pngAirings = match ($tradition) {
+            'bible' => [['start' => '06:00', 'end' => '06:15'], ['start' => '07:00', 'end' => '07:30']],
+            'torah' => [['start' => '06:00', 'end' => '06:15'], ['start' => '08:00', 'end' => '08:30']],
+            'quran' => [['start' => '06:00', 'end' => '06:15'], ['start' => '12:00', 'end' => '12:30']],
         };
-        array_unshift($episodes, [
-            'id' => $episodeId,
-            'title' => $profile['kind'] . ' of the Day · ' . $reference,
-            'subtitle' => $profile['series'] . ' · ' . $label,
-            'show' => 'Daily Breath',
-            'tradition' => $tradition,
-            'programming' => $programming,
-            'airings' => $airings,
-            'timezone' => 'America/Vancouver',
-            'video_url' => $outputUrl,
-            'duration_seconds' => 57,
-            'published_at' => $now->format(DATE_ATOM),
-            'voiceover' => 'ElevenLabs narration',
-        ]);
-        $episodes = array_slice($episodes, 0, 30);
+
+        // Format B: Remotion Animated Video + Spoken Narration
+        $remotionAirings = match ($tradition) {
+            'bible' => [['start' => '06:15', 'end' => '06:30'], ['start' => '07:30', 'end' => '08:00']],
+            'torah' => [['start' => '06:15', 'end' => '06:30'], ['start' => '08:30', 'end' => '09:00']],
+            'quran' => [['start' => '06:15', 'end' => '06:30'], ['start' => '12:30', 'end' => '13:00']],
+        };
+
+        // Add both formats to live rotation list
+        array_unshift($episodes,
+            [
+                'id' => $pngId,
+                'title' => $profile['kind'] . ' of the Day · ' . $reference . ' (PNG + Ambient)',
+                'subtitle' => $profile['series'] . ' · ' . $label,
+                'show' => 'Daily Breath',
+                'format' => 'png_ambient',
+                'tradition' => $tradition,
+                'programming' => $programming,
+                'airings' => $pngAirings,
+                'timezone' => 'America/Vancouver',
+                'image_url' => $imageUrl,
+                'audio_url' => '/dailybreath/assets/audio/ambient-calm.mp3',
+                'video_url' => $imageUrl,
+                'duration_seconds' => 45,
+                'published_at' => $now->format(DATE_ATOM),
+            ],
+            [
+                'id' => $remotionId,
+                'title' => $profile['kind'] . ' of the Day · ' . $reference . ' (Remotion + Narration)',
+                'subtitle' => $profile['series'] . ' · ' . $label,
+                'show' => 'Daily Breath',
+                'format' => 'remotion_narration',
+                'tradition' => $tradition,
+                'programming' => $programming,
+                'airings' => $remotionAirings,
+                'timezone' => 'America/Vancouver',
+                'image_url' => $imageUrl,
+                'video_url' => $outputUrl,
+                'duration_seconds' => 57,
+                'published_at' => $now->format(DATE_ATOM),
+                'voiceover' => 'ElevenLabs narration + Ambient Music',
+            ]
+        );
+
+        $episodes = array_slice($episodes, 0, 40);
         $newManifest = ['channel'=>'Daily Breath TV', 'updated_at'=>$now->format(DATE_ATOM), 'episodes'=>$episodes];
         $temporaryManifest = $outputDirectory . '/.rotation-' . $token . '.json';
         if (file_put_contents($temporaryManifest, json_encode($newManifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL, LOCK_EX) === false) {
             throw new RuntimeException('The Daily Breath TV rotation manifest could not be written.');
         }
         rename($temporaryManifest, $manifestPath);
-        return 'Daily Breath TV Verse of the Day published: ' . $outputUrl;
+        return 'Daily Breath TV Verse of the Day published both PNG+Ambient and Remotion+Narration formats to live rotation.';
     } finally {
         if (is_resource($process)) { proc_terminate($process); proc_close($process); }
         foreach ([$propsFile, $logFile, $temporaryOutput] as $file) if (is_file($file)) unlink($file);
