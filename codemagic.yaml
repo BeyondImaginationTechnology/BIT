@@ -43,7 +43,7 @@ workflows:
           xcode-project build-ipa \
             --project "frontend/IOS/StartCPDeployer/StartCPDeployer.xcodeproj" \
             --scheme "StartCPDeployer" \
-            --archive-flags "PROVISIONING_PROFILE_SPECIFIER=CP DEVELOPMENT_TEAM=FK9QM3VUNH"
+            --archive-flags "PROVISIONING_PROFILE_SPECIFIER=142be753-c6b3-4e82-9c08-06e98c9223c7 DEVELOPMENT_TEAM=FK9QM3VUNH"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log

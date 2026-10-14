@@ -14,7 +14,8 @@ targets:
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.startcpdeployer
       DEVELOPMENT_TEAM: FK9QM3VUNH
-      CODE_SIGN_STYLE: Automatic
-      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      CODE_SIGN_STYLE: Manual
+      CODE_SIGN_IDENTITY: "Apple Distribution"
+      PROVISIONING_PROFILE_SPECIFIER: "142be753-c6b3-4e82-9c08-06e98c9223c7"
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
