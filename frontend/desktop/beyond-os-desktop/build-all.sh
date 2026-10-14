@@ -22,16 +22,6 @@ run_tree() {
   local output="$build_root/$flavour"
   echo "==> $flavour ($tree): $action"
   BEYOND_BUILD_DIR="$output" BEYOND_FLAVOUR="$flavour" bash "$source/build.sh" "$action"
-  if [[ "$action" == installer && "$tree" == core && "$flavour" != core && "$flavour" != creator && "$flavour" != academy ]]; then
-    local images="$output/installer-output/images"
-    # Sentinel and Gaming still use Core's installer packaging. Creator and
-    # Academy create profile-specific release names in the shared builder.
-    local profile_version=1.0
-    [[ "$flavour" == creator || "$flavour" == academy ]] && profile_version=0.1
-    cp "$images/bit-os-core-0.2-installer.img" "$images/bit-os-$flavour-$profile_version-installer.img"
-    cp "$images/bitCoreos.iso" "$images/bit${flavour^}os.iso"
-    sha256sum "$images/bit-os-$flavour-$profile_version-installer.img" "$images/bit${flavour^}os.iso" > "$images/SHA256SUMS"
-  fi
   if [[ "$action" == installer ]]; then
     local images="$output/installer-output/images"
     local iso image sums
@@ -41,6 +31,8 @@ run_tree() {
       cyber) iso="$images/bitCyberos.iso"; image="$images/bit-os-cyber-0.1-installer.img" ;;
       creator) iso="$images/bitCreatoros.iso"; image="$images/bit-os-creator-0.1-installer.img" ;;
       academy) iso="$images/bitAcademyos.iso"; image="$images/bit-os-academy-0.1-installer.img" ;;
+      sentinel) iso="$images/bitSentinelos.iso"; image="$images/bit-os-sentinel-0.1-installer.img" ;;
+      gaming) iso="$images/bitGamingos.iso"; image="$images/bit-os-gaming-0.1-installer.img" ;;
       *) iso="$images/bit${flavour^}os.iso"; image="$images/bit-os-$flavour-1.0-installer.img" ;;
     esac
     sums="$images/SHA256SUMS"
