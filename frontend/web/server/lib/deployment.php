@@ -13,6 +13,20 @@ function beyond_deployment_directory(): string
 function beyond_deployment_paths(): array
 {
     $directory = beyond_deployment_directory();
+    if (!is_file($directory . DIRECTORY_SEPARATOR . 'queue.json')) {
+        $fallbacks = [];
+        if (defined('BIT_ROOT')) {
+            $fallbacks[] = dirname(BIT_ROOT) . DIRECTORY_SEPARATOR . 'var' . DIRECTORY_SEPARATOR . 'deployments';
+            $fallbacks[] = BIT_ROOT . DIRECTORY_SEPARATOR . 'backend' . DIRECTORY_SEPARATOR . 'deployments';
+            $fallbacks[] = BIT_ROOT . DIRECTORY_SEPARATOR . 'var' . DIRECTORY_SEPARATOR . 'deployments';
+        }
+        foreach ($fallbacks as $cand) {
+            if (is_file($cand . DIRECTORY_SEPARATOR . 'queue.json')) {
+                $directory = $cand;
+                break;
+            }
+        }
+    }
     return [
         'directory' => $directory,
         'queue' => $directory . DIRECTORY_SEPARATOR . 'queue.json',
