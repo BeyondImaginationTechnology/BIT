@@ -69,6 +69,10 @@ DirectoryIndex index.php index.html
   RewriteCond %{HTTP_HOST} ^breathe\.beyondimagination\.co\.technology$ [NC]
   RewriteRule ^(?:index\.php)?$ /dailybreath/ [R=302,L]
 
+  # Redirect hosting.beyondimagination.co.technology to host.beyondimagination.co.technology
+  RewriteCond %{HTTP_HOST} ^hosting\.beyondimagination\.co\.technology$ [NC]
+  RewriteRule ^(.*)$ https://host.beyondimagination.co.technology/$1 [R=301,L]
+
   # Pass the download mirror noindex marker through any internal rewrite.
   RewriteRule ^downloads(?:/|$) - [E=beyond_noindex:1]
 
