@@ -40,6 +40,22 @@
       "tagline": "Assess · Report",
       "description": "A controlled workspace for authorized defensive security work.",
       "released": true
+    },
+    {
+      "id": "Gaming",
+      "version": "0.1",
+      "icon": "⌁",
+      "tagline": "Play · Stream",
+      "description": "Controller-ready performance profile and gaming desktop.",
+      "released": true
+    },
+    {
+      "id": "Sentinel",
+      "version": "0.1",
+      "icon": "⛊",
+      "tagline": "Protect · Govern",
+      "description": "Long-term stability, policy, and fleet visibility.",
+      "released": true
     }
   ]
 }
