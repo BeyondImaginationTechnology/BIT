@@ -44,6 +44,39 @@ $requester = [
     'email' => (string)($_SESSION['email'] ?? 'ios-one-click-app'),
 ];
 
+if ($action === 'execute' || $action === 'run' || $action === 'sync') {
+    $workerScript = dirname(__DIR__, 4) . '/backend/server/cron/deploy-worker.php';
+    if (!is_file($workerScript)) $workerScript = dirname(__DIR__, 2) . '/server/cron/deploy-worker.php';
+    if (!is_file($workerScript)) $workerScript = dirname(__DIR__, 3) . '/server/cron/deploy-worker.php';
+
+    $paths = beyond_deployment_paths();
+    if (!is_file($paths['queue']) && !is_file($paths['processing'])) {
+        beyond_queue_deployment($requester);
+    }
+
+    $output = '';
+    $exitCode = -1;
+    if (function_exists('proc_open') && is_file($workerScript)) {
+        $phpBin = is_executable('/usr/bin/php81') ? '/usr/bin/php81' : (is_executable('/usr/bin/php') ? '/usr/bin/php' : 'php');
+        $proc = @proc_open([$phpBin, $workerScript], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        if (is_resource($proc)) {
+            $output = (string)stream_get_contents($pipes[1]) . (string)stream_get_contents($pipes[2]);
+            fclose($pipes[1]);
+            fclose($pipes[2]);
+            $exitCode = proc_close($proc);
+        }
+    }
+
+    $finalStatus = beyond_deployment_public_status(beyond_deployment_status());
+    echo json_encode([
+        'ok' => ($finalStatus['result'] === 'success') || ($exitCode === 0),
+        'worker_output' => $output,
+        'exit_code' => $exitCode,
+        'status' => $finalStatus,
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 try {
     $queued = beyond_queue_deployment($requester);
     $status = beyond_deployment_public_status(beyond_deployment_status());

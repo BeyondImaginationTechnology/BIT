@@ -4,7 +4,13 @@ umask 022
 export GIT_TERMINAL_PROMPT=0
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-REPOSITORY_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
+if [[ -d "${SCRIPT_DIR}/../../.git" ]]; then
+  REPOSITORY_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
+elif [[ -d "${SCRIPT_DIR}/../.git" ]]; then
+  REPOSITORY_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
+else
+  REPOSITORY_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
+fi
 ACCOUNT_ROOT="$(cd -- "${REPOSITORY_ROOT}/.." && pwd)"
 DEFAULT_PUBLIC_ROOT="${ACCOUNT_ROOT}/public_html"
 if [[ "$(basename -- "${REPOSITORY_ROOT}")" == "www" ]]; then

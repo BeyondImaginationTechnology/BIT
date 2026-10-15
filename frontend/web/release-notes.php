@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
-$layoutFile = dirname(__DIR__, 2) . '/lib/core/includes/app-layout.php';
-if (!is_file($layoutFile)) $layoutFile = __DIR__ . '/includes/app-layout.php';
-if (is_file($layoutFile)) require_once $layoutFile;
+require_once __DIR__ . '/includes/ecosystem.php';
 beyond_nav_bootstrap('Beyond OS');
 
 // Release cards use explicit status labels instead of the app catalog's inferred availability.

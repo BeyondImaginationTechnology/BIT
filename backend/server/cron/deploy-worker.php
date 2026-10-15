@@ -14,8 +14,16 @@ if (!@rename($paths['queue'], $paths['processing'])) { fwrite(STDERR, "Could not
 
 $request = beyond_deployment_read_json($paths['processing']) ?? [];
 $requestId = preg_replace('/[^a-f0-9]/', '', (string)($request['id'] ?? '')) ?: bin2hex(random_bytes(8));
-$projectRoot = dirname(__DIR__, 2);
-$script = $projectRoot . '/tools/deploy-production.sh';
+$candidates = [
+    $projectRoot . '/tools/deploy-production.sh',
+    $projectRoot . '/lib/tools/deploy-production.sh',
+    dirname($projectRoot) . '/lib/tools/deploy-production.sh',
+    dirname(__DIR__, 3) . '/lib/tools/deploy-production.sh',
+];
+$script = '';
+foreach ($candidates as $candidate) {
+    if (is_file($candidate)) { $script = $candidate; break; }
+}
 $startedAt = gmdate(DATE_ATOM);
 $status = $request + ['branch' => 'main', 'commit' => '', 'requested_at' => ''];
 $status += ['result' => '', 'message' => '', 'started_at' => '', 'finished_at' => ''];

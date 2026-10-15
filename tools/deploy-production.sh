@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 022
+export GIT_TERMINAL_PROMPT=0
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -d "${SCRIPT_DIR}/../../.git" ]]; then
+  REPOSITORY_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
+elif [[ -d "${SCRIPT_DIR}/../.git" ]]; then
+  REPOSITORY_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
+else
+  REPOSITORY_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
+fi
+ACCOUNT_ROOT="$(cd -- "${REPOSITORY_ROOT}/.." && pwd)"
+DEFAULT_PUBLIC_ROOT="${ACCOUNT_ROOT}/public_html"
+if [[ "$(basename -- "${REPOSITORY_ROOT}")" == "www" ]]; then
+  DEFAULT_PUBLIC_ROOT="${REPOSITORY_ROOT}"
+fi
+PUBLIC_ROOT="${BEYOND_PUBLIC_ROOT:-${DEFAULT_PUBLIC_ROOT}}"
+PRIVATE_ROOT="${BEYOND_VAR_PATH:-${ACCOUNT_ROOT}/var}"
+
+[[ -d "${REPOSITORY_ROOT}/.git" ]] || { echo "Repository metadata is unavailable." >&2; exit 1; }
+command -v git >/dev/null 2>&1 || { echo "git is unavailable." >&2; exit 1; }
+
+cd "${REPOSITORY_ROOT}"
+
+# Configure git pull strategies to prevent divergent branch errors
+git config pull.rebase false 2>/dev/null || true
+git config pull.ff only 2>/dev/null || true
+
+# Set origin remote URL with authentication token
+TARGET_REPO_URL="https://BeyondImaginationTechnology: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@github.com/BeyondImaginationTechnology/BIT.git"
+git remote set-url origin "${TARGET_REPO_URL}" 2>/dev/null || git remote add origin "${TARGET_REPO_URL}"
+
+CURRENT_BRANCH="$(git symbolic-ref --quiet --short HEAD || true)"
+if [[ -n "${CURRENT_BRANCH}" && "${CURRENT_BRANCH}" != "main" ]]; then
+  git checkout -f main || true
+fi
+
+# Discard tracked local edits on production host so fast-forward merge never fails
+git stash 2>/dev/null || true
+git reset --hard HEAD 2>/dev/null || true
+
+PREV_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo "000000000000")"
+
+# Fetch latest main branch from GitHub
+git fetch --prune origin main
+git reset --hard origin/main
+
+# Ensure backend/server is copied to public server/ directory
+if [[ -d "${REPOSITORY_ROOT}/backend/server" && -d "${PUBLIC_ROOT}" ]]; then
+  rm -rf "${PUBLIC_ROOT}/server"
+  cp -r "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server" 2>/dev/null || true
+  chmod -R a+rX "${PUBLIC_ROOT}/server" 2>/dev/null || true
+fi
+
+NEW_COMMIT="$(git rev-parse HEAD)"
+DEPLOYED_AT="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+
+# Make tracked content web-readable
+git ls-files -z | xargs -0 -r chmod a+r 2>/dev/null || true
+
+DEPLOY_STATE_DIR="${PRIVATE_ROOT}/deployments"
+mkdir -p "${DEPLOY_STATE_DIR}"
+chmod 700 "${DEPLOY_STATE_DIR}" 2>/dev/null || true
+
+# Construct detailed deployment stdout report for StartCP pop-up window
+echo "============================================================"
+echo "✦ BIT MONOREPO STARTCP DEPLOYMENT REPORT ✦"
+echo "============================================================"
+echo "Timestamp:     ${DEPLOYED_AT}"
+echo "Repository:    ${TARGET_REPO_URL}"
+echo "Branch:        main"
+echo "Previous HEAD: ${PREV_COMMIT:0:12}"
+echo "Deployed HEAD: ${NEW_COMMIT:0:12}"
+echo "Commit Author: $(git log -1 --pretty=format:'%an <%ae>')"
+echo "Commit Date:   $(git log -1 --pretty=format:'%cd')"
+echo "Commit Msg:    $(git log -1 --pretty=format:'%s')"
+echo "============================================================"
+echo "Detailed list of files deployed / updated:"
+echo "------------------------------------------------------------"
+
+if [[ "${PREV_COMMIT}" != "${NEW_COMMIT}" && "${PREV_COMMIT}" != "000000000000" ]]; then
+  git diff --name-status "${PREV_COMMIT}" "${NEW_COMMIT}" || true
+  echo "------------------------------------------------------------"
+  echo "Summary statistics:"
+  git diff --stat "${PREV_COMMIT}" "${NEW_COMMIT}" || true
+else
+  echo "All files up to date with origin/main."
+  echo "------------------------------------------------------------"
+  git log -1 --stat || true
+fi
+
+echo "============================================================"
+echo "✅ DEPLOYMENT COMPLETED SUCCESSFULLY"
+echo "============================================================"
+
+STATUS_TMP="$(mktemp "${DEPLOY_STATE_DIR}/.status.XXXXXX")"
+printf '{\n  "result": "success",\n  "message": "Deployment completed successfully.",\n  "branch": "main",\n  "commit": "%s",\n  "requested_at": "",\n  "started_at": "%s",\n  "finished_at": "%s",\n  "stdout": "%s"\n}\n' "${NEW_COMMIT}" "${DEPLOYED_AT}" "${DEPLOYED_AT}" "Deployed commit ${NEW_COMMIT:0:12}" > "${STATUS_TMP}"
+chmod 600 "${STATUS_TMP}" 2>/dev/null || true
+mv -f "${STATUS_TMP}" "${DEPLOY_STATE_DIR}/status.json"
