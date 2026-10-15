@@ -89,6 +89,17 @@ function beyond_live_config(): array
         return [];
     }
     $config = $loaded;
+    if (isset($config['beyond_webs']) && is_array($config['beyond_webs'])) {
+        $webs = $config['beyond_webs'];
+        if (!getenv('BEYOND_WEBS_PROVISIONER_URL') && !empty($webs['provisioner_url'])) putenv('BEYOND_WEBS_PROVISIONER_URL=' . $webs['provisioner_url']);
+        if (!getenv('BEYOND_WEBS_PROVISIONER_SECRET') && !empty($webs['provisioner_secret'])) putenv('BEYOND_WEBS_PROVISIONER_SECRET=' . $webs['provisioner_secret']);
+        if (!getenv('BEYOND_WEBS_GATEWAY_ORIGIN') && !empty($webs['gateway_origin'])) putenv('BEYOND_WEBS_GATEWAY_ORIGIN=' . $webs['gateway_origin']);
+        if (!getenv('BEYOND_WEBS_GATEWAY_TICKET_SECRET') && !empty($webs['gateway_ticket_secret'])) putenv('BEYOND_WEBS_GATEWAY_TICKET_SECRET=' . $webs['gateway_ticket_secret']);
+        if (!getenv('BEYOND_WEBS_GATEWAY_SHARED_SECRET') && !empty($webs['gateway_shared_secret'])) putenv('BEYOND_WEBS_GATEWAY_SHARED_SECRET=' . $webs['gateway_shared_secret']);
+        if (getenv('BEYOND_WEBS_START_ENABLED') === false && isset($webs['start_enabled'])) putenv('BEYOND_WEBS_START_ENABLED=' . ($webs['start_enabled'] ? 'true' : 'false'));
+        if (getenv('BEYOND_WEBS_BILLING_ENABLED') === false && isset($webs['billing_enabled'])) putenv('BEYOND_WEBS_BILLING_ENABLED=' . ($webs['billing_enabled'] ? 'true' : 'false'));
+        if (!getenv('BEYOND_WEBS_PROFILE_RATES_JSON') && !empty($webs['profile_rates_json'])) putenv('BEYOND_WEBS_PROFILE_RATES_JSON=' . $webs['profile_rates_json']);
+    }
     return $config;
 }
 

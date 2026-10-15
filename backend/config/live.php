@@ -373,5 +373,15 @@ return array (
     'dailybreath' => array(
                 'local_worker_token' => 'dbtv_wkr_K4fX8rM2qV7nC5tH9pL3sW6yD1aJ0uE4bG7zR2kN',
                     ),
-                    );
+    'beyond_webs' => array(
+        'provisioner_url' => 'https://beyond-webs-provisioner-214111770670.northamerica-northeast2.run.app',
+        'provisioner_secret' => '1502538b65478aef4cf8d91bdc8f5441d1dabb7864006000e5717d034ba515a8',
+        'gateway_origin' => 'https://beyond-webs-gateway-214111770670.northamerica-northeast2.run.app',
+        'gateway_ticket_secret' => 'e50e3d6a8d8c848ba472e44c2325c5263b9b6fdddcf5944f3d1aa8c47c625339',
+        'gateway_shared_secret' => 'af629783cc82dfd1f5be025b8ffba43c2a99aa87155eaf3ebbb5a14da399555b',
+        'start_enabled' => true,
+        'billing_enabled' => true,
+        'profile_rates_json' => '{"Launch":{"amount":"0.50","currency":"USD"},"Build":{"amount":"1.00","currency":"USD"},"Power":{"amount":"2.50","currency":"USD"}}',
+    ),
+);
                     
