@@ -231,6 +231,14 @@ function beyond_nav_bootstrap(string $appName, ?array $wallet = null): array {
     return $wallet;
 }
 
+if (!function_exists('bos_page_end')) {
+    function bos_page_end(): void {
+        $app = (string)($GLOBALS['bos_page_app'] ?? 'Beyond OS');
+        echo '<footer class="bos-legal-footer"><span>' . e($app) . ' · Beyond Imagination Technology</span><nav class="app-legal-links" aria-label="Beyond OS legal information"><a href="' . e(beyond_url('beyond-id/auth/privacy.php')) . '">Privacy</a><a href="' . e(beyond_url('beyond-id/auth/terms.php')) . '">Terms</a><a href="' . e(beyond_url('contact.php')) . '">Contact</a></nav></footer>';
+        echo '<script src="' . e(beyond_url('assets/js/pwa-install.js')) . '" defer></script><script src="' . e(beyond_url('assets/js/visitor-analytics.js')) . '" defer></script></body></html>';
+    }
+}
+
 function beyond_app_bootstrap(string $appName, bool $requireIdentity = true): array {
     if ($requireIdentity) {
         require_beyond_id();
