@@ -112,7 +112,7 @@ function beyond_splash_assets_markup(): string {
 }
 
 function beyond_inject_splash_assets(string $html): string {
-    if (stripos($html, '</head>') === false || str_contains($html, 'beyond-splash.js')) {
+    if (stripos($html, '</head>') === false || str_contains($html, 'beyond-splash.js') || str_contains($html, 'data-beyond-splash="off"')) {
         return $html;
     }
     return preg_replace('/<\/head>/i', beyond_splash_assets_markup() . '</head>', $html, 1) ?? $html;
@@ -220,7 +220,7 @@ function beyond_nav_bootstrap(string $appName, ?array $wallet = null): array {
                 $html = preg_replace('/<\/head>/i', $tag . '</head>', $html, 1) ?? $html;
             }
             if (!str_contains($html, 'beyond-theme-default.js')) {
-                $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261011-3')) . '"></script>'
+                $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261011-3')) . '" defer></script>'
                     . '<script src="' . e(beyond_url('assets/js/beyond-locales.js?v=20261001-2')) . '" defer></script>'
                     . '<link rel="stylesheet" href="' . e(beyond_url('assets/css/beyond-dark-default.css?v=20261011-5')) . '">';
                 $html = preg_replace('/<\/head>/i', $themeAssets . '</head>', $html, 1) ?? $html;

@@ -29,26 +29,26 @@ $isSlatePreview = $isPreview && !empty($channel['slate_file']);
 $slateFile = basename((string)($channel['slate_file'] ?? ''));
 $channelSlate = $slateFile !== '' ? (json_decode((string)@file_get_contents(__DIR__ . '/data/' . $slateFile), true) ?: []) : [];
 $channelArt = [
-    'beyond-after-dark' => ['channel-backgrounds-sprite.png', '0% 0%'],
-    'beyond-cartoons' => ['channel-backgrounds-sprite-v2.png', '0% 0%'],
-    'yugioh-tv' => ['channel-backgrounds-sprite.png', '33.333% 0%'],
-    'classic-cinema' => ['channel-backgrounds-sprite.png', '33.333% 100%'],
-    'beyond-comedy' => ['channel-backgrounds-sprite-v2.png', '66.666% 0%'],
-    'beyond-family' => ['channel-backgrounds-sprite-v2.png', '100% 0%'],
-    'classic-cartoon-theater' => ['channel-backgrounds-sprite-v2.png', '33.333% 0%'],
-    'bubble-guppies' => ['channel-backgrounds-sprite-v2.png', '100% 100%'],
-    'preschool-francais' => ['channel-backgrounds-sprite.png', '66.666% 0%'],
-    'space-tv' => ['channel-backgrounds-sprite.png', '100% 0%'],
-    'beyond-ancient' => ['channel-backgrounds-sprite.png', '0% 100%'],
-    'beyond-french' => ['channel-backgrounds-sprite.png', '66.666% 100%'],
-    'beyond-health' => ['channel-backgrounds-sprite.png', '100% 100%'],
-    'mrbeast-tv' => ['channel-backgrounds-sprite-v2.png', '33.333% 100%'],
-    'daily-breath-torah' => ['channel-backgrounds-sprite-v2.png', '33.333% 100%'],
-    'daily-breath-quran' => ['channel-backgrounds-sprite-v2.png', '33.333% 100%'],
-    'redbull-tv' => ['channel-backgrounds-sprite-v2.png', '66.666% 100%'],
-    'beyond-mystery' => ['channel-backgrounds-sprite-v2.png', '0% 100%'],
+    'beyond-after-dark' => ['channel-backgrounds-sprite.webp', '0% 0%'],
+    'beyond-cartoons' => ['channel-backgrounds-sprite-v2.webp', '0% 0%'],
+    'yugioh-tv' => ['channel-backgrounds-sprite.webp', '33.333% 0%'],
+    'classic-cinema' => ['channel-backgrounds-sprite.webp', '33.333% 100%'],
+    'beyond-comedy' => ['channel-backgrounds-sprite-v2.webp', '66.666% 0%'],
+    'beyond-family' => ['channel-backgrounds-sprite-v2.webp', '100% 0%'],
+    'classic-cartoon-theater' => ['channel-backgrounds-sprite-v2.webp', '33.333% 0%'],
+    'bubble-guppies' => ['channel-backgrounds-sprite-v2.webp', '100% 100%'],
+    'preschool-francais' => ['channel-backgrounds-sprite.webp', '66.666% 0%'],
+    'space-tv' => ['channel-backgrounds-sprite.webp', '100% 0%'],
+    'beyond-ancient' => ['channel-backgrounds-sprite.webp', '0% 100%'],
+    'beyond-french' => ['channel-backgrounds-sprite.webp', '66.666% 100%'],
+    'beyond-health' => ['channel-backgrounds-sprite.webp', '100% 100%'],
+    'mrbeast-tv' => ['channel-backgrounds-sprite-v2.webp', '33.333% 100%'],
+    'daily-breath-torah' => ['channel-backgrounds-sprite-v2.webp', '33.333% 100%'],
+    'daily-breath-quran' => ['channel-backgrounds-sprite-v2.webp', '33.333% 100%'],
+    'redbull-tv' => ['channel-backgrounds-sprite-v2.webp', '66.666% 100%'],
+    'beyond-mystery' => ['channel-backgrounds-sprite-v2.webp', '0% 100%'],
 ];
-$activeChannelArt = $channelArt[$slug] ?? ['channel-backgrounds-sprite.png', '33.333% 0%'];
+$activeChannelArt = $channelArt[$slug] ?? ['channel-backgrounds-sprite.webp', '33.333% 0%'];
 $isAfterDarkCourage = $slug === 'beyond-after-dark' && ($channelHour >= 22 || in_array($channelHour, [4, 10, 16], true));
 $courageEpisodeIndex = (($channelHour + $channelDay) % 13);
 $courageEmbedUrl = 'https://www.youtube-nocookie.com/embed/videoseries?list=PLToQtMHGzmM0TTzBSVOfxrU-pgAZm6nlK&index=' . $courageEpisodeIndex . '&autoplay=1&mute=1&playsinline=1&rel=0';
