@@ -261,6 +261,30 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
     $fallbackImage = '/dailybreath/assets/images/' . $artImage . '-forest-portrait.png';
     $fallbackAudio = '/dailybreath/assets/audio/ambient-calm.mp3';
 
+    $defaultSacredContent = [
+        'bible' => [
+            'reference' => 'Proverbs 18:10',
+            'verse' => 'The LORD’s name is a strong tower: the righteous run to him, and are safe.',
+            'devotional_title' => 'A Strong Tower',
+            'devotional_text' => 'A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty. The verse invites us to turn toward God rather than face every burden alone.',
+            'badge' => 'Bible Verse of the Day',
+        ],
+        'torah' => [
+            'reference' => 'Tehillim 46:10',
+            'verse' => 'Be still, and know that I am God.',
+            'devotional_title' => 'Torah Wisdom & Reflection',
+            'devotional_text' => 'Carry this passage into one thoughtful and honest choice today. Return to this passage whenever you need steadiness and strength.',
+            'badge' => 'Tanakh Passage of the Day',
+        ],
+        'quran' => [
+            'reference' => 'Surah Ash-Sharh 94:6',
+            'verse' => 'Indeed, with hardship comes ease.',
+            'devotional_title' => 'Quran Reflection & Guidance',
+            'devotional_text' => 'Carry this ayah into one thoughtful and honest choice today. Let patience and remembrance bring stillness to the heart.',
+            'badge' => 'Quran Ayah of the Day',
+        ],
+    ];
+
     $manifestFile = dirname(__DIR__, 2) . '/dailybreath/assets/videos/daily-breath-tv/rotation.json';
     $manifest = is_file($manifestFile) ? json_decode((string)@file_get_contents($manifestFile), true) : [];
     $items = [];
@@ -277,6 +301,13 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
         $isImage = $format === 'png_ambient' || str_ends_with(strtolower($videoUrl), '.png') || str_ends_with(strtolower($videoUrl), '.jpg') || !is_file($localPath);
         $effectiveUrl = $isImage ? $imageUrl : $videoUrl;
 
+        $def = $defaultSacredContent[$dailyBreathTradition] ?? $defaultSacredContent['bible'];
+        $verseRef = trim((string)($episode['verse_reference'] ?? '')) ?: $def['reference'];
+        $verseText = trim((string)($episode['verse_text'] ?? '')) ?: $def['verse'];
+        $devTitle = trim((string)($episode['devotional_title'] ?? '')) ?: $def['devotional_title'];
+        $devText = trim((string)($episode['devotional_text'] ?? '')) ?: $def['devotional_text'];
+        $badge = trim((string)($episode['badge_label'] ?? '')) ?: $def['badge'];
+
         if ($effectiveUrl !== '') {
             $items[] = [
                 'url' => $effectiveUrl,
@@ -288,11 +319,20 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
                 'creator' => $dailyBreathName,
                 'license' => 'Original production',
                 'rights_url' => '',
+                'format' => $format,
+                'is_fallback' => $isImage,
+                'verse_reference' => $verseRef,
+                'verse_text' => $verseText,
+                'devotional_title' => $devTitle,
+                'devotional_text' => $devText,
+                'badge_label' => $badge,
+                'tradition' => $dailyBreathTradition,
             ];
         }
     }
 
     if (!$items) {
+        $def = $defaultSacredContent[$dailyBreathTradition] ?? $defaultSacredContent['bible'];
         $items[] = [
             'url' => $fallbackImage,
             'image_url' => $fallbackImage,
@@ -303,6 +343,14 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
             'creator' => $dailyBreathName,
             'license' => 'Original production',
             'rights_url' => '',
+            'format' => 'png_ambient',
+            'is_fallback' => true,
+            'verse_reference' => $def['reference'],
+            'verse_text' => $def['verse'],
+            'devotional_title' => $def['devotional_title'],
+            'devotional_text' => $def['devotional_text'],
+            'badge_label' => $def['badge'],
+            'tradition' => $dailyBreathTradition,
         ];
     }
     $channels[$slug] = ['name' => $dailyBreathName, 'items' => $items, 'embed' => ''];
@@ -441,7 +489,15 @@ foreach($config['items'] as $item){
         'license'=>$provider==='Internet Archive'?'':(string)($item['license']??''),
         'review_status'=>$original?'approved':'testing',
         'rights_status'=>$original?'original_programming':'unverified',
-        'rights_url'=>(string)($item['rights_url']??'')
+        'rights_url'=>(string)($item['rights_url']??''),
+        'verse_reference'=>(string)($item['verse_reference'] ?? ''),
+        'verse_text'=>(string)($item['verse_text'] ?? ''),
+        'devotional_title'=>(string)($item['devotional_title'] ?? ''),
+        'devotional_text'=>(string)($item['devotional_text'] ?? ''),
+        'badge_label'=>(string)($item['badge_label'] ?? ''),
+        'is_fallback'=>!empty($item['is_fallback']),
+        'format'=>(string)($item['format'] ?? ''),
+        'tradition'=>(string)($item['tradition'] ?? ''),
     ];
 }
 
@@ -462,7 +518,19 @@ echo json_encode([
     'ok'=>true,
     'channel'=>['slug'=>$slug,'name'=>$config['name'],'mode'=>'pseudo-live','programme'=>$currentItem['title']??'Unavailable'],
     'state'=>[
-        'current'=>['title'=>$currentItem['title']??'Unavailable','provider'=>$currentItem['provider']??'','source_key'=>$sourceKey],
+        'current'=>[
+            'title'=>$currentItem['title']??'Unavailable',
+            'provider'=>$currentItem['provider']??'',
+            'source_key'=>$sourceKey,
+            'verse_reference'=>$currentItem['verse_reference'] ?? '',
+            'verse_text'=>$currentItem['verse_text'] ?? '',
+            'devotional_title'=>$currentItem['devotional_title'] ?? '',
+            'devotional_text'=>$currentItem['devotional_text'] ?? '',
+            'badge_label'=>$currentItem['badge_label'] ?? '',
+            'is_fallback'=>!empty($currentItem['is_fallback']),
+            'format'=>$currentItem['format'] ?? '',
+            'tradition'=>$currentItem['tradition'] ?? '',
+        ],
         'next'=>['title'=>$nextItem['title']??'Next scheduled program'],
         'player_url'=>$playerUrl,
         'source_key'=>$sourceKey,

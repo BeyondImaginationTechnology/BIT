@@ -19,14 +19,38 @@ $streamEndpoint = $streamEndpoints[$slug] ?? ('api/channel-stream.php?slug=' . r
   <link rel="stylesheet" href="/beyond-tv/assets/css/video-ads.css?v=1.2.0">
   <style>
     *{box-sizing:border-box}html,body{height:100%;margin:0;background:#050715;color:#fff;font-family:Inter,system-ui,sans-serif}body{overflow:hidden}.player,video{width:100%;height:100%}.player{position:relative;background:radial-gradient(circle at 50% 15%,#37205d,#070916 62%)}video{display:block;object-fit:contain;background:#050715}.status{position:absolute;left:18px;right:18px;bottom:18px;display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(5,7,21,.78);backdrop-filter:blur(14px);font-size:13px;transition:opacity .35s ease,transform .35s ease}.status.is-hiding{opacity:0;transform:translateY(8px);pointer-events:none}.status[hidden]{display:none}.status i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#b8e600;box-shadow:0 0 12px #b8e600}.status b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.countdown{display:inline-grid;flex:0 0 auto;place-items:center;min-width:25px;height:25px;margin-left:auto;padding:0 7px;border:1px solid rgba(184,230,0,.35);border-radius:999px;background:rgba(184,230,0,.12);color:#d9ff45;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}.error{color:#ffd1da}.error .countdown{display:none}.unmute{position:absolute;right:18px;top:18px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(5,7,21,.82);color:#fff;padding:10px 14px;font-weight:800;cursor:pointer}
+    .fallback-slate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(12px,2.5vw,32px);z-index:3;pointer-events:none;box-sizing:border-box}
+    .fallback-slate[hidden]{display:none!important}
+    .fallback-slate-card{max-width:min(680px,86%);width:100%;background:rgba(7,24,16,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(226,188,99,.4);border-radius:18px;padding:clamp(14px,2.5vw,28px) clamp(16px,3.2vw,36px);text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.65),inset 0 0 20px rgba(226,188,99,.08);color:#fffdf7;pointer-events:auto;animation:fallbackSlateFadeIn .4s ease-out}
+    .player[data-tradition="torah"] .fallback-slate-card{background:rgba(10,24,50,.84);border-color:rgba(217,180,90,.45)}
+    .player[data-tradition="quran"] .fallback-slate-card{background:rgba(12,55,46,.84);border-color:rgba(218,179,90,.45)}
+    @keyframes fallbackSlateFadeIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .fallback-badge{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(226,188,99,.18);border:1px solid rgba(226,188,99,.45);color:#f5d77f;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+    .fallback-reference{margin:0 0 8px 0;font-family:Georgia,serif;font-size:clamp(17px,2.1vw,24px);font-weight:700;color:#f5d77f;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+    .fallback-verse{margin:0 0 10px 0;padding:0;border:none;font-family:Georgia,serif;font-size:clamp(13.5px,1.6vw,18px);font-style:italic;line-height:1.48;color:#fffdf7;text-shadow:0 2px 8px rgba(0,0,0,.95)}
+    .fallback-divider{width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(226,188,99,.65),transparent);margin:8px auto}
+    .fallback-devotional-title{margin:0 0 5px 0;font-size:clamp(13px,1.3vw,15.5px);font-weight:700;color:#f5d77f;letter-spacing:.03em}
+    .fallback-devotional-text{margin:0 0 8px 0;font-size:clamp(11px,1.1vw,13px);line-height:1.48;color:#dde4d7;text-shadow:0 1px 6px rgba(0,0,0,.85);max-height:85px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+    .fallback-source{font-size:10px;color:rgba(245,215,127,.75);letter-spacing:.08em;text-transform:uppercase}
   </style>
 </head>
 <body>
 <main class="player">
   <img id="image" style="display:none;width:100%;height:100%;object-fit:cover;" alt="Live stream artwork">
+  <div id="fallbackSlate" class="fallback-slate" hidden aria-live="polite">
+    <div class="fallback-slate-card">
+      <span class="fallback-badge" id="fallbackBadge">Verse of the Day</span>
+      <h3 class="fallback-reference" id="fallbackReference">Proverbs 18:10</h3>
+      <blockquote class="fallback-verse" id="fallbackVerse">“The LORD’s name is a strong tower: the righteous run to him, and are safe.”</blockquote>
+      <div class="fallback-divider" aria-hidden="true"></div>
+      <h4 class="fallback-devotional-title" id="fallbackDevotionalTitle">A Strong Tower</h4>
+      <p class="fallback-devotional-text" id="fallbackDevotionalText">A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty.</p>
+      <div class="fallback-source" id="fallbackSource">Daily Breath TV · Original broadcast fallback</div>
+    </div>
+  </div>
   <video id="video" controls playsinline autoplay muted preload="metadata"></video>
   <button class="unmute" id="unmute" type="button">🔊 Tap for sound</button>
-    <div class="status" id="status" role="status" aria-live="polite"><i></i><b>Tuning Beyond TV…</b><span class="countdown" id="status-countdown" hidden aria-label="Overlay countdown"></span></div>
+  <div class="status" id="status" role="status" aria-live="polite"><i></i><b>Tuning Beyond TV…</b><span class="countdown" id="status-countdown" hidden aria-label="Overlay countdown"></span></div>
 </main>
 <script src="/beyond-tv/assets/js/video-ads.js?v=1.2.0"></script>
 <script>
@@ -87,7 +111,9 @@ function playCurrent(){
   }
   showStatus(item.title||'Beyond TV live');
 
-  const isImage = /\.(png|jpe?g|webp)$/i.test(item.url || '') || item.type === 'image';
+  const isImage = /\.(png|jpe?g|webp)$/i.test(item.url || '') || item.type === 'image' || item.is_fallback;
+  const fallbackSlate = document.getElementById('fallbackSlate');
+  const player = document.querySelector('.player');
   if (isImage) {
     if (image) {
       image.src = item.url;
@@ -97,7 +123,33 @@ function playCurrent(){
     video.style.display = 'none';
     video.src = audioUrl;
     video.play().catch(()=>{});
+
+    if (fallbackSlate) {
+      const ref = item.verse_reference || 'Proverbs 18:10';
+      const verse = item.verse_text || 'The LORD’s name is a strong tower: the righteous run to him, and are safe.';
+      const devTitle = item.devotional_title || 'A Strong Tower';
+      const devText = item.devotional_text || 'A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty.';
+      const badge = item.badge_label || (slug.includes('daily-breath') || slug === 'mrbeast-tv' ? 'Sacred Verse of the Day' : 'Fallback Programming');
+      const sourceLabel = item.creator || 'Daily Breath TV · Original broadcast fallback';
+
+      const badgeEl = document.getElementById('fallbackBadge');
+      const refEl = document.getElementById('fallbackReference');
+      const verseEl = document.getElementById('fallbackVerse');
+      const devTitleEl = document.getElementById('fallbackDevotionalTitle');
+      const devTextEl = document.getElementById('fallbackDevotionalText');
+      const sourceEl = document.getElementById('fallbackSource');
+
+      if (badgeEl) badgeEl.textContent = badge;
+      if (refEl) refEl.textContent = ref;
+      if (verseEl) verseEl.textContent = verse.startsWith('“') ? verse : `“${verse}”`;
+      if (devTitleEl) devTitleEl.textContent = devTitle;
+      if (devTextEl) devTextEl.textContent = devText;
+      if (sourceEl) sourceEl.textContent = sourceLabel;
+      if (player) player.dataset.tradition = item.tradition || 'bible';
+      fallbackSlate.hidden = false;
+    }
   } else {
+    if (fallbackSlate) fallbackSlate.hidden = true;
     if (image) image.style.display = 'none';
     video.style.display = 'block';
     video.src = item.url;

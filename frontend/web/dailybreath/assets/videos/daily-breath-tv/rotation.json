@@ -1,6 +1,6 @@
 {
   "channel": "Daily Breath TV",
-  "updated_at": "2026-10-12T21:30:00Z",
+  "updated_at": "2026-10-15T14:00:00Z",
   "episodes": [
     {
       "id": "a-strong-tower",
@@ -8,12 +8,33 @@
       "subtitle": "A reflection on Proverbs 18:10",
       "show": "Daily Breath",
       "tradition": "bible",
+      "format": "video",
+      "image_url": "/dailybreath/assets/images/bible-forest-portrait.png",
+      "audio_url": "/dailybreath/assets/audio/ambient-calm.mp3",
+      "video_url": "/dailybreath/assets/videos/daily-breath-tv/daily-breath-story.mp4",
+      "duration_seconds": 200,
+      "verse_reference": "Proverbs 18:10",
+      "verse_text": "The LORD’s name is a strong tower: the righteous run to him, and are safe.",
+      "devotional_title": "A Strong Tower",
+      "devotional_text": "A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty. The verse invites us to turn toward God rather than face every burden alone.",
+      "published_at": "2026-10-15T14:00:00Z"
+    },
+    {
+      "id": "a-strong-tower-ambient",
+      "title": "A Strong Tower · Verse & Devotional",
+      "subtitle": "Proverbs 18:10 · Daily Reflection",
+      "show": "Daily Breath",
+      "tradition": "bible",
       "format": "png_ambient",
       "image_url": "/dailybreath/assets/images/bible-forest-portrait.png",
       "audio_url": "/dailybreath/assets/audio/ambient-calm.mp3",
       "video_url": "/dailybreath/assets/images/bible-forest-portrait.png",
       "duration_seconds": 200,
-      "published_at": "2026-10-12T21:30:00Z"
+      "verse_reference": "Proverbs 18:10",
+      "verse_text": "The LORD’s name is a strong tower: the righteous run to him, and are safe.",
+      "devotional_title": "A Strong Tower",
+      "devotional_text": "A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty. The verse invites us to turn toward God rather than face every burden alone.",
+      "published_at": "2026-10-15T14:00:00Z"
     },
     {
       "id": "torah-wisdom",
@@ -26,7 +47,11 @@
       "audio_url": "/dailybreath/assets/audio/ambient-calm.mp3",
       "video_url": "/dailybreath/assets/images/tanakh-forest-portrait.png",
       "duration_seconds": 200,
-      "published_at": "2026-10-12T21:30:00Z"
+      "verse_reference": "Tehillim 46:10",
+      "verse_text": "Be still, and know that I am God.",
+      "devotional_title": "Torah Wisdom & Reflection",
+      "devotional_text": "Carry this passage into one thoughtful and honest choice today. Return to this passage whenever you need steadiness and strength.",
+      "published_at": "2026-10-15T14:00:00Z"
     },
     {
       "id": "quran-reflection",
@@ -39,7 +64,11 @@
       "audio_url": "/dailybreath/assets/audio/ambient-calm.mp3",
       "video_url": "/dailybreath/assets/images/quran-forest-portrait.png",
       "duration_seconds": 200,
-      "published_at": "2026-10-12T21:30:00Z"
+      "verse_reference": "Surah Ash-Sharh 94:6",
+      "verse_text": "Indeed, with hardship comes ease.",
+      "devotional_title": "Quran Reflection & Guidance",
+      "devotional_text": "Carry this ayah into one thoughtful and honest choice today. Let patience and remembrance bring stillness to the heart.",
+      "published_at": "2026-10-15T14:00:00Z"
     }
   ]
 }

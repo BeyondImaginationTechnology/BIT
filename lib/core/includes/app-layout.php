@@ -28,4 +28,3 @@ function bos_page_end(): void {
     beyond_legal_links($app);
     echo '</footer><style>.bos-legal-footer{width:min(1180px,calc(100% - 32px));margin:32px auto 0;padding:20px 0 calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--bos-line,#2a3148);display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--bos-muted,#9da6be);font:700 12px/1.4 Inter,system-ui,sans-serif}.app-legal-links{display:flex;gap:16px;flex-wrap:wrap}.app-legal-links a{color:inherit;text-decoration:none}.app-legal-links a:hover,.app-legal-links a:focus-visible{text-decoration:underline}@media(max-width:560px){.bos-legal-footer{width:min(100% - 22px,1180px);align-items:flex-start;flex-direction:column}.app-legal-links a{min-height:28px;display:inline-flex;align-items:center}}</style><script src="'.e(beyond_url('assets/js/pwa-install.js')).'" defer></script><script src="'.e(beyond_url('assets/js/visitor-analytics.js')).'" defer></script></body></html>';
 }
-}

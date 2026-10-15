@@ -91,6 +91,49 @@ function initProviderPlayer(container){
       return;
     }
     if(embed){embed.hidden=true;embed.src=''}
+    const isImage = String(source.type||'').toLowerCase()==='image' || /\.(png|jpe?g|webp)$/i.test(source.url||'') || Boolean(source.is_fallback);
+    const beyondImg = container.querySelector('.beyond-image');
+    const fallbackSlate = container.querySelector('.channel-fallback-slate');
+    if(isImage){
+      if(beyondImg){beyondImg.src=source.url;beyondImg.style.display='block'}
+      if(fallbackSlate){
+        const ref=source.verse_reference||'Proverbs 18:10';
+        const verse=source.verse_text||'The LORD’s name is a strong tower: the righteous run to him, and are safe.';
+        const devTitle=source.devotional_title||'A Strong Tower';
+        const devText=source.devotional_text||'A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty.';
+        const badge=source.badge_label||'Sacred Verse of the Day';
+        const sourceLabel=source.creator||'Daily Breath TV · Original broadcast fallback';
+
+        const bBadge=fallbackSlate.querySelector('.fallback-badge');
+        const bRef=fallbackSlate.querySelector('.fallback-reference');
+        const bVerse=fallbackSlate.querySelector('.fallback-verse');
+        const bTitle=fallbackSlate.querySelector('.fallback-devotional-title');
+        const bText=fallbackSlate.querySelector('.fallback-devotional-text');
+        const bSource=fallbackSlate.querySelector('.fallback-source');
+
+        if(bBadge)bBadge.textContent=badge;
+        if(bRef)bRef.textContent=ref;
+        if(bVerse)bVerse.textContent=verse.startsWith('“')?verse:`“${verse}”`;
+        if(bTitle)bTitle.textContent=devTitle;
+        if(bText)bText.textContent=devText;
+        if(bSource)bSource.textContent=sourceLabel;
+        fallbackSlate.dataset.tradition=source.tradition||'bible';
+        fallbackSlate.hidden=false;
+      }
+      if(video){
+        video.hidden=true;
+        const audioUrl=source.audio_url||'/dailybreath/assets/audio/ambient-calm.mp3';
+        if(video.src!==audioUrl)video.src=audioUrl;
+        video.play().catch(()=>{});
+      }
+      if(loading)loading.hidden=true;
+      setStatus(`Playing from ${source.provider} · ${source.title}`);
+      const remaining=Math.max(30,Number(source.duration||0)-sourceOffset);
+      timer=setTimeout(()=>playAdBreak(playNext),remaining*1000);
+      return;
+    }
+    if(beyondImg)beyondImg.style.display='none';
+    if(fallbackSlate)fallbackSlate.hidden=true;
     if(video){
       video.hidden=false;
       video.pause();

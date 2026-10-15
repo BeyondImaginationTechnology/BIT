@@ -1,0 +1,107 @@
+<#
+.SYNOPSIS
+  Automated Production Deployment for Beyond Imagination Technology (BIT)
+.DESCRIPTION
+  Syncs local changes to origin/main on GitHub and deploys them to the production server via SSH.
+  If SSH access is locked by StartCP/HostDeal, it automatically provides clear instructions and
+  runs the live HTTP deployment webhook (clone-bit.php) as an immediate fallback.
+#>
+[CmdletBinding()]
+param(
+    [switch]$SkipPush = $false,
+    [string]$CommitMessage = ""
+)
+
+$ErrorActionPreference = "Continue"
+
+Write-Host "`n✦ BIT PRODUCTION DEPLOYMENT ✦`n" -ForegroundColor Cyan
+
+# 1. Check local git changes
+$status = git status --porcelain
+if ($status) {
+    if ($CommitMessage) {
+        Write-Host "Staging and committing local changes: '$CommitMessage'..." -ForegroundColor Yellow
+        git add -A
+        git commit -m $CommitMessage
+    } else {
+        Write-Host "Note: There are uncommitted local changes:" -ForegroundColor DarkGray
+        Write-Host $status -ForegroundColor DarkGray
+    }
+}
+
+# 2. Push to GitHub if not skipped
+if (-not $SkipPush) {
+    Write-Host "Pushing main branch to origin..." -ForegroundColor Cyan
+    git push origin main
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "❌ Failed to push to origin/main. Aborting deployment." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "✅ origin/main is up to date on GitHub." -ForegroundColor Green
+}
+
+# 3. Attempt SSH deployment
+$sshHost = "ssh.us.stackcp.com"
+$sshUser = "beyondimagination.co.technology"
+$keyFile = "$HOME\.ssh\id_ed25519"
+
+Write-Host "`nTesting SSH connection to $sshUser@$sshHost..." -ForegroundColor Cyan
+
+$remoteCmd = "bash -c 'if [ -d ~/beyondimagination.co.technology/BIT ]; then cd ~/beyondimagination.co.technology/BIT && bash tools/deploy-production.sh; fi; if [ -d ~/beyondimagination.co.technology/www/.git ]; then cd ~/beyondimagination.co.technology/www && git fetch origin main && git reset --hard origin/main; fi'"
+
+$sshTest = ssh -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new -i $keyFile "$sshUser@$sshHost" "echo SSH_OK" 2>&1
+
+if ($sshTest -match "SSH_OK") {
+    Write-Host "✅ SSH connection verified! Running remote deployment script..." -ForegroundColor Green
+    ssh -i $keyFile "$sshUser@$sshHost" $remoteCmd
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "`n✅ SSH Deployment completed successfully!" -ForegroundColor Green
+    } else {
+        Write-Host "`n⚠️ SSH command exited with code $LASTEXITCODE." -ForegroundColor Yellow
+    }
+} else {
+    Write-Host "⚠️ Direct SSH is currently locked or timed out by StartCP firewall." -ForegroundColor Yellow
+    Write-Host "👉 To enable direct SSH next time:" -ForegroundColor DarkCyan
+    Write-Host "   1. Open StartCP -> SSH Access: https://www.startcp.com/services/0cd6006873ea5ed2/files/ssh-access" -ForegroundColor White
+    Write-Host "   2. Click 'Allow my IP' or 'Unlock SSH'." -ForegroundColor White
+    Write-Host "   (StackCP auto-locks port 22 periodically for security)`n" -ForegroundColor DarkGray
+    
+    Write-Host "🔄 Engaging instant fallback: Triggering live server webhook (clone-bit.php)..." -ForegroundColor Cyan
+    try {
+        $res = Invoke-WebRequest -Uri "https://beyondimagination.co.technology/clone-bit.php" -UseBasicParsing -TimeoutSec 30
+        if ($res.StatusCode -eq 200) {
+            Write-Host "✅ Webhook deployment succeeded (HTTP 200)!" -ForegroundColor Green
+            $clean = ($res.Content -replace '<[^>]+>', ' ') -replace '\s+', ' '
+            Write-Host "Remote response: $clean" -ForegroundColor DarkGray
+        } else {
+            Write-Host "⚠️ Webhook returned HTTP $($res.StatusCode)" -ForegroundColor Yellow
+        }
+    } catch {
+        Write-Host "❌ Webhook call failed: $_" -ForegroundColor Red
+    }
+}
+
+# 4. Verify endpoints
+Write-Host "`nVerifying live platform endpoints..." -ForegroundColor Cyan
+$endpoints = @(
+    "https://beyondimagination.co.technology/",
+    "https://beyondimagination.co.technology/beyond-market/",
+    "https://beyondimagination.co.technology/release-notes.php",
+    "https://beyondimagination.co.technology/academy/",
+    "https://beyondimagination.co.technology/beyond-games/"
+)
+
+foreach ($ep in $endpoints) {
+    try {
+        $check = curl.exe -s -o /dev/null -w "%{http_code}" $ep
+        if ($check -eq "200") {
+            Write-Host "  ✅ $ep -> $check OK" -ForegroundColor Green
+        } else {
+            Write-Host "  ⚠️ $ep -> $check" -ForegroundColor Yellow
+        }
+    } catch {
+        Write-Host "  ❌ $ep -> Error" -ForegroundColor Red
+    }
+}
+
+Write-Host "`nAll done! Deployment check complete.`n" -ForegroundColor Cyan

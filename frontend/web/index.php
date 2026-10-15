@@ -657,6 +657,17 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
     <div class="home-live-player">
       <iframe id="homeBeyondTvPlayer" src="/beyond-tv/embed-player.php?slug=beyond-after-dark" title="Beyond After Dark live on Beyond TV" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
       <img id="homeBeyondTvImage" style="display:none;width:100%;height:100%;object-fit:cover;" alt="Daily Breath TV artwork">
+      <div id="homeBeyondTvFallbackSlate" class="home-fallback-slate" hidden aria-live="polite">
+        <div class="fallback-slate-card">
+          <span class="fallback-badge" id="fallbackBadge">Verse of the Day</span>
+          <h3 class="fallback-reference" id="fallbackReference">Proverbs 18:10</h3>
+          <blockquote class="fallback-verse" id="fallbackVerse">“The LORD’s name is a strong tower: the righteous run to him, and are safe.”</blockquote>
+          <div class="fallback-divider" aria-hidden="true"></div>
+          <h4 class="fallback-devotional-title" id="fallbackDevotionalTitle">A Strong Tower</h4>
+          <p class="fallback-devotional-text" id="fallbackDevotionalText">A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty.</p>
+          <div class="fallback-source" id="fallbackSource">Daily Breath TV · Original broadcast fallback</div>
+        </div>
+      </div>
       <video id="homeBeyondTvVideo" controls autoplay muted playsinline preload="metadata" hidden></video>
       <button class="home-live-sound" id="homeLiveSound" type="button" aria-pressed="false"><span aria-hidden="true">🔇</span> Sound off</button>
       <div id="homeLivePlayerStatus" role="status" hidden style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#090b16;color:#fff;font-weight:700">Connecting to the live program…</div>
@@ -757,6 +768,19 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
 .home-live-player video{display:block;width:100%;height:100%;border:0;background:#000}.home-live-player iframe[hidden],.home-live-player video[hidden]{display:none}
 .home-live-player{position:relative}
 #homeLivePlayerStatus[hidden]{display:none!important}
+.home-fallback-slate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(12px,2.5vw,32px);z-index:3;pointer-events:none;box-sizing:border-box}
+.home-fallback-slate[hidden]{display:none!important}
+.fallback-slate-card{max-width:min(680px,86%);width:100%;background:rgba(7,24,16,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(226,188,99,.4);border-radius:18px;padding:clamp(14px,2.5vw,28px) clamp(16px,3.2vw,36px);text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.65),inset 0 0 20px rgba(226,188,99,.08);color:#fffdf7;pointer-events:auto;animation:fallbackSlateFadeIn .4s ease-out}
+[data-channel-tradition="torah"] .fallback-slate-card{background:rgba(10,24,50,.84);border-color:rgba(217,180,90,.45)}
+[data-channel-tradition="quran"] .fallback-slate-card{background:rgba(12,55,46,.84);border-color:rgba(218,179,90,.45)}
+@keyframes fallbackSlateFadeIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.fallback-badge{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(226,188,99,.18);border:1px solid rgba(226,188,99,.45);color:#f5d77f;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.fallback-reference{margin:0 0 8px 0;font-family:Georgia,serif;font-size:clamp(17px,2.1vw,24px);font-weight:700;color:#f5d77f;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.fallback-verse{margin:0 0 10px 0;padding:0;border:none;font-family:Georgia,serif;font-size:clamp(13.5px,1.6vw,18px);font-style:italic;line-height:1.48;color:#fffdf7;text-shadow:0 2px 8px rgba(0,0,0,.95)}
+.fallback-divider{width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(226,188,99,.65),transparent);margin:8px auto}
+.fallback-devotional-title{margin:0 0 5px 0;font-size:clamp(13px,1.3vw,15.5px);font-weight:700;color:#f5d77f;letter-spacing:.03em}
+.fallback-devotional-text{margin:0 0 8px 0;font-size:clamp(11px,1.1vw,13px);line-height:1.48;color:#dde4d7;text-shadow:0 1px 6px rgba(0,0,0,.85);max-height:85px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.fallback-source{font-size:10px;color:rgba(245,215,127,.75);letter-spacing:.08em;text-transform:uppercase}
 </style>
 
 <script>
@@ -874,7 +898,8 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
     }
     const directVideo=source&&sourceType!=='youtube'?source.url:'';
     const imageEl=document.getElementById('homeBeyondTvImage');
-    const isImageSource=source&&(/\.(png|jpe?g|webp)$/i.test(source.url||'')||source.type==='image');
+    const fallbackSlate=document.getElementById('homeBeyondTvFallbackSlate');
+    const isImageSource=source&&(/\.(png|jpe?g|webp)$/i.test(source.url||'')||source.type==='image'||source.is_fallback);
 
     if(isImageSource){
       frame.hidden=true;
@@ -885,7 +910,33 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
       if(video.src!==nextAudio)video.src=nextAudio;
       video.hidden=true;
       video.play().catch(()=>{});
+
+      if(fallbackSlate){
+        const ref=source.verse_reference||current.verse_reference||'Proverbs 18:10';
+        const verse=source.verse_text||current.verse_text||'The LORD’s name is a strong tower: the righteous run to him, and are safe.';
+        const devTitle=source.devotional_title||current.devotional_title||'A Strong Tower';
+        const devText=source.devotional_text||current.devotional_text||'A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty.';
+        const badge=source.badge_label||current.badge_label||(button.dataset.homeChannel==='daily-breath'?'Sacred Verse of the Day':'Fallback Programming');
+        const sourceLabel=source.creator||'Daily Breath TV · Original broadcast fallback';
+
+        const badgeEl=document.getElementById('fallbackBadge');
+        const refEl=document.getElementById('fallbackReference');
+        const verseEl=document.getElementById('fallbackVerse');
+        const devTitleEl=document.getElementById('fallbackDevotionalTitle');
+        const devTextEl=document.getElementById('fallbackDevotionalText');
+        const sourceEl=document.getElementById('fallbackSource');
+
+        if(badgeEl)badgeEl.textContent=badge;
+        if(refEl)refEl.textContent=ref;
+        if(verseEl)verseEl.textContent=verse.startsWith('“')?verse:`“${verse}”`;
+        if(devTitleEl)devTitleEl.textContent=devTitle;
+        if(devTextEl)devTextEl.textContent=devText;
+        if(sourceEl)sourceEl.textContent=sourceLabel;
+        stage.dataset.channelTradition=source.tradition||'bible';
+        fallbackSlate.hidden=false;
+      }
     }else if(directVideo){
+      if(fallbackSlate)fallbackSlate.hidden=true;
       if(imageEl)imageEl.style.display='none';
       frame.hidden=true;
       video.hidden=false;
@@ -900,6 +951,7 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
       }
       video.play().catch(()=>{});
     }else if(embed){
+      if(fallbackSlate)fallbackSlate.hidden=true;
       if(imageEl)imageEl.style.display='none';
       video.pause();
       video.hidden=true;
