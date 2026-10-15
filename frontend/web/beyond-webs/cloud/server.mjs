@@ -291,7 +291,7 @@ function proxyHttp(req, res, target, path) {
 function requestPath(req) {
   const pathname = new URL(req.url || '/', 'http://gateway.local').pathname;
   if (pathname.length > 2048 || pathname.includes('..') || pathname.includes('\\') || pathname.includes('\0')) throw new Error('Invalid desktop path.');
-  if (pathname === '/') return '/vnc.html?autoconnect=true&resize=scale&path=websockify';
+  if (pathname === '/') return '/player.html?autoconnect=true&resize=scale&path=websockify';
   return pathname + new URL(req.url || '/', 'http://gateway.local').search;
 }
 async function exchangeTicket(req, res) {
@@ -311,7 +311,7 @@ async function exchangeTicket(req, res) {
   const cookie = signJwt({ aud: 'beyond-webs-session', sub: claims.sub, rid: claims.rid, iat: Math.floor(Date.now() / 1000), exp: sessionExpiry }, cookieSecret);
   const maxAge = Math.max(1, sessionExpiry - Math.floor(Date.now() / 1000));
   res.writeHead(303, {
-    location: '/vnc.html?autoconnect=true&resize=scale&path=websockify',
+    location: '/player.html?autoconnect=true&resize=scale&path=websockify',
     'set-cookie': `BW_GATEWAY=${cookie}; Path=/; Max-Age=${maxAge}; Secure; HttpOnly; SameSite=Strict`,
     'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
   });
