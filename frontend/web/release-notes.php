@@ -25,14 +25,31 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
 <body class="bos-page">
 <main class="bos-main whats-new-main">
   <section class="bos-hero whats-new-hero">
-    <span class="bos-kicker">BIT 3.0 Platform Release · <time datetime="2026-10-11">Sunday, October 11, 2026</time></span>
+    <span class="bos-kicker">BIT 3.0 Platform Release · <time datetime="2026-10-15">Thursday, October 15, 2026</time></span>
     <h1>BIT 3.0 Release Notes.</h1>
-    <p>Introducing BIT 3.0 updates across Beyond Imagination Technology: 7 dynamic themes with animated particle backgrounds, seasonal Fall-to-Winter scheduling, theme-customized 3-ring brand logo aesthetics, expanded Beyond After Dark EPG featuring <em>Are You Afraid of the Dark?</em>, and streamlined production deployment workflows.</p>
+    <p>Introducing BIT 3.0 updates across Beyond Imagination Technology: 7 independent BIT OS flavors running on Google Cloud, customer-facing Beyond Webs Player, Cloud Run session control, 7 dynamic themes with animated particle backgrounds, expanded Beyond After Dark EPG, and streamlined production deployment workflows.</p>
     <div class="bos-actions">
-      <a class="bos-btn" href="#themes">7 Dynamic Themes</a>
+      <a class="bos-btn" href="#cloud-and-flavours">7 OS Flavors & Cloud Gateway</a>
+      <a class="bos-btn secondary" href="#themes">7 Dynamic Themes</a>
       <a class="bos-btn secondary" href="#jaguar">Jaguar Runtime 3.0</a>
-      <a class="bos-btn secondary" href="#after-dark">Beyond After Dark</a>
       <a class="bos-btn secondary" href="#core-v02">BIT OS Core v0.2</a>
+    </div>
+  </section>
+
+  <section class="bos-section" id="cloud-and-flavours">
+    <span class="bos-kicker">BIT OS Flavors & Beyond Webs · Cloud Platform</span>
+    <h2>7 OS Flavors, Custom Web Player, and Cloud Run Control.</h2>
+    <p>Beyond Imagination OS now operates all 7 purpose-built editions (Gaming, Core, Home, Creator, Academy, Cyber, Sentinel) as independent UEFI VM instances on Google Cloud, paired with the newly designed customer-facing Beyond Webs Player and an automated Cloud Run provisioning gateway.</p>
+    <div class="progress-grid">
+      <article class="progress-card complete"><span>AVAILABLE</span><h3>7 Cloud VM Flavors</h3><p>Independent Compute Engine VM instances for Gaming, Core, Home, Creator, Academy, Cyber, and Sentinel with persistent UEFI boot disks.</p></article>
+      <article class="progress-card complete"><span>AVAILABLE</span><h3>Beyond Webs Player</h3><p>Immersive cosmic noVNC web player with zero third-party chrome, floating auto-hiding HUD, Gamepad API controller detection, and Pointer Lock.</p></article>
+      <article class="progress-card complete"><span>AVAILABLE</span><h3>Cloud Run Gateway</h3><p>Serverless Provisioner & Gateway with Direct VPC egress, private seat networking, and 45-second HMAC ticket authentication.</p></article>
+      <article class="progress-card complete"><span>VALIDATED</span><h3>Gaming & Sentinel v0.1</h3><p>Published UEFI installer images, live ISOs, Windows USB creator companions, and verified SHA-256 manifests.</p></article>
+    </div>
+    <div class="bos-actions">
+      <a class="bos-btn" href="<?=e(beyond_url('player.html'))?>">Launch Beyond Webs Player</a>
+      <a class="bos-btn secondary" href="https://hosting.beyondimagination.co.technology/">Open VPS Control</a>
+      <a class="bos-btn secondary" href="https://os.beyondimagination.co.technology/#gaming-preview">Get Gaming v0.1 Downloads</a>
     </div>
   </section>
 
