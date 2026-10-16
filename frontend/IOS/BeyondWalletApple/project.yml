@@ -16,7 +16,7 @@ settings:
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 targets:
-  Beyond Pay Mobile:
+  BeyondPayMobile-iOS:
     type: application
     platform: iOS
     sources:
@@ -33,14 +33,14 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
     scheme:
       testTargets:
-        - Beyond Pay MobileTests
-  Beyond Pay MobileTests:
+        - BeyondPayMobileTests
+  BeyondPayMobileTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: Tests
     dependencies:
-      - target: Beyond Pay Mobile
+      - target: BeyondPayMobile-iOS
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.beyondpaymobile.tests
