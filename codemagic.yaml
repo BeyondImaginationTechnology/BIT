@@ -358,7 +358,8 @@ workflows:
         script: |
           xcode-project use-profiles \
             --project "frontend/IOS/BeyondWalletApple/Beyond Pay Mobile.xcodeproj" \
-            --archive-method app-store
+            --archive-method app-store \
+            --code-signing-setup-verbose-logging
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondWalletApple
@@ -367,7 +368,17 @@ workflows:
         script: |
           xcode-project build-ipa \
             --project "frontend/IOS/BeyondWalletApple/Beyond Pay Mobile.xcodeproj" \
-            --scheme "BeyondPayMobile-iOS"
+            --scheme "BeyondPayMobile-iOS" \
+            --verbose || {
+              echo "=== XCODEBUILD ARCHIVE FAILED - DETAILED LOG DUMP ==="
+              for logfile in /tmp/xcodebuild_logs/*.log; do
+                if [ -f "$logfile" ]; then
+                  echo "===== Log: $logfile ====="
+                  tail -n 120 "$logfile"
+                fi
+              done
+              exit 1
+            }
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
@@ -452,7 +463,8 @@ workflows:
         script: |
           xcode-project use-profiles \
             --project "frontend/IOS/BeyondMusicApple/BeyondMusic.xcodeproj" \
-            --archive-method app-store
+            --archive-method app-store \
+            --code-signing-setup-verbose-logging
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondMusicApple
@@ -461,7 +473,17 @@ workflows:
         script: |
           xcode-project build-ipa \
             --project "frontend/IOS/BeyondMusicApple/BeyondMusic.xcodeproj" \
-            --scheme "BeyondMusic"
+            --scheme "BeyondMusic" \
+            --verbose || {
+              echo "=== XCODEBUILD ARCHIVE FAILED - DETAILED LOG DUMP ==="
+              for logfile in /tmp/xcodebuild_logs/*.log; do
+                if [ -f "$logfile" ]; then
+                  echo "===== Log: $logfile ====="
+                  tail -n 120 "$logfile"
+                fi
+              done
+              exit 1
+            }
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
