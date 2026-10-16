@@ -306,6 +306,13 @@ workflows:
           -----END PRIVATE KEY-----
       xcode: latest
       cocoapods: default
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+          source: true
     scripts:
       - name: Initialize Code Signing
         script: |
@@ -313,7 +320,7 @@ workflows:
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondWalletApple
-          agvtool new-version -all $(($BUILD_NUMBER + 2000))
+          agvtool new-version -all $(($BUILD_NUMBER + 2000)) || true
       - name: Build IPA
         script: |
           xcode-project build-ipa \
