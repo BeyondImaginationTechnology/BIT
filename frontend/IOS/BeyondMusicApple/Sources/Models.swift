@@ -305,6 +305,24 @@ struct MusicPlaylist: Identifiable, Hashable {
     let systemImage: String
 }
 
+struct ExternalPlaylist: Identifiable, Hashable, Codable {
+    var id: String { sourceURL.absoluteString }
+    let platform: String
+    let title: String
+    let trackCount: Int
+    let thumbnailURL: URL?
+    let sourceURL: URL
+    let embedURL: URL?
+    let tracks: [ExternalTrack]
+}
+
+struct ExternalTrack: Identifiable, Hashable, Codable {
+    var id: String { "\(title)-\(artist)" }
+    let title: String
+    let artist: String
+    let durationSeconds: Int?
+}
+
 enum DownloadState: Equatable {
     case idle
     case downloading

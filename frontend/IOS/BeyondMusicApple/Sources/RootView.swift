@@ -7,6 +7,8 @@ struct RootView: View {
                 .tabItem { Label("Listen", systemImage: "play.circle.fill") }
             NavigationStack { LibraryView() }
                 .tabItem { Label("Library", systemImage: "music.note.list") }
+            NavigationStack { PlaylistsView() }
+                .tabItem { Label("Playlists", systemImage: "link") }
             NavigationStack { DiscoverView() }
                 .tabItem { Label("Discover", systemImage: "sparkles") }
             NavigationStack { ProfileView() }

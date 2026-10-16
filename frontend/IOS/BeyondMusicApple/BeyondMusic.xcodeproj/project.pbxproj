@@ -21,6 +21,7 @@
 		BB0F8F4E29719A3E85F2166B /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CD0B36697205BCC6151568B /* LibraryView.swift */; };
 		E232C9AF37B7E6803E06EEF0 /* BeyondMusicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9A4FC28F02C7E77B155735 /* BeyondMusicTests.swift */; };
 		E6EEB4DEFDA4BAE7F0196CDA /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 295446CE3BB05870E9CFA763 /* Models.swift */; };
+		F891A2B3C4D5E6F7A1B2C3D4 /* PlaylistsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E891A2B3C4D5E6F7A1B2C3D3 /* PlaylistsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +74,7 @@
 		DCCCDBF91737C3BF085CCFEF /* 04-random-discovery.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = "04-random-discovery.png"; sourceTree = "<group>"; };
 		E7B6D4D4845FA167705E9F91 /* 05-personal-service.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = "05-personal-service.png"; sourceTree = "<group>"; };
 		F0C2D61829A1DBAB844B84FB /* AudioPlayer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AudioPlayer.swift; sourceTree = "<group>"; };
+		E891A2B3C4D5E6F7A1B2C3D3 /* PlaylistsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlaylistsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -233,6 +235,7 @@
 				AA3CA063A5FC40BFB69B4ADB /* OpenMusicSearchService.swift */,
 				092DD614256F27789DD5F291 /* ProfileView.swift */,
 				9A11A77AA3F8E86CDFC4725B /* RootView.swift */,
+				E891A2B3C4D5E6F7A1B2C3D3 /* PlaylistsView.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -355,6 +358,7 @@
 				B4F70E402DB0EE06A11DEF36 /* OpenMusicSearchService.swift in Sources */,
 				288EA4E3D83129716E804937 /* ProfileView.swift in Sources */,
 				700EAC7606356625EB2427A7 /* RootView.swift in Sources */,
+				F891A2B3C4D5E6F7A1B2C3D4 /* PlaylistsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

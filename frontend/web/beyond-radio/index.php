@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
-$csFile = dirname(__DIR__, 3) . '/lib/core/includes/coming-soon-page.php';
-if (!is_file($csFile)) $csFile = dirname(__DIR__) . '/includes/coming-soon-page.php';
-if (is_file($csFile)) require_once $csFile;
-bos_coming_soon_page('Beyond Audio', 'Radio, music, and connected listening are still in development.');
+
+$ecoFile = dirname(__DIR__) . '/includes/ecosystem.php';
+if (is_file($ecoFile)) require_once $ecoFile;
+
+$musicUrl = function_exists('beyond_url') ? beyond_url('beyond-music/') : '/beyond-music/';
+header('Location: ' . $musicUrl, true, 302);
+exit;

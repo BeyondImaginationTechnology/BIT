@@ -54,7 +54,7 @@ function beyond_base_path(): string {
         }
     }
 
-    $known = ['/app-store/','/academy/','/coding-school/','/beyond-id/','/beyond-math/','/beyond-french/','/dailybreath/','/beyond-health/','/beyond-tv/','/beyond-media/','/beyond-games/','/beyond-jobs/','/beyond-radio/','/beyond-casino/','/beyond-skate/','/beyond-catering/','/beyond-kitchen/','/beyond-baby-names/','/beyond-tattoo/','/beyond-space/','/beyond-ancient/','/beyond-careers/','/beyond-sell/','/beyond-market/','/beyond-finance/','/beyond-investing/','/dashboard/','/admin/','/api-hub/'];
+    $known = ['/app-store/','/academy/','/coding-school/','/beyond-id/','/beyond-math/','/beyond-french/','/dailybreath/','/beyond-health/','/beyond-tv/','/beyond-media/','/beyond-music/','/beyond-games/','/beyond-jobs/','/beyond-radio/','/beyond-casino/','/beyond-skate/','/beyond-catering/','/beyond-kitchen/','/beyond-baby-names/','/beyond-tattoo/','/beyond-space/','/beyond-ancient/','/beyond-careers/','/beyond-sell/','/beyond-market/','/beyond-finance/','/beyond-investing/','/dashboard/','/admin/','/api-hub/'];
     foreach ($known as $marker) {
         $position = strpos($script, $marker);
         if ($position !== false) return substr($script, 0, $position);
@@ -76,6 +76,10 @@ function beyond_app_icon(string $appName): string {
         'daily-breath' => 'daily-breath',
         'health' => 'beyond-health',
         'tv' => 'beyond-tv',
+        'music' => 'beyond-music',
+        'audio' => 'beyond-music',
+        'beyond-audio' => 'beyond-music',
+        'beyond-radio' => 'beyond-music',
         'french' => 'beyond-french',
         'ancient' => 'beyond-ancient',
         'space' => 'beyond-space',
@@ -89,6 +93,10 @@ function beyond_app_icon(string $appName): string {
         return is_file($webRoot . '/' . $dailyBreathIcon)
             ? beyond_url($dailyBreathIcon . '?v=20260903-1')
             : (is_file($webRoot . '/' . $fallback) ? beyond_url($fallback) : '');
+    }
+    if ($slug === 'beyond-music') {
+        $musicIcon = 'assets/icons/beyond-music-192.png';
+        return is_file($webRoot . '/' . $musicIcon) ? beyond_url($musicIcon) : (is_file($webRoot . '/' . $fallback) ? beyond_url($fallback) : '');
     }
     $supported = ['beyond-os','beyond-id','daily-breath','beyond-health','beyond-tv','beyond-french','beyond-ancient','beyond-space','beyond-baby-names','beyond-tattoo'];
     if (!in_array($slug, $supported, true)) {

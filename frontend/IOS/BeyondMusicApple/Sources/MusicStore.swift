@@ -18,6 +18,8 @@ final class MusicStore: ObservableObject {
     @Published private(set) var downloadStates: [MusicTrack.ID: DownloadState] = [:]
     @Published private(set) var beyondIDSession: BeyondIDSession = .signedOut
     @Published private(set) var isAuthenticatingBeyondID = false
+    @Published private(set) var connectedPlaylists: [ExternalPlaylist] = []
+    @Published private(set) var isConnectingPlaylist = false
     @Published var selectedMood: MusicMood?
     @Published var searchText = ""
     @Published var libraryFilter: LibraryFilter = .all {
@@ -44,6 +46,7 @@ final class MusicStore: ObservableObject {
         }
         loadPreferences()
         loadLibrary()
+        loadConnectedPlaylists()
     }
 
     var localTracks: [MusicTrack] {
@@ -525,6 +528,108 @@ final class MusicStore: ObservableObject {
         }
         beyondIDSession = .signedOut
         savePreferences()
+    }
+
+    func connectPlaylist(urlString: String) async {
+        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            statusMessage = "Please enter a valid playlist link"
+            return
+        }
+
+        isConnectingPlaylist = true
+        defer { isConnectingPlaylist = false }
+
+        do {
+            let resolverBase = "https://beyondimagination.co.technology/beyond-music/api/playlist-resolver.php"
+            var components = URLComponents(string: resolverBase)
+            components?.queryItems = [URLQueryItem(name: "url", value: url.absoluteString)]
+            guard let resolverURL = components?.url else { return }
+
+            let (data, response) = try await URLSession.shared.data(from: resolverURL)
+            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+                statusMessage = "Could not connect to playlist resolver"
+                return
+            }
+
+            struct ResolverResponse: Decodable {
+                let ok: Bool
+                let platform: String
+                let title: String
+                let thumbnail: String?
+                let source_url: String
+                let embed_url: String?
+                let tracks: [ResolverTrack]?
+                let track_count: Int?
+            }
+            struct ResolverTrack: Decodable {
+                let title: String
+                let artist: String
+                let durationSeconds: Int?
+            }
+
+            let payload = try JSONDecoder().decode(ResolverResponse.self, from: data)
+            guard payload.ok else {
+                statusMessage = "Playlist link not recognized"
+                return
+            }
+
+            let extTracks = (payload.tracks ?? []).map {
+                ExternalTrack(title: $0.title, artist: $0.artist, durationSeconds: $0.durationSeconds)
+            }
+            let playlist = ExternalPlaylist(
+                platform: payload.platform == "spotify" ? "Spotify" : "Apple Music",
+                title: payload.title,
+                trackCount: payload.track_count ?? extTracks.count,
+                thumbnailURL: payload.thumbnail.flatMap(URL.init(string:)),
+                sourceURL: URL(string: payload.source_url) ?? url,
+                embedURL: payload.embed_url.flatMap(URL.init(string:)),
+                tracks: extTracks
+            )
+
+            connectedPlaylists.removeAll { $0.id == playlist.id }
+            connectedPlaylists.insert(playlist, at: 0)
+            saveConnectedPlaylists()
+            statusMessage = "Connected \(playlist.title)"
+        } catch {
+            statusMessage = "Failed to connect playlist: \(error.localizedDescription)"
+        }
+    }
+
+    func removeConnectedPlaylist(_ playlist: ExternalPlaylist) {
+        connectedPlaylists.removeAll { $0.id == playlist.id }
+        saveConnectedPlaylists()
+    }
+
+    func matchAndPlay(_ externalTrack: ExternalTrack) async {
+        statusMessage = "Searching open match for \(externalTrack.title)..."
+        do {
+            let query = "\(externalTrack.title) \(externalTrack.artist)"
+            let page = try await searchService.search(query: query, page: 1)
+            if let matched = page.tracks.first {
+                play(matched)
+                statusMessage = "Playing match for \(externalTrack.title)"
+            } else {
+                statusMessage = "No open-license stream found for \(externalTrack.title)"
+            }
+        } catch {
+            statusMessage = "Matching failed: \(error.localizedDescription)"
+        }
+    }
+
+    private func saveConnectedPlaylists() {
+        do {
+            try ensureStorage()
+            let data = try JSONEncoder().encode(connectedPlaylists)
+            let fileURL = audioDirectory.deletingLastPathComponent().appendingPathComponent("ConnectedPlaylists.json")
+            try data.write(to: fileURL, options: [.atomic])
+        } catch {}
+    }
+
+    private func loadConnectedPlaylists() {
+        let fileURL = audioDirectory.deletingLastPathComponent().appendingPathComponent("ConnectedPlaylists.json")
+        guard let data = try? Data(contentsOf: fileURL),
+              let list = try? JSONDecoder().decode([ExternalPlaylist].self, from: data) else { return }
+        connectedPlaylists = list
     }
 
     private func importAudioFile(from sourceURL: URL) async throws -> MusicTrack {

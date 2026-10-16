@@ -15,7 +15,7 @@ final class BeyondMusicTests: XCTestCase {
     func testLocalPlaylistsReflectActualLibrary() {
         let store = MusicStore()
 
-        XCTAssertEqual(store.playlists.map(\.title), ["Downloaded", "Recently Added"])
+        XCTAssertEqual(store.playlists.map(\.title), ["Downloaded", "Imported Files", "Favorites", "Recently Added"])
         XCTAssertTrue(store.playlists.allSatisfy { $0.tracks.isEmpty })
     }
 

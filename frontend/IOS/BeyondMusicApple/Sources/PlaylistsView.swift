@@ -1,0 +1,213 @@
+import SwiftUI
+
+struct PlaylistsView: View {
+    @EnvironmentObject private var store: MusicStore
+    @State private var playlistLink = ""
+
+    var body: some View {
+        MusicScreen(title: "Playlists") {
+            MusicPanel {
+                MusicEyebrow(text: "Connect Streaming Playlists")
+                Text("Spotify & Apple Music")
+                    .font(.largeTitle.bold())
+                Text("Paste any public playlist link from Spotify or Apple Music to connect tracks, explore open audio matches, or stream directly in your browser.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                HStack {
+                    TextField("https://open.spotify.com/playlist/...", text: $playlistLink)
+                        .textFieldStyle(.roundedBorder)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+
+                    Button {
+                        Task {
+                            await store.connectPlaylist(urlString: playlistLink)
+                            playlistLink = ""
+                        }
+                    } label: {
+                        if store.isConnectingPlaylist {
+                            ProgressView()
+                                .tint(.white)
+                                .frame(width: 44, height: 44)
+                        } else {
+                            Image(systemName: "link.badge.plus")
+                                .font(.headline)
+                                .frame(width: 44, height: 44)
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(playlistLink.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.isConnectingPlaylist)
+                    .accessibilityLabel("Connect playlist")
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Popular Presets")
+                        .font(.caption.bold())
+                        .foregroundStyle(.secondary)
+                    
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            PresetChip(title: "Today's Top Hits (Spotify)", url: "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M") { url in
+                                Task { await store.connectPlaylist(urlString: url) }
+                            }
+                            PresetChip(title: "Chill Tracks (Spotify)", url: "https://open.spotify.com/playlist/37i9dQZF1DX4WYpdgoIcn6") { url in
+                                Task { await store.connectPlaylist(urlString: url) }
+                            }
+                            PresetChip(title: "Today's Hits (Apple Music)", url: "https://music.apple.com/us/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb") { url in
+                                Task { await store.connectPlaylist(urlString: url) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if store.connectedPlaylists.isEmpty {
+                MusicPanel {
+                    Text("No connected playlists yet")
+                        .font(.headline)
+                    Text("Paste a Spotify or Apple Music URL above to import your favorite playlists.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                ForEach(store.connectedPlaylists) { playlist in
+                    ConnectedPlaylistCard(playlist: playlist)
+                }
+            }
+        }
+    }
+}
+
+private struct PresetChip: View {
+    let title: String
+    let url: String
+    let action: (String) -> Void
+
+    var body: some View {
+        Button {
+            action(url)
+        } label: {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.musicPanelSoft, in: Capsule())
+                .foregroundStyle(.white)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct ConnectedPlaylistCard: View {
+    @EnvironmentObject private var store: MusicStore
+    let playlist: ExternalPlaylist
+    @State private var isExpanded = false
+
+    var body: some View {
+        MusicPanel {
+            HStack(spacing: 14) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(playlist.platform == "Spotify" ? Color.green.opacity(0.2) : Color.pink.opacity(0.2))
+                    if let thumb = playlist.thumbnailURL {
+                        AsyncImage(url: thumb) { img in
+                            img.resizable().scaledToFill()
+                        } placeholder: {
+                            Image(systemName: "music.note.list")
+                                .font(.title)
+                        }
+                    } else {
+                        Image(systemName: "music.note.list")
+                            .font(.title)
+                    }
+                }
+                .frame(width: 58, height: 58)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(playlist.platform.uppercased())
+                            .font(.caption2.weight(.black))
+                            .foregroundStyle(playlist.platform == "Spotify" ? .green : .pink)
+                        Spacer()
+                        Button {
+                            store.removeConnectedPlaylist(playlist)
+                        } label: {
+                            Image(systemName: "xmark.circle")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    Text(playlist.title)
+                        .font(.headline.bold())
+                        .lineLimit(1)
+
+                    Text("\(playlist.trackCount) tracks identified")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            HStack {
+                Link(destination: playlist.sourceURL) {
+                    Label("Open in \(playlist.platform)", systemImage: "arrow.up.right.square")
+                        .font(.caption.bold())
+                }
+                .buttonStyle(.bordered)
+
+                Spacer()
+
+                Button {
+                    withAnimation { isExpanded.toggle() }
+                } label: {
+                    Label(isExpanded ? "Hide Songs" : "Show Songs (\(playlist.tracks.count))", systemImage: isExpanded ? "chevron.up" : "chevron.down")
+                        .font(.caption.bold())
+                }
+                .buttonStyle(.borderedProminent)
+            }
+
+            if isExpanded {
+                Divider().background(Color.musicAqua.opacity(0.2))
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(playlist.tracks) { track in
+                        HStack(spacing: 12) {
+                            Button {
+                                Task { await store.matchAndPlay(track) }
+                            } label: {
+                                Image(systemName: "play.circle.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(Color.musicAqua)
+                            }
+                            .buttonStyle(.plain)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(track.title)
+                                    .font(.subheadline.bold())
+                                    .lineLimit(1)
+                                Text(track.artist)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+
+                            Spacer()
+
+                            Button {
+                                store.searchText = "\(track.title) \(track.artist)"
+                                Task { await store.searchOpenMusic() }
+                            } label: {
+                                Image(systemName: "magnifyingglass")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+            }
+        }
+    }
+}
