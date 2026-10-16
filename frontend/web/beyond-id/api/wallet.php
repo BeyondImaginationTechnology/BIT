@@ -1,0 +1,390 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/mobile-auth.php';
+require_once __DIR__ . '/../includes/db.php';
+
+$platformInclude = dirname(__DIR__, 4) . '/lib/core/includes/platform.php';
+if (!is_file($platformInclude)) $platformInclude = dirname(__DIR__, 2) . '/includes/platform.php';
+if (is_file($platformInclude)) require_once $platformInclude;
+
+$cryptoInclude = __DIR__ . '/../includes/crypto-watch.php';
+if (is_file($cryptoInclude)) require_once $cryptoInclude;
+
+$cashInclude = __DIR__ . '/../includes/beyond-cash.php';
+if (is_file($cashInclude)) require_once $cashInclude;
+
+$marqetaInclude = __DIR__ . '/../includes/marqeta.php';
+if (is_file($marqetaInclude)) require_once $marqetaInclude;
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+
+$method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+if (!in_array($method, ['GET', 'POST'], true)) {
+    http_response_code(405);
+    header('Allow: GET, POST');
+    echo json_encode(['ok' => false, 'error' => 'Method not allowed.']);
+    exit;
+}
+
+$claims = null;
+$userId = (int)($_SESSION['user_id'] ?? 0);
+
+if (beyond_mobile_authorization_header() !== '') {
+    try {
+        $token = beyond_mobile_bearer_token();
+        $audience = beyond_mobile_token_audience($token);
+        $claimedAudience = trim((string)($_SERVER['HTTP_X_BEYOND_APP'] ?? ''));
+        if ($claimedAudience !== '' && !hash_equals($audience, $claimedAudience)) {
+            http_response_code(401);
+            echo json_encode(['ok' => false, 'authenticated' => false, 'error' => 'Mobile token is not valid for this app.']);
+            exit;
+        }
+        $claims = beyond_mobile_verify_token($token, $audience, $pdo);
+        beyond_mobile_require_scope($claims, 'wallet:read');
+        $userId = (int)$claims['user_id'];
+    } catch (Throwable $exception) {
+        error_log('Beyond Wallet API token validation failed: ' . $exception->getMessage());
+        http_response_code(401);
+        header('WWW-Authenticate: Bearer realm="Beyond ID", error="invalid_token"');
+        echo json_encode(['ok' => false, 'authenticated' => false, 'error' => 'Bearer token is invalid, expired, or revoked.']);
+        exit;
+    }
+} elseif ($userId > 0 && !beyond_refresh_browser_identity($pdo)) {
+    $userId = 0;
+}
+
+$defaultMarketAssets = [
+    [
+        'symbol' => 'BTC',
+        'name' => 'Bitcoin',
+        'kind' => 'Crypto',
+        'price' => 68420.18,
+        'change_percent' => 1.82,
+        'is_watchlisted' => true,
+        'note' => 'Large-cap crypto',
+    ],
+    [
+        'symbol' => 'ETH',
+        'name' => 'Ethereum',
+        'kind' => 'Crypto',
+        'price' => 3585.40,
+        'change_percent' => -0.44,
+        'is_watchlisted' => true,
+        'note' => 'Smart contract network',
+    ],
+    [
+        'symbol' => 'SOL',
+        'name' => 'Solana',
+        'kind' => 'Crypto',
+        'price' => 172.91,
+        'change_percent' => 2.16,
+        'is_watchlisted' => false,
+        'note' => 'High-throughput chain',
+    ],
+    [
+        'symbol' => 'AAPL',
+        'name' => 'Apple',
+        'kind' => 'Stocks',
+        'price' => 224.75,
+        'change_percent' => 0.62,
+        'is_watchlisted' => true,
+        'note' => 'Consumer technology',
+    ],
+    [
+        'symbol' => 'NVDA',
+        'name' => 'NVIDIA',
+        'kind' => 'Stocks',
+        'price' => 119.34,
+        'change_percent' => -1.14,
+        'is_watchlisted' => true,
+        'note' => 'AI infrastructure',
+    ],
+    [
+        'symbol' => 'TSLA',
+        'name' => 'Tesla',
+        'kind' => 'Stocks',
+        'price' => 238.09,
+        'change_percent' => 1.03,
+        'is_watchlisted' => false,
+        'note' => 'EV and energy',
+    ],
+];
+
+$defaultWeeklyMicroIdeas = [
+    [
+        'id' => 'weekly-btc-5',
+        'asset_symbol' => 'BTC',
+        'title' => '$5 Bitcoin starter',
+        'weekly_amount' => 5,
+        'risk_level' => 'High',
+        'reason' => 'Tiny recurring exposure to the largest crypto asset without pretending volatility is small.',
+    ],
+    [
+        'id' => 'weekly-aapl-10',
+        'asset_symbol' => 'AAPL',
+        'title' => '$10 fractional stock idea',
+        'weekly_amount' => 10,
+        'risk_level' => 'Medium',
+        'reason' => 'A familiar large-cap stock can be easier for new investors to follow and learn from.',
+    ],
+    [
+        'id' => 'weekly-eth-5',
+        'asset_symbol' => 'ETH',
+        'title' => '$5 smart-contract watch',
+        'weekly_amount' => 5,
+        'risk_level' => 'High',
+        'reason' => 'A small amount keeps the learning cost low while tracking crypto network cycles.',
+    ],
+];
+
+$usdCadRate = 1.37;
+
+if ($method === 'GET') {
+    if ($userId <= 0) {
+        echo json_encode([
+            'ok' => true,
+            'authenticated' => false,
+            'bits_per_usd' => 100,
+            'usd_cad_rate' => $usdCadRate,
+            'market_assets' => $defaultMarketAssets,
+            'weekly_micro_ideas' => $defaultWeeklyMicroIdeas,
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $wallet = [
+        'balance' => 0.0,
+        'currency' => 'BITS',
+        'status' => 'active',
+        'lifetime_earned' => 0.0,
+        'lifetime_spent' => 0.0,
+    ];
+    $walletId = 0;
+    try {
+        $wStmt = $pdo->prepare('SELECT id, balance, currency, status FROM beyond_wallets WHERE user_id=? LIMIT 1');
+        $wStmt->execute([$userId]);
+        $walletRow = $wStmt->fetch(PDO::FETCH_ASSOC);
+        if ($walletRow) {
+            $walletId = (int)$walletRow['id'];
+            $wallet['balance'] = (float)$walletRow['balance'];
+            $wallet['currency'] = (string)($walletRow['currency'] ?: 'BITS');
+            $wallet['status'] = (string)($walletRow['status'] ?: 'active');
+        }
+    } catch (Throwable $e) {
+        error_log('Beyond Wallet API wallet load: ' . $e->getMessage());
+    }
+
+    $transactions = [];
+    $lifetimeEarned = 0.0;
+    $lifetimeSpent = 0.0;
+    if ($walletId > 0) {
+        try {
+            $tStmt = $pdo->prepare('SELECT id, app_slug, description, amount, type, created_at FROM beyond_wallet_transactions WHERE wallet_id=? ORDER BY created_at DESC LIMIT 50');
+            $tStmt->execute([$walletId]);
+            $rawTx = $tStmt->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rawTx as $row) {
+                $amount = (float)($row['amount'] ?? 0);
+                if (($row['type'] ?? '') === 'credit') {
+                    $lifetimeEarned += abs($amount);
+                } else {
+                    $lifetimeSpent += abs($amount);
+                }
+                $transactions[] = [
+                    'id' => (string)$row['id'],
+                    'app_name' => (string)($row['app_slug'] ?: 'Beyond ID'),
+                    'description' => (string)($row['description'] ?: 'Ecosystem transaction'),
+                    'amount_bits' => abs($amount),
+                    'kind' => ($row['type'] ?? '') === 'credit' ? 'credit' : 'debit',
+                    'created_at' => (string)$row['created_at'],
+                ];
+            }
+        } catch (Throwable $e) {
+            error_log('Beyond Wallet API transactions load: ' . $e->getMessage());
+        }
+    }
+    $wallet['lifetime_earned'] = $lifetimeEarned;
+    $wallet['lifetime_spent'] = $lifetimeSpent;
+
+    $cashAccounts = [];
+    if (function_exists('beyond_cash_accounts')) {
+        try {
+            $cashMap = beyond_cash_accounts($pdo, $userId);
+            foreach ($cashMap as $account) {
+                $cashAccounts[] = [
+                    'currency' => (string)($account['currency'] ?? 'CAD'),
+                    'available_balance' => (float)($account['available_balance'] ?? 0),
+                    'pending_balance' => (float)($account['pending_balance'] ?? 0),
+                    'status' => (string)($account['status'] ?? 'pending_provider'),
+                    'provider' => $account['provider'] ?? null,
+                ];
+            }
+        } catch (Throwable $e) {
+            error_log('Beyond Wallet API cash accounts: ' . $e->getMessage());
+        }
+    }
+
+    $cardProgram = [
+        'environment' => 'off',
+        'cardholder_status' => null,
+        'last_four' => null,
+        'issuer_note' => 'Peoples Trust planned, subject to approval',
+    ];
+    if (function_exists('beyond_card_program_state')) {
+        try {
+            $cardState = beyond_card_program_state($pdo, $userId);
+            $mqConfig = $cardState['config'] ?? [];
+            $customer = $cardState['customer'] ?? null;
+            $cards = $cardState['cards'] ?? [];
+            $primaryCard = $cards[0] ?? null;
+
+            $cardProgram['environment'] = (string)($mqConfig['environment'] ?? 'off');
+            $cardProgram['cardholder_status'] = $customer ? strtoupper((string)($customer['provider_status'] ?? 'ACTIVE')) : null;
+            $cardProgram['last_four'] = $primaryCard ? (string)($primaryCard['last_four'] ?? null) : null;
+            if ($cardProgram['environment'] === 'production') {
+                $cardProgram['issuer_note'] = 'Peoples Trust · production issuer';
+            }
+        } catch (Throwable $e) {
+            error_log('Beyond Wallet API card program: ' . $e->getMessage());
+        }
+    }
+
+    $cryptoAccounts = [];
+    try {
+        $cStmt = $pdo->prepare('SELECT id, network, label, public_address, created_at FROM crypto_watch_accounts WHERE user_id=? ORDER BY created_at DESC');
+        $cStmt->execute([$userId]);
+        $cryptoRows = $cStmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($cryptoRows as $row) {
+            $cryptoAccounts[] = [
+                'id' => (string)$row['id'],
+                'network' => (string)$row['network'],
+                'label' => (string)$row['label'],
+                'public_address' => (string)$row['public_address'],
+                'display_balance' => 'Watch-only',
+                'created_at' => (string)$row['created_at'],
+            ];
+        }
+    } catch (Throwable $e) {
+        error_log('Beyond Wallet API crypto watch: ' . $e->getMessage());
+    }
+
+    echo json_encode([
+        'ok' => true,
+        'authenticated' => true,
+        'user_id' => $userId,
+        'bits_per_usd' => 100,
+        'usd_cad_rate' => $usdCadRate,
+        'rewards' => $wallet,
+        'cash_accounts' => $cashAccounts,
+        'card_program' => $cardProgram,
+        'crypto_accounts' => $cryptoAccounts,
+        'transactions' => $transactions,
+        'market_assets' => $defaultMarketAssets,
+        'weekly_micro_ideas' => $defaultWeeklyMicroIdeas,
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// POST actions require authenticated user
+if ($userId <= 0) {
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'authenticated' => false, 'error' => 'Authentication required.']);
+    exit;
+}
+
+$rawInput = (string)file_get_contents('php://input');
+$body = json_decode($rawInput, true);
+if (!is_array($body)) $body = $_POST;
+
+$action = strtolower(trim((string)($body['action'] ?? '')));
+
+try {
+    if ($action === 'add_crypto') {
+        $network = strtoupper(trim((string)($body['network'] ?? '')));
+        $address = trim((string)($body['public_address'] ?? ''));
+        $label = trim((string)($body['label'] ?? ''));
+
+        $supportedNetworks = function_exists('beyond_crypto_networks') ? beyond_crypto_networks() : ['BTC' => [], 'ETH' => [], 'SOL' => []];
+        if (!isset($supportedNetworks[$network])) {
+            throw new InvalidArgumentException('Unsupported crypto network.');
+        }
+        if (function_exists('beyond_crypto_valid_address') && !beyond_crypto_valid_address($network, $address)) {
+            throw new InvalidArgumentException('Invalid public address for ' . $network . '.');
+        }
+
+        $label = substr($label !== '' ? $label : $network . ' wallet', 0, 80);
+        $hash = hash('sha256', strtolower($address));
+
+        $stmt = $pdo->prepare('INSERT INTO crypto_watch_accounts (user_id, network, label, public_address, address_hash) VALUES (?, ?, ?, ?, ?)');
+        $stmt->execute([$userId, $network, $label, $address, $hash]);
+        $newId = (int)$pdo->lastInsertId();
+
+        echo json_encode([
+            'ok' => true,
+            'message' => 'Watch-only wallet added.',
+            'account' => [
+                'id' => (string)$newId,
+                'network' => $network,
+                'label' => $label,
+                'public_address' => $address,
+                'display_balance' => 'Watch-only',
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'remove_crypto') {
+        $accountId = (int)($body['account_id'] ?? 0);
+        if ($accountId <= 0) throw new InvalidArgumentException('Account ID is required.');
+
+        $stmt = $pdo->prepare('DELETE FROM crypto_watch_accounts WHERE id=? AND user_id=?');
+        $stmt->execute([$accountId, $userId]);
+
+        echo json_encode(['ok' => true, 'message' => 'Watch-only wallet removed.'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'card_enroll') {
+        if (!function_exists('beyond_card_enroll')) {
+            throw new RuntimeException('Card services are not currently available.');
+        }
+        $customer = beyond_card_enroll($pdo, $userId);
+        echo json_encode([
+            'ok' => true,
+            'message' => 'Cardholder enrolled.',
+            'provider_status' => (string)($customer['provider_status'] ?? 'PENDING'),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'card_issue') {
+        if (!function_exists('beyond_card_issue')) {
+            throw new RuntimeException('Card services are not currently available.');
+        }
+        $card = beyond_card_issue($pdo, $userId);
+        echo json_encode([
+            'ok' => true,
+            'message' => 'Card issued.',
+            'last_four' => (string)($card['last_four'] ?? ''),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'card_sync') {
+        if (!function_exists('beyond_card_sync')) {
+            throw new RuntimeException('Card services are not currently available.');
+        }
+        beyond_card_sync($pdo, $userId);
+        echo json_encode(['ok' => true, 'message' => 'Card synchronized.'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    throw new InvalidArgumentException('Unknown wallet action: ' . $action);
+} catch (Throwable $e) {
+    http_response_code(400);
+    echo json_encode(['ok' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}

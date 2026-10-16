@@ -40,6 +40,7 @@ $scopeDescriptions = [
     'profile:read' => ['Profile details', 'Read your display name and basic profile information.'],
     'email:read' => ['Email address', 'Read the email address on your Beyond ID.'],
     'wallet:read' => ['Beyond Wallet balance', 'Read your current Beyond Wallet rewards balance.'],
+    'wallet:write' => ['Manage wallet accounts', 'Manage watch-only addresses and wallet settings.'],
     'watchlist:write' => ['Watchlist', 'Save and update your watchlist in this app.'],
     'progress:read' => ['Learning progress', 'Read your saved learning progress.'],
     'progress:write' => ['Learning progress', 'Save learning progress from this app to your Beyond ID.'],

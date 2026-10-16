@@ -1,28 +1,39 @@
 # Beyond Pay Wallet Apple
 
-Native SwiftUI iOS shell for Beyond Pay Wallet.
+Native SwiftUI iOS application for Beyond Pay Wallet.
 
 ## Features
 
-- bit$ reward balance with USD/CAD comparison
-- gate-free stock market and crypto viewing
-- gate-free wallet balance viewing
-- gate-free watchlist, top mover, conversion, and public wallet balance surfaces
-- gate-free weekly $5-$10 micro investing ideas framed as education, not personal advice
-- premium Beyond ID wall for cash, card controls, managing watched addresses, and full activity
-- provider-backed CAD/USD cash account placeholders
-- Marqeta sandbox card program status
-- watch-only BTC/ETH/SOL public address tracking
-- wallet activity feed
+- **Beyond Bits (bit$)**: Real-time reward balance and lifetime earned/spent sync with Beyond ID.
+- **USD/CAD Conversion**: Real-time USD and CAD estimates with live indicative rates.
+- **Gate-Free Market Surface**: Stock and crypto prices, watchlist, and top movers accessible without requiring sign-in.
+- **Educational Micro-Investing**: Weekly $5–$10 learning-sized idea cards framed strictly for education.
+- **Beyond ID Authentication**: Secure OAuth / PKCE session with Keychain token management (`beyondpay://auth` callback scheme).
+- **Crypto Watch**: Watch-only balance tracking for BTC, ETH, and SOL public addresses with backend sync.
+- **Beyond Cash**: Mirror CAD/USD cash balances with two-ledger protection separating reward bits from provider money.
+- **Beyond Card**: Marqeta-powered sandbox cardholder enrollment, test card issuance, and status synchronization.
 
-The app intentionally keeps bit$ Rewards, Beyond Cash, Beyond Card, and crypto watch-only data separated to match the server-side wallet model.
+The app intentionally keeps bit$ Rewards, Beyond Cash, Beyond Card, and crypto watch-only data strictly separated to adhere to platform and regulatory boundaries.
 
-## Build
+## Architecture
 
+- **`BeyondPayAuth.swift`**: Handles `ASWebAuthenticationSession` with PKCE (`code_challenge` / `code_verifier`), Keychain storage, and automatic token refresh.
+- **`WalletStore.swift`**: Observable state store managing data loading from `https://beyondimagination.co.technology/beyond-id/api/wallet.php`, mutation endpoints, and offline fallbacks.
+- **`Models.swift`**: Domain and API response models (`RewardWallet`, `CashAccount`, `WalletTransaction`, `CryptoWatchAccount`, `MarketAsset`, `CardProgram`).
+
+## Build & Test
+
+### XcodeGen
 Generate the Xcode project with XcodeGen:
 
 ```sh
-xcodegen generate --spec BeyondWalletApple/project.yml
+xcodegen generate --spec frontend/IOS/BeyondWalletApple/project.yml
 ```
 
-Then open `BeyondWalletApple/Beyond Pay Mobile.xcodeproj`.
+Then open `Beyond Pay Mobile.xcodeproj` in Xcode.
+
+### CI/CD Pipeline
+Configured in `codemagic.yaml` under workflow `ios-beyond-pay-mobile-testflight`:
+- Scheme: `BeyondPayMobile-iOS`
+- Bundle ID: `technology.co.beyondimagination.beyondpaymobile`
+- Automated TestFlight beta deployment for `Internal Testers`.

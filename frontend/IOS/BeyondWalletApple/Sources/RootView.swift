@@ -106,7 +106,7 @@ struct BeyondIDGate<Content: View>: View {
                         .foregroundStyle(.secondary)
 
                     Button {
-                        store.connectBeyondIDPreview()
+                        store.connectBeyondID()
                     } label: {
                         Label("Connect Beyond ID", systemImage: "key.fill")
                             .frame(maxWidth: .infinity)

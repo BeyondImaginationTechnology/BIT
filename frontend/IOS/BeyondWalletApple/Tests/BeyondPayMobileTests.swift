@@ -69,4 +69,74 @@ final class BeyondPayMobileTests: XCTestCase {
         let account = CryptoWatchAccount.seed[0]
         XCTAssertEqual(account.shortenedAddress, "0x742d35...38f44e")
     }
+
+    @MainActor
+    func testAuthConfiguration() {
+        let store = WalletStore()
+        let auth = BeyondPayAuth()
+        store.configureAuth(auth)
+        XCTAssertFalse(store.hasBeyondID)
+    }
+
+    func testWalletApiResponseDecoding() throws {
+        let json = """
+        {
+            "ok": true,
+            "authenticated": true,
+            "user_id": 42,
+            "bits_per_usd": 100,
+            "usd_cad_rate": 1.38,
+            "rewards": {
+                "balance": 2500,
+                "currency": "BITS",
+                "lifetime_earned": 3000,
+                "lifetime_spent": 500
+            },
+            "cash_accounts": [
+                {
+                    "currency": "CAD",
+                    "available_balance": 50.0,
+                    "pending_balance": 0.0,
+                    "status": "pending_provider"
+                }
+            ],
+            "card_program": {
+                "environment": "sandbox",
+                "cardholder_status": "ACTIVE",
+                "last_four": "4242",
+                "issuer_note": "Peoples Trust planned"
+            },
+            "crypto_accounts": [
+                {
+                    "id": "1",
+                    "network": "BTC",
+                    "label": "Cold Storage",
+                    "public_address": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+                    "display_balance": "Watch-only"
+                }
+            ],
+            "transactions": [
+                {
+                    "id": "tx-1",
+                    "app_name": "Daily Breath",
+                    "description": "Devotional reward",
+                    "amount_bits": 10,
+                    "kind": "credit",
+                    "created_at": "2026-10-15 12:00:00"
+                }
+            ]
+        }
+        """.data(using: .utf8)!
+
+        let response = try JSONDecoder().decode(WalletApiResponse.self, from: json)
+        XCTAssertTrue(response.ok)
+        XCTAssertEqual(response.userId, 42)
+        XCTAssertEqual(response.usdCadRate, 1.38)
+        XCTAssertEqual(response.rewards?.balanceBits, 2500)
+        XCTAssertEqual(response.cashAccounts?.first?.currency, "CAD")
+        XCTAssertEqual(response.cardProgram?.lastFour, "4242")
+        XCTAssertEqual(response.cryptoAccounts?.first?.network, .bitcoin)
+        XCTAssertEqual(response.transactions?.first?.amountBits, 10)
+    }
 }
+

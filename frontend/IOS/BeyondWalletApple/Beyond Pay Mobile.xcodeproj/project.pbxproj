@@ -17,6 +17,7 @@
 		300000000000000000000008 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000008 /* RootView.swift */; };
 		300000000000000000000009 /* WalletHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000009 /* WalletHomeView.swift */; };
 		300000000000000000000010 /* WalletStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000010 /* WalletStore.swift */; };
+		300000000000000000000015 /* BeyondPayAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000015 /* BeyondPayAuth.swift */; };
 		300000000000000000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000011 /* Assets.xcassets */; };
 		300000000000000000000012 /* BeyondPayMobileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000012 /* BeyondPayMobileTests.swift */; };
 /* End PBXBuildFile section */
@@ -42,6 +43,7 @@
 		100000000000000000000008 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		100000000000000000000009 /* WalletHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletHomeView.swift; sourceTree = "<group>"; };
 		100000000000000000000010 /* WalletStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletStore.swift; sourceTree = "<group>"; };
+		100000000000000000000015 /* BeyondPayAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeyondPayAuth.swift; sourceTree = "<group>"; };
 		100000000000000000000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		100000000000000000000012 /* BeyondPayMobileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeyondPayMobileTests.swift; sourceTree = "<group>"; };
 		100000000000000000000013 /* Beyond Pay Wallet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Beyond Pay Wallet.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -89,6 +91,7 @@
 				100000000000000000000008 /* RootView.swift */,
 				100000000000000000000009 /* WalletHomeView.swift */,
 				100000000000000000000010 /* WalletStore.swift */,
+				100000000000000000000015 /* BeyondPayAuth.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -220,6 +223,7 @@
 				300000000000000000000008 /* RootView.swift in Sources */,
 				300000000000000000000009 /* WalletHomeView.swift in Sources */,
 				300000000000000000000010 /* WalletStore.swift in Sources */,
+				300000000000000000000015 /* BeyondPayAuth.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -251,13 +255,8 @@
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = FK9QM3VUNH;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Beyond Pay Wallet";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIRequiresFullScreen = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -282,13 +281,8 @@
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = FK9QM3VUNH;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Beyond Pay Wallet";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIRequiresFullScreen = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

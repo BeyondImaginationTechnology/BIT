@@ -33,6 +33,7 @@ echo json_encode([
     'userinfo_endpoint' => $issuer . '/api/me.php',
     'userinfo_endpoint_v1' => $issuer . '/api/v1/me.php',
     'session_endpoint' => $issuer . '/api/mobile-session.php',
+    'wallet_endpoint' => $issuer . '/api/wallet.php',
     'revocation_endpoint' => $issuer . '/api/mobile-token-revoke.php',
     'api_style' => 'Beyond ID first-party mobile API',
     'api_versions_supported' => ['0.3', '1.0'],

@@ -47,7 +47,7 @@ struct CryptoWatchView: View {
                     Text("Existing public wallet views remain visible without signing in.")
                         .foregroundStyle(.secondary)
                     Button {
-                        store.connectBeyondIDPreview()
+                        store.connectBeyondID()
                     } label: {
                         Label("Connect Beyond ID", systemImage: "key.fill")
                             .frame(maxWidth: .infinity)

@@ -11,13 +11,24 @@ final class WalletStore: ObservableObject {
     @Published private(set) var cardProgram = CardProgram.seed
     @Published private(set) var isRefreshing = false
     @Published private(set) var statusMessage = "Offline wallet preview"
-    @Published private(set) var hasBeyondID = false
     @Published var usdCadRate: Decimal = 1.37
     @Published var selectedNetwork: CryptoNetwork = .ethereum
     @Published var walletLabel = ""
     @Published var publicAddress = ""
 
+    private weak var auth: BeyondPayAuth?
+    private var previewHasBeyondID = false
+    private let walletEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-id/api/wallet.php")!
+
     let bitsPerUSD: Decimal = 100
+
+    var hasBeyondID: Bool {
+        previewHasBeyondID || (auth?.isSignedIn ?? false)
+    }
+
+    var hasPremiumAccess: Bool {
+        hasBeyondID
+    }
 
     var usdEstimate: Decimal {
         rewards.balanceBits / bitsPerUSD
@@ -41,8 +52,8 @@ final class WalletStore: ObservableObject {
         5...10
     }
 
-    var hasPremiumAccess: Bool {
-        hasBeyondID
+    func configureAuth(_ auth: BeyondPayAuth) {
+        self.auth = auth
     }
 
     func load() async {
@@ -52,7 +63,61 @@ final class WalletStore: ObservableObject {
     func refresh() async {
         isRefreshing = true
         defer { isRefreshing = false }
-        statusMessage = "Synced from local wallet seed"
+
+        if let token = await auth?.usableAccessToken() {
+            await fetchAuthenticatedWallet(token: token)
+        } else {
+            await fetchPublicMarketData()
+        }
+    }
+
+    private func fetchAuthenticatedWallet(token: String) async {
+        var request = URLRequest(url: walletEndpoint)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("beyond-pay-ios", forHTTPHeaderField: "X-Beyond-App")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+                statusMessage = "Beyond ID connected (offline cache)"
+                return
+            }
+            let payload = try JSONDecoder().decode(WalletApiResponse.self, from: data)
+            guard payload.ok else { return }
+
+            if let newRewards = payload.rewards { rewards = newRewards }
+            if let newCash = payload.cashAccounts, !newCash.isEmpty { cashAccounts = newCash }
+            if let newCard = payload.cardProgram { cardProgram = newCard }
+            if let newCrypto = payload.cryptoAccounts { cryptoAccounts = newCrypto }
+            if let newTx = payload.transactions, !newTx.isEmpty { transactions = newTx }
+            if let newRate = payload.usdCadRate, newRate > 0 { usdCadRate = newRate }
+            if let newAssets = payload.marketAssets, !newAssets.isEmpty { marketAssets = newAssets }
+            if let newIdeas = payload.weeklyMicroIdeas, !newIdeas.isEmpty { weeklyMicroIdeas = newIdeas }
+            statusMessage = "Synced with Beyond ID"
+        } catch {
+            statusMessage = "Beyond ID connected (network unavailable)"
+        }
+    }
+
+    private func fetchPublicMarketData() async {
+        var request = URLRequest(url: walletEndpoint)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+                statusMessage = "Offline wallet preview"
+                return
+            }
+            let payload = try JSONDecoder().decode(WalletApiResponse.self, from: data)
+            if let newRate = payload.usdCadRate, newRate > 0 { usdCadRate = newRate }
+            if let newAssets = payload.marketAssets, !newAssets.isEmpty { marketAssets = newAssets }
+            if let newIdeas = payload.weeklyMicroIdeas, !newIdeas.isEmpty { weeklyMicroIdeas = newIdeas }
+            statusMessage = "Live market rates active (connect Beyond ID for wallet)"
+        } catch {
+            statusMessage = "Offline wallet preview"
+        }
     }
 
     func usdValue(forBits bits: Decimal) -> Decimal {
@@ -63,13 +128,24 @@ final class WalletStore: ObservableObject {
         usdValue(forBits: bits) * usdCadRate
     }
 
+    func connectBeyondID() {
+        auth?.signIn()
+    }
+
+    func disconnectBeyondID() {
+        auth?.signOut()
+        previewHasBeyondID = false
+        statusMessage = "Beyond ID disconnected"
+    }
+
     func connectBeyondIDPreview() {
-        hasBeyondID = true
-        statusMessage = "Beyond ID connected"
+        previewHasBeyondID = true
+        statusMessage = "Beyond ID preview connected"
     }
 
     func disconnectBeyondIDPreview() {
-        hasBeyondID = false
+        previewHasBeyondID = false
+        auth?.signOut()
         statusMessage = "Premium features locked"
     }
 
@@ -78,23 +154,93 @@ final class WalletStore: ObservableObject {
         let trimmedAddress = publicAddress.trimmingCharacters(in: .whitespacesAndNewlines)
         guard isSupportedPublicAddress(trimmedAddress, network: selectedNetwork) else { return }
         let label = walletLabel.trimmingCharacters(in: .whitespacesAndNewlines)
-        cryptoAccounts.insert(
-            CryptoWatchAccount(
-                id: UUID().uuidString,
-                network: selectedNetwork,
-                label: label.isEmpty ? "\(selectedNetwork.name) wallet" : label,
-                publicAddress: trimmedAddress,
-                displayBalance: "Watch-only"
-            ),
-            at: 0
+        let resolvedLabel = label.isEmpty ? "\(selectedNetwork.name) wallet" : label
+
+        let newAccount = CryptoWatchAccount(
+            id: UUID().uuidString,
+            network: selectedNetwork,
+            label: resolvedLabel,
+            publicAddress: trimmedAddress,
+            displayBalance: "Watch-only"
         )
+        cryptoAccounts.insert(newAccount, at: 0)
         walletLabel = ""
         publicAddress = ""
+
+        if let token = auth?.accessToken {
+            Task {
+                await sendCryptoMutation(action: "add_crypto", token: token, payload: [
+                    "action": "add_crypto",
+                    "network": selectedNetwork.rawValue,
+                    "public_address": trimmedAddress,
+                    "label": resolvedLabel
+                ])
+                await refresh()
+            }
+        }
     }
 
     func removeWatchOnlyWallet(_ account: CryptoWatchAccount) {
         guard hasPremiumAccess else { return }
         cryptoAccounts.removeAll { $0.id == account.id }
+
+        if let token = auth?.accessToken, let accountIdInt = Int(account.id) {
+            Task {
+                await sendCryptoMutation(action: "remove_crypto", token: token, payload: [
+                    "action": "remove_crypto",
+                    "account_id": accountIdInt
+                ])
+                await refresh()
+            }
+        }
+    }
+
+    private func sendCryptoMutation(action: String, token: String, payload: [String: Any]) async {
+        var request = URLRequest(url: walletEndpoint)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("beyond-pay-ios", forHTTPHeaderField: "X-Beyond-App")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+
+        do {
+            _ = try await URLSession.shared.data(for: request)
+        } catch {
+            // Keep local state responsive
+        }
+    }
+
+    func enrollCardProgram() async {
+        guard let token = await auth?.usableAccessToken() else { return }
+        await sendCardAction(action: "card_enroll", token: token)
+    }
+
+    func issueTestCard() async {
+        guard let token = await auth?.usableAccessToken() else { return }
+        await sendCardAction(action: "card_issue", token: token)
+    }
+
+    func syncCardProgram() async {
+        guard let token = await auth?.usableAccessToken() else { return }
+        await sendCardAction(action: "card_sync", token: token)
+    }
+
+    private func sendCardAction(action: String, token: String) async {
+        var request = URLRequest(url: walletEndpoint)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("beyond-pay-ios", forHTTPHeaderField: "X-Beyond-App")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONEncoder().encode(["action": action])
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return }
+            _ = try? JSONSerialization.jsonObject(with: data)
+            await refresh()
+        } catch {
+            // Keep current card program state
+        }
     }
 
     func isSupportedPublicAddress(_ address: String, network: CryptoNetwork) -> Bool {

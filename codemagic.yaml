@@ -285,3 +285,49 @@ workflows:
         submit_to_testflight: true
         beta_groups:
           - Internal Testers
+
+  ios-beyond-pay-mobile-testflight:
+    name: Beyond Pay Mobile iOS TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    environment:
+      vars:
+        XCODE_PROJECT: "frontend/IOS/BeyondWalletApple/Beyond Pay Mobile.xcodeproj"
+        XCODE_SCHEME: "BeyondPayMobile-iOS"
+        APPLE_TEAM_ID: "FK9QM3VUNH"
+        APP_STORE_CONNECT_KEY_IDENTIFIER: "7VMMBJ5ZPG"
+        APP_STORE_CONNECT_ISSUER_ID: "69a6de70-0000-47e3-e053-5b8c7c11a4d1"
+        APP_STORE_CONNECT_PRIVATE_KEY: |
+          -----BEGIN PRIVATE KEY-----
+          MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg309pN+SmidbeQ5hS
+          4nRGAGb0M+KiD8Pl9ju37toeDpmgCgYIKoZIzj0DAQehRANCAARBTCfXl9n0GaOK
+          Iv0qogWIexpYm3jjJRIxnLwoAjli34VXrdmHMZ3LA3mWieeaTfqgaPIcf+Auho4P
+          KTZpSEhE
+          -----END PRIVATE KEY-----
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Initialize Code Signing
+        script: |
+          xcode-project use-profiles
+      - name: Set Build Number
+        script: |
+          cd frontend/IOS/BeyondWalletApple
+          agvtool new-version -all $(($BUILD_NUMBER + 2000))
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "frontend/IOS/BeyondWalletApple/Beyond Pay Mobile.xcodeproj" \
+            --scheme "BeyondPayMobile-iOS"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers
+

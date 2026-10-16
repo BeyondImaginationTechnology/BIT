@@ -86,12 +86,12 @@ struct WalletHomeView: View {
 
                 Button {
                     if store.hasPremiumAccess {
-                        store.disconnectBeyondIDPreview()
+                        store.disconnectBeyondID()
                     } else {
-                        store.connectBeyondIDPreview()
+                        store.connectBeyondID()
                     }
                 } label: {
-                    Label(store.hasPremiumAccess ? "Disconnect preview" : "Connect Beyond ID", systemImage: store.hasPremiumAccess ? "lock.open.fill" : "key.fill")
+                    Label(store.hasPremiumAccess ? "Sign Out Beyond ID" : "Connect Beyond ID", systemImage: store.hasPremiumAccess ? "lock.open.fill" : "key.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

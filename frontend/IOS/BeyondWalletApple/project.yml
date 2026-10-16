@@ -28,10 +28,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.beyondpaymobile
         PRODUCT_MODULE_NAME: BeyondPayMobile
         PRODUCT_NAME: Beyond Pay Wallet
-        INFOPLIST_KEY_CFBundleDisplayName: Beyond Pay Wallet
-        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1,2"
     scheme:
       testTargets:
