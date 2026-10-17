@@ -31,7 +31,7 @@ target/
 **/*.avi
 **/*.wav
 **/*.mp3
-!**/dailybreath/assets/audio/ambient-calm.mp3
+!**/dailybreath/assets/audio/ambient-*.mp3
 !**/daily-stencil-video/public/audio/*.mp3
 **/assets/blender/
 **/assets/videos/*.blend
