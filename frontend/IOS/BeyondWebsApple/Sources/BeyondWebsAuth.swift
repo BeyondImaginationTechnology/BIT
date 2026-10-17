@@ -59,7 +59,7 @@ final class BeyondWebsAuth: NSObject, ObservableObject, ASWebAuthenticationPrese
 
     private var session: ASWebAuthenticationSession?
     private var verifier = ""
-    private let service = "technology.co.beyondimagination.beyondwebs"
+    private let service = "beyondwebs.technology.co.beyondimagination"
     private let account = "beyond-id-mobile-token"
     private let refreshAccount = "beyond-id-mobile-refresh-token"
     private let expiresAtKey = "beyond-webs-mobile-token-expires-at"
