@@ -43,17 +43,18 @@ function beyond_health_db(): ?PDO {
         $pdo->exec('PRAGMA journal_mode=WAL;');
         $pdo->exec("DROP TABLE IF EXISTS early_access_subscribers;");
         $pdo->exec("CREATE TABLE IF NOT EXISTS health_profiles (
-            id TEXT PRIMARY KEY,
             user_id INTEGER NOT NULL DEFAULT 0,
+            id TEXT NOT NULL,
             name TEXT NOT NULL,
             relationship TEXT NOT NULL,
             age_summary TEXT NOT NULL,
             accent TEXT NOT NULL DEFAULT 'teal',
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, id)
         );");
         $pdo->exec("CREATE TABLE IF NOT EXISTS health_logs (
-            id TEXT PRIMARY KEY,
             user_id INTEGER NOT NULL DEFAULT 0,
+            id TEXT NOT NULL,
             member_id TEXT NOT NULL,
             category TEXT NOT NULL,
             title TEXT NOT NULL,
@@ -61,11 +62,12 @@ function beyond_health_db(): ?PDO {
             attachment_label TEXT,
             metrics_json TEXT,
             logged_at TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, id)
         );");
         $pdo->exec("CREATE TABLE IF NOT EXISTS health_checkins (
-            id TEXT PRIMARY KEY,
             user_id INTEGER NOT NULL DEFAULT 0,
+            id TEXT NOT NULL,
             member_id TEXT NOT NULL,
             mood TEXT NOT NULL,
             energy INTEGER NOT NULL,
@@ -73,17 +75,19 @@ function beyond_health_db(): ?PDO {
             sleep_rating INTEGER NOT NULL,
             note TEXT,
             logged_date TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, id)
         );");
         $pdo->exec("CREATE TABLE IF NOT EXISTS health_routines (
-            id TEXT PRIMARY KEY,
             user_id INTEGER NOT NULL DEFAULT 0,
+            id TEXT NOT NULL,
             member_id TEXT NOT NULL,
             title TEXT NOT NULL,
             category TEXT NOT NULL,
             due_time TEXT NOT NULL,
             is_complete INTEGER NOT NULL DEFAULT 0,
-            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, id)
         );");
         $pdo->exec("CREATE TABLE IF NOT EXISTS health_water_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -94,6 +98,12 @@ function beyond_health_db(): ?PDO {
             logged_date TEXT NOT NULL,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );");
+        // Helpful indices for user queries
+        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_profiles_user ON health_profiles(user_id);");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_logs_user ON health_logs(user_id, logged_at);");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_checkins_user ON health_checkins(user_id, logged_date);");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_routines_user ON health_routines(user_id, member_id);");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_water_user ON health_water_logs(user_id, logged_date);");
         // Purge any legacy scaffold rows if present
         $pdo->exec("DELETE FROM health_logs WHERE id LIKE 'seed-%' OR member_id IN ('mia','zak','nana');");
         $pdo->exec("DELETE FROM health_checkins WHERE member_id IN ('mia','zak','nana');");
@@ -125,6 +135,83 @@ if (isset($_GET['api'])) {
         exit;
     }
 
+    if ($action === 'load') {
+        if (!$db) {
+            echo json_encode(['error' => 'Database unavailable', 'members' => [], 'entries' => [], 'checkins' => [], 'routines' => []]);
+            exit;
+        }
+        try {
+            $stmtM = $db->prepare("SELECT id, name, relationship, age_summary AS ageSummary, accent FROM health_profiles WHERE user_id = ? ORDER BY created_at ASC");
+            $stmtM->execute([$sessionUserId]);
+            $members = $stmtM->fetchAll();
+
+            $stmtE = $db->prepare("SELECT id, member_id AS memberID, category, title, detail, attachment_label AS attachmentLabel, metrics_json, logged_at AS date FROM health_logs WHERE user_id = ? ORDER BY logged_at DESC LIMIT 500");
+            $stmtE->execute([$sessionUserId]);
+            $entries = [];
+            while ($row = $stmtE->fetch()) {
+                if (!empty($row['metrics_json'])) {
+                    $row['metrics'] = json_decode($row['metrics_json'], true);
+                }
+                unset($row['metrics_json']);
+                $entries[] = $row;
+            }
+
+            $stmtC = $db->prepare("SELECT id, member_id AS memberID, mood, energy, stress, sleep_rating AS sleepRating, note, logged_date AS date FROM health_checkins WHERE user_id = ? ORDER BY logged_date DESC LIMIT 120");
+            $stmtC->execute([$sessionUserId]);
+            $checkins = $stmtC->fetchAll();
+
+            $stmtR = $db->prepare("SELECT id, member_id AS memberID, title, category, due_time AS dueTime, is_complete AS isComplete FROM health_routines WHERE user_id = ? ORDER BY due_time ASC");
+            $stmtR->execute([$sessionUserId]);
+            $routines = [];
+            while ($row = $stmtR->fetch()) {
+                $row['isComplete'] = (bool)$row['isComplete'];
+                $routines[] = $row;
+            }
+
+            echo json_encode([
+                'success' => true,
+                'user_id' => $sessionUserId,
+                'members' => $members,
+                'entries' => $entries,
+                'checkins' => $checkins,
+                'routines' => $routines
+            ]);
+            exit;
+        } catch (Throwable $t) {
+            http_response_code(500);
+            echo json_encode(['error' => $t->getMessage()]);
+            exit;
+        }
+    }
+
+    if ($action === 'clear' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if ($sessionUserId <= 0) {
+            // Guest session: signal client clear
+            echo json_encode(['cleared' => true, 'guest' => true]);
+            exit;
+        }
+        if ($db) {
+            try {
+                $db->beginTransaction();
+                $db->prepare("DELETE FROM health_profiles WHERE user_id = ?")->execute([$sessionUserId]);
+                $db->prepare("DELETE FROM health_logs WHERE user_id = ?")->execute([$sessionUserId]);
+                $db->prepare("DELETE FROM health_checkins WHERE user_id = ?")->execute([$sessionUserId]);
+                $db->prepare("DELETE FROM health_routines WHERE user_id = ?")->execute([$sessionUserId]);
+                $db->prepare("DELETE FROM health_water_logs WHERE user_id = ?")->execute([$sessionUserId]);
+                $db->commit();
+                echo json_encode(['cleared' => true, 'user_id' => $sessionUserId]);
+                exit;
+            } catch (Throwable $t) {
+                if ($db->inTransaction()) $db->rollBack();
+                http_response_code(500);
+                echo json_encode(['cleared' => false, 'error' => $t->getMessage()]);
+                exit;
+            }
+        }
+        echo json_encode(['cleared' => true]);
+        exit;
+    }
+
     if ($action === 'sync' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $input = json_decode((string)file_get_contents('php://input'), true);
         if (!$input || !is_array($input)) {
@@ -137,9 +224,10 @@ if (isset($_GET['api'])) {
             try {
                 $db->beginTransaction();
                 if (!empty($input['members']) && is_array($input['members'])) {
-                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_profiles (id, name, relationship, age_summary, accent) VALUES (?, ?, ?, ?, ?)");
+                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_profiles (user_id, id, name, relationship, age_summary, accent) VALUES (?, ?, ?, ?, ?, ?)");
                     foreach ($input['members'] as $m) {
                         $stmt->execute([
+                            $sessionUserId,
                             (string)($m['id'] ?? 'self'),
                             (string)($m['name'] ?? 'Me'),
                             (string)($m['relationship'] ?? 'You'),
@@ -149,10 +237,11 @@ if (isset($_GET['api'])) {
                     }
                 }
                 if (!empty($input['checkins']) && is_array($input['checkins'])) {
-                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_checkins (id, member_id, mood, energy, stress, sleep_rating, note, logged_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_checkins (user_id, id, member_id, mood, energy, stress, sleep_rating, note, logged_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
                     foreach ($input['checkins'] as $c) {
                         $dateStr = substr((string)($c['date'] ?? $c['at'] ?? date('c')), 0, 10);
                         $stmt->execute([
+                            $sessionUserId,
                             (string)($c['id'] ?? uniqid('c_')),
                             (string)($c['memberID'] ?? 'self'),
                             (string)($c['mood'] ?? 'Grounded'),
@@ -165,9 +254,10 @@ if (isset($_GET['api'])) {
                     }
                 }
                 if (!empty($input['entries']) && is_array($input['entries'])) {
-                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_logs (id, member_id, category, title, detail, attachment_label, metrics_json, logged_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_logs (user_id, id, member_id, category, title, detail, attachment_label, metrics_json, logged_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
                     foreach ($input['entries'] as $entry) {
                         $stmt->execute([
+                            $sessionUserId,
                             (string)($entry['id'] ?? uniqid('log_')),
                             (string)($entry['memberID'] ?? 'self'),
                             (string)($entry['category'] ?? 'Body'),
@@ -179,8 +269,22 @@ if (isset($_GET['api'])) {
                         ]);
                     }
                 }
+                if (!empty($input['routines']) && is_array($input['routines'])) {
+                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_routines (user_id, id, member_id, title, category, due_time, is_complete) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                    foreach ($input['routines'] as $rt) {
+                        $stmt->execute([
+                            $sessionUserId,
+                            (string)($rt['id'] ?? uniqid('rt_')),
+                            (string)($rt['memberID'] ?? 'self'),
+                            (string)($rt['title'] ?? 'Routine'),
+                            (string)($rt['category'] ?? 'Care'),
+                            (string)($rt['dueTime'] ?? '8:00 AM'),
+                            !empty($rt['isComplete']) ? 1 : 0
+                        ]);
+                    }
+                }
                 $db->commit();
-                echo json_encode(['synced' => true, 'timestamp' => gmdate('c')]);
+                echo json_encode(['synced' => true, 'timestamp' => gmdate('c'), 'user_id' => $sessionUserId]);
                 exit;
             } catch (Throwable $t) {
                 if ($db->inTransaction()) $db->rollBack();
@@ -199,8 +303,9 @@ if (isset($_GET['api'])) {
         $out = fopen('php://output', 'w');
         fputcsv($out, ['ID', 'Member', 'Category', 'Title', 'Detail', 'Date']);
         if ($db) {
-            $rows = $db->query("SELECT id, member_id, category, title, detail, logged_at FROM health_logs ORDER BY logged_at DESC LIMIT 500")->fetchAll();
-            foreach ($rows as $r) {
+            $stmtExp = $db->prepare("SELECT id, member_id, category, title, detail, logged_at FROM health_logs WHERE user_id = ? ORDER BY logged_at DESC LIMIT 1000");
+            $stmtExp->execute([$sessionUserId]);
+            while ($r = $stmtExp->fetch()) {
                 fputcsv($out, [$r['id'], $r['member_id'], $r['category'], $r['title'], $r['detail'], $r['logged_at']]);
             }
         }
@@ -652,10 +757,11 @@ if (isset($_GET['api'])) {
     <span>Beyond Health</span>
     <span class="badge-v1">v1.0 Mind + Body + Family</span>
   </div>
-  <div style="display:flex;gap:10px;align-items:center;">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
     <button class="secondary" id="btnOpenOnboarding">Setup Wizard</button>
     <button class="secondary" id="btnExportJson">Export JSON</button>
     <a href="?api=export_csv" class="secondary" style="text-decoration:none;display:inline-block;">Export CSV</a>
+    <button class="secondary" id="btnClearAllData" style="color:var(--rose);border-color:rgba(239,68,68,0.4);" title="Erase health data for this profile">Delete My Data</button>
   </div>
 </div>
 
@@ -1220,9 +1326,30 @@ function persistState() {
     body: JSON.stringify({
       members: appState.members,
       entries: appState.entries,
-      checkins: appState.checkins
+      checkins: appState.checkins,
+      routines: appState.routines
     })
   }).catch(() => {});
+}
+
+// Hydrate from backend database if local state is empty
+async function hydrateFromBackendIfEmpty() {
+  if (appState.members && appState.members.length > 0) return;
+  try {
+    const res = await fetch('?api=load');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.success && Array.isArray(data.members) && data.members.length > 0) {
+      appState.members = data.members;
+      appState.entries = Array.isArray(data.entries) ? data.entries : [];
+      appState.checkins = Array.isArray(data.checkins) ? data.checkins : [];
+      appState.routines = Array.isArray(data.routines) ? data.routines : [];
+      appState.onboarded = true;
+      appState.selectedMemberID = appState.members[0].id;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      render();
+    }
+  } catch (err) {}
 }
 
 const $ = s => document.querySelector(s);
@@ -1746,6 +1873,24 @@ $('#btnExportJson').onclick = () => {
   a.remove();
 };
 
+// Delete / Clear All Health Data (Privacy Compliance)
+const btnClearAll = $('#btnClearAllData');
+if (btnClearAll) {
+  btnClearAll.onclick = async () => {
+    if (!confirm('Are you sure you want to permanently delete all your health logs, profiles, check-ins, and routines? This action cannot be undone.')) {
+      return;
+    }
+    try {
+      await fetch('?api=clear', { method: 'POST' });
+    } catch (e) {}
+    localStorage.removeItem(STORAGE_KEY);
+    appState = JSON.parse(JSON.stringify(cleanInitialState));
+    showToast('All health data has been permanently deleted.');
+    render();
+    openOnboarding();
+  };
+}
+
 // Member creation
 $('#btnOpenAddMember').onclick = () => {
   const name = prompt('Enter profile name:');
@@ -1980,6 +2125,7 @@ window.deleteRoutine = id => {
 
 // Initial Render
 render();
+hydrateFromBackendIfEmpty();
 </script>
 </body>
 </html>

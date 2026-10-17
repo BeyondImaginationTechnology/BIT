@@ -442,6 +442,20 @@ final class HealthStore: ObservableObject {
         }
         return string
     }
+
+    func deleteAllHealthData() {
+        members = []
+        entries = []
+        routines = []
+        checkins = []
+        waterByDay = [:]
+        workouts = HealthWorkoutCatalog.defaults
+        hasCompletedOnboarding = false
+        selectedMemberID = ""
+        if !inMemoryOnly {
+            try? FileManager.default.removeItem(at: storageFileURL)
+        }
+    }
 }
 
 enum HealthWorkoutCatalog {

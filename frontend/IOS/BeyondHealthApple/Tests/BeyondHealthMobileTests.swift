@@ -112,4 +112,36 @@ final class BeyondHealthMobileTests: XCTestCase {
         store.logSmokeQuestionnaire(count: 0, trigger: "Deep breath instead", feelingUrge: 1)
         XCTAssertTrue(store.entries.first?.title.contains("Smoke-Free") == true)
     }
+
+    @MainActor
+    func testDeleteAllHealthDataResetsStateAndStorage() {
+        let store = HealthStore(inMemoryOnly: true)
+        store.completeOnboarding(primaryName: "Greg", ageSummary: "Adult", accent: .teal)
+        store.addEntry(category: .body, title: "Blood pressure check", detail: "118/76")
+        store.saveCheckin(mood: "Balanced", energy: 4, stress: 1, sleepRating: 4)
+
+        XCTAssertFalse(store.members.isEmpty)
+        XCTAssertFalse(store.entries.isEmpty)
+        XCTAssertFalse(store.routines.isEmpty)
+        XCTAssertTrue(store.hasCompletedOnboarding)
+
+        store.deleteAllHealthData()
+
+        XCTAssertTrue(store.members.isEmpty)
+        XCTAssertTrue(store.entries.isEmpty)
+        XCTAssertTrue(store.routines.isEmpty)
+        XCTAssertTrue(store.checkins.isEmpty)
+        XCTAssertFalse(store.hasCompletedOnboarding)
+        XCTAssertEqual(store.selectedMemberID, "")
+    }
+
+    @MainActor
+    func testExportJSONOutput() {
+        let store = HealthStore(inMemoryOnly: true)
+        store.completeOnboarding(primaryName: "Taylor", ageSummary: "Adult", accent: .rose)
+        let json = store.exportJSON()
+
+        XCTAssertTrue(json.contains("Taylor"))
+        XCTAssertTrue(json.contains("hasCompletedOnboarding"))
+    }
 }

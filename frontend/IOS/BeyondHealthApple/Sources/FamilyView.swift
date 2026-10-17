@@ -5,6 +5,7 @@ struct FamilyView: View {
     @State private var showingAddMemberSheet = false
     @State private var showingAddRoutineSheet = false
     @State private var memberToEdit: FamilyMember? = nil
+    @State private var showingDeleteConfirmationAlert = false
 
     var body: some View {
         HealthScreen(title: "Family") {
@@ -157,9 +158,9 @@ struct FamilyView: View {
                 }
             }
 
-            // Data Portability / Export
+            // Data Portability / Export & Privacy Deletion
             HealthPanel {
-                HealthEyebrow(text: "Data Portability & Backup")
+                HealthEyebrow(text: "Data Portability & Privacy")
                 Text("Your health logs, check-ins, and family profiles are saved privately on this device.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -172,7 +173,30 @@ struct FamilyView: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(Color.healthTeal)
+
+                Button(role: .destructive) {
+                    showingDeleteConfirmationAlert = true
+                } label: {
+                    Label("Delete All Health Data", systemImage: "trash.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                }
+                .buttonStyle(.bordered)
+                .tint(Color.healthRose)
             }
+        }
+        .confirmationDialog(
+            "Permanently Delete Health Data?",
+            isPresented: $showingDeleteConfirmationAlert,
+            titleVisibility: .visible
+        ) {
+            Button("Delete Everything", role: .destructive) {
+                store.deleteAllHealthData()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This will immediately erase all profiles, logs, check-ins, and daily routines from this device. This cannot be undone.")
         }
         .sheet(isPresented: $showingAddMemberSheet) {
             AddMemberSheet()
