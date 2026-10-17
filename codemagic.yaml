@@ -84,15 +84,20 @@ workflows:
           archive_path="$CM_BUILD_DIR/frontend/IOS/StartCPDeployer/build/ios/xcarchive/StartCPDeployer.xcarchive"
           export_path="$CM_BUILD_DIR/frontend/IOS/StartCPDeployer/build/ios/ipa"
           rm -rf "$archive_path" "$export_path"
-          mkdir -p "$(dirname "$archive_path")" "$export_path"
-          xcodebuild archive \
+          mkdir -p "$(dirname "$archive_path")" "$export_path" /tmp/xcodebuild_logs
+          if ! xcodebuild archive \
             -project "StartCPDeployer.xcodeproj" \
             -scheme "StartCPDeployer" \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$archive_path" \
             SWIFT_ENABLE_EXPLICIT_MODULES=NO \
-            COMPILER_INDEX_STORE_ENABLE=NO
+            ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee /tmp/xcodebuild_logs/archive.log; then
+            echo "=== XCODEBUILD ERROR SUMMARY ==="
+            grep -E "error:|fatal error:|warning:" /tmp/xcodebuild_logs/archive.log | tail -n 40 || true
+            exit 65
+          fi
           xcodebuild -exportArchive \
             -archivePath "$archive_path" \
             -exportPath "$export_path" \
