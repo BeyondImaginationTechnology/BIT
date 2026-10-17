@@ -36,7 +36,6 @@ struct RootView: View {
                     navigationRow(.home, title: "Home", symbol: "house.fill", subtitle: "Your daily space")
                     navigationRow(.today, title: "Today", symbol: "sun.max.fill", subtitle: "A steady beginning")
                     navigationRow(.scripture, title: "Scripture", symbol: "book.closed.fill", subtitle: "Read and reflect")
-                    navigationRow(.chat, title: "Chat", symbol: "bubble.left.and.bubble.right.fill", subtitle: "Ask your faith guide")
                     navigationRow(.academy, title: "Academy", symbol: "graduationcap.fill", subtitle: "Learn at your pace")
                     navigationRow(.trivia, title: "Trivia", symbol: "questionmark.circle.fill", subtitle: "Reflect and learn")
                     navigationRow(.breathe, title: "Breathe", symbol: "wind", subtitle: "Find your next breath")
@@ -196,6 +195,7 @@ private struct DailyBreathHomeView: View {
                         .background(selectedTheme.primary.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
                 }
                 .buttonStyle(.plain)
+                DailyBreathTVPlayerCard()
                 ScriptureContinueReadingLink()
                 NavigationLink { ScriptureLibraryView() } label: {
                     Label("Explore Scripture", systemImage: "book.closed.fill")

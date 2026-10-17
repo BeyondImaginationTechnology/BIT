@@ -27,36 +27,9 @@ struct ScriptureLibraryView: View {
         UserDefaults.standard.string(forKey: ScriptureResumeKeys.tradition) == tradition.rawValue
             && UserDefaults.standard.string(forKey: ScriptureResumeKeys.edition) == edition.rawValue
     }
-    private var editionBinding: Binding<String> {
-        Binding {
-            edition.id
-        } set: { value in
-            switch tradition {
-            case .bible: bibleEditionID = value
-            case .torah: torahEditionID = value
-            case .quran: quranEditionID = value
-            }
-        }
-    }
 
     var body: some View {
         List {
-            Section {
-                Picker("Language & edition", selection: editionBinding) {
-                    ForEach(ScriptureEdition.options(for: tradition)) { item in
-                        Text(item.displayName).tag(item.id)
-                    }
-                }
-                .pickerStyle(.menu)
-            }
-
-            Section("Daily Breath Chat") {
-                Text("Ask your selected faith guide about Daily Breath or this sacred-text tradition.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                scriptureGuideLink(.init(tradition: tradition))
-            }
-
             if store.isBibleLoading {
                 ProgressView("Loading sacred texts…")
                     .frame(maxWidth: .infinity)
@@ -64,7 +37,7 @@ struct ScriptureLibraryView: View {
                 ContentUnavailableView {
                     Label("Text unavailable", systemImage: "book.closed")
                 } description: {
-                    Text("The local text could not be loaded. Choose another edition or try loading it again.")
+                    Text("The local text could not be loaded. Choose another edition or try loading it again in Settings.")
                 } actions: {
                     Button("Try Again") {
                         Task { await store.reloadScriptureEdition(edition) }
@@ -72,6 +45,7 @@ struct ScriptureLibraryView: View {
                     .buttonStyle(.borderedProminent)
                 }
             } else if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                overview
                 if lastReadMatches, let code = UserDefaults.standard.string(forKey: ScriptureResumeKeys.book),
                    let chapterNumber = UserDefaults.standard.object(forKey: ScriptureResumeKeys.chapter) as? Int,
                    let chapter = library.chapter(bookCode: code, number: chapterNumber) {
@@ -85,7 +59,6 @@ struct ScriptureLibraryView: View {
                         .accessibilityHint("Reopens the last chapter you read in this translation")
                     }
                 }
-                overview
                 ForEach(library.books) { book in
                     NavigationLink {
                         SacredTextBookView(book: book)
@@ -150,17 +123,6 @@ struct ScriptureLibraryView: View {
         }
         .scrollContentBackground(.hidden)
         .background(DailyBreathThemeBackground(theme: theme))
-    }
-
-    private func scriptureGuideLink(_ guide: JaguarScriptureChatView.ScriptureGuide) -> some View {
-        NavigationLink(destination: JaguarScriptureChatView(guide: guide)) {
-            Label(guide.name, systemImage: guide.icon)
-                .font(.caption.bold())
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 9)
-        }
-        .buttonStyle(.borderedProminent)
-        .accessibilityLabel("Chat with \(guide.name) in Daily Breath")
     }
 
     private var overview: some View {

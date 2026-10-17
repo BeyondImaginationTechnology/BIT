@@ -7,8 +7,45 @@ struct SettingsAboutView: View {
     @AppStorage("selectedFaithTradition") private var traditionID = FaithTradition.bible.id
     @AppStorage("dailyBreathLanguage") private var languageID = DailyBreathLanguage.english.rawValue
     @AppStorage("encryptedICloudSyncEnabled") private var encryptedICloudSyncEnabled = false
+    @AppStorage("scriptureEdition.bible") private var bibleEditionID = ScriptureEdition.bibleEnglish.id
+    @AppStorage("scriptureEdition.torah") private var torahEditionID = ScriptureEdition.torahHebrew.id
+    @AppStorage("scriptureEdition.quran") private var quranEditionID = ScriptureEdition.quranArabic.id
     @State private var showingDeleteConfirmation = false
     @State private var isRequestingDeletion = false
+
+    private var selectedTradition: FaithTradition {
+        FaithTradition(rawValue: traditionID) ?? .bible
+    }
+
+    private var currentEdition: ScriptureEdition {
+        let saved: String
+        switch selectedTradition {
+        case .bible: saved = bibleEditionID
+        case .torah: saved = torahEditionID
+        case .quran: saved = quranEditionID
+        }
+        let value = ScriptureEdition(rawValue: saved) ?? ScriptureEdition.defaultEdition(for: selectedTradition)
+        return value.tradition == selectedTradition ? value : ScriptureEdition.defaultEdition(for: selectedTradition)
+    }
+
+    private var editionBinding: Binding<String> {
+        Binding {
+            currentEdition.id
+        } set: { value in
+            switch selectedTradition {
+            case .bible: bibleEditionID = value
+            case .torah: torahEditionID = value
+            case .quran: quranEditionID = value
+            }
+            Task {
+                if let edition = ScriptureEdition(rawValue: value) {
+                    await store.loadScriptureEdition(edition)
+                }
+                store.publishSelectedFaithContent()
+                await store.refreshToday()
+            }
+        }
+    }
 
     private var versionText: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
@@ -36,7 +73,12 @@ struct SettingsAboutView: View {
                         Label(tradition.name, systemImage: tradition.symbolName).tag(tradition.id)
                     }
                 }
-                Text("This choice sets Today, Scripture, Chat, Academy, Daily Breath TV, and your widget reading.")
+                Picker("Language & edition", selection: editionBinding) {
+                    ForEach(ScriptureEdition.options(for: selectedTradition)) { item in
+                        Text(item.displayName).tag(item.id)
+                    }
+                }
+                Text("This choice sets Today, Scripture, Academy, Daily Breath TV, and your widget reading.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

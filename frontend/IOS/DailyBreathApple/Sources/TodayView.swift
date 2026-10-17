@@ -4,7 +4,7 @@ import CryptoKit
 import SwiftUI
 import UIKit
 
-private enum DailyBreathTVProgramming: String, CaseIterable, Identifiable {
+enum DailyBreathTVProgramming: String, CaseIterable, Identifiable {
     case full
     case christian
     case muslim
@@ -52,11 +52,11 @@ private enum DailyBreathTVProgramming: String, CaseIterable, Identifiable {
     }
 }
 
-private struct DailyBreathTVRotation: Decodable {
+struct DailyBreathTVRotation: Decodable {
     let episodes: [DailyBreathTVEpisode]
 }
 
-private struct DailyBreathTVEpisode: Decodable {
+struct DailyBreathTVEpisode: Decodable {
     let id: String
     let title: String
     let videoURL: String
@@ -70,7 +70,7 @@ private struct DailyBreathTVEpisode: Decodable {
     }
 }
 
-private struct DailyBreathTVAiring: Decodable {
+struct DailyBreathTVAiring: Decodable {
     let start: String
     let end: String
 }
@@ -92,11 +92,6 @@ struct TodayView: View {
     @State private var narrationMessage: String?
     @State private var narrationTask: Task<Void, Never>?
     @State private var narrationRequestID = UUID()
-    @AppStorage("dailyBreathTVProgramming") private var tvProgrammingID = DailyBreathTVProgramming.full.id
-    @State private var tvPlayer = AVPlayer()
-    @State private var tvPreviewTitle = "Loading Daily Breath TV…"
-    @State private var tvPreviewError: String?
-    @State private var tvMuted = true
 
     private var selectedTheme: DailyBreathTheme {
         DailyBreathTheme(id: selectedThemeID)
@@ -123,13 +118,6 @@ struct TodayView: View {
         case .quran:
             store.contentLocale(for: .quran, editionID: quranEditionID)
         }
-    }
-
-    private var tvProgramming: DailyBreathTVProgramming {
-        let saved = DailyBreathTVProgramming(rawValue: tvProgrammingID) ?? .full
-        return DailyBreathTVProgramming.options(for: selectedTradition).contains(saved)
-            ? saved
-            : DailyBreathTVProgramming.program(for: selectedTradition)
     }
 
     private var todayShareURL: URL {
@@ -171,7 +159,6 @@ struct TodayView: View {
                 Menu {
                     Button { onNavigate(.home) } label: { Label("Home", systemImage: "house.fill") }
                     Button { onNavigate(.scripture) } label: { Label("Scripture", systemImage: "book.closed.fill") }
-                    Button { onNavigate(.chat) } label: { Label("Chat", systemImage: "bubble.left.and.bubble.right.fill") }
                     Button { onNavigate(.academy) } label: { Label("Academy", systemImage: "graduationcap.fill") }
                     Button { onNavigate(.trivia) } label: { Label("Trivia", systemImage: "questionmark.circle.fill") }
                     Button { onNavigate(.breathe) } label: { Label("Breathe", systemImage: "wind") }
@@ -189,10 +176,6 @@ struct TodayView: View {
         }
         .onChange(of: traditionID) { _, _ in
             stopNarration()
-            tvProgrammingID = DailyBreathTVProgramming.program(for: selectedTradition).id
-            Task {
-                await loadDailyBreathTVPreview()
-            }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else {
@@ -249,135 +232,7 @@ struct TodayView: View {
     }
 
     private var dailyBreathTVPlayer: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label("Daily Breath TV", systemImage: "play.tv.fill")
-                    .font(.headline.weight(.bold))
-                Spacer()
-                Link("Open channel", destination: Self.dailyBreathTVChannelURL)
-                    .font(.subheadline.weight(.semibold))
-            }
-            if tvPreviewError == nil {
-                VideoPlayer(player: tvPlayer)
-                    .frame(minHeight: 190)
-                    .clipShape(RoundedRectangle(cornerRadius: 18))
-                    .accessibilityLabel("Daily Breath TV preview")
-            }
-            if let tvPreviewError {
-                Text(tvPreviewError)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text(tvPreviewTitle)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
-            }
-            Menu {
-                ForEach(DailyBreathTVProgramming.options(for: selectedTradition)) { programming in
-                    Button {
-                        tvProgrammingID = programming.id
-                    } label: {
-                        Label(programming.title, systemImage: programming == tvProgramming ? "checkmark" : "circle")
-                    }
-                }
-            } label: {
-                Label(tvProgramming.title, systemImage: "checklist")
-                    .font(.subheadline.weight(.semibold))
-            }
-            .accessibilityLabel("Daily Breath TV programming")
-            .accessibilityHint("Choose full programming or programming for your selected sacred-text tradition.")
-            if tvPreviewError == nil {
-                Button {
-                    tvMuted.toggle()
-                    tvPlayer.isMuted = tvMuted
-                } label: {
-                    Label(tvMuted ? "Turn on channel audio" : "Mute channel audio", systemImage: tvMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                }
-                .buttonStyle(.bordered)
-            }
-        }
-        .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
-        .task(id: "\(tvProgramming.id)-\(traditionID)") { await loadDailyBreathTVPreview() }
-        .onDisappear { tvPlayer.pause() }
-    }
-
-    @MainActor
-    private func loadDailyBreathTVPreview() async {
-        tvPlayer.pause()
-        tvPreviewError = nil
-        tvPreviewTitle = "Loading \(tvProgramming.title)…"
-        do {
-            let (data, response) = try await URLSession.shared.data(from: Self.dailyBreathTVRotationURL)
-            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-                throw DailyBreathAPIError.badResponse
-            }
-            let episodes = try JSONDecoder().decode(DailyBreathTVRotation.self, from: data).episodes
-            let episode = activeEpisode(from: episodes, at: Date())
-            guard let episode,
-                  let url = URL(string: episode.videoURL, relativeTo: Self.dailyBreathTVBaseURL) else {
-                tvPreviewTitle = "No \(tvProgramming.title.lowercased()) is live right now. All times are Pacific."
-                tvPreviewError = "The next scheduled \(selectedTradition.name) Daily Breath TV block will appear here."
-                return
-            }
-            tvPlayer.replaceCurrentItem(with: AVPlayerItem(url: url))
-            tvPlayer.isMuted = tvMuted
-            tvPlayer.play()
-            tvPreviewTitle = episode.title
-        } catch {
-            tvPreviewError = "The selected channel preview is unavailable. Open the channel to try again."
-        }
-    }
-
-    private func activeEpisode(from episodes: [DailyBreathTVEpisode], at date: Date) -> DailyBreathTVEpisode? {
-        let matching = episodes.filter { episode in
-            let episodeTradition = episode.tradition ?? inferredTradition(for: episode)
-            guard let episodeTradition else { return false }
-            if let programTradition = tvProgramming.tradition {
-                guard episodeTradition == programTradition.id,
-                      episode.programming == tvProgramming.id else { return false }
-            }
-            return episodeIsForCurrentDay(episode, at: date) && isAiring(episode, at: date)
-        }
-        guard !matching.isEmpty else { return nil }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "America/Vancouver") ?? .current
-        let minute = (calendar.component(.hour, from: date) * 60) + calendar.component(.minute, from: date)
-        return matching[minute % matching.count]
-    }
-
-    private func inferredTradition(for episode: DailyBreathTVEpisode) -> String? {
-        if episode.id.hasPrefix("daily-bible-") { return FaithTradition.bible.id }
-        if episode.id.hasPrefix("daily-torah-") { return FaithTradition.torah.id }
-        if episode.id.hasPrefix("daily-quran-") { return FaithTradition.quran.id }
-        return nil
-    }
-
-    private func episodeIsForCurrentDay(_ episode: DailyBreathTVEpisode, at date: Date) -> Bool {
-        let datePattern = #"\d{4}-\d{2}-\d{2}"#
-        guard let range = episode.id.range(of: datePattern, options: .regularExpression) else { return false }
-        var formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.timeZone = TimeZone(identifier: "America/Vancouver") ?? .current
-        formatter.dateFormat = "yyyy-MM-dd"
-        return String(episode.id[range]) == formatter.string(from: date)
-    }
-
-    private func isAiring(_ episode: DailyBreathTVEpisode, at date: Date) -> Bool {
-        guard let airings = episode.airings, !airings.isEmpty else { return false }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "America/Vancouver") ?? .current
-        let current = (calendar.component(.hour, from: date) * 60) + calendar.component(.minute, from: date)
-        return airings.contains { airing in
-            guard let start = Self.minutes(for: airing.start), let end = Self.minutes(for: airing.end) else { return false }
-            return start <= end ? (current >= start && current < end) : (current >= start || current < end)
-        }
-    }
-
-    private static func minutes(for time: String) -> Int? {
-        let parts = time.split(separator: ":").compactMap { Int($0) }
-        guard parts.count == 2, (0..<24).contains(parts[0]), (0..<60).contains(parts[1]) else { return nil }
-        return (parts[0] * 60) + parts[1]
+        DailyBreathTVPlayerCard()
     }
 
 
@@ -1390,5 +1245,136 @@ private struct WeeklyChallengeView: View {
         .navigationTitle("Weekly Challenge")
         .scrollContentBackground(.hidden)
         .background(DailyBreathThemeBackground(theme: selectedTheme))
+    }
+}
+
+struct DailyBreathTVPlayerCard: View {
+    @AppStorage("selectedFaithTradition") private var traditionID = FaithTradition.bible.id
+    @AppStorage("dailyBreathTVProgramming") private var tvProgrammingID = DailyBreathTVProgramming.full.id
+    @State private var tvPlayer = AVPlayer()
+    @State private var tvPreviewTitle = "Loading Daily Breath TV…"
+    @State private var tvMuted = true
+
+    private var selectedTradition: FaithTradition {
+        FaithTradition(rawValue: traditionID) ?? .bible
+    }
+
+    private var tvProgramming: DailyBreathTVProgramming {
+        let saved = DailyBreathTVProgramming(rawValue: tvProgrammingID) ?? .full
+        return DailyBreathTVProgramming.options(for: selectedTradition).contains(saved)
+            ? saved
+            : DailyBreathTVProgramming.program(for: selectedTradition)
+    }
+
+    private static let dailyBreathTVChannelURL = URL(string: "https://beyondimagination.co.technology/beyond-tv/channel.php?slug=mrbeast-tv")!
+    private static let dailyBreathTVBaseURL = URL(string: "https://beyondimagination.co.technology")!
+    private static let dailyBreathTVRotationURL = URL(string: "https://beyondimagination.co.technology/dailybreath/assets/videos/daily-breath-tv/rotation.json")!
+    private static let fallbackVideoURL = URL(string: "https://beyondimagination.co.technology/dailybreath/assets/videos/daily-breath-tv/daily-breath-story.mp4")!
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Daily Breath TV", systemImage: "play.tv.fill")
+                    .font(.headline.weight(.bold))
+                Spacer()
+                Link("Open channel", destination: Self.dailyBreathTVChannelURL)
+                    .font(.subheadline.weight(.semibold))
+            }
+
+            VideoPlayer(player: tvPlayer)
+                .frame(minHeight: 195)
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .accessibilityLabel("Daily Breath TV player")
+
+            Text(tvPreviewTitle)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+
+            HStack {
+                Menu {
+                    ForEach(DailyBreathTVProgramming.options(for: selectedTradition)) { programming in
+                        Button {
+                            tvProgrammingID = programming.id
+                        } label: {
+                            Label(programming.title, systemImage: programming == tvProgramming ? "checkmark" : "circle")
+                        }
+                    }
+                } label: {
+                    Label(tvProgramming.title, systemImage: "checklist")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .accessibilityLabel("Daily Breath TV programming")
+                .accessibilityHint("Choose full programming or programming for your selected sacred-text tradition.")
+
+                Spacer()
+
+                Button {
+                    tvMuted.toggle()
+                    tvPlayer.isMuted = tvMuted
+                } label: {
+                    Label(tvMuted ? "Turn on audio" : "Mute audio", systemImage: tvMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+        .padding(16)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+        .task(id: "\(tvProgramming.id)-\(traditionID)") {
+            await loadDailyBreathTVPreview()
+        }
+        .onChange(of: traditionID) { _, _ in
+            tvProgrammingID = DailyBreathTVProgramming.program(for: selectedTradition).id
+            Task { await loadDailyBreathTVPreview() }
+        }
+        .onDisappear {
+            tvPlayer.pause()
+        }
+    }
+
+    @MainActor
+    private func loadDailyBreathTVPreview() async {
+        tvPreviewTitle = "Loading \(tvProgramming.title)…"
+        do {
+            let (data, response) = try await URLSession.shared.data(from: Self.dailyBreathTVRotationURL)
+            if let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+               let episodes = try? JSONDecoder().decode(DailyBreathTVRotation.self, from: data).episodes,
+               let episode = activeEpisode(from: episodes, at: Date()),
+               let url = URL(string: episode.videoURL, relativeTo: Self.dailyBreathTVBaseURL) {
+                tvPlayer.replaceCurrentItem(with: AVPlayerItem(url: url))
+                tvPlayer.isMuted = tvMuted
+                tvPlayer.play()
+                tvPreviewTitle = episode.title
+                return
+            }
+        } catch {}
+
+        tvPlayer.replaceCurrentItem(with: AVPlayerItem(url: Self.fallbackVideoURL))
+        tvPlayer.isMuted = tvMuted
+        tvPlayer.play()
+        tvPreviewTitle = "\(selectedTradition.name) · Daily Breath TV"
+    }
+
+    private func activeEpisode(from episodes: [DailyBreathTVEpisode], at date: Date) -> DailyBreathTVEpisode? {
+        let matchingTradition = episodes.filter { episode in
+            let episodeTradition = episode.tradition ?? inferredTradition(for: episode)
+            guard let episodeTradition else { return false }
+            if let programTradition = tvProgramming.tradition {
+                return episodeTradition == programTradition.id
+            }
+            return true
+        }
+        let pool = matchingTradition.isEmpty ? episodes : matchingTradition
+        guard !pool.isEmpty else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Vancouver") ?? .current
+        let minute = (calendar.component(.hour, from: date) * 60) + calendar.component(.minute, from: date)
+        return pool[minute % pool.count]
+    }
+
+    private func inferredTradition(for episode: DailyBreathTVEpisode) -> String? {
+        if episode.id.hasPrefix("daily-bible-") || episode.id.contains("bible") { return FaithTradition.bible.id }
+        if episode.id.hasPrefix("daily-torah-") || episode.id.contains("torah") { return FaithTradition.torah.id }
+        if episode.id.hasPrefix("daily-quran-") || episode.id.contains("quran") { return FaithTradition.quran.id }
+        return nil
     }
 }
