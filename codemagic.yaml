@@ -294,27 +294,59 @@ workflows:
   ios-beyond-baby-names-testflight:
     name: Beyond Baby Names iOS TestFlight
     max_build_duration: 60
-    instance_type: mac_mini_m1
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: beyond-apple-api
     environment:
       vars:
-        XCODE_PROJECT: "frontend/IOS/BeyondBabyNamesApple/BeyondBabyNames.xcodeproj"
-        XCODE_SCHEME: "BeyondBabyNames"
         APPLE_TEAM_ID: "FK9QM3VUNH"
-        APP_STORE_CONNECT_KEY_IDENTIFIER: "7VMMBJ5ZPG"
-        APP_STORE_CONNECT_ISSUER_ID: "69a6de70-0000-47e3-e053-5b8c7c11a4d1"
-        APP_STORE_CONNECT_PRIVATE_KEY: |
+        CERTIFICATE_PRIVATE_KEY: |
           -----BEGIN PRIVATE KEY-----
-          MIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg309pN+SmidbeQ5hS
-          4nRGAGb0M+KiD8Pl9ju37toeDpmgCgYIKoZIzj0DAQehRANCAARBTCfXl9n0GaOK
-          Iv0qogWIexpYm3jjJRIxnLwoAjli34VXrdmHMZ3LA3mWieeaTfqgaPIcf+Auho4P
-          KTZpSEhE
+          MIIEuwIBADANBgkqhkiG9w0BAQEFAASCBKUwggShAgEAAoIBAQCukJmJ2a10QaZA
+          d6mV2GPqjDaScJymoiOsGVUk1gGCVfcusQg5ofoX/TYHRrllIddO6KjNXcg/qXYw
+          fKHGi9f2VEPkSe17dTF7g2snJ6KUzqdCrfbYHAfsG3fSbvykSgttQeZJRQFigHr2
+          UUj+LJTnQ4L/QJ3iVH0/+lJgGQsC9A4H1PHY6sNWMF30i2Yna2I2JHa7fF1Su3Cb
+          J93DgK15XVuTtO6owgBlznGEvdpZn5Hm4m8OaomavsuKx1OC8anmVjgykJTFeerK
+          MfDssRD6sWYDt3aJfnKDlodzDt5MdMJmasrQcjyREtgLxXSCPBpqJfecdJbaT/sJ
+          kqlyz4JBAgMBAAECgf8SGCHSHv4bvI2/DqhFaR+Egqi3vAbJ9c2qf/W39y2w3gFu
+          3rPyafMwLfOHKPtFdzNjTMzExeqpihT2KIdTKKuw5fjacPPahea2lIQiSt4GM0Ds
+          Q+Ukk8M+dggjPrlMu/Jg/EX99tbbnvWyNxYsHfLjmCUFGW2NSEb8diO4Uk3tUo5t
+          lQcCxFXzck7MUOWg1bfOmOhzlwTlGpCA6UaKQfpzEb9weIK0h/bs2nRsuouUE2nc
+          9YQQ6tASzK0RDtw6VlOcji/mFiJgfBjN6nQUU1lKcrf4C3j9FdFyzEvYIUlHUXmQ
+          BjrxTUV7gcPi83i8gwcw0kY6pEkpHz8y/l5dnvECgYEA2jEg4OOUIQHrA47wlNHI
+          JHZ1uPBLP8tHI3xvchjK1ciAP4oUvwMpgni7w6FZprCU/uVzIwC8KHrEJtcMwz1c
+          m8bE3xxbkXi8jhme4nD6Yg+UAwqGiR3vwiRxQ8wA5v9P5YuUl87Du6KrMYyY/2cl
+          2hMo9qqX/wzVV6VFkwreT3kCgYEAzNAy8hX8zxXw2p770jd+Ion9+v89HPxy+Fvw
+          pVTw7Xc1elxGvfiTEG+w84+eYD7JMAUTb6Tk8/4p2gUyI2RoxZLAbSr/SfD5kQdH
+          LjpQWxqN9o03sX2a47q1VkOAebvFC3wX8Huv4nPRGvLsXI6rpWfx+IiM29zW1grP
+          XKxDrwkCgYEAu7qXYkcMlRW0YdxjTHfubsjpYtSEuf+pVnPi41VHd4bKKWEhlnMf
+          DN3aF2jE3PGDUIiUdqJUQbPW/t/6YCV0f6cWjiw08MXj3ZNXq9au5x4mKDOvK1xx
+          hCWcuktU32r+EC73C2Jf8Bn2l2wz21OhMq9XiFug6VXeXUmawfgQ7GkCgYBJhCIF
+          S2cnXhTKJG73kfuwoh+MTLm/Ac6y3y2N6uNgGX4UobKy1drT94NoqZCLs327wtar
+          KGEWQ5D6NQs+MPh6kqaHiPuBqwGp0Rb3vO7DBNEYQrBPAWrre0VD5Y7kI0YjTTO6
+          mmsTucbBCZlVz9BE2v672yfUc3yZ799mwF67IQKBgEGLJvNY6WepQkbB1HAZTvl5
+          mu17Zc9163IDPEznt0TR3ICMZ3kkvVU0jqXIufwVcMSjhbb+9xEuJpiIovLhNCK6
+          rldFYVpfpVXWBcgpwJFnfA4oniQ6pb0YxJKbkteu0w106DeNYNsStAAp0UfO82GA
+          Bny6Hsz0ccR/AgdFAqh0
           -----END PRIVATE KEY-----
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Initialize Code Signing
+      - name: Initialize Keychain
         script: |
-          xcode-project use-profiles
+          keychain initialize
+      - name: Fetch Code Signing Files from App Store Connect
+        script: |
+          app-store-connect fetch-signing-files "technology.co.beyondimagination.beyondbabynames" \
+            --type IOS_APP_STORE \
+            --create
+      - name: Add Certificates to Keychain
+        script: |
+          keychain add-certificates
+      - name: Configure signing profiles
+        script: |
+          xcode-project use-profiles --verbose \
+            --project "frontend/IOS/BeyondBabyNamesApple/BeyondBabyNames.xcodeproj"
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondBabyNamesApple
@@ -329,9 +361,7 @@ workflows:
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
-        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
-        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
-        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        auth: integration
         submit_to_testflight: true
         beta_groups:
           - Internal Testers
