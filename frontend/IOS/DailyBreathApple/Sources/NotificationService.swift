@@ -39,7 +39,7 @@ final class DailyBreathAppDelegate: NSObject, UIApplicationDelegate, UNUserNotif
 
 enum DailyBreathNotificationService {
     private static let reminderPrefix = "dailybreath.daily-reminder"
-    private static let logger = Logger(subsystem: "technology.co.beyondimagination.thedailybreath", category: "notifications")
+    private static let logger = Logger(subsystem: "thedaybreath.technology.co.beyondimagination", category: "notifications")
 
     static let reminderMessages = [
         ("A minute for yourself?", "Open Daily Breath for today's verse, breath, or reflection."),

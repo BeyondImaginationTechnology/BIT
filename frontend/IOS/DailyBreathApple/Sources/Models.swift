@@ -744,7 +744,7 @@ enum EncryptedICloudSyncError: LocalizedError {
 
 struct EncryptedICloudSyncService {
     private static let payloadKey = "encryptedDailyBreathUserData.v1"
-    private static let keyService = "technology.co.beyondimagination.thedailybreath.sync"
+    private static let keyService = "thedaybreath.technology.co.beyondimagination.sync"
     private static let keyAccount = "daily-breath-user-data-key-v1"
 
     static func upload(_ userData: DailyBreathUserData) throws {

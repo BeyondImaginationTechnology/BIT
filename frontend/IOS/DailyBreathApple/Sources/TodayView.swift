@@ -187,6 +187,13 @@ struct TodayView: View {
         .onChange(of: selectedThemeID) { _, _ in
             store.publishSelectedFaithContent()
         }
+        .onChange(of: traditionID) { _, _ in
+            stopNarration()
+            tvProgrammingID = DailyBreathTVProgramming.program(for: selectedTradition).id
+            Task {
+                await loadDailyBreathTVPreview()
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else {
                 stopNarration()
@@ -291,7 +298,7 @@ struct TodayView: View {
         }
         .padding(16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
-        .task(id: tvProgrammingID) { await loadDailyBreathTVPreview() }
+        .task(id: "\(tvProgramming.id)-\(traditionID)") { await loadDailyBreathTVPreview() }
         .onDisappear { tvPlayer.pause() }
     }
 

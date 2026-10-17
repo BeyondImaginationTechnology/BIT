@@ -574,7 +574,7 @@
 				DEVELOPMENT_TEAM = FK9QM3VUNH;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Sources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "The Daily Breath";
+				INFOPLIST_KEY_CFBundleDisplayName = "The Day Breath";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -584,9 +584,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath;
+				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination;
 				PRODUCT_MODULE_NAME = DailyBreath;
-				PRODUCT_NAME = "The Daily Breath";
+				PRODUCT_NAME = "The Day Breath";
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -603,7 +603,7 @@
 				DEVELOPMENT_TEAM = FK9QM3VUNH;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Sources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "The Daily Breath";
+				INFOPLIST_KEY_CFBundleDisplayName = "The Day Breath";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -613,9 +613,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath;
+				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination;
 				PRODUCT_MODULE_NAME = DailyBreath;
-				PRODUCT_NAME = "The Daily Breath";
+				PRODUCT_NAME = "The Day Breath";
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -632,12 +632,12 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination.tests;
 				PRODUCT_MODULE_NAME = DailyBreathTests;
 				PRODUCT_NAME = TheDailyBreathTests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/The Daily Breath.app/The Daily Breath";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/The Day Breath.app/The Day Breath";
 			};
 			name = Debug;
 		};
@@ -651,12 +651,12 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination.tests;
 				PRODUCT_MODULE_NAME = DailyBreathTests;
 				PRODUCT_NAME = TheDailyBreathTests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/The Daily Breath.app/The Daily Breath";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/The Day Breath.app/The Day Breath";
 			};
 			name = Release;
 		};
@@ -695,7 +695,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = FK9QM3VUNH;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -717,7 +717,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.4;
+				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -762,7 +762,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = FK9QM3VUNH;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -778,7 +778,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 2.4;
+				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

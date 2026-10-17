@@ -47,7 +47,7 @@ struct RootView: View {
                 }
             }
             .listStyle(.sidebar)
-            .navigationTitle("DailyBreath")
+            .navigationTitle("The Day Breath")
             .navigationBarTitleDisplayMode(.large)
         } detail: {
             detailView(for: selectedTab ?? .today)
@@ -88,16 +88,13 @@ struct RootView: View {
         case "breathe": selectedTab = .breathe
         case "journal": selectedTab = .journal
         case "bible":
-            UserDefaults.standard.set(FaithTradition.bible.id, forKey: "selectedFaithTradition")
-            store.publishSelectedFaithContent()
+            Task { await store.selectFaithTradition(.bible) }
             selectedTab = .scripture
         case "torah":
-            UserDefaults.standard.set(FaithTradition.torah.id, forKey: "selectedFaithTradition")
-            store.publishSelectedFaithContent()
+            Task { await store.selectFaithTradition(.torah) }
             selectedTab = .scripture
         case "quran":
-            UserDefaults.standard.set(FaithTradition.quran.id, forKey: "selectedFaithTradition")
-            store.publishSelectedFaithContent()
+            Task { await store.selectFaithTradition(.quran) }
             selectedTab = .scripture
         case "chat": selectedTab = .chat
         case "academy": selectedTab = .academy
@@ -273,7 +270,7 @@ struct BrandHeader: View {
                 .frame(width: 54, height: 54)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
             VStack(alignment: .leading, spacing: 2) {
-                Text("DAILYBREATH")
+                Text("THE DAY BREATH")
                     .font(.headline.weight(.black))
                     .foregroundStyle(onArtwork ? Color.white : Color.primary)
                 Text("Faith-centered wellness")

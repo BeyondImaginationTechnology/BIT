@@ -478,6 +478,17 @@ final class DailyBreathStore: ObservableObject {
         publishSelectedFaithContent()
     }
 
+    func selectFaithTradition(_ tradition: FaithTradition) async {
+        UserDefaults.standard.set(tradition.id, forKey: "selectedFaithTradition")
+        syncedDailyVerse = nil
+        syncedTradition = nil
+        syncedLocale = nil
+        approvedContent = nil
+        loadBundledDailyContent(for: Date())
+        publishSelectedFaithContent()
+        await refreshToday()
+    }
+
     func dailyVerse(for tradition: FaithTradition, date: Date = Date()) -> Verse {
         let appLocale = UserDefaults.standard.string(forKey: "dailyBreathLanguage") ?? "en"
         let editionID = UserDefaults.standard.string(forKey: ScriptureEdition.storageKey(for: tradition))
@@ -495,23 +506,27 @@ final class DailyBreathStore: ObservableObject {
            approvedContent.locale == contentLocale {
             return approvedContent.verse
         }
-        let baseVerse: Verse
+        let baseBibleVerse: Verse
         if Calendar.current.isDateInToday(date) {
-            baseVerse = verse
+            if syncedTradition == nil || syncedTradition == .bible {
+                baseBibleVerse = verse
+            } else {
+                baseBibleVerse = RecoveryContent.verseOfTheDay(for: date) ?? .daily
+            }
         } else if let record = dailyHistory[Self.dateKey(date)] {
-            baseVerse = Verse(
+            baseBibleVerse = Verse(
                 id: record.verseReference.hashValue & Int.max,
                 text: record.verseText,
                 reference: record.verseReference,
                 reflection: RecoveryContent.recoveryVerseReflection
             )
         } else {
-            baseVerse = RecoveryContent.verseOfTheDay(for: date) ?? verse
+            baseBibleVerse = RecoveryContent.verseOfTheDay(for: date) ?? .daily
         }
         return InterfaithDailyContent.verse(
             for: tradition,
             date: date,
-            bibleVerse: baseVerse,
+            bibleVerse: baseBibleVerse,
             bible: scriptureLibrary(for: .bible),
             torah: scriptureLibrary(for: .torah),
             quran: scriptureLibrary(for: .quran)
@@ -519,9 +534,16 @@ final class DailyBreathStore: ObservableObject {
     }
 
     func dailyDevotional(for tradition: FaithTradition, date: Date = Date()) -> Devotional {
-        let baseDevotional = Calendar.current.isDateInToday(date)
-            ? devotional
-            : RecoveryContent.devotionalOfTheDay(for: date) ?? devotional
+        let baseDevotional: Devotional
+        if Calendar.current.isDateInToday(date) {
+            if syncedTradition == nil || syncedTradition == .bible {
+                baseDevotional = devotional
+            } else {
+                baseDevotional = RecoveryContent.devotionalOfTheDay(for: date) ?? .today
+            }
+        } else {
+            baseDevotional = RecoveryContent.devotionalOfTheDay(for: date) ?? .today
+        }
         return InterfaithDailyContent.devotional(
             for: tradition,
             base: baseDevotional,
@@ -534,7 +556,7 @@ final class DailyBreathStore: ObservableObject {
         var calendar = Calendar(identifier: .iso8601)
         calendar.timeZone = .current
         let weekStart = calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? date
-        let baseDevotional = RecoveryContent.devotionalOfTheDay(for: weekStart) ?? devotional
+        let baseDevotional = RecoveryContent.devotionalOfTheDay(for: weekStart) ?? .today
         return InterfaithDailyContent.devotional(
             for: tradition,
             base: baseDevotional,
@@ -544,9 +566,18 @@ final class DailyBreathStore: ObservableObject {
     }
 
     func dailyChallenge(for tradition: FaithTradition, date: Date = Date()) -> RecoveryChallenge? {
-        let baseChallenge = Calendar.current.isDateInToday(date)
-            ? challenge
-            : RecoveryContent.challengeOfTheDay(for: date)
+        let baseChallenge: RecoveryChallenge?
+        if Calendar.current.isDateInToday(date) {
+            if syncedTradition == tradition {
+                baseChallenge = challenge
+            } else if syncedTradition == nil || syncedTradition == .bible {
+                baseChallenge = challenge
+            } else {
+                baseChallenge = RecoveryContent.challengeOfTheDay(for: date)
+            }
+        } else {
+            baseChallenge = RecoveryContent.challengeOfTheDay(for: date)
+        }
         guard let baseChallenge else { return nil }
         return InterfaithDailyContent.challenge(
             for: tradition,
@@ -815,14 +846,21 @@ final class DailyBreathStore: ObservableObject {
     private func publishWidgetVerse(dateKey: String) {
         let tradition = FaithTradition(rawValue: UserDefaults.standard.string(forKey: "selectedFaithTradition") ?? "") ?? .bible
         let selectedVerse = dailyVerse(for: tradition)
-        let defaults = UserDefaults(suiteName: "group.technology.co.beyondimagination.thedailybreath")
-        defaults?.set(dateKey, forKey: "widgetVerseDate")
-        defaults?.set(selectedVerse.text, forKey: "widgetVerseText")
-        defaults?.set(selectedVerse.reference, forKey: "widgetVerseReference")
-        defaults?.set(tradition.dailyReadingName.uppercased(), forKey: "widgetReadingLabel")
-        defaults?.set(tradition.id, forKey: "widgetReadingTradition")
-        defaults?.set(UserDefaults.standard.string(forKey: "dailyBreathTheme") ?? "seasonal", forKey: "widgetThemeID")
-        _ = defaults?.synchronize()
+        let groupNames = [
+            "group.thedaybreath.technology.co.beyondimagination",
+            "group.technology.co.beyondimagination.thedailybreath"
+        ]
+        for group in groupNames {
+            if let defaults = UserDefaults(suiteName: group) {
+                defaults.set(dateKey, forKey: "widgetVerseDate")
+                defaults.set(selectedVerse.text, forKey: "widgetVerseText")
+                defaults.set(selectedVerse.reference, forKey: "widgetVerseReference")
+                defaults.set(tradition.dailyReadingName.uppercased(), forKey: "widgetReadingLabel")
+                defaults.set(tradition.id, forKey: "widgetReadingTradition")
+                defaults.set(UserDefaults.standard.string(forKey: "dailyBreathTheme") ?? "seasonal", forKey: "widgetThemeID")
+                _ = defaults.synchronize()
+            }
+        }
 #if canImport(WidgetKit)
         WidgetCenter.shared.reloadAllTimelines()
 #endif

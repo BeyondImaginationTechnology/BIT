@@ -101,7 +101,7 @@ struct SettingsAboutView: View {
             }
 
             Section {
-                LabeledContent("The Daily Breath", value: versionText)
+                LabeledContent("The Day Breath", value: versionText)
                 Link(destination: URL(string: "https://ebible.org/web/")!) {
                     Label("World English Bible · Public domain", systemImage: "book.closed")
                 }
@@ -139,8 +139,14 @@ struct SettingsAboutView: View {
             }
         }
         .navigationTitle("Settings & About")
-        .onChange(of: traditionID) { _, _ in
-            store.publishSelectedFaithContent()
+        .onChange(of: traditionID) { _, newID in
+            if let newTradition = FaithTradition(rawValue: newID) {
+                Task {
+                    await store.selectFaithTradition(newTradition)
+                }
+            } else {
+                store.publishSelectedFaithContent()
+            }
         }
         .confirmationDialog(
             "Delete your Beyond-ID account?",

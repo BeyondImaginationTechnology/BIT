@@ -46,7 +46,7 @@ private struct VerseWidgetProvider: TimelineProvider {
 
     private func entry(for date: Date) -> VerseWidgetEntry {
         let dateKey = Self.dateKey(date)
-        let shared = UserDefaults(suiteName: "group.technology.co.beyondimagination.thedailybreath")
+        let shared = UserDefaults(suiteName: "group.thedaybreath.technology.co.beyondimagination") ?? UserDefaults(suiteName: "group.technology.co.beyondimagination.thedailybreath")
         let selectedTradition = shared?.string(forKey: "widgetReadingTradition") ?? "bible"
         let selectedLabel = shared?.string(forKey: "widgetReadingLabel") ?? Self.readingLabel(for: selectedTradition)
         let themeID = shared?.string(forKey: "widgetThemeID") ?? "seasonal"

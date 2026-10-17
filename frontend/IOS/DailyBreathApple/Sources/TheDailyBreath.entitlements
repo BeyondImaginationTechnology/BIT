@@ -7,9 +7,10 @@
 		<string>appclips:beyondimagination.co.technology</string>
 	</array>
 	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
-	<string>$(TeamIdentifierPrefix)technology.co.beyondimagination.thedailybreath</string>
+	<string>$(TeamIdentifierPrefix)thedaybreath.technology.co.beyondimagination</string>
 	<key>com.apple.security.application-groups</key>
 	<array>
+		<string>group.thedaybreath.technology.co.beyondimagination</string>
 		<string>group.technology.co.beyondimagination.thedailybreath</string>
 	</array>
 </dict>
