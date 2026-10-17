@@ -158,7 +158,14 @@
     document.querySelectorAll('.bos-apps-toggle').forEach(function (button) { var value = dictionary.apps + ' ▾'; if (button.textContent !== value) button.textContent = value; });
     document.querySelectorAll('.bos-locale').forEach(function (label) { label.title = dictionary.language; });
     document.querySelectorAll('.bos-locale-picker').forEach(function (picker) { picker.setAttribute('aria-label', dictionary.language); });
-    document.querySelectorAll('.bos-app-store-label-full, .bos-app-store-label-mobile, .bos-app-store-label').forEach(function (label) { var value = appStoreLabels[locale] || appStoreLabels.en; if (label.textContent !== value) label.textContent = value; });
+    var appStoreLabelsEl = document.querySelectorAll('.bos-app-store .bos-app-store-label, .bos-app-store .bos-app-store-label-full, .bos-app-store .bos-app-store-label-mobile');
+    if (appStoreLabelsEl.length > 1) {
+      for (var i = 1; i < appStoreLabelsEl.length; i++) { appStoreLabelsEl[i].remove(); }
+    }
+    var appLabelValue = appStoreLabels[locale] || appStoreLabels.en;
+    var primaryLabel = document.querySelector('.bos-app-store .bos-app-store-label, .bos-app-store-label-full');
+    if (primaryLabel && primaryLabel.textContent !== appLabelValue) primaryLabel.textContent = appLabelValue;
+
     document.querySelectorAll('#beyond-os-shell .bos-home-label').forEach(function (label) { if (label.textContent !== 'BEYOND IMAGINATION') label.textContent = 'BEYOND IMAGINATION'; });
     document.querySelectorAll('.bos-kicker,.bos-hero h1,.os,.logo').forEach(function (label) {
       var nextText = label.textContent
