@@ -949,9 +949,12 @@ workflows:
             -archivePath "$archive_path" \
             SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS=NO \
+            ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS=YES \
             COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee /tmp/xcodebuild_logs/archive.log; then
             echo "=== XCODEBUILD ERROR SUMMARY ==="
-            grep -E "error:|fatal error:|warning:" /tmp/xcodebuild_logs/archive.log | tail -n 40 || true
+            grep -E "error:|fatal error:|warning:" /tmp/xcodebuild_logs/archive.log | tail -n 60 || true
+            echo "=== LAST 40 LINES OF LOG ==="
+            tail -n 40 /tmp/xcodebuild_logs/archive.log || true
             exit 65
           fi
           xcodebuild -exportArchive \
@@ -965,6 +968,9 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers
 
   ios-beyond-1-testflight:
     name: Beyond-1 iOS TestFlight
