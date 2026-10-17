@@ -8,6 +8,7 @@ final class BabyNameStore: ObservableObject {
     @Published private(set) var choices: [String: SwipeChoice]
     @Published var preferredVibes: Set<String>
     @Published var partnerName: String
+    @Published var middleName: String
     @Published var familyName: String
     @Published private(set) var inviteCode: String
     @Published private(set) var coupleMemberCount = 0
@@ -23,6 +24,7 @@ final class BabyNameStore: ObservableObject {
         static let choices = "beyond.baby.choices"
         static let vibes = "beyond.baby.vibes"
         static let partnerName = "beyond.baby.partnerName"
+        static let middleName = "beyond.baby.middleName"
         static let familyName = "beyond.baby.familyName"
         static let inviteCode = "beyond.baby.inviteCode"
     }
@@ -35,6 +37,7 @@ final class BabyNameStore: ObservableObject {
             choices = ["Caleb": .love, "Elio": .love]
             preferredVibes = ["Rare", "Gentle"]
             partnerName = "My partner"
+            middleName = "Rose"
             familyName = "Carter"
             inviteCode = "BBN-DEMO"
             coupleMemberCount = 2
@@ -44,6 +47,7 @@ final class BabyNameStore: ObservableObject {
             partnerLikes = Set(defaults.stringArray(forKey: Key.partnerLikes) ?? [])
             preferredVibes = Set(defaults.stringArray(forKey: Key.vibes) ?? ["Rare", "Gentle"])
             partnerName = defaults.string(forKey: Key.partnerName) ?? "My partner"
+            middleName = defaults.string(forKey: Key.middleName) ?? ""
             familyName = defaults.string(forKey: Key.familyName) ?? ""
             inviteCode = defaults.string(forKey: Key.inviteCode) ?? ""
             if let data = defaults.data(forKey: Key.choices),
@@ -90,6 +94,7 @@ final class BabyNameStore: ObservableObject {
     }
 
     func savePartnerName() { defaults.set(partnerName, forKey: Key.partnerName) }
+    func saveMiddleName() { middleName = middleName.trimmingCharacters(in: .whitespacesAndNewlines); defaults.set(middleName, forKey: Key.middleName) }
     func saveFamilyName() { familyName = familyName.trimmingCharacters(in: .whitespacesAndNewlines); defaults.set(familyName, forKey: Key.familyName) }
 
     func createCoupleSpace() async {

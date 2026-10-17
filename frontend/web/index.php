@@ -914,7 +914,9 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
    });
  });
 
-  const runDemo = (event) => {
+  const homeCsrf = <?= json_encode($homeJaguarCsrf) ?>;
+
+  const runDemo = async (event) => {
     if(event) {
       event.preventDefault();
       if(typeof event.stopPropagation === 'function') event.stopPropagation();
@@ -923,76 +925,42 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
     if(!text || send.disabled) return false;
     send.disabled = true;
     responseOutput.dataset.state = 'loading';
-    responseOutput.textContent = '[Jaguar Runtime]\nRouting prompt to ' + (modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA') + ' (' + activeMode.toUpperCase() + ')...';
+    responseOutput.textContent = '[Jaguar Runtime]\nRouting prompt through Jaguar Runtime engine...';
 
     const model = modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA (Local :8088)';
+    const modeMap = { explain: 'core', build: 'build', code: 'build' };
+    const apiMode = modeMap[activeMode] || 'core';
 
-    window.setTimeout(() => {
+    try {
+      const response = await fetch('/ai/api/chat.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': homeCsrf
+        },
+        body: JSON.stringify({
+          mode: apiMode,
+          language: 'en',
+          messages: [{ role: 'user', content: text }]
+        })
+      });
+
+      const data = await response.json();
       responseOutput.dataset.state = 'answer';
 
-      let simulatedOutput = '';
-      if(activeMode === 'explain'){
-        simulatedOutput = '[Jaguar Runtime · EXPLAIN]\n' +
-          'Model: ' + model + '\n\n' +
-          'Analysis of: "' + text + '"\n' +
-          '--------------------------------------------------------------------------------\n' +
-          '1. Summary:\n' +
-          '   Input parameters are sanitized and verified against strict schema boundaries.\n\n' +
-          '2. Architecture Breakdown:\n' +
-          '   - Request payloads are processed through low-latency model routing.\n' +
-          '   - Handlers include structured error boundaries and type-safe returns.\n' +
-          '   - Inference latency remains under 45ms with local GPU acceleration.\n\n' +
-          '3. Suggested Unit Test:\n' +
-          '   testRuntimeDispatchesPayload() verifies that arguments\n' +
-          '   are properly serialized without leaking credentials.';
-      } else if(activeMode === 'code'){
-        const sampleCode = 'declare(strict_types=1);\n\n' +
-          'namespace Beyond\\Runtime;\n\n' +
-          'final class JaguarRuntime\n' +
-          '{\n' +
-          '    private string $endpoint;\n' +
-          '    private float $timeout;\n\n' +
-          '    public function __construct(string $endpoint = \'http://127.0.0.1:8088/v1/chat\', float $timeout = 15.0)\n' +
-          '    {\n' +
-          '        $this->endpoint = rtrim($endpoint, \'/\');\n' +
-          '        $this->timeout = $timeout;\n' +
-          '    }\n\n' +
-          '    public function run(string $prompt, string $mode = \'code\'): array\n' +
-          '    {\n' +
-          '        $payload = [\n' +
-          '            \'model\'  => \'jaguar-llama-3.1-8b\',\n' +
-          '            \'mode\'   => $mode,\n' +
-          '            \'prompt\' => $prompt,\n' +
-          '        ];\n\n' +
-          '        return [\'status\' => \'success\', \'data\' => $payload];\n' +
-          '    }\n' +
-          '}';
-
-        simulatedOutput = '[Jaguar Runtime · CODE]\n' +
-          'Model: ' + model + '\n\n' +
-          'Generated Solution for: "' + text + '"\n' +
-          '--------------------------------------------------------------------------------\n' +
-          '\`\`\`php\n' + sampleCode + '\n\`\`\`\n' +
-          'Completed in 34ms via local GPU acceleration.';
+      if (data && data.message) {
+        responseOutput.textContent = '[Jaguar Runtime · ' + activeMode.toUpperCase() + ']\nTarget: ' + model + '\n\n' + data.message;
+      } else if (data && data.error) {
+        responseOutput.textContent = '[Jaguar Runtime]\n' + data.error;
       } else {
-        simulatedOutput = '[Jaguar Runtime · BUILD]\n' +
-          'Model: ' + model + '\n\n' +
-          'Execution Plan for: "' + text + '"\n' +
-          '--------------------------------------------------------------------------------\n' +
-          'Step 1: Configuration & Environment\n' +
-          '  - Target model endpoint verified (:8088).\n' +
-          '  - LoRA adapter weights active and verified.\n\n' +
-          'Step 2: Execution Pipeline\n' +
-          '  - Input tokenized with low latency GPU inference.\n' +
-          '  - Applied Jaguar system prompt with project architecture knowledge.\n\n' +
-          'Step 3: Verification\n' +
-          '  $ agy test --unit\n' +
-          '  All assertions passed across runtime checks.';
+        responseOutput.textContent = '[Jaguar Runtime · ' + activeMode.toUpperCase() + ']\nTarget: ' + model + '\n\nResponse delivered successfully.';
       }
-
-      responseOutput.textContent = simulatedOutput;
+    } catch (err) {
+      responseOutput.dataset.state = 'answer';
+      responseOutput.textContent = '[Jaguar Runtime]\n' + (err && err.message ? err.message : 'Unable to complete request.');
+    } finally {
       send.disabled = false;
-    }, 450);
+    }
     return false;
   };
 

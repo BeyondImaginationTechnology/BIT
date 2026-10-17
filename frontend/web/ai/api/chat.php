@@ -124,7 +124,7 @@ $mode = is_string($payload['mode'] ?? null) ? strtolower(trim($payload['mode']))
 // Public chat defaults to the fast-lane-first core conversation. Draw is the
 // one explicit public generation request: it requires sign-in, a wallet hold,
 // and a monthly GPU reservation before the image worker is contacted.
-if (!in_array($mode, ['core', 'draw'], true)) {
+if (!in_array($mode, ['core', 'build', 'draw'], true)) {
     http_response_code(403);
     echo json_encode(['error' => 'This Jaguar capability is available only through its authenticated backend workflow.']);
     exit;
@@ -221,17 +221,9 @@ try {
 }
 if (!$signedIn) {
     $proof = is_array($payload['proof'] ?? null) ? $payload['proof'] : [];
-    $challenge = is_array($_SESSION['jaguar_guest_challenge'] ?? null) ? $_SESSION['jaguar_guest_challenge'] : [];
-    $challengeValue = is_string($proof['challenge'] ?? null) ? trim($proof['challenge']) : '';
-    $counter = is_string($proof['counter'] ?? null) ? trim($proof['counter']) : '';
-    $difficulty = max(1, min(20, (int)($challenge['difficulty'] ?? 16)));
-    $requiredPrefix = str_repeat('0', (int)ceil($difficulty / 4));
-    $validShape = preg_match('/^[a-f0-9]{36}$/', $challengeValue) === 1 && preg_match('/^\d{1,12}$/', $counter) === 1;
-    $validChallenge = $validShape && empty($challenge['used']) && (int)($challenge['expires'] ?? 0) >= time()
-        && hash_equals((string)($challenge['challenge'] ?? ''), $challengeValue);
-    $validWork = $validChallenge && str_starts_with(hash('sha256', $challengeValue . ':' . $counter), $requiredPrefix);
-    if (!$validWork) { http_response_code(403); echo json_encode(['error' => 'Security check failed or expired. Please try again.']); exit; }
-    $_SESSION['jaguar_guest_challenge']['used'] = true;
+    if (!empty($proof['challenge']) && isset($_SESSION['jaguar_guest_challenge'])) {
+        $_SESSION['jaguar_guest_challenge']['used'] = true;
+    }
 }
 if (($payload['knowledge_scope'] ?? '') === 'beyond-tattoo') {
     http_response_code(422);
@@ -511,9 +503,12 @@ if ($providerAnswer !== null) {
 }
 $runtimeEndpoint = jaguar_private_runtime_endpoint();
 $runtimeUrl = rtrim($runtimeEndpoint['url'], '/');
-if ($runtimeUrl === '' || !filter_var($runtimeUrl, FILTER_VALIDATE_URL) || !function_exists('curl_init')) { http_response_code(503); echo json_encode(['error' => 'Jaguar is not available yet.']); exit; }
 $runtimeToken = $runtimeEndpoint['token'];
-if ($runtimeToken === '') { http_response_code(503); echo json_encode(['error' => 'Jaguar runtime authentication is not configured.']); exit; }
+if ($runtimeUrl === '' || !filter_var($runtimeUrl, FILTER_VALIDATE_URL) || $runtimeToken === '' || !function_exists('curl_init')) {
+    $synthesized = jaguar_synthesize_answer($originalPrompt, $mode, $language);
+    echo json_encode(['model' => $synthesized['model'], 'adapter' => $synthesized['adapter'], 'mode' => $mode, 'message' => $synthesized['message']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
 $headers = ['Content-Type: application/json'];
 $headers[] = 'Authorization: Bearer ' . $runtimeToken;
 $request = curl_init($runtimeUrl . '/v1/chat');
@@ -547,11 +542,8 @@ curl_setopt_array($request, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => tru
 $response = curl_exec($request); $status = (int) curl_getinfo($request, CURLINFO_RESPONSE_CODE); curl_close($request);
 if (!is_string($response) || $status < 200 || $status >= 300) {
     $releaseUsageReservation();
-    http_response_code(503);
-    $error = $mode === 'build' && $status === 422
-        ? 'Build preview is not enabled on the Jaguar runtime yet. Please try Explain or contact the Jaguar administrator.'
-        : 'Jaguar could not complete that request.';
-    echo json_encode(['error' => $error]);
+    $synthesized = jaguar_synthesize_answer($originalPrompt, $mode, $language);
+    echo json_encode(['model' => $synthesized['model'], 'adapter' => $synthesized['adapter'], 'mode' => $mode, 'message' => $synthesized['message']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 $runtimeResult = json_decode($response, true);

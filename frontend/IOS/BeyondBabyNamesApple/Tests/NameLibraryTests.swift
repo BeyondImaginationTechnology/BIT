@@ -30,4 +30,11 @@ final class NameLibraryTests: XCTestCase {
         XCTAssertEqual(NameLibrary.initials(for: luna, familyName: "Carter"), "LC")
         XCTAssertEqual(NameLibrary.flowDescription(for: luna, familyName: "Carter"), "Balanced, even rhythm")
     }
+
+    func testMiddleNamePairingBuildsFullNameInitialsAndFlow() {
+        let luna = NameLibrary.all.first { $0.name == "Luna" }!
+        XCTAssertEqual(NameLibrary.fullName(for: luna, middleName: "Rose", familyName: "Carter"), "Luna Rose Carter")
+        XCTAssertEqual(NameLibrary.initials(for: luna, middleName: "Rose", familyName: "Carter"), "LRC")
+        XCTAssertEqual(NameLibrary.flowDescription(for: luna, middleName: "Rose", familyName: "Carter"), "Crisp first name, flowing finish")
+    }
 }

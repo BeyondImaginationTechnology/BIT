@@ -36,18 +36,74 @@ enum NameLibrary {
         .init(name: "Sol", style: .unisex, origin: "Spanish", meaning: "Sun", pronunciation: "SOHL", vibe: ["Bright", "Short"], popularity: 28),
         .init(name: "Theo", style: .boy, origin: "Greek", meaning: "Gift of God", pronunciation: "THEE-oh", vibe: ["Classic", "Warm"], popularity: 92),
         .init(name: "Zaylen", style: .boy, origin: "Modern", meaning: "Calm strength", pronunciation: "ZAY-len", vibe: ["Modern", "Rare"], popularity: 25),
-        .init(name: "Zuri", style: .girl, origin: "Swahili", meaning: "Beautiful", pronunciation: "ZOO-ree", vibe: ["Bright", "Global"], popularity: 67)
+        .init(name: "Zuri", style: .girl, origin: "Swahili", meaning: "Beautiful", pronunciation: "ZOO-ree", vibe: ["Bright", "Global"], popularity: 67),
+        // Caribbean & Haitian Collection (50 curated names)
+        .init(name: "Altagracia", style: .girl, origin: "Caribbean (Dominican)", meaning: "High grace and protection", pronunciation: "ahl-tah-GRAH-see-ah", vibe: ["Spiritual", "Graceful"], popularity: 63),
+        .init(name: "Anacaona", style: .girl, origin: "Caribbean (Taíno)", meaning: "Golden flower", pronunciation: "ah-nah-kah-OH-nah", vibe: ["Mythic", "Nature"], popularity: 46),
+        .init(name: "Belizaire", style: .boy, origin: "Caribbean (Haitian)", meaning: "Courageous soldier of grace", pronunciation: "beh-lee-ZAIR", vibe: ["Brave", "Literary"], popularity: 39),
+        .init(name: "Brielle", style: .girl, origin: "Caribbean (Barbadian)", meaning: "God is my strength", pronunciation: "bree-EL", vibe: ["Modern", "Graceful"], popularity: 78),
+        .init(name: "Cassandra", style: .girl, origin: "Caribbean (Bahamian)", meaning: "Shining upon humanity", pronunciation: "kuh-SAN-druh", vibe: ["Bright", "Classic"], popularity: 71),
+        .init(name: "Cedella", style: .girl, origin: "Caribbean (Jamaican)", meaning: "Gentle melody and soul", pronunciation: "seh-DEL-uh", vibe: ["Musical", "Warm"], popularity: 52),
+        .init(name: "Dantor", style: .girl, origin: "Caribbean (Haitian)", meaning: "Steadfast fiercely loving protector", pronunciation: "dahn-TOHR", vibe: ["Mythic", "Strong"], popularity: 35),
+        .init(name: "Dayana", style: .girl, origin: "Caribbean (Cuban)", meaning: "Luminous and divine", pronunciation: "dah-YAH-nah", vibe: ["Bright", "Romantic"], popularity: 69),
+        .init(name: "Dieunor", style: .boy, origin: "Caribbean (Haitian)", meaning: "Honoring God with dignity", pronunciation: "dyuh-NOR", vibe: ["Spiritual", "Rare"], popularity: 38),
+        .init(name: "Eliezer", style: .boy, origin: "Caribbean (Puerto Rican)", meaning: "God has helped", pronunciation: "el-ee-EH-zehr", vibe: ["Biblical", "Warm"], popularity: 66),
+        .init(name: "Emmanuela", style: .girl, origin: "Caribbean (Haitian)", meaning: "God is with us always", pronunciation: "eh-mahn-WEH-lah", vibe: ["Spiritual", "Graceful"], popularity: 58),
+        .init(name: "Evens", style: .boy, origin: "Caribbean (Haitian)", meaning: "Bearer of good tidings", pronunciation: "ee-VENZ", vibe: ["Modern", "Short"], popularity: 44),
+        .init(name: "Fabienne", style: .girl, origin: "Caribbean (Haitian)", meaning: "Prosperous grower", pronunciation: "fah-bee-EN", vibe: ["French", "Elegant"], popularity: 48),
+        .init(name: "Guarionex", style: .boy, origin: "Caribbean (Taíno)", meaning: "Brave chieftain and protector", pronunciation: "gwah-ree-oh-NEKS", vibe: ["Mythic", "Bold"], popularity: 30),
+        .init(name: "Ilouise", style: .girl, origin: "Caribbean (Haitian)", meaning: "Radiant warrior of peace", pronunciation: "ee-loo-EEZ", vibe: ["Rare", "Gentle"], popularity: 33),
+        .init(name: "Jean-Luc", style: .boy, origin: "Caribbean (Haitian)", meaning: "God is gracious bringer of light", pronunciation: "zhahn-LOOK", vibe: ["French", "Bright"], popularity: 62),
+        .init(name: "Joaquín", style: .boy, origin: "Caribbean (Cuban)", meaning: "Lifted and established", pronunciation: "hwah-KEEN", vibe: ["Classic", "Bold"], popularity: 80),
+        .init(name: "Kaiso", style: .unisex, origin: "Caribbean (Trinidadian)", meaning: "Bravo celebration of song", pronunciation: "KYE-soh", vibe: ["Musical", "Bright"], popularity: 41),
+        .init(name: "Kevon", style: .boy, origin: "Caribbean (Trinidadian)", meaning: "Beloved and handsome birth", pronunciation: "KEE-vahn", vibe: ["Modern", "Warm"], popularity: 57),
+        .init(name: "Koral", style: .girl, origin: "Caribbean", meaning: "Precious jewel of the sea", pronunciation: "kor-AHL", vibe: ["Nature", "Short"], popularity: 61),
+        .init(name: "Leandre", style: .boy, origin: "Caribbean (Haitian)", meaning: "Lion of the free spirit", pronunciation: "lay-AHN-druh", vibe: ["French", "Bold"], popularity: 45),
+        .init(name: "Louvens", style: .boy, origin: "Caribbean (Haitian)", meaning: "Praiseworthy newborn light", pronunciation: "loo-VENZ", vibe: ["Rare", "Modern"], popularity: 37),
+        .init(name: "Lucila", style: .girl, origin: "Caribbean (Dominican)", meaning: "Clear radiant illumination", pronunciation: "loo-SEE-lah", vibe: ["Bright", "Soft"], popularity: 59),
+        .init(name: "Mackenzy", style: .unisex, origin: "Caribbean (Haitian)", meaning: "Child of wise council", pronunciation: "mah-KEN-zee", vibe: ["Modern", "Warm"], popularity: 60),
+        .init(name: "Marley", style: .unisex, origin: "Caribbean (Jamaican)", meaning: "Pleasant seaside meadow", pronunciation: "MAR-lee", vibe: ["Musical", "Warm"], popularity: 85),
+        .init(name: "Maxence", style: .boy, origin: "Caribbean (Haitian)", meaning: "Greatest nobility", pronunciation: "mahk-SAHNS", vibe: ["French", "Rare"], popularity: 42),
+        .init(name: "Mayaguez", style: .unisex, origin: "Caribbean (Puerto Rican)", meaning: "Clear waters flowing free", pronunciation: "mah-yah-GWEZ", vibe: ["Nature", "Rare"], popularity: 29),
+        .init(name: "Mirlande", style: .girl, origin: "Caribbean (Haitian)", meaning: "Admirable song of peace", pronunciation: "meer-LAHND", vibe: ["French", "Gentle"], popularity: 40),
+        .init(name: "Nesta", style: .unisex, origin: "Caribbean (Jamaican)", meaning: "Pure and honest traveler", pronunciation: "NES-tuh", vibe: ["Musical", "Short"], popularity: 54),
+        .init(name: "Nixon", style: .boy, origin: "Caribbean (Haitian)", meaning: "Victory of perseverance", pronunciation: "NIK-sun", vibe: ["Modern", "Bold"], popularity: 50),
+        .init(name: "Oceana", style: .girl, origin: "Caribbean", meaning: "Daughter of the deep blue ocean", pronunciation: "oh-shee-AH-nah", vibe: ["Nature", "Celestial"], popularity: 67),
+        .init(name: "Rohan", style: .boy, origin: "Caribbean (Trinidadian)", meaning: "Ascending on a noble path", pronunciation: "ROH-hahn", vibe: ["Global", "Warm"], popularity: 65),
+        .init(name: "Roseline", style: .girl, origin: "Caribbean (Haitian)", meaning: "Tender gentle blooming rose", pronunciation: "rohz-LEEN", vibe: ["Vintage", "Graceful"], popularity: 53),
+        .init(name: "Sannite", style: .girl, origin: "Caribbean (Haitian)", meaning: "Honoring Sanité Bélair hero of freedom", pronunciation: "sah-NEET", vibe: ["Brave", "Mythic"], popularity: 34),
+        .init(name: "Shomari", style: .boy, origin: "Caribbean (Jamaican)", meaning: "Powerful guardian", pronunciation: "shoh-MAR-ee", vibe: ["Global", "Bold"], popularity: 47),
+        .init(name: "Soraia", style: .girl, origin: "Caribbean", meaning: "Jewel of the starry sky", pronunciation: "soh-RYE-ah", vibe: ["Celestial", "Romantic"], popularity: 56),
+        .init(name: "Taina", style: .girl, origin: "Caribbean (Taíno)", meaning: "Good noble and gentle people", pronunciation: "tah-EE-nah", vibe: ["Nature", "Gentle"], popularity: 63),
+        .init(name: "Thalía", style: .girl, origin: "Caribbean (Cuban)", meaning: "To flourish and blossom", pronunciation: "tah-LEE-ah", vibe: ["Graceful", "Musical"], popularity: 75),
+        .init(name: "Toussaint", style: .boy, origin: "Caribbean (Haitian)", meaning: "All Saints hero of liberty", pronunciation: "too-SAHN", vibe: ["Brave", "Literary"], popularity: 46),
+        .init(name: "Trevor", style: .boy, origin: "Caribbean (Barbadian)", meaning: "From the great homestead", pronunciation: "TREH-ver", vibe: ["Classic", "Warm"], popularity: 70),
+        .init(name: "Valentin", style: .boy, origin: "Caribbean (Haitian)", meaning: "Strong healthy and loving", pronunciation: "vah-lahn-TAN", vibe: ["French", "Classic"], popularity: 55),
+        .init(name: "Windward", style: .unisex, origin: "Caribbean", meaning: "Toward the fresh ocean breeze", pronunciation: "WIND-werd", vibe: ["Nature", "Rare"], popularity: 24),
+        .init(name: "Woodley", style: .boy, origin: "Caribbean (Haitian)", meaning: "Meadow in the forest", pronunciation: "WOOD-lee", vibe: ["Nature", "Modern"], popularity: 43),
+        .init(name: "Wyclef", style: .boy, origin: "Caribbean (Haitian)", meaning: "Dweller at the wide cliff", pronunciation: "WYE-klef", vibe: ["Musical", "Modern"], popularity: 49),
+        .init(name: "Xaymaca", style: .unisex, origin: "Caribbean (Taíno)", meaning: "Land of wood and water", pronunciation: "zay-MAH-kah", vibe: ["Nature", "Mythic"], popularity: 31),
+        .init(name: "Yanique", style: .girl, origin: "Caribbean (Jamaican)", meaning: "God is especially gracious", pronunciation: "yah-NEEK", vibe: ["Modern", "Graceful"], popularity: 51),
+        .init(name: "Yolette", style: .girl, origin: "Caribbean (Haitian)", meaning: "Violet flower of modest grace", pronunciation: "yoh-LET", vibe: ["French", "Soft"], popularity: 38),
+        .init(name: "Yovens", style: .boy, origin: "Caribbean (Haitian)", meaning: "Youthful vibrant morning", pronunciation: "yoh-VENZ", vibe: ["Modern", "Rare"], popularity: 36),
+        .init(name: "Zaïre", style: .unisex, origin: "Caribbean (Haitian)", meaning: "River that swallows all rivers", pronunciation: "zah-EER", vibe: ["Global", "Nature"], popularity: 44),
+        .init(name: "Zulma", style: .girl, origin: "Caribbean (Cuban)", meaning: "Peaceful calm waters", pronunciation: "ZOOL-mah", vibe: ["Soft", "Peaceful"], popularity: 42)
     ]
 
     static var origins: [String] { Array(Set(all.map(\.origin))).sorted() }
 
-    static func fullName(for name: BabyName, familyName: String) -> String {
+    static func fullName(for name: BabyName, middleName: String = "", familyName: String = "") -> String {
+        let first = name.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let middle = middleName.trimmingCharacters(in: .whitespacesAndNewlines)
         let surname = familyName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return surname.isEmpty ? name.name : "\(name.name) \(surname)"
+        var parts = [first]
+        if !middle.isEmpty { parts.append(middle) }
+        if !surname.isEmpty { parts.append(surname) }
+        return parts.joined(separator: " ")
     }
 
-    static func initials(for name: BabyName, familyName: String) -> String {
-        fullName(for: name, familyName: familyName)
+    static func initials(for name: BabyName, middleName: String = "", familyName: String = "") -> String {
+        fullName(for: name, middleName: middleName, familyName: familyName)
             .split(separator: " ")
             .compactMap(\.first)
             .map(String.init)
@@ -55,14 +111,16 @@ enum NameLibrary {
             .uppercased()
     }
 
-    static func flowDescription(for name: BabyName, familyName: String) -> String {
-        guard !familyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return "Add a family name to hear the complete rhythm."
+    static func flowDescription(for name: BabyName, middleName: String = "", familyName: String = "") -> String {
+        let middle = middleName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let surname = familyName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !middle.isEmpty || !surname.isEmpty else {
+            return "Add a middle or family name to hear the complete rhythm."
         }
         let firstLength = name.name.count
-        let familyLength = familyName.filter(\.isLetter).count
-        if abs(firstLength - familyLength) <= 2 { return "Balanced, even rhythm" }
-        return firstLength < familyLength ? "Crisp first name, flowing finish" : "Expressive first name, concise finish"
+        let totalTrailingLength = (middle + surname).filter(\.isLetter).count
+        if abs(firstLength - totalTrailingLength) <= 2 { return "Balanced, even rhythm" }
+        return firstLength < totalTrailingLength ? "Crisp first name, flowing finish" : "Expressive first name, concise finish"
     }
 
     static func search(_ query: String, style: NameStyle?, origin: String?, vibes: Set<String>) -> [BabyName] {

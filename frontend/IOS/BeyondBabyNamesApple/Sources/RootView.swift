@@ -442,11 +442,11 @@ private struct NameDetailView: View {
                         DetailPill(title: "Origin", value: name.origin, symbol: "globe")
                         DetailPill(title: "Style", value: name.style.rawValue, symbol: name.style.symbol)
                     }
-                    if !store.familyName.isEmpty {
+                    if !store.middleName.isEmpty || !store.familyName.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("FULL-NAME PREVIEW").font(.caption.bold()).foregroundStyle(Brand.pink).tracking(1.1)
-                            Text(NameLibrary.fullName(for: name, familyName: store.familyName)).font(.title.bold())
-                            Text("\(NameLibrary.initials(for: name, familyName: store.familyName)) · \(NameLibrary.flowDescription(for: name, familyName: store.familyName))")
+                            Text(NameLibrary.fullName(for: name, middleName: store.middleName, familyName: store.familyName)).font(.title.bold())
+                            Text("\(NameLibrary.initials(for: name, middleName: store.middleName, familyName: store.familyName)) · \(NameLibrary.flowDescription(for: name, middleName: store.middleName, familyName: store.familyName))")
                                 .foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -478,22 +478,37 @@ private struct FamilyNameLab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("FAMILY NAME PREVIEW", systemImage: "textformat.abc")
+            Label("FULL NAME & PAIRING PREVIEW", systemImage: "textformat.abc")
                 .font(.caption.bold()).foregroundStyle(Brand.pink).tracking(1.1)
             Text("Hear the whole name").font(.title2.bold())
-            Text("Try a surname to preview rhythm and initials. It stays private on this device.")
+            Text("Try a middle name and surname to preview the full flow, cadence, and initials.")
                 .font(.subheadline).foregroundStyle(.secondary)
-            HStack {
+            HStack(spacing: 10) {
+                TextField("Middle name", text: $store.middleName)
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.done)
+                    .onSubmit { store.saveMiddleName() }
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .background(.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 14))
+
                 TextField("Family name", text: $store.familyName)
                     .textInputAutocapitalization(.words)
                     .submitLabel(.done)
                     .onSubmit { store.saveFamilyName() }
-                if !store.familyName.isEmpty {
-                    Button("Save") { store.saveFamilyName() }.fontWeight(.bold)
+                    .padding(.horizontal, 14).padding(.vertical, 12)
+                    .background(.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 14))
+            }
+            if !store.middleName.isEmpty || !store.familyName.isEmpty {
+                HStack {
+                    Spacer()
+                    Button("Save pairings") {
+                        store.saveMiddleName()
+                        store.saveFamilyName()
+                    }
+                    .font(.caption.bold())
+                    .foregroundStyle(Brand.pink)
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 13)
-            .background(.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 16))
         }
         .padding(20)
         .background(LinearGradient(colors: [Brand.purple.opacity(0.42), .white.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 24))
@@ -507,12 +522,12 @@ private struct FamilyNameCard: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Text(NameLibrary.initials(for: name, familyName: store.familyName))
+            Text(NameLibrary.initials(for: name, middleName: store.middleName, familyName: store.familyName))
                 .font(.headline.bold()).frame(width: 52, height: 52)
                 .background(Brand.gradient, in: RoundedRectangle(cornerRadius: 16))
             VStack(alignment: .leading, spacing: 4) {
-                Text(NameLibrary.fullName(for: name, familyName: store.familyName)).font(.title3.bold())
-                Text(NameLibrary.flowDescription(for: name, familyName: store.familyName))
+                Text(NameLibrary.fullName(for: name, middleName: store.middleName, familyName: store.familyName)).font(.title3.bold())
+                Text(NameLibrary.flowDescription(for: name, middleName: store.middleName, familyName: store.familyName))
                     .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
