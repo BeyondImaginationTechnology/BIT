@@ -16,12 +16,15 @@ settings:
     SWIFT_ENABLE_EXPLICIT_MODULES: NO
     GENERATE_INFOPLIST_FILE: YES
     ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 targets:
   BeyondKitchen:
     type: application
     platform: iOS
     sources: [Sources]
     resources:
+      - path: Resources
       - path: ../../web/beyond-kitchen/data/recipes.json
       - path: ../../web/beyond-kitchen/data/budget-estimates.json
       - path: ../../web/beyond-kitchen/assets/images/recipes
@@ -35,4 +38,6 @@ targets:
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SWIFT_ENABLE_EXPLICIT_MODULES: NO
