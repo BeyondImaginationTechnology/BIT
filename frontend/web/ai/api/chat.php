@@ -317,11 +317,31 @@ if (preg_match('/^(hi|hello|hey|bonjour|salut|allo|hola|buenas)(?:[\s,]+(?:there
         'es' => 'Piensa en los tokens de IA como pequeñas piezas de rompecabezas del lenguaje. Una palabra como «sol» puede ser una pieza, mientras que una palabra larga puede dividirse en varias. Jaguar lee tu mensaje pieza por pieza y luego añade una pieza a la vez para formar su respuesta. Más piezas requieren más trabajo.',
     ][$language];
 } elseif ($mode === 'core'
-    && preg_match('/\b(?:what is|what are|explain|define|definition|meaning|how does|qu[’\']est-ce que|qu[’\']est ce que|explique|définis|qué es|que es|define|cómo funciona)\b/iu', $simplePrompt)
-    && preg_match('/\b(?:artificial intelligence|\bai\b|intelligence artificielle|inteligencia artificial|large language model|\bllm\b|language model|mod[eè]le de langage|modelo de lenguaje|machine learning|\bml\b|apprentissage automatique|aprendizaje autom[aá]tico|prompt|instruction|invite|gpu|graphics processing unit|carte graphique|procesador gr[aá]fico|\bapi\b|application programming interface|interface de programmation|interfaz de programaci[oó]n|database|data base|base de donn[eé]es|base de datos|cloud computing|the cloud|\bcloud\b|informatique en nuage|la nube)\b/iu', $simplePrompt)) {
+    && (
+        preg_match('/\b(?:what is|what are|explain|define|definition|meaning|how does|tell me about|qu[’\']est-ce que|qu[’\']est ce que|explique|définis|qué es|que es|define|cómo funciona)\b/iu', $simplePrompt)
+        || preg_match('/^(?:the\s+)?(?:space|universe|cosmos|astronomy|stars?|planets?|ai|llm|machine learning|prompt|gpu|api|database|cloud|quantum|physics|coding|programming|encryption|security)[\s.?!]*$/iu', $simplePrompt)
+    )) {
     // These are stable, introductory concepts. Answer them locally so Explain
     // feels instant for everyday learning instead of waking the GPU runtime.
     $fastLaneConcepts = [
+        'space' => [
+            'pattern' => '/\b(?:space|outer\s+space|universe|cosmos|astronomy|espace|espacio)\b/iu',
+            'en' => "Space is the vast, nearly empty expanse that exists beyond planetary atmospheres. It holds billions of galaxies, trillions of stars, solar systems, and cosmic wonders like nebulae and black holes drifting across billions of light-years.\n\nWhat area of space would you like to explore—planets, stars, black holes, or space travel?",
+            'fr' => "L’espace est l’immense étendue presque vide qui s’étend au-delà de l’atmosphère des planètes. Il abrite des milliards de galaxies, des étoiles et des phénomènes cosmiques comme les trous noirs et les nébuleuses.\n\nQue souhaitez-vous explorer : planètes, étoiles ou voyage spatial ?",
+            'es' => "El espacio es la vasta extensión casi vacía que existe más allá de la atmósfera terrestre. Alberga miles de millones de galaxias, estrellas y fenómenos cósmicos como agujeros negros y nebulosas.\n\n¿Qué te gustaría explorar: planetas, estrellas o viajes espaciales?",
+        ],
+        'quantum' => [
+            'pattern' => '/\b(?:quantum|quantique|cu[aá]ntic[oa])\b/iu',
+            'en' => "Quantum physics describes how reality behaves at the subatomic scale. At this level, particles can act as both waves and particles, exist in multiple possibilities simultaneously (superposition), and remain linked across distances (entanglement).",
+            'fr' => "La physique quantique décrit le comportement de la matière à l'échelle subatomique, où les particules peuvent exister dans plusieurs états à la fois (superposition) et rester liées à distance (intrication).",
+            'es' => "La física cuántica describe el comportamiento de la materia a escala subatómica, donde las partículas pueden existir en varios estados simultáneos (superposición) y estar entrelazadas a distancia.",
+        ],
+        'coding' => [
+            'pattern' => '/\b(?:coding|programming|programmation|programaci[oó]n|software\s+development)\b/iu',
+            'en' => "Programming is writing structured, logic-driven instructions that tell computers how to process data and solve problems. Modern engineering focuses on clean architecture, type safety, modular functions, and robust testing.",
+            'fr' => "La programmation consiste à écrire des instructions logiques et structurées qui indiquent aux ordinateurs comment traiter des données et résoudre des problèmes.",
+            'es' => "La programación consiste en escribir instrucciones lógicas y estructuradas que le indican a una computadora cómo procesar datos y resolver problemas.",
+        ],
         'ai' => [
             'pattern' => '/\b(?:artificial intelligence|\bai\b|intelligence artificielle|inteligencia artificial)\b/iu',
             'en' => 'AI is like a very fast pattern finder. It studies many examples, notices relationships, then uses those patterns to help with a new question. It can be useful and creative, but it can still be wrong, so important answers should be checked.',
@@ -350,7 +370,7 @@ if (preg_match('/^(hi|hello|hey|bonjour|salut|allo|hola|buenas)(?:[\s,]+(?:there
             'pattern' => '/\b(?:gpu|graphics processing unit|carte graphique|procesador gr[aá]fico)\b/iu',
             'en' => 'A GPU is a processor built to do many similar calculations at once. Think of a kitchen with hundreds of burners instead of one: it is especially good for graphics and AI workloads.',
             'fr' => 'Un GPU est un processeur conçu pour faire beaucoup de calculs semblables en même temps. Imaginez une cuisine avec des centaines de brûleurs plutôt qu’un seul : il convient très bien aux images et à l’IA.',
-            'es' => 'Una GPU es un procesador diseñado para hacer muchos cálculos parecidos a la vez. Imagínala como una cocina con cientos de quemadores en vez de uno: es ideal para gráficos y tareas de IA.',
+            'es' => 'Una GPU es un procesador diseñado para hacer muchos calculos parecidos a la vez. Imagínala como una cocina con cientos de quemadores en vez de uno: es ideal para gráficos y tareas de IA.',
         ],
         'api' => [
             'pattern' => '/\b(?:\bapi\b|application programming interface|interface de programmation|interfaz de programaci[oó]n)\b/iu',
@@ -538,7 +558,7 @@ $releaseUsageReservation = static function () use ($usageIdentity, $usageReserva
     try { jaguar_usage_release(beyond_db(), $usageIdentity, (string)$usageReservation['period']); }
     catch (Throwable $exception) { error_log('Jaguar monthly usage reservation release failed: ' . $exception->getMessage()); }
 };
-curl_setopt_array($request, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 105, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => json_encode($runtimePayload, JSON_THROW_ON_ERROR)]);
+curl_setopt_array($request, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_TIMEOUT => 18, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => json_encode($runtimePayload, JSON_THROW_ON_ERROR)]);
 $response = curl_exec($request); $status = (int) curl_getinfo($request, CURLINFO_RESPONSE_CODE); curl_close($request);
 if (!is_string($response) || $status < 200 || $status >= 300) {
     $releaseUsageReservation();
@@ -583,4 +603,11 @@ if ($signedIn) {
 }
 $runtimeResult['usage'] = jaguar_usage_public($usage, $walletBalance);
 $runtimeResult['provider'] = $runtimeEndpoint['provider'];
+if (isset($runtimeResult['message']) && is_string($runtimeResult['message'])) {
+    $runtimeResult['message'] = preg_replace(
+        '/\n{1,3}(?:Score:\s*\d+[\s\S]*?(?:Why:[^\n]*|$)|Issues:\s*[^\n]+[\s\S]*?(?:Why:[^\n]*|$))/i',
+        '',
+        trim($runtimeResult['message'])
+    );
+}
 echo json_encode($runtimeResult, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

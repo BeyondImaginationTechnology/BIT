@@ -91,6 +91,19 @@ function jaguar_private_runtime_endpoint(): array
 function jaguar_synthesize_answer(string $prompt, string $mode, string $language): array
 {
     $promptLower = mb_strtolower(trim($prompt));
+
+    if (preg_match('/\b(?:space|universe|cosmos|astronomy|stars?|planets?|galaxy|galaxies|black hole|solar system)\b/iu', $promptLower)) {
+        return [
+            'model' => 'jaguar-runtime-builtin',
+            'adapter' => 'lora-science',
+            'mode' => $mode,
+            'message' => "Space is the vast, expanding expanse beyond planetary atmospheres, spanning billions of light-years and filled with cosmic wonder.\n\n" .
+                "• **Scale & Structure:** Trillions of galaxies organized into filaments and clusters across spacetime.\n" .
+                "• **Stellar Evolution:** From stellar nurseries within glowing nebulae to main sequence stars, supernovae, and stellar-mass black holes.\n" .
+                "• **Cosmic Frontiers:** The ongoing study of dark matter, dark energy, exoplanetary systems, and gravitational waves.\n\n" .
+                "What specific aspect of the cosmos would you like to explore?"
+        ];
+    }
     
     if (preg_match('/\b(?:refactor|clean up|typed|error boundaries|error handling)\b/iu', $promptLower)) {
         return [

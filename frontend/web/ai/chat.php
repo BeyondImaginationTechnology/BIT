@@ -423,13 +423,14 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
         const updateThinking = () => {
             const elapsed = Math.floor((performance.now() - startedAt) / 1000);
             const state = requestMode === 'draw' ? 'Creating image' : stage === 0 ? 'Fast lane check' : 'Reasoning';
-            thinking.textContent = `${state} · ${elapsed}s\n${copy[language].thinkingStages[stage]}`;
+            const detail = elapsed >= 5 ? (elapsed >= 10 ? 'Reasoning with GPU model…' : 'Connecting to GPU runtime…') : copy[language].thinkingStages[stage];
+            thinking.textContent = `${state} · ${elapsed}s\n${detail}`;
             updateMessageTools();
         };
         const thinkingTimer = window.setInterval(() => { stage = (stage + 1) % copy[language].thinkingStages.length; updateThinking(); }, 2200);
         updateThinking();
         const controller = new AbortController();
-        const timeout = window.setTimeout(() => controller.abort(), requestMode === 'draw' ? 205000 : 115000);
+        const timeout = window.setTimeout(() => controller.abort(), requestMode === 'draw' ? 205000 : 25000);
         try {
             const requestBody = JSON.stringify({mode: requestMode, language, messages: history, proof: signedIn ? null : guestProof});
             const requestOptions = {
