@@ -57,20 +57,147 @@ $wallet = beyond_nav_bootstrap('Beyond Games');
 </main>
 <script>
 (()=>{
-  const missions=[
-    {line:'Bonjour ! Bienvenue à Paris.',translation:'Hello! Welcome to Paris.',pron:'bohn-zhoor · bee-ehn-vuh-new ah pah-ree',word:'bonjour',choices:[['Bonjour !','Hello!'],['Bonne nuit.','Good night.'],['Au revoir.','Goodbye.']],answer:0,note:'Bonjour is the polite greeting used throughout the day.'},
-    {line:'Vous désirez quelque chose ?',translation:'Would you like something?',pron:'voo day-zee-ray kel-kuh shohz',word:'je voudrais',choices:[['Je voudrais un café, s’il vous plaît.','I would like a coffee, please.'],['Je suis un café.','I am a coffee.'],['Où est le train ?','Where is the train?']],answer:0,note:'Je voudrais… is a polite, versatile way to order.'},
-    {line:'Avec du lait ou du sucre ?',translation:'With milk or sugar?',pron:'ah-vek dew lay oo dew sew-kruh',word:'sans sucre',choices:[['Sans sucre, merci.','Without sugar, thank you.'],['Je ne parle pas café.','I do not speak coffee.'],['À demain, lait.','See you tomorrow, milk.']],answer:0,note:'Sans means “without.” Merci keeps the reply courteous.'},
-    {line:'Voilà votre café. Bonne journée !',translation:'Here is your coffee. Have a good day!',pron:'vwah-lah vot-ruh kah-fay · bun zhoor-nay',word:'bonne journée',choices:[['Merci, bonne journée !','Thank you, have a good day!'],['Bonsoir hier.','Good evening yesterday.'],['Non, je suis Paris.','No, I am Paris.']],answer:0,note:'Bonne journée is a natural farewell during the daytime.'}
-  ];
-  const $=s=>document.querySelector(s);let step=0,hearts=3,xp=0,streak=0,answered=false,words=[];
-  function speak(){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(missions[step].line);u.lang='fr-FR';u.rate=.82;window.speechSynthesis.speak(u)}
-  function render(){answered=false;const m=missions[step];$('#line').textContent=m.line;$('#translation').textContent=m.translation;$('#pronunciation').textContent=m.pron;$('#feedback').textContent='Choose the best reply.';$('#feedback').className='fq-feedback';$('#choices').innerHTML='';m.choices.forEach((c,i)=>{const b=document.createElement('button');b.className='fq-choice';b.innerHTML=c[0]+'<small>'+c[1]+'</small>';b.onclick=()=>choose(i,b);$('#choices').appendChild(b)});document.querySelectorAll('#progress i').forEach((x,i)=>x.classList.toggle('done',i<step));document.querySelector('.fq-city small').textContent='Arrival · '+step+'/4'}
-  function choose(i,b){if(answered)return;answered=true;const m=missions[step],buttons=[...document.querySelectorAll('.fq-choice')];if(i===m.answer){b.classList.add('correct');streak++;xp+=10+streak*2;if(!words.includes(m.word))words.push(m.word);$('#feedback').textContent='✓ '+m.note;$('#feedback').className='fq-feedback good'}else{b.classList.add('wrong');buttons[m.answer].classList.add('correct');hearts=Math.max(0,hearts-1);streak=0;$('#feedback').textContent='Not quite. '+m.note;$('#feedback').className='fq-feedback bad'}update();setTimeout(()=>{if(step<missions.length-1){step++;render()}else finish()},1250)}
-  function update(){$('#hearts').textContent='♥ '.repeat(hearts).trim()||'—';$('#xp').textContent=xp+' XP';$('#streak').textContent=streak+' 🔥';$('#wordCount').textContent=words.length+' / 12';document.querySelector('.fq-city small').textContent='Arrival · '+Math.min(step+(answered?1:0),4)+'/4'}
-  function finish(){document.querySelectorAll('#progress i').forEach(x=>x.classList.add('done'));$('#earnedXp').textContent='+'+xp+' XP';$('#finalWords').textContent=words.length+' words';$('#complete').hidden=false;const saved=JSON.parse(localStorage.getItem('french-quest-save')||'{"xp":0,"words":[]}');saved.xp=Math.max(saved.xp||0,xp);saved.words=[...new Set([...(saved.words||[]),...words])];localStorage.setItem('french-quest-save',JSON.stringify(saved))}
-  function reset(){step=0;hearts=3;xp=0;streak=0;words=[];$('#complete').hidden=true;update();render()}
-  $('#sound').onclick=speak;$('#replay').onclick=reset;document.querySelectorAll('.fq-city').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked')){$('#feedback').textContent='Complete Paris to unlock this destination.';$('#feedback').className='fq-feedback bad'}});
+  const destinations={
+    paris:{
+      name:'Paris · Café Saint-Paul',
+      badge:'🗼',
+      title:'Paris passport stamped!',
+      subtitle:'You handled your first café conversation and collected four useful phrases.',
+      npc:'Amélie · Café owner',
+      requiredWords:0,
+      missions:[
+        {line:'Bonjour ! Bienvenue à Paris.',translation:'Hello! Welcome to Paris.',pron:'bohn-zhoor · bee-ehn-vuh-new ah pah-ree',word:'bonjour',choices:[['Bonjour !','Hello!'],['Bonne nuit.','Good night.'],['Au revoir.','Goodbye.']],answer:0,note:'Bonjour is the polite greeting used throughout the day.'},
+        {line:'Vous désirez quelque chose ?',translation:'Would you like something?',pron:'voo day-zee-ray kel-kuh shohz',word:'je voudrais',choices:[['Je voudrais un café, s’il vous plaît.','I would like a coffee, please.'],['Je suis un café.','I am a coffee.'],['Où est le train ?','Where is the train?']],answer:0,note:'Je voudrais… is a polite, versatile way to order.'},
+        {line:'Avec du lait ou du sucre ?',translation:'With milk or sugar?',pron:'ah-vek dew lay oo dew sew-kruh',word:'sans sucre',choices:[['Sans sucre, merci.','Without sugar, thank you.'],['Je ne parle pas café.','I do not speak coffee.'],['À demain, lait.','See you tomorrow, milk.']],answer:0,note:'Sans means “without.” Merci keeps the reply courteous.'},
+        {line:'Voilà votre café. Bonne journée !',translation:'Here is your coffee. Have a good day!',pron:'vwah-lah vot-ruh kah-fay · bun zhoor-nay',word:'bonne journée',choices:[['Merci, bonne journée !','Thank you, have a good day!'],['Bonsoir hier.','Good evening yesterday.'],['Non, je suis Paris.','No, I am Paris.']],answer:0,note:'Bonne journée is a natural farewell during the daytime.'}
+      ]
+    },
+    montreal:{
+      name:'Montréal · Vieux-Port',
+      badge:'🍁',
+      title:'Montréal passport stamped!',
+      subtitle:'You navigated the streets of Québec and discovered four vibrant local expressions.',
+      npc:'Émile · River guide',
+      requiredWords:4,
+      missions:[
+        {line:'Salut ! Bienvenue à Montréal.',translation:'Hi! Welcome to Montreal.',pron:'sah-loo · bee-ehn-vuh-new ah mohn-ray-al',word:'salut',choices:[['Salut ! Ravi de vous rencontrer.','Hi! Pleased to meet you.'],['À minuit.','At midnight.'],['Je suis fatigué.','I am tired.']],answer:0,note:'Salut is a warm, friendly greeting across Québec.'},
+        {line:'Il fait froid aujourd’hui, vous trouvez ?',translation:'It is cold today, do you think?',pron:'eel feh frwah oh-zhoor-dwee',word:'il fait froid',choices:[['Oui, il fait très froid !','Yes, it is very cold!'],['Il fait du pain.','It makes bread.'],['Je vais au lit.','I am going to bed.']],answer:0,note:'Il fait froid is the classic way to talk about chilly weather.'},
+        {line:'Cherchez-vous la station de métro ?',translation:'Are you looking for the metro station?',pron:'shair-shay voo lah stah-syohn duh may-troh',word:'où est le métro',choices:[['Oui, où est le métro, s’il vous plaît ?','Yes, where is the metro, please?'],['Je suis un métro.','I am a metro.'],['Merci hier.','Thank you yesterday.']],answer:0,note:'Où est… asks for directions clearly and politely.'},
+        {line:'C’est tout droit près du fleuve. Bon séjour !',translation:'It is straight ahead near the river. Enjoy your stay!',pron:'say too drwah preh dew flerv',word:'tout droit',choices:[['Merci beaucoup, tout droit !','Thank you very much, straight ahead!'],['Au revoir le train.','Goodbye the train.'],['Non merci, je vole.','No thank you, I fly.']],answer:0,note:'Tout droit indicates to continue straight on your path.'}
+      ]
+    },
+    haiti:{
+      name:'Port-au-Prince · Marché en Fer',
+      badge:'🌴',
+      title:'Port-au-Prince passport stamped!',
+      subtitle:'You explored the Caribbean market and unlocked all 12 world quest vocabulary words.',
+      npc:'Roseline · Market merchant',
+      requiredWords:8,
+      missions:[
+        {line:'Bonsoir et bienvenue au marché !',translation:'Good evening and welcome to the market!',pron:'bohn-swahr ay bee-ehn-vuh-new oh mar-shay',word:'bonsoir',choices:[['Bonsoir ! Tout est magnifique ici.','Good evening! Everything is wonderful here.'],['À bientôt hier.','See you soon yesterday.'],['Je dors.','I am sleeping.']],answer:0,note:'Bonsoir is the polite evening greeting.'},
+        {line:'Avez-vous soif après ce long voyage ?',translation:'Are you thirsty after this long journey?',pron:'ah-vay voo swahf',word:'de l’eau',choices:[['De l’eau fraîche, s’il vous plaît.','Cold water, please.'],['Je mange une table.','I eat a table.'],['Il est midi.','It is noon.']],answer:0,note:'De l’eau s’il vous plaît politely requests water.'},
+        {line:'Voici les mangues les plus douces de l’île !',translation:'Here are the sweetest mangoes on the island!',pron:'vwah-see lay mang',word:'délicieux',choices:[['Elles ont l’air délicieuses, merci !','They look delicious, thank you!'],['Non, je suis mangue.','No, I am mango.'],['Au revoir demain matin.','Goodbye tomorrow morning.']],answer:0,note:'Délicieux compliments the food or produce.'},
+        {line:'Nous avons terminé cette belle quête ensemble !',translation:'We finished this wonderful quest together!',pron:'noo zah-vohn tair-mee-nay set bel ket',word:'nous avons réussi',choices:[['Oui, nous avons réussi !','Yes, we did it!'],['Je suis perdu.','I am lost.'],['Le train est froid.','The train is cold.']],answer:0,note:'Nous avons réussi celebrates completing the world quest!'}
+      ]
+    }
+  };
+  const $=s=>document.querySelector(s);
+  let currentCityKey='paris',step=0,hearts=3,xp=0,streak=0,answered=false,words=[];
+  const saved=JSON.parse(localStorage.getItem('french-quest-save')||'{"xp":0,"words":[]}');
+  xp=saved.xp||0;words=saved.words||[];
+  function missions(){ return destinations[currentCityKey].missions; }
+  function speak(){ if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(missions()[step].line);u.lang='fr-FR';u.rate=.82;window.speechSynthesis.speak(u); }
+  function renderCityMap(){
+    document.querySelectorAll('.fq-city').forEach(b=>{
+      const key=b.dataset.city;const d=destinations[key];
+      const isUnlocked=words.length>=d.requiredWords;
+      b.classList.toggle('locked',!isUnlocked);
+      b.classList.toggle('active',key===currentCityKey);
+      const small=b.querySelector('small');
+      if(!isUnlocked){
+        small.textContent='Locked · '+d.requiredWords+' words';
+      }else if(key===currentCityKey){
+        small.textContent='Current · '+step+'/'+missions().length;
+      }else{
+        small.textContent='Unlocked · Explore';
+      }
+    });
+  }
+  function render(){
+    answered=false;const d=destinations[currentCityKey],m=missions()[step];
+    $('#locationIcon').textContent=d.badge;
+    $('#locationName').textContent=d.name;
+    $('#npcName').textContent=d.npc;
+    $('#speaker').textContent=d.npc.split(' · ')[0]+' says';
+    $('#line').textContent=m.line;
+    $('#translation').textContent=m.translation;
+    $('#pronunciation').textContent=m.pron;
+    $('#feedback').textContent='Choose the best reply.';
+    $('#feedback').className='fq-feedback';
+    $('#choices').innerHTML='';
+    m.choices.forEach((c,i)=>{
+      const b=document.createElement('button');b.className='fq-choice';
+      b.innerHTML=c[0]+'<small>'+c[1]+'</small>';
+      b.onclick=()=>choose(i,b);
+      $('#choices').appendChild(b);
+    });
+    document.querySelectorAll('#progress i').forEach((x,i)=>x.classList.toggle('done',i<step));
+    renderCityMap();
+  }
+  function choose(i,b){
+    if(answered)return;answered=true;
+    const m=missions()[step],buttons=[...document.querySelectorAll('.fq-choice')];
+    if(i===m.answer){
+      b.classList.add('correct');streak++;xp+=10+streak*2;
+      if(!words.includes(m.word))words.push(m.word);
+      $('#feedback').textContent='✓ '+m.note;$('#feedback').className='fq-feedback good';
+    }else{
+      b.classList.add('wrong');buttons[m.answer].classList.add('correct');
+      hearts=Math.max(0,hearts-1);streak=0;
+      $('#feedback').textContent='Not quite. '+m.note;$('#feedback').className='fq-feedback bad';
+    }
+    update();
+    setTimeout(()=>{
+      if(step<missions().length-1){ step++;render(); }
+      else finish();
+    },1250);
+  }
+  function update(){
+    $('#hearts').textContent='♥ '.repeat(hearts).trim()||'—';
+    $('#xp').textContent=xp+' XP';
+    $('#streak').textContent=streak+' 🔥';
+    $('#wordCount').textContent=words.length+' / 12';
+    renderCityMap();
+  }
+  function finish(){
+    const d=destinations[currentCityKey];
+    document.querySelectorAll('#progress i').forEach(x=>x.classList.add('done'));
+    $('#complete .fq-badge').textContent=d.badge;
+    $('#complete h2').textContent=d.title;
+    $('#complete p').textContent=d.subtitle;
+    $('#earnedXp').textContent='+'+xp+' XP';
+    $('#finalWords').textContent=words.length+' words';
+    $('#complete').hidden=false;
+    saved.xp=Math.max(saved.xp||0,xp);
+    saved.words=[...new Set([...(saved.words||[]),...words])];
+    localStorage.setItem('french-quest-save',JSON.stringify(saved));
+    renderCityMap();
+  }
+  function reset(){ step=0;hearts=3;streak=0;$('#complete').hidden=true;update();render(); }
+  $('#sound').onclick=speak;
+  $('#replay').onclick=reset;
+  document.querySelectorAll('.fq-city').forEach(b=>{
+    b.onclick=()=>{
+      const key=b.dataset.city;const d=destinations[key];
+      if(words.length<d.requiredWords){
+        $('#feedback').textContent='Collect '+d.requiredWords+' words to unlock '+b.querySelector('b').textContent+'.';
+        $('#feedback').className='fq-feedback bad';
+        return;
+      }
+      currentCityKey=key;step=0;hearts=3;streak=0;$('#complete').hidden=true;
+      update();render();
+    };
+  });
   update();render();
 })();
 </script>

@@ -4,7 +4,7 @@ $pageTitle = 'French Quest | The World Tour';
 $questScriptVersion = (string)(@filemtime(__DIR__ . '/assets/js/quest.js') ?: time());
 require __DIR__ . '/includes/header.php';
 ?>
-<div class="quest-game" id="quest-game" data-logo="<?= h($frenchBase) ?>assets/images/beyond-french-logo.webp" data-tutors-base="<?= h($frenchBase) ?>assets/images/tutors/">
+<div class="quest-game" id="quest-game" data-base="<?= h($frenchBase) ?>" data-logo="<?= h($frenchBase) ?>assets/images/beyond-french-logo.webp" data-tutors-base="<?= h($frenchBase) ?>assets/images/tutors/" data-music="<?= h($frenchBase) ?>assets/audio/music/french-accordion.mp3">
     <section class="quest-shell" aria-labelledby="quest-title">
         <header class="quest-header">
             <a class="quest-brand" href="<?= h($frenchBase) ?>"><img src="<?= h($frenchBase) ?>assets/images/beyond-french-logo.webp" alt=""><span><strong>FRENCH QUEST</strong><small>THE WORLD TOUR</small></span></a>

@@ -28,10 +28,10 @@ struct PracticeView: View {
                         Text("TRAINING ROOM")
                             .font(.caption.weight(.black))
                             .foregroundStyle(active.region.color)
-                        Text("Type the French phrase for:")
+                        Text("PROMPT")
                             .foregroundStyle(.secondary)
-                        Text(active.challenge.answer)
-                            .font(.largeTitle.weight(.black))
+                        Text(active.challenge.prompt)
+                            .font(.title2.weight(.black))
 
                         TextField("French answer", text: $typedAnswer)
                             .focused($answerFocused)
@@ -66,18 +66,22 @@ struct PracticeView: View {
                         .controlSize(.large)
 
                         if let feedback {
-                            Text(feedback.message)
-                                .font(.headline)
-                                .foregroundStyle(feedback.correct ? .green : .orange)
-                                .padding(12)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background((feedback.correct ? Color.green : Color.orange).opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                        }
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(feedback.message)
+                                    .font(.headline)
+                                    .foregroundStyle(feedback.correct ? .green : .orange)
 
-                        Text(active.challenge.phrase)
-                            .font(.headline)
-                            .foregroundStyle(active.region.color)
+                                if !feedback.correct {
+                                    Text("Answer: \(active.challenge.phrase)")
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(active.region.color)
+                                }
+                            }
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background((feedback.correct ? Color.green : Color.orange).opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                        }
                     }
                 }
                 .animation(.snappy(duration: 0.24), value: feedback)

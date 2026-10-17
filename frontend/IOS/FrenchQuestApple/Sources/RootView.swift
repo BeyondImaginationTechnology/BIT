@@ -8,6 +8,9 @@ private enum FrenchQuestScreen: Equatable {
     case splash
     case mainMenu
     case game
+    case dictionary
+    case practice
+    case hero
     case settings
 }
 
@@ -28,6 +31,9 @@ struct RootView: View {
                         screen = .game
                     },
                     onLoadGame: { screen = .game },
+                    onDictionary: { screen = .dictionary },
+                    onPractice: { screen = .practice },
+                    onHero: { screen = .hero },
                     onSettings: { screen = .settings }
                 )
             case .game:
@@ -42,8 +48,50 @@ struct RootView: View {
                             }
                         }
                 }
+            case .dictionary:
+                NavigationStack {
+                    DictionaryView()
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarLeading) {
+                                Button {
+                                    screen = .mainMenu
+                                } label: {
+                                    Label("Menu", systemImage: "chevron.left")
+                                }
+                            }
+                        }
+                }
+            case .practice:
+                NavigationStack {
+                    PracticeView()
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarLeading) {
+                                Button {
+                                    screen = .mainMenu
+                                } label: {
+                                    Label("Menu", systemImage: "chevron.left")
+                                }
+                            }
+                        }
+                }
+            case .hero:
+                NavigationStack {
+                    LearningProgressView()
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarLeading) {
+                                Button {
+                                    screen = .mainMenu
+                                } label: {
+                                    Label("Menu", systemImage: "chevron.left")
+                                }
+                            }
+                        }
+                }
             case .settings:
-                GameSettingsView(onBack: { screen = .mainMenu })
+                GameSettingsView(
+                    onHero: { screen = .hero },
+                    onBack: { screen = .mainMenu }
+                )
             }
         }
         .animation(.easeInOut(duration: 0.25), value: screen)
@@ -130,6 +178,9 @@ private struct MainMenuView: View {
     @EnvironmentObject private var store: QuestStore
     let onNewGame: () -> Void
     let onLoadGame: () -> Void
+    let onDictionary: () -> Void
+    let onPractice: () -> Void
+    let onHero: () -> Void
     let onSettings: () -> Void
     @State private var confirmingNewGame = false
 
@@ -175,7 +226,11 @@ private struct MainMenuView: View {
 
                     VStack(spacing: 12) {
                         MenuActionButton(title: "New Game", systemImage: "play.fill", color: store.theme.accent, isPrimary: true) {
-                            confirmingNewGame = true
+                            if store.hasSavedGame {
+                                confirmingNewGame = true
+                            } else {
+                                onNewGame()
+                            }
                         }
 
                         MenuActionButton(
@@ -185,6 +240,30 @@ private struct MainMenuView: View {
                             color: .orange,
                             isEnabled: store.hasSavedGame,
                             action: onLoadGame
+                        )
+
+                        MenuActionButton(
+                            title: "Dictionary",
+                            subtitle: "\(store.dictionary.count) multilingual words & phrases",
+                            systemImage: "character.book.closed.fill",
+                            color: .teal,
+                            action: onDictionary
+                        )
+
+                        MenuActionButton(
+                            title: "Training Room",
+                            subtitle: "Practice typed French recall",
+                            systemImage: "dumbbell.fill",
+                            color: .green,
+                            action: onPractice
+                        )
+
+                        MenuActionButton(
+                            title: "Quest Hero",
+                            subtitle: store.beyondIDAccount != nil ? "Signed in as \(store.beyondIDAccount!.displayName)" : "Beyond ID cloud save & status",
+                            systemImage: "person.crop.circle.badge.checkmark",
+                            color: .cyan,
+                            action: onHero
                         )
 
                         MenuActionButton(title: "Settings", systemImage: "gearshape.fill", color: .purple, action: onSettings)
@@ -206,7 +285,7 @@ private struct MainMenuView: View {
             Button("Cancel", role: .cancel) {}
             Button("New Game", role: .destructive, action: onNewGame)
         } message: {
-            Text(store.hasSavedGame ? "This will erase the current local quest progress and begin again." : "Your adventure will begin from the first quest.")
+            Text("This will erase your current local quest progress and begin again.")
         }
     }
 }
@@ -265,6 +344,7 @@ private struct MenuActionButton: View {
 
 private struct GameSettingsView: View {
     @EnvironmentObject private var store: QuestStore
+    let onHero: () -> Void
     let onBack: () -> Void
 
     var body: some View {
@@ -304,6 +384,22 @@ private struct GameSettingsView: View {
                     }
 
                     ThemePicker()
+
+                    QuestCard {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Beyond ID & Cloud Save").font(.title3.weight(.black))
+                            Text(store.beyondIDAccount != nil ? "Signed in as \(store.beyondIDAccount!.displayName). Your quest syncs across devices." : "Connect your Beyond ID account to backup and sync your progress.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+
+                            Button(action: onHero) {
+                                Label(store.beyondIDAccount != nil ? "Manage Beyond ID" : "Sign In to Beyond ID", systemImage: "person.crop.circle.badge.checkmark")
+                                    .font(.headline.weight(.black))
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+                    }
 
                     QuestCard {
                         VStack(alignment: .leading, spacing: 6) {
