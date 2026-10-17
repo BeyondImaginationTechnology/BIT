@@ -369,12 +369,15 @@ workflows:
           xcode-project build-ipa \
             --project "frontend/IOS/BeyondWalletApple/Beyond Pay Mobile.xcodeproj" \
             --scheme "BeyondPayMobile-iOS" \
+            --disable-xcpretty \
             --verbose || {
               echo "=== XCODEBUILD ARCHIVE FAILED - DETAILED LOG DUMP ==="
               for logfile in /tmp/xcodebuild_logs/*.log; do
                 if [ -f "$logfile" ]; then
                   echo "===== Log: $logfile ====="
                   tail -n 120 "$logfile"
+                  echo "===== Errors extracted: ====="
+                  grep -E "(error:|fatal error:|BUILD FAILED|Code Signing Error)" "$logfile" -B 2 -A 4 || true
                 fi
               done
               exit 1
