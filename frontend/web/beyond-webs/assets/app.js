@@ -70,10 +70,11 @@
       $('#' + key).textContent = $('#preview' + key[0].toUpperCase() + key.slice(1)).textContent = plan.dataset[key];
     }
     if (requestButton) {
-      const unchanged = savedRequest && savedRequest.status === 'requested' && savedRequest.flavour === state.flavour && savedRequest.plan === state.plan && savedRequest.work_mode === state.work_mode;
-      const locked = savedRequest && savedRequest.status !== 'requested';
+      const editable = !savedRequest || ['requested', 'stopped'].includes(savedRequest.status);
+      const unchanged = savedRequest && editable && savedRequest.flavour === state.flavour && savedRequest.plan === state.plan && savedRequest.work_mode === state.work_mode;
+      const locked = Boolean(savedRequest && !editable);
       requestButton.disabled = Boolean(unchanged || locked);
-      requestButton.innerHTML = locked ? 'Session request is locked <span>✓</span>'
+      requestButton.innerHTML = locked ? 'Stop session to reconfigure <span>✓</span>'
         : unchanged ? 'Request saved <span>✓</span>'
           : savedRequest ? 'Update session request <span>→</span>' : 'Save session request <span>→</span>';
       $('#seatState').textContent = unchanged ? 'REQUEST SAVED' : savedRequest?.status === 'running' ? 'SESSION RUNNING' : 'READY TO REQUEST';

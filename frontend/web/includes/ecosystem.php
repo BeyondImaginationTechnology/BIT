@@ -20,6 +20,9 @@ $ecoCandidates = [
 foreach ($ecoCandidates as $cand) {
     if (is_file($cand)) { require_once $cand; break; }
 }
+if (function_exists('beyond_live_config')) {
+    beyond_live_config();
+}
 
 if (!function_exists('e')) {
     function e(?string $value): string {

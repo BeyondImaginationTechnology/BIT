@@ -60,4 +60,16 @@ return [
         'scheme' => 'beyondpay',
         'scopes' => ['profile:read', 'email:read', 'wallet:read', 'wallet:write', 'account:delete'],
     ],
+    'beyond-webs-ios' => [
+        'name' => 'Beyond Webs VPS for Apple',
+        'app_slug' => 'beyond-webs',
+        'scheme' => 'beyondwebs',
+        'scopes' => ['profile:read', 'email:read', 'vps:manage', 'account:delete'],
+    ],
+    'beyond-webs-android' => [
+        'name' => 'Beyond Webs VPS for Android',
+        'app_slug' => 'beyond-webs',
+        'scheme' => 'beyondwebsandroid',
+        'scopes' => ['profile:read', 'email:read', 'vps:manage', 'account:delete'],
+    ],
 ];

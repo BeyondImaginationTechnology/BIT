@@ -29,6 +29,9 @@ const flavourCatalog = JSON.parse(await readFile(new URL('../flavours.json', imp
 const releasedFlavours = new Set((Array.isArray(flavourCatalog) ? flavourCatalog : [])
   .filter((flavour) => flavour && flavour.released === true && typeof flavour.id === 'string')
   .map((flavour) => flavour.id));
+const playerHtml = await readFile(new URL('../player.html', import.meta.url), 'utf8').catch(() => '');
+const playerHtmlB64 = Buffer.from(playerHtml, 'utf8').toString('base64');
+const hostImage = process.env.GCP_HOST_IMAGE || 'projects/debian-cloud/global/images/family/debian-12';
 
 if (!['gateway', 'provisioner', 'combined'].includes(serviceMode)) throw new Error('SERVICE_MODE must be gateway, provisioner, or combined.');
 if (serviceMode !== 'gateway' && provisionerSecret.length < 32) throw new Error('Provisioner signing secret must be at least 32 characters.');
@@ -131,14 +134,14 @@ function privateAddress(instance) {
   if (!privateIpv4(address)) throw new Error('The VPS has no private VPC address.');
   return address;
 }
-async function waitForNoVnc(ip, maxMs = 90000) {
+async function waitForNoVnc(ip, maxMs = 180000) {
   const deadline = Date.now() + maxMs;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(`http://${ip}:6080/vnc.html`, { signal: AbortSignal.timeout(2200), redirect: 'error' });
+      const response = await fetch(`http://${ip}:6080/vnc.html`, { signal: AbortSignal.timeout(2500), redirect: 'error' });
       if (response.ok) return;
     } catch { /* Wait for the session image's noVNC service. */ }
-    await new Promise((resolve) => setTimeout(resolve, 1800));
+    await new Promise((resolve) => setTimeout(resolve, 2000));
   }
   throw new Error('The VM started, but its private noVNC service did not become ready.');
 }
@@ -146,6 +149,78 @@ function ownerLabel(userId) { return crypto.createHash('sha256').update(`${provi
 function instanceName(requestId) { return `bw-${requestId.slice(0, 28)}`; }
 function requireRequest(input) {
   if (!Number.isInteger(input.user_id) || input.user_id < 1 || !/^[a-f0-9]{32}$/.test(input.request_id || '')) throw new Error('Invalid session request.');
+}
+function buildStartupScript(flavour, profile) {
+  const safeFlavour = String(flavour || 'Home').replace(/[^A-Za-z0-9]/g, '') || 'Home';
+  const ramMb = Math.min(Math.max(2048, ((Number(profile?.ram_gb) || 8) - 2) * 1024), 12288);
+  const smp = Math.min(Math.max(2, Number(profile?.vcpus) || 4), 8);
+  return `#!/usr/bin/env bash
+set -euxo pipefail
+
+FLAVOUR="${safeFlavour}"
+if ! command -v websockify >/dev/null 2>&1 || ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq
+  apt-get install -y -qq --no-install-recommends qemu-system-x86 novnc python3-websockify iproute2
+fi
+
+mkdir -p /usr/share/novnc
+if [ -n "${playerHtmlB64}" ]; then
+  echo "${playerHtmlB64}" | base64 -d > /usr/share/novnc/player.html
+fi
+
+PART1=""
+PART2=""
+for _ in $(seq 1 25); do
+  if [ -b /dev/disk/by-id/google-bitos-flavour-part1 ] && [ -b /dev/disk/by-id/google-bitos-flavour-part2 ]; then
+    PART1="/dev/disk/by-id/google-bitos-flavour-part1"
+    PART2="/dev/disk/by-id/google-bitos-flavour-part2"
+    break
+  elif [ -b /dev/sdb1 ] && [ -b /dev/sdb2 ]; then
+    PART1="/dev/sdb1"
+    PART2="/dev/sdb2"
+    break
+  fi
+  udevadm settle 2>/dev/null || true
+  sleep 1
+done
+
+if [ -z "$PART1" ] || [ -z "$PART2" ]; then
+  echo "BIT OS flavour disk partitions not found" >&2
+  exit 1
+fi
+
+mkdir -p /mnt/bitos-efi
+mountpoint -q /mnt/bitos-efi || mount -o ro "$PART1" /mnt/bitos-efi
+
+ACCEL="tcg,thread=multi"
+if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+  ACCEL="kvm"
+fi
+
+if ! pgrep -f "qemu-system-x86_64.*bitos-efi" >/dev/null 2>&1; then
+  nohup qemu-system-x86_64 \\
+    -name "BIT OS \${FLAVOUR}" \\
+    -machine q35 -accel "\$ACCEL" -cpu max -m ${ramMb} -smp ${smp} \\
+    -kernel /mnt/bitos-efi/bzImage \\
+    -append "root=/dev/vda rw rootwait console=ttyS0 quiet loglevel=3" \\
+    -drive "file=\${PART2},if=virtio,format=raw" \\
+    -device virtio-vga,xres=1280,yres=800 \\
+    -device qemu-xhci -device usb-tablet -device usb-kbd \\
+    -display none -vnc 127.0.0.1:0 -k en-us \\
+    -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \\
+    -serial file:/var/log/bitos-qemu-serial.log -monitor none >/var/log/bitos-qemu.log 2>&1 &
+fi
+
+for _ in $(seq 1 30); do
+  ss -ltn | grep -q ':5900 ' && break
+  sleep 1
+done
+
+if ! pgrep -f "websockify.*:6080" >/dev/null 2>&1; then
+  nohup websockify --web /usr/share/novnc 0.0.0.0:6080 127.0.0.1:5900 >/var/log/bitos-novnc.log 2>&1 &
+fi
+`;
 }
 async function createInstance(input) {
   requireRequest(input);
@@ -168,22 +243,46 @@ async function createInstance(input) {
   const expectedOwner = ownerLabel(input.user_id);
   if (existing) {
     if (existing.labels?.['beyond-owner'] !== expectedOwner || existing.labels?.['beyond-request'] !== input.request_id) throw new Error('The matching VM name is owned by another session.');
-    if (existing.status === 'TERMINATED') return changeInstanceState({ ...input, instance_name: name, zone }, 'resume');
-    if (existing.status !== 'RUNNING') throw new Error(`The existing VPS is ${existing.status.toLowerCase()} and cannot be reused.`);
-    const ip = privateAddress(existing);
-    await waitForNoVnc(ip);
-    return { instance_name: name, zone, private_ip: ip, runtime_limit_seconds: maxRunSeconds };
+    const hasFlavourDisk = (existing.disks || []).some((d) => d.deviceName === 'bitos-flavour');
+    if (!hasFlavourDisk) {
+      const delOp = await googleRequest(`/zones/${encodeURIComponent(zone)}/instances/${encodeURIComponent(name)}`, { method: 'DELETE' });
+      await waitForOperation(delOp.name, 90000);
+    } else {
+      if (existing.status === 'TERMINATED') return changeInstanceState({ ...input, instance_name: name, zone }, 'resume');
+      if (existing.status !== 'RUNNING') throw new Error(`The existing VPS is ${existing.status.toLowerCase()} and cannot be reused.`);
+      const ip = privateAddress(existing);
+      await waitForNoVnc(ip);
+      return { instance_name: name, zone, private_ip: ip, runtime_limit_seconds: maxRunSeconds };
+    }
   }
-  const networkInterface = { network };
+  const networkInterface = { network, accessConfigs: [{ type: 'ONE_TO_ONE_NAT', name: 'External NAT' }] };
   if (subnetwork) networkInterface.subnetwork = subnetwork;
   const resource = {
     name,
     machineType: `zones/${zone}/machineTypes/${machineType}`,
     labels: { 'beyond-owner': expectedOwner, 'beyond-request': input.request_id, 'beyond-profile': input.profile.toLowerCase() },
     tags: { items: ['beyond-webs-session'] },
-    disks: [{ boot: true, autoDelete: true, initializeParams: {
-      sourceImage: image, diskSizeGb: String(profile.ssd_gb), diskType: `zones/${zone}/diskTypes/${diskType}`,
-    }}],
+    disks: [
+      {
+        boot: true,
+        autoDelete: true,
+        initializeParams: {
+          sourceImage: hostImage,
+          diskSizeGb: '20',
+          diskType: `zones/${zone}/diskTypes/${diskType}`,
+        },
+      },
+      {
+        boot: false,
+        autoDelete: true,
+        deviceName: 'bitos-flavour',
+        initializeParams: {
+          sourceImage: image,
+          diskSizeGb: String(Math.max(10, Number(profile.ssd_gb) || 10)),
+          diskType: `zones/${zone}/diskTypes/${diskType}`,
+        },
+      },
+    ],
     networkInterfaces: [networkInterface],
     metadata: { items: [
       { key: 'block-project-ssh-keys', value: 'TRUE' },
@@ -191,6 +290,7 @@ async function createInstance(input) {
       { key: 'beyond-webs-profile', value: input.profile },
       { key: 'beyond-webs-flavour', value: String(input.flavour || '') },
       { key: 'beyond-webs-work-mode', value: String(input.work_mode || '') },
+      { key: 'startup-script', value: buildStartupScript(input.flavour, profile) },
     ]},
     scheduling: {
       automaticRestart: false,
@@ -222,9 +322,18 @@ async function createInstance(input) {
 }
 async function changeInstanceState(input, action) {
   requireRequest(input);
-  const name = input.instance_name;
-  if (typeof name !== 'string' || !/^bw-[a-f0-9]{28}$/.test(name) || input.zone !== zone) throw new Error('Invalid assigned VPS instance.');
-  const instance = await getInstance(name);
+  const name = input.instance_name || input.existing_instance_name || instanceName(input.request_id);
+  const targetZone = input.zone || input.existing_zone || zone;
+  if (typeof name !== 'string' || !/^bw-[a-f0-9]{28}$/.test(name) || targetZone !== zone) throw new Error('Invalid assigned VPS instance.');
+  const instance = await getInstance(name).catch((error) => {
+    if (String(error.message).includes('returned 404')) return null;
+    throw error;
+  });
+  if (!instance) {
+    if (action === 'delete') return { state: 'DELETED' };
+    if (action === 'stop') return { state: 'TERMINATED' };
+    return createInstance(input);
+  }
   if (instance.labels?.['beyond-owner'] !== ownerLabel(input.user_id) || instance.labels?.['beyond-request'] !== input.request_id) throw new Error('VPS ownership check failed.');
   if (action === 'delete') {
     const operation = await googleRequest(`/zones/${encodeURIComponent(zone)}/instances/${encodeURIComponent(name)}`, { method: 'DELETE' });
@@ -236,6 +345,10 @@ async function changeInstanceState(input, action) {
     const operation = await googleRequest(`/zones/${encodeURIComponent(zone)}/instances/${encodeURIComponent(name)}/stop`, { method: 'POST', body: '{}' });
     await waitForOperation(operation.name);
     return { state: 'TERMINATED' };
+  }
+  const hasFlavourDisk = (instance.disks || []).some((d) => d.deviceName === 'bitos-flavour');
+  if (!hasFlavourDisk) {
+    return createInstance(input);
   }
   if (instance.status === 'RUNNING') return { instance_name: name, zone, private_ip: privateAddress(instance), runtime_limit_seconds: maxRunSeconds };
   if (instance.status !== 'TERMINATED') throw new Error('VPS is not ready to resume.');
@@ -336,10 +449,17 @@ const server = http.createServer(async (req, res) => {
     if (!['GET', 'HEAD'].includes(req.method || '')) return json(res, 405, { error: 'Method not allowed.' });
     const target = await resolveTarget(req);
     if (target.claims.exp <= Date.now() / 1000) return json(res, 401, { error: 'Desktop session expired.' });
+    if (playerHtml && (url.pathname === '/' || url.pathname === '/player.html')) {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+      res.end(req.method === 'HEAD' ? undefined : playerHtml);
+      return;
+    }
     const path = requestPath(req);
     proxyHttp(req, res, target, path);
   } catch (error) {
-    const status = error.message.includes('expired') ? 401 : error.message.includes('configured') ? 503 : 400;
+    console.error('Beyond Webs request error:', url.pathname, error.message);
+    const isInternal = url.pathname.startsWith('/internal/');
+    const status = error.message.includes('expired') ? 401 : (error.message.includes('configured') || isInternal) ? 503 : 400;
     if (!res.headersSent) json(res, status, { error: status === 400 ? 'The desktop request could not be authorized.' : error.message });
   }
 });

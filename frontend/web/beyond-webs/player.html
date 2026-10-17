@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#080518" />
-  <title>BIT OS Gaming Cloud</title>
+  <title>BIT OS Cloud Desktop</title>
   <style>
     :root {
       --bg: #080518;
@@ -244,9 +244,10 @@
     import RFB from './core/rfb.js';
 
     let rfb = null;
-    let desktopName = 'BIT OS Gaming';
+    let desktopName = 'BIT OS Cloud';
     let hudTimeout = null;
     const hud = document.getElementById('hudBar');
+    const brandEdition = document.getElementById('brandEdition');
     const loadingScreen = document.getElementById('loadingScreen');
     const statusText = document.getElementById('loadingStatus');
     const statusDetail = document.getElementById('loadingDetail');
@@ -281,6 +282,11 @@
     const path = getQuery('path', 'websockify');
     const password = getQuery('password', '');
     const autoscale = getQuery('scale', 'true') === 'true';
+    const initialFlavour = getQuery('flavour', '');
+    if (initialFlavour && brandEdition) {
+      brandEdition.textContent = initialFlavour;
+      statusText.textContent = `Connecting to BIT OS ${initialFlavour}`;
+    }
 
     // WebSocket URL resolution
     const proto = (window.location.protocol === 'https:') ? 'wss' : 'ws';
@@ -312,6 +318,10 @@
       if (e.detail && e.detail.name) {
         desktopName = e.detail.name;
         document.title = `${desktopName} — BIT Cloud`;
+        if (brandEdition) {
+          const cleaned = desktopName.replace(/^BIT\s*OS\s*/i, '').trim();
+          if (cleaned) brandEdition.textContent = cleaned;
+        }
       }
     }
 
@@ -408,7 +418,7 @@
   <header class="hud-bar" id="hudBar">
     <div class="brand">
       <div class="brand-icon">B</div>
-      <span>BIT OS <em>Gaming</em></span>
+      <span>BIT OS <em id="brandEdition">Cloud</em></span>
     </div>
     <div class="badge badge-live" id="liveBadge"><i></i> CONNECTING</div>
     <div class="badge badge-gamepad" id="gamepadBadge">⌨️ Keyboard Ready</div>
@@ -427,7 +437,7 @@
   <div class="overlay-screen" id="loadingScreen">
     <div class="loader-box">
       <div class="loader-icon">B</div>
-      <h2 id="loadingStatus">Connecting to BIT OS Gaming Cloud</h2>
+      <h2 id="loadingStatus">Connecting to BIT OS Cloud</h2>
       <p id="loadingDetail">Establishing secure low-latency session...</p>
       <div class="spinner"></div>
     </div>

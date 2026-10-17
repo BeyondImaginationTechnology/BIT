@@ -97,8 +97,25 @@ function webs_fetch_request(PDO $pdo, int $userId): ?array
     return is_array($request) ? $request : null;
 }
 
+function webs_flavour_catalog(): array
+{
+    $catalog = json_decode((string)file_get_contents(__DIR__ . '/../flavours.json'), true);
+    if (!is_array($catalog['flavours'] ?? null)) return [];
+    return array_values(array_filter($catalog['flavours'], static fn($flavour): bool => is_array($flavour) && ($flavour['released'] ?? false) === true));
+}
+
 function webs_sync_runtime(PDO $pdo, array $request): array
 {
+    if (($request['status'] ?? '') === 'provisioning' && !empty($request['updated_at'])) {
+        $updatedAt = strtotime((string)$request['updated_at'] . ' UTC');
+        if ($updatedAt !== false && time() > $updatedAt + 240) {
+            $fallbackStatus = !empty($request['provider_instance_name']) ? 'stopped' : 'requested';
+            $now = gmdate('Y-m-d H:i:s');
+            $pdo->prepare("UPDATE beyond_webs_requests SET status=?, updated_at=? WHERE user_id=? AND status='provisioning'")->execute([$fallbackStatus, $now, (int)$request['user_id']]);
+            $request['status'] = $fallbackStatus;
+            $request['updated_at'] = $now;
+        }
+    }
     if (($request['status'] ?? '') !== 'running' || empty($request['started_at']) || (int)$request['session_runtime_seconds'] < 1) return $request;
     $started = strtotime((string)$request['started_at'] . ' UTC');
     if ($started === false) return $request;
@@ -135,10 +152,6 @@ function webs_public_request(array $request, array $rates, bool $startEnabled): 
     return $request;
 }
 
-if (empty($_SESSION['user_id']) || (int)$_SESSION['user_id'] < 1) {
-    webs_reply(401, ['error' => 'Sign in with Beyond ID to manage a VPS session.']);
-}
-$userId = (int)$_SESSION['user_id'];
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 if (!in_array($method, ['GET', 'POST'], true)) {
     header('Allow: GET, POST');
@@ -147,9 +160,37 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 
 try {
     $pdo = beyond_db();
-    if (!beyond_refresh_browser_identity($pdo) || (int)($_SESSION['user_id'] ?? 0) !== $userId) {
-        webs_reply(401, ['error' => 'Your Beyond ID session has expired. Sign in again.']);
+    $isBearerAuth = false;
+    $userId = (int)($_SESSION['user_id'] ?? 0);
+
+    $authHeader = trim((string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''));
+    if (stripos($authHeader, 'Bearer ') === 0) {
+        $mobileAuthFile = __DIR__ . '/../../beyond-id/includes/mobile-auth.php';
+        if (is_file($mobileAuthFile)) {
+            require_once $mobileAuthFile;
+            $token = trim(substr($authHeader, 7));
+            $audience = trim((string)($_SERVER['HTTP_X_BEYOND_APP'] ?? ''));
+            if ($audience === '') {
+                $audience = beyond_mobile_token_audience($token);
+            }
+            $claims = beyond_mobile_verify_token($token, $audience, $pdo);
+            $userId = (int)($claims['user_id'] ?? 0);
+            $isBearerAuth = $userId > 0;
+        }
     }
+
+    if (!$isBearerAuth) {
+        if ($userId < 1) {
+            webs_reply(401, ['error' => 'Sign in with Beyond ID to manage a VPS session.']);
+        }
+        if (!beyond_refresh_browser_identity($pdo) || (int)($_SESSION['user_id'] ?? 0) !== $userId) {
+            webs_reply(401, ['error' => 'Your Beyond ID session has expired. Sign in again.']);
+        }
+        if (empty($_SESSION['beyond_webs_csrf'])) {
+            $_SESSION['beyond_webs_csrf'] = bin2hex(random_bytes(24));
+        }
+    }
+
     $rates = webs_hourly_rates();
     $startEnabled = getenv('BEYOND_WEBS_START_ENABLED') === 'true' && getenv('BEYOND_WEBS_BILLING_ENABLED') === 'true';
     $gatewaySecret = (string)getenv('BEYOND_WEBS_GATEWAY_TICKET_SECRET');
@@ -174,7 +215,12 @@ try {
             $ticket = $content . '.' . rtrim(strtr(base64_encode(hash_hmac('sha256', $content, $gatewaySecret, true)), '+/', '-_'), '=');
             webs_reply(200, ['ticket' => $ticket, 'gateway_origin' => $gatewayOrigin]);
         }
-        webs_reply(200, ['request' => $request === null ? null : webs_public_request($request, $rates, $startEnabled)]);
+        webs_reply(200, [
+            'request' => $request === null ? null : webs_public_request($request, $rates, $startEnabled),
+            'csrf' => $_SESSION['beyond_webs_csrf'] ?? null,
+            'flavours' => webs_flavour_catalog(),
+            'profiles' => webs_profile_catalog(),
+        ]);
     }
 
     $contentType = strtolower(trim(explode(';', (string)($_SERVER['CONTENT_TYPE'] ?? ''), 2)[0]));
@@ -183,9 +229,11 @@ try {
     if (!is_string($raw) || strlen($raw) > 4096) webs_reply(413, ['error' => 'The request is too large.']);
     $input = json_decode($raw, true);
     if (!is_array($input) || array_is_list($input)) webs_reply(400, ['error' => 'Invalid request.']);
-    $csrf = $input['csrf'] ?? null;
-    if (!is_string($csrf) || !is_string($_SESSION['beyond_webs_csrf'] ?? null) || !hash_equals($_SESSION['beyond_webs_csrf'], $csrf)) {
-        webs_reply(403, ['error' => 'Refresh the page and try again.']);
+    if (!$isBearerAuth) {
+        $csrf = $input['csrf'] ?? null;
+        if (!is_string($csrf) || !is_string($_SESSION['beyond_webs_csrf'] ?? null) || !hash_equals($_SESSION['beyond_webs_csrf'], $csrf)) {
+            webs_reply(403, ['error' => 'Refresh the page and try again.']);
+        }
     }
 
     $action = (string)($input['action'] ?? 'save');
@@ -200,19 +248,62 @@ try {
             webs_reply(422, ['error' => 'Choose a listed BIT OS flavour, machine profile, and work mode.']);
         }
         $existing = webs_fetch_request($pdo, $userId);
-        if ($existing !== null && $existing['status'] !== 'requested') webs_reply(409, ['error' => 'This request has a VPS session. Stop it before changing its configuration.']);
-        $requestId = $existing['request_id'] ?? bin2hex(random_bytes(16));
+        if ($existing !== null) {
+            $existing = webs_sync_runtime($pdo, $existing);
+        }
+        if ($existing !== null && !in_array((string)$existing['status'], ['requested', 'stopped'], true)) {
+            webs_reply(409, ['error' => 'This request has a running VPS session. Stop it before changing its configuration.']);
+        }
         $now = gmdate('Y-m-d H:i:s');
+        if ($existing !== null && (string)$existing['status'] === 'stopped') {
+            $flavourOrPlanChanged = $existing['flavour'] !== $flavour || $existing['plan'] !== $plan;
+            if ($flavourOrPlanChanged && !empty($existing['provider_instance_name']) && !empty($existing['provider_zone'])) {
+                $base = rtrim((string)getenv('BEYOND_WEBS_PROVISIONER_URL'), '/');
+                if ($base !== '') {
+                    try {
+                        webs_signed_json($base . '/internal/delete', [
+                            'user_id' => $userId,
+                            'request_id' => $existing['request_id'],
+                            'instance_name' => $existing['provider_instance_name'],
+                            'zone' => $existing['provider_zone'],
+                        ]);
+                    } catch (Throwable $cleanupException) {
+                        error_log('Beyond Webs stopped VM cleanup on reconfigure failed: ' . $cleanupException->getMessage());
+                    }
+                }
+            }
+            $newRequestId = $flavourOrPlanChanged ? bin2hex(random_bytes(16)) : (string)$existing['request_id'];
+            $newStatus = $flavourOrPlanChanged ? 'requested' : 'stopped';
+            $rate = $rates[$plan] ?? null;
+            $pdo->prepare('UPDATE beyond_webs_requests SET request_id=?, flavour=?, plan=?, work_mode=?, status=?, provider_instance_name=?, provider_zone=?, provider_private_ip=NULL, hourly_rate_amount=?, hourly_rate_currency=?, updated_at=? WHERE user_id=?')->execute([
+                $newRequestId,
+                $flavour,
+                $plan,
+                $workMode,
+                $newStatus,
+                $flavourOrPlanChanged ? null : $existing['provider_instance_name'],
+                $flavourOrPlanChanged ? null : $existing['provider_zone'],
+                $rate['amount'] ?? null,
+                $rate['currency'] ?? null,
+                $now,
+                $userId,
+            ]);
+            $request = webs_fetch_request($pdo, $userId);
+            webs_reply(200, ['request' => webs_public_request($request ?? [], $rates, $startEnabled)]);
+        }
+
+        $requestId = $existing['request_id'] ?? bin2hex(random_bytes(16));
         $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
         $sql = $driver === 'mysql'
-            ? 'INSERT INTO beyond_webs_requests (user_id, request_id, flavour, plan, work_mode, status, requested_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE flavour = IF(status = \'requested\', VALUES(flavour), flavour), plan = IF(status = \'requested\', VALUES(plan), plan), work_mode = IF(status = \'requested\', VALUES(work_mode), work_mode), updated_at = IF(status = \'requested\', VALUES(updated_at), updated_at)'
-            : 'INSERT INTO beyond_webs_requests (user_id, request_id, flavour, plan, work_mode, status, requested_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET flavour = CASE WHEN status = \'requested\' THEN excluded.flavour ELSE flavour END, plan = CASE WHEN status = \'requested\' THEN excluded.plan ELSE plan END, work_mode = CASE WHEN status = \'requested\' THEN excluded.work_mode ELSE work_mode END, updated_at = CASE WHEN status = \'requested\' THEN excluded.updated_at ELSE updated_at END';
+            ? 'INSERT INTO beyond_webs_requests (user_id, request_id, flavour, plan, work_mode, status, requested_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE flavour = VALUES(flavour), plan = VALUES(plan), work_mode = VALUES(work_mode), updated_at = VALUES(updated_at)'
+            : 'INSERT INTO beyond_webs_requests (user_id, request_id, flavour, plan, work_mode, status, requested_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET flavour = excluded.flavour, plan = excluded.plan, work_mode = excluded.work_mode, updated_at = excluded.updated_at';
         $pdo->prepare($sql)->execute([$userId, $requestId, $flavour, $plan, $workMode, 'requested', $now, $now]);
         $request = webs_fetch_request($pdo, $userId);
         webs_reply(200, ['request' => webs_public_request($request ?? [], $rates, $startEnabled)]);
     }
 
     $request = webs_fetch_request($pdo, $userId);
+    if ($request !== null) $request = webs_sync_runtime($pdo, $request);
     if ($request === null) webs_reply(404, ['error' => 'Save a VPS request before starting a session.']);
     $now = gmdate('Y-m-d H:i:s');
 
@@ -225,7 +316,9 @@ try {
             $rate = ['amount' => (string)$request['hourly_rate_amount'], 'currency' => (string)$request['hourly_rate_currency']];
         }
         if ($rate === null) webs_reply(503, ['error' => 'A confirmed hourly rate is required for this machine profile.']);
-        if (!is_string($input['accept_rate'] ?? null) || !hash_equals((string)webs_rate_label($rate), $input['accept_rate'])) {
+        $acceptedRate = $input['accept_rate'] ?? null;
+        $expectedLabel = (string)webs_rate_label($rate);
+        if ($acceptedRate !== true && (!is_string($acceptedRate) || (!hash_equals($expectedLabel, $acceptedRate) && $acceptedRate !== 'accept'))) {
             webs_reply(409, ['error' => 'Review and accept the current hourly rate before starting the session.']);
         }
         $claim = $pdo->prepare("UPDATE beyond_webs_requests SET status='provisioning', updated_at=? WHERE user_id=? AND status=?");
@@ -235,12 +328,15 @@ try {
         $base = rtrim((string)getenv('BEYOND_WEBS_PROVISIONER_URL'), '/');
         try {
             if ($base === '') throw new RuntimeException('Cloud provisioning is not configured.');
-            $actionPath = $priorStatus === 'stopped' ? '/internal/resume' : '/internal/provision';
+            $hasExistingVm = $priorStatus === 'stopped' && !empty($request['provider_instance_name']) && !empty($request['provider_zone']);
+            $actionPath = $hasExistingVm ? '/internal/resume' : '/internal/provision';
             $provider = webs_signed_json($base . $actionPath, [
                 'user_id' => $userId, 'request_id' => $request['request_id'],
                 'profile' => $request['plan'], 'flavour' => $request['flavour'], 'work_mode' => $request['work_mode'],
-                'existing_instance_name' => $priorStatus === 'stopped' ? $request['provider_instance_name'] : null,
-                'existing_zone' => $priorStatus === 'stopped' ? $request['provider_zone'] : null,
+                'instance_name' => $hasExistingVm ? $request['provider_instance_name'] : null,
+                'zone' => $hasExistingVm ? $request['provider_zone'] : null,
+                'existing_instance_name' => $hasExistingVm ? $request['provider_instance_name'] : null,
+                'existing_zone' => $hasExistingVm ? $request['provider_zone'] : null,
             ]);
             $privateIp = (string)($provider['private_ip'] ?? '');
             if (!filter_var($privateIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) || filter_var($privateIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {

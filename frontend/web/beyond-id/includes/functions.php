@@ -134,16 +134,22 @@ function safe_return_path(?string $path, string $fallback = '../dashboard/'): st
             && ($returnParts['host'] ?? '') === ($originParts['host'] ?? '')
             && !isset($returnParts['user']) && !isset($returnParts['pass'])) return $path;
     }
-    $websOrigin = rtrim((string)(getenv('BEYOND_WEBS_ORIGIN') ?: 'https://host.beyondimagination.co.technology'), '/');
-    if ($websOrigin !== '' && str_starts_with($decoded, $websOrigin . '/')) {
-        $originParts = parse_url($websOrigin);
-        $returnParts = parse_url($decoded);
-        if ($originParts && $returnParts
-            && ($originParts['scheme'] ?? '') === 'https'
-            && ($returnParts['scheme'] ?? '') === 'https'
-            && ($originParts['host'] ?? '') === 'host.beyondimagination.co.technology'
-            && ($returnParts['host'] ?? '') === ($originParts['host'] ?? '')
-            && !isset($returnParts['user']) && !isset($returnParts['pass'])) return $path;
+    $websOrigins = array_unique(array_filter([
+        rtrim((string)getenv('BEYOND_WEBS_ORIGIN'), '/'),
+        'https://hosting.beyondimagination.co.technology',
+        'https://host.beyondimagination.co.technology',
+    ]));
+    foreach ($websOrigins as $websOrigin) {
+        if (str_starts_with($decoded, $websOrigin . '/')) {
+            $originParts = parse_url($websOrigin);
+            $returnParts = parse_url($decoded);
+            if ($originParts && $returnParts
+                && ($originParts['scheme'] ?? '') === 'https'
+                && ($returnParts['scheme'] ?? '') === 'https'
+                && in_array($originParts['host'] ?? '', ['hosting.beyondimagination.co.technology', 'host.beyondimagination.co.technology'], true)
+                && ($returnParts['host'] ?? '') === ($originParts['host'] ?? '')
+                && !isset($returnParts['user']) && !isset($returnParts['pass'])) return $path;
+        }
     }
     $aiOrigin = rtrim((string)(getenv('BEYOND_AI_ORIGIN') ?: 'https://ai.beyondimagination.co.technology'), '/');
     if ($aiOrigin !== '' && str_starts_with($decoded, $aiOrigin . '/')) {
@@ -282,6 +288,7 @@ function beyond_app_catalog(): array {
         'beyond-ancient' => ['name' => 'Beyond Ancient', 'url' => '/beyond-ancient/', 'mark' => 'AN', 'permissions' => ['profile:read', 'progress:write']],
         'beyond-market' => ['name' => 'Beyond Market', 'url' => '/beyond-market/', 'mark' => 'MK', 'permissions' => ['profile:read', 'wallet:read', 'commerce:write']],
         'beyond-sell' => ['name' => 'Beyond Sell', 'url' => '/beyond-sell/', 'mark' => 'SL', 'permissions' => ['profile:read', 'seller:write', 'wallet:read']],
+        'beyond-webs' => ['name' => 'Beyond Webs', 'url' => '/beyond-webs/', 'mark' => 'BW', 'permissions' => ['profile:read', 'email:read', 'vps:manage']],
     ];
 }
 
