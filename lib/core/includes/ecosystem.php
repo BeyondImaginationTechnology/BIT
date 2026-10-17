@@ -20,6 +20,18 @@ if (is_file($beyondSessionBootstrap)) {
     $secure = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
     $thirtyDays = 2592000;
     session_name('BEYOND_ID');
+    $varDir = dirname(__DIR__, 3) . '/var/sessions';
+    if (!is_dir($varDir)) {
+        $varDir = dirname(__DIR__, 4) . '/var/sessions';
+    }
+    if (is_dir($varDir) && is_writable($varDir)) {
+        @ini_set('session.save_path', $varDir);
+        @session_save_path($varDir);
+    }
+    @ini_set('session.gc_maxlifetime', (string)$thirtyDays);
+    @ini_set('session.gc_probability', '1');
+    @ini_set('session.gc_divisor', '100');
+    @ini_set('session.cookie_lifetime', (string)$thirtyDays);
     @session_set_cookie_params([
         'lifetime' => $thirtyDays,
         'path' => '/',
@@ -154,7 +166,38 @@ function beyond_inject_splash_assets(string $html): string {
     return preg_replace('/<\/head>/i', beyond_splash_assets_markup() . '</head>', $html, 1) ?? $html;
 }
 
-function require_beyond_id(): void { if (empty($_SESSION['user_id']) || !beyond_refresh_browser_identity(beyond_db())) { $_SESSION['beyond_return_to'] = beyond_return_url(); header('Location: ' . beyond_url('beyond-id/auth/login.php?required=1')); exit; } }
+function require_beyond_id(): void {
+    if (empty($_SESSION['user_id']) && !empty($_COOKIE['beyond_id_remember'])) {
+        try {
+            $db = beyond_db();
+            $webRoot = defined('BIT_FRONTEND') ? BIT_FRONTEND . '/web' : dirname(__DIR__, 3) . '/frontend/web';
+            $rememberBootstrap = $webRoot . '/beyond-id/includes/remember-me.php';
+            if (is_file($rememberBootstrap)) {
+                require_once $rememberBootstrap;
+                $uid = beyondRememberRestore($db);
+                if ($uid && $uid > 0) {
+                    $uStmt = $db->prepare("SELECT * FROM users WHERE id=? AND status='active' LIMIT 1");
+                    $uStmt->execute([$uid]);
+                    $u = $uStmt->fetch(PDO::FETCH_ASSOC);
+                    if ($u) {
+                        $_SESSION['user_id'] = (int)$u['id'];
+                        $_SESSION['email'] = (string)$u['email'];
+                        $_SESSION['name'] = (string)($u['name'] ?? trim(($u['first_name'] ?? '') . ' ' . ($u['last_name'] ?? '')));
+                        $_SESSION['role'] = (string)($u['role'] ?? 'user');
+                        $_SESSION['locale'] = (string)($u['preferred_locale'] ?? 'en');
+                        $_SESSION['user'] = ['id'=>(int)$u['id'],'email'=>$u['email'],'role'=>$_SESSION['role']];
+                        register_session($db, (int)$u['id']);
+                    }
+                }
+            }
+        } catch (Throwable $e) {}
+    }
+    if (empty($_SESSION['user_id']) || !beyond_refresh_browser_identity(beyond_db())) {
+        $_SESSION['beyond_return_to'] = beyond_return_url();
+        header('Location: ' . beyond_url('beyond-id/auth/login.php?required=1'));
+        exit;
+    }
+}
 
 function beyond_db(): PDO {
     $webRoot = BIT_FRONTEND . '/web';

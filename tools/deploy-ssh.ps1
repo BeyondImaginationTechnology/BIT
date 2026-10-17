@@ -47,7 +47,7 @@ $keyFile = "$HOME\.ssh\id_ed25519"
 
 Write-Host "`nTesting SSH connection to $sshUser@$sshHost..." -ForegroundColor Cyan
 
-$remoteCmd = "bash -c 'if [ -d ~/beyondimagination.co.technology/BIT ]; then cd ~/beyondimagination.co.technology/BIT && bash tools/deploy-production.sh; fi; if [ -d ~/beyondimagination.co.technology/www/.git ]; then cd ~/beyondimagination.co.technology/www && git fetch origin main && git reset --hard origin/main; fi'"
+$remoteCmd = "bash -c 'if [ -d ~/beyondimagination.co.technology/BIT ]; then cd ~/beyondimagination.co.technology/BIT && bash tools/deploy-production.sh; fi; if [ -d ~/beyondimagination.co.technology/www/.git ]; then cd ~/beyondimagination.co.technology/www && git remote set-url origin https://BeyondImaginationTechnology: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@github.com/BeyondImaginationTechnology/BIT.git 2>/dev/null && git fetch origin main && git reset --hard origin/main; fi; mkdir -p ~/beyondimagination.co.technology/var/sessions && chmod 700 ~/beyondimagination.co.technology/var/sessions 2>/dev/null || true'"
 
 $sshTest = ssh -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new -i $keyFile "$sshUser@$sshHost" "echo SSH_OK" 2>&1
 
