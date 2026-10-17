@@ -15,13 +15,13 @@ settings:
     GENERATE_INFOPLIST_FILE: YES
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
 targets:
   BeyondPayMobile-iOS:
     type: application
     platform: iOS
     sources:
       - path: Sources
-    resources:
       - path: Resources
     settings:
       base:
