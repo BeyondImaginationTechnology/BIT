@@ -332,24 +332,14 @@ struct RootView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(BITFlavour.allReleased) { flavour in
-                        let selected = store.selectedFlavour == flavour.id
-                        Button {
-                            store.selectedFlavour = flavour.id
-                            selectedTab = 1
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("\(flavour.icon) \(flavour.id)")
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(selected ? .black : .white)
-                                Text(flavour.tagline)
-                                    .font(.caption2)
-                                    .foregroundStyle(selected ? .black.opacity(0.75) : .secondary)
+                        QuickFlavourPill(
+                            flavour: flavour,
+                            isSelected: store.selectedFlavour == flavour.id,
+                            onSelect: {
+                                store.selectedFlavour = flavour.id
+                                selectedTab = 1
                             }
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                            .background(selected ? Color.cyan : Color.white.opacity(0.06))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                        }
+                        )
                     }
                 }
             }
@@ -381,47 +371,14 @@ struct RootView: View {
                             .tracking(1.5)
                             .foregroundStyle(.cyan)
                         ForEach(BITFlavour.allReleased) { flavour in
-                            let isSelected = store.selectedFlavour == flavour.id
-                            Button {
-                                store.selectedFlavour = flavour.id
-                            } label: {
-                                HStack(spacing: 14) {
-                                    Text(flavour.icon)
-                                        .font(.title2)
-                                        .frame(width: 36, height: 36)
-                                        .background(isSelected ? Color.cyan : Color.white.opacity(0.08))
-                                        .foregroundStyle(isSelected ? .black : .cyan)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        HStack {
-                                            Text("BIT OS \(flavour.id)")
-                                                .font(.headline)
-                                                .foregroundStyle(.white)
-                                            Text(flavour.tagline)
-                                                .font(.caption)
-                                                .foregroundStyle(.cyan)
-                                        }
-                                        Text(flavour.description)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                            .multilineTextAlignment(.leading)
-                                    }
-                                    Spacer()
-                                    if isSelected {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .foregroundStyle(.cyan)
-                                    }
+                            FlavourSelectionCard(
+                                flavour: flavour,
+                                isSelected: store.selectedFlavour == flavour.id,
+                                isDisabled: store.isConfigurationLocked,
+                                onSelect: {
+                                    store.selectedFlavour = flavour.id
                                 }
-                                .padding(14)
-                                .background(Color(red: 0.06, green: 0.09, blue: 0.16))
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(isSelected ? Color.cyan : Color.white.opacity(0.08), lineWidth: isSelected ? 1.5 : 1)
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(store.isConfigurationLocked)
+                            )
                         }
                     }
 
@@ -431,37 +388,14 @@ struct RootView: View {
                             .tracking(1.5)
                             .foregroundStyle(.cyan)
                         ForEach(BITMachineProfile.defaults) { profile in
-                            let isSelected = store.selectedPlan == profile.id
-                            Button {
-                                store.selectedPlan = profile.id
-                            } label: {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    HStack {
-                                        Text("\(profile.id) · \(profile.label)")
-                                            .font(.headline)
-                                            .foregroundStyle(.white)
-                                        Spacer()
-                                        Text(profile.hourlyRateLabel)
-                                            .font(.caption.weight(.bold))
-                                            .foregroundStyle(.cyan)
-                                    }
-                                    Text("\(profile.vcpus) vCPUs · \(profile.ramGb) GB RAM · \(profile.ssdGb) GB SSD")
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(.white.opacity(0.85))
-                                    Text(profile.summary)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                            MachineProfileCard(
+                                profile: profile,
+                                isSelected: store.selectedPlan == profile.id,
+                                isDisabled: store.isConfigurationLocked,
+                                onSelect: {
+                                    store.selectedPlan = profile.id
                                 }
-                                .padding(14)
-                                .background(Color(red: 0.06, green: 0.09, blue: 0.16))
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(isSelected ? Color.cyan : Color.white.opacity(0.08), lineWidth: isSelected ? 1.5 : 1)
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(store.isConfigurationLocked)
+                            )
                         }
                     }
 
@@ -471,38 +405,14 @@ struct RootView: View {
                             .tracking(1.5)
                             .foregroundStyle(.cyan)
                         ForEach(BITWorkMode.all) { mode in
-                            let isSelected = store.selectedWorkMode == mode.id
-                            Button {
-                                store.selectedWorkMode = mode.id
-                            } label: {
-                                HStack(spacing: 12) {
-                                    Image(systemName: mode.icon)
-                                        .foregroundStyle(isSelected ? .cyan : .secondary)
-                                        .frame(width: 28)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(mode.title)
-                                            .font(.subheadline.weight(.bold))
-                                            .foregroundStyle(.white)
-                                        Text(mode.subtitle)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    if isSelected {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .foregroundStyle(.cyan)
-                                    }
+                            WorkModeCard(
+                                mode: mode,
+                                isSelected: store.selectedWorkMode == mode.id,
+                                isDisabled: store.isConfigurationLocked,
+                                onSelect: {
+                                    store.selectedWorkMode = mode.id
                                 }
-                                .padding(14)
-                                .background(Color(red: 0.06, green: 0.09, blue: 0.16))
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(isSelected ? Color.cyan : Color.white.opacity(0.08), lineWidth: isSelected ? 1.5 : 1)
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(store.isConfigurationLocked)
+                            )
                         }
                     }
 
@@ -689,3 +599,153 @@ struct RootView: View {
         return "\(seconds / 3600)h \((seconds % 3600) / 60)m"
     }
 }
+
+struct QuickFlavourPill: View {
+    let flavour: BITFlavour
+    let isSelected: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(flavour.icon) \(flavour.id)")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(isSelected ? .black : .white)
+                Text(flavour.tagline)
+                    .font(.caption2)
+                    .foregroundStyle(isSelected ? .black.opacity(0.75) : .secondary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(isSelected ? Color.cyan : Color.white.opacity(0.06))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct FlavourSelectionCard: View {
+    let flavour: BITFlavour
+    let isSelected: Bool
+    let isDisabled: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            HStack(spacing: 14) {
+                Text(flavour.icon)
+                    .font(.title2)
+                    .frame(width: 36, height: 36)
+                    .background(isSelected ? Color.cyan : Color.white.opacity(0.08))
+                    .foregroundStyle(isSelected ? .black : .cyan)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text("BIT OS \(flavour.id)")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                        Text(flavour.tagline)
+                            .font(.caption)
+                            .foregroundStyle(.cyan)
+                    }
+                    Text(flavour.description)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.cyan)
+                }
+            }
+            .padding(14)
+            .background(Color(red: 0.06, green: 0.09, blue: 0.16))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(isSelected ? Color.cyan : Color.white.opacity(0.08), lineWidth: isSelected ? 1.5 : 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(isDisabled)
+    }
+}
+
+struct MachineProfileCard: View {
+    let profile: BITMachineProfile
+    let isSelected: Bool
+    let isDisabled: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("\(profile.id) · \(profile.label)")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                    Spacer()
+                    Text(profile.hourlyRateLabel)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.cyan)
+                }
+                Text("\(profile.vcpus) vCPUs · \(profile.ramGb) GB RAM · \(profile.ssdGb) GB SSD")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.85))
+                Text(profile.summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(14)
+            .background(Color(red: 0.06, green: 0.09, blue: 0.16))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(isSelected ? Color.cyan : Color.white.opacity(0.08), lineWidth: isSelected ? 1.5 : 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(isDisabled)
+    }
+}
+
+struct WorkModeCard: View {
+    let mode: BITWorkMode
+    let isSelected: Bool
+    let isDisabled: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            HStack(spacing: 12) {
+                Image(systemName: mode.icon)
+                    .foregroundStyle(isSelected ? .cyan : .secondary)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(mode.title)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.white)
+                    Text(mode.subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.cyan)
+                }
+            }
+            .padding(14)
+            .background(Color(red: 0.06, green: 0.09, blue: 0.16))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(isSelected ? Color.cyan : Color.white.opacity(0.08), lineWidth: isSelected ? 1.5 : 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(isDisabled)
+    }
+}
+
