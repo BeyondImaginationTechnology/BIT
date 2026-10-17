@@ -5,6 +5,7 @@ require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/social-auth.php';
 require_once __DIR__ . '/../includes/remember-me.php';
+require_once __DIR__ . '/../includes/db.php';
 
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
@@ -14,6 +15,38 @@ $requestedReturn = (string)($_GET['return'] ?? '');
 if ($requestedReturn !== '') {
     $returnTo = safe_return_path($requestedReturn, '');
     if ($returnTo !== '') $_SESSION['beyond_return_to'] = $returnTo;
+}
+
+// If already signed in, redirect directly to return destination or dashboard
+if (!empty($_SESSION['user_id']) && beyond_refresh_browser_identity($pdo)) {
+    $destination = safe_return_path($returnTo !== '' ? $returnTo : ($_SESSION['beyond_return_to'] ?? null), '../dashboard/');
+    unset($_SESSION['beyond_return_to']);
+    header('Location: ' . $destination);
+    exit;
+}
+
+// Auto-restore session from 30-day remember token if cookie exists
+if (empty($_SESSION['user_id']) && !empty($_COOKIE['beyond_id_remember'])) {
+    $rememberedUserId = beyondRememberRestore($pdo);
+    if ($rememberedUserId && $rememberedUserId > 0) {
+        $remStmt = $pdo->prepare("SELECT * FROM users WHERE id=? AND status='active' LIMIT 1");
+        $remStmt->execute([$rememberedUserId]);
+        $rememberedUser = $remStmt->fetch(PDO::FETCH_ASSOC);
+        if ($rememberedUser) {
+            $_SESSION['user_id'] = (int)$rememberedUser['id'];
+            $_SESSION['email'] = (string)$rememberedUser['email'];
+            $_SESSION['name'] = (string)($rememberedUser['name'] ?? trim(($rememberedUser['first_name'] ?? '') . ' ' . ($rememberedUser['last_name'] ?? '')));
+            $_SESSION['role'] = (string)($rememberedUser['role'] ?? 'user');
+            $_SESSION['locale'] = (string)($rememberedUser['preferred_locale'] ?? 'en');
+            $_SESSION['user'] = ['id'=>(int)$rememberedUser['id'],'email'=>$rememberedUser['email'],'role'=>$_SESSION['role']];
+            register_session($pdo, (int)$rememberedUser['id']);
+
+            $destination = safe_return_path($returnTo !== '' ? $returnTo : ($_SESSION['beyond_return_to'] ?? null), '../dashboard/');
+            unset($_SESSION['beyond_return_to']);
+            header('Location: ' . $destination);
+            exit;
+        }
+    }
 }
 
 $experiences = [

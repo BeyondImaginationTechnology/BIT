@@ -65,13 +65,15 @@ function beyond_start_session(): void
     @ini_set('session.gc_probability', '1');
     @ini_set('session.gc_divisor', '100');
     @ini_set('session.cookie_lifetime', (string)$thirtyDays);
+    @ini_set('session.cookie_path', '/');
+    if ($cookieDomain !== '') {
+        @ini_set('session.cookie_domain', $cookieDomain);
+    }
+    @ini_set('session.cookie_secure', $secure ? '1' : '0');
     @ini_set('session.use_strict_mode', '1');
     @ini_set('session.use_only_cookies', '1');
     @ini_set('session.cookie_httponly', '1');
     @ini_set('session.cookie_samesite', 'Lax');
-    if ($secure) {
-        @ini_set('session.cookie_secure', '1');
-    }
 
     @session_set_cookie_params([
         'lifetime' => $thirtyDays,

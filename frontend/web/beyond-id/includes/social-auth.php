@@ -68,7 +68,9 @@ function beyond_social_authorization_url(string $provider, string $state, string
         'state' => $state,
     ];
     if ($provider === 'google') {
-        $parameters['prompt'] = 'select_account';
+        if (!empty($_GET['select_account']) || !empty($_GET['switch'])) {
+            $parameters['prompt'] = 'select_account';
+        }
     } elseif ($provider === 'x') {
         $parameters['code_challenge'] = $codeChallenge;
         $parameters['code_challenge_method'] = 'S256';
@@ -283,11 +285,9 @@ function beyond_social_destination(array $flow, ?string $returnTo = null): strin
         return $destination;
     }
 
-    if ($returnTo === null) {
-        $returnTo = is_string($_SESSION['beyond_return_to'] ?? null)
-            ? $_SESSION['beyond_return_to']
-            : null;
-    }
+    $returnTo = is_string($_SESSION['beyond_return_to'] ?? null)
+        ? $_SESSION['beyond_return_to']
+        : null;
     return safe_return_path($returnTo, '../dashboard/');
 }
 

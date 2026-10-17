@@ -16,6 +16,34 @@ $isDedicatedHost = $host === 'hosting.beyondimagination.co.technology';
 $websOrigin = $configuredOrigin !== '' ? $configuredOrigin : ($isDedicatedHost ? 'https://hosting.beyondimagination.co.technology' : '');
 $returnTo = $websOrigin !== '' ? $websOrigin . '/' : '/beyond-webs/';
 $identityOrigin = 'https://beyondimagination.co.technology';
+
+if (empty($_SESSION['user_id']) && !empty($_COOKIE['beyond_id_remember'])) {
+    $dbBootstrap = __DIR__ . '/../beyond-id/includes/db.php';
+    $remBootstrap = __DIR__ . '/../beyond-id/includes/remember-me.php';
+    $fnBootstrap = __DIR__ . '/../beyond-id/includes/functions.php';
+    if (is_file($dbBootstrap) && is_file($remBootstrap)) {
+        require_once $dbBootstrap;
+        require_once $fnBootstrap;
+        require_once $remBootstrap;
+        try {
+            $rememberedUserId = beyondRememberRestore($pdo);
+            if ($rememberedUserId && $rememberedUserId > 0) {
+                $remStmt = $pdo->prepare("SELECT * FROM users WHERE id=? AND status='active' LIMIT 1");
+                $remStmt->execute([$rememberedUserId]);
+                $rememberedUser = $remStmt->fetch(PDO::FETCH_ASSOC);
+                if ($rememberedUser) {
+                    $_SESSION['user_id'] = (int)$rememberedUser['id'];
+                    $_SESSION['email'] = (string)$rememberedUser['email'];
+                    $_SESSION['name'] = (string)($rememberedUser['name'] ?? trim(($rememberedUser['first_name'] ?? '') . ' ' . ($rememberedUser['last_name'] ?? '')));
+                    $_SESSION['role'] = (string)($rememberedUser['role'] ?? 'user');
+                    $_SESSION['user'] = ['id'=>(int)$rememberedUser['id'],'email'=>$rememberedUser['email'],'role'=>$_SESSION['role']];
+                    register_session($pdo, (int)$rememberedUser['id']);
+                }
+            }
+        } catch (Throwable $e) {}
+    }
+}
+
 $signedIn = !empty($_SESSION['user_id']);
 if ($signedIn && empty($_SESSION['beyond_webs_csrf'])) $_SESSION['beyond_webs_csrf'] = bin2hex(random_bytes(24));
 $name = trim((string)($_SESSION['name'] ?? ''));
