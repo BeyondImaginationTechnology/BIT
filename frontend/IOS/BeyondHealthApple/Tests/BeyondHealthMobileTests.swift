@@ -3,34 +3,53 @@ import XCTest
 
 final class BeyondHealthMobileTests: XCTestCase {
     @MainActor
-    func testEntriesFilterBySelectedMemberAndDay() {
-        let store = HealthStore()
-        let today = Calendar.current.startOfDay(for: .now)
+    func testFreshStoreStartsUnonboardedWithNoFakeFamily() {
+        let store = HealthStore(inMemoryOnly: true)
+        XCTAssertFalse(store.hasCompletedOnboarding)
+        XCTAssertTrue(store.members.isEmpty)
+        XCTAssertTrue(store.entries.isEmpty)
+    }
 
-        store.selectedMemberID = "mia"
+    @MainActor
+    func testCompleteOnboardingCreatesRealProfileAndRoutines() {
+        let store = HealthStore(inMemoryOnly: true)
+        store.completeOnboarding(
+            primaryName: "Greg",
+            ageSummary: "Adult",
+            accent: .teal,
+            enableMorningBrush: true,
+            enableEveningBrush: true,
+            enableHydrationCheck: true,
+            enableDailyMovement: false,
+            customMedicationName: "Vitamin D",
+            customMedicationTime: "8:30 AM"
+        )
 
-        XCTAssertTrue(store.entries(on: today, memberID: "mia").allSatisfy { $0.memberID == "mia" })
-        XCTAssertFalse(store.entries(on: today, memberID: "mia").isEmpty)
+        XCTAssertTrue(store.hasCompletedOnboarding)
+        XCTAssertEqual(store.members.count, 1)
+        XCTAssertEqual(store.selectedMember.name, "Greg")
+        XCTAssertEqual(store.selectedDayRoutineItems.count, 4)
+        XCTAssertTrue(store.entries.isEmpty)
     }
 
     @MainActor
     func testAddingFoodPhotoEntryAddsAttachmentAndSelectsEntryDay() {
-        let store = HealthStore()
-        let originalCount = store.entries.count
+        let store = HealthStore(inMemoryOnly: true)
+        store.completeOnboarding(primaryName: "Greg", ageSummary: "Adult", accent: .teal)
         let date = Date.now.addingTimeInterval(-240)
 
         store.addEntry(category: .food, title: "Lunch", detail: "Rice bowl", attachmentLabel: "Food photo", date: date)
 
-        XCTAssertEqual(store.entries.count, originalCount + 1)
+        XCTAssertEqual(store.entries.count, 1)
         XCTAssertEqual(store.entries.first?.category, .food)
         XCTAssertEqual(store.entries.first?.attachmentLabel, "Food photo")
         XCTAssertTrue(Calendar.current.isDate(store.selectedDate, inSameDayAs: date))
     }
 
     @MainActor
-    func testChecklistCompletionChangesWhenRoutineToggles() {
-        let store = HealthStore()
-        store.selectedMemberID = "mia"
+    func testChecklistCompletionChangesWhenRoutineToggles() throws {
+        let store = HealthStore(inMemoryOnly: true)
+        store.completeOnboarding(primaryName: "Greg", ageSummary: "Adult", accent: .teal)
         let originalRatio = store.completionRatio
         let incomplete = try XCTUnwrap(store.selectedDayRoutineItems.first { !$0.isComplete })
 
@@ -41,7 +60,8 @@ final class BeyondHealthMobileTests: XCTestCase {
 
     @MainActor
     func testBlankEntryFallsBackToCategoryCopy() {
-        let store = HealthStore()
+        let store = HealthStore(inMemoryOnly: true)
+        store.completeOnboarding(primaryName: "Greg", ageSummary: "Adult", accent: .teal)
 
         store.addEntry(category: .sleep, title: " ", detail: " ")
 
@@ -51,11 +71,11 @@ final class BeyondHealthMobileTests: XCTestCase {
 
     @MainActor
     func testDailyCheckinAndBedtimeAction() {
-        let store = HealthStore()
-        store.selectedMemberID = "mia"
+        let store = HealthStore(inMemoryOnly: true)
+        store.completeOnboarding(primaryName: "Greg", ageSummary: "Adult", accent: .teal)
 
         store.saveCheckin(mood: "Grounded", energy: 4, stress: 2, sleepRating: 4, note: "Feeling solid")
-        let c = store.checkin(on: .now, memberID: "mia")
+        let c = store.checkin(on: .now, memberID: store.selectedMemberID)
         XCTAssertEqual(c?.mood, "Grounded")
         XCTAssertEqual(c?.energy, 4)
 
@@ -65,20 +85,20 @@ final class BeyondHealthMobileTests: XCTestCase {
 
     @MainActor
     func testWaterLoggingAndAllMedsStatus() {
-        let store = HealthStore()
-        store.selectedMemberID = "mia"
+        let store = HealthStore(inMemoryOnly: true)
+        store.completeOnboarding(primaryName: "Greg", ageSummary: "Adult", accent: .teal)
 
-        let initWater = store.waterState(on: .now, memberID: "mia").total
+        let initWater = store.waterState(on: .now, memberID: store.selectedMemberID).total
         store.addWater(isOvernight: false, count: 1)
         store.addWater(isOvernight: true, count: 1)
-        let updatedWater = store.waterState(on: .now, memberID: "mia").total
+        let updatedWater = store.waterState(on: .now, memberID: store.selectedMemberID).total
         XCTAssertEqual(updatedWater, initWater + 2)
     }
 
     @MainActor
     func testSpecializedTrackers() {
-        let store = HealthStore()
-        store.selectedMemberID = "mia"
+        let store = HealthStore(inMemoryOnly: true)
+        store.completeOnboarding(primaryName: "Greg", ageSummary: "Adult", accent: .teal)
 
         store.logWeight(type: "Start of Day", weightValue: 154.2)
         XCTAssertTrue(store.entries.first?.title.contains("Start of Day Weight") == true)

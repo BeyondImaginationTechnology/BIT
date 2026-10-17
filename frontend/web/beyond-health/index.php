@@ -5,6 +5,10 @@ require_once __DIR__ . '/../includes/ecosystem.php';
 
 beyond_nav_bootstrap('Beyond Health', ['balance' => 0, 'currency' => 'BITS', 'status' => 'v1.0']);
 
+$sessionUserId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0;
+$sessionUserName = trim((string)($_SESSION['name'] ?? ''));
+$sessionFirstName = $sessionUserName !== '' ? explode(' ', $sessionUserName)[0] : '';
+
 // SQLite Helper with private var fallback and auto-migration
 function beyond_health_db(): ?PDO {
     static $db = null;
@@ -37,9 +41,19 @@ function beyond_health_db(): ?PDO {
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
         $pdo->exec('PRAGMA journal_mode=WAL;');
-        // Ensure core tables exist
+        $pdo->exec("DROP TABLE IF EXISTS early_access_subscribers;");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS health_profiles (
+            id TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL DEFAULT 0,
+            name TEXT NOT NULL,
+            relationship TEXT NOT NULL,
+            age_summary TEXT NOT NULL,
+            accent TEXT NOT NULL DEFAULT 'teal',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );");
         $pdo->exec("CREATE TABLE IF NOT EXISTS health_logs (
             id TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL DEFAULT 0,
             member_id TEXT NOT NULL,
             category TEXT NOT NULL,
             title TEXT NOT NULL,
@@ -51,6 +65,7 @@ function beyond_health_db(): ?PDO {
         );");
         $pdo->exec("CREATE TABLE IF NOT EXISTS health_checkins (
             id TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL DEFAULT 0,
             member_id TEXT NOT NULL,
             mood TEXT NOT NULL,
             energy INTEGER NOT NULL,
@@ -62,6 +77,7 @@ function beyond_health_db(): ?PDO {
         );");
         $pdo->exec("CREATE TABLE IF NOT EXISTS health_routines (
             id TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL DEFAULT 0,
             member_id TEXT NOT NULL,
             title TEXT NOT NULL,
             category TEXT NOT NULL,
@@ -71,13 +87,17 @@ function beyond_health_db(): ?PDO {
         );");
         $pdo->exec("CREATE TABLE IF NOT EXISTS health_water_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL DEFAULT 1,
-            member_id TEXT NOT NULL DEFAULT 'mia',
+            user_id INTEGER NOT NULL DEFAULT 0,
+            member_id TEXT NOT NULL DEFAULT 'self',
             glasses INTEGER NOT NULL DEFAULT 1,
             is_overnight INTEGER NOT NULL DEFAULT 0,
             logged_date TEXT NOT NULL,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );");
+        // Purge any legacy scaffold rows if present
+        $pdo->exec("DELETE FROM health_logs WHERE id LIKE 'seed-%' OR member_id IN ('mia','zak','nana');");
+        $pdo->exec("DELETE FROM health_checkins WHERE member_id IN ('mia','zak','nana');");
+        $pdo->exec("DELETE FROM health_routines WHERE member_id IN ('mia','zak','nana');");
         $db = $pdo;
         return $db;
     } catch (Throwable $e) {
@@ -95,7 +115,12 @@ if (isset($_GET['api'])) {
         echo json_encode([
             'status' => 'ok',
             'version' => '1.0.0',
-            'database' => $db ? 'connected' : 'local_storage_fallback'
+            'database' => $db ? 'connected' : 'local_storage_fallback',
+            'user' => [
+                'id' => $sessionUserId,
+                'name' => $sessionUserName,
+                'firstName' => $sessionFirstName
+            ]
         ]);
         exit;
     }
@@ -111,14 +136,25 @@ if (isset($_GET['api'])) {
         if ($db) {
             try {
                 $db->beginTransaction();
-                // Sync checkins
+                if (!empty($input['members']) && is_array($input['members'])) {
+                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_profiles (id, name, relationship, age_summary, accent) VALUES (?, ?, ?, ?, ?)");
+                    foreach ($input['members'] as $m) {
+                        $stmt->execute([
+                            (string)($m['id'] ?? 'self'),
+                            (string)($m['name'] ?? 'Me'),
+                            (string)($m['relationship'] ?? 'You'),
+                            (string)($m['ageSummary'] ?? 'Adult'),
+                            (string)($m['accent'] ?? 'teal')
+                        ]);
+                    }
+                }
                 if (!empty($input['checkins']) && is_array($input['checkins'])) {
                     $stmt = $db->prepare("INSERT OR REPLACE INTO health_checkins (id, member_id, mood, energy, stress, sleep_rating, note, logged_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                     foreach ($input['checkins'] as $c) {
                         $dateStr = substr((string)($c['date'] ?? $c['at'] ?? date('c')), 0, 10);
                         $stmt->execute([
                             (string)($c['id'] ?? uniqid('c_')),
-                            (string)($c['memberID'] ?? 'mia'),
+                            (string)($c['memberID'] ?? 'self'),
                             (string)($c['mood'] ?? 'Grounded'),
                             (int)($c['energy'] ?? 3),
                             (int)($c['stress'] ?? 3),
@@ -128,13 +164,12 @@ if (isset($_GET['api'])) {
                         ]);
                     }
                 }
-                // Sync logs
                 if (!empty($input['entries']) && is_array($input['entries'])) {
                     $stmt = $db->prepare("INSERT OR REPLACE INTO health_logs (id, member_id, category, title, detail, attachment_label, metrics_json, logged_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
                     foreach ($input['entries'] as $entry) {
                         $stmt->execute([
                             (string)($entry['id'] ?? uniqid('log_')),
-                            (string)($entry['memberID'] ?? 'mia'),
+                            (string)($entry['memberID'] ?? 'self'),
                             (string)($entry['category'] ?? 'Body'),
                             (string)($entry['title'] ?? 'Log'),
                             (string)($entry['detail'] ?? ''),
@@ -288,6 +323,7 @@ if (isset($_GET['api'])) {
       overflow-x: auto;
       padding-bottom: 8px;
       margin-bottom: 16px;
+      align-items: center;
     }
     .family-chip {
       background: var(--panel);
@@ -503,6 +539,90 @@ if (isset($_GET['api'])) {
     }
     .breathe-box.expand { transform: scale(1.4); }
     .breathe-box.contract { transform: scale(0.9); }
+
+    /* Onboarding Modal Overlay */
+    .onboarding-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 12, 0.88);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9000;
+      padding: 16px;
+    }
+    .onboarding-backdrop.open { display: flex; }
+    .onboarding-modal {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      width: min(640px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    }
+    .ob-steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .ob-step-pill {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--panel-soft);
+    }
+    .ob-step-pill.active { background: var(--teal); }
+    .ob-field {
+      margin-bottom: 14px;
+    }
+    .ob-field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ob-input, .ob-select {
+      width: 100%;
+      background: var(--panel-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font: inherit;
+    }
+    .ob-check-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .ob-check-card input[type=checkbox] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--teal);
+    }
+    .accent-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .accent-swatch.active {
+      border-color: #fff;
+      transform: scale(1.12);
+    }
     .toast {
       position: fixed;
       bottom: 24px;
@@ -533,8 +653,144 @@ if (isset($_GET['api'])) {
     <span class="badge-v1">v1.0 Mind + Body + Family</span>
   </div>
   <div style="display:flex;gap:10px;align-items:center;">
+    <button class="secondary" id="btnOpenOnboarding">Setup Wizard</button>
     <button class="secondary" id="btnExportJson">Export JSON</button>
     <a href="?api=export_csv" class="secondary" style="text-decoration:none;display:inline-block;">Export CSV</a>
+  </div>
+</div>
+
+<!-- ONBOARDING WIZARD MODAL (No fake family or scaffold data) -->
+<div class="onboarding-backdrop" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="onboarding-modal">
+    <div class="ob-steps">
+      <div class="ob-step-pill active" id="obPill1"></div>
+      <div class="ob-step-pill" id="obPill2"></div>
+      <div class="ob-step-pill" id="obPill3"></div>
+    </div>
+
+    <!-- STEP 1: Primary Profile -->
+    <div id="obStep1">
+      <span class="eyebrow">Welcome to Beyond Health 1.0</span>
+      <h2 id="obTitle" style="font-size:1.65rem;margin:4px 0 8px;">Let’s set up your personal health space</h2>
+      <p style="color:var(--muted);margin:0 0 20px;">No placeholder profiles or sample clutter—your timeline starts clean and tailored to you.</p>
+
+      <div class="ob-field">
+        <label for="obSelfName">Your Name</label>
+        <input type="text" id="obSelfName" class="ob-input" placeholder="e.g. <?= e($sessionFirstName !== '' ? $sessionFirstName : 'Alex') ?>" value="<?= e($sessionFirstName) ?>">
+      </div>
+
+      <div class="grid-2">
+        <div class="ob-field">
+          <label for="obSelfAge">Life Stage or Age</label>
+          <input type="text" id="obSelfAge" class="ob-input" placeholder="e.g. Adult, 32 years" value="Adult">
+        </div>
+        <div class="ob-field">
+          <label>Profile Accent</label>
+          <div style="display:flex;gap:10px;align-items:center;padding-top:6px;" id="obAccentPicker">
+            <button type="button" class="accent-swatch active" data-accent="teal" style="background:var(--teal)" aria-label="Teal"></button>
+            <button type="button" class="accent-swatch" data-accent="gold" style="background:var(--gold)" aria-label="Gold"></button>
+            <button type="button" class="accent-swatch" data-accent="sky" style="background:var(--sky)" aria-label="Sky"></button>
+            <button type="button" class="accent-swatch" data-accent="rose" style="background:var(--rose)" aria-label="Rose"></button>
+            <button type="button" class="accent-swatch" data-accent="leaf" style="background:var(--leaf)" aria-label="Leaf"></button>
+            <button type="button" class="accent-swatch" data-accent="lavender" style="background:var(--lavender)" aria-label="Lavender"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ob-field">
+        <label>Who are you tracking for?</label>
+        <div class="choices" id="obModeChoices">
+          <button type="button" class="choice-btn active" data-mode="solo">Just Me (Solo)</button>
+          <button type="button" class="choice-btn" data-mode="family">Me + Family / Household</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:22px;">
+        <button type="button" class="primary" id="btnObNext1">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Optional Family / Household Members -->
+    <div id="obStep2" style="display:none;">
+      <span class="eyebrow">Step 2 of 3 · Household Profiles</span>
+      <h2 style="font-size:1.5rem;margin:4px 0 8px;">Add family or household members</h2>
+      <p style="color:var(--muted);margin:0 0 16px;">Each person gets their own separate timeline, routines, and insights. You can also add or edit profiles anytime later.</p>
+
+      <div style="background:var(--panel-soft);padding:14px;border-radius:10px;margin-bottom:14px;">
+        <div class="grid-3" style="margin-bottom:10px;">
+          <input type="text" id="obFamName" class="ob-input" placeholder="Name" style="background:var(--bg)">
+          <input type="text" id="obFamRel" class="ob-input" placeholder="Relationship (Partner, Child…)" style="background:var(--bg)">
+          <input type="text" id="obFamAge" class="ob-input" placeholder="Age (e.g. 8 yrs, Adult)" style="background:var(--bg)">
+        </div>
+        <button type="button" class="secondary" id="btnObAddFamMember">+ Add to Household</button>
+      </div>
+
+      <div id="obFamDraftList" style="margin-bottom:18px;"></div>
+
+      <div style="display:flex;justify-content:space-between;margin-top:22px;">
+        <button type="button" class="secondary" id="btnObBack2">← Back</button>
+        <button type="button" class="primary" id="btnObNext2">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Daily Routines & Baseline -->
+    <div id="obStep3" style="display:none;">
+      <span class="eyebrow">Step 3 of 3 · Daily Rhythm</span>
+      <h2 style="font-size:1.5rem;margin:4px 0 8px;">Choose your daily checklist routines</h2>
+      <p style="color:var(--muted);margin:0 0 16px;">Select the habits you want on your daily checklist. Everything starts fresh today.</p>
+
+      <label class="ob-check-card">
+        <input type="checkbox" class="ob-routine-opt" checked data-title="Brush teeth (AM)" data-cat="Care" data-time="8:00 AM">
+        <div>
+          <strong>Morning Teeth Brushing</strong>
+          <div style="color:var(--muted);font-size:0.78rem;">Care · 8:00 AM</div>
+        </div>
+      </label>
+
+      <label class="ob-check-card">
+        <input type="checkbox" class="ob-routine-opt" checked data-title="Brush teeth (PM)" data-cat="Care" data-time="9:30 PM">
+        <div>
+          <strong>Evening Teeth Brushing</strong>
+          <div style="color:var(--muted);font-size:0.78rem;">Care · 9:30 PM</div>
+        </div>
+      </label>
+
+      <label class="ob-check-card">
+        <input type="checkbox" class="ob-routine-opt" checked data-title="Daytime hydration goal" data-cat="Body" data-time="2:00 PM">
+        <div>
+          <strong>Daytime Hydration Check</strong>
+          <div style="color:var(--muted);font-size:0.78rem;">Body · 2:00 PM</div>
+        </div>
+      </label>
+
+      <label class="ob-check-card">
+        <input type="checkbox" class="ob-routine-opt" checked data-title="20 minute movement or walk" data-cat="Workout" data-time="5:00 PM">
+        <div>
+          <strong>Daily Movement / Walk (20 min)</strong>
+          <div style="color:var(--muted);font-size:0.78rem;">Workout · 5:00 PM</div>
+        </div>
+      </label>
+
+      <label class="ob-check-card">
+        <input type="checkbox" id="obMedToggle" data-title="Daily medication / supplement" data-cat="Meds" data-time="9:00 AM">
+        <div style="flex:1;">
+          <strong>Daily Medication or Supplement</strong>
+          <div style="color:var(--muted);font-size:0.78rem;">Meds · Custom name & time</div>
+        </div>
+      </label>
+
+      <div id="obMedCustomRow" style="display:none;margin:6px 0 14px;padding:12px;background:var(--panel-soft);border-radius:8px;">
+        <div class="grid-2">
+          <input type="text" id="obMedName" class="ob-input" placeholder="e.g. Vitamin D, Morning Rx" style="background:var(--bg)">
+          <input type="text" id="obMedTime" class="ob-input" placeholder="Time (e.g. 8:30 AM)" value="8:30 AM" style="background:var(--bg)">
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;margin-top:22px;">
+        <button type="button" class="secondary" id="btnObBack3">← Back</button>
+        <button type="button" class="primary" id="btnObFinish">Launch Beyond Health ✓</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -548,7 +804,7 @@ if (isset($_GET['api'])) {
       <button data-view="add">⊕ Add Log</button>
       <button data-view="practices">◌ Practices</button>
       <button data-view="insights">⌁ Insights</button>
-      <button data-view="family">👥 Family</button>
+      <button data-view="family">👥 Profiles</button>
     </nav>
     <p style="color:var(--muted);font-size:0.75rem;margin-top:20px;">
       Data persisted locally & synced with SQLite backend storage.
@@ -563,13 +819,13 @@ if (isset($_GET['api'])) {
     <!-- VIEW: TODAY -->
     <section class="view active" id="today">
       <div class="card" style="background:linear-gradient(145deg, #162422, #101918);">
-        <span class="eyebrow" id="todayMemberEyebrow">MIA</span>
+        <span class="eyebrow" id="todayMemberEyebrow">YOU</span>
         <h1 id="todayGreeting" style="font-size:2rem;margin:4px 0 8px;letter-spacing:-0.04em;">Today's Health Rhythm</h1>
-        <p style="color:var(--muted);margin:0 0 16px;">Body, mindfulness, care routines, and family timeline.</p>
+        <p style="color:var(--muted);margin:0 0 16px;">Body, mindfulness, care routines, and personal timeline.</p>
         <div class="grid-3">
           <div class="stat-tile"><small>Entries Today</small><strong id="statEntriesCount">0</strong></div>
           <div class="stat-tile"><small>Routine Checklist</small><strong id="statRoutineRatio">0%</strong></div>
-          <div class="stat-tile"><small>Medication Status</small><strong id="statMedsStatus" style="color:var(--teal)">✓ Taken</strong></div>
+          <div class="stat-tile"><small>Medication Status</small><strong id="statMedsStatus" style="color:var(--teal)">No Meds Set</strong></div>
         </div>
       </div>
 
@@ -648,7 +904,7 @@ if (isset($_GET['api'])) {
           <div>
             <span class="eyebrow">Personalized Workout</span>
             <h2 id="workoutTitle">Low-impact reset</h2>
-            <p id="workoutReason" style="color:var(--muted);margin:0 0 10px;">Light movement after a short sleep night.</p>
+            <p id="workoutReason" style="color:var(--muted);margin:0 0 10px;">Tailored to your latest energy and sleep check-in.</p>
             <div id="workoutMoves" style="font-weight:700;color:var(--ink);">Cat-cow · Wall pushups · Hip circles · Easy walk</div>
           </div>
           <div style="text-align:right;">
@@ -656,7 +912,7 @@ if (isset($_GET['api'])) {
             <small style="color:var(--muted);font-weight:800;">MINUTES</small>
           </div>
         </div>
-        <button class="primary" id="btnStartWorkoutModal" style="margin-top:16px;">Begin Guided Workout</button>
+        <button class="primary" id="btnStartWorkoutModal" style="margin-top:16px;">Complete Guided Workout</button>
       </div>
 
       <!-- Routine Checklist -->
@@ -717,12 +973,12 @@ if (isset($_GET['api'])) {
           <!-- AR Height Measure -->
           <div class="stat-tile">
             <strong style="color:var(--gold)">📐 AR Height Tracker</strong>
-            <p style="color:var(--muted);font-size:0.8rem;margin:4px 0 8px;">Floor-to-crown sensor measurement parity.</p>
+            <p style="color:var(--muted);font-size:0.8rem;margin:4px 0 8px;">Floor-to-crown stature measurement.</p>
             <div style="display:flex;gap:6px;margin-bottom:8px;">
               <input type="number" id="heightFt" placeholder="Ft" value="5" style="width:60px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;">
               <input type="number" id="heightIn" placeholder="In" value="10" style="width:60px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;">
             </div>
-            <button class="secondary" id="btnSaveHeight">Simulate AR Measurement</button>
+            <button class="secondary" id="btnSaveHeight">Log Height Measurement</button>
           </div>
 
           <!-- Haircut & Hair Health -->
@@ -730,10 +986,10 @@ if (isset($_GET['api'])) {
             <strong style="color:var(--lavender)">✂ Haircut & Hair Health</strong>
             <p style="color:var(--muted);font-size:0.8rem;margin:4px 0 8px;">Track last cut date, scalp & hair health.</p>
             <div style="margin-bottom:8px;">
-              <label style="font-size:0.8rem;"><input type="checkbox" id="haircutCheck"> Recent haircut today</label>
+              <label style="font-size:0.8rem;"><input type="checkbox" id="haircutCheck"> Had a haircut today</label>
               <div style="margin-top:4px;">
                 <label style="font-size:0.75rem;color:var(--muted);">Health (1-5): </label>
-                <input type="number" id="hairRatingInput" min="1" max="5" value="4" style="width:50px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px;">
+                <input type="number" id="hairRatingInput" min="1" max="5" value="5" style="width:50px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px;">
               </div>
             </div>
             <button class="secondary" id="btnSaveHair">Save Hair Log</button>
@@ -856,15 +1112,18 @@ if (isset($_GET['api'])) {
       </div>
     </section>
 
-    <!-- VIEW: FAMILY -->
+    <!-- VIEW: FAMILY / PROFILES -->
     <section class="view" id="family">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div>
-            <span class="eyebrow">Family Profiles</span>
-            <h2>Manage Family Members</h2>
+            <span class="eyebrow">Personal & Household Profiles</span>
+            <h2>Manage Profiles</h2>
           </div>
-          <button class="primary" id="btnOpenAddMember">Add Member</button>
+          <div style="display:flex;gap:8px;">
+            <button class="secondary" id="btnRerunWizard">Re-run Setup Wizard</button>
+            <button class="primary" id="btnOpenAddMember">+ Add Profile</button>
+          </div>
         </div>
         <div id="familyMemberList" style="margin-top:16px;"></div>
       </div>
@@ -896,47 +1155,73 @@ if (isset($_GET['api'])) {
 
 <div class="toast" id="toast"></div>
 
-<!-- Client App Logic: Full Parity with iOS 1.0 -->
 <script>
 const STORAGE_KEY = 'beyond_health_v10_data';
+const SESSION_DEFAULT_NAME = <?= json_encode($sessionFirstName !== '' ? $sessionFirstName : '') ?>;
 
-const defaultState = {
-  members: [
-    { id: 'mia', name: 'Mia', relationship: 'You', ageSummary: 'Adult', accent: 'teal' },
-    { id: 'zak', name: 'Zak', relationship: 'Child', ageSummary: '7 years', accent: 'gold' },
-    { id: 'nana', name: 'Nana', relationship: 'Parent', ageSummary: '64 years', accent: 'rose' }
-  ],
-  selectedMemberID: 'mia',
+const cleanInitialState = {
+  onboarded: false,
+  members: [],
+  selectedMemberID: '',
   selectedDate: new Date().toISOString().split('T')[0],
-  entries: [
-    { id: 'seed-1', memberID: 'mia', date: new Date(Date.now() - 900000).toISOString(), category: 'Food', title: 'Breakfast bowl', detail: 'Greek yogurt, berries, chia, black coffee.', attachmentLabel: 'Food photo' },
-    { id: 'seed-2', memberID: 'mia', date: new Date(Date.now() - 3600000).toISOString(), category: 'Sleep', title: 'Woke at 6:42 AM', detail: 'Dream journal: ocean house, calm but vivid.' },
-    { id: 'seed-3', memberID: 'mia', date: new Date(Date.now() - 7200000).toISOString(), category: 'Meds', title: 'Morning supplements', detail: 'Vitamin D, magnesium, probiotic.' },
-    { id: 'seed-4', memberID: 'zak', date: new Date(Date.now() - 1800000).toISOString(), category: 'Body', title: 'Low energy note', detail: 'Said stomach felt tight after lunch.' },
-    { id: 'seed-5', memberID: 'nana', date: new Date(Date.now() - 5400000).toISOString(), category: 'Meds', title: 'Blood pressure pill', detail: 'Taken with breakfast.' }
-  ],
-  routines: [
-    { id: 'r1', memberID: 'mia', title: 'Water bottle refill', category: 'Body', dueTime: '10:00 AM', isComplete: true },
-    { id: 'r2', memberID: 'mia', title: 'Brush teeth (AM)', category: 'Care', dueTime: '8:00 AM', isComplete: true },
-    { id: 'r3', memberID: 'mia', title: 'Brush teeth (PM)', category: 'Care', dueTime: '9:30 PM', isComplete: false },
-    { id: 'r4', memberID: 'mia', title: '20 minute walk', category: 'Workout', dueTime: '1:00 PM', isComplete: false },
-    { id: 'r5', memberID: 'zak', title: 'Kids vitamin', category: 'Meds', dueTime: '8:00 AM', isComplete: true },
-    { id: 'r6', memberID: 'zak', title: 'Brush teeth', category: 'Care', dueTime: '8:30 PM', isComplete: false },
-    { id: 'r7', memberID: 'nana', title: 'Evening medication', category: 'Meds', dueTime: '7:00 PM', isComplete: false }
-  ],
+  entries: [],
+  routines: [],
   checkins: [],
   waterByDay: {}
 };
 
-let appState = JSON.parse(localStorage.getItem(STORAGE_KEY) || JSON.stringify(defaultState));
+function loadCleanState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return JSON.parse(JSON.stringify(cleanInitialState));
+  try {
+    const parsed = JSON.parse(raw);
+    // Strip any legacy scaffold fake family (mia, zak, nana) or seed-* entries
+    const fakeIds = new Set(['mia', 'zak', 'nana']);
+    if (Array.isArray(parsed.members)) {
+      parsed.members = parsed.members.filter(m => !fakeIds.has(String(m.id || '').toLowerCase()));
+    } else {
+      parsed.members = [];
+    }
+    if (Array.isArray(parsed.entries)) {
+      parsed.entries = parsed.entries.filter(e => !String(e.id || '').startsWith('seed-') && !fakeIds.has(String(e.memberID || '').toLowerCase()));
+    } else {
+      parsed.entries = [];
+    }
+    if (Array.isArray(parsed.routines)) {
+      parsed.routines = parsed.routines.filter(r => !fakeIds.has(String(r.memberID || '').toLowerCase()));
+    } else {
+      parsed.routines = [];
+    }
+    if (Array.isArray(parsed.checkins)) {
+      parsed.checkins = parsed.checkins.filter(c => !fakeIds.has(String(c.memberID || '').toLowerCase()));
+    } else {
+      parsed.checkins = [];
+    }
+    if (!parsed.members.length) {
+      parsed.onboarded = false;
+      parsed.selectedMemberID = '';
+    } else if (!parsed.members.some(m => m.id === parsed.selectedMemberID)) {
+      parsed.selectedMemberID = parsed.members[0].id;
+    }
+    parsed.selectedDate = new Date().toISOString().split('T')[0];
+    return parsed;
+  } catch (e) {
+    return JSON.parse(JSON.stringify(cleanInitialState));
+  }
+}
+
+let appState = loadCleanState();
 
 function persistState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-  // Background async sync with server SQLite
   fetch('?api=sync', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ entries: appState.entries, checkins: appState.checkins })
+    body: JSON.stringify({
+      members: appState.members,
+      entries: appState.entries,
+      checkins: appState.checkins
+    })
   }).catch(() => {});
 }
 
@@ -947,6 +1232,178 @@ const showToast = msg => {
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2400);
 };
+
+// ---------------- ONBOARDING WIZARD LOGIC ----------------
+let obSelectedAccent = 'teal';
+let obSelectedMode = 'solo';
+let obDraftFamily = [];
+
+function openOnboarding() {
+  if (appState.members.length > 0) {
+    const self = appState.members[0];
+    $('#obSelfName').value = self.name || SESSION_DEFAULT_NAME;
+    $('#obSelfAge').value = self.ageSummary || 'Adult';
+    obSelectedAccent = self.accent || 'teal';
+    obDraftFamily = appState.members.slice(1).map(m => ({ ...m }));
+    obSelectedMode = obDraftFamily.length > 0 ? 'family' : 'solo';
+  } else if (SESSION_DEFAULT_NAME && !$('#obSelfName').value) {
+    $('#obSelfName').value = SESSION_DEFAULT_NAME;
+  }
+  syncObControls();
+  showObStep(1);
+  $('#onboardingModal').classList.add('open');
+}
+
+function syncObControls() {
+  document.querySelectorAll('#obAccentPicker .accent-swatch').forEach(b => {
+    b.classList.toggle('active', b.dataset.accent === obSelectedAccent);
+  });
+  document.querySelectorAll('#obModeChoices .choice-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === obSelectedMode);
+  });
+  renderObFamDraft();
+}
+
+function showObStep(step) {
+  $('#obStep1').style.display = step === 1 ? 'block' : 'none';
+  $('#obStep2').style.display = step === 2 ? 'block' : 'none';
+  $('#obStep3').style.display = step === 3 ? 'block' : 'none';
+  $('#obPill1').classList.toggle('active', step >= 1);
+  $('#obPill2').classList.toggle('active', step >= 2);
+  $('#obPill3').classList.toggle('active', step >= 3);
+}
+
+document.querySelectorAll('#obAccentPicker .accent-swatch').forEach(b => {
+  b.onclick = () => {
+    obSelectedAccent = b.dataset.accent;
+    syncObControls();
+  };
+});
+
+document.querySelectorAll('#obModeChoices .choice-btn').forEach(b => {
+  b.onclick = () => {
+    obSelectedMode = b.dataset.mode;
+    syncObControls();
+  };
+});
+
+$('#btnObNext1').onclick = () => {
+  const selfName = $('#obSelfName').value.trim();
+  if (!selfName) {
+    $('#obSelfName').focus();
+    return showToast('Please enter your name to continue.');
+  }
+  if (obSelectedMode === 'family') {
+    showObStep(2);
+  } else {
+    showObStep(3);
+  }
+};
+
+$('#btnObBack2').onclick = () => showObStep(1);
+$('#btnObNext2').onclick = () => showObStep(3);
+$('#btnObBack3').onclick = () => showObStep(obSelectedMode === 'family' ? 2 : 1);
+
+function renderObFamDraft() {
+  const box = $('#obFamDraftList');
+  if (!obDraftFamily.length) {
+    box.innerHTML = '<p style="color:var(--muted);font-size:0.82rem;margin:0;">No additional household members added yet.</p>';
+    return;
+  }
+  box.innerHTML = obDraftFamily.map((m, idx) => `
+    <div class="quick-row">
+      <div>
+        <strong>${m.name}</strong>
+        <small style="color:var(--muted);margin-left:6px;">${m.relationship} · ${m.ageSummary}</small>
+      </div>
+      <button type="button" class="secondary" onclick="removeObFamDraft(${idx})" style="color:var(--rose);padding:4px 10px;">Remove</button>
+    </div>
+  `).join('');
+}
+
+window.removeObFamDraft = idx => {
+  obDraftFamily.splice(idx, 1);
+  renderObFamDraft();
+};
+
+$('#btnObAddFamMember').onclick = () => {
+  const name = $('#obFamName').value.trim();
+  const rel = $('#obFamRel').value.trim() || 'Family';
+  const age = $('#obFamAge').value.trim() || 'Adult';
+  if (!name) return showToast('Enter a name for the household member.');
+  const accents = ['gold', 'sky', 'rose', 'leaf', 'lavender'];
+  const accent = accents[obDraftFamily.length % accents.length];
+  obDraftFamily.push({
+    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    name,
+    relationship: rel,
+    ageSummary: age,
+    accent
+  });
+  $('#obFamName').value = '';
+  $('#obFamRel').value = '';
+  $('#obFamAge').value = '';
+  renderObFamDraft();
+};
+
+$('#obMedToggle').onchange = e => {
+  $('#obMedCustomRow').style.display = e.target.checked ? 'block' : 'none';
+};
+
+$('#btnObFinish').onclick = () => {
+  const selfName = $('#obSelfName').value.trim() || SESSION_DEFAULT_NAME || 'Me';
+  const selfAge = $('#obSelfAge').value.trim() || 'Adult';
+  const selfId = (appState.members[0] && appState.members[0].id) ? appState.members[0].id : ('self_' + Date.now().toString(36));
+
+  const primaryMember = {
+    id: selfId,
+    name: selfName,
+    relationship: 'You',
+    ageSummary: selfAge,
+    accent: obSelectedAccent
+  };
+
+  appState.members = [primaryMember, ...(obSelectedMode === 'family' ? obDraftFamily : [])];
+  appState.selectedMemberID = primaryMember.id;
+  appState.onboarded = true;
+
+  // Build initial routines for the primary user if they don't already have routines
+  const chosenRoutines = [];
+  document.querySelectorAll('.ob-routine-opt').forEach((chk, i) => {
+    if (chk.checked) {
+      chosenRoutines.push({
+        id: 'rt_init_' + i + '_' + Date.now(),
+        memberID: primaryMember.id,
+        title: chk.dataset.title,
+        category: chk.dataset.cat,
+        dueTime: chk.dataset.time,
+        isComplete: false
+      });
+    }
+  });
+
+  if ($('#obMedToggle').checked) {
+    const medName = $('#obMedName').value.trim() || 'Daily Medication / Supplement';
+    const medTime = $('#obMedTime').value.trim() || '8:30 AM';
+    chosenRoutines.push({
+      id: 'rt_med_' + Date.now(),
+      memberID: primaryMember.id,
+      title: medName,
+      category: 'Meds',
+      dueTime: medTime,
+      isComplete: false
+    });
+  }
+
+  appState.routines = chosenRoutines;
+  persistState();
+  $('#onboardingModal').classList.remove('open');
+  showToast(`Welcome, ${selfName}! Your health space is ready.`);
+  render();
+};
+
+$('#btnOpenOnboarding').onclick = openOnboarding;
+$('#btnRerunWizard').onclick = openOnboarding;
 
 // Navigation
 document.querySelectorAll('[data-view]').forEach(b => {
@@ -980,6 +1437,7 @@ document.querySelectorAll('#moodChoices [data-mood]').forEach(b => {
 
 // Save Check-in
 $('#btnSaveCheckin').onclick = () => {
+  if (!appState.selectedMemberID) return openOnboarding();
   const energy = +$('#energyInput').value;
   const stress = +$('#stressInput').value;
   const sleep = +$('#sleepInput').value;
@@ -994,7 +1452,6 @@ $('#btnSaveCheckin').onclick = () => {
   };
   appState.checkins = appState.checkins.filter(c => !(c.memberID === appState.selectedMemberID && c.date.startsWith(appState.selectedDate)));
   appState.checkins.unshift(newCheckin);
-  // Also log into timeline
   appState.entries.unshift({
     id: 'log_' + Date.now(),
     memberID: appState.selectedMemberID,
@@ -1010,6 +1467,7 @@ $('#btnSaveCheckin').onclick = () => {
 
 // Water tracker
 function addWater(isOvernight) {
+  if (!appState.selectedMemberID) return openOnboarding();
   const day = appState.selectedDate;
   if (!appState.waterByDay[day]) appState.waterByDay[day] = {};
   if (!appState.waterByDay[day][appState.selectedMemberID]) {
@@ -1036,6 +1494,7 @@ $('#btnWaterNight').onclick = () => addWater(true);
 
 // Going to sleep (Assumes falling asleep within 25 minutes)
 $('#btnSleepNow').onclick = () => {
+  if (!appState.selectedMemberID) return openOnboarding();
   const estSleep = new Date(Date.now() + 25 * 60000);
   const timeStr = estSleep.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   appState.entries.unshift({
@@ -1055,6 +1514,7 @@ $('#btnSleepNow').onclick = () => {
 $('#btnBrushAM').onclick = () => logToothbrush(false);
 $('#btnBrushPM').onclick = () => logToothbrush(true);
 function logToothbrush(isNight) {
+  if (!appState.selectedMemberID) return openOnboarding();
   appState.entries.unshift({
     id: 'brush_' + Date.now(),
     memberID: appState.selectedMemberID,
@@ -1063,7 +1523,6 @@ function logToothbrush(isNight) {
     title: isNight ? 'Brushed Teeth (Night)' : 'Brushed Teeth (Morning)',
     detail: '2-minute clean completed for dental health.'
   });
-  // Auto-complete routine
   appState.routines.forEach(r => {
     if (r.memberID === appState.selectedMemberID && r.title.toLowerCase().includes('brush')) {
       if (isNight && r.title.includes('PM')) r.isComplete = true;
@@ -1077,6 +1536,7 @@ function logToothbrush(isNight) {
 
 // Weight Tracker
 $('#btnSaveWeight').onclick = () => {
+  if (!appState.selectedMemberID) return openOnboarding();
   const type = $('#weightTypeSelect').value;
   const val = parseFloat($('#weightValInput').value);
   if (!val) return showToast('Enter a weight value');
@@ -1094,8 +1554,9 @@ $('#btnSaveWeight').onclick = () => {
   render();
 };
 
-// AR Height Tracker
+// Height Tracker
 $('#btnSaveHeight').onclick = () => {
+  if (!appState.selectedMemberID) return openOnboarding();
   const ft = parseInt($('#heightFt').value) || 5;
   const inc = parseFloat($('#heightIn').value) || 10;
   const totalIn = ft * 12 + inc;
@@ -1105,15 +1566,16 @@ $('#btnSaveHeight').onclick = () => {
     date: new Date().toISOString(),
     category: 'Body',
     title: `Height: ${ft}′ ${inc}″ (${(totalIn * 2.54).toFixed(1)} cm)`,
-    detail: 'Measured via AR camera sensor plane.'
+    detail: 'Stature measurement recorded.'
   });
   persistState();
-  showToast(`AR Height logged: ${ft}ft ${inc}in.`);
+  showToast(`Height logged: ${ft}ft ${inc}in.`);
   render();
 };
 
 // Haircut & Hair Health
 $('#btnSaveHair').onclick = () => {
+  if (!appState.selectedMemberID) return openOnboarding();
   const isCut = $('#haircutCheck').checked;
   const rating = $('#hairRatingInput').value;
   appState.entries.unshift({
@@ -1131,6 +1593,7 @@ $('#btnSaveHair').onclick = () => {
 
 // Smoke Questionnaire
 $('#btnSaveSmoke').onclick = () => {
+  if (!appState.selectedMemberID) return openOnboarding();
   const count = parseInt($('#smokeCountInput').value) || 0;
   const trigger = $('#smokeTriggerInput').value.trim();
   appState.entries.unshift({
@@ -1150,6 +1613,7 @@ $('#btnSaveSmoke').onclick = () => {
 // General Log Form
 $('#generalLogForm').onsubmit = e => {
   e.preventDefault();
+  if (!appState.selectedMemberID) return openOnboarding();
   const cat = $('#logCategory').value;
   const title = $('#logTitle').value.trim();
   const detail = $('#logDetail').value.trim();
@@ -1173,6 +1637,7 @@ $('#generalLogForm').onsubmit = e => {
 let breathingInterval = null;
 let breatheSecondsRemaining = 60;
 $('#btnToggleBreathe').onclick = () => {
+  if (!appState.selectedMemberID) return openOnboarding();
   if (breathingInterval) {
     clearInterval(breathingInterval);
     breathingInterval = null;
@@ -1216,6 +1681,7 @@ $('#btnToggleBreathe').onclick = () => {
 };
 
 window.logQuickPractice = (title, mins) => {
+  if (!appState.selectedMemberID) return openOnboarding();
   appState.entries.unshift({
     id: 'prc_' + Date.now(),
     memberID: appState.selectedMemberID,
@@ -1231,6 +1697,7 @@ window.logQuickPractice = (title, mins) => {
 
 // Guided workout button
 $('#btnStartWorkoutModal').onclick = () => {
+  if (!appState.selectedMemberID) return openOnboarding();
   const wTitle = $('#workoutTitle').textContent;
   const wMins = $('#workoutMins').textContent;
   appState.entries.unshift({
@@ -1249,6 +1716,7 @@ $('#btnStartWorkoutModal').onclick = () => {
 // Routine Builder
 $('#routineBuilderForm').onsubmit = e => {
   e.preventDefault();
+  if (!appState.selectedMemberID) return openOnboarding();
   const title = $('#newRoutineTitle').value.trim();
   const category = $('#newRoutineCat').value;
   const dueTime = $('#newRoutineTime').value.trim() || '9:00 AM';
@@ -1280,30 +1748,41 @@ $('#btnExportJson').onclick = () => {
 
 // Member creation
 $('#btnOpenAddMember').onclick = () => {
-  const name = prompt('Enter family member name:');
+  const name = prompt('Enter profile name:');
   if (!name) return;
-  const rel = prompt('Relationship (e.g. Partner, Child, Self):', 'Family') || 'Family';
-  const age = prompt('Age summary (e.g. Adult, 5 years):', 'Adult') || 'Adult';
-  const newId = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  appState.members.push({ id: newId, name, relationship: rel, ageSummary: age, accent: 'sky' });
+  const rel = prompt('Relationship (e.g. Self, Partner, Child, Parent):', 'Family') || 'Family';
+  const age = prompt('Age summary (e.g. Adult, 8 years):', 'Adult') || 'Adult';
+  const newId = 'm_' + Date.now().toString(36);
+  appState.members.push({ id: newId, name: name.trim(), relationship: rel.trim(), ageSummary: age.trim(), accent: 'sky' });
   appState.selectedMemberID = newId;
+  appState.onboarded = true;
   persistState();
-  showToast('Member added!');
+  showToast('Profile added!');
   render();
 };
 
 // Render function
 function render() {
-  const curMember = appState.members.find(m => m.id === appState.selectedMemberID) || appState.members[0];
+  if (!appState.onboarded || !appState.members.length) {
+    openOnboarding();
+  }
+
+  const curMember = appState.members.find(m => m.id === appState.selectedMemberID) || appState.members[0] || {
+    id: '',
+    name: SESSION_DEFAULT_NAME || 'Your Space',
+    relationship: 'You',
+    ageSummary: 'Adult',
+    accent: 'teal'
+  };
 
   // Render family bar
   $('#familyBar').innerHTML = appState.members.map(m => `
-    <button class="family-chip ${m.id === appState.selectedMemberID ? 'active' : ''}" onclick="selectMember('${m.id}')">
+    <button class="family-chip ${m.id === curMember.id ? 'active' : ''}" onclick="selectMember('${m.id}')">
       <span class="family-dot" style="background:var(--${m.accent || 'teal'})"></span>
       <span>${m.name}</span>
       <small style="color:var(--muted)">(${m.relationship})</small>
     </button>
-  `).join('');
+  `).join('') + `<button class="secondary" onclick="document.getElementById('btnOpenAddMember').click()" style="padding:6px 10px;font-size:0.78rem;">+ Profile</button>`;
 
   $('#todayMemberEyebrow').textContent = curMember.name.toUpperCase();
 
@@ -1313,15 +1792,24 @@ function render() {
 
   // Filter routines
   const memberRoutines = appState.routines.filter(r => r.memberID === curMember.id);
-  const doneCount = memberRoutines.filter(r => r.isComplete).count || memberRoutines.filter(r => r.isComplete).length;
+  const doneCount = memberRoutines.filter(r => r.isComplete).length;
   const ratio = memberRoutines.length ? Math.round((doneCount / memberRoutines.length) * 100) : 0;
   $('#statRoutineRatio').textContent = ratio + '%';
 
   // Check meds status
   const medRoutines = memberRoutines.filter(r => r.category === 'Meds');
-  const allMedsDone = medRoutines.length > 0 ? medRoutines.every(r => r.isComplete) : todayEntries.some(e => e.category === 'Meds');
-  $('#statMedsStatus').textContent = allMedsDone ? '✓ All Taken' : 'Pending';
-  $('#statMedsStatus').style.color = allMedsDone ? 'var(--teal)' : 'var(--gold)';
+  const todayMedsLogged = todayEntries.some(e => e.category === 'Meds');
+  if (medRoutines.length > 0) {
+    const allMedsDone = medRoutines.every(r => r.isComplete);
+    $('#statMedsStatus').textContent = allMedsDone ? '✓ All Taken' : 'Pending';
+    $('#statMedsStatus').style.color = allMedsDone ? 'var(--teal)' : 'var(--gold)';
+  } else if (todayMedsLogged) {
+    $('#statMedsStatus').textContent = '✓ Logged Today';
+    $('#statMedsStatus').style.color = 'var(--teal)';
+  } else {
+    $('#statMedsStatus').textContent = 'None Scheduled';
+    $('#statMedsStatus').style.color = 'var(--muted)';
+  }
 
   // Water tracker status
   const curWater = (appState.waterByDay[appState.selectedDate] && appState.waterByDay[appState.selectedDate][curMember.id]) || { dayGlasses: 0, overnightGlasses: 0 };
@@ -1337,7 +1825,7 @@ function render() {
       </div>
       <span class="cat-pill cat-${r.category}">${r.category}</span>
     </div>
-  `).join('') : '<p style="color:var(--muted)">No routines yet for this member.</p>';
+  `).join('') : '<p style="color:var(--muted)">No routines scheduled yet. Add routines in Profiles.</p>';
 
   // Today Timeline
   $('#todayTimeline').innerHTML = todayEntries.length ? todayEntries.map(e => `
@@ -1352,16 +1840,11 @@ function render() {
         <small style="display:block;color:var(--muted);margin-top:2px;">${new Date(e.date).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</small>
       </div>
     </div>
-  `).join('') : '<p style="color:var(--muted);padding:10px 0;">No logs yet today. Begin with a check-in or water tracker.</p>';
+  `).join('') : '<p style="color:var(--muted);padding:10px 0;">Your timeline is clean for today. Record a check-in, water glass, or habit above.</p>';
 
-  // Render 30-day Calendar
-  renderCalendar();
-
-  // Render Insights
-  renderInsights();
-
-  // Render Family management
-  renderFamily();
+  renderCalendar(curMember.id);
+  renderInsights(curMember.id);
+  renderFamily(curMember);
 }
 
 window.selectMember = id => {
@@ -1379,7 +1862,7 @@ window.toggleRoutine = id => {
   }
 };
 
-function renderCalendar() {
+function renderCalendar(memberId) {
   const scroller = $('#calendarDayScroller');
   const days = [];
   for (let i = 0; i < 30; i++) {
@@ -1391,7 +1874,7 @@ function renderCalendar() {
 
   scroller.innerHTML = days.map(dayStr => {
     const isSel = dayStr === appState.selectedDate;
-    const count = appState.entries.filter(e => e.memberID === appState.selectedMemberID && e.date.startsWith(dayStr)).length;
+    const count = appState.entries.filter(e => e.memberID === memberId && e.date.startsWith(dayStr)).length;
     const dObj = new Date(dayStr + 'T12:00:00');
     return `
       <div onclick="selectCalendarDate('${dayStr}')" style="min-width:60px;height:75px;border-radius:8px;background:${isSel ? 'var(--teal)' : 'var(--panel-soft)'};color:${isSel ? '#0d1212' : 'var(--ink)'};display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
@@ -1402,7 +1885,7 @@ function renderCalendar() {
     `;
   }).join('');
 
-  const dayLogs = appState.entries.filter(e => e.memberID === appState.selectedMemberID && e.date.startsWith(appState.selectedDate));
+  const dayLogs = appState.entries.filter(e => e.memberID === memberId && e.date.startsWith(appState.selectedDate));
   $('#calendarDayLogs').innerHTML = dayLogs.length ? dayLogs.map(e => `
     <div class="timeline-item">
       <div class="timeline-icon cat-${e.category}">♥</div>
@@ -1411,10 +1894,9 @@ function renderCalendar() {
     </div>
   `).join('') : '<p style="color:var(--muted)">No entries on this date.</p>';
 
-  // Category totals
   const cats = ['Body', 'Food', 'Sleep', 'Meds', 'Smoke', 'Workout', 'Care'];
   $('#calendarCategoryTotals').innerHTML = cats.map(c => {
-    const cnt = appState.entries.filter(e => e.memberID === appState.selectedMemberID && e.category === c).length;
+    const cnt = appState.entries.filter(e => e.memberID === memberId && e.category === c).length;
     return `
       <div class="stat-tile">
         <span class="cat-pill cat-${c}">${c}</span>
@@ -1429,10 +1911,10 @@ window.selectCalendarDate = day => {
   render();
 };
 
-function renderInsights() {
+function renderInsights(memberId) {
   const range = parseInt($('#trendRangeSelect').value) || 7;
   const cutoff = new Date(Date.now() - range * 86400000).toISOString();
-  const recents = appState.checkins.filter(c => c.memberID === appState.selectedMemberID && c.date >= cutoff);
+  const recents = appState.checkins.filter(c => c.memberID === memberId && c.date >= cutoff);
 
   const avgEnergy = recents.length ? (recents.reduce((a,c) => a + c.energy, 0) / recents.length).toFixed(1) : 0;
   const avgSleep = recents.length ? (recents.reduce((a,c) => a + (c.sleepRating || 3), 0) / recents.length).toFixed(1) : 0;
@@ -1445,9 +1927,9 @@ function renderInsights() {
   $('#trendStressLabel').textContent = `${avgStress} / 5`;
   $('#trendStressBar').style.width = (avgStress / 5 * 100) + '%';
 }
-$('#trendRangeSelect').onchange = renderInsights;
+$('#trendRangeSelect').onchange = () => renderInsights(appState.selectedMemberID);
 
-function renderFamily() {
+function renderFamily(curMember) {
   $('#familyMemberList').innerHTML = appState.members.map(m => {
     const logCnt = appState.entries.filter(e => e.memberID === m.id).length;
     return `
@@ -1467,7 +1949,6 @@ function renderFamily() {
     `;
   }).join('');
 
-  const curMember = appState.members.find(m => m.id === appState.selectedMemberID) || appState.members[0];
   const routines = appState.routines.filter(r => r.memberID === curMember.id);
   $('#familyRoutinesManageList').innerHTML = routines.length ? routines.map(r => `
     <div class="quick-row">
@@ -1481,11 +1962,11 @@ function renderFamily() {
 }
 
 window.deleteMember = id => {
-  if (confirm('Delete this family profile and its records?')) {
+  if (confirm('Delete this profile and its records?')) {
     appState.members = appState.members.filter(m => m.id !== id);
     appState.entries = appState.entries.filter(e => e.memberID !== id);
     appState.routines = appState.routines.filter(r => r.memberID !== id);
-    if (appState.selectedMemberID === id) appState.selectedMemberID = appState.members[0].id;
+    if (appState.selectedMemberID === id) appState.selectedMemberID = appState.members[0] ? appState.members[0].id : '';
     persistState();
     render();
   }

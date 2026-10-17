@@ -11,8 +11,18 @@ struct FamilyView: View {
             // Profile switcher header
             HealthPanel {
                 HStack {
-                    HealthEyebrow(text: "Family Profiles")
+                    HealthEyebrow(text: "Personal & Household Profiles")
                     Spacer()
+                    Button {
+                        store.reopenOnboarding()
+                    } label: {
+                        Text("Setup Wizard")
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.healthPanelSoft, in: Capsule())
+                            .foregroundStyle(.white)
+                    }
                     Button {
                         showingAddMemberSheet = true
                     } label: {

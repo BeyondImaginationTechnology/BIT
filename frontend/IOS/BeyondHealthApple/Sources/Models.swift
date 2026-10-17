@@ -17,12 +17,6 @@ struct FamilyMember: Identifiable, Codable, Hashable {
     var relationship: String
     var ageSummary: String
     var accent: HealthAccent
-
-    static let seed: [FamilyMember] = [
-        FamilyMember(id: "mia", name: "Mia", relationship: "You", ageSummary: "Adult", accent: .teal),
-        FamilyMember(id: "zak", name: "Zak", relationship: "Child", ageSummary: "7 years", accent: .gold),
-        FamilyMember(id: "nana", name: "Nana", relationship: "Parent", ageSummary: "64 years", accent: .rose)
-    ]
 }
 
 enum HealthCategory: String, CaseIterable, Identifiable, Codable, Hashable {
