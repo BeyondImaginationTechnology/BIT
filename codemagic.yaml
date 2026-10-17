@@ -385,9 +385,6 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
-        beta_groups:
-          - Internal Testers
 
   ios-beyond-music-testflight:
     name: Beyond Music iOS TestFlight
@@ -488,9 +485,6 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
-        beta_groups:
-          - Internal Testers
 
 
 
