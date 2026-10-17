@@ -24,7 +24,7 @@ final class CameraService: NSObject, ObservableObject {
     @Published var targetBodyGuide: BodyPlacementGuide = .none
     @Published var detectedPoseAnchor: BodyPoseAnchor?
 
-    nonisolated let session = AVCaptureSession()
+    nonisolated(unsafe) let session = AVCaptureSession()
     nonisolated(unsafe) private let photoOutput = AVCapturePhotoOutput()
     nonisolated(unsafe) private let videoDataOutput = AVCaptureVideoDataOutput()
     nonisolated(unsafe) private var videoDeviceInput: AVCaptureDeviceInput?

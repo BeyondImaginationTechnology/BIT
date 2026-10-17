@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 struct ARTattooCameraMainView: View {
     @EnvironmentObject private var store: TattooStore
