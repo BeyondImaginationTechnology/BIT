@@ -149,8 +149,32 @@ struct BeyondWebsIdentityResponse: Codable {
         let id: Int
         let email: String?
         let name: String?
+
+        enum CodingKeys: String, CodingKey {
+            case id, email, name
+        }
+
+        init(id: Int, email: String?, name: String?) {
+            self.id = id
+            self.email = email
+            self.name = name
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            if let intVal = try? container.decode(Int.self, forKey: .id) {
+                self.id = intVal
+            } else if let strVal = try? container.decode(String.self, forKey: .id), let intVal = Int(strVal) {
+                self.id = intVal
+            } else {
+                self.id = 0
+            }
+            self.email = try? container.decode(String.self, forKey: .email)
+            self.name = try? container.decode(String.self, forKey: .name)
+        }
     }
     let ok: Bool
     let authenticated: Bool
     let user: User
 }
+

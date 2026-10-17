@@ -268,7 +268,8 @@ final class BeyondWebsAuth: NSObject, ObservableObject, ASWebAuthenticationPrese
             message = "Signed in as \(user.name ?? user.email ?? "User #\(user.id)")."
             await onSignInSuccess?(token)
         } catch {
-            message = "Beyond ID connection failed. Try again."
+            print("BeyondWebsAuth exchange error: \(error)")
+            message = "Beyond ID connection error: \(error.localizedDescription)"
         }
     }
 

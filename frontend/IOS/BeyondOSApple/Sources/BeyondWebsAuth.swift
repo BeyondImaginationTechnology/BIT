@@ -59,7 +59,7 @@ final class BeyondWebsAuth: NSObject, ObservableObject, ASWebAuthenticationPrese
 
     private var session: ASWebAuthenticationSession?
     private var verifier = ""
-    private let service = "technology.co.beyondimagination.beyondwebs"
+    private let service = "beyondwebs.technology.co.beyondimagination"
     private let account = "beyond-id-mobile-token"
     private let refreshAccount = "beyond-id-mobile-refresh-token"
     private let expiresAtKey = "beyond-webs-mobile-token-expires-at"
@@ -268,7 +268,8 @@ final class BeyondWebsAuth: NSObject, ObservableObject, ASWebAuthenticationPrese
             message = "Signed in as \(user.name ?? user.email ?? "User #\(user.id)")."
             await onSignInSuccess?(token)
         } catch {
-            message = "Beyond ID connection failed. Try again."
+            print("BeyondWebsAuth exchange error: \(error)")
+            message = "Beyond ID connection error: \(error.localizedDescription)"
         }
     }
 
