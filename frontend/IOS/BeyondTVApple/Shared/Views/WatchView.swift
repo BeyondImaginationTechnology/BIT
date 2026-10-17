@@ -3,6 +3,7 @@ import SwiftUI
 
 struct WatchView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var isFullscreen = false
     private let playerAnchor = "watch-player"
 
     private var availableChannels: [Channel] {
@@ -40,6 +41,9 @@ struct WatchView: View {
                     ThemeToggleButton()
                 }
             }
+            .fullScreenCover(isPresented: $isFullscreen) {
+                FullScreenPlayerView(model: model, isPresented: $isFullscreen)
+            }
         }
     }
 
@@ -59,7 +63,7 @@ struct WatchView: View {
                 Text(lineupLabel)
                     .font(.caption.bold())
                     .tracking(1.8)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color(red: 0.78, green: 0.58, blue: 1.0))
                 Text(model.selectedChannel?.name ?? "Beyond After Dark")
                     .font(.system(size: 54, weight: .black, design: .rounded))
                     .minimumScaleFactor(0.62)
@@ -95,7 +99,7 @@ struct WatchView: View {
                 Text("TV")
                     .font(.caption.bold())
                     .tracking(2.2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color(red: 0.78, green: 0.58, blue: 1.0))
             }
             Spacer()
             Label("LIVE", systemImage: "dot.radiowaves.left.and.right")
@@ -124,6 +128,30 @@ struct WatchView: View {
             }
             #else
             nativePlayer
+            #endif
+
+            #if os(iOS)
+            if model.currentSource != nil || model.webPlaybackURL != nil {
+                VStack {
+                    HStack {
+                        Spacer()
+                        Button {
+                            isFullscreen = true
+                        } label: {
+                            Label("Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
+                                .labelStyle(.iconOnly)
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(.white)
+                                .padding(10)
+                                .background(.black.opacity(0.68), in: Circle())
+                                .overlay(Circle().stroke(.white.opacity(0.24), lineWidth: 1))
+                        }
+                        .accessibilityLabel("Watch in fullscreen")
+                        .padding(12)
+                    }
+                    Spacer()
+                }
+            }
             #endif
         }
         .overlay {
@@ -177,7 +205,7 @@ struct WatchView: View {
                 Text(model.status.label)
                     .font(.caption.bold())
                     .tracking(1.2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color(red: 0.78, green: 0.58, blue: 1.0))
                 Text(model.status.now)
                     .font(.title2.bold())
                 if let source = model.currentSource {
@@ -240,9 +268,64 @@ struct SectionHeading: View {
             Text(kicker)
                 .font(.caption.bold())
                 .tracking(1.6)
-                .foregroundStyle(.orange)
+                .foregroundStyle(Color(red: 0.78, green: 0.58, blue: 1.0))
             Text(title)
                 .font(.title2.bold())
         }
     }
 }
+
+#if os(iOS)
+struct FullScreenPlayerView: View {
+    @ObservedObject var model: AppModel
+    @Binding var isPresented: Bool
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+
+            if let webPlaybackURL = model.webPlaybackURL {
+                WebPlayerView(url: webPlaybackURL)
+                    .ignoresSafeArea()
+            } else if model.currentSource != nil {
+                VideoPlayer(player: model.player)
+                    .ignoresSafeArea()
+            } else {
+                VStack(spacing: 14) {
+                    ProgressView()
+                    Text("Loading player…")
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            VStack {
+                HStack {
+                    Spacer()
+                    Button {
+                        isPresented = false
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 30, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .padding(18)
+                    }
+                    .accessibilityLabel("Close fullscreen")
+                }
+                Spacer()
+            }
+        }
+        .statusBarHidden(true)
+        .persistentSystemOverlays(.hidden)
+    }
+}
+#else
+struct FullScreenPlayerView: View {
+    @ObservedObject var model: AppModel
+    @Binding var isPresented: Bool
+
+    var body: some View {
+        VideoPlayer(player: model.player)
+            .ignoresSafeArea()
+    }
+}
+#endif

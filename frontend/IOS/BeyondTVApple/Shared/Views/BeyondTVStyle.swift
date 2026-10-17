@@ -1,22 +1,22 @@
 import SwiftUI
 
 enum BeyondTVTheme: String, CaseIterable {
-    case sunset
     case dark
+    case sunset
     case light
 
     var label: String {
         switch self {
-        case .sunset: "Sunset"
         case .dark: "Dark"
+        case .sunset: "Sunset"
         case .light: "Light"
         }
     }
 
     var symbolName: String {
         switch self {
-        case .sunset: "sunset.fill"
         case .dark: "moon.stars.fill"
+        case .sunset: "sunset.fill"
         case .light: "sun.max.fill"
         }
     }
@@ -33,10 +33,10 @@ enum BeyondTVTheme: String, CaseIterable {
 }
 
 struct BeyondTVBackground: View {
-    @AppStorage("beyondTVTheme") private var storedTheme = BeyondTVTheme.light.rawValue
+    @AppStorage("beyondTVTheme") private var storedTheme = BeyondTVTheme.dark.rawValue
 
     private var theme: BeyondTVTheme {
-        BeyondTVTheme(rawValue: storedTheme) ?? .sunset
+        BeyondTVTheme(rawValue: storedTheme) ?? .dark
     }
 
     var body: some View {
@@ -45,7 +45,7 @@ struct BeyondTVBackground: View {
                 Image("BeyondTVPromo")
                     .resizable()
                     .scaledToFill()
-                    .opacity(theme == .sunset ? 0.24 : 0.18)
+                    .opacity(theme == .dark ? 0.22 : 0.24)
                     .blur(radius: 1.5)
             }
 
@@ -67,17 +67,17 @@ struct BeyondTVBackground: View {
 
     private var backgroundColors: [Color] {
         switch theme {
+        case .dark:
+            [
+                Color(red: 0.04, green: 0.03, blue: 0.11).opacity(0.96),
+                Color(red: 0.07, green: 0.05, blue: 0.16),
+                Color(red: 0.02, green: 0.01, blue: 0.06)
+            ]
         case .sunset:
             [
                 Color(red: 0.23, green: 0.08, blue: 0.22).opacity(0.82),
                 Color(red: 0.10, green: 0.07, blue: 0.15).opacity(0.96),
                 Color(red: 0.06, green: 0.05, blue: 0.10)
-            ]
-        case .dark:
-            [
-                Color(red: 0.03, green: 0.04, blue: 0.09).opacity(0.94),
-                Color(red: 0.06, green: 0.05, blue: 0.12),
-                Color.black
             ]
         case .light:
             [
@@ -89,10 +89,10 @@ struct BeyondTVBackground: View {
 
     private var accentGlow: [Color] {
         switch theme {
+        case .dark:
+            [Color(red: 0.58, green: 0.28, blue: 0.95).opacity(0.30), Color(red: 0.32, green: 0.18, blue: 0.65).opacity(0.18), .clear]
         case .sunset:
             [.orange.opacity(0.28), .pink.opacity(0.16), .clear]
-        case .dark:
-            [.purple.opacity(0.22), .blue.opacity(0.12), .clear]
         case .light:
             [.cyan.opacity(0.24), .blue.opacity(0.12), .clear]
         }
@@ -100,10 +100,10 @@ struct BeyondTVBackground: View {
 }
 
 struct ThemeToggleButton: View {
-    @AppStorage("beyondTVTheme") private var storedTheme = BeyondTVTheme.light.rawValue
+    @AppStorage("beyondTVTheme") private var storedTheme = BeyondTVTheme.dark.rawValue
 
     private var theme: BeyondTVTheme {
-        BeyondTVTheme(rawValue: storedTheme) ?? .sunset
+        BeyondTVTheme(rawValue: storedTheme) ?? .dark
     }
 
     var body: some View {

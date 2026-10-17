@@ -113,21 +113,6 @@ function beyond_tv_after_dark_hourly_rows(): array {
             'video_url' => 'https://archive.org/details/17.-ghost-stories-2000-dual-audio-dvdrip-960x-720-10bit-hevc',
         ];
     }
-    $catalog = json_decode((string)@file_get_contents(__DIR__ . '/../data/catalog.json'), true) ?: [];
-    foreach (beyond_tv_catalog_entries_for_channel($catalog, 'beyond-after-dark') as $entry) {
-        if (($entry['archive_id'] ?? '') !== 'comedy-collection' || empty($entry['video_url'])) continue;
-        $rawTitle = (string)($entry['title'] ?? '');
-        if ($rawTitle === '' || str_ends_with(strtolower($rawTitle), '.mp4')) {
-            $rawTitle = pathinfo($rawTitle !== '' ? $rawTitle : (string)($entry['archive_file'] ?? ''), PATHINFO_FILENAME);
-        }
-        $playlist[] = [
-            'series' => $rawTitle,
-            'title' => $rawTitle,
-            'is_movie' => true,
-            'runtime_seconds' => max(60, (int)($entry['duration'] ?? 7200)),
-            'video_url' => (string)$entry['video_url'],
-        ];
-    }
     $durations = array_map(static fn(array $episode): int => max(60, (int)($episode['runtime_seconds'] ?? 1380)), $playlist);
     $total = array_sum($durations);
     if (!$playlist || $total < 1) return [];

@@ -115,6 +115,13 @@ workflows:
     name: Beyond TV iOS TestFlight
     max_build_duration: 60
     instance_type: mac_mini_m1
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+          source: true
     environment:
       vars:
         XCODE_PROJECT: "frontend/IOS/BeyondTVApple/BeyondTV.xcodeproj"
@@ -132,15 +139,21 @@ workflows:
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Initialize Code Signing
+      - name: Initialize Keychain
         script: |
-          xcode-project use-profiles
+          keychain initialize
+      - name: Fetch Code Signing Files from App Store Connect
+        script: |
+          app-store-connect fetch-signing-files "technology.co.beyondimagination.beyondtv" \
+            --type IOS_APP_STORE \
+            --create
       - name: Set Build Number
         script: |
           cd frontend/IOS/BeyondTVApple
           agvtool new-version -all $(($BUILD_NUMBER + 2000))
       - name: Build IPA
         script: |
+          xcode-project use-profiles
           xcode-project build-ipa \
             --project "frontend/IOS/BeyondTVApple/BeyondTV.xcodeproj" \
             --scheme "BeyondTV-iOS"

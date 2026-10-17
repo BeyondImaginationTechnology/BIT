@@ -4,6 +4,7 @@ import SwiftUI
 struct BrowseView: View {
     @EnvironmentObject private var model: AppModel
     @State private var selectedFilter = "All"
+    @State private var searchText = ""
 
     private var filters: [String] {
         let types = Set(model.catalogItems.compactMap { $0.type?.capitalized })
@@ -15,10 +16,19 @@ struct BrowseView: View {
         let typeFiltered = selectedFilter == "All"
             ? items
             : items.filter { $0.type?.capitalized == selectedFilter }
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let searchFiltered = query.isEmpty ? typeFiltered : typeFiltered.filter { item in
+            item.title.lowercased().contains(query)
+                || (item.genre?.lowercased().contains(query) ?? false)
+                || (item.description?.lowercased().contains(query) ?? false)
+                || (item.subtitle?.lowercased().contains(query) ?? false)
+                || (item.year?.contains(query) ?? false)
+                || (item.sourceLabel?.lowercased().contains(query) ?? false)
+        }
         #if os(tvOS)
-        return typeFiltered.filter(\.isNativelyPlayable)
+        return searchFiltered.filter(\.isNativelyPlayable)
         #else
-        return typeFiltered
+        return searchFiltered
         #endif
     }
 
@@ -27,13 +37,19 @@ struct BrowseView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     hero
+                    searchBar
                     filterPicker
-                    catalogGrid
+                    if filteredItems.isEmpty && !model.isCatalogLoading {
+                        searchEmptyState
+                    } else {
+                        catalogGrid
+                    }
                 }
                 .padding()
             }
             .background(BeyondTVBackground().ignoresSafeArea())
             .navigationTitle("Browse")
+            .searchable(text: $searchText, prompt: "Search 301 titles, genres, years…")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     ThemeToggleButton()
@@ -50,12 +66,66 @@ struct BrowseView: View {
         }
     }
 
+    private var searchBar: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .font(.body)
+                .foregroundStyle(.secondary)
+
+            TextField("Search titles, genres, years…", text: $searchText)
+                .textFieldStyle(.plain)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+
+            if !searchText.isEmpty {
+                Button {
+                    searchText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(Color(red: 0.78, green: 0.58, blue: 1.0).opacity(searchText.isEmpty ? 0.18 : 0.65), lineWidth: 1)
+        }
+    }
+
+    private var searchEmptyState: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 42))
+                .foregroundStyle(.secondary)
+                .padding(.top, 24)
+            Text("No matches for “\(searchText)”")
+                .font(.headline)
+            Text("Try searching by actor, genre, year, or clearing the filter.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Button("Clear search") {
+                searchText = ""
+                selectedFilter = "All"
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color(red: 0.65, green: 0.40, blue: 0.95))
+            .padding(.top, 8)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(24)
+    }
+
     private var hero: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("STREAM CATALOG")
                 .font(.caption.bold())
                 .tracking(2)
-                .foregroundStyle(.orange)
+                .foregroundStyle(Color(red: 0.78, green: 0.58, blue: 1.0))
             Text("Movies, seasons, specials, and every available source in one catalog.")
                 .font(.title.bold())
                 .lineLimit(3)
@@ -94,7 +164,7 @@ struct BrowseView: View {
                             .padding(.vertical, 10)
                             .background(
                                 selectedFilter == filter
-                                    ? AnyShapeStyle(LinearGradient(colors: [.orange, .pink, .purple], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                    ? AnyShapeStyle(LinearGradient(colors: [Color(red: 0.72, green: 0.45, blue: 0.98), Color(red: 0.45, green: 0.20, blue: 0.85)], startPoint: .topLeading, endPoint: .bottomTrailing))
                                     : AnyShapeStyle(.white.opacity(0.10)),
                                 in: Capsule()
                             )
@@ -169,7 +239,7 @@ private struct CatalogCard: View {
                 if !item.detailLine.isEmpty {
                     Text(item.detailLine)
                         .font(.caption.bold())
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color(red: 0.78, green: 0.58, blue: 1.0))
                         .lineLimit(1)
                 }
                 Text(item.description ?? item.subtitle ?? item.sourceLabel ?? "Playable Beyond TV catalog item.")

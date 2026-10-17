@@ -20,8 +20,8 @@ if (!$channel) {
 $timezone = new DateTimeZone('America/Vancouver');
 $now = new DateTimeImmutable('now', $timezone);
 $minutesSinceMidnight = ((int)$now->format('G') * 60) + (int)$now->format('i');
-$schedule = is_array($schedules[$slug] ?? null) ? $schedules[$slug] : [];
-if (in_array($slug, ['beyond-after-dark', 'beyond-comedy', 'beyond-family'], true)) {
+$schedule = is_array($schedules[$slug] ?? null) && !empty($schedules[$slug]) ? $schedules[$slug] : [];
+if (empty($schedule) && in_array($slug, ['beyond-after-dark', 'beyond-comedy', 'beyond-family'], true)) {
     require_once dirname(__DIR__) . '/includes/eight-channel-guide.php';
     if ($slug === 'beyond-after-dark') {
         $schedule = beyond_tv_after_dark_hourly_rows();

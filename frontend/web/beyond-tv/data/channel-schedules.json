@@ -1,694 +1,1550 @@
 {
-  "classic-cartoon-theater": [
+  "beyond-after-dark": [
     {
       "start": 0,
-      "end": 3,
-      "icon": "🦇",
-      "title": "Batman After Dark",
-      "lineup": "Batman: The Animated Series"
+      "end": 2,
+      "icon": "🌙",
+      "title": "Tales from the Darkside",
+      "lineup": "Late-night supernatural anthology"
     },
     {
-      "start": 3,
+      "start": 2,
+      "end": 4,
+      "icon": "👻",
+      "title": "Ghost Stories",
+      "lineup": "Cult supernatural animation"
+    },
+    {
+      "start": 4,
       "end": 6,
-      "icon": "❌",
-      "title": "X-Men Overnight",
-      "lineup": "X-Men: The Animated Series"
+      "icon": "🌙",
+      "title": "The Haunting Hour",
+      "lineup": "Creepy twilight tales"
     },
     {
       "start": 6,
-      "end": 9,
-      "icon": "🕷️",
-      "title": "Spider-Man Classics",
-      "lineup": "Spider-Man: The Animated Series"
+      "end": 8,
+      "icon": "👻",
+      "title": "Goosebumps Classics",
+      "lineup": "Morning chills & strange events"
     },
     {
-      "start": 9,
+      "start": 8,
+      "end": 10,
+      "icon": "🌙",
+      "title": "Are You Afraid of the Dark?",
+      "lineup": "Midnight Society campfire mysteries"
+    },
+    {
+      "start": 10,
       "end": 12,
-      "icon": "4️⃣",
-      "title": "Fantastic Four",
-      "lineup": "Fantastic Four (1996)"
+      "icon": "👻",
+      "title": "The Haunting Hour",
+      "lineup": "R.L. Stine chilling anthology"
     },
     {
       "start": 12,
-      "end": 15,
-      "icon": "💚",
-      "title": "The Incredible Hulk",
-      "lineup": "The Incredible Hulk (1966)"
+      "end": 14,
+      "icon": "🌙",
+      "title": "Ghost Stories",
+      "lineup": "Afternoon ghost investigations"
     },
     {
-      "start": 15,
+      "start": 14,
+      "end": 16,
+      "icon": "👻",
+      "title": "Are You Afraid of the Dark?",
+      "lineup": "Supernatural adventures"
+    },
+    {
+      "start": 16,
       "end": 18,
-      "icon": "🦇",
-      "title": "The Batman",
-      "lineup": "The Batman complete series"
+      "icon": "🌙",
+      "title": "Goosebumps: Night of the Living Dummy",
+      "lineup": "Twilight terrors"
     },
     {
       "start": 18,
-      "end": 21,
-      "icon": "❌",
-      "title": "X-Men Prime Time",
-      "lineup": "X-Men: The Animated Series"
+      "end": 20,
+      "icon": "👻",
+      "title": "The Haunting Hour Prime",
+      "lineup": "Prime-time mystery and suspense"
     },
     {
-      "start": 21,
+      "start": 20,
+      "end": 22,
+      "icon": "🌙",
+      "title": "Are You Afraid of the Dark? Prime",
+      "lineup": "Classic campfire legends"
+    },
+    {
+      "start": 22,
       "end": 24,
-      "icon": "🕷️",
-      "title": "Spider-Man After Hours",
-      "lineup": "Spider-Man: The Animated Series"
+      "icon": "👻",
+      "title": "Midnight Supernatural Feature",
+      "lineup": "Cult horror and midnight thrillers"
     }
   ],
   "beyond-cartoons": [
     {
       "start": 0,
-      "end": 3,
-      "icon": "▶",
-      "title": "Anime Overnight",
-      "lineup": "Anime Overnight"
+      "end": 2,
+      "icon": "📺",
+      "title": "Vintage Toons Late Night",
+      "lineup": "Classic animation vault"
     },
     {
-      "start": 3,
+      "start": 2,
+      "end": 4,
+      "icon": "📺",
+      "title": "Looney Tunes Overnight",
+      "lineup": "Golden age animated shorts"
+    },
+    {
+      "start": 4,
       "end": 6,
-      "icon": "▶",
-      "title": "Zatch Bell",
-      "lineup": "Zatch Bell"
+      "icon": "📺",
+      "title": "Early Bird Cartoons",
+      "lineup": "Morning slapstick & adventures"
     },
     {
       "start": 6,
-      "end": 9,
-      "icon": "▶",
-      "title": "Yu-Gi-Oh!",
-      "lineup": "Yu-Gi-Oh!"
+      "end": 8,
+      "icon": "📺",
+      "title": "Saturday Morning Fever",
+      "lineup": "Classic breakfast animation"
     },
     {
-      "start": 9,
+      "start": 8,
+      "end": 10,
+      "icon": "📺",
+      "title": "Popeye & Friends",
+      "lineup": "Maritime laughs & cartoon classics"
+    },
+    {
+      "start": 10,
       "end": 12,
-      "icon": "▶",
-      "title": "Mr. Bean & Friends",
-      "lineup": "Mr. Bean & Friends"
+      "icon": "📺",
+      "title": "Superman & Superfriends",
+      "lineup": "Golden age animated heroes"
     },
     {
       "start": 12,
-      "end": 15,
-      "icon": "▶",
-      "title": "Adventure Animation",
-      "lineup": "Adventure Animation"
+      "end": 14,
+      "icon": "📺",
+      "title": "Midday Toon Matinee",
+      "lineup": "Bugs, Daffy, and merry melodies"
     },
     {
-      "start": 15,
+      "start": 14,
+      "end": 16,
+      "icon": "📺",
+      "title": "Afternoon Cartoon Carnival",
+      "lineup": "Retro animation block"
+    },
+    {
+      "start": 16,
       "end": 18,
-      "icon": "▶",
-      "title": "Cartoon Mix",
-      "lineup": "Cartoon Mix"
+      "icon": "📺",
+      "title": "Action Animation Block",
+      "lineup": "Action hero classic cartoons"
     },
     {
       "start": 18,
-      "end": 21,
-      "icon": "▶",
-      "title": "Anime Prime Time",
-      "lineup": "Anime Prime Time"
+      "end": 20,
+      "icon": "📺",
+      "title": "Prime Time Cartoons",
+      "lineup": "Family cartoon favorites"
     },
     {
-      "start": 21,
+      "start": 20,
+      "end": 22,
+      "icon": "📺",
+      "title": "Animation Masterpieces",
+      "lineup": "Award-winning short films"
+    },
+    {
+      "start": 22,
       "end": 24,
-      "icon": "▶",
-      "title": "Courage After Dark",
-      "lineup": "Courage After Dark"
+      "icon": "📺",
+      "title": "Late Night Looney Tunes",
+      "lineup": "Classic midnight comedy"
     }
   ],
-  "bubble-guppies": [
+  "yugioh-tv": [
     {
       "start": 0,
-      "end": 3,
-      "icon": "▶",
-      "title": "Sleepy-Time Preschool",
-      "lineup": "Sleepy-Time Preschool"
+      "end": 2,
+      "icon": "⚡",
+      "title": "Yu-Gi-Oh! Duel Monsters",
+      "lineup": "Battle City finals"
     },
     {
-      "start": 3,
+      "start": 2,
+      "end": 4,
+      "icon": "⚡",
+      "title": "Death Note Midnight",
+      "lineup": "Psychological thriller anime"
+    },
+    {
+      "start": 4,
       "end": 6,
-      "icon": "▶",
-      "title": "Bluey Breakfast",
-      "lineup": "Bluey Breakfast"
+      "icon": "⚡",
+      "title": "Dragon Ball Z Overnight",
+      "lineup": "Saiyan Saga battles"
     },
     {
       "start": 6,
-      "end": 9,
-      "icon": "▶",
-      "title": "Blue’s Clues",
-      "lineup": "Blue’s Clues"
+      "end": 8,
+      "icon": "⚡",
+      "title": "Digimon Adventure",
+      "lineup": "Digital World expeditions"
     },
     {
-      "start": 9,
+      "start": 8,
+      "end": 10,
+      "icon": "⚡",
+      "title": "Yu-Gi-Oh! Morning Showdown",
+      "lineup": "Duelist Kingdom tournaments"
+    },
+    {
+      "start": 10,
       "end": 12,
-      "icon": "▶",
-      "title": "Allegra’s Window",
-      "lineup": "Allegra’s Window"
+      "icon": "⚡",
+      "title": "Dragon Ball Z Midday",
+      "lineup": "Namek & Frieza saga"
     },
     {
       "start": 12,
-      "end": 15,
-      "icon": "▶",
-      "title": "Gullah Gullah Island",
-      "lineup": "Gullah Gullah Island"
+      "end": 14,
+      "icon": "⚡",
+      "title": "Digimon World Tour",
+      "lineup": "DigiDestined quests"
     },
     {
-      "start": 15,
+      "start": 14,
+      "end": 16,
+      "icon": "⚡",
+      "title": "Yu-Gi-Oh! Enter the Shadow Realm",
+      "lineup": "High stakes duels"
+    },
+    {
+      "start": 16,
       "end": 18,
-      "icon": "▶",
-      "title": "Preschool Playtime",
-      "lineup": "Preschool Playtime"
+      "icon": "⚡",
+      "title": "Dragon Ball Z Androids & Cell",
+      "lineup": "World Tournament warriors"
     },
     {
       "start": 18,
-      "end": 21,
-      "icon": "▶",
-      "title": "Family Favorites",
-      "lineup": "Family Favorites"
+      "end": 20,
+      "icon": "⚡",
+      "title": "Yu-Gi-Oh! Prime Time",
+      "lineup": "Yugi vs Kaiba championship"
     },
     {
-      "start": 21,
+      "start": 20,
+      "end": 22,
+      "icon": "⚡",
+      "title": "Death Note Prime",
+      "lineup": "Kira vs L battle of wits"
+    },
+    {
+      "start": 22,
       "end": 24,
-      "icon": "▶",
-      "title": "Bedtime Stories",
-      "lineup": "Bedtime Stories"
-    }
-  ],
-  "space-tv": [
-    {
-      "start": 0,
-      "end": 3,
-      "icon": "🌍",
-      "title": "Earth from Orbit",
-      "lineup": "NASA Earth science and views from space"
-    },
-    {
-      "start": 3,
-      "end": 6,
-      "icon": "☀️",
-      "title": "Solar Cinema",
-      "lineup": "NASA Goddard Sun imagery and visualizations"
-    },
-    {
-      "start": 6,
-      "end": 9,
-      "icon": "🌅",
-      "title": "NASA Morning",
-      "lineup": "Mission updates and Earth science"
-    },
-    {
-      "start": 9,
-      "end": 12,
-      "icon": "🌕",
-      "title": "Moon Missions",
-      "lineup": "NASA Artemis II and lunar exploration"
-    },
-    {
-      "start": 12,
-      "end": 15,
-      "icon": "🔴",
-      "title": "Mars Missions",
-      "lineup": "NASA Perseverance and the Red Planet"
-    },
-    {
-      "start": 15,
-      "end": 18,
-      "icon": "🔭",
-      "title": "Webb and the Universe",
-      "lineup": "NASA Webb telescope discoveries and imagery"
-    },
-    {
-      "start": 18,
-      "end": 21,
-      "icon": "🚀",
-      "title": "Space Exploration Prime Time",
-      "lineup": "NASA Moon, Mars and mission highlights"
-    },
-    {
-      "start": 21,
-      "end": 24,
-      "icon": "🌌",
-      "title": "Deep Space Night",
-      "lineup": "NASA Webb imagery and cosmic discovery"
-    }
-  ],
-  "beyond-ancient": [
-    {
-      "start": 0,
-      "end": 3,
-      "icon": "▶",
-      "title": "Ancient Egypt After Dark",
-      "lineup": "Ancient Egypt After Dark"
-    },
-    {
-      "start": 3,
-      "end": 6,
-      "icon": "▶",
-      "title": "Dynasties of the Nile",
-      "lineup": "Dynasties of the Nile"
-    },
-    {
-      "start": 6,
-      "end": 9,
-      "icon": "▶",
-      "title": "Dawn of Civilization",
-      "lineup": "Dawn of Civilization"
-    },
-    {
-      "start": 9,
-      "end": 12,
-      "icon": "▶",
-      "title": "Pyramid Engineering",
-      "lineup": "Pyramid Engineering"
-    },
-    {
-      "start": 12,
-      "end": 15,
-      "icon": "▶",
-      "title": "Pharaohs & Queens",
-      "lineup": "Pharaohs & Queens"
-    },
-    {
-      "start": 15,
-      "end": 18,
-      "icon": "▶",
-      "title": "Tombs & Afterlife",
-      "lineup": "Tombs & Afterlife"
-    },
-    {
-      "start": 18,
-      "end": 21,
-      "icon": "▶",
-      "title": "Prime Documentary",
-      "lineup": "Prime Documentary"
-    },
-    {
-      "start": 21,
-      "end": 24,
-      "icon": "▶",
-      "title": "Archaeology Night",
-      "lineup": "Archaeology Night"
+      "icon": "⚡",
+      "title": "Dragon Ball Z Late Night",
+      "lineup": "Majin Buu saga climax"
     }
   ],
   "classic-cinema": [
     {
       "start": 0,
-      "end": 3,
-      "icon": "▶",
-      "title": "Midnight Movie",
-      "lineup": "Midnight Movie"
+      "end": 2,
+      "icon": "🎬",
+      "title": "Plan 9 from Outer Space",
+      "lineup": "1959 · Sci-Fi Cult Classic"
     },
     {
-      "start": 3,
+      "start": 2,
+      "end": 4,
+      "icon": "🎬",
+      "title": "The Little Shop of Horrors",
+      "lineup": "1960 · Dark Comedy Classic"
+    },
+    {
+      "start": 4,
       "end": 6,
-      "icon": "▶",
-      "title": "Early Feature",
-      "lineup": "Early Feature"
+      "icon": "🎬",
+      "title": "The General",
+      "lineup": "1926 · Buster Keaton Masterpiece"
     },
     {
       "start": 6,
-      "end": 9,
-      "icon": "▶",
-      "title": "Family Matinee",
-      "lineup": "Family Matinee"
+      "end": 8,
+      "icon": "🎬",
+      "title": "His Girl Friday",
+      "lineup": "1940 · Screwball Comedy"
     },
     {
-      "start": 9,
+      "start": 8,
+      "end": 10,
+      "icon": "🎬",
+      "title": "Charade",
+      "lineup": "1963 · Romantic Mystery Thriller"
+    },
+    {
+      "start": 10,
       "end": 12,
-      "icon": "▶",
-      "title": "Comedy Feature",
-      "lineup": "Comedy Feature"
+      "icon": "🎬",
+      "title": "Night of the Living Dead",
+      "lineup": "1968 · Landmark Horror"
     },
     {
       "start": 12,
-      "end": 15,
-      "icon": "▶",
-      "title": "Adventure Feature",
-      "lineup": "Adventure Feature"
+      "end": 14,
+      "icon": "🎬",
+      "title": "His Girl Friday",
+      "lineup": "1940 · Cary Grant & Rosalind Russell"
     },
     {
-      "start": 15,
+      "start": 14,
+      "end": 16,
+      "icon": "🎬",
+      "title": "Steamboat Bill, Jr.",
+      "lineup": "1928 · Silent Film Classic"
+    },
+    {
+      "start": 16,
       "end": 18,
-      "icon": "▶",
-      "title": "Double Bill",
-      "lineup": "Double Bill"
+      "icon": "🎬",
+      "title": "The Stranger",
+      "lineup": "1946 · Orson Welles Noir"
     },
     {
       "start": 18,
-      "end": 21,
-      "icon": "▶",
-      "title": "Movie Premiere",
-      "lineup": "Movie Premiere"
+      "end": 20,
+      "icon": "🎬",
+      "title": "Charade",
+      "lineup": "1963 · Audrey Hepburn & Cary Grant"
     },
     {
-      "start": 21,
+      "start": 20,
+      "end": 22,
+      "icon": "🎬",
+      "title": "House on Haunted Hill",
+      "lineup": "1959 · Vincent Price Classic"
+    },
+    {
+      "start": 22,
       "end": 24,
-      "icon": "▶",
-      "title": "Late Feature",
-      "lineup": "Late Feature"
-    }
-  ],
-  "beyond-french": [
-    {
-      "start": 0,
-      "end": 6,
-      "icon": "↻",
-      "title": "French Encore · Planned",
-      "lineup": "Proposed replays from the beginner, practical, and immersion blocks"
-    },
-    {
-      "start": 6,
-      "end": 12,
-      "icon": "☀️",
-      "title": "Beginner French · Planned",
-      "lineup": "Bonjour! · French in 5 · Beyond French"
-    },
-    {
-      "start": 12,
-      "end": 18,
-      "icon": "☕",
-      "title": "Practical French · Planned",
-      "lineup": "Café Français · Speak French · Voyage en Français · French Kitchen · French Challenge"
-    },
-    {
-      "start": 18,
-      "end": 24,
-      "icon": "🌙",
-      "title": "French Immersion · Planned",
-      "lineup": "French Adventures · French Stories · Francophone World · French Cinema Club"
-    }
-  ],
-  "beyond-health": [
-    {
-      "start": 0,
-      "end": 3,
-      "icon": "▶",
-      "title": "Sleep & Calm",
-      "lineup": "Sleep & Calm"
-    },
-    {
-      "start": 3,
-      "end": 6,
-      "icon": "▶",
-      "title": "Morning Mobility",
-      "lineup": "Morning Mobility"
-    },
-    {
-      "start": 6,
-      "end": 9,
-      "icon": "▶",
-      "title": "Fitness Basics",
-      "lineup": "Fitness Basics"
-    },
-    {
-      "start": 9,
-      "end": 12,
-      "icon": "▶",
-      "title": "Healthy Cooking",
-      "lineup": "Healthy Cooking"
-    },
-    {
-      "start": 12,
-      "end": 15,
-      "icon": "▶",
-      "title": "Mindful Break",
-      "lineup": "Mindful Break"
-    },
-    {
-      "start": 15,
-      "end": 18,
-      "icon": "▶",
-      "title": "Strength & Balance",
-      "lineup": "Strength & Balance"
-    },
-    {
-      "start": 18,
-      "end": 21,
-      "icon": "▶",
-      "title": "Wellness Feature",
-      "lineup": "Wellness Feature"
-    },
-    {
-      "start": 21,
-      "end": 24,
-      "icon": "▶",
-      "title": "Evening Meditation",
-      "lineup": "Evening Meditation"
+      "icon": "🎬",
+      "title": "Carnival of Souls",
+      "lineup": "1962 · Psychological Horror"
     }
   ],
   "beyond-comedy": [
     {
       "start": 0,
-      "end": 3,
-      "icon": "▶",
-      "title": "Sitcom Overnight",
-      "lineup": "Sitcom Overnight"
+      "end": 2,
+      "icon": "😄",
+      "title": "Be Kind Rewind",
+      "lineup": "2008 · Sweded movie comedy"
     },
     {
-      "start": 3,
+      "start": 2,
+      "end": 4,
+      "icon": "😄",
+      "title": "Bernie",
+      "lineup": "2011 · Dark comedy masterpiece"
+    },
+    {
+      "start": 4,
       "end": 6,
-      "icon": "▶",
-      "title": "3rd Rock",
-      "lineup": "3rd Rock"
+      "icon": "😄",
+      "title": "The Sandlot",
+      "lineup": "1993 · Summer friendship classic"
     },
     {
       "start": 6,
-      "end": 9,
-      "icon": "▶",
-      "title": "Malcolm in the Middle",
-      "lineup": "Malcolm in the Middle"
+      "end": 8,
+      "icon": "😄",
+      "title": "13 Going on 30",
+      "lineup": "2004 · Romantic comedy"
     },
     {
-      "start": 9,
+      "start": 8,
+      "end": 10,
+      "icon": "😄",
+      "title": "Groundhog Day",
+      "lineup": "1993 · Time loop classic"
+    },
+    {
+      "start": 10,
       "end": 12,
-      "icon": "▶",
-      "title": "Workplace Comedy",
-      "lineup": "Workplace Comedy"
+      "icon": "😄",
+      "title": "Mrs. Doubtfire",
+      "lineup": "1993 · Robin Williams classic"
     },
     {
       "start": 12,
-      "end": 15,
-      "icon": "▶",
-      "title": "Teen Comedy",
-      "lineup": "Teen Comedy"
+      "end": 14,
+      "icon": "😄",
+      "title": "Be Kind Rewind",
+      "lineup": "2008 · Jack Black & Mos Def"
     },
     {
-      "start": 15,
+      "start": 14,
+      "end": 16,
+      "icon": "😄",
+      "title": "The Sandlot",
+      "lineup": "1993 · Classic coming of age"
+    },
+    {
+      "start": 16,
       "end": 18,
-      "icon": "▶",
-      "title": "Comedy Movies",
-      "lineup": "Comedy Movies"
+      "icon": "😄",
+      "title": "13 Going on 30",
+      "lineup": "2004 · Jennifer Garner comedy"
     },
     {
       "start": 18,
-      "end": 21,
-      "icon": "▶",
-      "title": "Prime-Time Sitcoms",
-      "lineup": "Prime-Time Sitcoms"
+      "end": 20,
+      "icon": "😄",
+      "title": "School of Rock",
+      "lineup": "2003 · Musical comedy favorite"
     },
     {
-      "start": 21,
+      "start": 20,
+      "end": 22,
+      "icon": "😄",
+      "title": "Bernie",
+      "lineup": "2011 · Jack Black & Matthew McConaughey"
+    },
+    {
+      "start": 22,
       "end": 24,
-      "icon": "▶",
-      "title": "Late-Night Comedy",
-      "lineup": "Late-Night Comedy"
-    }
-  ],
-  "beyond-mystery": [
-    {
-      "start": 0,
-      "end": 3,
-      "icon": "▶",
-      "title": "Midnight Mystery",
-      "lineup": "Midnight Mystery"
-    },
-    {
-      "start": 3,
-      "end": 6,
-      "icon": "▶",
-      "title": "Classic Detectives",
-      "lineup": "Classic Detectives"
-    },
-    {
-      "start": 6,
-      "end": 9,
-      "icon": "▶",
-      "title": "Family Mysteries",
-      "lineup": "Family Mysteries"
-    },
-    {
-      "start": 9,
-      "end": 12,
-      "icon": "▶",
-      "title": "Puzzle Box",
-      "lineup": "Puzzle Box"
-    },
-    {
-      "start": 12,
-      "end": 15,
-      "icon": "▶",
-      "title": "Mystery Matinee",
-      "lineup": "Mystery Matinee"
-    },
-    {
-      "start": 15,
-      "end": 18,
-      "icon": "▶",
-      "title": "Benoit Blanc Watchlist",
-      "lineup": "Benoit Blanc Watchlist"
-    },
-    {
-      "start": 18,
-      "end": 21,
-      "icon": "▶",
-      "title": "Prime Mystery",
-      "lineup": "Prime Mystery"
-    },
-    {
-      "start": 21,
-      "end": 24,
-      "icon": "▶",
-      "title": "Unsolved After Hours",
-      "lineup": "Unsolved After Hours"
-    }
-  ],
-  "beyond-after-dark": [
-    {
-      "start": 0,
-      "end": 3,
-      "icon": "▶",
-      "title": "Tales from the Darkside",
-      "lineup": "Tales from the Darkside"
-    },
-    {
-      "start": 3,
-      "end": 6,
-      "icon": "▶",
-      "title": "Haunting Hour",
-      "lineup": "Haunting Hour"
-    },
-    {
-      "start": 6,
-      "end": 9,
-      "icon": "▶",
-      "title": "Goosebumps",
-      "lineup": "Goosebumps"
-    },
-    {
-      "start": 9,
-      "end": 12,
-      "icon": "▶",
-      "title": "Eerie Adventures",
-      "lineup": "Eerie Adventures"
-    },
-    {
-      "start": 12,
-      "end": 15,
-      "icon": "▶",
-      "title": "Supernatural Stories",
-      "lineup": "Supernatural Stories"
-    },
-    {
-      "start": 15,
-      "end": 18,
-      "icon": "▶",
-      "title": "Are You Afraid?",
-      "lineup": "Are You Afraid?"
-    },
-    {
-      "start": 18,
-      "end": 21,
-      "icon": "▶",
-      "title": "After Dark Premiere",
-      "lineup": "After Dark Premiere"
-    },
-    {
-      "start": 21,
-      "end": 24,
-      "icon": "▶",
-      "title": "Midnight Anthology",
-      "lineup": "Midnight Anthology"
+      "icon": "😄",
+      "title": "Late Night Standup & Parody",
+      "lineup": "Curated comedy vault"
     }
   ],
   "beyond-family": [
     {
       "start": 0,
-      "end": 3,
-      "icon": "▶",
-      "title": "Storybook Overnight",
-      "lineup": "Storybook Overnight"
+      "end": 2,
+      "icon": "✨",
+      "title": "Winnie the Pooh Storybook",
+      "lineup": "Bedtime family tales"
     },
     {
-      "start": 3,
+      "start": 2,
+      "end": 4,
+      "icon": "✨",
+      "title": "Classic Fairy Tales",
+      "lineup": "Timeless animated folk stories"
+    },
+    {
+      "start": 4,
       "end": 6,
-      "icon": "▶",
-      "title": "Winnie the Pooh",
-      "lineup": "Winnie the Pooh"
+      "icon": "✨",
+      "title": "Morning Storybook Theater",
+      "lineup": "Gentle animated adventures"
     },
     {
       "start": 6,
-      "end": 9,
-      "icon": "▶",
-      "title": "Peter Rabbit",
-      "lineup": "Peter Rabbit"
+      "end": 8,
+      "icon": "✨",
+      "title": "The Sandlot",
+      "lineup": "Family sports and friendship"
     },
     {
-      "start": 9,
+      "start": 8,
+      "end": 10,
+      "icon": "✨",
+      "title": "Adventures of Peter Rabbit",
+      "lineup": "Classic British animation"
+    },
+    {
+      "start": 10,
       "end": 12,
-      "icon": "▶",
-      "title": "Family Fantasy",
-      "lineup": "Family Fantasy"
+      "icon": "✨",
+      "title": "Gulliver's Travels",
+      "lineup": "1939 animated spectacle"
     },
     {
       "start": 12,
-      "end": 15,
-      "icon": "▶",
-      "title": "Narnia Adventures",
-      "lineup": "Narnia Adventures"
+      "end": 14,
+      "icon": "✨",
+      "title": "The Secret Garden",
+      "lineup": "Enchanting family drama"
     },
     {
-      "start": 15,
+      "start": 14,
+      "end": 16,
+      "icon": "✨",
+      "title": "A Little Princess",
+      "lineup": "Inspiring classic cinema"
+    },
+    {
+      "start": 16,
       "end": 18,
-      "icon": "▶",
-      "title": "Zathura & Spiderwick",
-      "lineup": "Zathura & Spiderwick"
+      "icon": "✨",
+      "title": "Black Beauty",
+      "lineup": "Beloved family feature"
     },
     {
       "start": 18,
-      "end": 21,
-      "icon": "▶",
-      "title": "Family Movie Night",
-      "lineup": "Family Movie Night"
+      "end": 20,
+      "icon": "✨",
+      "title": "Family Primetime Feature",
+      "lineup": "All-ages entertainment"
     },
     {
-      "start": 21,
+      "start": 20,
+      "end": 22,
+      "icon": "✨",
+      "title": "Swiss Family Robinson",
+      "lineup": "Island survival adventure"
+    },
+    {
+      "start": 22,
       "end": 24,
-      "icon": "▶",
-      "title": "Bedtime Classics",
-      "lineup": "Bedtime Classics"
+      "icon": "✨",
+      "title": "Starry Night Storybook",
+      "lineup": "Relaxing bedtime stories"
     }
   ],
-    "mrbeast-tv": [
-      {"start":0,"end":6,"icon":"🌙","title":"Night Breath","lineup":"Calm readings, Isha reflection, nature, and overnight replays"},
-      {"start":6,"end":6.25,"icon":"🌅","title":"Verse of the Day","lineup":"6:00–6:15 AM · Daily scripture and prayer"},
-      {"start":6.25,"end":7,"icon":"🌿","title":"Daily Devotional","lineup":"6:15–7:00 AM · Guided reflection and faithful next step"},
-      {"start":7,"end":8,"icon":"✝️","title":"Christian Morning","lineup":"7:00–8:00 AM · Bible study, prayer, and faith stories"},
-      {"start":8,"end":9,"icon":"✝️","title":"Christian Morning Encore","lineup":"Daily devotionals, Bible study, prayer, and faith stories"},
-      {"start":9,"end":10,"icon":"✡️","title":"Judaism · Shacharit & Study","lineup":"Morning prayer window, Torah/Tanakh study, culture, and community"},
-      {"start":10,"end":12,"icon":"☪️","title":"Muslim Morning","lineup":"Quran reflection, Salah learning, and community stories"},
-      {"start":12,"end":13,"icon":"📰","title":"Daily Breath Update","lineup":"Newsletter, community highlights, and upcoming programming"},
-      {"start":13,"end":15,"icon":"✝️","title":"Christian Afternoon","lineup":"Bible teaching, devotionals, service replays, and family programs"},
-      {"start":15,"end":18,"icon":"✡️","title":"Judaism · Mincha & Culture","lineup":"Afternoon prayer window, Jewish history, food, culture, and learning"},
-      {"start":18,"end":21,"icon":"☪️","title":"Muslim Evening","lineup":"Asr, Maghrib, and Isha reflection windows; Quran and Muslim community programming"},
-      {"start":21,"end":24,"icon":"🌿","title":"Evening Devotional","lineup":"Daily devotional replay, reflection, Night Breath, and tomorrow preview"}
-    ],
+  "classic-cartoon-theater": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "🦇",
+      "title": "Batman: The Animated Series",
+      "lineup": "Gotham City dark knights"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "❌",
+      "title": "X-Men: The Animated Series",
+      "lineup": "Mutant heroes overnight"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "🕷️",
+      "title": "Spider-Man: The Animated Series",
+      "lineup": "Web-slinging adventures"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "4️⃣",
+      "title": "Fantastic Four",
+      "lineup": "Marvel classics morning"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "💚",
+      "title": "The Incredible Hulk",
+      "lineup": "1966 animated series"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "🦇",
+      "title": "The Batman",
+      "lineup": "2004 animated heroics"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "❌",
+      "title": "X-Men: The Animated Series",
+      "lineup": "Days of Future Past"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "🕷️",
+      "title": "Spider-Man Classics",
+      "lineup": "Venom & Green Goblin"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "🦇",
+      "title": "Batman: The Animated Series",
+      "lineup": "Joker & Harley Quinn"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "❌",
+      "title": "X-Men Prime Time",
+      "lineup": "Phoenix Saga chronicles"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "🕷️",
+      "title": "Spider-Man Prime Time",
+      "lineup": "Secret Wars animated arc"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "🦇",
+      "title": "Batman After Dark",
+      "lineup": "Midnight in Gotham City"
+    }
+  ],
+  "bubble-guppies": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "🐾",
+      "title": "Blue's Clues Overnight",
+      "lineup": "Steve, Blue, and thinking chair"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "🫧",
+      "title": "Allegra's Window Quiet Hours",
+      "lineup": "Gentle music and puppet stories"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "🐊",
+      "title": "Gullah Gullah Island Sunrise",
+      "lineup": "Singing and rhythm by the sea"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "💙",
+      "title": "Bluey Morning Playtime",
+      "lineup": "Heeler family imaginative games"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "🐾",
+      "title": "Blue's Clues Discovery",
+      "lineup": "Mail time and learning adventures"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "🫧",
+      "title": "Allegra's Window Songbook",
+      "lineup": "Preschool singing and friendship"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "💙",
+      "title": "Bluey Afternoon Fun",
+      "lineup": "Outdoor backyard games"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "🐊",
+      "title": "Gullah Gullah Island Island Time",
+      "lineup": "Family values and storytelling"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "🐾",
+      "title": "Blue's Clues Big Thinking",
+      "lineup": "Puzzles, colors, and numbers"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "💙",
+      "title": "Bluey Primetime Stories",
+      "lineup": "Heartwarming family episodes"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "🫧",
+      "title": "Allegra's Window Bedtime",
+      "lineup": "Gentle puppet lullabies"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "🐾",
+      "title": "Blue's Clues Night Night",
+      "lineup": "Calm preschool wind-down"
+    }
+  ],
+  "preschool-francais": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "🎨",
+      "title": "Comptines et Berceuses",
+      "lineup": "Chansons douces pour la nuit"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "🧸",
+      "title": "Histoires Magiques",
+      "lineup": "Contes de fées enchantés"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "☀️",
+      "title": "Réveil Douceur",
+      "lineup": "Chants matinaux pour tout-petits"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "🎨",
+      "title": "L'Heure des Comptines",
+      "lineup": "Apprendre les couleurs et chiffres"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "🧸",
+      "title": "Aventures de Babar",
+      "lineup": "Le célèbre roi des éléphants"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "📚",
+      "title": "Les Petits Explorateurs",
+      "lineup": "Découverte des animaux et nature"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "🎨",
+      "title": "Comptines du Midi",
+      "lineup": "Musique et rondes traditionnelles"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "🧸",
+      "title": "Le Village des Jouets",
+      "lineup": "Animation française pour enfants"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "🎵",
+      "title": "Chantons Ensemble",
+      "lineup": "Paroles et karaoké pour enfants"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "📚",
+      "title": "Contes du Soir",
+      "lineup": "Histoires du patrimoine francophone"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "🌙",
+      "title": "La Ronde des Rêves",
+      "lineup": "Berceuses et veilleuse musicale"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "✨",
+      "title": "Nuit Étoilée",
+      "lineup": "Contes calmes pour s'endormir"
+    }
+  ],
+  "space-tv": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "🚀",
+      "title": "Deep Space Night Watch",
+      "lineup": "Nebulae and galactic vistas"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "🌌",
+      "title": "Hubble Legacy Vault",
+      "lineup": "Deep field cosmic discoveries"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "🛰️",
+      "title": "Earth from Orbit Sunrise",
+      "lineup": "ISS live orbital views"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "🚀",
+      "title": "Cosmic Compass Morning",
+      "lineup": "Astrophotography and sky mapping"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "🌌",
+      "title": "James Webb Telescopic Eye",
+      "lineup": "First light and primordial galaxies"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "🛰️",
+      "title": "Planetary Science: Mars & Beyond",
+      "lineup": "Curiosity and Perseverance rover logs"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "🚀",
+      "title": "Cosmic Compass Afternoon",
+      "lineup": "Stargazing and solar tracking"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "🌌",
+      "title": "Black Holes & Strange Matter",
+      "lineup": "Astrophysics exploration"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "🛰️",
+      "title": "The Saturnian Rings & Moons",
+      "lineup": "Cassini-Huygens missions"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "🚀",
+      "title": "Cosmic Compass Primetime",
+      "lineup": "Tonight in the night sky"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "🌌",
+      "title": "Exoplanets & Ocean Worlds",
+      "lineup": "Search for extraterrestrial life"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "🛰️",
+      "title": "Milky Way Voyager",
+      "lineup": "Starlight journeys through the galaxy"
+    }
+  ],
+  "beyond-ancient": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "🏛️",
+      "title": "Ancient Mysteries Midnight",
+      "lineup": "Forgotten pyramids and tombs"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "🏺",
+      "title": "Mesopotamian Chronicles",
+      "lineup": "The cradle of civilization"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "📜",
+      "title": "Dawn of the Nile",
+      "lineup": "Early Egyptian dynasties"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "🏛️",
+      "title": "Wonders of the Ancient World",
+      "lineup": "Colossus, Lighthouse, and Gardens"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "🏺",
+      "title": "The Silk Road Expeditions",
+      "lineup": "Trade, empire, and cultural fusion"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "📜",
+      "title": "Greek Philosophers & City States",
+      "lineup": "Athens, Sparta, and democracy"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "🏛️",
+      "title": "Roman Republic to Empire",
+      "lineup": "Caesars, legions, and aqueducts"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "🏺",
+      "title": "Mesoamerican Astronomy",
+      "lineup": "Mayan calendars and Aztec temples"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "📜",
+      "title": "Lost Cities of the Indus Valley",
+      "lineup": "Mohenjo-daro and Harappa"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "🏛️",
+      "title": "Ancient World Primetime",
+      "lineup": "Great architectural achievements"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "🏺",
+      "title": "Celtic & Norse Mythologies",
+      "lineup": "Sacred groves and runic secrets"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "📜",
+      "title": "The Library of Alexandria",
+      "lineup": "Scholars, scrolls, and lost knowledge"
+    }
+  ],
+  "beyond-french": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "🇫🇷",
+      "title": "Cinéma Français Nocturne",
+      "lineup": "Classiques du cinéma francophone"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "🇫🇷",
+      "title": "Chansons et Poésie",
+      "lineup": "Grands poètes et musique française"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "🇫🇷",
+      "title": "Café de Paris Matinal",
+      "lineup": "Nouvelles culturelles et découvertes"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "🇫🇷",
+      "title": "Voyage en Francophonie",
+      "lineup": "Québec, Caraïbes, et Afrique"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "🇫🇷",
+      "title": "Leçons de Français Débutant",
+      "lineup": "Vocabulaire, expressions, et écoute"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "🇫🇷",
+      "title": "Gastronomie et Terroirs",
+      "lineup": "Secrets des grands chefs français"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "🇫🇷",
+      "title": "Documentaires Découverte",
+      "lineup": "Châteaux de la Loire et patrimoine"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "🇫🇷",
+      "title": "Conversation et Grammaire",
+      "lineup": "Pratique immersive de la langue"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "🇫🇷",
+      "title": "Arts et Musées de France",
+      "lineup": "Le Louvre et chefs-d'œuvre mondiaux"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "🇫🇷",
+      "title": "Soirée Culturelle",
+      "lineup": "Grands débats littéraires et histoire"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "🇫🇷",
+      "title": "Concerts et Scènes Françaises",
+      "lineup": "Musique classique et moderne"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "🇫🇷",
+      "title": "Nuit Parisienne",
+      "lineup": "Jazz et atmosphère des grands boulevards"
+    }
+  ],
+  "beyond-health": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "🌿",
+      "title": "Deep Sleep & Binaural Waves",
+      "lineup": "Restorative delta frequency audio"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "🌿",
+      "title": "Regenerative Night Meditation",
+      "lineup": "Gentle breathwork for cell repair"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "🌿",
+      "title": "Sunrise Gentle Mobility",
+      "lineup": "Morning spine and joint activation"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "🌿",
+      "title": "Vinyasa Flow & Breath",
+      "lineup": "Energy awakening yoga series"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "🌿",
+      "title": "Mindful Nutrition & Longevity",
+      "lineup": "Whole foods and vitality science"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "🌿",
+      "title": "Cardio Vitality & Strength",
+      "lineup": "Functional low-impact fitness"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "🌿",
+      "title": "Midday Posture & Stretch",
+      "lineup": "Desk reset and neck/back relief"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "🌿",
+      "title": "Holistic Wellness & Immunity",
+      "lineup": "Herbal wisdom and sound therapy"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "🌿",
+      "title": "Stress Relief Breathwork",
+      "lineup": "Parasympathetic calming techniques"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "🌿",
+      "title": "Evening Yin Yoga & Unwind",
+      "lineup": "Long deep stretches for relaxation"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "🌿",
+      "title": "Sound Bath & Tibetan Bowls",
+      "lineup": "Vibrational relaxation frequencies"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "🌿",
+      "title": "Guided Sleep Meditation",
+      "lineup": "Drift into restorative slumber"
+    }
+  ],
+  "mrbeast-tv": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "📖",
+      "title": "Midnight Psalms of Peace",
+      "lineup": "Soothing nighttime Scripture"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "📖",
+      "title": "Overnight Watch & Prayer",
+      "lineup": "Meditative sacred readings"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "📖",
+      "title": "Sunrise Devotional",
+      "lineup": "Morning blessings & gratitude"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "📖",
+      "title": "The Gospel of John",
+      "lineup": "Verse-by-verse teachings"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "📖",
+      "title": "Proverbs for Daily Wisdom",
+      "lineup": "Practical faith and discernment"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "📖",
+      "title": "Sermon on the Mount Series",
+      "lineup": "The Beatitudes in everyday life"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "📖",
+      "title": "Midday Word of Hope",
+      "lineup": "Grace, mercy, and compassion"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "📖",
+      "title": "Parables of Jesus",
+      "lineup": "Stories that transform the heart"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "📖",
+      "title": "The Epistles: Faith in Action",
+      "lineup": "Living out biblical community"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "📖",
+      "title": "Evening Praise & Hymns",
+      "lineup": "Acoustic worship and scripture"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "📖",
+      "title": "Family Devotion & Reflection",
+      "lineup": "Building a grounded home"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "📖",
+      "title": "Bedtime Blessings: Psalm 91",
+      "lineup": "God's shelter and divine peace"
+    }
+  ],
   "redbull-tv": [
-    {"start":0,"end":3,"icon":"🌙","title":"Red Bull After Dark","lineup":"Official films and action sports stories"},
-    {"start":3,"end":6,"icon":"🧗","title":"Adventure Sessions","lineup":"Climbing, mountain, and outdoor films"},
-    {"start":6,"end":9,"icon":"🚵","title":"Morning Motion","lineup":"Mountain bike, motorsport, and training"},
-    {"start":9,"end":12,"icon":"🏄","title":"Water & Air","lineup":"Surf, flight, and board sports"},
-    {"start":12,"end":15,"icon":"🏎️","title":"Motorsport","lineup":"Official racing and behind-the-scenes stories"},
-    {"start":15,"end":18,"icon":"🎬","title":"Red Bull Films","lineup":"Featured official Red Bull films and series"},
-    {"start":18,"end":21,"icon":"🔴","title":"Red Bull Prime","lineup":"Featured action sports and events"},
-    {"start":21,"end":24,"icon":"🪽","title":"Night Flight","lineup":"Official Red Bull athlete stories"}
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "🖋️",
+      "title": "Tattoo After Hours",
+      "lineup": "Master class line work & shading"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "🖋️",
+      "title": "Global Ink Culture",
+      "lineup": "Traditional tattooing styles"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "🖋️",
+      "title": "The Tattoo Vault",
+      "lineup": "Flash art archives and history"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "🖋️",
+      "title": "Morning Studio Sessions",
+      "lineup": "Machine setup and needle crafts"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "🖋️",
+      "title": "Japanese Irezumi Masters",
+      "lineup": "Dragons, koi, and folklore"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "🖋️",
+      "title": "Black & Grey Realism",
+      "lineup": "Portraiture and deep contrasts"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "🖋️",
+      "title": "Neo-Traditional Artistry",
+      "lineup": "Vibrant palettes and bold lines"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "🖋️",
+      "title": "Polynesian & Tribal Heritage",
+      "lineup": "Sacred tatau traditions"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "🖋️",
+      "title": "Ink Masters Spotlight",
+      "lineup": "Profiles of top global tattoo artists"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "🖋️",
+      "title": "Prime Time Canvas Challenge",
+      "lineup": "Spectacular full sleeve showcases"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "🖋️",
+      "title": "Color Theory & Precision",
+      "lineup": "Advanced technique breakdowns"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "🖋️",
+      "title": "Midnight Tattoo Atelier",
+      "lineup": "Custom design and body art"
+    }
+  ],
+  "beyond-mystery": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "💻",
+      "title": "Cybersecurity & Cryptography",
+      "lineup": "Zero-day exploits and encryption"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "💻",
+      "title": "Quantum Computing Horizons",
+      "lineup": "Qubits and next-gen hardware"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "💻",
+      "title": "Silicon Dawn: Chip Architecture",
+      "lineup": "Nanometer lithography insights"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "💻",
+      "title": "AI Revolution & Neural Nets",
+      "lineup": "LLMs, robotics, and automation"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "💻",
+      "title": "Operating Systems Deep Dive",
+      "lineup": "Kernels, filesystems, and BIT OS"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "💻",
+      "title": "Decentralized Networks",
+      "lineup": "Peer-to-peer protocols & mesh web"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "💻",
+      "title": "High-Performance GPU Computing",
+      "lineup": "Parallel processing and shaders"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "💻",
+      "title": "Space Tech & Orbital Satellites",
+      "lineup": "Autonomous avionics systems"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "💻",
+      "title": "Clean Energy & Battery Tech",
+      "lineup": "Solid-state and fusion research"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "💻",
+      "title": "Technology Primetime",
+      "lineup": "Breakthroughs shaping tomorrow"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "💻",
+      "title": "Bionic Tech & Neural Interfaces",
+      "lineup": "Cochlear, retinal, and motor sync"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "💻",
+      "title": "Hacker Culture & Open Source",
+      "lineup": "Linux, open architectures, and freedom"
+    }
+  ],
+  "daily-breath-torah": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "✡️",
+      "title": "Midnight Torah Study: Tehillim",
+      "lineup": "Comfort and refuge in Psalms"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "✡️",
+      "title": "Niggunim & Sacred Melodies",
+      "lineup": "Soulful nighttime chants"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "✡️",
+      "title": "Shacharit Morning Preparations",
+      "lineup": "Modeh Ani and morning blessings"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "✡️",
+      "title": "Parashat HaShavua: Weekly Portion",
+      "lineup": "Genesis and Exodus reflections"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "✡️",
+      "title": "Pirkei Avot: Ethics of the Fathers",
+      "lineup": "Ancient Jewish wisdom for today"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "✡️",
+      "title": "The Wisdom of Solomon: Proverbs",
+      "lineup": "Living with righteousness and peace"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "✡️",
+      "title": "Midday Contemplation: Shema",
+      "lineup": "Unity, covenant, and daily devotion"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "✡️",
+      "title": "Stories of the Prophets",
+      "lineup": "Isaiah, Jeremiah, and ethical vision"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "✡️",
+      "title": "Maimonides on Health & Soul",
+      "lineup": "The harmony of body and mind"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "✡️",
+      "title": "Shabbat & Festival Traditions",
+      "lineup": "Sacred time, light, and blessing"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "✡️",
+      "title": "Hasidic Tales & Parables",
+      "lineup": "Compassion and spiritual joy"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "✡️",
+      "title": "Hashkiveinu: Evening Peace",
+      "lineup": "Shelter under the wings of peace"
+    }
+  ],
+  "daily-breath-quran": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "☪️",
+      "title": "Tahajjud Recitations: Surah Al-Mulk",
+      "lineup": "Peaceful late-night Quranic verses"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "☪️",
+      "title": "Du'a & Remembrance: Istighfar",
+      "lineup": "Seeking mercy and divine presence"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "☪️",
+      "title": "Fajr Reflections: Surah Ya-Sin",
+      "lineup": "The heart of the Quran at dawn"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "☪️",
+      "title": "Morning Adhkar & Blessings",
+      "lineup": "Gratitude and spiritual protection"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "☪️",
+      "title": "Surah Al-Kahf Study",
+      "lineup": "Guidance, perseverance, and light"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "☪️",
+      "title": "Stories of the Prophets in the Quran",
+      "lineup": "Abraham, Moses, and Joseph"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "☪️",
+      "title": "Dhuhr Contemplation & Tajweed",
+      "lineup": "Beautiful melodic recitation"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "☪️",
+      "title": "Names of Allah: Asma ul-Husna",
+      "lineup": "Reflections on compassion & justice"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "☪️",
+      "title": "Surah Ar-Rahman: The Most Merciful",
+      "lineup": "Creation, signs, and thanksgiving"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "☪️",
+      "title": "Maghrib Verses & Family Prayers",
+      "lineup": "Community, charity, and goodwill"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "☪️",
+      "title": "The Wisdom of Luqman",
+      "lineup": "Patience, modesty, and kindness"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "☪️",
+      "title": "Ayat al-Kursi & Night Protection",
+      "lineup": "Surah Al-Baqarah tranquil conclusion"
+    }
   ]
 }

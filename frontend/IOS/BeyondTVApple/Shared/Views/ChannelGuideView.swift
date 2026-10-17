@@ -123,10 +123,22 @@ struct ChannelGuideView: View {
     private func fallbackBlocks(for channel: Channel, guideItem: GuideItem?) -> [GuideBlock] {
         let now = guideItem?.status.now ?? channel.description
         let next = guideItem?.status.next ?? "More on \(channel.name)"
-        return [
-            GuideBlock(start: 0, end: 12, icon: guideItem?.currentIcon ?? channel.icon, title: now, lineup: guideItem?.currentLineup),
-            GuideBlock(start: 12, end: 24, icon: channel.icon, title: next, lineup: guideItem?.nextLineup ?? channel.description)
-        ]
+        var blocks: [GuideBlock] = []
+        for hour in stride(from: 0, to: 24, by: 2) {
+            let isSecondHalf = hour >= 12
+            let title = isSecondHalf ? next : now
+            let lineup = isSecondHalf ? (guideItem?.nextLineup ?? channel.description) : (guideItem?.currentLineup ?? channel.name)
+            blocks.append(
+                GuideBlock(
+                    start: hour,
+                    end: hour + 2,
+                    icon: hour == 0 || hour == 12 ? (guideItem?.currentIcon ?? channel.icon) : channel.icon,
+                    title: title,
+                    lineup: lineup
+                )
+            )
+        }
+        return blocks
     }
 }
 

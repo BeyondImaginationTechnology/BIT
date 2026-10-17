@@ -420,21 +420,23 @@ if ($slug === 'beyond-after-dark') {
         ];
     }
 
-    $catalog = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/catalog.json'), true) ?: [];
-    foreach (beyond_tv_catalog_entries_for_channel($catalog, $slug) as $entry) {
-        if (($entry['archive_id'] ?? '') !== 'comedy-collection' || empty($entry['video_url'])) continue;
-        $rawTitle = (string)($entry['title'] ?? '');
-        if ($rawTitle === '' || str_ends_with(strtolower($rawTitle), '.mp4')) {
-            $rawTitle = pathinfo($rawTitle !== '' ? $rawTitle : (string)($entry['archive_file'] ?? ''), PATHINFO_FILENAME);
+    if ($slug !== 'beyond-after-dark') {
+        $catalog = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/catalog.json'), true) ?: [];
+        foreach (beyond_tv_catalog_entries_for_channel($catalog, $slug) as $entry) {
+            if (($entry['archive_id'] ?? '') !== 'comedy-collection' || empty($entry['video_url'])) continue;
+            $rawTitle = (string)($entry['title'] ?? '');
+            if ($rawTitle === '' || str_ends_with(strtolower($rawTitle), '.mp4')) {
+                $rawTitle = pathinfo($rawTitle !== '' ? $rawTitle : (string)($entry['archive_file'] ?? ''), PATHINFO_FILENAME);
+            }
+            $config['items'][] = [
+                'url' => (string)$entry['video_url'],
+                'title' => $rawTitle,
+                'duration' => max(60, (int)($entry['duration'] ?? 7200)),
+                'creator' => '',
+                'license' => 'Testing',
+                'rights_url' => '',
+            ];
         }
-        $config['items'][] = [
-            'url' => (string)$entry['video_url'],
-            'title' => $rawTitle,
-            'duration' => max(60, (int)($entry['duration'] ?? 7200)),
-            'creator' => '',
-            'license' => 'Testing',
-            'rights_url' => '',
-        ];
     }
     $goosebumpsRows = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/goosebumps-library.json'), true) ?: [];
     foreach ($goosebumpsRows as $episode) {
