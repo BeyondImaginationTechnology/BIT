@@ -46,7 +46,7 @@ public enum BITFontRole {
 }
 
 public extension Font {
-    static func bit(_ role: BITFontRole, size: CGFloat = 15, weight: Font.Weight = .regular) -> Font {
+    static func bit(_ role: BITFontRole, size: CGFloat = 17, weight: Font.Weight = .regular) -> Font {
         // Attempt custom font, with automatic fallback to native Apple system font design
         return Font.custom(role.fontName, size: size)
             .weight(weight)
@@ -56,20 +56,21 @@ public extension Font {
         .custom("Luckiest Guy", size: size)
     }
 
-    static func bitGameDialogue(size: CGFloat = 16, weight: Font.Weight = .regular) -> Font {
+    static func bitGameDialogue(size: CGFloat = 17, weight: Font.Weight = .regular) -> Font {
         .custom("Comic Sans MS", size: size)
             .weight(weight)
     }
 
-    static func bitHeading(size: CGFloat = 20, weight: Font.Weight = .bold) -> Font {
+    static func bitHeading(size: CGFloat = 22, weight: Font.Weight = .bold) -> Font {
         .custom("Plus Jakarta Sans", size: size)
             .weight(weight)
     }
 
-    static func bitUI(size: CGFloat = 15, weight: Font.Weight = .regular) -> Font {
+    static func bitUI(size: CGFloat = 17, weight: Font.Weight = .regular) -> Font {
         .custom("Inter", size: size)
             .weight(weight)
     }
+
 
     static func bitMono(size: CGFloat = 13, weight: Font.Weight = .regular) -> Font {
         .custom("Comic Code", size: size)

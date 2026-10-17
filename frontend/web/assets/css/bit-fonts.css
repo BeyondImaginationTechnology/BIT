@@ -28,14 +28,28 @@
   /* 5. Developer Workspace, Terminals & Code Monospace Font */
   --font-mono: "Comic Code", "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, "Courier New", monospace;
   --font-code: var(--font-mono);
+
+  /* Typography Scale Tokens */
+  --font-size-base: 17px;
+  --font-size-body: var(--font-size-base);
+  --line-height-base: 1.62;
+  --line-height-body: var(--line-height-base);
 }
 
 /* Base typographic bindings */
 body {
   font-family: var(--font-ui);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+p, .body-copy {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 
 h1, h2, h3, h4, h5, h6, .bit-heading {
+
   font-family: var(--font-heading);
 }
 
