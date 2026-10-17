@@ -1,6 +1,6 @@
-# Beyond-1 for iOS
+# Beyond-1 AI for iOS
 
-Native SwiftUI app powered by Jaguar, with a local Draw Studio for transparent tattoo-sketch exports.
+Native SwiftUI AI assistant powered by the Jaguar Runtime adapter, with a local Draw Studio for transparent tattoo-sketch exports.
 
 ## v0.5.1
 

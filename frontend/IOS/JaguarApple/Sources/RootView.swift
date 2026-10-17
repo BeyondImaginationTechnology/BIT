@@ -190,10 +190,10 @@ private struct JaguarChatView: View {
         HStack(spacing: 12) {
             JaguarMark(size: 38)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Beyond-1").font(.headline)
+                Text("Beyond-1 AI").font(.headline)
                 HStack(spacing: 5) {
                     Circle().fill(JaguarTheme.mint).frame(width: 7, height: 7)
-                    Text("v0.5 · Explain + Draw preview")
+                    Text("Jaguar Runtime · v0.5.1")
                 }
                 .font(.caption)
                 .foregroundStyle(JaguarTheme.secondaryText)
@@ -348,7 +348,7 @@ private struct JaguarChatView: View {
                 .disabled(store.isThinking || store.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .accessibilityLabel("Send message")
             }
-            Text("Explain is the live fast lane. Beyond-1 can make mistakes; check important information.")
+            Text("Powered by Jaguar Runtime Adapter. Beyond-1 can make mistakes; check important information.")
                 .font(.caption2)
                 .foregroundStyle(JaguarTheme.secondaryText)
                 .multilineTextAlignment(.center)
@@ -467,9 +467,9 @@ private struct JaguarAccountView: View {
                     Button("Sign out", role: .destructive) { auth.signOut(); dismiss() }
                 }
                 Section("About") {
-                    LabeledContent("App", value: "Beyond-1")
-                    LabeledContent("Version", value: "0.5.1 (Draw preview)")
-                    Text("Conversation history stays on this device. Messages are sent to Beyond-1 when you ask a question.")
+                    LabeledContent("App", value: "Beyond-1 AI")
+                    LabeledContent("Runtime", value: "Jaguar Runtime Adapter v0.5.1")
+                    Text("Conversation history stays on this device. Messages are routed through Jaguar Runtime Adapter.")
                 }
             }
             .navigationTitle("Account")

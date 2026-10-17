@@ -1,6 +1,6 @@
-# Beyond-1 for Android
+# Beyond-1 AI for Android
 
-Native Android companion for Jaguar v0.5.1.
+Native Android AI assistant powered by the Jaguar Runtime adapter v0.5.1.
 
 - Secure Beyond ID sign-in uses PKCE and Android Keystore-backed token storage.
 - Explain chat sends authenticated requests to Jaguar and keeps the current

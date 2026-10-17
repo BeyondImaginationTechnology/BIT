@@ -88,8 +88,8 @@ public final class MainActivity extends Activity {
         header.addView(mark, new LinearLayout.LayoutParams(dp(42), dp(42)));
         LinearLayout identity = column();
         identity.setPadding(dp(10), 0, dp(8), 0);
-        identity.addView(text("BEYOND-1", 18, WHITE, true));
-        TextView version = text("JAGUAR · v0.5.1", 11, MINT, true);
+        identity.addView(text("BEYOND-1 AI", 18, WHITE, true));
+        TextView version = text("JAGUAR RUNTIME · v0.5.1", 11, MINT, true);
         version.setLetterSpacing(0.12f);
         identity.addView(version);
         header.addView(identity, new LinearLayout.LayoutParams(0, -2, 1));
@@ -133,7 +133,7 @@ public final class MainActivity extends Activity {
         composer.setGravity(Gravity.BOTTOM);
         composer.setBackgroundColor(PANEL);
         prompt = new EditText(this);
-        prompt.setHint("Message Beyond-1…");
+        prompt.setHint("Ask Beyond-1 AI via Jaguar Runtime…");
         prompt.setHintTextColor(Color.rgb(129, 120, 142));
         prompt.setTextColor(WHITE);
         prompt.setTextSize(16);
@@ -157,7 +157,7 @@ public final class MainActivity extends Activity {
     private void refreshAccount() {
         if (signInButton == null) return;
         signInButton.setText(auth.signedIn() ? "Sign out" : "Beyond ID");
-        String mode = reviewerDemo ? "Reviewer demo runs locally." : auth.signedIn() ? "Secure Beyond ID session connected." : auth.status();
+        String mode = reviewerDemo ? "Reviewer demo runs locally via Jaguar adapter simulation." : auth.signedIn() ? "Secure Beyond ID session connected." : auth.status();
         status.setText(mode);
     }
 
@@ -179,10 +179,10 @@ public final class MainActivity extends Activity {
         renderMessages();
         sending = true;
         sendButton.setEnabled(false);
-        status.setText(reviewerDemo ? "Preparing a local demo…" : "Jaguar is thinking…");
+        status.setText(reviewerDemo ? "Preparing a local demo…" : "Jaguar Runtime is thinking…");
         hideKeyboard();
         if (reviewerDemo) {
-            main.postDelayed(() -> finish("Demo response for: \"" + text + "\"\n\nBeyond-1 can explain ideas, shape plans, and break down difficult topics in plain language. This reviewer demo runs locally and does not send your message to a server."), 350);
+            main.postDelayed(() -> finish("[Beyond-1 AI · Jaguar Runtime Adapter]\n\nDemo response for: \"" + text + "\"\n\nBeyond-1 AI explains concepts, shapes plans, and answers questions with grounded clarity. Requests are routed through the Jaguar Runtime adapter to local or cloud models. This reviewer demo runs locally on device."), 350);
             return;
         }
         new Thread(() -> {
