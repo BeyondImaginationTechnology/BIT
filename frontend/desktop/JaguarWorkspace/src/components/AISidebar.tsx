@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Bot,
   Send,
@@ -9,17 +9,62 @@ import {
   ShieldCheck,
   Key,
   Globe,
+  Plus,
+  Trash2,
+  Check,
+  Copy,
+  Play,
+  FilePlus2,
+  Wand2,
+  Layers,
+  History,
+  X,
 } from 'lucide-react';
-import { ChatMessage, JaguarModelMeta } from '../types/workspace';
+import {
+  ChatMessage,
+  ChatSession,
+  ContextFile,
+  JaguarModelMeta,
+  JaguarRuntimeMode,
+} from '../types/workspace';
 import { sendJaguarAiQuery } from '../services/jaguarAiService';
 
 interface AISidebarProps {
   activeFileName?: string;
+  activeFileContent?: string;
+  availableFiles: ContextFile[];
+  onApplyCodeToEditor: (code: string) => void;
+  onCreateFileFromCode: (code: string, language?: string) => void;
+  onRunCommandInTerminal: (command: string) => void;
   isOpen: boolean;
   onClose: () => void;
 }
 
-const FREE_LLM_MODELS: JaguarModelMeta[] = [
+export const FREE_LLM_MODELS: JaguarModelMeta[] = [
+  {
+    id: 'jaguar-runtime-local',
+    vendor: 'Beyond-1 / GGOG',
+    provider: 'Jaguar Runtime',
+    modelFamily: 'Jaguar',
+    modelName: 'Beyond-1: Jaguar Local Runtime (:8088)',
+    version: '0.5.1',
+    size: 'Llama 3.1 8B + LoRA',
+    license: 'Beyond-1 Runtime',
+    capability: '100% Local GPU (:8088)',
+    status: 'Local',
+  },
+  {
+    id: 'jaguar-runtime-cloud',
+    vendor: 'Beyond-1 / GGOG',
+    provider: 'Jaguar Runtime',
+    modelFamily: 'Jaguar',
+    modelName: 'Beyond-1: Jaguar Cloud Runtime',
+    version: '0.5.1',
+    size: 'Managed Runtime',
+    license: 'Beyond-1 Terms',
+    capability: 'Beyond-1 Cloud / Local',
+    status: 'Ready',
+  },
   {
     id: 'gemini-1.5-flash',
     vendor: 'Google',
@@ -154,40 +199,214 @@ const FREE_LLM_MODELS: JaguarModelMeta[] = [
   },
 ];
 
+const SHELL_LANGS = new Set(['sh', 'bash', 'zsh', 'shell', 'cmd', 'bat', 'powershell', 'ps1', 'console']);
+
+interface ParsedSegment {
+  type: 'text' | 'code';
+  content: string;
+  language?: string;
+}
+
+function parseMessageSegments(raw: string): ParsedSegment[] {
+  const segments: ParsedSegment[] = [];
+  const regex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(raw)) !== null) {
+    if (match.index > lastIndex) {
+      segments.push({
+        type: 'text',
+        content: raw.slice(lastIndex, match.index),
+      });
+    }
+    segments.push({
+      type: 'code',
+      language: (match[1] || 'plaintext').toLowerCase(),
+      content: match[2].replace(/\n$/, ''),
+    });
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < raw.length) {
+    segments.push({
+      type: 'text',
+      content: raw.slice(lastIndex),
+    });
+  }
+
+  return segments.length > 0 ? segments : [{ type: 'text', content: raw }];
+}
+
+function createInitialWelcomeMessage(): ChatMessage {
+  return {
+    id: 'welcome-1',
+    role: 'assistant',
+    content:
+      '👋 Welcome to **Beyond-1 Jaguar Runtime**. Select a mode (`Explain`, `Build`, or `Code`), attach one or more workspace files, and apply generated code directly into the editor or run commands in the terminal.',
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+  };
+}
+
+function createDefaultSession(modelId = 'jaguar-runtime-local', mode: JaguarRuntimeMode = 'code'): ChatSession {
+  return {
+    id: `session-${Date.now()}`,
+    title: 'New Jaguar Session',
+    updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    mode,
+    modelId,
+    messages: [createInitialWelcomeMessage()],
+  };
+}
+
+const STORAGE_SESSIONS_KEY = 'jaguar_workspace_chat_sessions_v2';
+
 export const AISidebar: React.FC<AISidebarProps> = ({
   activeFileName,
+  activeFileContent,
+  availableFiles,
+  onApplyCodeToEditor,
+  onCreateFileFromCode,
+  onRunCommandInTerminal,
   isOpen,
 }) => {
-  const [selectedModelId, setSelectedModelId] = useState<string>('gemini-1.5-flash');
+  const [selectedModelId, setSelectedModelId] = useState<string>('jaguar-runtime-local');
+  const [runtimeMode, setRuntimeMode] = useState<JaguarRuntimeMode>('code');
   const [apiKey, setApiKey] = useState<string>('');
+  const [runtimeUrl, setRuntimeUrl] = useState<string>('http://127.0.0.1:8088');
   const [showApiKeyInput, setShowApiKeyInput] = useState<boolean>(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: '1',
-      role: 'assistant',
-      content:
-        '👋 Welcome to Jaguar Runtime. Choose from 10+ Free LLM API Providers & Local Models (Gemini, OpenRouter :free, GroqCloud, Mistral, Nvidia NIM, Ollama, LM Studio).',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    },
-  ]);
+
+  const [sessions, setSessions] = useState<ChatSession[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_SESSIONS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore parse errors
+    }
+    return [createDefaultSession()];
+  });
+  const [activeSessionId, setActiveSessionId] = useState<string>(() => sessions[0]?.id || '');
+  const [showHistoryDropdown, setShowHistoryDropdown] = useState<boolean>(false);
+
   const [inputText, setInputText] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [includeActiveFile, setIncludeActiveFile] = useState(true);
+  const [selectedContextPaths, setSelectedContextPaths] = useState<string[]>([]);
+  const [showContextPicker, setShowContextPicker] = useState(false);
+  const [copiedBlockKey, setCopiedBlockKey] = useState<string | null>(null);
+  const [appliedBlockKey, setAppliedBlockKey] = useState<string | null>(null);
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const activeSession =
+    sessions.find((s) => s.id === activeSessionId) || sessions[0] || createDefaultSession();
+  const messages = activeSession.messages;
 
   useEffect(() => {
     const savedKey = localStorage.getItem('jaguar_ai_api_key');
     if (savedKey) setApiKey(savedKey);
+    const savedUrl = localStorage.getItem('jaguar_runtime_url');
+    if (savedUrl) setRuntimeUrl(savedUrl);
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_SESSIONS_KEY, JSON.stringify(sessions.slice(0, 20)));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [sessions]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages.length, isGenerating]);
 
   const handleSaveApiKey = (key: string) => {
     setApiKey(key);
     localStorage.setItem('jaguar_ai_api_key', key);
   };
 
+  const handleSaveRuntimeUrl = (url: string) => {
+    setRuntimeUrl(url);
+    localStorage.setItem('jaguar_runtime_url', url);
+  };
+
   if (!isOpen) return null;
 
   const currentModelMeta =
     FREE_LLM_MODELS.find((m) => m.id === selectedModelId) || FREE_LLM_MODELS[0];
+
+  const attachedContextFiles = availableFiles.filter((f) =>
+    selectedContextPaths.includes(f.path)
+  );
+
+  const updateActiveSessionMessages = (
+    updater: (prev: ChatMessage[]) => ChatMessage[],
+    newTitleCandidate?: string
+  ) => {
+    setSessions((prev) =>
+      prev.map((s) => {
+        if (s.id !== activeSession.id) return s;
+        const nextMessages = updater(s.messages);
+        const title =
+          s.title === 'New Jaguar Session' && newTitleCandidate
+            ? newTitleCandidate.slice(0, 38)
+            : s.title;
+        return {
+          ...s,
+          title,
+          mode: runtimeMode,
+          modelId: selectedModelId,
+          updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          messages: nextMessages,
+        };
+      })
+    );
+  };
+
+  const handleNewSession = () => {
+    const fresh = createDefaultSession(selectedModelId, runtimeMode);
+    setSessions((prev) => [fresh, ...prev]);
+    setActiveSessionId(fresh.id);
+    setShowHistoryDropdown(false);
+  };
+
+  const handleDeleteSession = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSessions((prev) => {
+      const remaining = prev.filter((s) => s.id !== id);
+      if (remaining.length === 0) {
+        const fresh = createDefaultSession(selectedModelId, runtimeMode);
+        setActiveSessionId(fresh.id);
+        return [fresh];
+      }
+      if (activeSession.id === id) {
+        setActiveSessionId(remaining[0].id);
+      }
+      return remaining;
+    });
+  };
+
+  const toggleContextFile = (path: string) => {
+    setSelectedContextPaths((prev) =>
+      prev.includes(path) ? prev.filter((p) => p !== path) : [...prev, path]
+    );
+  };
+
+  const handleCopyCode = (code: string, key: string) => {
+    navigator.clipboard.writeText(code);
+    setCopiedBlockKey(key);
+    setTimeout(() => setCopiedBlockKey(null), 1600);
+  };
+
+  const handleApplyCode = (code: string, key: string) => {
+    onApplyCodeToEditor(code);
+    setAppliedBlockKey(key);
+    setTimeout(() => setAppliedBlockKey(null), 1800);
+  };
 
   const handleSend = async (overrideText?: string) => {
     const textToSend = overrideText || inputText;
@@ -198,17 +417,24 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       role: 'user',
       content: textToSend,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      mode: runtimeMode,
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    const currentHistory = [...messages];
+    updateActiveSessionMessages((prev) => [...prev, userMsg], textToSend);
     if (!overrideText) setInputText('');
     setIsGenerating(true);
 
     const responseText = await sendJaguarAiQuery({
       prompt: textToSend,
       modelId: selectedModelId,
-      apiKey: apiKey,
+      mode: runtimeMode,
+      apiKey,
+      runtimeUrl,
       activeFileName: includeActiveFile ? activeFileName : undefined,
+      activeFileContent: includeActiveFile ? activeFileContent : undefined,
+      contextFiles: attachedContextFiles,
+      history: currentHistory,
     });
 
     const assistantMsg: ChatMessage = {
@@ -216,9 +442,11 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       role: 'assistant',
       content: responseText,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      modelUsed: currentModelMeta.modelName,
+      mode: runtimeMode,
     };
 
-    setMessages((prev) => [...prev, assistantMsg]);
+    updateActiveSessionMessages((prev) => [...prev, assistantMsg]);
     setIsGenerating(false);
   };
 
@@ -228,58 +456,165 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
   const quickPrompts = [
     'Explain this file',
-    'Find the bug',
-    'Refactor the selected code',
-    'Write tests for this',
-    'Implement this feature',
-    'Review this project',
+    'Find the bug & fix it',
+    'Refactor with clean types',
+    'Write unit tests',
+    'Optimize performance',
+    'Suggest CLI build commands',
   ];
 
+  const totalContextChars =
+    (includeActiveFile && activeFileContent ? activeFileContent.length : 0) +
+    attachedContextFiles.reduce((acc, f) => acc + f.content.length, 0);
+
   return (
-    <div className="w-80 bg-[#0d1322] border-l border-[#1e293b] flex flex-col h-full select-none shrink-0 z-10">
+    <div className="w-96 bg-[#0d1322] border-l border-[#1e293b] flex flex-col h-full select-none shrink-0 z-10">
       {/* Header */}
       <div className="h-10 px-3 border-b border-[#1e293b] flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Bot className="w-4 h-4 text-amber-400" />
           <span className="text-xs font-semibold tracking-wider text-slate-200 uppercase">
-            Jaguar Runtime
+            Beyond-1 · Jaguar AI
           </span>
         </div>
-        <div className="flex items-center space-x-1.5 text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded font-mono">
-          <Cpu className="w-3 h-3 text-amber-400" />
-          <span>{currentModelMeta.modelFamily}</span>
+
+        <div className="flex items-center space-x-1">
+          <button
+            onClick={() => setShowHistoryDropdown(!showHistoryDropdown)}
+            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border border-[#2d3f5e] text-[10px]"
+            title="Chat Sessions History"
+          >
+            <History className="w-3 h-3 text-amber-400" />
+            <span>{sessions.length}</span>
+          </button>
+
+          <button
+            onClick={handleNewSession}
+            className="p-1 rounded bg-[#162032] hover:bg-[#1e2d47] text-amber-400 border border-[#2d3f5e]"
+            title="New Chat Session"
+          >
+            <Plus className="w-3 h-3" />
+          </button>
+
+          <div className="flex items-center space-x-1 text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded font-mono">
+            <Cpu className="w-3 h-3 text-amber-400" />
+            <span>{currentModelMeta.modelFamily}</span>
+          </div>
         </div>
       </div>
 
-      {/* Model Selector & Metadata */}
+      {/* Chat Sessions Dropdown */}
+      {showHistoryDropdown && (
+        <div className="bg-[#080c14] border-b border-[#1e293b] p-2 space-y-1 max-h-44 overflow-y-auto text-xs">
+          <div className="flex items-center justify-between text-[10px] text-slate-400 uppercase font-semibold px-1 pb-1">
+            <span>Saved Chat Threads</span>
+            <button
+              onClick={handleNewSession}
+              className="text-amber-400 hover:underline flex items-center space-x-0.5"
+            >
+              <Plus className="w-3 h-3" />
+              <span>New</span>
+            </button>
+          </div>
+          {sessions.map((s) => (
+            <div
+              key={s.id}
+              onClick={() => {
+                setActiveSessionId(s.id);
+                setShowHistoryDropdown(false);
+              }}
+              className={`flex items-center justify-between px-2 py-1.5 rounded cursor-pointer ${
+                s.id === activeSession.id
+                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                  : 'hover:bg-[#162032] text-slate-300'
+              }`}
+            >
+              <div className="truncate pr-2">
+                <div className="font-medium truncate text-[11px]">{s.title}</div>
+                <div className="text-[9px] text-slate-500 font-mono">
+                  {s.mode.toUpperCase()} · {s.messages.length} msgs · {s.updatedAt}
+                </div>
+              </div>
+              <button
+                onClick={(e) => handleDeleteSession(s.id, e)}
+                className="p-1 text-slate-500 hover:text-rose-400 rounded"
+                title="Delete Thread"
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Mode, Model Selector & Context Controls */}
       <div className="p-2.5 border-b border-[#1e293b] bg-[#0b0f19] space-y-2 text-xs">
+        {/* Jaguar Thinking Mode Tabs (Explain / Build / Code) */}
+        <div className="grid grid-cols-3 gap-1 p-0.5 bg-[#121b2d] border border-[#23334d] rounded-lg">
+          {(['explain', 'build', 'code'] as JaguarRuntimeMode[]).map((mode) => (
+            <button
+              key={mode}
+              onClick={() => setRuntimeMode(mode)}
+              className={`py-1 rounded-md text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                runtimeMode === mode
+                  ? 'bg-amber-500 text-slate-950 shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {mode}
+            </button>
+          ))}
+        </div>
+
         <div className="flex items-center justify-between text-slate-400">
-          <span className="flex items-center space-x-1">
+          <span className="flex items-center space-x-1 text-[11px]">
             <Globe className="w-3.5 h-3.5 text-sky-400" />
-            <span>Select LLM Model</span>
+            <span>Runtime / Model</span>
           </span>
           <button
             onClick={() => setShowApiKeyInput(!showApiKeyInput)}
             className="flex items-center space-x-1 text-amber-400 text-[11px] hover:text-amber-300"
-            title="Configure Cloud Provider API Key"
+            title="Configure Runtime Token or Cloud API Key"
           >
             <Key className="w-3 h-3" />
-            <span>API Key</span>
+            <span>{selectedModelId.startsWith('jaguar-runtime') ? 'Runtime Config' : 'API Key'}</span>
           </button>
         </div>
 
-        {/* API Key Input Bar */}
-        {(showApiKeyInput || (!selectedModelId.startsWith('ollama') && !selectedModelId.includes('lm-studio') && !apiKey)) && (
+        {/* Runtime Token / API Key Input Bar */}
+        {showApiKeyInput && (
           <div className="p-2 bg-[#162032] border border-amber-500/40 rounded space-y-1.5">
+            {selectedModelId === 'jaguar-runtime-local' && (
+              <>
+                <div className="text-[10px] text-amber-300 font-semibold">
+                  Local Jaguar Runtime URL:
+                </div>
+                <input
+                  type="text"
+                  value={runtimeUrl}
+                  onChange={(e) => handleSaveRuntimeUrl(e.target.value)}
+                  placeholder="http://127.0.0.1:8088"
+                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+                />
+              </>
+            )}
             <div className="text-[10px] text-amber-300 font-semibold flex items-center justify-between">
-              <span>Cloud Provider API Key:</span>
-              <span className="text-slate-400 text-[9px]">(Gemini / OpenRouter / Groq / Mistral)</span>
+              <span>
+                {selectedModelId === 'jaguar-runtime-local'
+                  ? 'JAGUAR_RUNTIME_TOKEN:'
+                  : 'Provider API Key:'}
+              </span>
+              <span className="text-slate-400 text-[9px]">Saved locally</span>
             </div>
             <input
               type="password"
               value={apiKey}
               onChange={(e) => handleSaveApiKey(e.target.value)}
-              placeholder="Paste API Key here..."
+              placeholder={
+                selectedModelId === 'jaguar-runtime-local'
+                  ? 'Paste JAGUAR_RUNTIME_TOKEN...'
+                  : 'Paste API Key here...'
+              }
               className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
             />
           </div>
@@ -299,64 +634,242 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         </select>
 
         {/* Model License / Provider Badge */}
-        <div className="p-2 bg-[#121b2d] border border-[#23334d] rounded space-y-1 text-[11px] font-mono">
-          <div className="flex items-center justify-between text-amber-300">
-            <span>Vendor: {currentModelMeta.vendor}</span>
-            <span className="text-[10px] text-slate-400">{currentModelMeta.size}</span>
-          </div>
-          <div className="text-slate-400 flex items-center space-x-1">
+        <div className="p-1.5 bg-[#121b2d] border border-[#23334d] rounded flex items-center justify-between text-[10px] font-mono">
+          <span className="text-amber-300 truncate">{currentModelMeta.vendor}</span>
+          <span className="text-slate-400 flex items-center space-x-1">
             <ShieldCheck className="w-3 h-3 text-teal-400 shrink-0" />
-            <span className="truncate">Cap: {currentModelMeta.capability}</span>
-          </div>
+            <span className="truncate">{currentModelMeta.capability}</span>
+          </span>
         </div>
 
-        {activeFileName && (
-          <label className="flex items-center space-x-2 text-slate-300 cursor-pointer pt-0.5">
-            <input
-              type="checkbox"
-              checked={includeActiveFile}
-              onChange={(e) => setIncludeActiveFile(e.target.checked)}
-              className="rounded bg-[#162032] border-[#2d3f5e] text-amber-500 focus:ring-0"
-            />
-            <FileCode2 className="w-3.5 h-3.5 text-amber-400" />
-            <span className="truncate text-[11px]">Attach active file ({activeFileName})</span>
-          </label>
-        )}
+        {/* Active File + Multi-file Context Bar */}
+        <div className="space-y-1.5 pt-0.5">
+          <div className="flex items-center justify-between">
+            {activeFileName ? (
+              <label className="flex items-center space-x-1.5 text-slate-300 cursor-pointer truncate">
+                <input
+                  type="checkbox"
+                  checked={includeActiveFile}
+                  onChange={(e) => setIncludeActiveFile(e.target.checked)}
+                  className="rounded bg-[#162032] border-[#2d3f5e] text-amber-500 focus:ring-0"
+                />
+                <FileCode2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span className="truncate text-[11px]" title={activeFileName}>
+                  {activeFileName}
+                </span>
+              </label>
+            ) : (
+              <span className="text-[11px] text-slate-500">No active editor file</span>
+            )}
+
+            <button
+              onClick={() => setShowContextPicker(!showContextPicker)}
+              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#1e2d47] border border-[#2d3f5e] text-[10px] text-amber-300 shrink-0"
+              title="Attach additional workspace files to prompt context"
+            >
+              <Layers className="w-3 h-3" />
+              <span>+ Files ({attachedContextFiles.length})</span>
+            </button>
+          </div>
+
+          {/* Attached extra file chips */}
+          {attachedContextFiles.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {attachedContextFiles.map((f) => (
+                <span
+                  key={f.path}
+                  className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-amber-500/15 border border-amber-500/30 rounded text-[10px] text-amber-200 font-mono"
+                >
+                  <span className="truncate max-w-[120px]">{f.name}</span>
+                  <button
+                    onClick={() => toggleContextFile(f.path)}
+                    className="hover:text-rose-300"
+                    title="Remove file from context"
+                  >
+                    <X className="w-2.5 h-2.5" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Multi-file picker list */}
+          {showContextPicker && (
+            <div className="p-2 bg-[#080c14] border border-[#2d3f5e] rounded max-h-32 overflow-y-auto space-y-1">
+              <div className="text-[10px] text-slate-400 font-semibold flex items-center justify-between">
+                <span>Select workspace files for context:</span>
+                <span className="font-mono text-amber-400">
+                  {(totalContextChars / 1000).toFixed(1)}k chars
+                </span>
+              </div>
+              {availableFiles.length === 0 ? (
+                <div className="text-[10px] text-slate-500 py-1">
+                  Open files or load sample project to attach context.
+                </div>
+              ) : (
+                availableFiles.map((file) => {
+                  const checked = selectedContextPaths.includes(file.path);
+                  return (
+                    <label
+                      key={file.path}
+                      className="flex items-center justify-between px-1.5 py-1 hover:bg-[#162032] rounded cursor-pointer text-[11px]"
+                    >
+                      <div className="flex items-center space-x-1.5 truncate">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleContextFile(file.path)}
+                          className="rounded bg-[#162032] border-[#2d3f5e] text-amber-500"
+                        />
+                        <span className="text-slate-200 truncate">{file.name}</span>
+                      </div>
+                      <span className="text-[9px] text-slate-500 font-mono">
+                        {file.content.length}c
+                      </span>
+                    </label>
+                  );
+                })
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Chat Messages */}
       <div className="flex-1 overflow-y-auto p-3 space-y-3">
-        {messages.map((msg) => (
-          <div
-            key={msg.id}
-            className={`p-2.5 rounded-lg text-xs space-y-1 ${
-              msg.role === 'user'
-                ? 'bg-amber-500/15 border border-amber-500/30 text-amber-100 ml-4'
-                : 'bg-[#162032] border border-[#2d3f5e] text-slate-200 mr-2'
-            }`}
-          >
-            <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono mb-1">
-              <span className="font-semibold text-slate-300">
-                {msg.role === 'user' ? 'You' : 'Jaguar Runtime'}
-              </span>
-              <span>{msg.timestamp}</span>
+        {messages.map((msg) => {
+          const segments =
+            msg.role === 'assistant'
+              ? parseMessageSegments(msg.content)
+              : [{ type: 'text' as const, content: msg.content }];
+
+          return (
+            <div
+              key={msg.id}
+              className={`p-2.5 rounded-lg text-xs space-y-2 ${
+                msg.role === 'user'
+                  ? 'bg-amber-500/15 border border-amber-500/30 text-amber-100 ml-4'
+                  : 'bg-[#162032] border border-[#2d3f5e] text-slate-200 mr-1'
+              }`}
+            >
+              <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+                <span className="font-semibold text-slate-300">
+                  {msg.role === 'user' ? 'You' : 'Jaguar Runtime'}
+                  {msg.mode && (
+                    <span className="ml-1.5 px-1 py-0.2 bg-amber-500/10 text-amber-300 border border-amber-500/20 rounded uppercase text-[9px]">
+                      {msg.mode}
+                    </span>
+                  )}
+                </span>
+                <span>{msg.timestamp}</span>
+              </div>
+
+              {segments.map((seg, idx) => {
+                if (seg.type === 'text') {
+                  return (
+                    <p
+                      key={idx}
+                      className="whitespace-pre-wrap leading-relaxed font-sans text-xs"
+                    >
+                      {seg.content.trim()}
+                    </p>
+                  );
+                }
+
+                const blockKey = `${msg.id}-${idx}`;
+                const isShell = SHELL_LANGS.has(seg.language || '');
+                const isCopied = copiedBlockKey === blockKey;
+                const isApplied = appliedBlockKey === blockKey;
+
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-md overflow-hidden border border-[#2d3f5e] bg-[#080c14] my-1.5"
+                  >
+                    <div className="px-2 py-1 bg-[#0d1322] border-b border-[#1e293b] flex items-center justify-between gap-1 flex-wrap">
+                      <span className="text-[10px] font-mono text-amber-400 uppercase">
+                        {seg.language || 'code'}
+                      </span>
+                      <div className="flex items-center space-x-1">
+                        <button
+                          onClick={() => handleCopyCode(seg.content, blockKey)}
+                          className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#23334d] text-slate-300 text-[10px] transition-colors"
+                          title="Copy snippet"
+                        >
+                          {isCopied ? (
+                            <Check className="w-3 h-3 text-emerald-400" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                          <span>{isCopied ? 'Copied' : 'Copy'}</span>
+                        </button>
+
+                        {isShell ? (
+                          <button
+                            onClick={() => onRunCommandInTerminal(seg.content)}
+                            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-[10px] transition-colors"
+                            title="Run command in Jaguar Terminal"
+                          >
+                            <Play className="w-3 h-3" />
+                            <span>Run</span>
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => handleApplyCode(seg.content, blockKey)}
+                              disabled={!activeFileName}
+                              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 text-amber-300 border border-amber-500/30 text-[10px] transition-colors"
+                              title={
+                                activeFileName
+                                  ? `Apply code to ${activeFileName}`
+                                  : 'Open a file tab to apply code'
+                              }
+                            >
+                              {isApplied ? (
+                                <Check className="w-3 h-3 text-emerald-400" />
+                              ) : (
+                                <Wand2 className="w-3 h-3" />
+                              )}
+                              <span>{isApplied ? 'Applied!' : 'Apply'}</span>
+                            </button>
+
+                            <button
+                              onClick={() => onCreateFileFromCode(seg.content, seg.language)}
+                              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#23334d] text-sky-300 border border-sky-500/30 text-[10px] transition-colors"
+                              title="Open snippet in new editor tab"
+                            >
+                              <FilePlus2 className="w-3 h-3" />
+                              <span>New Tab</span>
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <pre className="p-2.5 text-[11px] font-mono text-slate-200 overflow-x-auto leading-relaxed">
+                      <code>{seg.content}</code>
+                    </pre>
+                  </div>
+                );
+              })}
             </div>
-            <p className="whitespace-pre-wrap leading-relaxed font-sans">{msg.content}</p>
-          </div>
-        ))}
+          );
+        })}
 
         {isGenerating && (
           <div className="p-2.5 rounded-lg text-xs bg-[#162032] border border-amber-500/30 text-amber-300 flex items-center space-x-2 animate-pulse">
             <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
-            <span>Jaguar AI is querying {currentModelMeta.modelName}...</span>
+            <span>
+              Jaguar ({runtimeMode.toUpperCase()}) is querying {currentModelMeta.modelName}...
+            </span>
           </div>
         )}
+        <div ref={messagesEndRef} />
       </div>
 
       {/* Quick Prompts */}
       <div className="p-2 border-t border-[#1e293b] bg-[#0b0f19]">
         <div className="text-[10px] uppercase font-semibold text-slate-400 mb-1.5 flex items-center justify-between">
-          <span>Quick Prompts</span>
+          <span>Quick Actions ({runtimeMode})</span>
           <Sparkles className="w-3 h-3 text-amber-400" />
         </div>
         <div className="flex flex-wrap gap-1">
@@ -384,7 +897,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               handleSend();
             }
           }}
-          placeholder="Ask Jaguar AI about code, refactoring..."
+          placeholder={`Ask Jaguar (${runtimeMode}) about your workspace...`}
           className="flex-1 bg-[#162032] border border-[#2d3f5e] rounded p-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none font-sans"
         />
 
@@ -410,3 +923,4 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     </div>
   );
 };
+

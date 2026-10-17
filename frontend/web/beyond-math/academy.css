@@ -51,6 +51,20 @@ a,button,input{font:inherit}
 
 .math-lab{padding:24px;border:1px solid #b9d3e6;border-radius:20px;background:#fff;box-shadow:0 9px 24px rgba(30,77,115,.08)}.math-lab__tag{color:var(--math-blue);font-size:11px;font-weight:900;letter-spacing:.14em}.math-lab h3{margin:10px 0 20px;color:var(--math-navy);font:800 clamp(24px,5vw,38px) Manrope,sans-serif}.math-lab__work{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.math-lab__work label{display:grid;gap:7px;color:var(--math-muted);font-weight:800}.math-lab__work input[type=number]{width:92px;padding:14px;border:1px solid #bdd0e0;border-radius:12px;background:#f5f9fc;color:var(--math-navy);font:900 24px system-ui;text-align:center}.math-lab__work input[type=range]{flex:1;min-width:220px;accent-color:var(--math-blue)}.math-lab__work output{min-width:54px;color:#b67b00;font-size:28px;font-weight:900}.math-lab__work button{padding:14px 18px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--math-blue),var(--math-cyan));color:#fff;font:900 16px system-ui;cursor:pointer}.math-lab__feedback{margin:18px 0 0;color:var(--math-muted);font-weight:800}.math-lab__feedback.correct{color:#188352}.math-lab__feedback.retry{color:#a86e00}
 
+/* Advanced Calculus & CS Interactive Visualizer Styling */
+.calc-interactive{background:#0c192c!important;border:1px solid #1e3a5f!important;color:#f3f7fc}
+.calc-interactive h3{color:#f5f9ff!important}
+.calc-interactive .muted{color:#9cb2cc!important}
+.calc-table-wrap{overflow-x:auto;margin:14px 0}
+.calc-table{width:100%;border-collapse:collapse;font-family:monospace;font-size:14px;background:#06101f;border-radius:12px;overflow:hidden}
+.calc-table th,.calc-table td{padding:10px 14px;text-align:center;border-bottom:1px solid #162a45}
+.calc-table th{background:#11253e;color:#0ea5ff;font-weight:800}
+.calc-table tr:hover{background:#0a1a30}
+.choice-btn{padding:12px 18px;border:1px solid #284c77;border-radius:12px;background:#102540;color:#f3f7fc;font-weight:700;font-size:14px;cursor:pointer;transition:.18s ease}
+.choice-btn:hover{background:#1768ff;border-color:#1768ff;color:#fff;transform:translateY(-2px)}
+.feedback-good{color:#31a66a;font-size:15px}
+.feedback-retry{color:#ffca3a;font-size:15px}
+
 .la-quiz{display:grid;gap:16px;margin-top:22px}.la-quiz fieldset{padding:22px;border:1px solid var(--math-line);border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(30,77,115,.06)}.la-quiz legend{padding:0 8px;color:var(--math-navy);font:800 16px Manrope,sans-serif}.la-quiz label{display:block;margin-top:9px}.la-quiz label span{display:block;padding:13px 15px;border:1px solid var(--math-line);border-radius:12px;background:#f8fbfd;color:var(--math-ink);cursor:pointer}.la-quiz input{position:absolute;opacity:0;pointer-events:none}.la-quiz input:checked+span{border-color:var(--math-blue);background:#eaf2ff;box-shadow:0 0 0 3px rgba(23,104,255,.1)}.la-result{margin-top:18px;padding:20px;border:1px solid #f0d59b;border-radius:18px;background:#fff8e8;color:#805f17}.la-result.pass{border-color:#bce1ce;background:#eaf8f1;color:#146c43}.la-result h2,.la-result p{margin:0}.la-result p{margin-top:5px}.la-lock{text-align:center}.la-lock h1,.la-lock p{margin-inline:auto}.la-lock .la-button{margin-top:22px}
 .la-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px clamp(18px,4vw,58px);border-top:1px solid var(--math-line);background:#fff;color:var(--math-muted)}.la-footer strong{color:var(--math-navy)}
 

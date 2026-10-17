@@ -121,7 +121,7 @@ $publicUrl = !empty($user['username']) ? '/u/' . rawurlencode((string)$user['use
             <?php if ($connectedApps): foreach ($connectedApps as $connected): $meta = beyond_app_meta((string)$connected['app_slug']); ?>
                 <a class="app" href="<?= e($meta['url']) ?>"><span class="mark"><?= e($meta['mark']) ?></span><strong><?= e($meta['name']) ?></strong><small class="status"><span class="dot"></span><?= $connected['revoked_at'] ? 'Revoked' : 'Connected' ?><?= $connected['last_used_at'] ? ' - Last used ' . e(date('M j', strtotime((string)$connected['last_used_at']))) : '' ?></small></a>
             <?php endforeach; else: ?>
-                <a class="app" href="/app-store/"><span class="mark">OS</span><strong>Launch a Beyond app</strong><small>Connected apps appear here after use.</small></a>
+                <a class="app" href="/beyond-apps/"><span class="mark">OS</span><strong>Launch a Beyond app</strong><small>Connected apps appear here after use.</small></a>
             <?php endif; ?>
         </div>
     </section>

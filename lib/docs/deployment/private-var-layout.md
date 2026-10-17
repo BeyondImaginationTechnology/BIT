@@ -27,6 +27,4 @@ known databases and data files. A current hosting webspace snapshot is also
 recommended. The script can be rerun if an individual move
 fails. The compatible code keeps reading the legacy path until each file moves.
 
-The migration intentionally leaves `beyond-health.sqlite`, `android_keys/`,
-and any unrecognized files where they are until their external consumers are
-identified. It also leaves empty legacy directories for a later cleanup.
+The migration now includes `db/beyond-health.sqlite` (supporting the Beyond Health 1.0 platform). Any legacy references to `beyond-health.sqlite` in the private root resolve through `beyond_private_file('db/beyond-health.sqlite', 'beyond-health.sqlite')`. `android_keys/` and unrecognized files remain where they are. Empty legacy directories are left for a later cleanup.

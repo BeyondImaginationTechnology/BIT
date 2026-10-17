@@ -7,44 +7,152 @@ enum KitchenStyle {
     static let green = Color(red: 0.251, green: 0.357, blue: 0.259)
     static let muted = Color(red: 0.45, green: 0.48, blue: 0.42)
     static let gold = Color(red: 0.86, green: 0.75, blue: 0.46)
+    static let sage = Color(red: 0.91, green: 0.93, blue: 0.88)
 }
 
 private enum KitchenTab: Hashable {
-    case discover, saved
+    case discover, planner, saved
 }
 
 struct KitchenRootView: View {
     @AppStorage("beyond.kitchen.favoriteIds") private var savedIDs = ""
+    @AppStorage("beyond.kitchen.scheduledEntries") private var scheduledEntriesRaw = ""
+    @AppStorage("beyond.kitchen.pantryOwned") private var pantryOwnedRaw = ""
+    @AppStorage("beyond.kitchen.payCycle") private var payCycle = "biweekly"
+    @AppStorage("beyond.kitchen.payBudget") private var payBudget: Double = 140
+    @AppStorage("beyond.kitchen.mealBudget") private var mealBudget: Double = 18
+    @AppStorage("beyond.kitchen.thrifty") private var thrifty = false
+    @AppStorage("beyond.kitchen.regionId") private var regionId = "ca-bc"
+    @AppStorage("beyond.kitchen.storeId") private var storeId = ""
+    @AppStorage("beyond.kitchen.deliveryId") private var deliveryId = "in-store"
+    @AppStorage("beyond.kitchen.whenSlot") private var whenSlot = "asap"
+
     @State private var tab: KitchenTab = .discover
     private let recipes = Recipe.load()
-
-    private var favorites: Set<String> {
-        Set(savedIDs.split(separator: ",").map(String.init))
-    }
+    private let budgetCatalog = BudgetCatalog.load()
 
     var body: some View {
         TabView(selection: $tab) {
-            RecipeLibraryView(recipes: recipes, savedIDs: $savedIDs)
-                .tabItem { Label("Discover", systemImage: "sparkles") }
-                .tag(KitchenTab.discover)
-            RecipeLibraryView(recipes: recipes, savedIDs: $savedIDs, savedOnly: true)
-                .tabItem { Label("Saved", systemImage: "heart.fill") }
-                .tag(KitchenTab.saved)
+            RecipeLibraryView(
+                recipes: recipes,
+                budgetCatalog: budgetCatalog,
+                savedIDs: $savedIDs,
+                scheduledEntriesRaw: $scheduledEntriesRaw,
+                pantryOwnedRaw: $pantryOwnedRaw,
+                payCycle: $payCycle,
+                payBudget: $payBudget,
+                mealBudget: $mealBudget,
+                thrifty: $thrifty,
+                regionId: $regionId,
+                storeId: $storeId,
+                deliveryId: $deliveryId,
+                whenSlot: $whenSlot,
+                openCartTab: { tab = .planner }
+            )
+            .tabItem { Label("Discover", systemImage: "sparkles") }
+            .tag(KitchenTab.discover)
+
+            ScheduleAndCartView(
+                recipes: recipes,
+                budgetCatalog: budgetCatalog,
+                savedIDs: $savedIDs,
+                scheduledEntriesRaw: $scheduledEntriesRaw,
+                pantryOwnedRaw: $pantryOwnedRaw,
+                payCycle: $payCycle,
+                payBudget: $payBudget,
+                mealBudget: $mealBudget,
+                thrifty: $thrifty,
+                regionId: $regionId,
+                storeId: $storeId,
+                deliveryId: $deliveryId
+            )
+            .tabItem { Label("Plan & Cart", systemImage: "cart.fill") }
+            .tag(KitchenTab.planner)
+
+            RecipeLibraryView(
+                recipes: recipes,
+                budgetCatalog: budgetCatalog,
+                savedIDs: $savedIDs,
+                scheduledEntriesRaw: $scheduledEntriesRaw,
+                pantryOwnedRaw: $pantryOwnedRaw,
+                payCycle: $payCycle,
+                payBudget: $payBudget,
+                mealBudget: $mealBudget,
+                thrifty: $thrifty,
+                regionId: $regionId,
+                storeId: $storeId,
+                deliveryId: $deliveryId,
+                whenSlot: $whenSlot,
+                savedOnly: true,
+                openCartTab: { tab = .planner }
+            )
+            .tabItem { Label("Saved", systemImage: "heart.fill") }
+            .tag(KitchenTab.saved)
         }
         .tint(KitchenStyle.green)
     }
 }
 
+// Helper for encoding scheduled map "recipeId:slotId,recipeId2:slotId2"
+enum ScheduleStorage {
+    static func parse(_ raw: String) -> [String: String] {
+        var map: [String: String] = [:]
+        for pair in raw.split(separator: ",") {
+            let parts = pair.split(separator: ":", maxSplits: 1).map(String.init)
+            if parts.count == 2 {
+                map[parts[0]] = parts[1]
+            } else if parts.count == 1 && !parts[0].isEmpty {
+                map[parts[0]] = "asap"
+            }
+        }
+        return map
+    }
+
+    static func encode(_ map: [String: String]) -> String {
+        map.keys.sorted().compactMap { key in
+            guard let slot = map[key] else { return nil }
+            return "\(key):\(slot)"
+        }.joined(separator: ",")
+    }
+}
+
 private struct RecipeLibraryView: View {
     let recipes: [Recipe]
+    let budgetCatalog: BudgetCatalog
     @Binding var savedIDs: String
+    @Binding var scheduledEntriesRaw: String
+    @Binding var pantryOwnedRaw: String
+    @Binding var payCycle: String
+    @Binding var payBudget: Double
+    @Binding var mealBudget: Double
+    @Binding var thrifty: Bool
+    @Binding var regionId: String
+    @Binding var storeId: String
+    @Binding var deliveryId: String
+    @Binding var whenSlot: String
     var savedOnly = false
+    var openCartTab: () -> Void
+
     @State private var query = ""
+    @State private var cravingQuery = ""
     @State private var filter = "All"
     @State private var selected: Recipe?
     private let filters = ["All", "Quick", "Vegetarian", "Dinner", "Haitian"]
 
     private var saved: Set<String> { Set(savedIDs.split(separator: ",").map(String.init)) }
+    private var scheduledMap: [String: String] { ScheduleStorage.parse(scheduledEntriesRaw) }
+    private var pantryOwned: Set<String> { Set(pantryOwnedRaw.split(separator: "|").map(String.init)) }
+
+    private var activeRegion: BudgetCatalog.Region {
+        budgetCatalog.regions.first { $0.id == regionId } ?? budgetCatalog.regions[0]
+    }
+    private var activeStore: BudgetCatalog.Store {
+        activeRegion.stores.first { $0.id == storeId } ?? activeRegion.stores[0]
+    }
+    private var activeDelivery: DeliveryServiceOption {
+        DeliveryServiceOption.all.first { $0.id == deliveryId } ?? DeliveryServiceOption.all[0]
+    }
+
     private var featured: Recipe? {
         guard !recipes.isEmpty else { return nil }
         var localCalendar = Calendar(identifier: .gregorian)
@@ -58,6 +166,7 @@ private struct RecipeLibraryView: View {
         let day = Int(dayStart.timeIntervalSince1970 / 86_400)
         return recipes[((day % recipes.count) + recipes.count) % recipes.count]
     }
+
     private var visibleRecipes: [Recipe] {
         recipes.filter { recipe in
             let matchesQuery = query.isEmpty || ([recipe.name, recipe.description, recipe.category] + recipe.tags + recipe.ingredients.map(\.name))
@@ -78,7 +187,27 @@ private struct RecipeLibraryView: View {
                     if savedOnly {
                         heading("Your saved recipes", subtitle: "Little favourites, ready when you are.")
                     } else {
-                        heading("Good food,\nmade simple.", subtitle: "A fresh recipe and a little inspiration for today.")
+                        heading("Eat well on\nyour paycheck.", subtitle: "Set how much money you have and what you want to eat. We accommodate recipes to fit your budget and schedule.")
+                        BudgetFirstFinderCard(
+                            recipes: recipes,
+                            budgetCatalog: budgetCatalog,
+                            region: activeRegion,
+                            store: activeStore,
+                            delivery: activeDelivery,
+                            scheduledEntriesRaw: $scheduledEntriesRaw,
+                            payCycle: $payCycle,
+                            payBudget: $payBudget,
+                            mealBudget: $mealBudget,
+                            thrifty: $thrifty,
+                            regionId: $regionId,
+                            storeId: $storeId,
+                            deliveryId: $deliveryId,
+                            whenSlot: $whenSlot,
+                            cravingQuery: $cravingQuery,
+                            pantryOwned: pantryOwned,
+                            openRecipe: { selected = $0 },
+                            openCartTab: openCartTab
+                        )
                         if let featured {
                             FeaturedRecipeCard(recipe: featured) { selected = featured }
                             DinnerPlannerView(recipes: recipes, fallbackRecipe: featured) { selected = $0 }
@@ -110,7 +239,15 @@ private struct RecipeLibraryView: View {
                     } else {
                         LazyVStack(spacing: 12) {
                             ForEach(visibleRecipes) { recipe in
-                                RecipeRow(recipe: recipe, isSaved: saved.contains(recipe.id), toggleSave: { toggle(recipe) }) {
+                                let cost = budgetCatalog.cost(for: recipe, region: activeRegion, store: activeStore, delivery: activeDelivery, servings: recipe.servings, thrifty: thrifty, ownedIngredients: pantryOwned)
+                                RecipeRow(
+                                    recipe: recipe,
+                                    costLabel: String(format: "≈ $%.2f %@", cost, activeRegion.currency),
+                                    isSaved: saved.contains(recipe.id),
+                                    isScheduled: scheduledMap[recipe.id] != nil,
+                                    toggleSave: { toggle(recipe) },
+                                    toggleSchedule: { toggleSchedule(recipe) }
+                                ) {
                                     selected = recipe
                                 }
                             }
@@ -126,9 +263,19 @@ private struct RecipeLibraryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, prompt: "Recipes or ingredients")
             .sheet(item: $selected) { recipe in
-                RecipeDetailView(recipe: recipe, savedIDs: $savedIDs)
-                    .presentationDetents([.large])
-                    .presentationDragIndicator(.visible)
+                RecipeDetailView(
+                    recipe: recipe,
+                    budgetCatalog: budgetCatalog,
+                    region: activeRegion,
+                    store: activeStore,
+                    delivery: activeDelivery,
+                    thrifty: thrifty,
+                    savedIDs: $savedIDs,
+                    scheduledEntriesRaw: $scheduledEntriesRaw,
+                    whenSlot: whenSlot
+                )
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
             }
         }
         .onChange(of: savedIDs) { _, value in
@@ -138,19 +285,19 @@ private struct RecipeLibraryView: View {
 
     private func heading(_ title: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text(savedOnly ? "YOUR LITTLE RECIPE BOX" : "A FRESH START, EVERY DAY")
+            Text(savedOnly ? "YOUR LITTLE RECIPE BOX" : "MONEY FIRST · WEEKLY & BIWEEKLY PLANNER")
                 .font(.system(size: 10, weight: .bold, design: .rounded))
                 .tracking(1.7)
                 .foregroundStyle(KitchenStyle.green)
             Text(title)
-                .font(.system(size: savedOnly ? 35 : 42, weight: .medium, design: .serif))
+                .font(.system(size: savedOnly ? 35 : 40, weight: .medium, design: .serif))
                 .tracking(-1.2)
                 .lineSpacing(-2)
                 .foregroundStyle(KitchenStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(subtitle)
-                .font(.system(size: 14))
-                .lineSpacing(4)
+                .font(.system(size: 13))
+                .lineSpacing(3)
                 .foregroundStyle(KitchenStyle.muted)
         }
         .padding(.top, 8)
@@ -160,6 +307,445 @@ private struct RecipeLibraryView: View {
         var ids = saved
         if !ids.insert(recipe.id).inserted { ids.remove(recipe.id) }
         savedIDs = ids.sorted().joined(separator: ",")
+    }
+
+    private func toggleSchedule(_ recipe: Recipe) {
+        var map = scheduledMap
+        if map[recipe.id] != nil {
+            map.removeValue(forKey: recipe.id)
+        } else {
+            map[recipe.id] = whenSlot
+        }
+        scheduledEntriesRaw = ScheduleStorage.encode(map)
+    }
+}
+
+private struct BudgetFirstFinderCard: View {
+    let recipes: [Recipe]
+    let budgetCatalog: BudgetCatalog
+    let region: BudgetCatalog.Region
+    let store: BudgetCatalog.Store
+    let delivery: DeliveryServiceOption
+    @Binding var scheduledEntriesRaw: String
+    @Binding var payCycle: String
+    @Binding var payBudget: Double
+    @Binding var mealBudget: Double
+    @Binding var thrifty: Bool
+    @Binding var regionId: String
+    @Binding var storeId: String
+    @Binding var deliveryId: String
+    @Binding var whenSlot: String
+    @Binding var cravingQuery: String
+    let pantryOwned: Set<String>
+    let openRecipe: (Recipe) -> Void
+    let openCartTab: () -> Void
+
+    private let mealPresets: [Double] = [10, 14, 18, 25, 35]
+    private let cravings = [("", "Any fits"), ("chicken", "Chicken"), ("Vegetarian", "Vegetarian"), ("Haitian", "Haitian"), ("High protein", "High protein"), ("salmon", "Salmon")]
+
+    private var scheduledMap: [String: String] { ScheduleStorage.parse(scheduledEntriesRaw) }
+
+    private var matchedRecipes: [Recipe] {
+        let filtered = recipes.filter { r in
+            guard !cravingQuery.isEmpty else { return true }
+            let hay = ([r.name, r.description, r.category] + r.tags + r.ingredients.map(\.name)).joined(separator: " ")
+            return hay.localizedCaseInsensitiveContains(cravingQuery)
+        }
+        let pool = filtered.isEmpty ? recipes : filtered
+        return pool.sorted { a, b in
+            let costA = budgetCatalog.cost(for: a, region: region, store: store, delivery: delivery, servings: a.servings, thrifty: thrifty, ownedIngredients: pantryOwned)
+            let costB = budgetCatalog.cost(for: b, region: region, store: store, delivery: delivery, servings: b.servings, thrifty: thrifty, ownedIngredients: pantryOwned)
+            let fitsA = costA <= mealBudget
+            let fitsB = costB <= mealBudget
+            if fitsA != fitsB { return fitsA }
+            return costA < costB
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("STEP 1 · HOW MUCH MONEY DO YOU HAVE?")
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .tracking(1.2)
+                .foregroundStyle(KitchenStyle.green)
+
+            HStack(spacing: 6) {
+                ForEach([("biweekly", "Biweekly (14d)"), ("weekly", "Weekly (7d)"), ("single", "1 Meal")], id: \.0) { item in
+                    Button(item.1) {
+                        payCycle = item.0
+                        if item.0 == "weekly" && payBudget > 100 { payBudget = 75 }
+                        if item.0 == "biweekly" && payBudget < 90 { payBudget = 140 }
+                    }
+                    .font(.system(size: 11, weight: .bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .foregroundStyle(payCycle == item.0 ? .white : KitchenStyle.green)
+                    .background(payCycle == item.0 ? KitchenStyle.green : .white, in: Capsule())
+                    .buttonStyle(.plain)
+                }
+            }
+
+            HStack {
+                Text("Pay-period food budget:")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(KitchenStyle.ink)
+                Spacer()
+                Stepper("$\(Int(payBudget)) \(region.currency)", value: $payBudget, in: 15...1000, step: 10)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(KitchenStyle.green)
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    Text("Meal limit:")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(KitchenStyle.muted)
+                    ForEach(mealPresets, id: \.self) { cap in
+                        Button("Under $\(Int(cap))") { mealBudget = cap }
+                            .font(.system(size: 11, weight: .bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .foregroundStyle(mealBudget == cap ? .white : KitchenStyle.green)
+                            .background(mealBudget == cap ? KitchenStyle.green : .white, in: Capsule())
+                            .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            Toggle(isOn: $thrifty) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Stretch my budget (Thrifty Swaps)")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(KitchenStyle.ink)
+                    Text("Swap pricey proteins & herbs for value/pantry options")
+                        .font(.system(size: 10))
+                        .foregroundStyle(KitchenStyle.muted)
+                }
+            }
+            .tint(KitchenStyle.green)
+
+            Divider()
+
+            Text("STEP 2 · WHAT DO YOU WANT TO EAT?")
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .tracking(1.2)
+                .foregroundStyle(KitchenStyle.green)
+
+            TextField("e.g. chicken, Haitian griot, vegetarian, salmon…", text: $cravingQuery)
+                .font(.system(size: 13))
+                .padding(11)
+                .background(.white, in: RoundedRectangle(cornerRadius: 11))
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(cravings, id: \.0) { item in
+                        Button(item.1) { cravingQuery = item.0 }
+                            .font(.system(size: 11, weight: .semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .foregroundStyle(cravingQuery == item.0 ? .white : KitchenStyle.green)
+                            .background(cravingQuery == item.0 ? KitchenStyle.green : .white, in: Capsule())
+                            .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            Text("STEP 3 · WHEN ARE WE PLANNING THIS RECIPE?")
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .tracking(1.2)
+                .foregroundStyle(KitchenStyle.green)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(ScheduleSlotOption.all) { slot in
+                        Button(slot.shortLabel) { whenSlot = slot.id }
+                            .font(.system(size: 11, weight: .bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .foregroundStyle(whenSlot == slot.id ? .white : KitchenStyle.ink)
+                            .background(whenSlot == slot.id ? KitchenStyle.green : .white, in: Capsule())
+                            .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            HStack {
+                Menu {
+                    ForEach(DeliveryServiceOption.all) { svc in
+                        Button("\(svc.name) (\(svc.badge))") { deliveryId = svc.id }
+                    }
+                } label: {
+                    Label("Delivery: \(delivery.shortName)", systemImage: "bag.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(.white, in: Capsule())
+                }
+                Spacer()
+                if !scheduledMap.isEmpty {
+                    Button(action: openCartTab) {
+                        Label("\(scheduledMap.count) Scheduled · View Cart →", systemImage: "cart.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 7)
+                            .foregroundStyle(.white)
+                            .background(KitchenStyle.green, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            VStack(spacing: 9) {
+                ForEach(matchedRecipes.prefix(3)) { recipe in
+                    let stdCost = budgetCatalog.cost(for: recipe, region: region, store: store, delivery: delivery, servings: recipe.servings, thrifty: thrifty, ownedIngredients: pantryOwned)
+                    let swapCost = budgetCatalog.cost(for: recipe, region: region, store: store, delivery: delivery, servings: recipe.servings, thrifty: true, ownedIngredients: pantryOwned)
+                    let fitsNow = stdCost <= mealBudget
+                    let fitsWithSwaps = !fitsNow && swapCost <= mealBudget
+                    let isScheduled = scheduledMap[recipe.id] != nil
+
+                    VStack(alignment: .leading, spacing: 7) {
+                        HStack {
+                            Text(fitsNow ? "✓ FITS $\(Int(mealBudget)) BUDGET" : (fitsWithSwaps ? "✦ FITS WITH THRIFTY SWAPS" : "CLOSEST MATCH · USE SWAPS"))
+                                .font(.system(size: 9, weight: .bold))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .foregroundStyle(fitsNow ? KitchenStyle.green : KitchenStyle.ink)
+                                .background(fitsNow ? KitchenStyle.sage : KitchenStyle.gold.opacity(0.35), in: Capsule())
+                            Spacer()
+                            Text(String(format: "≈ $%.2f %@", stdCost, region.currency))
+                                .font(.system(size: 14, weight: .bold, design: .serif))
+                                .foregroundStyle(KitchenStyle.green)
+                        }
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(recipe.name)
+                                    .font(.system(size: 17, weight: .medium, design: .serif))
+                                    .foregroundStyle(KitchenStyle.ink)
+                                Text(String(format: "%d servings · ≈ $%.2f/srv · %dm", recipe.servings, stdCost / Double(max(1, recipe.servings)), recipe.timeMinutes))
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(KitchenStyle.muted)
+                            }
+                            Spacer()
+                            if fitsWithSwaps && !thrifty {
+                                Button("Apply Swaps") { thrifty = true }
+                                    .font(.system(size: 10, weight: .bold))
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 6)
+                                    .background(KitchenStyle.gold.opacity(0.4), in: Capsule())
+                                    .buttonStyle(.plain)
+                            }
+                            Button(isScheduled ? "Scheduled ✓" : "Schedule +") {
+                                var map = scheduledMap
+                                if map[recipe.id] != nil {
+                                    map.removeValue(forKey: recipe.id)
+                                } else {
+                                    map[recipe.id] = whenSlot
+                                }
+                                scheduledEntriesRaw = ScheduleStorage.encode(map)
+                            }
+                            .font(.system(size: 11, weight: .bold))
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 7)
+                            .foregroundStyle(.white)
+                            .background(KitchenStyle.green, in: Capsule())
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(12)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                    .onTapGesture { openRecipe(recipe) }
+                }
+            }
+        }
+        .padding(18)
+        .background(Color(red: 0.929, green: 0.945, blue: 0.910), in: RoundedRectangle(cornerRadius: 20))
+    }
+}
+
+private struct ScheduleAndCartView: View {
+    let recipes: [Recipe]
+    let budgetCatalog: BudgetCatalog
+    @Binding var savedIDs: String
+    @Binding var scheduledEntriesRaw: String
+    @Binding var pantryOwnedRaw: String
+    @Binding var payCycle: String
+    @Binding var payBudget: Double
+    @Binding var mealBudget: Double
+    @Binding var thrifty: Bool
+    @Binding var regionId: String
+    @Binding var storeId: String
+    @Binding var deliveryId: String
+
+    private var scheduledMap: [String: String] { ScheduleStorage.parse(scheduledEntriesRaw) }
+    private var pantryOwned: Set<String> { Set(pantryOwnedRaw.split(separator: "|").map(String.init)) }
+
+    private var activeRegion: BudgetCatalog.Region {
+        budgetCatalog.regions.first { $0.id == regionId } ?? budgetCatalog.regions[0]
+    }
+    private var activeStore: BudgetCatalog.Store {
+        activeRegion.stores.first { $0.id == storeId } ?? activeRegion.stores[0]
+    }
+    private var activeDelivery: DeliveryServiceOption {
+        DeliveryServiceOption.all.first { $0.id == deliveryId } ?? DeliveryServiceOption.all[0]
+    }
+
+    private var scheduledRecipes: [(recipe: Recipe, slot: ScheduleSlotOption, occurrences: Int, totalCost: Double)] {
+        scheduledMap.keys.sorted().compactMap { id in
+            guard let recipe = recipes.first(where: { $0.id == id }) else { return nil }
+            let slotId = scheduledMap[id] ?? "asap"
+            let slot = ScheduleSlotOption.all.first { $0.id == slotId } ?? ScheduleSlotOption.all[0]
+            let occ = slot.occurrences(for: payCycle)
+            let single = budgetCatalog.cost(for: recipe, region: activeRegion, store: activeStore, delivery: activeDelivery, servings: recipe.servings, thrifty: thrifty, ownedIngredients: pantryOwned)
+            return (recipe, slot, occ, single * Double(occ))
+        }
+    }
+
+    private var ingredientsSubtotal: Double {
+        scheduledRecipes.reduce(0.0) { $0 + $1.totalCost }
+    }
+    private var deliveryFee: Double {
+        scheduledRecipes.isEmpty ? 0 : activeDelivery.fee
+    }
+    private var grandTotal: Double {
+        ingredientsSubtotal + deliveryFee
+    }
+    private var remainingBudget: Double {
+        (payCycle == "single" ? mealBudget : payBudget) - grandTotal
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("\(payCycle.uppercased()) PAY SCHEDULE · \(activeStore.name.uppercased())")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(KitchenStyle.green)
+                        Text(remainingBudget >= 0
+                             ? String(format: "$%.2f %@ left in budget", remainingBudget, activeRegion.currency)
+                             : String(format: "Over budget by $%.2f %@", abs(remainingBudget), activeRegion.currency))
+                            .font(.system(size: 28, weight: .medium, design: .serif))
+                            .foregroundStyle(KitchenStyle.ink)
+                        Text(String(format: "Total: ≈ $%.2f of $%.0f %@ (%@)", grandTotal, payCycle == "single" ? mealBudget : payBudget, activeRegion.currency, activeDelivery.name))
+                            .font(.system(size: 12))
+                            .foregroundStyle(KitchenStyle.muted)
+                    }
+                    .padding(18)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 18))
+
+                    HStack {
+                        Menu {
+                            ForEach(activeRegion.stores) { s in
+                                Button(s.name) { storeId = s.id }
+                            }
+                        } label: {
+                            Label("Store: \(activeStore.name)", systemImage: "storefront")
+                                .font(.system(size: 12, weight: .bold))
+                                .padding(10)
+                                .background(.white, in: Capsule())
+                        }
+                        Menu {
+                            ForEach(DeliveryServiceOption.all) { svc in
+                                Button("\(svc.name) (\(svc.badge))") { deliveryId = svc.id }
+                            }
+                        } label: {
+                            Label(activeDelivery.shortName, systemImage: "shippingbox.fill")
+                                .font(.system(size: 12, weight: .bold))
+                                .padding(10)
+                                .background(.white, in: Capsule())
+                        }
+                    }
+
+                    if scheduledRecipes.isEmpty {
+                        ContentUnavailableView("No meals scheduled yet", systemImage: "calendar.badge.plus", description: Text("Schedule a recipe for ASAP, Tomorrow, Weekly, or Biweekly from the Discover tab."))
+                    } else {
+                        Text("Scheduled Meals")
+                            .font(.system(size: 22, weight: .medium, design: .serif))
+                        ForEach(scheduledRecipes, id: \.recipe.id) { item in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(item.recipe.name)
+                                        .font(.system(size: 17, weight: .medium, design: .serif))
+                                    Text("\(item.slot.label) · \(item.occurrences)× in \(payCycle) cycle")
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(KitchenStyle.muted)
+                                }
+                                Spacer()
+                                Text(String(format: "≈ $%.2f", item.totalCost))
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(KitchenStyle.green)
+                                Button {
+                                    var map = scheduledMap
+                                    map.removeValue(forKey: item.recipe.id)
+                                    scheduledEntriesRaw = ScheduleStorage.encode(map)
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .foregroundStyle(KitchenStyle.muted)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            .padding(14)
+                            .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                        }
+
+                        Text("In-App Shopping Cart (Tap item if in pantry)")
+                            .font(.system(size: 20, weight: .medium, design: .serif))
+                            .padding(.top, 6)
+
+                        let allIngredients = Array(Set(scheduledRecipes.flatMap { $0.recipe.ingredients.map(\.name) })).sorted()
+                        VStack(spacing: 0) {
+                            ForEach(allIngredients, id: \.self) { ingName in
+                                let isOwned = pantryOwned.contains(ingName)
+                                let display = thrifty ? (BudgetCatalog.thriftySwaps[ingName]?.swapName ?? ingName) : ingName
+                                Button {
+                                    var set = pantryOwned
+                                    if !set.insert(ingName).inserted { set.remove(ingName) }
+                                    pantryOwnedRaw = set.sorted().joined(separator: "|")
+                                } label: {
+                                    HStack {
+                                        Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
+                                            .foregroundStyle(KitchenStyle.green)
+                                        Text(display)
+                                            .strikethrough(isOwned)
+                                            .foregroundStyle(isOwned ? KitchenStyle.muted : KitchenStyle.ink)
+                                        Spacer()
+                                        Text(isOwned ? "In pantry ($0)" : "Need")
+                                            .font(.system(size: 11, weight: .bold))
+                                            .foregroundStyle(KitchenStyle.green)
+                                    }
+                                    .font(.system(size: 13))
+                                    .padding(.vertical, 10)
+                                    .padding(.horizontal, 14)
+                                }
+                                .buttonStyle(.plain)
+                                Divider()
+                            }
+                        }
+                        .background(.white, in: RoundedRectangle(cornerRadius: 14))
+
+                        Button {
+                            let query = allIngredients.prefix(4).joined(separator: " ")
+                            if let url = activeDelivery.orderURL(storeName: activeStore.name, storeURL: activeStore.url, query: query) {
+                                UIApplication.shared.open(url)
+                            }
+                        } label: {
+                            Label(String(format: "Order via %@ (≈ $%.2f %@)", activeDelivery.shortName, grandTotal, activeRegion.currency), systemImage: "bag.fill")
+                                .font(.system(size: 14, weight: .bold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 15)
+                                .foregroundStyle(.white)
+                                .background(KitchenStyle.green, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(18)
+            }
+            .background(KitchenStyle.paper.ignoresSafeArea())
+            .navigationTitle("Schedule & Grocery Cart")
+            .navigationBarTitleDisplayMode(.inline)
+        }
     }
 }
 
@@ -291,8 +877,11 @@ private struct DailyCarouselView: View {
 
 private struct RecipeRow: View {
     let recipe: Recipe
+    let costLabel: String
     let isSaved: Bool
+    let isScheduled: Bool
     let toggleSave: () -> Void
+    let toggleSchedule: () -> Void
     let open: () -> Void
 
     var body: some View {
@@ -308,10 +897,10 @@ private struct RecipeRow: View {
                 .frame(width: 62, height: 67)
             }
             .buttonStyle(.plain)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(recipe.category.uppercased())
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(recipe.category.uppercased()) · \(costLabel)")
                     .font(.system(size: 9, weight: .bold))
-                    .tracking(1)
+                    .tracking(0.8)
                     .foregroundStyle(KitchenStyle.green)
                 Button(action: open) {
                     Text(recipe.name)
@@ -325,11 +914,18 @@ private struct RecipeRow: View {
                     .foregroundStyle(KitchenStyle.muted)
             }
             Spacer(minLength: 2)
+            Button(action: toggleSchedule) {
+                Image(systemName: isScheduled ? "calendar.badge.checkmark" : "calendar.badge.plus")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(isScheduled ? KitchenStyle.green : KitchenStyle.muted)
+                    .frame(width: 34, height: 42)
+            }
+            .buttonStyle(.plain)
             Button(action: toggleSave) {
                 Image(systemName: isSaved ? "heart.fill" : "heart")
                     .font(.system(size: 17, weight: .medium))
                     .foregroundStyle(isSaved ? Color(red: 0.68, green: 0.3, blue: 0.26) : KitchenStyle.muted)
-                    .frame(width: 38, height: 42)
+                    .frame(width: 36, height: 42)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -352,18 +948,46 @@ private struct RecipeRow: View {
 
 private struct RecipeDetailView: View {
     let recipe: Recipe
+    let budgetCatalog: BudgetCatalog
+    let region: BudgetCatalog.Region
+    let store: BudgetCatalog.Store
+    let delivery: DeliveryServiceOption
+    let thrifty: Bool
     @Binding var savedIDs: String
+    @Binding var scheduledEntriesRaw: String
+    let whenSlot: String
     @State private var servings: Int
+    @State private var chosenSlot: String
 
-    init(recipe: Recipe, savedIDs: Binding<String>) {
+    init(
+        recipe: Recipe,
+        budgetCatalog: BudgetCatalog,
+        region: BudgetCatalog.Region,
+        store: BudgetCatalog.Store,
+        delivery: DeliveryServiceOption,
+        thrifty: Bool,
+        savedIDs: Binding<String>,
+        scheduledEntriesRaw: Binding<String>,
+        whenSlot: String
+    ) {
         self.recipe = recipe
+        self.budgetCatalog = budgetCatalog
+        self.region = region
+        self.store = store
+        self.delivery = delivery
+        self.thrifty = thrifty
         _savedIDs = savedIDs
+        _scheduledEntriesRaw = scheduledEntriesRaw
+        self.whenSlot = whenSlot
         _servings = State(initialValue: recipe.servings)
+        _chosenSlot = State(initialValue: ScheduleStorage.parse(scheduledEntriesRaw.wrappedValue)[recipe.id] ?? whenSlot)
     }
 
     private var saved: Bool { Set(savedIDs.split(separator: ",").map(String.init)).contains(recipe.id) }
+    private var isScheduled: Bool { ScheduleStorage.parse(scheduledEntriesRaw)[recipe.id] != nil }
 
     var body: some View {
+        let estCost = budgetCatalog.cost(for: recipe, region: region, store: store, delivery: delivery, servings: servings, thrifty: thrifty)
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
@@ -380,9 +1004,38 @@ private struct RecipeDetailView: View {
                             .font(.system(size: 14))
                             .lineSpacing(5)
                             .foregroundStyle(KitchenStyle.muted)
-                        Label("\(recipe.timeMinutes) min  ·  \(recipe.difficulty)", systemImage: "clock")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(KitchenStyle.green)
+                        HStack {
+                            Label("\(recipe.timeMinutes) min  ·  \(recipe.difficulty)", systemImage: "clock")
+                            Spacer()
+                            Text(String(format: "≈ $%.2f %@ (%@)", estCost, region.currency, store.name))
+                        }
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(KitchenStyle.green)
+
+                        HStack {
+                            Picker("Plan for", selection: $chosenSlot) {
+                                ForEach(ScheduleSlotOption.all) { slot in
+                                    Text(slot.shortLabel).tag(slot.id)
+                                }
+                            }
+                            .pickerStyle(.menu)
+                            Spacer()
+                            Button(isScheduled ? "Remove from Schedule" : "Schedule + Add to Cart") {
+                                var map = ScheduleStorage.parse(scheduledEntriesRaw)
+                                if map[recipe.id] != nil {
+                                    map.removeValue(forKey: recipe.id)
+                                } else {
+                                    map[recipe.id] = chosenSlot
+                                }
+                                scheduledEntriesRaw = ScheduleStorage.encode(map)
+                            }
+                            .font(.system(size: 12, weight: .bold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .foregroundStyle(.white)
+                            .background(KitchenStyle.green, in: Capsule())
+                            .buttonStyle(.plain)
+                        }
                     }
                     .padding(20)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -401,8 +1054,9 @@ private struct RecipeDetailView: View {
                     }
                     VStack(spacing: 0) {
                         ForEach(recipe.ingredients) { ingredient in
+                            let swap = thrifty ? BudgetCatalog.thriftySwaps[ingredient.name]?.swapName : nil
                             HStack(alignment: .firstTextBaseline) {
-                                Text(ingredient.name).foregroundStyle(KitchenStyle.ink)
+                                Text(swap ?? ingredient.name).foregroundStyle(KitchenStyle.ink)
                                 Spacer(minLength: 10)
                                 Text(formattedAmount(ingredient))
                                     .fontWeight(.semibold)

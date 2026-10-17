@@ -29,7 +29,7 @@ beyond_nav_bootstrap('Investor Brief');
         <h1>Useful apps.<span>A shared operating foundation.</span></h1>
         <div class="hero-copy">
             <p>BIT connects health, education, creator commerce and entertainment through Beyond ID. The next layer adds BIT OS and Jaguar, an in-development teaching-model capability designed to make the ecosystem's learning experiences more distinctive and useful.</p>
-            <div class="hero-actions"><a class="button" href="/os/">Explore BIT OS →</a><a class="button secondary" href="/app-store/">Try the apps</a></div>
+            <div class="hero-actions"><a class="button" href="/os/">Explore BIT OS →</a><a class="button secondary" href="/beyond-apps/">Beyond Apps</a></div>
         </div>
     </section>
     <section class="facts wrap" aria-label="Platform facts">

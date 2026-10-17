@@ -61,8 +61,18 @@ final class BabyNameStore: ObservableObject {
     var isCoupleConnected: Bool { Self.isScreenshotMode || memberToken != nil }
 
     func toggleFavorite(_ name: BabyName) {
-        if favorites.contains(name.id) { favorites.remove(name.id) } else { favorites.insert(name.id) }
+        let saving = !favorites.contains(name.id)
+        if saving {
+            favorites.insert(name.id)
+            choices[name.id] = .love
+        } else {
+            favorites.remove(name.id)
+            if choices[name.id] == .love { choices.removeValue(forKey: name.id) }
+        }
         defaults.set(Array(favorites), forKey: Key.favorites)
+        if let data = try? JSONEncoder().encode(choices) { defaults.set(data, forKey: Key.choices) }
+        guard isCoupleConnected, !Self.isScreenshotMode else { return }
+        Task { await saveCouplePick(name: name.name, decision: saving ? .love : .pass) }
     }
 
     func choose(_ choice: SwipeChoice, for name: BabyName) {
@@ -70,7 +80,7 @@ final class BabyNameStore: ObservableObject {
         if choice == .love { favorites.insert(name.id) }
         defaults.set(Array(favorites), forKey: Key.favorites)
         if let data = try? JSONEncoder().encode(choices) { defaults.set(data, forKey: Key.choices) }
-        guard isCoupleConnected else { return }
+        guard isCoupleConnected, !Self.isScreenshotMode else { return }
         Task { await saveCouplePick(name: name.name, decision: choice) }
     }
 
@@ -91,6 +101,10 @@ final class BabyNameStore: ObservableObject {
             self.coupleMemberCount = 1
             self.coupleStatus = "Invite your partner with this code."
         }
+        if isCoupleConnected {
+            await syncExistingChoices()
+            await refreshCoupleState()
+        }
     }
 
     func joinCoupleSpace(code: String) async {
@@ -102,13 +116,46 @@ final class BabyNameStore: ObservableObject {
             self.defaults.set(self.inviteCode, forKey: Key.inviteCode)
             self.coupleStatus = "Connected. Syncing your private picks."
         }
-        if isCoupleConnected { await refreshCoupleState() }
+        if isCoupleConnected {
+            await syncExistingChoices()
+            await refreshCoupleState()
+        }
+    }
+
+    func leaveCoupleSpace() {
+        Keychain.delete(for: "beyond.baby.coupleMemberToken")
+        inviteCode = ""
+        defaults.removeObject(forKey: Key.inviteCode)
+        coupleMemberCount = 0
+        partnerLikes = []
+        defaults.removeObject(forKey: Key.partnerLikes)
+        coupleStatus = "Create a private space or join your partner."
+    }
+
+    private func syncExistingChoices() async {
+        guard memberToken != nil else { return }
+        var picks: [String: String] = [:]
+        for (name, decision) in choices { picks[name] = decision.rawValue }
+        for name in favorites { picks[name] = SwipeChoice.love.rawValue }
+        guard !picks.isEmpty else { return }
+        await performCoupleRequest(action: "savePicks", payload: ["picks": picks]) { _ in }
     }
 
     func refreshCoupleState() async {
         guard memberToken != nil else { return }
         await performCoupleRequest(action: "state", payload: [:]) { response in
             self.coupleMemberCount = response["memberCount"] as? Int ?? 0
+            if let ownPicks = response["ownPicks"] as? [[String: Any]] {
+                for pick in ownPicks {
+                    guard let name = pick["name"] as? String,
+                          let rawDecision = pick["decision"] as? String,
+                          let decision = SwipeChoice(rawValue: rawDecision) else { continue }
+                    self.choices[name] = decision
+                    if decision == .love { self.favorites.insert(name) }
+                }
+                self.defaults.set(Array(self.favorites), forKey: Key.favorites)
+                if let data = try? JSONEncoder().encode(self.choices) { self.defaults.set(data, forKey: Key.choices) }
+            }
             let names = Set((response["matches"] as? [String] ?? []).map { $0.lowercased() })
             self.partnerLikes = Set(NameLibrary.all.filter { names.contains($0.name.lowercased()) }.map(\.id))
             self.defaults.set(Array(self.partnerLikes), forKey: Key.partnerLikes)
@@ -121,7 +168,7 @@ final class BabyNameStore: ObservableObject {
         await refreshCoupleState()
     }
 
-    private func performCoupleRequest(action: String, payload: [String: String], success: @escaping ([String: Any]) throws -> Void) async {
+    private func performCoupleRequest(action: String, payload: [String: Any], success: @escaping ([String: Any]) throws -> Void) async {
         isCoupleSyncing = true
         defer { isCoupleSyncing = false }
         do {
@@ -135,6 +182,9 @@ final class BabyNameStore: ObservableObject {
             let (data, urlResponse) = try await URLSession.shared.data(for: request)
             let response = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
             guard let http = urlResponse as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+                if (urlResponse as? HTTPURLResponse)?.statusCode == 401 {
+                    leaveCoupleSpace()
+                }
                 throw CoupleError.server(response["error"] as? String ?? "Could not sync Couple Mode")
             }
             try success(response)
@@ -161,9 +211,12 @@ private enum Keychain {
     }
     static func save(_ value: String, for key: String) throws {
         let data = Data(value.utf8)
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrAccount as String: key]
-        SecItemDelete(query as CFDictionary)
+        delete(for: key)
         let attributes: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrAccount as String: key, kSecValueData as String: data, kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
         guard SecItemAdd(attributes as CFDictionary, nil) == errSecSuccess else { throw CoupleError.server("Unable to secure your Couple Mode credential") }
+    }
+    static func delete(for key: String) {
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrAccount as String: key]
+        SecItemDelete(query as CFDictionary)
     }
 }

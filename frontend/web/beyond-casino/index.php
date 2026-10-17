@@ -14,7 +14,7 @@ beyond_nav_bootstrap('Beyond Casino');
   <link rel="stylesheet" href="assets/casino.css?v=20260721-1">
 </head>
 <body>
-<header class="top wrap"><a class="brand" href="/">BEYOND <span>OS</span></a><a class="back" href="/app-store/">App Store &rarr;</a></header>
+<header class="top wrap"><a class="brand" href="/">BEYOND <span>OS</span></a><a class="back" href="/beyond-apps/">Beyond Apps &rarr;</a></header>
 <main class="wrap">
   <section class="hero">
     <span class="eyebrow">BEYOND CASINO — SOCIAL PLAY</span>

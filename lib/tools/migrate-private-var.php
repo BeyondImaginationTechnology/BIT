@@ -36,6 +36,7 @@ $databases = [
     'learning-academy.sqlite' => 'db/learning-academy.sqlite',
     'data/beyond.sqlite' => 'db/beyond-french.sqlite',
     'beyond-baby-names/couples.sqlite' => 'db/beyond-baby-names.sqlite',
+    'beyond-health.sqlite' => 'db/beyond-health.sqlite',
 ];
 $files = [
     'data/africa-expansion.json' => 'data/daily-studio/africa-expansion.json',

@@ -33,7 +33,7 @@ ${StrLoc}
 !define WEBVIEW2APPGUID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
 !define MANUFACTURER "Beyond Imagination Technology"
-!define PRODUCTNAME "Jaguar Workspace"
+!define PRODUCTNAME "Beyond-1 Workspace"
 !define VERSION "1.0.0"
 !define VERSIONWITHBUILD "1.0.0.0"
 !define HOMEPAGE ""
@@ -62,7 +62,7 @@ ${StrLoc}
 !define MANUKEY "Software\${MANUFACTURER}"
 !define MANUPRODUCTKEY "${MANUKEY}\${PRODUCTNAME}"
 !define UNINSTALLERSIGNCOMMAND ""
-!define ESTIMATEDSIZE "21630"
+!define ESTIMATEDSIZE "21636"
 !define STARTMENUFOLDER ""
 
 Var PassiveMode

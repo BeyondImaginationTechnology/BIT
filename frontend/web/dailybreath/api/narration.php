@@ -12,6 +12,7 @@ if (is_file($snInclude)) require_once $snInclude;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
+header('Access-Control-Allow-Origin: *');
 
 function dailybreath_narration_reply(array $payload, int $status = 200): never
 {
@@ -107,7 +108,9 @@ try {
         dailybreath_narration_reply(['ok'=>false,'error'=>'Today’s reading changed. Refresh the reading and try again.'], 409);
     }
     $cached = dailybreath_audio_for_script($pdo, $date, $tradition, $locale, $script);
-    $origin = 'https://beyondimagination.co.technology';
+    $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+    $isLocal = $host === '' || in_array($host, ['localhost', '127.0.0.1'], true) || str_contains($host, 'localhost:') || str_ends_with($host, '.local');
+    $origin = $isLocal ? '' : 'https://beyondimagination.co.technology';
     if ($cached) {
         dailybreath_narration_reply([
             'ok'=>true,

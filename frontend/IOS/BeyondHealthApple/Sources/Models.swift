@@ -1,11 +1,22 @@
 import Foundation
 
-struct FamilyMember: Identifiable, Hashable {
-    let id: String
-    let name: String
-    let relationship: String
-    let ageSummary: String
-    let accent: HealthAccent
+enum HealthAccent: String, CaseIterable, Identifiable, Codable, Hashable {
+    case teal
+    case gold
+    case rose
+    case sky
+    case leaf
+    case lavender
+
+    var id: String { rawValue }
+}
+
+struct FamilyMember: Identifiable, Codable, Hashable {
+    var id: String
+    var name: String
+    var relationship: String
+    var ageSummary: String
+    var accent: HealthAccent
 
     static let seed: [FamilyMember] = [
         FamilyMember(id: "mia", name: "Mia", relationship: "You", ageSummary: "Adult", accent: .teal),
@@ -14,14 +25,7 @@ struct FamilyMember: Identifiable, Hashable {
     ]
 }
 
-enum HealthAccent: String, Hashable {
-    case teal
-    case gold
-    case rose
-    case sky
-}
-
-enum HealthCategory: String, CaseIterable, Identifiable, Hashable {
+enum HealthCategory: String, CaseIterable, Identifiable, Codable, Hashable {
     case body = "Body"
     case food = "Food"
     case sleep = "Sleep"
@@ -45,16 +49,17 @@ enum HealthCategory: String, CaseIterable, Identifiable, Hashable {
     }
 }
 
-struct HealthLogEntry: Identifiable, Hashable {
-    let id: UUID
-    let memberID: String
-    let date: Date
-    let category: HealthCategory
-    let title: String
-    let detail: String
-    let attachmentLabel: String?
+struct HealthLogEntry: Identifiable, Codable, Hashable {
+    var id: UUID
+    var memberID: String
+    var date: Date
+    var category: HealthCategory
+    var title: String
+    var detail: String
+    var attachmentLabel: String?
+    var metrics: [String: Double]?
 
-    init(id: UUID = UUID(), memberID: String, date: Date, category: HealthCategory, title: String, detail: String, attachmentLabel: String? = nil) {
+    init(id: UUID = UUID(), memberID: String, date: Date, category: HealthCategory, title: String, detail: String, attachmentLabel: String? = nil, metrics: [String: Double]? = nil) {
         self.id = id
         self.memberID = memberID
         self.date = date
@@ -62,24 +67,54 @@ struct HealthLogEntry: Identifiable, Hashable {
         self.title = title
         self.detail = detail
         self.attachmentLabel = attachmentLabel
+        self.metrics = metrics
     }
 }
 
-struct RoutineItem: Identifiable, Hashable {
-    let id: String
-    let memberID: String
-    let title: String
-    let category: HealthCategory
-    let dueTime: String
+struct RoutineItem: Identifiable, Codable, Hashable {
+    var id: String
+    var memberID: String
+    var title: String
+    var category: HealthCategory
+    var dueTime: String
     var isComplete: Bool
 }
 
-struct WorkoutRecommendation: Identifiable, Hashable {
-    let id: String
-    let memberID: String
-    let title: String
-    let durationMinutes: Int
-    let intensity: String
-    let reason: String
-    let moves: [String]
+struct WorkoutRecommendation: Identifiable, Codable, Hashable {
+    var id: String
+    var memberID: String
+    var title: String
+    var durationMinutes: Int
+    var intensity: String
+    var reason: String
+    var moves: [String]
+}
+
+struct DailyCheckin: Identifiable, Codable, Hashable {
+    var id: UUID
+    var memberID: String
+    var date: Date
+    var mood: String
+    var energy: Int // 1-5
+    var stress: Int // 1-5
+    var sleepRating: Int // 1-5
+    var note: String?
+
+    init(id: UUID = UUID(), memberID: String, date: Date = .now, mood: String, energy: Int, stress: Int, sleepRating: Int, note: String? = nil) {
+        self.id = id
+        self.memberID = memberID
+        self.date = date
+        self.mood = mood
+        self.energy = energy
+        self.stress = stress
+        self.sleepRating = sleepRating
+        self.note = note
+    }
+}
+
+struct WaterLogState: Codable, Hashable {
+    var dayGlasses: Int
+    var overnightGlasses: Int
+
+    var total: Int { dayGlasses + overnightGlasses }
 }

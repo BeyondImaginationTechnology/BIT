@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { TopBar } from './components/TopBar';
 import { FileExplorer } from './components/FileExplorer';
 import { CodeEditor } from './components/CodeEditor';
@@ -6,7 +6,7 @@ import { AISidebar } from './components/AISidebar';
 import { TerminalPanel } from './components/TerminalPanel';
 import { StatusBar } from './components/StatusBar';
 import { SaveAsModal } from './components/SaveAsModal';
-import { FileNode, EditorTab, getLanguageFromPath } from './types/workspace';
+import { FileNode, EditorTab, ContextFile, getLanguageFromPath } from './types/workspace';
 import {
   createSampleProject,
   pickFolderDialog,
@@ -14,6 +14,48 @@ import {
   readTextFile,
   writeTextFile,
 } from './services/tauriFs';
+
+const EXT_FOR_LANGUAGE: Record<string, string> = {
+  typescript: 'ts',
+  ts: 'ts',
+  tsx: 'tsx',
+  javascript: 'js',
+  js: 'js',
+  jsx: 'jsx',
+  php: 'php',
+  python: 'py',
+  py: 'py',
+  rust: 'rs',
+  rs: 'rs',
+  html: 'html',
+  css: 'css',
+  json: 'json',
+  markdown: 'md',
+  md: 'md',
+  sql: 'sql',
+  yaml: 'yml',
+  yml: 'yml',
+  shell: 'sh',
+  bash: 'sh',
+  sh: 'sh',
+};
+
+function collectTreeFiles(nodes: FileNode[]): ContextFile[] {
+  const result: ContextFile[] = [];
+  for (const node of nodes) {
+    if (node.isFolder && node.children) {
+      result.push(...collectTreeFiles(node.children));
+    } else if (!node.isFolder && node.content) {
+      result.push({
+        path: node.path,
+        name: node.name,
+        content: node.content,
+        language: getLanguageFromPath(node.path),
+      });
+    }
+  }
+  return result;
+}
 
 export const App: React.FC = () => {
   const [currentFolder, setCurrentFolder] = useState<string>('');
@@ -24,19 +66,18 @@ export const App: React.FC = () => {
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState<boolean>(true);
   const [cursorPos, setCursorPos] = useState({ line: 1, column: 1 });
   const [isSaveAsOpen, setIsSaveAsOpen] = useState<boolean>(false);
+  const [pendingTerminalCommand, setPendingTerminalCommand] = useState<{
+    id: string;
+    command: string;
+  } | null>(null);
 
-  // Consumer initialization: Load user's saved workspace or start with clean welcome screen
   useEffect(() => {
     async function initWorkspace() {
       const savedFolder = localStorage.getItem('jaguar_active_workspace_folder');
       if (savedFolder) {
         setCurrentFolder(savedFolder);
         const realTree = await readDirectoryTree(savedFolder);
-        if (realTree && realTree.length > 0) {
-          setFileTree(realTree);
-        } else {
-          setFileTree([]);
-        }
+        setFileTree(realTree && realTree.length > 0 ? realTree : []);
       } else {
         setCurrentFolder('');
         setFileTree([]);
@@ -45,7 +86,7 @@ export const App: React.FC = () => {
       const overviewTab: EditorTab = {
         id: 'overview-tab',
         path: 'overview://runtime',
-        name: 'Overview ⚡',
+        name: 'Jaguar Adapter ⚡',
         content: '',
         savedContent: '',
         language: 'plaintext',
@@ -72,6 +113,15 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleRefreshTree = async () => {
+    if (currentFolder) {
+      const treeNodes = await readDirectoryTree(currentFolder);
+      setFileTree(treeNodes.length > 0 ? treeNodes : []);
+    } else {
+      handleLoadSampleProject();
+    }
+  };
+
   const handleLoadSampleProject = () => {
     const sample = createSampleProject();
     setCurrentFolder(sample.rootPath);
@@ -88,7 +138,7 @@ export const App: React.FC = () => {
     const overviewTab: EditorTab = {
       id: 'overview-tab',
       path: 'overview://runtime',
-      name: 'Overview ⚡',
+      name: 'Jaguar Adapter ⚡',
       content: '',
       savedContent: '',
       language: 'plaintext',
@@ -110,7 +160,13 @@ export const App: React.FC = () => {
         return;
       }
     }
-    handleLoadSampleProject();
+    const sample = createSampleProject();
+    setCurrentFolder(sample.rootPath);
+    setFileTree(sample.tree);
+    const firstSampleFile = sample.tree[0]?.children?.[0];
+    if (firstSampleFile) {
+      handleOpenFile(firstSampleFile);
+    }
   };
 
   const handleOpenFile = async (file: FileNode) => {
@@ -123,7 +179,7 @@ export const App: React.FC = () => {
     }
 
     let initialContent = file.content;
-    if (!initialContent) {
+    if (initialContent === undefined) {
       try {
         initialContent = await readTextFile(file.path);
       } catch (e) {
@@ -145,6 +201,103 @@ export const App: React.FC = () => {
 
     setTabs((prev) => [...prev, newTab]);
     setActiveTabId(newTab.id);
+  };
+
+  const handleCreateNewFile = async (fileNameInput?: string) => {
+    const baseFolder = currentFolder || 'C:\\Projects\\beyond-1-workspace';
+    const count = tabs.filter((t) => !t.isOverview).length + 1;
+    const cleanName = (fileNameInput || `untitled-${count}.ts`).trim();
+    const fullPath = `${baseFolder}\\${cleanName}`;
+
+    const initialContent = `// ${cleanName} — Created in Beyond-1 Workspace\n`;
+    try {
+      if (currentFolder) {
+        await writeTextFile(fullPath, initialContent);
+      }
+    } catch {
+      // Allow in-memory creation even if disk write fails
+    }
+
+    const newNode: FileNode = {
+      id: `file-${Date.now()}`,
+      name: cleanName,
+      path: fullPath,
+      isFolder: false,
+      extension: `.${cleanName.split('.').pop() || 'ts'}`,
+      content: initialContent,
+    };
+
+    setFileTree((prev) => [...prev, newNode]);
+    const newTab: EditorTab = {
+      id: Date.now().toString(),
+      path: fullPath,
+      name: cleanName,
+      content: initialContent,
+      savedContent: initialContent,
+      language: getLanguageFromPath(fullPath),
+      isDirty: false,
+      cursorLine: 1,
+      cursorColumn: 1,
+    };
+    setTabs((prev) => [...prev, newTab]);
+    setActiveTabId(newTab.id);
+  };
+
+  const handleApplyCodeToEditor = (code: string) => {
+    if (!activeTabId) return;
+    const active = tabs.find((t) => t.id === activeTabId);
+    if (!active || active.isOverview) {
+      handleCreateFileFromCode(code, 'ts');
+      return;
+    }
+
+    setTabs((prev) =>
+      prev.map((tab) => {
+        if (tab.id === activeTabId) {
+          return {
+            ...tab,
+            content: code,
+            isDirty: code !== tab.savedContent,
+          };
+        }
+        return tab;
+      })
+    );
+  };
+
+  const handleCreateFileFromCode = (code: string, language?: string) => {
+    const ext = (language && EXT_FOR_LANGUAGE[language.toLowerCase()]) || 'ts';
+    const baseFolder = currentFolder || 'C:\\Projects\\beyond-1-workspace';
+    const snippetName = `jaguar-snippet-${tabs.length}.${ext}`;
+    const fullPath = `${baseFolder}\\${snippetName}`;
+
+    const newTab: EditorTab = {
+      id: `tab-${Date.now()}`,
+      path: fullPath,
+      name: snippetName,
+      content: code,
+      savedContent: '',
+      language: getLanguageFromPath(fullPath),
+      isDirty: true,
+      cursorLine: 1,
+      cursorColumn: 1,
+    };
+
+    setTabs((prev) => [...prev, newTab]);
+    setActiveTabId(newTab.id);
+  };
+
+  const handleRunCommandInTerminal = (command: string) => {
+    setIsTerminalOpen(true);
+    const firstLine =
+      command
+        .split('\n')
+        .map((l) => l.trim())
+        .find((l) => l && !l.startsWith('#')) || command.trim();
+    setPendingTerminalCommand({
+      id: Date.now().toString(),
+      command: firstLine,
+    });
   };
 
   const handleSelectTab = (tabId: string) => {
@@ -281,6 +434,9 @@ export const App: React.FC = () => {
       } else if (isCtrl && e.key.toLowerCase() === 's') {
         e.preventDefault();
         handleSaveCurrentFile();
+      } else if (isCtrl && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        handleCreateNewFile();
       } else if (isCtrl && e.key.toLowerCase() === 'w') {
         e.preventDefault();
         if (activeTabId && tabs.length > 1) handleCloseTab(activeTabId);
@@ -292,9 +448,29 @@ export const App: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeTabId, fileTree, tabs]);
+  }, [activeTabId, fileTree, tabs, currentFolder]);
 
   const activeTab = tabs.find((t) => t.id === activeTabId);
+
+  const availableFiles = useMemo<ContextFile[]>(() => {
+    const map = new Map<string, ContextFile>();
+    for (const tab of tabs) {
+      if (!tab.isOverview && tab.content) {
+        map.set(tab.path, {
+          path: tab.path,
+          name: tab.name,
+          content: tab.content,
+          language: tab.language,
+        });
+      }
+    }
+    for (const treeFile of collectTreeFiles(fileTree)) {
+      if (!map.has(treeFile.path)) {
+        map.set(treeFile.path, treeFile);
+      }
+    }
+    return Array.from(map.values());
+  }, [tabs, fileTree]);
 
   return (
     <div className="h-screen w-screen flex flex-col bg-[#0b0f19] text-[#e2e8f0] overflow-hidden font-sans select-none">
@@ -302,6 +478,7 @@ export const App: React.FC = () => {
       <TopBar
         currentFolder={currentFolder}
         onOpenFolder={handleOpenFolder}
+        onNewFile={() => handleCreateNewFile()}
         onSaveCurrentFile={handleSaveCurrentFile}
         onSaveAsCurrentFile={handleSaveAsCurrentFile}
         onOpenOverview={handleOpenOverview}
@@ -320,6 +497,8 @@ export const App: React.FC = () => {
           activeFilePath={activeTab?.path}
           onSelectFile={handleOpenFile}
           onOpenFolder={handleOpenFolder}
+          onRefreshTree={handleRefreshTree}
+          onCreateNewFile={(name) => handleCreateNewFile(name)}
         />
 
         <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
@@ -337,11 +516,18 @@ export const App: React.FC = () => {
             workingDir={currentFolder}
             isOpen={isTerminalOpen}
             onToggle={() => setIsTerminalOpen(!isTerminalOpen)}
+            pendingCommand={pendingTerminalCommand}
+            onCommandConsumed={() => setPendingTerminalCommand(null)}
           />
         </div>
 
         <AISidebar
-          activeFileName={activeTab?.name}
+          activeFileName={activeTab?.isOverview ? undefined : activeTab?.name}
+          activeFileContent={activeTab?.isOverview ? undefined : activeTab?.content}
+          availableFiles={availableFiles}
+          onApplyCodeToEditor={handleApplyCodeToEditor}
+          onCreateFileFromCode={handleCreateFileFromCode}
+          onRunCommandInTerminal={handleRunCommandInTerminal}
           isOpen={isAiSidebarOpen}
           onClose={() => setIsAiSidebarOpen(false)}
         />
@@ -370,3 +556,4 @@ export const App: React.FC = () => {
     </div>
   );
 };
+

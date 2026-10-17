@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Grégoire J. Rosier - Web Designer Resume</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.42in 0.5in;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1a1a1a;
+    background: #ffffff;
+    line-height: 1.33;
+    font-size: 8.7pt;
+  }
+  a {
+    color: #1d4ed8;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .name {
+    font-size: 18pt;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #0f172a;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .subtitle {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #2563eb;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 3.5px;
+  }
+  .contact-info, .links {
+    font-size: 8.3pt;
+    color: #4b5563;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    line-height: 1.25;
+  }
+  .contact-info span:not(:last-child)::after,
+  .links span:not(:last-child)::after {
+    content: "|";
+    margin-left: 10px;
+    color: #cbd5e1;
+  }
+
+  .section {
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 9.2pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #0f172a;
+    border-bottom: 1.4px solid #0f172a;
+    padding-bottom: 1.5px;
+    margin-bottom: 5px;
+  }
+  .profile-text {
+    font-size: 8.5pt;
+    text-align: justify;
+    color: #334155;
+    line-height: 1.35;
+  }
+
+  .skills-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5px;
+  }
+  .skill-item {
+    font-size: 8.4pt;
+    line-height: 1.3;
+    color: #334155;
+  }
+  .skill-label {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .cert-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5px 12px;
+  }
+  .cert-item {
+    font-size: 8.2pt;
+    color: #334155;
+    line-height: 1.28;
+  }
+  .cert-title {
+    font-weight: 600;
+    color: #0f172a;
+  }
+  .cert-issuer {
+    color: #64748b;
+    font-size: 7.8pt;
+  }
+
+  .experience-block {
+    margin-bottom: 7px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+  .job-title {
+    font-size: 8.9pt;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .company {
+    color: #2563eb;
+    font-weight: 600;
+  }
+  .job-meta {
+    font-size: 8.2pt;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  ul.bullet-list {
+    margin-left: 15px;
+    list-style-type: disc;
+  }
+  ul.bullet-list li {
+    font-size: 8.4pt;
+    color: #334155;
+    margin-bottom: 2px;
+    line-height: 1.32;
+  }
+
+  .project-item {
+    margin-bottom: 5px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .project-title {
+    font-size: 8.6pt;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .project-tagline {
+    font-weight: 500;
+    color: #64748b;
+    font-size: 8.1pt;
+  }
+
+  .edu-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.4pt;
+    margin-bottom: 2.5px;
+  }
+  .edu-degree {
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .edu-school {
+    color: #334155;
+  }
+  .edu-meta {
+    font-weight: 500;
+    color: #64748b;
+  }
+</style>
+</head>
+<body>
+
+  <header class="header">
+    <h1 class="name">Grégoire J. Rosier</h1>
+    <div class="subtitle">Web Designer & UI/UX Developer | Front-End & Cloud Specialist</div>
+    <div class="contact-info">
+      <span>Nanaimo, BC</span>
+      <span>(613) 304-7810</span>
+      <span><a href="mailto:rosiergreg@gmail.com">rosiergreg@gmail.com</a></span>
+    </div>
+    <div class="links">
+      <span>Portfolio: <a href="https://beyondimagination.co.technology">beyondimagination.co.technology</a></span>
+      <span>GitHub: <a href="https://github.com/BeyondImaginationTechnology">github.com/BeyondImaginationTechnology</a></span>
+      <span>LinkedIn: <a href="https://linkedin.com">linkedin.com/in/gregoirerosier</a></span>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="section-title">Professional Profile</div>
+    <p class="profile-text">
+      Versatile, user-focused <strong>Web Designer & Front-End Developer</strong> with over a decade of hands-on experience designing and deploying interactive, high-performance web applications, responsive digital platforms, and mobile-first products. Combines strong visual design sensibilities with modern full-stack engineering, specializing in <strong>TypeScript</strong>, <strong>React</strong>, <strong>Node.js</strong>, <strong>Python</strong>, and <strong>PostgreSQL</strong>. Proven track record architecting cohesive web ecosystems (BIT OS), social platforms, streaming interfaces, and creator tools backed by robust multi-cloud solutions across <strong>AWS</strong>, <strong>Microsoft Azure</strong>, and <strong>Google Cloud Platform (GCP)</strong>. Experienced in end-to-end product delivery through entrepreneurial leadership and successful client contracts on platforms including Upwork. Committed to mobile-first usability, design systems, semantic HTML5/CSS3, and WCAG accessibility standards.
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="section-title">Core Technical & Design Expertise</div>
+    <div class="skills-grid">
+      <div class="skill-item">
+        <span class="skill-label">Web & UI/UX Design:</span> Responsive Web Design (RWD), Mobile-First UI, Wireframing & Prototyping, Design Systems, Reusable Component Architecture, Typography & Color Harmony, User Flows, Accessibility (WCAG 2.1 AA), Cross-Browser Compatibility.
+      </div>
+      <div class="skill-item">
+        <span class="skill-label">Front-End Development:</span> TypeScript, React.js, JavaScript (ES6+), Modern HTML5, CSS3/SCSS, Tailwind CSS, Responsive Grids/Flexbox, DOM Manipulation, Single Page Applications (SPAs).
+      </div>
+      <div class="skill-item">
+        <span class="skill-label">Back-End & Databases:</span> Node.js, Express, Python (FastAPI/Flask/Automation Scripts), PostgreSQL, SQL/MySQL, RESTful APIs, JSON, Authentication (OAuth 2.0, JWT).
+      </div>
+      <div class="skill-item">
+        <span class="skill-label">Cloud Services & DevOps:</span> Amazon Web Services (AWS - S3, CloudFront, Lambda), Microsoft Azure (App Services, Blob Storage), Google Cloud Platform (GCP - Cloud Run, Firebase, Identity), Git/GitHub CI/CD, Linux / Apache / cPanel.
+      </div>
+      <div class="skill-item">
+        <span class="skill-label">Tools & Integrations:</span> Figma wireframing concepts, Stripe Payment Gateways, Google APIs, AI Media APIs, Text-to-Speech (TTS), Postman, phpMyAdmin.
+      </div>
+      <div class="skill-item">
+        <span class="skill-label">Languages:</span> English (Fluent), French (Bilingual), Haitian Creole (Fluent), Spanish (Basic).
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">LinkedIn Course Certifications & Credentials</div>
+    <div class="cert-grid">
+      <div class="cert-item">
+        <span class="cert-title">• React.js:</span> Building Modern Web Applications & Components <span class="cert-issuer">— LinkedIn Learning</span>
+      </div>
+      <div class="cert-item">
+        <span class="cert-title">• TypeScript:</span> Type-Safe & Scalable Web Development <span class="cert-issuer">— LinkedIn Learning</span>
+      </div>
+      <div class="cert-item">
+        <span class="cert-title">• Node.js & Express:</span> Scalable REST APIs & Backends <span class="cert-issuer">— LinkedIn Learning</span>
+      </div>
+      <div class="cert-item">
+        <span class="cert-title">• PostgreSQL:</span> Relational Database Design & Schema Modeling <span class="cert-issuer">— LinkedIn Learning</span>
+      </div>
+      <div class="cert-item">
+        <span class="cert-title">• Python:</span> Scripting, Web Development & Automated Workflows <span class="cert-issuer">— LinkedIn Learning</span>
+      </div>
+      <div class="cert-item">
+        <span class="cert-title">• Cloud Architecture:</span> Solutions with AWS, Azure & GCP <span class="cert-issuer">— LinkedIn Learning</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">Professional & Contract Experience</div>
+
+    <div class="experience-block">
+      <div class="job-header">
+        <div class="job-title">Founder & Lead Web Designer / Front-End Developer <span class="company">| Beyond Imagination Corp. Technology</span></div>
+        <div class="job-meta">Nanaimo, BC | 2019 – Present</div>
+      </div>
+      <ul class="bullet-list">
+        <li>Architected and designed visual identity, UI design systems, and responsive front-end for <strong>BIT OS</strong> (os.beyondimagination.co.technology), a connected multi-product web ecosystem featuring unified single-sign-on (Beyond ID) and user dashboards.</li>
+        <li>Engineered reusable, modular UI components utilizing <strong>React</strong> and <strong>TypeScript</strong>, accelerating front-end deployment cycles across new sub-platforms by 40%.</li>
+        <li>Built mobile-first layouts with clean typography, fluid CSS layouts, and accessible navigation patterns, ensuring cross-device responsiveness.</li>
+        <li>Developed and integrated backend REST APIs using <strong>Node.js</strong>, <strong>Python</strong>, and <strong>PostgreSQL</strong> to power live authentication, dynamic forms, and multilingual content management.</li>
+        <li>Leveraged cloud services across <strong>AWS</strong> (S3, CloudFront), <strong>Azure</strong> (Blob storage), and <strong>Google Cloud</strong> (Firebase / Google Auth) for high-performance asset delivery and uptime.</li>
+        <li>Led full-cycle product design from wireframes and interactive mockups to production code, cross-browser QA, and performance optimization.</li>
+        <li>Integrated third-party APIs including Stripe payment flows, Google OAuth sign-in, SMTP notifications, and AI-assisted multimedia tools.</li>
+      </ul>
+    </div>
+
+    <div class="experience-block">
+      <div class="job-header">
+        <div class="job-title">Lead Developer <span class="company">| The Motive (Social App)</span></div>
+        <div class="job-meta">Remote / Contract | 2019 – 2020</div>
+      </div>
+      <ul class="bullet-list">
+        <li>Spearheaded front-end design and core application architecture for a community-driven social networking platform, designing interactive feed views, user engagement workflows, and media sharing modules.</li>
+        <li>Engineered responsive UI components, robust client-side state handling, and integrated RESTful endpoints for real-time messaging, user profiles, and event discovery.</li>
+        <li>Collaborated closely with stakeholders to refine user journeys, eliminate onboarding friction, and optimize cross-device performance.</li>
+      </ul>
+    </div>
+
+    <div class="experience-block">
+      <div class="job-header">
+        <div class="job-title">Lead iOS & Mobile Developer <span class="company">| Sounds of Ottawa</span></div>
+        <div class="job-meta">Ottawa, ON / Contract | 2018</div>
+      </div>
+      <ul class="bullet-list">
+        <li>Designed and engineered mobile application interfaces for Ottawa's local music discovery platform, creating intuitive audio player controls and rich visual media guides.</li>
+        <li>Implemented streaming audio API integrations, offline caching strategies, responsive event directories, and interactive venue mapping.</li>
+        <li>Partnered with local artists and promoters to translate brand guidelines into a polished, mobile-first user experience.</li>
+      </ul>
+    </div>
+
+    <div class="experience-block">
+      <div class="job-header">
+        <div class="job-title">Bilingual Technical Support Specialist <span class="company">| H Media / Outlook Mobile</span></div>
+        <div class="job-meta">Remote / Contract | 2017</div>
+      </div>
+      <ul class="bullet-list">
+        <li>Provided tier-2 bilingual (English/French) technical support and diagnostics for Outlook mobile app deployments across diverse enterprise client ecosystems.</li>
+        <li>Investigated and resolved complex client-side issues involving IMAP/Exchange sync protocols, mobile rendering edge-cases, device-specific formatting discrepancies, and account authentication.</li>
+        <li>Synthesized customer feedback and recurring bug patterns to produce technical knowledge-base documentation for engineering teams.</li>
+      </ul>
+    </div>
+
+    <div class="experience-block">
+      <div class="job-header">
+        <div class="job-title">Lead Hybrid App Developer <span class="company">| Metime (Wellness App — Upwork.com)</span></div>
+        <div class="job-meta">Upwork / Contract | 2016</div>
+      </div>
+      <ul class="bullet-list">
+        <li>Led front-end UI design and hybrid mobile/web application development for a wellness-focused lifestyle app, designing distraction-free wellness tracking dashboards and routine planners.</li>
+        <li>Built modular, accessible user interface components with smooth micro-interactions, responsive form inputs, and automated activity reminders.</li>
+        <li>Delivered complete project milestones on time via Upwork, earning 5-star client feedback for technical communication, design execution, and reliable delivery.</li>
+      </ul>
+    </div>
+
+  </section>
+
+  <section class="section">
+    <div class="section-title">Current Projects</div>
+    
+    <div class="project-item">
+      <div class="project-title">BIT OS & Beyond ID <span class="project-tagline">| Shared Identity & Application Ecosystem</span></div>
+      <ul class="bullet-list">
+        <li>Designed intuitive user onboarding, verification flows, unified navigation, and dashboard layouts connecting multiple digital services.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-title">Beyond TV <span class="project-tagline">| Mobile-First Streaming Web App</span></div>
+      <ul class="bullet-list">
+        <li>Crafted an engaging, responsive streaming interface with dark-mode aesthetic, electronic program guides (EPG), and fluid playback fallbacks.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-title">Beyond Tattoo <span class="project-tagline">| Digital Creator Platform</span></div>
+      <ul class="bullet-list">
+        <li>Designed interactive client-facing tooling for automated stencil generation, real-time vector previews, catalog filtering, and print-ready downloads.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-title">Beyond Catering <span class="project-tagline">| E-Commerce & Hospitality Web App</span></div>
+      <ul class="bullet-list">
+        <li>Designed conversion-optimized storefronts with interactive menus, order customization modals, Stripe cart checkout, and vendor portals.</li>
+      </ul>
+    </div>
+
+    <div class="project-item">
+      <div class="project-title">Daily Breath & Beyond French <span class="project-tagline">| Educational & Wellness Applications</span></div>
+      <ul class="bullet-list">
+        <li>Built minimalist, distraction-free educational reading/listening interfaces with multilingual narration, audio players, and lesson cards.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">Additional Professional Experience</div>
+    <ul class="bullet-list">
+      <li><strong>Bell (The Source)</strong> — <em>Key Holder / Sales Associate</em> (2018 – 2019): Delivered technical consultations and product demonstrations for consumer electronics and mobile devices.</li>
+      <li><strong>Operations & Customer Service Roles</strong> (Budget, COBS Bread, Home Depot, Sobeys, Winners) (2014 – 2025): Maintained high standards in customer satisfaction, inventory management, and fast-paced team execution.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-title">Education & Credentials</div>
+    <div class="edu-item">
+      <div><span class="edu-degree">Bachelor of Design in Graphic Design</span> — <span class="edu-school">Vancouver Island University (VIU)</span></div>
+      <div class="edu-meta">Nanaimo, BC | Starting Jan 2027</div>
+    </div>
+    <div class="edu-item">
+      <div><span class="edu-degree">Graduate Diploma in Mobile App Design & Development</span> — <span class="edu-school">Algonquin College</span></div>
+      <div class="edu-meta">Ottawa, ON</div>
+    </div>
+    <div class="edu-item">
+      <div><span class="edu-degree">High School Diploma</span> — <span class="edu-school">Franco-Cité École Secondaire Catholique</span></div>
+      <div class="edu-meta">Ottawa, ON</div>
+    </div>
+    <div class="edu-item">
+      <div><span class="edu-degree">Sell It Right BC Certification</span> — <span class="edu-school">Province of British Columbia</span></div>
+      <div class="edu-meta">British Columbia</div>
+    </div>
+  </section>
+
+</body>
+</html>

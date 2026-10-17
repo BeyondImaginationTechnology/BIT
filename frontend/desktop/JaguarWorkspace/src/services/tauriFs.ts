@@ -13,7 +13,7 @@ export async function pickFolderDialog(): Promise<string | null> {
       const selected = await open({
         directory: true,
         multiple: false,
-        title: 'Select Project Folder for Jaguar Workspace',
+        title: 'Select Project Folder for Beyond-1 Workspace',
       });
       return typeof selected === 'string' ? selected : null;
     } catch (e) {
@@ -70,7 +70,7 @@ export async function writeTextFile(path: string, content: string): Promise<bool
 }
 
 export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
-  const rootPath = 'C:\\Projects\\jaguar-sample-project';
+  const rootPath = 'C:\\Projects\\beyond-1-workspace';
   const tree: FileNode[] = [
     {
       id: '1',
@@ -84,7 +84,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
           path: `${rootPath}\\src\\index.ts`,
           isFolder: false,
           extension: '.ts',
-          content: `// Jaguar Workspace - Sample TypeScript File\nimport { JaguarAgent } from './agent';\n\nconsole.log('Initializing Jaguar Workspace...');\nconst agent = new JaguarAgent({ model: 'llama-3-local' });\nagent.start();\n`,
+          content: `// Beyond-1 Workspace — Sample TypeScript Entry\nimport { JaguarRuntimeAdapter } from './agent';\n\nconsole.log('Initializing Beyond-1 Workspace...');\nconst adapter = new JaguarRuntimeAdapter({ model: 'llama-3.1-8b-jaguar-lora', endpoint: 'http://127.0.0.1:8088' });\nadapter.connect();\n`,
         },
         {
           id: '1-2',
@@ -92,7 +92,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
           path: `${rootPath}\\src\\agent.ts`,
           isFolder: false,
           extension: '.ts',
-          content: `export interface AgentConfig {\n  model: string;\n}\n\nexport class JaguarAgent {\n  constructor(private config: AgentConfig) {}\n\n  public start(): void {\n    console.log(\`Jaguar Agent active with model: \${this.config.model}\`);\n  }\n}\n`,
+          content: `export interface AdapterConfig {\n  model: string;\n  endpoint: string;\n}\n\nexport class JaguarRuntimeAdapter {\n  constructor(private config: AdapterConfig) {}\n\n  public connect(): void {\n    console.log(\`Jaguar Runtime Adapter active: \${this.config.model} @ \${this.config.endpoint}\`);\n  }\n}\n`,
         },
         {
           id: '1-3',
@@ -100,7 +100,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
           path: `${rootPath}\\src\\App.tsx`,
           isFolder: false,
           extension: '.tsx',
-          content: `import React from 'react';\n\nexport const App: React.FC = () => {\n  return (\n    <div className="workspace">\n      <h1>Welcome to Jaguar Workspace</h1>\n    </div>\n  );\n};\n`,
+          content: `import React from 'react';\n\nexport const App: React.FC = () => {\n  return (\n    <div className="workspace">\n      <h1>Welcome to Beyond-1 Workspace</h1>\n      <p>Powered by the Jaguar Runtime Adapter</p>\n    </div>\n  );\n};\n`,
         },
         {
           id: '1-4',
@@ -108,7 +108,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
           path: `${rootPath}\\src\\styles.css`,
           isFolder: false,
           extension: '.css',
-          content: `/* Dark Jaguar UI Tokens */\n:root {\n  --jaguar-bg: #0b0f19;\n  --jaguar-amber: #f59e0b;\n}\n\nbody {\n  background-color: var(--jaguar-bg);\n  color: #e2e8f0;\n}\n`,
+          content: `/* Beyond-1 Workspace Tokens */\n:root {\n  --beyond1-bg: #0b0f19;\n  --jaguar-amber: #f59e0b;\n}\n\nbody {\n  background-color: var(--beyond1-bg);\n  color: #e2e8f0;\n}\n`,
         },
       ],
     },
@@ -124,7 +124,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
           path: `${rootPath}\\api\\jaguar.php`,
           isFolder: false,
           extension: '.php',
-          content: `<?php\ndeclare(strict_types=1);\nheader('Content-Type: application/json; charset=utf-8');\n\n$payload = json_decode((string)file_get_contents('php://input'), true);\n$input = trim((string)($payload['input'] ?? ''));\n\necho json_encode([\n    'ok' => true,\n    'assistant' => 'Jaguar Local Engine',\n    'response' => "Analysis complete for input: " . $input\n]);\n`,
+          content: `<?php\ndeclare(strict_types=1);\nheader('Content-Type: application/json; charset=utf-8');\n\n$payload = json_decode((string)file_get_contents('php://input'), true);\n$input = trim((string)($payload['input'] ?? ''));\n\necho json_encode([\n    'ok' => true,\n    'workspace' => 'Beyond-1',\n    'adapter' => 'Jaguar Runtime',\n    'response' => "Analysis complete for input: " . $input\n]);\n`,
         },
         {
           id: '2-2',
@@ -132,7 +132,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
           path: `${rootPath}\\api\\model.py`,
           isFolder: false,
           extension: '.py',
-          content: `# Jaguar Python Inference Bridge\nimport json\nimport sys\n\ndef run_inference(prompt: str) -> str:\n    return f"Jaguar Local Python Output: {prompt[::-1]}"\n\nif __name__ == "__main__":\n    prompt = sys.argv[1] if len(sys.argv) > 1 else "Hello Jaguar"\n    print(run_inference(prompt))\n`,
+          content: `# Jaguar Runtime Adapter — Python Inference Bridge\nimport json\nimport sys\n\ndef run_inference(prompt: str) -> str:\n    return f"Jaguar Runtime Adapter Output: {prompt[::-1]}"\n\nif __name__ == "__main__":\n    prompt = sys.argv[1] if len(sys.argv) > 1 else "Hello Beyond-1"\n    print(run_inference(prompt))\n`,
         },
       ],
     },
@@ -148,7 +148,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
           path: `${rootPath}\\scripts\\build.sh`,
           isFolder: false,
           extension: '.sh',
-          content: `#!/bin/bash\necho "Building Jaguar Workspace Standalone Executable..."\nnpm run build\necho "Build complete."\n`,
+          content: `#!/bin/bash\necho "Building Beyond-1 Workspace Standalone Executable..."\nnpm run build\necho "Build complete."\n`,
         },
       ],
     },
@@ -158,7 +158,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
       path: `${rootPath}\\package.json`,
       isFolder: false,
       extension: '.json',
-      content: `{\n  "name": "jaguar-sample-project",\n  "version": "1.0.0",\n  "private": true\n}\n`,
+      content: `{\n  "name": "beyond-1-workspace-sample",\n  "version": "1.0.0",\n  "private": true\n}\n`,
     },
     {
       id: '5',
@@ -166,7 +166,7 @@ export function createSampleProject(): { rootPath: string; tree: FileNode[] } {
       path: `${rootPath}\\README.md`,
       isFolder: false,
       extension: '.md',
-      content: `# Jaguar Workspace\n\nJaguar Workspace is a lightweight, standalone desktop development environment built with Tauri, React, TypeScript, and Monaco Editor, designed for local AI models.\n\n## Features\n- Standalone Windows UI Shell\n- Integrated Monaco Editor\n- Collapsible Terminal Panel\n- Jaguar AI Sidebar\n`,
+      content: `# Beyond-1 Workspace\n\nBeyond-1 is the AI Workspace IDE built with Tauri, React, TypeScript, and Monaco Editor, powered by the **Jaguar Runtime Adapter** for local and cloud models.\n\n## Architecture\n- **Beyond-1**: The Workspace (Editor, Explorer, Terminal, AI Sidebar)\n- **Jaguar Runtime**: The Runtime Adapter connecting Beyond-1 to Llama 3.1 + LoRA, Ollama, LM Studio, and Cloud APIs\n`,
     },
   ];
 

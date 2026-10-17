@@ -63,4 +63,93 @@ final class BeyondTattooTests: XCTestCase {
         XCTAssertEqual(store.nearestStudios.count, 10)
         XCTAssertEqual(store.nearestStudios.first?.name, "StonerInkk")
     }
+
+    @MainActor
+    func testARPlacementStateTransformsAndBlendModes() {
+        let state = ARTattooPlacementState()
+        XCTAssertEqual(state.scale, 1.0)
+        XCTAssertEqual(state.offset, .zero)
+        XCTAssertEqual(state.blendMode, .violetStencil)
+        XCTAssertFalse(state.isMirrored)
+
+        // Test mirroring
+        state.toggleMirror()
+        XCTAssertTrue(state.isMirrored)
+
+        // Test cycling blend mode
+        state.cycleBlendMode()
+        XCTAssertEqual(state.blendMode, .freshInk)
+
+        // Test cycling body guides
+        XCTAssertEqual(state.bodyGuide, .none)
+        state.cycleBodyGuide()
+        XCTAssertEqual(state.bodyGuide, .forearm)
+
+        // Test custom stencil import
+        let testImage = UIImage()
+        state.addCustomImported(image: testImage, name: "Flash Dragon")
+        XCTAssertEqual(state.customImportedStencils.count, 1)
+        XCTAssertEqual(state.selectedStencil?.title, "Flash Dragon")
+
+        // Test transform reset
+        state.offset = CGSize(width: 40, height: -30)
+        state.scale = 2.5
+        state.resetTransform()
+        XCTAssertEqual(state.offset, .zero)
+        XCTAssertEqual(state.scale, 1.0)
+    }
+
+    @MainActor
+    func testTattooStoreExposesARStencilsWithAutumnInk() {
+        let store = TattooStore()
+        let arStencils = store.allARStencils
+        XCTAssertFalse(arStencils.isEmpty)
+        XCTAssertTrue(arStencils.contains { $0.title == "Nio Guardians" })
+        XCTAssertTrue(arStencils.contains { $0.title == "Pumpkin Harvest" })
+        XCTAssertTrue(arStencils.contains { $0.title == "Grim Reaper" })
+    }
+
+    @MainActor
+    func testHealingTrackerStoreAndPhases() {
+        let healingStore = HealingTrackerStore()
+        XCTAssertFalse(healingStore.tattoos.isEmpty)
+        let active = try? XCTUnwrap(healingStore.activeTattoo)
+        XCTAssertNotNil(active)
+
+        // Test Healing Phase progression
+        XCTAssertEqual(HealingPhase.forDay(0), .plasma)
+        XCTAssertEqual(HealingPhase.forDay(2), .plasma)
+        XCTAssertEqual(HealingPhase.forDay(5), .tight)
+        XCTAssertEqual(HealingPhase.forDay(10), .peeling)
+        XCTAssertEqual(HealingPhase.forDay(20), .settling)
+        XCTAssertEqual(HealingPhase.forDay(35), .healed)
+
+        // Test Wrap Types
+        XCTAssertTrue(TattooWrapType.secondSkin.removalInstructions.contains("3 to 5 days"))
+        XCTAssertTrue(TattooWrapType.traditionalWrap.removalInstructions.contains("2 to 4 hours"))
+
+        // Test Symptom Warnings
+        XCTAssertFalse(HealingSymptom.normal.isWarning)
+        XCTAssertFalse(HealingSymptom.flaking.isWarning)
+        XCTAssertTrue(HealingSymptom.warningSpreadingRedness.isWarning)
+        XCTAssertTrue(HealingSymptom.warningPusDischarge.isWarning)
+
+        // Test adding a new tracked tattoo
+        healingStore.addTattoo(
+            name: "Test Neo-Traditional Wolf",
+            artistName: "Marcus Fox",
+            studioName: "Test Ink",
+            placement: "Outer Thigh",
+            inkedDate: Date(),
+            wrapType: .secondSkin,
+            notes: "Test notes"
+        )
+        XCTAssertEqual(healingStore.activeTattoo?.name, "Test Neo-Traditional Wolf")
+        XCTAssertEqual(healingStore.activeTattoo?.currentDay, 0)
+        XCTAssertEqual(healingStore.activeTattoo?.currentPhase, .plasma)
+
+        // Test daily task checklist
+        healingStore.toggleDailyTask("wash_morning")
+        XCTAssertTrue(healingStore.todayCompletedTasks.contains("wash_morning"))
+    }
 }

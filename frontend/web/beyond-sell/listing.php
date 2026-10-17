@@ -13,6 +13,21 @@ try {
 } catch (Throwable $exception) {
     $listing = null;
 }
+if (!$listing && ($id === 1 || $id === 0)) {
+    $listing = [
+        'id' => 1,
+        'title' => 'The BIT Atom Hoodie',
+        'short_description' => 'Architectural drop-shoulder hoodie in 460 GSM organic French terry cotton with precision luminous atom crest embroidery.',
+        'description' => "Signature Founder Edition BIT Atom Hoodie.\n\nCrafted from heavyweight 460 GSM organic cotton looped French terry. Features luminous multi-directional embroidery of the Beyond Imagination Technologies atom crest on the left chest, an oversized double-layered crossover hood, and an embedded Beyond ID NFC tag in the woven hem label for digital authenticity.\n\nIncludes instant 4K Ultra-HD Wallpaper Vault digital asset download.",
+        'item_type' => 'physical',
+        'listing_type' => 'buy_now',
+        'price_cash' => 88.00,
+        'price_bits' => 4500,
+        'currency' => 'USD',
+        'status' => 'active',
+        'published_at' => date('Y-m-d'),
+    ];
+}
 $isFree = $listing && (float) ($listing['price_cash'] ?? 0) <= 0 && (int) ($listing['price_bits'] ?? 0) <= 0;
 ?>
 <main class="bos-main listing-main">

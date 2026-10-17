@@ -21,17 +21,39 @@ export interface EditorTab {
   isOverview?: boolean;
 }
 
+export type JaguarRuntimeMode = 'explain' | 'build' | 'code';
+
 export interface JaguarModelMeta {
   id: string;
   vendor: string;
-  provider: 'Local' | 'Ollama' | 'LM Studio' | 'OpenAI-compatible' | 'Cloud' | 'Gemini Cloud API' | 'Ollama Local' | 'LM Studio Server' | 'Mock Local Engine';
-  modelFamily: 'Gemma' | 'Qwen' | 'Llama' | 'DeepSeek' | 'Phi' | 'Gemini' | 'OpenAI Format';
+  provider:
+    | 'Jaguar Runtime'
+    | 'Local'
+    | 'Ollama'
+    | 'LM Studio'
+    | 'OpenAI-compatible'
+    | 'Cloud'
+    | 'Gemini Cloud API'
+    | 'Ollama Local'
+    | 'LM Studio Server'
+    | 'Mock Local Engine';
+  modelFamily: 'Jaguar' | 'Gemma' | 'Qwen' | 'Llama' | 'DeepSeek' | 'Phi' | 'Gemini' | 'OpenAI Format';
   modelName: string;
   version: string;
   size: string;
   license: string;
   licenseUrl?: string;
-  capability: 'Local' | 'Cloud' | 'Local / Cloud' | 'Cloud / API Key' | 'Cloud / Free Tier' | '100% Local On-Device' | 'Local Server' | 'Offline Simulation';
+  capability:
+    | 'Beyond-1 Cloud / Local'
+    | '100% Local GPU (:8088)'
+    | 'Local'
+    | 'Cloud'
+    | 'Local / Cloud'
+    | 'Cloud / API Key'
+    | 'Cloud / Free Tier'
+    | '100% Local On-Device'
+    | 'Local Server'
+    | 'Offline Simulation';
   status: 'Ready' | 'Connected' | 'Download Available' | 'Local';
 }
 
@@ -40,6 +62,24 @@ export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
   timestamp: string;
+  modelUsed?: string;
+  mode?: JaguarRuntimeMode;
+}
+
+export interface ChatSession {
+  id: string;
+  title: string;
+  updatedAt: string;
+  mode: JaguarRuntimeMode;
+  modelId: string;
+  messages: ChatMessage[];
+}
+
+export interface ContextFile {
+  path: string;
+  name: string;
+  content: string;
+  language: string;
 }
 
 export interface TerminalEntry {
@@ -62,6 +102,11 @@ export type SupportedExtension =
   | '.py'
   | '.java'
   | '.kt'
+  | '.rs'
+  | '.swift'
+  | '.go'
+  | '.sql'
+  | '.toml'
   | '.xml'
   | '.yaml'
   | '.yml'
@@ -80,10 +125,17 @@ export const LANGUAGE_MAP: Record<string, string> = {
   py: 'python',
   java: 'java',
   kt: 'kotlin',
+  rs: 'rust',
+  swift: 'swift',
+  go: 'go',
+  sql: 'sql',
+  toml: 'ini',
   xml: 'xml',
   yaml: 'yaml',
   yml: 'yaml',
   sh: 'shell',
+  ps1: 'powershell',
+  bat: 'bat',
 };
 
 export function getLanguageFromPath(filePath: string): string {

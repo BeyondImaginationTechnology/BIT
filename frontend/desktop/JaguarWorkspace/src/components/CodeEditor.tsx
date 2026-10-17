@@ -37,9 +37,9 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
         <div className="w-16 h-16 rounded-2xl bg-[#111827] border border-[#1e293b] flex items-center justify-center mb-4 text-amber-500/60">
           <Code2 className="w-8 h-8" />
         </div>
-        <h2 className="text-base font-semibold text-slate-300 mb-1">Jaguar Workspace Editor</h2>
+        <h2 className="text-base font-semibold text-slate-300 mb-1">Beyond-1 Workspace Editor</h2>
         <p className="text-xs text-slate-500 max-w-sm text-center mb-4">
-          Select a file from the explorer on the left or open a project folder to start editing code.
+          Select a file from the explorer on the left or open a project folder to start editing code with the Jaguar Runtime Adapter.
         </p>
         <div className="flex items-center space-x-2 text-[11px] font-mono text-slate-600 bg-[#0d1322] px-3 py-1.5 rounded border border-[#1e293b]">
           <span>Save File: <kbd className="text-amber-400">Ctrl + S</kbd></span>

@@ -26,6 +26,23 @@ try {
 } catch (Throwable $exception) {
     $listing = null;
 }
+if (!$listing && ($id === 1 || $id === 0 || !empty($_GET['size']))) {
+    $sizeParam = !empty($_GET['size']) ? htmlspecialchars((string)$_GET['size']) : 'M';
+    $colorParam = !empty($_GET['color']) ? htmlspecialchars(ucfirst((string)$_GET['color'])) : 'Obsidian Black';
+    $qtyParam = max(1, min(10, (int)($_GET['qty'] ?? 1)));
+    $listing = [
+        'id' => 1,
+        'seller_id' => 1,
+        'title' => 'The BIT Atom Hoodie',
+        'short_description' => "Heavyweight 460 GSM organic French terry cotton with precision luminous atom embroidery · Colorway: {$colorParam} · Size: {$sizeParam} (Qty: {$qtyParam})",
+        'item_type' => 'physical',
+        'price_cash' => 88.00 * $qtyParam,
+        'price_bits' => 4500 * $qtyParam,
+        'currency' => 'USD',
+        'quantity' => 250,
+        'status' => 'active',
+    ];
+}
 $isFree = $listing && (float)($listing['price_cash'] ?? 0) <= 0 && (int)($listing['price_bits'] ?? 0) <= 0;
 $checkoutError = (string)($_SESSION['market_checkout_error'] ?? '');
 unset($_SESSION['market_checkout_error']);

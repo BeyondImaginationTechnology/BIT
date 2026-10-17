@@ -43,7 +43,11 @@ function dailybreath_tv_narration_audio(PDO $pdo, string $date, string $traditio
     }
 
     $root = dirname(__DIR__, 2);
-    $source = $root . (string)($audio['audio_url'] ?? '');
+    $webRoot = is_dir($root . '/frontend/web/dailybreath') ? $root . '/frontend/web' : $root;
+    $source = $webRoot . (string)($audio['audio_url'] ?? '');
+    if (!is_file($source)) {
+        $source = $root . (string)($audio['audio_url'] ?? '');
+    }
     if (!is_file($source) || filesize($source) < 128) {
         throw new RuntimeException('The Daily Breath narration MP3 is unavailable for video rendering.');
     }
@@ -63,7 +67,11 @@ function dailybreath_tv_narration_audio(PDO $pdo, string $date, string $traditio
 function dailybreath_tv_stage_artwork(string $root, string $project, string $tradition): string
 {
     $image = ['bible' => 'bible', 'torah' => 'tanakh', 'quran' => 'quran'][$tradition] ?? 'bible';
-    $source = $root . '/dailybreath/assets/images/' . $image . '-forest-portrait.png';
+    $webRoot = is_dir($root . '/frontend/web/dailybreath') ? $root . '/frontend/web' : $root;
+    $source = $webRoot . '/dailybreath/assets/images/' . $image . '-forest-portrait.png';
+    if (!is_file($source)) {
+        $source = $root . '/dailybreath/assets/images/' . $image . '-forest-portrait.png';
+    }
     if (!is_file($source)) throw new RuntimeException('The ' . $image . ' Daily Breath artwork is unavailable.');
     $relative = 'generated/dailybreath/' . $image . '-forest-portrait.png';
     $target = $project . '/public/' . $relative;

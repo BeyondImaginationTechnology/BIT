@@ -259,7 +259,7 @@ function beyond_profile_slug(string $value): string {
 function beyond_app_catalog(): array {
     return [
         'beyond-id' => ['name' => 'Beyond ID', 'url' => '/beyond-id/dashboard/', 'mark' => 'ID', 'permissions' => ['profile:read', 'security:manage', 'notifications:read']],
-        'beyond-music' => ['name' => 'Beyond Music', 'url' => '/app-store/', 'mark' => 'MU', 'permissions' => ['profile:read', 'email:read', 'wallet:read']],
+        'beyond-music' => ['name' => 'Beyond Music', 'url' => '/beyond-music/', 'mark' => 'MU', 'permissions' => ['profile:read', 'email:read', 'wallet:read']],
         'beyond-math' => ['name' => 'Beyond Math', 'url' => '/beyond-math/', 'mark' => 'BM', 'permissions' => ['profile:read', 'progress:write', 'wallet:read']],
         'beyond-french' => ['name' => 'Beyond French', 'url' => '/beyond-french/', 'mark' => 'FR', 'permissions' => ['profile:read', 'email:read', 'progress:write']],
         'dailybreath' => ['name' => 'DailyBreath', 'url' => '/dailybreath/', 'mark' => 'DB', 'permissions' => ['profile:read', 'email:read', 'streaks:write']],

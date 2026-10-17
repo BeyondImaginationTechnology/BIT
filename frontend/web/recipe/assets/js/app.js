@@ -3,10 +3,36 @@
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const state = { recipes: [], filter: 'All', favoritesOnly: false, favorites: new Set(), activeRecipe: null, servings: 2, budget: null, regionId: 'ca-bc', storeId: '', budgetRecipeId: '', shoppingRecipeIds: new Set() };
+
+  const state = {
+    recipes: [],
+    filter: 'All',
+    favoritesOnly: false,
+    favorites: new Set(),
+    activeRecipe: null,
+    servings: 2,
+    budget: null,
+    regionId: 'ca-bc',
+    storeId: '',
+    deliveryServiceId: 'in-store',
+    payCycle: 'biweekly',
+    payPeriodBudget: 140,
+    mealBudget: 18,
+    thrifty: false,
+    cravingQuery: '',
+    whenSlot: 'asap',
+    budgetRecipeId: '',
+    shoppingRecipeIds: new Set(),
+    scheduledPlan: new Map(), // recipeId -> { slotId, servings, thrifty }
+    pantryOwned: new Set()
+  };
+
   const favoritesKey = 'beyond-kitchen-favorites-v1';
-  const budgetPreferencesKey = 'beyond-kitchen-budget-v1';
+  const budgetPreferencesKey = 'beyond-kitchen-budget-v2';
   const shoppingListKey = 'beyond-kitchen-shopping-v1';
+  const schedulePlanKey = 'beyond-kitchen-schedule-plan-v1';
+  const pantryOwnedKey = 'beyond-kitchen-pantry-v1';
+
   const grid = $('#recipeGrid');
   const daily = $('#dailyRecipe');
   const dialog = $('#recipeDialog');
@@ -18,13 +44,22 @@
   const carouselTrack = $('#carouselTrack');
   const budgetRegion = $('#budgetRegion');
   const budgetStore = $('#budgetStore');
+  const budgetDelivery = $('#budgetDelivery');
   const budgetRecipe = $('#budgetRecipe');
   const budgetResult = $('#budgetResult');
   const shoppingList = $('#shoppingList');
+  const payBudgetMeter = $('#payBudgetMeter');
+  const accommodatedGrid = $('#accommodatedGrid');
+  const payPeriodInput = $('#payPeriodBudget');
+  const mealBudgetInput = $('#mealBudgetInput');
+  const thriftyToggle = $('#thriftyToggle');
+  const cravingInput = $('#cravingInput');
+
   let carouselSlides = [];
   let carouselDots = [];
   let carouselImages = [];
   let carouselCaption = '';
+
   const fmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
   const recipesApi = window.BeyondKitchenRecipes;
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
@@ -32,7 +67,7 @@
   })[char]);
 
   function selectedRegion() {
-    return state.budget?.regions.find((region) => region.id === state.regionId) || null;
+    return state.budget?.regions.find((region) => region.id === state.regionId) || state.budget?.regions[0] || null;
   }
 
   function selectedStore() {
@@ -40,54 +75,322 @@
     return region?.stores.find((store) => store.id === state.storeId) || region?.stores[0] || null;
   }
 
-  function ingredientCostRows(recipe, servings = recipe.servings, store = selectedStore()) {
-    const region = selectedRegion();
-    if (!region || !store) return null;
-    const unitCosts = state.budget.ingredientUnitCosts;
-    if (recipe.ingredients.some((item) => !Object.hasOwn(unitCosts, item.name))) return null;
-    const scale = (servings / recipe.servings) * region.priceScale * region.factor * store.factor;
-    return recipe.ingredients.map((item) => ({
-      name: item.name,
-      amount: item.amount * (servings / recipe.servings),
-      unit: item.unit,
-      cost: item.amount * unitCosts[item.name] * scale
-    }));
+  function selectedDelivery() {
+    return recipesApi.getDeliveryService(state.deliveryServiceId);
   }
 
-  function estimatedCost(recipe, servings = recipe.servings, store = selectedStore()) {
-    const rows = ingredientCostRows(recipe, servings, store);
-    return rows ? rows.reduce((total, item) => total + item.cost, 0) : null;
+  function cheapestRegionStore() {
+    const region = selectedRegion();
+    if (!region || !region.stores.length) return null;
+    return [...region.stores].sort((a, b) => a.factor - b.factor)[0];
+  }
+
+  function calcRecipeCost(recipe, servings = recipe.servings, store = selectedStore(), thrifty = state.thrifty, deliveryServiceId = state.deliveryServiceId) {
+    if (!state.budget || !recipe) return null;
+    return recipesApi.computeRecipeCost(recipe, {
+      budgetData: state.budget,
+      regionId: state.regionId,
+      storeId: store?.id || state.storeId,
+      servings,
+      thrifty,
+      deliveryServiceId,
+      pantryOwned: state.pantryOwned
+    });
+  }
+
+  function ingredientCostRows(recipe, servings = recipe.servings, store = selectedStore(), thrifty = state.thrifty) {
+    const calc = calcRecipeCost(recipe, servings, store, thrifty);
+    return calc ? calc.rows : null;
+  }
+
+  function estimatedCost(recipe, servings = recipe.servings, store = selectedStore(), thrifty = state.thrifty) {
+    const calc = calcRecipeCost(recipe, servings, store, thrifty);
+    return calc ? calc.ingredientsSubtotal : null;
   }
 
   function money(amount, digits = 0) {
     const currency = selectedRegion()?.currency || 'CAD';
-    return new Intl.NumberFormat('en-CA', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
+    return new Intl.NumberFormat('en-CA', {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    }).format(amount);
   }
 
   function budgetLine(recipe, servings = recipe.servings) {
     const cost = estimatedCost(recipe, servings);
-    return cost === null ? '' : `<span class="budget-chip">≈ ${money(cost)} · ${escapeHtml(selectedRegion().currency)}</span>`;
+    if (cost === null) return '';
+    const fits = cost <= state.mealBudget;
+    return `<span class="budget-chip${fits ? ' fits' : ''}">≈ ${money(cost, cost < 10 ? 2 : 0)} · ${escapeHtml(selectedRegion().currency)}${state.thrifty ? ' · Thrifty' : ''}</span>`;
   }
 
   function storeComparison(recipe, servings) {
     const region = selectedRegion();
     if (!region) return '';
     return `<div class="store-comparison" role="list">${region.stores.map((store) => {
-      const cost = estimatedCost(recipe, servings, store);
+      const cost = estimatedCost(recipe, servings, store, state.thrifty);
       return `<div class="store-comparison-row${store.id === selectedStore().id ? ' selected' : ''}" role="listitem">
         <button type="button" data-budget-store="${escapeHtml(store.id)}" aria-pressed="${store.id === selectedStore().id}">${escapeHtml(store.name)}</button>
-        <strong>${cost === null ? 'Unavailable' : `≈ ${money(cost)}`}</strong>
-        ${store.url ? `<a href="${escapeHtml(store.url)}" target="_blank" rel="noopener noreferrer" aria-label="Check current prices at ${escapeHtml(store.name)}">Check prices ↗</a>` : '<span class="budget-shop-note">Check a local flyer</span>'}
+        <strong>${cost === null ? 'Unavailable' : `≈ ${money(cost, 2)}`}</strong>
+        ${store.url ? `<a href="${escapeHtml(store.url)}" target="_blank" rel="noopener noreferrer" aria-label="Check current prices at ${escapeHtml(store.name)}">Shop store ↗</a>` : '<span class="budget-shop-note">Local store</span>'}
       </div>`;
     }).join('')}</div>`;
   }
 
+  function deliveryComparison(recipe, servings) {
+    const store = selectedStore();
+    if (!store) return '';
+    return `<div class="delivery-comparison" role="list">${recipesApi.DELIVERY_SERVICES.map((service) => {
+      const calc = calcRecipeCost(recipe, servings, store, state.thrifty, service.id);
+      const isSelected = service.id === state.deliveryServiceId;
+      const url = service.buildUrl(store, recipe.name);
+      return `<div class="store-comparison-row${isSelected ? ' selected' : ''}" role="listitem">
+        <div>
+          <button type="button" data-delivery-service="${escapeHtml(service.id)}" aria-pressed="${isSelected}">${escapeHtml(service.name)}</button>
+          <span class="delivery-badge-sub">${escapeHtml(service.badge)}</span>
+        </div>
+        <strong>${calc === null ? 'Unavailable' : `≈ ${money(calc.totalWithDelivery, 2)}`}</strong>
+        <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Order / check ↗</a>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function syncPlanWithShoppingSet() {
+    for (const id of state.shoppingRecipeIds) {
+      if (!state.scheduledPlan.has(id)) {
+        const recipe = state.recipes.find((r) => r.id === id);
+        if (recipe) {
+          state.scheduledPlan.set(id, {
+            slotId: state.whenSlot || 'asap',
+            servings: recipe.servings,
+            thrifty: state.thrifty
+          });
+        }
+      }
+    }
+    for (const id of [...state.scheduledPlan.keys()]) {
+      if (!state.shoppingRecipeIds.has(id)) {
+        state.scheduledPlan.delete(id);
+      }
+    }
+  }
+
   function saveBudgetPreferences() {
     try {
-      localStorage.setItem(budgetPreferencesKey, JSON.stringify({ regionId: state.regionId, storeId: state.storeId }));
+      localStorage.setItem(budgetPreferencesKey, JSON.stringify({
+        regionId: state.regionId,
+        storeId: state.storeId,
+        deliveryServiceId: state.deliveryServiceId,
+        payCycle: state.payCycle,
+        payPeriodBudget: state.payPeriodBudget,
+        mealBudget: state.mealBudget,
+        thrifty: state.thrifty,
+        whenSlot: state.whenSlot
+      }));
     } catch (error) {
-      // Budget controls continue to work for this visit when storage is blocked.
+      // Continues to work for this visit when storage is blocked.
     }
+  }
+
+  function saveShoppingList() {
+    try {
+      localStorage.setItem(shoppingListKey, JSON.stringify([...state.shoppingRecipeIds]));
+      const planObj = {};
+      for (const [id, entry] of state.scheduledPlan.entries()) {
+        planObj[id] = entry;
+      }
+      localStorage.setItem(schedulePlanKey, JSON.stringify(planObj));
+      localStorage.setItem(pantryOwnedKey, JSON.stringify([...state.pantryOwned]));
+    } catch (error) {
+      // Remains usable during this visit when storage is blocked.
+    }
+  }
+
+  function computePayScheduleTotals() {
+    syncPlanWithShoppingSet();
+    const entries = [];
+    let ingredientsTotal = 0;
+    let standardTotal = 0;
+    let totalCookEvents = 0;
+    let totalServings = 0;
+
+    for (const [id, plan] of state.scheduledPlan.entries()) {
+      const recipe = state.recipes.find((r) => r.id === id);
+      if (!recipe) continue;
+      const occurrences = recipesApi.occurrencesInCycle(plan.slotId, state.payCycle);
+      const useThrifty = Boolean(plan.thrifty || state.thrifty);
+      const calc = calcRecipeCost(recipe, plan.servings, selectedStore(), useThrifty, state.deliveryServiceId);
+      const singleCost = calc ? calc.ingredientsSubtotal : 0;
+      const singleStandard = calc ? calc.standardSubtotal : 0;
+      const cycleCost = singleCost * occurrences;
+      const cycleStandard = singleStandard * occurrences;
+
+      ingredientsTotal += cycleCost;
+      standardTotal += cycleStandard;
+      totalCookEvents += occurrences;
+      totalServings += plan.servings * occurrences;
+
+      entries.push({
+        recipe,
+        plan,
+        slot: recipesApi.getScheduleSlot(plan.slotId),
+        occurrences,
+        useThrifty,
+        calc,
+        singleCost,
+        cycleCost,
+        cycleSaved: Math.max(0, cycleStandard - cycleCost)
+      });
+    }
+
+    const delivery = selectedDelivery();
+    const deliveryFee = entries.length > 0 ? delivery.fee : 0;
+    const grandTotal = ingredientsTotal + deliveryFee;
+    const activeBudgetCap = state.payCycle === 'single' ? state.mealBudget : state.payPeriodBudget;
+    const remaining = activeBudgetCap - grandTotal;
+
+    return {
+      entries,
+      ingredientsTotal,
+      standardTotal,
+      totalSaved: Math.max(0, standardTotal - ingredientsTotal),
+      delivery,
+      deliveryFee,
+      grandTotal,
+      activeBudgetCap,
+      remaining,
+      totalCookEvents,
+      totalServings
+    };
+  }
+
+  function renderPayBudgetMeter() {
+    if (!payBudgetMeter || !state.budget) return;
+    const region = selectedRegion();
+    const store = selectedStore();
+    if (!region || !store) return;
+
+    const totals = computePayScheduleTotals();
+    const cycleLabel = state.payCycle === 'biweekly'
+      ? 'Biweekly pay schedule (14 days)'
+      : state.payCycle === 'weekly'
+        ? 'Weekly pay schedule (7 days)'
+        : 'Single meal target';
+
+    const pct = Math.min(100, Math.round((totals.grandTotal / Math.max(1, totals.activeBudgetCap)) * 100));
+    const isOver = totals.remaining < -0.01;
+
+    payBudgetMeter.innerHTML = `
+      <div class="meter-top">
+        <div>
+          <span class="eyebrow">${escapeHtml(cycleLabel)} · ${escapeHtml(store.name)} (${escapeHtml(totals.delivery.shortName)})</span>
+          <h3>${isOver
+            ? `Over budget by ${money(Math.abs(totals.remaining), 2)}`
+            : `${money(totals.remaining, 2)} ${escapeHtml(region.currency)} left in your budget`}</h3>
+          <p>${totals.entries.length === 0
+            ? `You have ${money(totals.activeBudgetCap)} available. Schedule recipes below to see how your paycheck stretches.`
+            : `${totals.totalCookEvents} planned ${totals.totalCookEvents === 1 ? 'cook' : 'cooks'} (${totals.totalServings} total servings) · Ingredients ≈ ${money(totals.ingredientsTotal, 2)}${totals.deliveryFee > 0 ? ` + ${money(totals.deliveryFee, 2)} delivery fee` : ''}${totals.totalSaved > 0.05 ? ` · Saving ≈ ${money(totals.totalSaved, 2)} with Thrifty Swaps` : ''}`}</p>
+        </div>
+        <div class="meter-numbers">
+          <span class="meter-spent">≈ ${money(totals.grandTotal, 2)} <small>of ${money(totals.activeBudgetCap)} ${escapeHtml(region.currency)}</small></span>
+          ${isOver ? `<button type="button" class="primary-button meter-autofit" data-autofit-plan>Auto-fit plan to budget</button>` : ''}
+        </div>
+      </div>
+      <div class="meter-bar-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Budget used">
+        <div class="meter-bar-fill${isOver ? ' over' : ''}" style="width:${pct}%"></div>
+      </div>
+    `;
+  }
+
+  function renderAccommodatedRecipes() {
+    if (!accommodatedGrid || !state.budget || !state.recipes.length) return;
+    const region = selectedRegion();
+    const store = selectedStore();
+    if (!region || !store) return;
+
+    const effectiveMealCap = state.payCycle === 'single' ? state.mealBudget : state.mealBudget;
+    const ranked = recipesApi.rankRecipesByBudget(state.recipes, {
+      query: state.cravingQuery,
+      filter: 'All',
+      budgetData: state.budget,
+      regionId: state.regionId,
+      storeId: state.storeId,
+      mealBudget: effectiveMealCap,
+      thrifty: state.thrifty,
+      deliveryServiceId: state.deliveryServiceId,
+      pantryOwned: state.pantryOwned
+    });
+
+    const heading = $('#accommodatedHeading');
+    if (heading) {
+      const cravingText = state.cravingQuery.trim() ? ` for “${state.cravingQuery.trim()}”` : '';
+      heading.textContent = `Recipes accommodated to ${money(effectiveMealCap)}/meal${cravingText}`;
+    }
+
+    const topItems = ranked.slice(0, 6);
+    accommodatedGrid.innerHTML = topItems.map(({ recipe, matchesCraving, accommodation }) => {
+      if (!accommodation) return '';
+      const isScheduled = state.shoppingRecipeIds.has(recipe.id);
+      const planEntry = state.scheduledPlan.get(recipe.id);
+      const currentSlotId = planEntry?.slotId || state.whenSlot;
+      const occurrences = recipesApi.occurrencesInCycle(currentSlotId, state.payCycle);
+      const activeCost = accommodation.current.ingredientsSubtotal;
+      const perServing = accommodation.current.costPerServing;
+
+      const badgeClass = accommodation.status === 'fits'
+        ? 'status-fits'
+        : accommodation.status === 'stretch'
+          ? 'status-stretch'
+          : 'status-accommodated';
+
+      const rec = accommodation.recommendation;
+      const topSwaps = accommodation.swapTips.slice(0, 2);
+
+      return `<article class="accommodated-card${isScheduled ? ' is-scheduled' : ''}">
+        <div class="accommodated-card-top">
+          <span class="accommodation-badge ${badgeClass}">${escapeHtml(accommodation.headline)}</span>
+          ${!matchesCraving && state.cravingQuery.trim() ? '<span class="craving-fallback-note">Budget alternative</span>' : `<span class="category-label">${escapeHtml(recipe.category)} · ${recipe.timeMinutes}m</span>`}
+        </div>
+        <div class="accommodated-title-row">
+          <div>
+            <h4><button type="button" class="link-title-btn" data-open="${escapeHtml(recipe.id)}">${escapeHtml(recipe.name)}</button></h4>
+            <p>${escapeHtml(recipe.description)}</p>
+          </div>
+          <div class="accommodated-price-box">
+            <strong>≈ ${money(activeCost, 2)}</strong>
+            <small>≈ ${money(perServing, 2)} / serving (${accommodation.current.servings} srv)</small>
+            ${occurrences > 1 ? `<small class="cycle-mult">${occurrences}× in ${escapeHtml(state.payCycle)} = ≈ ${money(activeCost * occurrences, 2)}</small>` : ''}
+          </div>
+        </div>
+
+        ${rec ? `<div class="accommodation-callout">
+          <span>💡 <strong>How to fit ${money(effectiveMealCap)}:</strong> ${escapeHtml(rec.label)} → <strong>≈ ${money(rec.newCost, 2)}</strong> (save ${money(rec.saved, 2)})</span>
+          <button type="button" class="callout-action-btn" data-accommodate-apply="${escapeHtml(recipe.id)}" data-accommodate-action="${escapeHtml(rec.action)}" data-accommodate-store="${escapeHtml(rec.storeId || '')}" data-accommodate-servings="${escapeHtml(rec.servings || recipe.servings)}">${escapeHtml(rec.label)}</button>
+        </div>` : ''}
+
+        ${topSwaps.length > 0 ? `<div class="thrifty-mini-list">
+          <span>${state.thrifty ? '✓ Active thrifty swaps:' : 'Available thrifty swaps:'}</span>
+          <ul>${topSwaps.map((tip) => `<li>${escapeHtml(tip.name)} → <strong>${escapeHtml(tip.displayName)}</strong> (save ${money(tip.saved, 2)})</li>`).join('')}</ul>
+        </div>` : ''}
+
+        <div class="accommodated-schedule-bar">
+          <label class="card-when-label">
+            <span>When:</span>
+            <select data-card-when="${escapeHtml(recipe.id)}" aria-label="When to schedule ${escapeHtml(recipe.name)}">
+              ${recipesApi.SCHEDULE_SLOTS.map((slot) => `<option value="${escapeHtml(slot.id)}"${slot.id === currentSlotId ? ' selected' : ''}>${escapeHtml(slot.shortLabel)}</option>`).join('')}
+            </select>
+          </label>
+          <div class="accommodated-actions">
+            <button type="button" class="secondary-button small-btn" data-open="${escapeHtml(recipe.id)}">Steps</button>
+            <button type="button" class="primary-button small-btn" data-schedule-recipe="${escapeHtml(recipe.id)}" aria-pressed="${isScheduled}">
+              ${isScheduled ? 'Scheduled ✓' : 'Schedule + Cart'}
+            </button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
   }
 
   function renderBudgetControls() {
@@ -99,9 +402,49 @@
     budgetStore.innerHTML = region.stores.map((store) => `<option value="${escapeHtml(store.id)}">${escapeHtml(store.name)}</option>`).join('');
     state.storeId = selectedStore().id;
     budgetStore.value = state.storeId;
+
+    if (budgetDelivery) {
+      budgetDelivery.innerHTML = recipesApi.DELIVERY_SERVICES.map((service) => `<option value="${escapeHtml(service.id)}">${escapeHtml(service.name)} (${escapeHtml(service.badge)})</option>`).join('');
+      budgetDelivery.value = state.deliveryServiceId;
+    }
+
     budgetRecipe.innerHTML = state.recipes.map((recipe) => `<option value="${escapeHtml(recipe.id)}">${escapeHtml(recipe.name)}</option>`).join('');
     if (!state.recipes.some((recipe) => recipe.id === state.budgetRecipeId)) state.budgetRecipeId = dailyRecipe().id;
     budgetRecipe.value = state.budgetRecipeId;
+
+    if ($('#currencyCodeLabel')) $('#currencyCodeLabel').textContent = region.currency;
+    if ($('#mealCurrencyCode')) $('#mealCurrencyCode').textContent = region.currency;
+    if (payPeriodInput && document.activeElement !== payPeriodInput) payPeriodInput.value = String(state.payPeriodBudget);
+    if (mealBudgetInput && document.activeElement !== mealBudgetInput) mealBudgetInput.value = String(state.mealBudget);
+    if (thriftyToggle) thriftyToggle.checked = state.thrifty;
+
+    $$('[data-pay-cycle]').forEach((btn) => {
+      const active = btn.dataset.payCycle === state.payCycle;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    const payLabel = $('#payBudgetLabel');
+    if (payLabel) {
+      payLabel.textContent = state.payCycle === 'biweekly'
+        ? 'Biweekly paycheck food budget (14 days)'
+        : state.payCycle === 'weekly'
+          ? 'Weekly paycheck food budget (7 days)'
+          : 'Available money right now';
+    }
+    const mealCapField = $('#mealCapField');
+    if (mealCapField) {
+      mealCapField.hidden = state.payCycle === 'single';
+    }
+
+    $$('[data-when-slot]').forEach((btn) => {
+      const active = btn.dataset.whenSlot === state.whenSlot;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    $$('[data-meal-budget]').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.mealBudget) === state.mealBudget);
+    });
   }
 
   function renderBudget() {
@@ -110,65 +453,223 @@
       return;
     }
     const recipe = state.recipes.find((item) => item.id === state.budgetRecipeId) || dailyRecipe();
-    const cost = estimatedCost(recipe);
+    const calc = calcRecipeCost(recipe);
     const region = selectedRegion();
     const store = selectedStore();
-    budgetResult.innerHTML = cost === null
-      ? '<p>We cannot estimate this recipe yet.</p>'
-      : `<div class="budget-summary"><div><span class="eyebrow">${escapeHtml(recipe.name)}</span><p>Estimated ingredients for ${recipe.servings} servings at ${escapeHtml(store.name)}</p><button class="text-action" type="button" data-shopping-toggle="${escapeHtml(recipe.id)}">${state.shoppingRecipeIds.has(recipe.id) ? 'Remove from' : 'Add to'} shopping list</button></div><div class="budget-total">≈ ${money(cost)}<small>${escapeHtml(region.currency)} total · ≈ ${money(cost / recipe.servings)} per serving</small></div></div>
-        <h3>Compare stores in ${escapeHtml(region.name)}</h3>
-        ${storeComparison(recipe, recipe.servings)}
-        <details class="ingredient-breakdown"><summary>See ingredient estimate breakdown</summary><ul>${ingredientCostRows(recipe).map((item) => `<li><span>${escapeHtml(fmt.format(item.amount))} ${escapeHtml(item.unit)} ${escapeHtml(item.name)}</span><strong>≈ ${money(item.cost, 2)}</strong></li>`).join('')}</ul></details>`;
-  }
-
-  function saveShoppingList() {
-    try {
-      localStorage.setItem(shoppingListKey, JSON.stringify([...state.shoppingRecipeIds]));
-    } catch (error) {
-      // The list remains usable during this visit when storage is blocked.
+    const delivery = selectedDelivery();
+    if (!calc) {
+      budgetResult.innerHTML = '<p>We cannot estimate this recipe yet.</p>';
+      return;
     }
+    const cost = calc.ingredientsSubtotal;
+    budgetResult.innerHTML = `
+      <div class="budget-summary">
+        <div>
+          <span class="eyebrow">Detailed cost breakdown · ${escapeHtml(recipe.name)}</span>
+          <p>Estimated ingredients for ${recipe.servings} servings at ${escapeHtml(store.name)} (${escapeHtml(delivery.shortName)})${state.thrifty ? ' with Thrifty Swaps applied' : ''}.</p>
+          <div class="summary-inline-actions">
+            <button class="text-action" type="button" data-shopping-toggle="${escapeHtml(recipe.id)}">${state.shoppingRecipeIds.has(recipe.id) ? 'Remove from' : 'Schedule & add to'} pay-period cart</button>
+            <button class="text-action" type="button" data-open="${escapeHtml(recipe.id)}">Open full recipe →</button>
+          </div>
+        </div>
+        <div class="budget-total">
+          ≈ ${money(cost, 2)}
+          <small>${escapeHtml(region.currency)} ingredients · ≈ ${money(cost / recipe.servings, 2)} / serving${calc.deliveryFee > 0 ? ` · +${money(calc.deliveryFee, 2)} delivery` : ''}</small>
+        </div>
+      </div>
+      <div class="comparison-columns">
+        <div>
+          <h3>Compare stores in ${escapeHtml(region.name)}</h3>
+          ${storeComparison(recipe, recipe.servings)}
+        </div>
+        <div>
+          <h3>Compare pickup &amp; grocery delivery services</h3>
+          ${deliveryComparison(recipe, recipe.servings)}
+        </div>
+      </div>
+      <details class="ingredient-breakdown">
+        <summary>See ingredient estimate &amp; pantry check-off (${calc.rows.length} items)</summary>
+        <ul>${calc.rows.map((item) => `<li>
+          <label class="pantry-check-label">
+            <input type="checkbox" data-pantry-toggle="${escapeHtml(item.name)}" ${item.isOwned ? 'checked' : ''}>
+            <span>${escapeHtml(fmt.format(item.amount))} ${escapeHtml(item.unit)} <strong>${escapeHtml(item.displayName)}</strong>${item.swapNote ? ` <em>(${escapeHtml(item.swapNote)})</em>` : ''}${item.isOwned ? ' · <b class="owned-tag">In pantry ($0)</b>' : ''}</span>
+          </label>
+          <strong>${item.isOwned ? '$0.00' : `≈ ${money(item.cost, 2)}`}</strong>
+        </li>`).join('')}</ul>
+      </details>`;
   }
 
   function renderShoppingList() {
     if (!shoppingList) return;
-    const recipes = [...state.shoppingRecipeIds]
-      .map((id) => state.recipes.find((recipe) => recipe.id === id))
-      .filter(Boolean);
-    if (!recipes.length) {
-      shoppingList.innerHTML = `<div class="shopping-list-heading"><div><p class="eyebrow">Bring it together</p><h3 id="shoppingListHeading">Your shopping list</h3></div><span>Choose a recipe above or from the recipe cards.</span></div><p class="shopping-empty">Your list is empty for now.</p>`;
+    const totals = computePayScheduleTotals();
+    const region = selectedRegion();
+    const store = selectedStore();
+    const delivery = selectedDelivery();
+
+    if (!totals.entries.length) {
+      shoppingList.innerHTML = `
+        <div class="shopping-list-heading">
+          <div>
+            <p class="eyebrow">Pay-schedule meal plan &amp; in-app grocery cart</p>
+            <h3 id="shoppingListHeading">Your scheduled meals &amp; shopping list</h3>
+          </div>
+          <span>Schedule a recipe above ("ASAP", "Tomorrow", "Weekly", "Biweekly") to build your cart.</span>
+        </div>
+        <p class="shopping-empty">No meals scheduled yet. Pick a recipe above to plan your ${escapeHtml(state.payCycle)} schedule and compare grocery delivery options.</p>`;
       return;
     }
 
     const combined = new Map();
-    recipes.forEach((recipe) => ingredientCostRows(recipe)?.forEach((item) => {
-      const key = `${item.name}\u001f${item.unit}`;
-      const current = combined.get(key) || { name: item.name, unit: item.unit, amount: 0, cost: 0 };
-      current.amount += item.amount;
-      current.cost += item.cost;
-      combined.set(key, current);
-    }));
-    const total = recipes.reduce((sum, recipe) => sum + (estimatedCost(recipe) || 0), 0);
-    shoppingList.innerHTML = `<div class="shopping-list-heading"><div><p class="eyebrow">Bring it together</p><h3 id="shoppingListHeading">Your shopping list</h3></div><div class="shopping-list-total">≈ ${money(total)}<small>${escapeHtml(selectedRegion()?.currency || '')} at ${escapeHtml(selectedStore()?.name || '')}</small></div></div>
-      <div class="shopping-recipe-chips">${recipes.map((recipe) => `<span>${escapeHtml(recipe.name)} <button type="button" data-shopping-remove="${escapeHtml(recipe.id)}" aria-label="Remove ${escapeHtml(recipe.name)} from shopping list">×</button></span>`).join('')}</div>
-      <ul class="shopping-ingredients">${[...combined.values()].map((item) => `<li><span>${escapeHtml(fmt.format(item.amount))} ${escapeHtml(item.unit)} ${escapeHtml(item.name)}</span><strong>≈ ${money(item.cost, 2)}</strong></li>`).join('')}</ul>
-      <div class="shopping-list-actions"><span>${combined.size} combined ingredients · amounts cover each recipe's listed servings</span><button class="text-action" type="button" data-shopping-clear>Clear list</button></div>`;
+    totals.entries.forEach(({ recipe, plan, occurrences, useThrifty }) => {
+      const calc = calcRecipeCost(recipe, plan.servings, store, useThrifty, state.deliveryServiceId);
+      calc?.rows.forEach((item) => {
+        const key = `${item.name}\u001f${item.unit}`;
+        const current = combined.get(key) || {
+          name: item.name,
+          displayName: item.displayName,
+          unit: item.unit,
+          amount: 0,
+          cost: 0,
+          isOwned: item.isOwned
+        };
+        current.displayName = item.displayName;
+        current.isOwned = item.isOwned;
+        current.amount += item.amount * occurrences;
+        current.cost += item.cost * occurrences;
+        combined.set(key, current);
+      });
+    });
+
+    const queryItems = [...combined.values()].filter((i) => !i.isOwned).slice(0, 5).map((i) => i.displayName).join(', ');
+    const checkoutUrl = delivery.buildUrl(store, queryItems);
+
+    const deliveryOptionsHtml = recipesApi.DELIVERY_SERVICES.map((svc) => {
+      const ratio = svc.itemMarkup / delivery.itemMarkup;
+      const svcTotal = (totals.ingredientsTotal * ratio) + svc.fee;
+      const active = svc.id === state.deliveryServiceId;
+      return `<button type="button" class="cart-delivery-Option${active ? ' active' : ''}" data-delivery-service="${escapeHtml(svc.id)}" aria-pressed="${active}">
+        <span>${escapeHtml(svc.shortName)}</span>
+        <strong>≈ ${money(svcTotal, 2)}</strong>
+        <small>${svc.fee > 0 ? `+${money(svc.fee, 2)} fee` : '$0 fee'}</small>
+      </button>`;
+    }).join('');
+
+    shoppingList.innerHTML = `
+      <div class="shopping-list-heading">
+        <div>
+          <p class="eyebrow">Pay-schedule meal plan &amp; in-app grocery cart</p>
+          <h3 id="shoppingListHeading">Scheduled meals (${totals.totalCookEvents} cooks · ${totals.totalServings} servings)</h3>
+        </div>
+        <div class="shopping-list-total">
+          ≈ ${money(totals.grandTotal, 2)}
+          <small>${escapeHtml(region?.currency || 'CAD')} via ${escapeHtml(store?.name || '')} · ${escapeHtml(delivery.shortName)}${totals.remaining >= 0 ? ` · ${money(totals.remaining, 2)} budget left` : ` · ${money(Math.abs(totals.remaining), 2)} over budget`}</small>
+        </div>
+      </div>
+
+      <div class="scheduled-meals-list" role="list" aria-label="Scheduled recipes in pay cycle">
+        ${totals.entries.map(({ recipe, plan, slot, occurrences, useThrifty, singleCost, cycleCost }) => `
+          <div class="scheduled-meal-row" role="listitem">
+            <div class="scheduled-meal-info">
+              <strong><button type="button" class="link-title-btn" data-open="${escapeHtml(recipe.id)}">${escapeHtml(recipe.name)}</button></strong>
+              <span class="scheduled-meta">
+                ${occurrences > 1 ? `${occurrences}× per ${escapeHtml(state.payCycle)} cycle (${money(singleCost, 2)} each)` : `1× (${escapeHtml(slot.shortLabel)})`}
+                ${useThrifty ? ' · <b class="thrifty-tag">Thrifty Swaps</b>' : ''}
+              </span>
+            </div>
+            <div class="scheduled-meal-controls">
+              <select data-plan-slot="${escapeHtml(recipe.id)}" aria-label="Schedule timing for ${escapeHtml(recipe.name)}">
+                ${recipesApi.SCHEDULE_SLOTS.map((s) => `<option value="${escapeHtml(s.id)}"${s.id === plan.slotId ? ' selected' : ''}>${escapeHtml(s.label)}</option>`).join('')}
+              </select>
+              <div class="plan-servings-ctrl" aria-label="Servings for ${escapeHtml(recipe.name)}">
+                <button type="button" data-plan-servings="${escapeHtml(recipe.id)}" data-delta="-1" aria-label="Decrease servings">−</button>
+                <span>${plan.servings} srv</span>
+                <button type="button" data-plan-servings="${escapeHtml(recipe.id)}" data-delta="1" aria-label="Increase servings">+</button>
+              </div>
+              <button type="button" class="plan-thrifty-btn${useThrifty ? ' active' : ''}" data-plan-thrifty="${escapeHtml(recipe.id)}" aria-pressed="${useThrifty}">Thrifty</button>
+              <strong class="scheduled-cost">≈ ${money(cycleCost, 2)}</strong>
+              <button type="button" class="remove-plan-btn" data-shopping-remove="${escapeHtml(recipe.id)}" aria-label="Remove ${escapeHtml(recipe.name)}">×</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="cart-delivery-strip">
+        <span class="strip-label">Switch fulfillment / grocery delivery service:</span>
+        <div class="cart-delivery-grid" role="group" aria-label="Choose grocery delivery or pickup service">
+          ${deliveryOptionsHtml}
+        </div>
+      </div>
+
+      <div class="cart-ingredients-header">
+        <h4>In-app shopping cart (${combined.size} combined ingredients)</h4>
+        <span>Check off items already in your kitchen to subtract them from your checkout total:</span>
+      </div>
+      <ul class="shopping-ingredients">
+        ${[...combined.values()].map((item) => `<li>
+          <label class="pantry-check-label">
+            <input type="checkbox" data-pantry-toggle="${escapeHtml(item.name)}" ${item.isOwned ? 'checked' : ''}>
+            <span class="${item.isOwned ? 'is-owned-line' : ''}">${escapeHtml(fmt.format(item.amount))} ${escapeHtml(item.unit)} <strong>${escapeHtml(item.displayName)}</strong>${item.isOwned ? ' <em>(In pantry · $0)</em>' : ''}</span>
+          </label>
+          <strong>${item.isOwned ? '$0.00' : `≈ ${money(item.cost, 2)}`}</strong>
+        </li>`).join('')}
+      </ul>
+
+      <div class="shopping-checkout-bar">
+        <div class="checkout-summary-line">
+          <span>Items: ≈ ${money(totals.ingredientsTotal, 2)}${totals.deliveryFee > 0 ? ` + Est. delivery fee: ${money(totals.deliveryFee, 2)}` : ' + Free pickup/in-store ($0)'} = <strong>≈ ${money(totals.grandTotal, 2)} ${escapeHtml(region?.currency || 'CAD')}</strong></span>
+        </div>
+        <div class="checkout-buttons">
+          <a class="primary-button" href="${escapeHtml(checkoutUrl)}" target="_blank" rel="noopener noreferrer">
+            Shop via ${escapeHtml(delivery.shortName)} (${escapeHtml(store?.name || 'Store')}) ↗
+          </a>
+          <button class="secondary-button" type="button" data-copy-cart>Copy plan &amp; grocery list</button>
+          <button class="text-action" type="button" data-shopping-clear>Clear plan</button>
+        </div>
+      </div>`;
   }
 
-  function toggleShoppingRecipe(id) {
-    if (!state.recipes.some((recipe) => recipe.id === id)) return;
-    if (state.shoppingRecipeIds.has(id)) state.shoppingRecipeIds.delete(id);
-    else state.shoppingRecipeIds.add(id);
-    saveShoppingList();
-    renderShoppingList();
-    renderRecipes();
-    if (dialog.open && state.activeRecipe) renderDetails();
-    if (state.budget) renderBudget();
+  function scheduleOrToggleRecipe(id, explicitSlotId = null) {
     const recipe = state.recipes.find((item) => item.id === id);
-    announce(`${recipe.name} ${state.shoppingRecipeIds.has(id) ? 'added to' : 'removed from'} your shopping list.`);
+    if (!recipe) return;
+    if (state.shoppingRecipeIds.has(id) && !explicitSlotId) {
+      state.shoppingRecipeIds.delete(id);
+      state.scheduledPlan.delete(id);
+      announce(`${recipe.name} removed from your pay-schedule plan.`);
+    } else {
+      state.shoppingRecipeIds.add(id);
+      const slotId = explicitSlotId || state.scheduledPlan.get(id)?.slotId || state.whenSlot || 'asap';
+      state.scheduledPlan.set(id, {
+        slotId,
+        servings: state.scheduledPlan.get(id)?.servings || recipe.servings,
+        thrifty: state.scheduledPlan.get(id)?.thrifty ?? state.thrifty
+      });
+      const slot = recipesApi.getScheduleSlot(slotId);
+      announce(`${recipe.name} scheduled (${slot.shortLabel}) and added to your in-app cart.`);
+    }
+    saveShoppingList();
+    refreshBudgetViews();
+  }
+
+  function autoFitPlanToBudget() {
+    const cheapest = cheapestRegionStore();
+    if (cheapest) state.storeId = cheapest.id;
+    state.thrifty = true;
+    if (state.deliveryServiceId !== 'in-store' && state.deliveryServiceId !== 'curbside') {
+      state.deliveryServiceId = 'curbside';
+    }
+    for (const [id, entry] of state.scheduledPlan.entries()) {
+      entry.thrifty = true;
+      state.scheduledPlan.set(id, entry);
+    }
+    saveShoppingList();
+    refreshBudgetViews();
+    announce(`Switched to ${cheapest?.name || 'lowest-cost store'}, enabled Thrifty Swaps, and set curbside pickup to maximize your budget.`);
   }
 
   function refreshBudgetViews() {
     renderBudgetControls();
+    renderPayBudgetMeter();
+    renderAccommodatedRecipes();
     renderBudget();
     renderShoppingList();
     if (state.recipes.length) {
@@ -392,6 +893,7 @@
         ${budgetLine(recipe)}
         <div class="daily-actions">
           <button class="primary-button" type="button" data-open="${escapeHtml(recipe.id)}">Get cooking <span aria-hidden="true">→</span></button>
+          <button class="secondary-button" type="button" data-shopping-toggle="${escapeHtml(recipe.id)}">${state.shoppingRecipeIds.has(recipe.id) ? 'Scheduled ✓' : 'Schedule meal +'}</button>
           ${favoriteButton(recipe)}
         </div>
       </div>
@@ -420,7 +922,7 @@
           <h3>${escapeHtml(recipe.name)}</h3>
           <p>${escapeHtml(recipe.description)}</p>
           ${budgetLine(recipe)}
-          <button class="card-list-button" type="button" data-shopping-toggle="${escapeHtml(recipe.id)}" aria-pressed="${state.shoppingRecipeIds.has(recipe.id)}">${state.shoppingRecipeIds.has(recipe.id) ? 'Added to list ✓' : 'Add to shopping list +'}</button>
+          <button class="card-list-button" type="button" data-shopping-toggle="${escapeHtml(recipe.id)}" aria-pressed="${state.shoppingRecipeIds.has(recipe.id)}">${state.shoppingRecipeIds.has(recipe.id) ? `Scheduled (${recipesApi.getScheduleSlot(state.scheduledPlan.get(recipe.id)?.slotId || state.whenSlot).shortLabel}) ✓` : `Schedule (${recipesApi.getScheduleSlot(state.whenSlot).shortLabel}) +`}</button>
           <div class="card-footer"><span>◷ ${recipe.timeMinutes} min · ${escapeHtml(recipe.difficulty)}</span><span>${escapeHtml(recipe.tags[0])}</span></div>
         </div>
       </article>`).join('');
@@ -437,6 +939,10 @@
 
   function renderDetails() {
     const recipe = state.activeRecipe;
+    const calc = calcRecipeCost(recipe, state.servings);
+    const isScheduled = state.shoppingRecipeIds.has(recipe.id);
+    const currentSlotId = state.scheduledPlan.get(recipe.id)?.slotId || state.whenSlot;
+
     details.innerHTML = `
       <div class="detail-photo" role="img" aria-label="${escapeHtml(recipe.imageAlt)}" style="${imageStyle(recipe)}">
         <h2 id="dialogTitle">${escapeHtml(recipe.name)}</h2>
@@ -447,7 +953,22 @@
           ${favoriteButton(recipe, 'favorite-button detail-favorite')}
         </div>
         ${recipeMeta(recipe, state.servings)}
-        ${state.budget && estimatedCost(recipe, state.servings) !== null ? `<section class="detail-budget" aria-label="Estimated recipe budget"><div><span class="eyebrow">Cooking budget</span><strong>≈ ${money(estimatedCost(recipe, state.servings))} <small>${escapeHtml(selectedRegion().currency)} for ${state.servings} servings</small></strong></div><p>Ingredient-use estimate in ${escapeHtml(selectedRegion().name)}. Select a store to compare.</p>${storeComparison(recipe, state.servings)}</section>` : ''}
+        ${state.budget && calc !== null ? `<section class="detail-budget" aria-label="Estimated recipe budget">
+          <div>
+            <span class="eyebrow">Cooking budget &amp; pay schedule</span>
+            <strong>≈ ${money(calc.ingredientsSubtotal, 2)} <small>${escapeHtml(selectedRegion().currency)} for ${state.servings} servings (${money(calc.costPerServing, 2)}/srv)</small></strong>
+          </div>
+          <p>Estimated in ${escapeHtml(selectedRegion().name)} via ${escapeHtml(selectedStore().name)} (${escapeHtml(selectedDelivery().shortName)}).</p>
+          <div class="detail-schedule-row">
+            <label>Plan for:
+              <select data-detail-when="${escapeHtml(recipe.id)}">
+                ${recipesApi.SCHEDULE_SLOTS.map((slot) => `<option value="${escapeHtml(slot.id)}"${slot.id === currentSlotId ? ' selected' : ''}>${escapeHtml(slot.label)}</option>`).join('')}
+              </select>
+            </label>
+            <button type="button" class="primary-button small-btn" data-shopping-toggle="${escapeHtml(recipe.id)}">${isScheduled ? 'Remove from schedule' : 'Schedule & add to cart'}</button>
+          </div>
+          ${storeComparison(recipe, state.servings)}
+        </section>` : ''}
         <div class="detail-columns">
           <section aria-labelledby="ingredientsHeading">
             <h3 id="ingredientsHeading">What you'll need</h3>
@@ -457,8 +978,10 @@
               <strong>${state.servings}</strong>
               <button type="button" data-servings="1" aria-label="More servings">+</button>
             </div>
-            <ul class="ingredient-list">${recipe.ingredients.map((item) => `
-              <li><span>${escapeHtml(item.name)}</span><span>${amountLabel(item.amount, state.servings)} ${escapeHtml(item.unit)}</span></li>`).join('')}
+            <ul class="ingredient-list">${recipe.ingredients.map((item) => {
+              const swap = state.thrifty ? recipesApi.THRIFTY_SWAPS[item.name] : null;
+              return `<li><span>${escapeHtml(swap ? swap.swapName : item.name)}${swap ? ` <em>(Thrifty swap for ${escapeHtml(item.name)})</em>` : ''}</span><span>${amountLabel(item.amount, state.servings)} ${escapeHtml(item.unit)}</span></li>`;
+            }).join('')}
             </ul>
           </section>
           <section aria-labelledby="stepsHeading">
@@ -473,7 +996,7 @@
     const recipe = state.recipes.find((item) => item.id === id);
     if (!recipe) return;
     state.activeRecipe = recipe;
-    state.servings = recipe.servings;
+    state.servings = state.scheduledPlan.get(id)?.servings || recipe.servings;
     renderDetails();
     dialog.showModal();
   }
@@ -493,9 +1016,43 @@
     if (dialog.open && state.activeRecipe) renderDetails();
   }
 
+  async function copyPlanAndGroceryList() {
+    const totals = computePayScheduleTotals();
+    if (!totals.entries.length) return;
+    const region = selectedRegion();
+    const store = selectedStore();
+    const lines = [
+      `Beyond Kitchen · ${state.payCycle.toUpperCase()} Meal & Budget Plan`,
+      `Store: ${store?.name || ''} (${region?.name || ''}) · Fulfillment: ${totals.delivery.name}`,
+      `Budget: ${money(totals.grandTotal, 2)} of ${money(totals.activeBudgetCap, 2)} ${region?.currency || 'CAD'} (${money(totals.remaining, 2)} remaining)`,
+      '',
+      'Scheduled Meals:'
+    ];
+    totals.entries.forEach(({ recipe, slot, occurrences, plan, cycleCost }) => {
+      lines.push(`- ${recipe.name} · ${slot.label} (${occurrences}×, ${plan.servings} servings) ≈ ${money(cycleCost, 2)}`);
+    });
+    lines.push('', 'Shopping Cart:');
+    $$('#shoppingList .shopping-ingredients li').forEach((li) => {
+      lines.push(`- ${li.textContent.replace(/\s+/g, ' ').trim()}`);
+    });
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      announce('Meal schedule and grocery list copied to clipboard.');
+    } catch (error) {
+      window.prompt('Copy your meal schedule and shopping list:', text);
+    }
+  }
+
   document.addEventListener('click', (event) => {
-    const target = event.target.closest('[data-open], [data-favorite], [data-filter], [data-servings], [data-budget-store], [data-shopping-toggle], [data-shopping-remove], [data-shopping-clear], #favoritesToggle, #dialogClose');
+    const target = event.target.closest(
+      '[data-open], [data-favorite], [data-filter], [data-servings], [data-budget-store], [data-delivery-service], ' +
+      '[data-shopping-toggle], [data-shopping-remove], [data-shopping-clear], [data-pay-cycle], [data-meal-budget], ' +
+      '[data-craving], [data-when-slot], [data-schedule-recipe], [data-accommodate-apply], [data-autofit-plan], ' +
+      '[data-plan-servings], [data-plan-thrifty], [data-copy-cart], #autoCheapestStoreBtn, #favoritesToggle, #dialogClose'
+    );
     if (!target) return;
+
     if (target.matches('[data-open]')) openRecipe(target.dataset.open);
     if (target.matches('[data-favorite]')) {
       event.preventDefault();
@@ -524,26 +1081,197 @@
       state.storeId = target.dataset.budgetStore;
       refreshBudgetViews();
     }
-    if (target.matches('[data-shopping-toggle], [data-shopping-remove]')) toggleShoppingRecipe(target.dataset.shoppingToggle || target.dataset.shoppingRemove);
+    if (target.matches('[data-delivery-service]')) {
+      state.deliveryServiceId = target.dataset.deliveryService;
+      refreshBudgetViews();
+    }
+    if (target.matches('[data-pay-cycle]')) {
+      state.payCycle = target.dataset.payCycle;
+      if (state.payCycle === 'weekly' && state.payPeriodBudget > 100) state.payPeriodBudget = 75;
+      if (state.payCycle === 'biweekly' && state.payPeriodBudget < 90) state.payPeriodBudget = 140;
+      refreshBudgetViews();
+    }
+    if (target.matches('[data-meal-budget]')) {
+      state.mealBudget = Number(target.dataset.mealBudget);
+      if (state.payCycle === 'single') state.payPeriodBudget = state.mealBudget;
+      refreshBudgetViews();
+    }
+    if (target.matches('[data-craving]')) {
+      state.cravingQuery = target.dataset.craving;
+      if (cravingInput) cravingInput.value = state.cravingQuery;
+      $$('[data-craving]').forEach((chip) => chip.classList.toggle('active', chip === target));
+      renderAccommodatedRecipes();
+    }
+    if (target.matches('[data-when-slot]')) {
+      state.whenSlot = target.dataset.whenSlot;
+      refreshBudgetViews();
+    }
+    if (target.matches('[data-schedule-recipe]')) {
+      const id = target.dataset.scheduleRecipe;
+      const selectEl = $(`[data-card-when="${id}"]`);
+      const chosenSlot = selectEl ? selectEl.value : state.whenSlot;
+      if (state.shoppingRecipeIds.has(id)) {
+        scheduleOrToggleRecipe(id, null);
+      } else {
+        scheduleOrToggleRecipe(id, chosenSlot);
+      }
+    }
+    if (target.matches('[data-accommodate-apply]')) {
+      const id = target.dataset.accommodateApply;
+      const action = target.dataset.accommodateAction;
+      if (action === 'enable-thrifty' || action === 'optimize-both') {
+        state.thrifty = true;
+      }
+      if ((action === 'switch-store' || action === 'optimize-both' || action === 'scale-servings') && target.dataset.accommodateStore) {
+        state.storeId = target.dataset.accommodateStore;
+      }
+      if (action === 'scale-servings') {
+        state.thrifty = true;
+        const scaledSrv = Number(target.dataset.accommodateServings) || 1;
+        state.shoppingRecipeIds.add(id);
+        state.scheduledPlan.set(id, {
+          slotId: state.scheduledPlan.get(id)?.slotId || state.whenSlot,
+          servings: scaledSrv,
+          thrifty: true
+        });
+        saveShoppingList();
+      }
+      refreshBudgetViews();
+      announce('Budget accommodation applied.');
+    }
+    if (target.id === 'autoCheapestStoreBtn') {
+      const cheapest = cheapestRegionStore();
+      if (cheapest) {
+        state.storeId = cheapest.id;
+        refreshBudgetViews();
+        announce(`Switched to lowest-cost store in ${selectedRegion().name}: ${cheapest.name}.`);
+      }
+    }
+    if (target.matches('[data-autofit-plan]')) {
+      autoFitPlanToBudget();
+    }
+    if (target.matches('[data-plan-servings]')) {
+      const id = target.dataset.planServings;
+      const delta = Number(target.dataset.delta);
+      const entry = state.scheduledPlan.get(id);
+      if (entry) {
+        entry.servings = Math.min(12, Math.max(1, entry.servings + delta));
+        state.scheduledPlan.set(id, entry);
+        saveShoppingList();
+        refreshBudgetViews();
+      }
+    }
+    if (target.matches('[data-plan-thrifty]')) {
+      const id = target.dataset.planThrifty;
+      const entry = state.scheduledPlan.get(id);
+      if (entry) {
+        entry.thrifty = !entry.thrifty;
+        state.scheduledPlan.set(id, entry);
+        saveShoppingList();
+        refreshBudgetViews();
+      }
+    }
+    if (target.matches('[data-copy-cart]')) {
+      copyPlanAndGroceryList();
+    }
+    if (target.matches('[data-shopping-toggle], [data-shopping-remove]')) {
+      const id = target.dataset.shoppingToggle || target.dataset.shoppingRemove;
+      const detailSelect = $(`[data-detail-when="${id}"]`);
+      scheduleOrToggleRecipe(id, detailSelect && !state.shoppingRecipeIds.has(id) ? detailSelect.value : null);
+    }
     if (target.matches('[data-shopping-clear]')) {
       state.shoppingRecipeIds.clear();
+      state.scheduledPlan.clear();
       saveShoppingList();
-      renderShoppingList();
-      renderRecipes();
-      if (dialog.open && state.activeRecipe) renderDetails();
-      if (state.budget) renderBudget();
-      announce('Shopping list cleared.');
+      refreshBudgetViews();
+      announce('Scheduled meal plan and shopping list cleared.');
+    }
+  });
+
+  document.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target.matches('[data-pantry-toggle]')) {
+      const ingredientName = target.dataset.pantryToggle;
+      if (target.checked) state.pantryOwned.add(ingredientName);
+      else state.pantryOwned.delete(ingredientName);
+      saveShoppingList();
+      refreshBudgetViews();
+      announce(`${ingredientName} ${target.checked ? 'marked as in your pantry ($0).' : 'added back to shopping cart.'}`);
+    }
+    if (target.matches('[data-card-when]')) {
+      const id = target.dataset.cardWhen;
+      if (state.scheduledPlan.has(id)) {
+        const entry = state.scheduledPlan.get(id);
+        entry.slotId = target.value;
+        state.scheduledPlan.set(id, entry);
+        saveShoppingList();
+        refreshBudgetViews();
+      }
+    }
+    if (target.matches('[data-plan-slot]')) {
+      const id = target.dataset.planSlot;
+      const entry = state.scheduledPlan.get(id);
+      if (entry) {
+        entry.slotId = target.value;
+        state.scheduledPlan.set(id, entry);
+        saveShoppingList();
+        refreshBudgetViews();
+      }
     }
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && !dialog.open) {
+    if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !dialog.open) {
       event.preventDefault();
       search.focus();
     }
   });
 
   search.addEventListener('input', renderRecipes);
+
+  if (payPeriodInput) {
+    payPeriodInput.addEventListener('input', () => {
+      const val = Number(payPeriodInput.value);
+      if (Number.isFinite(val) && val >= 4) {
+        state.payPeriodBudget = val;
+        if (state.payCycle === 'single') state.mealBudget = val;
+        renderPayBudgetMeter();
+        renderAccommodatedRecipes();
+        renderShoppingList();
+        saveBudgetPreferences();
+      }
+    });
+  }
+
+  if (mealBudgetInput) {
+    mealBudgetInput.addEventListener('input', () => {
+      const val = Number(mealBudgetInput.value);
+      if (Number.isFinite(val) && val >= 3) {
+        state.mealBudget = val;
+        $$('[data-meal-budget]').forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.mealBudget) === val));
+        renderAccommodatedRecipes();
+        renderDaily();
+        renderRecipes();
+        saveBudgetPreferences();
+      }
+    });
+  }
+
+  if (thriftyToggle) {
+    thriftyToggle.addEventListener('change', () => {
+      state.thrifty = thriftyToggle.checked;
+      refreshBudgetViews();
+    });
+  }
+
+  if (cravingInput) {
+    cravingInput.addEventListener('input', () => {
+      state.cravingQuery = cravingInput.value;
+      $$('[data-craving]').forEach((chip) => chip.classList.toggle('active', chip.dataset.craving.toLowerCase() === state.cravingQuery.trim().toLowerCase()));
+      renderAccommodatedRecipes();
+    });
+  }
+
   budgetRegion.addEventListener('change', () => {
     state.regionId = budgetRegion.value;
     state.storeId = '';
@@ -553,10 +1281,17 @@
     state.storeId = budgetStore.value;
     refreshBudgetViews();
   });
+  if (budgetDelivery) {
+    budgetDelivery.addEventListener('change', () => {
+      state.deliveryServiceId = budgetDelivery.value;
+      refreshBudgetViews();
+    });
+  }
   budgetRecipe.addEventListener('change', () => {
     state.budgetRecipeId = budgetRecipe.value;
     renderBudget();
   });
+
   const now = new Date();
   $('#todayDate').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(now);
 
@@ -582,6 +1317,12 @@
           const saved = JSON.parse(localStorage.getItem(budgetPreferencesKey) || '{}');
           if (state.budget.regions.some((region) => region.id === saved.regionId)) state.regionId = saved.regionId;
           if (typeof saved.storeId === 'string') state.storeId = saved.storeId;
+          if (typeof saved.deliveryServiceId === 'string') state.deliveryServiceId = saved.deliveryServiceId;
+          if (['biweekly', 'weekly', 'single'].includes(saved.payCycle)) state.payCycle = saved.payCycle;
+          if (Number.isFinite(saved.payPeriodBudget) && saved.payPeriodBudget > 0) state.payPeriodBudget = saved.payPeriodBudget;
+          if (Number.isFinite(saved.mealBudget) && saved.mealBudget > 0) state.mealBudget = saved.mealBudget;
+          if (typeof saved.thrifty === 'boolean') state.thrifty = saved.thrifty;
+          if (typeof saved.whenSlot === 'string') state.whenSlot = saved.whenSlot;
         } catch (error) {
           // Default to British Columbia when preferences cannot be read.
         }
@@ -589,11 +1330,34 @@
       readFavorites();
       try {
         const savedShoppingList = JSON.parse(localStorage.getItem(shoppingListKey) || '[]');
-        if (Array.isArray(savedShoppingList)) state.shoppingRecipeIds = new Set(savedShoppingList.filter((id) => state.recipes.some((recipe) => recipe.id === id)));
+        if (Array.isArray(savedShoppingList)) {
+          state.shoppingRecipeIds = new Set(savedShoppingList.filter((id) => state.recipes.some((recipe) => recipe.id === id)));
+        }
+        const savedPlan = JSON.parse(localStorage.getItem(schedulePlanKey) || '{}');
+        if (savedPlan && typeof savedPlan === 'object') {
+          for (const id of state.shoppingRecipeIds) {
+            const recipe = state.recipes.find((r) => r.id === id);
+            const item = savedPlan[id];
+            if (recipe && item && typeof item === 'object') {
+              state.scheduledPlan.set(id, {
+                slotId: typeof item.slotId === 'string' ? item.slotId : 'asap',
+                servings: Number.isFinite(item.servings) ? item.servings : recipe.servings,
+                thrifty: Boolean(item.thrifty)
+              });
+            }
+          }
+        }
+        const savedPantry = JSON.parse(localStorage.getItem(pantryOwnedKey) || '[]');
+        if (Array.isArray(savedPantry)) {
+          state.pantryOwned = new Set(savedPantry.filter((name) => typeof name === 'string'));
+        }
       } catch (error) {
         // Start with an empty list when saved data cannot be read.
       }
+      syncPlanWithShoppingSet();
       renderBudgetControls();
+      renderPayBudgetMeter();
+      renderAccommodatedRecipes();
       renderBudget();
       renderShoppingList();
       renderDaily();

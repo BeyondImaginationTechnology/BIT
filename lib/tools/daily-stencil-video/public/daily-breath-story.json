@@ -3,6 +3,13 @@
   "series": "Daily Bible Devotional",
   "title": "A Strong Tower",
   "subtitle": "A reflection on Proverbs 18:10",
+  "audioSegments": [
+    {
+      "audioFile": "audio/ambient-calm.mp3",
+      "startSeconds": 0,
+      "volume": 0.50
+    }
+  ],
   "beats": [
     {
       "id": "intro",

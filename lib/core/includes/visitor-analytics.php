@@ -131,7 +131,8 @@ function beyond_analytics_app_slug(string $path): string
         'dashboard' => 'beyond-id',
         'academy' => 'beyond-learn',
         'coding-school' => 'beyond-code',
-        'app-store' => 'app-store',
+        'beyond-apps' => 'beyond-apps',
+        'app-store' => 'beyond-apps',
     ];
     return beyond_analytics_limit($aliases[$segment] ?? $segment, 80);
 }

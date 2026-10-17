@@ -1,34 +1,251 @@
-// Jaguar Workspace — Multi-Provider AI Engine
-// Supports Google Gemini, OpenRouter Free Tier, GroqCloud, Mistral AI, Nvidia NIM, Ollama & LM Studio
+// Jaguar Workspace — Multi-Provider AI Engine & Beyond-1 Jaguar Runtime Bridge
+// Supports Beyond-1 Jaguar Runtime (Local :8088 & Cloud), Google Gemini, OpenRouter, GroqCloud, Mistral AI, Nvidia NIM, Ollama & LM Studio
+
+import { ChatMessage, ContextFile, JaguarRuntimeMode } from '../types/workspace';
 
 export interface JaguarAiQueryOptions {
   prompt: string;
   modelId: string;
+  mode?: JaguarRuntimeMode;
   apiKey?: string;
+  runtimeUrl?: string;
   activeFileName?: string;
   activeFileContent?: string;
+  contextFiles?: ContextFile[];
+  history?: ChatMessage[];
+}
+
+export interface RuntimeHealthStatus {
+  jaguarLocal: { online: boolean; model?: string; adapter?: string | null; cuda?: boolean };
+  ollamaLocal: { online: boolean; models: string[] };
+  lmStudioLocal: { online: boolean };
+}
+
+export async function checkJaguarRuntimeHealth(
+  customLocalUrl = 'http://127.0.0.1:8088'
+): Promise<RuntimeHealthStatus> {
+  const status: RuntimeHealthStatus = {
+    jaguarLocal: { online: false },
+    ollamaLocal: { online: false, models: [] },
+    lmStudioLocal: { online: false },
+  };
+
+  const baseUrl = customLocalUrl.replace(/\/+$/, '');
+
+  await Promise.allSettled([
+    fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(1800) })
+      .then(async (res) => {
+        if (res.ok) {
+          const data = await res.json();
+          status.jaguarLocal = {
+            online: Boolean(data?.ok),
+            model: data?.model,
+            adapter: data?.adapter,
+            cuda: data?.cuda,
+          };
+        }
+      })
+      .catch(() => {}),
+    fetch('http://localhost:11434/api/tags', { signal: AbortSignal.timeout(1800) })
+      .then(async (res) => {
+        if (res.ok) {
+          const data = await res.json();
+          const models = Array.isArray(data?.models)
+            ? data.models.map((m: { name?: string }) => m.name || '').filter(Boolean)
+            : [];
+          status.ollamaLocal = { online: true, models };
+        }
+      })
+      .catch(() => {}),
+    fetch('http://localhost:1234/v1/models', { signal: AbortSignal.timeout(1800) })
+      .then((res) => {
+        if (res.ok) {
+          status.lmStudioLocal = { online: true };
+        }
+      })
+      .catch(() => {}),
+  ]);
+
+  return status;
+}
+
+function buildProjectContext(
+  activeFileName?: string,
+  activeFileContent?: string,
+  contextFiles?: ContextFile[]
+): string {
+  const blocks: string[] = [];
+  const seen = new Set<string>();
+
+  if (activeFileName && activeFileContent) {
+    seen.add(activeFileName);
+    blocks.push(
+      `### Active File: ${activeFileName}\n\`\`\`\n${activeFileContent.slice(0, 8000)}\n\`\`\``
+    );
+  }
+
+  if (contextFiles && contextFiles.length > 0) {
+    for (const file of contextFiles) {
+      if (seen.has(file.path) || seen.has(file.name)) continue;
+      seen.add(file.path);
+      blocks.push(
+        `### Attached File: ${file.name} (${file.path})\n\`\`\`${file.language || ''}\n${file.content.slice(0, 6000)}\n\`\`\``
+      );
+    }
+  }
+
+  return blocks.join('\n\n');
+}
+
+function buildSystemInstruction(mode: JaguarRuntimeMode = 'code'): string {
+  if (mode === 'explain') {
+    return (
+      'You are Jaguar, the runtime adapter assistant inside Beyond-1 Workspace. ' +
+      'Explain code and concepts clearly in plain language, use helpful analogies, and suggest practical next steps.'
+    );
+  }
+  if (mode === 'build') {
+    return (
+      'You are Jaguar Build inside Beyond-1 Workspace. ' +
+      'Help brainstorm architecture, scope features, design clean UI/UX and APIs, and provide well-structured code snippets with clear filenames and language tags.'
+    );
+  }
+  return (
+    'You are Jaguar Code Thinking inside Beyond-1 Workspace IDE, routed via the Jaguar Runtime Adapter. ' +
+    'Analyze the provided workspace files carefully, spot bugs, and return clean, complete code blocks using fenced markdown (```language) so the developer can apply changes directly to the editor or run commands in the terminal.'
+  );
 }
 
 export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<string> {
-  const { prompt, modelId, apiKey, activeFileName, activeFileContent } = options;
+  const {
+    prompt,
+    modelId,
+    mode = 'code',
+    apiKey,
+    runtimeUrl,
+    activeFileName,
+    activeFileContent,
+    contextFiles,
+    history = [],
+  } = options;
 
-  const contextPrefix = activeFileContent && activeFileName
-    ? `[Active File: ${activeFileName}]\n\`\`\`\n${activeFileContent.slice(0, 3000)}\n\`\`\`\n\n`
-    : '';
+  const projectContext = buildProjectContext(activeFileName, activeFileContent, contextFiles);
+  const systemPrompt = buildSystemInstruction(mode);
 
-  const fullPrompt = `${contextPrefix}User Request: ${prompt}`;
+  const fullUserPrompt = projectContext
+    ? `${projectContext}\n\nUser Request (${mode.toUpperCase()} mode): ${prompt}`
+    : prompt;
 
-  // 1. Google Gemini 1.5 Flash / Pro
-  if (modelId.startsWith('gemini-')) {
-    if (!apiKey) {
-      return "⚠️ Gemini API key is missing. Enter your key in the API Key settings above.";
+  // Build recent conversation history (up to last 10 turns)
+  const priorMessages = history
+    .filter((m) => (m.role === 'user' || m.role === 'assistant') && !m.id.startsWith('welcome'))
+    .slice(-10)
+    .map((m) => ({
+      role: m.role as 'user' | 'assistant',
+      content: m.content.slice(0, 4000),
+    }));
+
+  // 0A. Beyond-1 Local Jaguar Runtime (FastAPI /v1/chat on port 8088)
+  if (modelId === 'jaguar-runtime-local') {
+    const baseUrl = (runtimeUrl || 'http://127.0.0.1:8088').replace(/\/+$/, '');
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (apiKey) {
+      headers['Authorization'] = `Bearer ${apiKey}`;
     }
+
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const chatMessages = [
+        ...priorMessages,
+        {
+          role: 'user' as const,
+          content: mode === 'code' ? prompt : fullUserPrompt.slice(0, 7800),
+        },
+      ];
+
+      const response = await fetch(`${baseUrl}/v1/chat`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          mode,
+          language: 'en',
+          messages: chatMessages.slice(-24),
+          project_context: mode === 'code' && projectContext ? projectContext.slice(0, 23000) : undefined,
+        }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        return `⚠️ Local Jaguar Runtime (${response.status}): ${err?.detail || response.statusText}.\nEnsure \`uvicorn app:app --host 127.0.0.1 --port 8088\` is running in \`frontend/web/ai/runtime\` and your JAGUAR_RUNTIME_TOKEN is set in the API Key box.`;
+      }
+
+      const data = await response.json();
+      const truncNotice = data?.context_truncated ? '\n\n*(Note: Project context was truncated to fit token budget.)*' : '';
+      return (data?.message || 'Empty response from Jaguar Runtime.') + truncNotice;
+    } catch (e) {
+      return (
+        `⚡ Local Jaguar Runtime not detected at ${baseUrl}.\n\n` +
+        `To start the local Beyond-1 runtime, run in terminal:\n` +
+        `\`\`\`powershell\ncd frontend/web/ai/runtime\nuvicorn app:app --host 127.0.0.1 --port 8088\n\`\`\`\n` +
+        `Or switch to **Beyond-1 Cloud Runtime**, **Ollama Local**, or **Gemini / OpenRouter** above.`
+      );
+    }
+  }
+
+  // 0B. Beyond-1 Cloud Jaguar Runtime (https://ai.beyondimagination.co.technology/api/chat.php)
+  if (modelId === 'jaguar-runtime-cloud') {
+    const endpoint = runtimeUrl || 'https://ai.beyondimagination.co.technology/api/chat.php';
+    const webMode = mode === 'explain' ? 'core' : 'build';
+    try {
+      const chatMessages = [
+        ...priorMessages,
+        { role: 'user' as const, content: fullUserPrompt.slice(0, 3900) },
+      ];
+
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
+        body: JSON.stringify({
+          mode: webMode,
+          language: 'en',
+          messages: chatMessages.slice(-12),
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok && data?.status !== 'challenge_required') {
+        return `⚠️ Beyond-1 Cloud Runtime (${response.status}): ${data?.message || response.statusText}`;
+      }
+      if (data?.message) {
+        return data.message;
+      }
+      return 'Empty response from Beyond-1 Cloud Runtime.';
+    } catch (e) {
+      return `⚠️ Beyond-1 Cloud connection error: ${String(e)}`;
+    }
+  }
+
+  // 1. Google Gemini Flash / Pro
+  if (modelId.startsWith('gemini-')) {
+    if (!apiKey) {
+      return '⚠️ Gemini API key is missing. Enter your key in the API Key settings above.';
+    }
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const contents = [
+        ...priorMessages.map((m) => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.content }],
+        })),
+        { role: 'user', parts: [{ text: fullUserPrompt }] },
+      ];
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+        }),
       });
 
       if (!response.ok) {
@@ -37,16 +254,23 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       }
 
       const data = await response.json();
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Empty response from Gemini.";
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Empty response from Gemini.';
     } catch (e) {
       return `⚠️ Gemini connection error: ${String(e)}`;
     }
   }
 
-  // 2. OpenRouter 25+ Free Models (:free suffix)
+  // Helper for OpenAI-compatible chat completions (OpenRouter, Groq, Mistral, Nvidia, LM Studio)
+  const openAiMessages = [
+    { role: 'system', content: systemPrompt },
+    ...priorMessages,
+    { role: 'user', content: fullUserPrompt },
+  ];
+
+  // 2. OpenRouter Free Models (:free suffix)
   if (modelId.startsWith('openrouter-')) {
     if (!apiKey) {
-      return "⚠️ OpenRouter API Key missing. Enter your key in the API Key settings above (Get key at openrouter.ai).";
+      return '⚠️ OpenRouter API Key missing. Enter your key in the API Key settings above (Get key at openrouter.ai).';
     }
     const openRouterModel = modelId.replace('openrouter-', '');
     try {
@@ -54,14 +278,14 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`,
+          Authorization: `Bearer ${apiKey}`,
           'HTTP-Referer': 'https://beyondimagination.co.technology/jaguar-workspace/',
           'X-Title': 'Jaguar Workspace',
         },
         body: JSON.stringify({
           model: openRouterModel,
-          messages: [{ role: 'user', content: fullPrompt }],
-        })
+          messages: openAiMessages,
+        }),
       });
 
       if (!response.ok) {
@@ -70,7 +294,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       }
 
       const data = await response.json();
-      return data?.choices?.[0]?.message?.content || "Empty response from OpenRouter.";
+      return data?.choices?.[0]?.message?.content || 'Empty response from OpenRouter.';
     } catch (e) {
       return `⚠️ OpenRouter connection error: ${String(e)}`;
     }
@@ -79,7 +303,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
   // 3. GroqCloud Ultra-Fast Inference
   if (modelId.startsWith('groq-')) {
     if (!apiKey) {
-      return "⚠️ GroqCloud API Key missing. Get a free API key at console.groq.com.";
+      return '⚠️ GroqCloud API Key missing. Get a free API key at console.groq.com.';
     }
     const groqModel = modelId.replace('groq-', '');
     try {
@@ -87,12 +311,12 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model: groqModel,
-          messages: [{ role: 'user', content: fullPrompt }],
-        })
+          messages: openAiMessages,
+        }),
       });
 
       if (!response.ok) {
@@ -101,7 +325,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       }
 
       const data = await response.json();
-      return data?.choices?.[0]?.message?.content || "Empty response from GroqCloud.";
+      return data?.choices?.[0]?.message?.content || 'Empty response from GroqCloud.';
     } catch (e) {
       return `⚠️ GroqCloud connection error: ${String(e)}`;
     }
@@ -110,7 +334,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
   // 4. Mistral AI Free Tier
   if (modelId.startsWith('mistral-')) {
     if (!apiKey) {
-      return "⚠️ Mistral API Key missing. Get a free key at console.mistral.ai.";
+      return '⚠️ Mistral API Key missing. Get a free key at console.mistral.ai.';
     }
     const mistralModel = modelId.replace('mistral-', '');
     try {
@@ -118,12 +342,12 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model: mistralModel,
-          messages: [{ role: 'user', content: fullPrompt }],
-        })
+          messages: openAiMessages,
+        }),
       });
 
       if (!response.ok) {
@@ -131,7 +355,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       }
 
       const data = await response.json();
-      return data?.choices?.[0]?.message?.content || "Empty response from Mistral AI.";
+      return data?.choices?.[0]?.message?.content || 'Empty response from Mistral AI.';
     } catch (e) {
       return `⚠️ Mistral connection error: ${String(e)}`;
     }
@@ -140,7 +364,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
   // 5. Nvidia NIM Accelerated Models
   if (modelId.startsWith('nvidia-')) {
     if (!apiKey) {
-      return "⚠️ Nvidia NIM API Key missing. Get free trial key at build.nvidia.com.";
+      return '⚠️ Nvidia NIM API Key missing. Get free trial key at build.nvidia.com.';
     }
     const nvidiaModel = modelId.replace('nvidia-', '');
     try {
@@ -148,12 +372,12 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model: nvidiaModel,
-          messages: [{ role: 'user', content: fullPrompt }],
-        })
+          messages: openAiMessages,
+        }),
       });
 
       if (!response.ok) {
@@ -161,34 +385,34 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       }
 
       const data = await response.json();
-      return data?.choices?.[0]?.message?.content || "Empty response from Nvidia NIM.";
+      return data?.choices?.[0]?.message?.content || 'Empty response from Nvidia NIM.';
     } catch (e) {
       return `⚠️ Nvidia NIM connection error: ${String(e)}`;
     }
   }
 
-  // 6. Local Ollama Server
+  // 6. Local Ollama Server (using /api/chat for multi-turn + system prompt support)
   if (modelId.startsWith('ollama-')) {
     const ollamaModel = modelId.replace('ollama-', '');
     try {
-      const response = await fetch('http://localhost:11434/api/generate', {
+      const response = await fetch('http://localhost:11434/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: ollamaModel,
-          prompt: fullPrompt,
-          stream: false
-        })
+          messages: openAiMessages,
+          stream: false,
+        }),
       });
 
       if (!response.ok) {
-        return `⚠️ Ollama server status ${response.status}. Ensure Ollama is running locally with 'ollama run ${ollamaModel}'.`;
+        return `⚠️ Ollama server status ${response.status}. Ensure Ollama is running locally with:\n\`\`\`bash\nollama run ${ollamaModel}\n\`\`\``;
       }
 
       const data = await response.json();
-      return data?.response || "Empty response from local Ollama.";
+      return data?.message?.content || data?.response || 'Empty response from local Ollama.';
     } catch (e) {
-      return `⚡ Local Ollama server not detected at http://localhost:11434.\nRun 'ollama run ${ollamaModel}' in terminal, or switch to OpenRouter / Gemini above.`;
+      return `⚡ Local Ollama server not detected at http://localhost:11434.\nRun in terminal:\n\`\`\`bash\nollama run ${ollamaModel}\n\`\`\`\nor switch to Beyond-1 Jaguar Runtime / OpenRouter / Gemini above.`;
     }
   }
 
@@ -199,9 +423,9 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          messages: [{ role: 'user', content: fullPrompt }],
+          messages: openAiMessages,
           temperature: 0.7,
-        })
+        }),
       });
 
       if (!response.ok) {
@@ -209,12 +433,13 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       }
 
       const data = await response.json();
-      return data?.choices?.[0]?.message?.content || "Empty response from LM Studio.";
+      return data?.choices?.[0]?.message?.content || 'Empty response from LM Studio.';
     } catch (e) {
-      return "⚡ LM Studio server not detected at http://localhost:1234.";
+      return '⚡ LM Studio server not detected at http://localhost:1234.';
     }
   }
 
   // Fallback Simulation
-  return `[Jaguar Runtime Engine (${modelId})]\n\nAnalysis for query:\n"${prompt}"\n\nResponse complete.`;
+  return `[Jaguar Runtime Engine (${modelId} · ${mode})]\n\nAnalysis for query:\n"${prompt}"\n\nResponse complete.`;
 }
+

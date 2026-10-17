@@ -45,9 +45,17 @@ function database(): PDO
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     $pdo->exec('PRAGMA foreign_keys = ON');
-    $pdo->exec((string) file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
-    $cleanup = $pdo->prepare('DELETE FROM couple_spaces WHERE expires_at <= :now');
-    $cleanup->execute(['now' => gmdate('c')]);
+    $pdo->exec('PRAGMA busy_timeout = 5000');
+    $hasTables = (bool) $pdo->query(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'couple_spaces'"
+    )->fetchColumn();
+    if (!$hasTables) {
+        $pdo->exec((string) file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
+    }
+    if (random_int(1, 20) === 1) {
+        $cleanup = $pdo->prepare('DELETE FROM couple_spaces WHERE expires_at <= :now');
+        $cleanup->execute(['now' => gmdate('c')]);
+    }
     return $pdo;
 }
 
@@ -280,6 +288,63 @@ function save_pick(PDO $pdo, array $input): never
     respond(200, ['saved' => true]);
 }
 
+function save_picks(PDO $pdo, array $input): never
+{
+    $current = member($pdo);
+    $rawPicks = $input['picks'] ?? null;
+    if (!is_array($rawPicks)) {
+        respond(422, ['error' => 'invalid_picks']);
+    }
+    $entries = [];
+    foreach ($rawPicks as $k => $v) {
+        if (is_array($v)) {
+            $label = text_limit(trim((string) ($v['name'] ?? '')), 80);
+            $decision = (string) ($v['decision'] ?? '');
+        } else {
+            $label = text_limit(trim((string) $k), 80);
+            $decision = (string) $v;
+        }
+        if ($label === '' || !in_array($decision, ['pass', 'maybe', 'love'], true)) {
+            continue;
+        }
+        $entries[text_key($label)] = [$label, $decision];
+        if (count($entries) >= 200) {
+            break;
+        }
+    }
+    if ($entries !== []) {
+        $now = gmdate('c');
+        $pdo->beginTransaction();
+        try {
+            $statement = $pdo->prepare(
+                'INSERT INTO couple_picks (couple_id, member_id, name_key, name_label, decision, updated_at)
+                 VALUES (:couple, :member, :key, :label, :decision, :updated)
+                 ON CONFLICT(member_id, name_key) DO UPDATE SET
+                     name_label = excluded.name_label,
+                     decision = excluded.decision,
+                     updated_at = excluded.updated_at'
+            );
+            foreach ($entries as $key => [$label, $decision]) {
+                $statement->execute([
+                    'couple' => $current['couple_id'],
+                    'member' => $current['id'],
+                    'key' => $key,
+                    'label' => $label,
+                    'decision' => $decision,
+                    'updated' => $now,
+                ]);
+            }
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+    }
+    respond(200, ['saved' => true, 'count' => count($entries)]);
+}
+
 function close_space(PDO $pdo): never
 {
     $current = member($pdo);
@@ -327,6 +392,7 @@ try {
         'create' => create_space($pdo, $input),
         'join' => join_space($pdo, $input),
         'savePick' => save_pick($pdo, $input),
+        'savePicks' => save_picks($pdo, $input),
         'state' => get_state($pdo),
         'close' => close_space($pdo),
         default => respond(422, ['error' => 'unknown_action']),

@@ -506,7 +506,7 @@ html[data-theme="light"] .bg-particle-light {
 <aside class="mobile-drawer" id="mobileNavigation" aria-label="Mobile navigation" aria-hidden="true">
     <div class="mobile-drawer-head"><strong>BEYOND IMAGINATION</strong><button class="drawer-close" type="button" aria-label="Close navigation menu">×</button></div>
     <nav aria-label="Primary navigation"><a href="/academy/">Academy</a><a href="/beyond-tv/">TV</a><a href="/beyond-games/">Games</a><a href="https://host.beyondimagination.co.technology/">VPS</a><a href="/ai/">AI</a><a href="https://os.beyondimagination.co.technology/">OS</a><a href="/release-notes.php">What’s New</a><a href="/investors.php">Investors</a><a href="/beyond-market/">Store</a></nav>
-    <a class="primary" href="/app-store/">Open App Store</a>
+    <a class="primary" href="/beyond-apps/">Open Beyond Apps</a>
     <label class="mobile-currency">Display currency <span class="currency-picker"><span aria-hidden="true">BIT$</span><select id="mobileCurrency" aria-label="Display currency"><option value="BITS">BIT$</option><option value="USD">USD</option><option value="CAD">CAD</option></select></span></label>
 </aside>
 <main>
@@ -585,8 +585,8 @@ html[data-theme="light"] .bg-particle-light {
                 <circle class="svg-sheen" cx="-22" cy="-36" r="10" fill="#fff" opacity=".18"/>
             </g>
         </svg>
-        <a class="planet ph" href="app-store/#featured"><span><i>♥</i>HEALTH</span></a>
-        <a class="planet pe" href="app-store/"><span><i>🏫</i>EDUCATION</span></a>
+        <a class="planet ph" href="beyond-apps/#featured"><span><i>♥</i>HEALTH</span></a>
+        <a class="planet pe" href="beyond-apps/#learn"><span><i>🏫</i>EDUCATION</span></a>
             <a class="planet pf" href="beyond-id/dashboard/wallet.php"><span><i>👛</i>WALLET</span></a>
         <a class="planet px" href="beyond-tv/"><span class="label"><i>▶</i>ENTERTAIN<br>MENT</span></a>
         <a class="planet ps" href="beyond-id/" aria-label="Protection: Beyond ID"><span><i>♢</i>PROTECTION</span></a>
@@ -746,7 +746,7 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
 </section>
 
 <nav class="home-shortcuts wrap" aria-label="Beyond Imagination Technology quick destinations">
-  <a href="/app-store/"><span>🛍</span><strong>App Store</strong><small>Discover every Beyond app</small></a>
+  <a href="/beyond-apps/"><span>🛍</span><strong>Beyond Apps</strong><small>Discover every Beyond app</small></a>
   <a href="/beyond-id/dashboard/wallet.php"><span>👛</span><strong>Wallet</strong><small>bit$, purchases and earnings</small></a>
   <a href="/beyond-market/"><span>🌐</span><strong>Marketplace</strong><small>Explore creators and products</small></a>
   <a href="/release-notes.php"><span>✦</span><strong>What’s New</strong><small>See the latest app and project updates</small></a>
@@ -1121,7 +1121,7 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
 </main>
 <footer class="footer wrap">
     <div><a class="brand" href="./">BEYOND <span>IMAGINATION</span></a><p>Technology for the connected imagination ecosystem.</p><p class="copyright">© 2026 Beyond Imagination Technology.</p></div>
-    <div><h4>DISCOVER</h4><a href="app-store/">App Store</a><a href="release-notes.php">What’s New</a><a href="beyond-id/dashboard/wallet.php">Wallet</a><a href="academy/">Learn</a><a href="beyond-tv/">Beyond TV</a><a href="https://os.beyondimagination.co.technology/">BIT OS</a></div>
+    <div><h4>DISCOVER</h4><a href="beyond-apps/">Beyond Apps</a><a href="release-notes.php">What’s New</a><a href="beyond-id/dashboard/wallet.php">Wallet</a><a href="academy/">Learn</a><a href="beyond-tv/">Beyond TV</a><a href="https://os.beyondimagination.co.technology/">BIT OS</a></div>
     <div><h4>COMPANY</h4><a href="about.php">About</a><a href="investors.php">Investors</a><a href="blog.php">Blog</a><a href="contact.php">Contact</a></div>
     <div><h4>SUPPORT</h4><a href="help-center.php">Help Center</a><a href="legal/privacy.php">Privacy Policy</a><a href="legal/terms.php">Terms of Service</a></div>
     <div><h4>FOLLOW US</h4><a href="https://x.com/beyondimaginationtech" target="_blank" rel="noopener noreferrer">X @beyondimaginationtech</a><a href="https://github.com/BeyondImaginationTechnology" target="_blank" rel="noopener noreferrer">GitHub Beyond Imagination Technology</a><a href="https://www.instagram.com/beyondimaginationtech/" target="_blank" rel="noopener noreferrer">Instagram @beyondimaginationtech</a><a href="https://www.snapchat.com/add/beyondapp" target="_blank" rel="noopener noreferrer">Snapchat @beyondapp</a><a href="https://www.youtube.com/@beyondimaginationtech" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:9px;margin:9px 0"><img src="/assets/img/beyond-imagination-youtube-profile.webp" alt="Beyond Imagination YouTube profile" width="30" height="30" loading="lazy" decoding="async" style="border-radius:50%;border:1px solid rgba(255,255,255,.24);box-shadow:0 5px 14px rgba(72,82,255,.22)"><span>YouTube @beyondimaginationtech</span></a></div>

@@ -1,8 +1,9 @@
 import Foundation
 
 enum BeyondTrack: String, CaseIterable, Identifiable {
-    case math = "Math"
-    case coding = "Coding"
+    case calculus = "Calculus"
+    case math = "Pre-Calc 12"
+    case coding = "CS & Discrete"
     case stats = "Stats"
     case ai = "AI Tutor"
 
@@ -10,7 +11,8 @@ enum BeyondTrack: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .math: "function"
+        case .calculus: "function"
+        case .math: "character.book.closed"
         case .coding: "chevron.left.forwardslash.chevron.right"
         case .stats: "chart.line.uptrend.xyaxis"
         case .ai: "brain.head.profile"
@@ -19,6 +21,7 @@ enum BeyondTrack: String, CaseIterable, Identifiable {
 
     var accentName: String {
         switch self {
+        case .calculus: "mathBlue"
         case .math: "mathBlue"
         case .coding: "mathGreen"
         case .stats: "mathGold"
@@ -67,11 +70,21 @@ struct Achievement: Identifiable, Hashable {
 }
 
 enum BeyondMathContent {
+    static let calculusLessons: [MathLesson] = [
+        .init(id: 1, title: "Limits & Convergence", focus: "Calculus I", teaching: "A limit evaluates the height f(x) approaches as x nears c. It governs asymptotic complexity and derivatives.", example: "lim(x->2) (x^2 - 4)/(x - 2) = 4.", game: .init(question: "lim(x->2) (x^2 - 4)/(x - 2) = ?", choices: ["4", "0", "Undefined"], answer: "4")),
+        .init(id: 2, title: "Instantaneous Tangent", focus: "Derivatives", teaching: "The derivative is the limit of the difference quotient as step h shrinks to zero, giving instantaneous rate of change.", example: "f(x) = x^2 has f'(x) = 2x.", game: .init(question: "What is f'(1) for f(x) = x^2?", choices: ["2", "1", "0"], answer: "2")),
+        .init(id: 3, title: "The Power Rule", focus: "Rules", teaching: "d/dx [x^n] = n * x^(n - 1) for all real exponents n.", example: "d/dx [3x^4] = 12x^3.", game: .init(question: "d/dx [5x^3 - 4x^2 + 7]?", choices: ["15x^2 - 8x", "15x^3 - 8x", "5x^2 - 4"], answer: "15x^2 - 8x")),
+        .init(id: 4, title: "Chain Rule & Backprop", focus: "Compositions", teaching: "When functions are composed, d/dx [f(g(x))] = f'(g(x)) * g'(x). This is the exact engine behind neural net backpropagation.", example: "d/dx [(3x^2 - 5)^4] = 24x(3x^2 - 5)^3.", game: .init(question: "Derivative of (2x + 1)^3?", choices: ["6(2x + 1)^2", "3(2x + 1)^2", "6x"], answer: "6(2x + 1)^2"))
+    ]
+
+    static let discreteLessons: [MathLesson] = [
+        .init(id: 31, title: "Propositional Logic", focus: "Discrete Math", teaching: "Boolean statements evaluate to True or False. Implication P -> Q is false only when P is True and Q is False.", example: "If P = True and Q = False, P AND Q is False.", game: .init(question: "When is P -> Q False?", choices: ["P=T, Q=F", "P=F, Q=T", "P=F, Q=F"], answer: "P=T, Q=F")),
+        .init(id: 32, title: "Mathematical Induction", focus: "Proof Techniques", teaching: "Induction proves a property for all integers n >= 1: prove base case P(1), then prove P(k) -> P(k+1).", example: "Sum of 1..n = n(n+1)/2.", game: .init(question: "First step in induction?", choices: ["Base case P(1)", "Guess answer", "Assume false"], answer: "Base case P(1)"))
+    ]
+
     static let algebraLessons: [MathLesson] = [
-        .init(id: 1, title: "Balance an Equation", focus: "Algebra Basics", teaching: "An equation is balanced when both sides have the same value. Whatever move you make on one side, make the same move on the other side.", example: "2x + 5 = 15 becomes 2x = 10 after subtracting 5 from both sides.", game: .init(question: "Solve for x: 2x + 5 = 15", choices: ["x = 5", "x = 10", "x = 20"], answer: "x = 5")),
-        .init(id: 2, title: "Undo Addition First", focus: "Inverse operations", teaching: "Use inverse operations to peel away everything around the variable. Addition is undone with subtraction.", example: "3x - 7 = 14 becomes 3x = 21 after adding 7 to both sides.", game: .init(question: "First move for 3x - 7 = 14?", choices: ["Add 7", "Divide by 7", "Subtract 3"], answer: "Add 7")),
-        .init(id: 3, title: "Divide To Isolate x", focus: "Solving equations", teaching: "When a variable is multiplied by a number, divide both sides by that number to isolate it.", example: "3x = 21 becomes x = 7.", game: .init(question: "Solve for x: 3x = 21", choices: ["x = 7", "x = 18", "x = 24"], answer: "x = 7")),
-        .init(id: 4, title: "Check Your Answer", focus: "Verification", teaching: "Substitute your answer back into the original equation. If both sides match, the answer works.", example: "For x = 5, 2(5) + 5 = 15.", game: .init(question: "Does x = 4 solve 2x + 5 = 15?", choices: ["Yes", "No", "Only sometimes"], answer: "No"))
+        .init(id: 41, title: "Difference Quotients", focus: "Pre-Calc 12", teaching: "Expand and simplify [f(x+h) - f(x)]/h. The denominator h must cancel out.", example: "For 3x^2: 6x + 3h.", game: .init(question: "Simplify [f(x+h)-f(x)]/h for 3x^2:", choices: ["6x + 3h", "3x + h", "6x"], answer: "6x + 3h")),
+        .init(id: 42, title: "Unit Circle Radians", focus: "Trigonometry", teaching: "Radians relate arc length to radius. A full circle is 2*pi radians.", example: "cos(pi/3) = 1/2, sin(pi/3) = sqrt(3)/2.", game: .init(question: "Exact value of cos(pi)?", choices: ["-1", "0", "1"], answer: "-1"))
     ]
 
     static let codingLessons: [MathLesson] = [
@@ -84,10 +97,10 @@ enum BeyondMathContent {
     ]
 
     static let courses: [LearningCourse] = [
-        .init(id: "algebra-basics", title: "Algebra Basics", subtitle: "Solve equations with confidence", track: .math, progress: 0.75, reward: 25, lessons: algebraLessons),
-        .init(id: "python-basics", title: "Python Basics", subtitle: "Code from beginner to builder", track: .coding, progress: 0.2, reward: 30, lessons: codingLessons),
-        .init(id: "stats-foundations", title: "Statistics Foundations", subtitle: "Understand charts, trends, and data", track: .stats, progress: 0.1, reward: 20, lessons: statsLessons),
-        .init(id: "ai-study-skills", title: "AI Study Skills", subtitle: "Ask better questions and learn faster", track: .ai, progress: 0.0, reward: 40, lessons: algebraLessons)
+        .init(id: "calculus-core", title: "Calculus I (MATH 121)", subtitle: "Limits, derivatives, tangent lines & backprop", track: .calculus, progress: 0.85, reward: 50, lessons: calculusLessons),
+        .init(id: "discrete-math", title: "Discrete Math (MATH 123)", subtitle: "Logic, induction proofs & graph structures", track: .coding, progress: 0.40, reward: 40, lessons: discreteLessons),
+        .init(id: "precalc-12", title: "Pre-Calculus 12 & MPT", subtitle: "VIU & BC CS University Admittance Track", track: .math, progress: 0.65, reward: 35, lessons: algebraLessons),
+        .init(id: "ai-study-skills", title: "AI Tutor & CS Math", subtitle: "Ask better questions & debug algorithms", track: .ai, progress: 0.15, reward: 40, lessons: calculusLessons)
     ]
 
     static let scannerSteps: [ScannerStep] = [

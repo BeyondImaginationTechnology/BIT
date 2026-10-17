@@ -154,6 +154,8 @@ extension HealthAccent {
         case .gold: Color.healthGold
         case .rose: Color.healthRose
         case .sky: Color.healthSky
+        case .leaf: Color.healthLeaf
+        case .lavender: Color.healthLavender
         }
     }
 }

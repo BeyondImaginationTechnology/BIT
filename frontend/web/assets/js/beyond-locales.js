@@ -147,7 +147,7 @@
 
   function apply(locale) {
     var dictionary = dictionaries[locale] || dictionaries.en;
-    var appStoreLabels = { en: 'App Store', fr: 'Boutique apps', ht: 'Magazen aplikasyon', es: 'Tienda de apps' };
+    var appStoreLabels = { en: 'Beyond Apps', fr: 'Applications Beyond', ht: 'Aplikasyon Beyond', es: 'Aplicaciones Beyond' };
     var root = document.documentElement;
     if (!root) return;
     root.lang = locale;

@@ -1,7 +1,10 @@
 <?php
 // Run hourly from CLI. Web execution requires DAILY_STUDIO_CRON_TOKEN.
 if (PHP_SAPI!=='cli') { $token=getenv('DAILY_STUDIO_CRON_TOKEN')?:''; if(!$token || !hash_equals($token,$_GET['token']??'')){http_response_code(403);exit('Forbidden');}}
-require_once dirname(__DIR__,2).'/config/bootstrap.php';
+$bs = dirname(__DIR__, 2) . '/config/bootstrap.php';
+if (!is_file($bs)) $bs = dirname(__DIR__, 2) . '/frontend/web/config/bootstrap.php';
+if (!is_file($bs)) $bs = dirname(__DIR__, 2) . '/lib/core/config/bootstrap.php';
+require_once $bs;
 $dbPath=beyond_private_file('db/daily-studio.sqlite','daily-studio.sqlite');if(!file_exists($dbPath)){exit("Daily Studio database not initialized. Open the admin page first.\n");}
 $db=new PDO('sqlite:'.$dbPath,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
 $db->exec("UPDATE events SET status='scheduled' WHERE status='draft' AND requires_approval=0 AND scheduled_at<=datetime('now','+10 minutes')");

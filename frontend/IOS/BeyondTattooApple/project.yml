@@ -35,7 +35,9 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.lifestyle
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Beyond Tattoo uses your location to rank the nearest tattoo studios.
-        INFOPLIST_KEY_NSCameraUsageDescription: Violet Trace uses your camera to capture a drawing for a stencil outline.
+        INFOPLIST_KEY_NSCameraUsageDescription: Beyond Tattoo uses your camera for real-time AR tattoo placement and stencil preview.
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Beyond Tattoo saves AR tattoo placement photos and stencils to your photo library.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Beyond Tattoo lets you select photos or custom stencils from your photo library.
         INFOPLIST_KEY_UIRequiresFullScreen: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         TARGETED_DEVICE_FAMILY: "1,2"

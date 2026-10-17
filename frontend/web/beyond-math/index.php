@@ -71,23 +71,21 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['name'] ?? 'Learner';
   </section>
 
   <section id="features" class="section-pad">
-    <div class="section-title"><p class="eyebrow">Built for understanding</p><h2>More than a calculator.</h2><p class="muted">Beyond Math combines structured lessons, practice and tools in one clear learning experience.</p></div>
+    <div class="section-title"><p class="eyebrow">Rigorous & Intuitive</p><h2>Calculus & Computer Science Tutor Aid.</h2><p class="muted">Beyond Math bridges secondary school mathematics to university-level Computer Science and Software Engineering degrees with live interactive visualizers.</p></div>
     <div class="feature-grid login-features">
-      <article><span>✦</span><h3>Step-by-step lessons</h3><p>Learn through examples, diagrams, short explanations and guided practice.</p></article>
-      <article><span>◎</span><h3>AI Math Coach</h3><p>Ask for a hint, an easier explanation or a fresh practice question.</p></article>
-      <article><span>↗</span><h3>Adaptive practice</h3><p>Practice adjusts to your accuracy, pace and skills that need more work.</p></article>
-      <article><span>⌂</span><h3>Math for real life</h3><p>Budgeting, measurement, coding, careers, college preparation and everyday decisions.</p></article>
+      <article><span>∫</span><h3>Calculus I & II</h3><p>Limits, derivative tangent lines, Riemann sums, Taylor series, and optimization.</p></article>
+      <article><span>⚡</span><h3>CS & Software Math</h3><p>Discrete structures, logic gates, truth tables, Big-O runtime, and 3D graphics matrices.</p></article>
+      <article><span>🎯</span><h3>BC University Prep</h3><p>Pre-Calculus 12 mastery and Math Placement Test (MPT) diagnostic prep for VIU, UBC, UVic, SFU.</p></article>
+      <article><span>◎</span><h3>Socratic AI Tutor</h3><p>Step-by-step mathematical reasoning, hints, and code implementation aids.</p></article>
     </div>
   </section>
 
   <section id="paths" class="section-pad path-section">
-    <div class="section-title left"><p class="eyebrow">One academy for everyone</p><h2>Choose a level, not an age label.</h2><p class="muted">Beyond Math is part of Beyond Academy and organizes learning by skill progression.</p></div>
+    <div class="section-title left"><p class="eyebrow">Academic Curriculum</p><h2>Choose your learning track.</h2><p class="muted">Structured modules with 10 interactive lessons each, live canvas visualizers, code labs, and module exams.</p></div>
     <div class="level-grid">
-      <a href="/beyond-math/academy.php?age=preschool"><b>Early Learning</b><span>Numbers, shapes, patterns and time</span></a>
-      <a href="/beyond-math/academy.php?age=kids"><b>Foundations</b><span>Operations, fractions and measurement</span></a>
-      <a href="/beyond-math/academy.php?age=preteen"><b>Intermediate</b><span>Pre-algebra, ratios and geometry</span></a>
-      <a href="/beyond-math/academy.php?age=teen"><b>Advanced</b><span>Algebra, functions, statistics and precalculus</span></a>
-      <a href="/beyond-math/academy.php?age=adult"><b>Adult & Career</b><span>Everyday, financial and workplace math</span></a>
+      <a href="/beyond-math/academy.php?age=university-cs"><b>University CS & Software Engineering</b><span>Differential/Integral Calculus, Discrete Math & 3D Linear Algebra</span></a>
+      <a href="/beyond-math/academy.php?age=bc-admittance"><b>BC Entrance & Pre-Calculus 12</b><span>VIU / BC University Admittance, MPT Diagnostic Prep & Trigonometry</span></a>
+      <a href="/beyond-math/academy.php?age=foundations"><b>Foundations & Skill Refresh</b><span>Number sense, fractions, algebra, geometry & problem solving</span></a>
     </div>
   </section>
 </main>

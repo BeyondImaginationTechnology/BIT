@@ -8,17 +8,23 @@ function dailybreath_render_daily_video(): string
     }
 
     $root = dirname(__DIR__, 2);
-    $project = $root . '/tools/daily-stencil-video';
+    $project = is_dir($root . '/lib/tools/daily-stencil-video')
+        ? $root . '/lib/tools/daily-stencil-video'
+        : $root . '/tools/daily-stencil-video';
     $renderer = $project . '/node_modules/.bin/remotion';
+    if (PHP_OS_FAMILY === 'Windows' && is_file($renderer . '.cmd')) {
+        $renderer .= '.cmd';
+    }
     $entry = $project . '/src/index.ts';
     $configPath = $project . '/public/daily-breath-video.json';
-    $outputDirectory = $root . '/dailybreath/assets/videos/breathing';
+    $webRoot = is_dir($root . '/frontend/web/dailybreath') ? $root . '/frontend/web' : $root;
+    $outputDirectory = $webRoot . '/dailybreath/assets/videos/breathing';
     $lockPath = beyond_private_file('locks/dailybreath-video.lock', 'dailybreath-video.lock');
 
     if (!is_file($configPath)) {
         throw new RuntimeException('The Daily Breath Remotion JSON configuration is missing.');
     }
-    if (!is_file($renderer) || !is_executable($renderer) || !is_file($entry)) {
+    if (!is_file($renderer) || !is_file($entry)) {
         throw new RuntimeException(
             'The Daily Breath Remotion CLI is unavailable. Install tools/daily-stencil-video dependencies on the server.'
         );

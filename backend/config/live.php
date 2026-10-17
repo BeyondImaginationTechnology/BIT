@@ -235,6 +235,7 @@ return array (
       'character_voices' => 
       array (
         'pablo' => '00uevfcKk0GtPlbU69ZH',
+        'chris' => 'Z6T21S2OyYi1iLYXumk4',
       ),
     ),
     'azure' => 

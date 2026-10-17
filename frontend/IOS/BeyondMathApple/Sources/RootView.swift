@@ -486,7 +486,8 @@ private struct AppBackground: View {
 
 private func color(for track: BeyondTrack) -> Color {
     switch track {
-    case .math: .mathBlue
+    case .calculus: .mathBlue
+    case .math: .mathCyan
     case .coding: .mathGreen
     case .stats: .mathGold
     case .ai: .mathPurple

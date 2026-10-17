@@ -24,26 +24,17 @@ falls back to readable recipe slides while offline or before the daily render.
 The native clients bundle the recipe catalog and photos, so their carousels
 work without network access.
 
-## Recipe budget planner
+## Budget-first pay-schedule planner & in-app grocery shopping
 
-The web app shows an ingredient-use estimate for every recipe, scales it with
-servings, and compares three store choices. The region selector covers all 13
-Canadian provinces and territories and all 50 U.S. states plus Washington, DC,
-and Puerto Rico. Canadian estimates display CAD; U.S. estimates display USD.
-The chosen region and store are saved in the browser.
+The planner leads with a three-step, money-first workflow:
 
-`data/budget-estimates.json` contains the September 2026 planning assumptions:
-ingredient unit costs, coarse regional factors, and store profile factors.
-These values are editorial estimates, not current retailer quotes or a live
-currency conversion. They estimate the share of ingredients used, including
-small pantry portions, rather than the full cost of buying every package.
-Store links let readers check current prices. Statistics Canada provincial food
-price data and the USDA Food Price Outlook provide context, but the per-item
-and per-store factors are not official figures from either source. Refresh the
-data file before using estimates as current shopping guidance. The budget panel
-shows each ingredient's estimated share and lets users add several recipes to a
-saved shopping list. Matching ingredient names and units are combined; the list
-total follows the selected region and store.
+1. **Money first & pay schedule:** Choose a **Biweekly (14-day)**, **Weekly (7-day)**, or **Single meal** budget cycle, set your total pay-period food budget and per-meal target, and toggle **Stretch my budget (Thrifty Swaps)** to substitute pantry and value ingredients.
+2. **What do you want to eat:** Enter cravings or dietary preferences (`chicken`, `Haitian`, `Vegetarian`, `High protein`, `salmon`, etc.). The budget accommodation engine ranks and adapts recipes to fit the dollar target—recommending thrifty swaps, switching to the lowest-cost store in your region, or scaling servings when needed.
+3. **When are we planning this recipe:** Schedule meals for **ASAP (Today)**, **Tomorrow**, **This Weekend**, **Recurring Weekly** (`2×` per biweekly pay period), **Recurring Biweekly (Every Payday)**, or **2× Weekly Meal Prep**.
+
+The **Pay-Schedule Budget Meter** and **In-App Grocery Cart** combine ingredients across your scheduled cycle, let you check off pantry items you already own (`$0`), and compare **In-Store Shopping**, **Curbside Pickup**, **Store Direct Delivery**, **Instacart**, **Uber Eats Grocery**, and **DoorDash Grocery** (including estimated service markups and delivery fees) with one-click checkout/order links.
+
+`data/budget-estimates.json` contains the September 2026 planning assumptions across all 13 Canadian provinces and territories (CAD) and all 50 U.S. states plus Washington, DC, and Puerto Rico (USD). These values are editorial estimates, not live retailer quotes.
 
 ## What's for dinner? · beta 0.0.1
 

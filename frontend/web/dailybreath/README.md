@@ -18,7 +18,7 @@ The `dailybreath_daily_content` table is created defensively by the web app when
 
 ## Install
 
-Open `/dailybreath/` from the Beyond OS App Store. In a supported browser, use the **Install Daily Breath** prompt or the browser’s “Add to Home Screen” command. The installed app launches in its own standalone window and includes shortcuts for Today, Scripture, Breathe, Journal, and Weekly Challenge.
+Open `/dailybreath/` from Beyond Apps (`/beyond-apps/`). In a supported browser, use the **Install Daily Breath** prompt or the browser’s “Add to Home Screen” command. The installed app launches in its own standalone window and includes shortcuts for Today, Scripture, Breathe, Journal, and Weekly Challenge.
 
 The app requires HTTPS in production for service workers and installation. Localhost is permitted for development.
 

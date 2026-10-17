@@ -1,6 +1,9 @@
 <?php
 if (PHP_SAPI!=='cli') { $token=getenv('DAILY_STUDIO_CRON_TOKEN')?:''; if(!$token || !hash_equals($token,$_GET['token']??'')){http_response_code(403);exit('Forbidden');}}
-require_once dirname(__DIR__,2).'/config/bootstrap.php';
+$bs = dirname(__DIR__, 2) . '/config/bootstrap.php';
+if (!is_file($bs)) $bs = dirname(__DIR__, 2) . '/frontend/web/config/bootstrap.php';
+if (!is_file($bs)) $bs = dirname(__DIR__, 2) . '/lib/core/config/bootstrap.php';
+require_once $bs;
 require_once __DIR__ . '/daily-breath-video.php';
 require_once __DIR__ . '/daily-breath-tv-narration.php';
 require_once __DIR__ . '/daily-breath-tv-devotional.php';

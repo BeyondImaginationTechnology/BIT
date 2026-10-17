@@ -7,8 +7,8 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    CURRENT_PROJECT_VERSION: 1
-    MARKETING_VERSION: 0.0.1
+    CURRENT_PROJECT_VERSION: 2
+    MARKETING_VERSION: 0.0.3
     SWIFT_VERSION: 6.0
 targets:
   BeyondKitchen:
@@ -16,8 +16,9 @@ targets:
     platform: iOS
     sources: [Sources]
     resources:
-      - path: ../beyond-kitchen/data/recipes.json
-      - path: ../beyond-kitchen/assets/images/recipes
+      - path: ../../web/beyond-kitchen/data/recipes.json
+      - path: ../../web/beyond-kitchen/data/budget-estimates.json
+      - path: ../../web/beyond-kitchen/assets/images/recipes
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.beyondkitchen

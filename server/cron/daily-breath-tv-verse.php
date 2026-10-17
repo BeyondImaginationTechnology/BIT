@@ -13,8 +13,9 @@ function dailybreath_render_tv_verse(string $tradition = 'bible', string $locale
     }
 
     $root = dirname(__DIR__, 2);
-    require_once $root . '/dailybreath/includes/web-app.php';
-    require_once $root . '/dailybreath/includes/verse-of-day.php';
+    $webRoot = is_dir($root . '/frontend/web/dailybreath') ? $root . '/frontend/web' : $root;
+    require_once $webRoot . '/dailybreath/includes/web-app.php';
+    require_once $webRoot . '/dailybreath/includes/verse-of-day.php';
     require_once __DIR__ . '/daily-breath-tv-narration.php';
 
     $timezone = new DateTimeZone('America/Vancouver');
@@ -55,14 +56,20 @@ function dailybreath_render_tv_verse(string $tradition = 'bible', string $locale
         throw new RuntimeException('Daily Breath TV Verse of the Day content is missing its passage or reference.');
     }
 
-    $project = $root . '/tools/daily-stencil-video';
+    $project = is_dir($root . '/lib/tools/daily-stencil-video')
+        ? $root . '/lib/tools/daily-stencil-video'
+        : $root . '/tools/daily-stencil-video';
     $renderer = $project . '/node_modules/.bin/remotion';
+    if (PHP_OS_FAMILY === 'Windows' && is_file($renderer . '.cmd')) {
+        $renderer .= '.cmd';
+    }
     $entry = $project . '/src/index.ts';
     if (!is_file($renderer) || !is_file($entry) || !function_exists('proc_open')) {
         throw new RuntimeException('The Daily Breath TV Remotion renderer is unavailable.');
     }
 
-    $outputDirectory = $root . '/dailybreath/assets/videos/daily-breath-tv';
+    $webRoot = is_dir($root . '/frontend/web/dailybreath') ? $root . '/frontend/web' : $root;
+    $outputDirectory = $webRoot . '/dailybreath/assets/videos/daily-breath-tv';
     if (!is_dir($outputDirectory) && !mkdir($outputDirectory, 0755, true) && !is_dir($outputDirectory)) {
         throw new RuntimeException('The Daily Breath TV output directory could not be created.');
     }

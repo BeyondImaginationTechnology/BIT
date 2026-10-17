@@ -58,7 +58,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
 
         <div className="flex items-center space-x-1.5 text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px]">
           <Cpu className="w-3 h-3 text-emerald-400" />
-          <span>Jaguar Runtime · Connected</span>
+          <span>Beyond-1 · Jaguar Runtime Adapter</span>
         </div>
       </div>
     </footer>

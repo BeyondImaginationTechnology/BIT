@@ -112,6 +112,9 @@ DirectoryIndex index.php index.html
   RewriteRule ^beyond-catering/(?:.*/)?beyond-tv/?$ https://beyondimagination.co.technology/beyond-tv/ [R=301,END,NE]
   RewriteRule ^beyond-catering/?$ https://beyondimagination.co.technology/ [R=301,END,NE]
 
+  # Redirect legacy App Store URL to Beyond Apps
+  RewriteRule ^app-store(?:/(.*))?$ /beyond-apps/$1 [R=301,L,NE]
+
   # Serve real application files and folders directly.
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d

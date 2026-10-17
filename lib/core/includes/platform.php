@@ -30,13 +30,18 @@ function bos_log(string $event, array $details=[]): void {
 }
 function bos_app_platforms(string $title, string $copy=''): array {
     $haystack = strtolower($title.' '.$copy);
-    if (str_contains($haystack, 'beyond kitchen')) return ['Web','Apple','Google'];
-    if (str_contains($haystack, 'beyond webs')) return ['Web'];
-    if (str_contains($haystack, 'chromium') || str_contains($haystack, 'beyond ai') || str_contains($haystack, 'bit os')) return ['Desktop'];
+    if (str_contains($haystack, 'dailybreath') || str_contains($haystack, 'daily breath')) return ['Web','Apple','Google'];
+    if (str_contains($haystack, 'beyond kitchen') || str_contains($haystack, 'kitchen rush')) return ['Web','Apple','Google'];
+    if (str_contains($haystack, 'beyond health')) return ['Web','Apple'];
+    if (str_contains($haystack, 'beyond tattoo') || str_contains($haystack, 'tattoo master')) return ['Web','Apple'];
+    if (str_contains($haystack, 'beyond french') || str_contains($haystack, 'french quest')) return ['Web','Apple'];
+    if (str_contains($haystack, 'beyond math')) return ['Web','Apple'];
+    if (str_contains($haystack, 'beyond tv')) return ['Web','Apple','Google'];
     if (str_contains($haystack, 'coding school')) return ['Web','Apple','Google'];
-    if (str_contains($haystack, 'beyond french')) return ['Web','Apple'];
     if (str_contains($haystack, 'beyond skate')) return ['Desktop','Apple','Google'];
-    if (str_contains($haystack, 'game') || str_contains($haystack, 'runner') || str_contains($haystack, 'kitchen')) return ['Web','Desktop','Apple','Google'];
+    if (str_contains($haystack, 'chromium') || str_contains($haystack, 'beyond ai') || str_contains($haystack, 'jaguar') || str_contains($haystack, 'bit os')) return ['Desktop','Web'];
+    if (str_contains($haystack, 'beyond webs')) return ['Web','Desktop'];
+    if (str_contains($haystack, 'runner') || str_contains($haystack, 'game') || str_contains($haystack, 'hoop')) return ['Web','Desktop','Apple','Google'];
     return ['Web'];
 }
 function bos_app_status(string $title, string $status): string {
@@ -53,10 +58,10 @@ function bos_app_href(string $href): string {
 }
 function bos_app_card(string $title,string $copy,string $href,string $icon='✦',string $status='Open',?string $brandIcon=null): string {
     if ($brandIcon === '@blank') {
-        $iconMarkup = '<span class="bos-card-icon bos-card-icon-blank" aria-hidden="true"></span>';
+        $iconMarkup = '<span class="bos-card-icon bos-card-glyph" aria-hidden="true">'.e($icon).'</span>';
     } elseif ($brandIcon === '@atom') {
         $iconMarkup = '<span class="bos-card-icon bos-card-brand-tile"><img src="'.e(beyond_url('assets/icons/app-store/beyond-imagination.jpg')).'" alt=""><small>'.e($icon).'</small></span>';
-    } elseif (is_string($brandIcon) && $brandIcon !== '') {
+    } elseif (is_string($brandIcon) && $brandIcon !== '' && $brandIcon !== '@glyph') {
         $iconMarkup = '<span class="bos-card-icon bos-card-brand-icon"><img src="'.e(beyond_url($brandIcon)).'" alt="'.e($title).' icon"></span>';
     } else {
         $iconMarkup = '<span class="bos-card-icon">'.e($icon).'</span>';
@@ -66,10 +71,10 @@ function bos_app_card(string $title,string $copy,string $href,string $icon='✦'
 }
 function bos_locked_app_card(string $title,string $copy,string $icon='✦',?string $brandIcon=null): string {
     if ($brandIcon === '@blank') {
-        $iconMarkup = '<span class="bos-card-icon bos-card-icon-blank" aria-hidden="true"></span>';
+        $iconMarkup = '<span class="bos-card-icon bos-card-glyph" aria-hidden="true">'.e($icon).'</span>';
     } elseif ($brandIcon === '@atom') {
         $iconMarkup = '<span class="bos-card-icon bos-card-brand-tile"><img src="'.e(beyond_url('assets/icons/app-store/beyond-imagination.jpg')).'" alt=""><small>'.e($icon).'</small></span>';
-    } elseif (is_string($brandIcon) && $brandIcon !== '') {
+    } elseif (is_string($brandIcon) && $brandIcon !== '' && $brandIcon !== '@glyph') {
         $iconMarkup = '<span class="bos-card-icon bos-card-brand-icon"><img src="'.e(beyond_url($brandIcon)).'" alt="'.e($title).' icon"></span>';
     } else {
         $iconMarkup = '<span class="bos-card-icon">'.e($icon).'</span>';

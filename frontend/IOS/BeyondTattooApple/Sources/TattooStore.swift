@@ -99,6 +99,68 @@ final class TattooStore: ObservableObject {
             savedStencilIDs.insert(stencil.id)
         }
     }
+
+    var totalRewardBits: Int {
+        savedStencilIDs.count * 25
+    }
+
+    var allARStencils: [ARStencilItem] {
+        var items: [ARStencilItem] = []
+        items.append(ARStencilItem.from(drop: dailyDrop))
+
+        for collection in collections {
+            for stencil in collection.stencils {
+                if stencil.name != dailyDrop.title {
+                    items.append(ARStencilItem.from(scheduled: stencil, collection: collection.name))
+                }
+            }
+        }
+
+        let autumnInkItems = [
+            ARStencilItem(
+                id: "autumn-ink-01",
+                title: "Pumpkin Harvest",
+                collectionName: "Autumn Ink",
+                previewURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-01-pumpkin-harvest.png"),
+                style: "Autumn Illustrative",
+                recommendedPlacement: "Forearm or calf"
+            ),
+            ARStencilItem(
+                id: "autumn-ink-02",
+                title: "Midnight Flash",
+                collectionName: "Autumn Ink",
+                previewURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-02-midnight-harvest-flash.png"),
+                style: "Gothic Blackwork",
+                recommendedPlacement: "Wrist, ankle or forearm"
+            ),
+            ARStencilItem(
+                id: "autumn-ink-03",
+                title: "Thorned Dagger",
+                collectionName: "Autumn Ink",
+                previewURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-03-thorned-harvest-flash.png"),
+                style: "Gothic Linework",
+                recommendedPlacement: "Forearm or sternum"
+            ),
+            ARStencilItem(
+                id: "autumn-ink-15",
+                title: "Grim Reaper",
+                collectionName: "Autumn Ink",
+                previewURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-15-grim-reaper-relics.png"),
+                style: "Dark Blackwork",
+                recommendedPlacement: "Upper arm or calf"
+            ),
+            ARStencilItem(
+                id: "autumn-ink-23",
+                title: "Plague Doctor",
+                collectionName: "Autumn Ink",
+                previewURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-23-plague-doctor-alchemy.png"),
+                style: "Alchemical Linework",
+                recommendedPlacement: "Bicep or outer forearm"
+            )
+        ]
+        items.append(contentsOf: autumnInkItems)
+        return items
+    }
 }
 
 enum UserRole: String, CaseIterable, Identifiable {

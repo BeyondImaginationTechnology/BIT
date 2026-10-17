@@ -19,12 +19,12 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f6f5ef">
-  <meta name="description" content="A fresh recipe for today, with simple ingredients, clear steps, and ideas worth making again.">
-  <title>Beyond Kitchen | A little inspiration for today</title>
+  <meta name="description" content="A budget-first weekly and biweekly pay schedule recipe planner with thrifty swaps, grocery delivery comparisons, and in-app shopping.">
+  <title>Beyond Kitchen | Budget-first pay schedule planner &amp; recipes</title>
   <link rel="canonical" href="https://recipe.beyondimagination.co.technology/">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/kitchen-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/css/app.css?v=0.0.8">
+  <link rel="stylesheet" href="./assets/css/app.css?v=0.1.0">
 </head>
 <body>
   <div class="app-shell">
@@ -34,8 +34,9 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
         <span>Beyond <strong>Kitchen</strong></span>
       </a>
       <nav class="top-actions" aria-label="Main navigation">
-        <a href="#dinner">Dinner ideas</a>
-        <a href="#budget">Budget</a>
+        <a href="#budget">Budget planner</a>
+        <a href="#shoppingList">Schedule &amp; cart</a>
+        <a href="#dinner">AI dinner</a>
         <a href="#recipes">Recipes</a>
         <button class="favorite-nav" id="favoritesToggle" type="button" aria-pressed="false">
           <span aria-hidden="true">♡</span> <span>Saved</span> <span class="saved-count" id="savedCount">0</span>
@@ -46,22 +47,148 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
     <main>
       <section class="welcome" aria-labelledby="welcomeTitle">
         <div class="welcome-copy">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> A fresh start, every day</p>
-          <h1 id="welcomeTitle">Good food, <em>made simple.</em></h1>
-          <p class="welcome-description">A little inspiration for what to make next. Thoughtful recipes, everyday ingredients, and no-fuss steps.</p>
-          <div class="welcome-note"><span aria-hidden="true">✳</span><span>Take what you need. Make it your own.</span></div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Money first · Weekly &amp; biweekly pay planner</p>
+          <h1 id="welcomeTitle">Eat well on <em>your</em> paycheck.</h1>
+          <p class="welcome-description">Tell us how much money you have and what you want to eat. We accommodate recipes to fit your budget with smart store picks, thrifty swaps, pay-schedule planning, and grocery delivery.</p>
+          <div class="welcome-note"><span aria-hidden="true">✳</span><span>Start with your dollar limit · Plan ASAP, tomorrow, weekly, or biweekly.</span></div>
         </div>
         <div class="welcome-stamp" aria-label="Good things are cooking">
           <span class="stamp-leaves" aria-hidden="true">✳</span>
-          <span>MADE FOR<br>YOUR EVERYDAY</span>
+          <span>BUDGET FIRST<br>EVERY PAYDAY</span>
           <span class="stamp-small">GOOD THINGS ARE COOKING</span>
         </div>
       </section>
 
+      <section class="budget-section" id="budget" aria-labelledby="budgetHeading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Budget-first recipe finder &amp; pay schedule planner</p>
+            <h2 id="budgetHeading">How much money do you have, and what do you want to eat?</h2>
+          </div>
+        </div>
+        <p class="budget-intro">Set your pay schedule and available food money first. We'll match and adjust recipes to accommodate your budget, schedule them for tonight, tomorrow, or recurring paydays, and compare in-store pickup vs. grocery delivery.</p>
+
+        <div class="planner-grid">
+          <div class="planner-step-card">
+            <div class="step-header">
+              <span class="step-badge">1</span>
+              <div>
+                <h3>Money first · Your pay schedule &amp; budget</h3>
+                <p>Choose your pay cycle and how much you want to spend.</p>
+              </div>
+            </div>
+
+            <div class="pay-cycle-group" role="group" aria-label="Pay schedule cycle">
+              <button type="button" class="cycle-pill active" data-pay-cycle="biweekly" aria-pressed="true">Biweekly pay (14 days)</button>
+              <button type="button" class="cycle-pill" data-pay-cycle="weekly" aria-pressed="false">Weekly pay (7 days)</button>
+              <button type="button" class="cycle-pill" data-pay-cycle="single" aria-pressed="false">Single meal</button>
+            </div>
+
+            <div class="money-inputs-row">
+              <label class="money-field">
+                <span id="payBudgetLabel">Pay-period grocery budget</span>
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix" id="currencyPrefix">$</span>
+                  <input id="payPeriodBudget" type="number" min="5" max="2000" step="1" value="140" inputmode="decimal">
+                  <span class="currency-code" id="currencyCodeLabel">CAD</span>
+                </div>
+              </label>
+
+              <label class="money-field" id="mealCapField">
+                <span>Max budget per recipe / meal</span>
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">$</span>
+                  <input id="mealBudgetInput" type="number" min="4" max="250" step="1" value="18" inputmode="decimal">
+                  <span class="currency-code" id="mealCurrencyCode">CAD</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="quick-money-chips" aria-label="Quick meal budget amounts">
+              <span>Quick meal limit:</span>
+              <button type="button" data-meal-budget="10">Under $10</button>
+              <button type="button" data-meal-budget="14">Under $14</button>
+              <button type="button" data-meal-budget="18" class="active">Under $18</button>
+              <button type="button" data-meal-budget="25">Under $25</button>
+              <button type="button" data-meal-budget="35">Under $35</button>
+            </div>
+
+            <label class="thrifty-toggle-row" for="thriftyToggle">
+              <input type="checkbox" id="thriftyToggle">
+              <span>
+                <strong>Stretch my budget (Thrifty Swaps)</strong>
+                <small>Automatically swap pricey proteins &amp; fresh herbs for lower-cost value &amp; pantry alternatives</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="planner-step-card">
+            <div class="step-header">
+              <span class="step-badge">2</span>
+              <div>
+                <h3>What do you want to eat &amp; when?</h3>
+                <p>Tell us your craving and when you're planning to cook it.</p>
+              </div>
+            </div>
+
+            <label class="craving-field" for="cravingInput">
+              <span>What sounds good to eat?</span>
+              <input id="cravingInput" type="search" placeholder="e.g. chicken, Haitian griot, vegetarian beans, salmon, quick lunch…" autocomplete="off">
+            </label>
+
+            <div class="craving-chips" role="group" aria-label="Quick food cravings">
+              <button type="button" class="active" data-craving="">Anything that fits</button>
+              <button type="button" data-craving="chicken">Chicken</button>
+              <button type="button" data-craving="Vegetarian">Vegetarian</button>
+              <button type="button" data-craving="Haitian">Haitian</button>
+              <button type="button" data-craving="High protein">High protein</button>
+              <button type="button" data-craving="Comfort food">Comfort food</button>
+              <button type="button" data-craving="salmon">Salmon</button>
+            </div>
+
+            <div class="when-selector-block">
+              <span class="when-label">Step 3 · When are we planning this recipe?</span>
+              <div class="when-pills" id="whenPills" role="group" aria-label="When are we planning this recipe">
+                <button type="button" class="when-pill active" data-when-slot="asap" aria-pressed="true">⚡ ASAP (Today)</button>
+                <button type="button" class="when-pill" data-when-slot="tomorrow" aria-pressed="false">☀️ Tomorrow</button>
+                <button type="button" class="when-pill" data-when-slot="weekend" aria-pressed="false">🗓️ This Weekend</button>
+                <button type="button" class="when-pill" data-when-slot="weekly" aria-pressed="false">🔁 Recurring Weekly</button>
+                <button type="button" class="when-pill" data-when-slot="biweekly" aria-pressed="false">💵 Recurring Biweekly</button>
+                <button type="button" class="when-pill" data-when-slot="twice-weekly" aria-pressed="false">🍱 2× Weekly Prep</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="budget-controls" aria-label="Region, store, and grocery delivery settings">
+          <label>Region <select id="budgetRegion" aria-label="Region for budget"></select></label>
+          <label>Store <select id="budgetStore" aria-label="Preferred store"></select></label>
+          <label>Shopping / Delivery Service <select id="budgetDelivery" aria-label="Grocery shopping or delivery service"></select></label>
+          <label>Inspect Recipe <select id="budgetRecipe" aria-label="Recipe to compare"></select></label>
+        </div>
+
+        <div class="pay-budget-meter" id="payBudgetMeter" aria-live="polite"></div>
+
+        <div class="accommodated-section">
+          <div class="accommodated-header">
+            <div>
+              <p class="eyebrow">Accommodated to your budget</p>
+              <h3 id="accommodatedHeading">Recipes matched to your money &amp; craving</h3>
+            </div>
+            <button class="secondary-button" id="autoCheapestStoreBtn" type="button">Use lowest-price local store</button>
+          </div>
+          <div class="accommodated-grid" id="accommodatedGrid" aria-live="polite"></div>
+        </div>
+
+        <div class="budget-result" id="budgetResult" aria-live="polite">Loading recipe budgets…</div>
+        <section class="shopping-list" id="shoppingList" aria-labelledby="shoppingListHeading" aria-live="polite"></section>
+        <p class="budget-note">Illustrative ingredient-use and delivery service estimates seeded September 2026, including small pantry portions. Regional, store, and delivery fees/markups are planning assumptions, not live shelf prices or binding quotes. Package sizes, sales, tips, tax, and availability can change your checkout total. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024502" target="_blank" rel="noopener noreferrer">Canadian food prices ↗</a> · <a href="https://www.ers.usda.gov/data-products/food-price-outlook/" target="_blank" rel="noopener noreferrer">U.S. food price outlook ↗</a></p>
+      </section>
+
       <section class="dinner-section" id="dinner" aria-labelledby="dinnerHeading">
         <div class="dinner-intro">
-          <p class="eyebrow">Dinner guide · beta 0.0.1</p>
-          <h2 id="dinnerHeading">What's for dinner?</h2>
+          <p class="eyebrow">Dinner guide · beta 0.0.2</p>
+          <h2 id="dinnerHeading">Cook vs. takeout tonight?</h2>
           <p>Tell us your mood, time, budget, or what's in the fridge. Get one idea to cook, one to pick up, and one to have delivered.</p>
         </div>
         <form id="dinnerForm" class="dinner-form">
@@ -111,24 +238,6 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
         </div>
       </section>
 
-      <section class="budget-section" id="budget" aria-labelledby="budgetHeading">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Plan your plate</p>
-            <h2 id="budgetHeading">What might it cost?</h2>
-          </div>
-        </div>
-        <p class="budget-intro">Pick a recipe, region, and store to compare a cooking budget in CAD or USD.</p>
-        <div class="budget-controls">
-          <label>Recipe <select id="budgetRecipe" aria-label="Recipe to compare"></select></label>
-          <label>Region <select id="budgetRegion" aria-label="Region for budget"></select></label>
-          <label>Store <select id="budgetStore" aria-label="Preferred store"></select></label>
-        </div>
-        <div class="budget-result" id="budgetResult" aria-live="polite">Loading recipe budgets…</div>
-        <section class="shopping-list" id="shoppingList" aria-labelledby="shoppingListHeading" aria-live="polite"></section>
-        <p class="budget-note">Illustrative ingredient-use estimates seeded September 2026, including small pantry portions. Regional and store differences are planning assumptions, not live shelf prices or exchange quotes. Package sizes, sales, tax, and availability can change your checkout total. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024502" target="_blank" rel="noopener noreferrer">Canadian food prices ↗</a> · <a href="https://www.ers.usda.gov/data-products/food-price-outlook/" target="_blank" rel="noopener noreferrer">U.S. food price outlook ↗</a></p>
-      </section>
-
       <section class="recipe-section" id="recipes" aria-labelledby="recipesHeading">
         <div class="section-heading recipe-heading">
           <div>
@@ -164,7 +273,7 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
 
     <footer class="site-footer">
       <a href="https://beyondimagination.co.technology/">← Beyond Imagination Technology</a>
-      <span>Beyond Kitchen · 0.0.2</span>
+      <span>Beyond Kitchen · 0.0.3</span>
       <nav class="app-legal-links" aria-label="Beyond Kitchen legal information"><a href="/legal/privacy.php?app=Beyond%20Kitchen">Privacy</a><a href="/legal/terms.php?app=Beyond%20Kitchen">Terms</a></nav>
     </footer>
   </div>
@@ -175,8 +284,8 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
   </dialog>
   <p class="sr-status" id="statusMessage" role="status" aria-live="polite"></p>
 
-  <script src="./assets/js/recipe-library.js?v=0.0.2" defer></script>
-  <script src="./assets/js/app.js?v=0.0.9" defer></script>
+  <script src="./assets/js/recipe-library.js?v=0.1.0" defer></script>
+  <script src="./assets/js/app.js?v=0.1.0" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));

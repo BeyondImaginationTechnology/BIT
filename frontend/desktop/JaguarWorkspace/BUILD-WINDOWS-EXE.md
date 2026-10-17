@@ -1,12 +1,12 @@
-# Jaguar Workspace — Standalone Windows `.exe` App
+# Beyond-1 Workspace — Standalone Windows `.exe` App (Powered by Jaguar Runtime Adapter)
 
-Jaguar Workspace is a native, lightweight Windows desktop IDE built with Tauri 2.0, Rust, React, TypeScript, and Monaco Editor.
+**Beyond-1 Workspace** is a native, lightweight Windows desktop IDE built with Tauri 2.0, Rust, React, TypeScript, and Monaco Editor, connected to local and cloud models through the **Jaguar Runtime Adapter**.
 
-## Features
-- **Standalone Windows Executable (`.exe`)**: Zero-dependency native Windows shell.
-- **Monaco Code Editor**: Full syntax highlighting, tabs, dirty state, and cursor line/column tracking.
-- **Integrated Native Command Shell**: Native Windows `cmd.exe` command execution directly in the terminal panel.
-- **Jaguar AI Coding Assistant**: Provider-agnostic AI sidebar supporting Qwen 2.5, Gemma 2, Llama 3.1, DeepSeek Coder, and Phi-3.
+## Architecture & Features
+- **Beyond-1 Workspace (`.exe`)**: Zero-dependency native Windows IDE shell with Monaco Editor, multi-tab editing, and file explorer filter/search.
+- **Jaguar Runtime Adapter**: Model-neutral runtime & LoRA adapter layer supporting Beyond-1 Local GPU (`:8088`), Beyond-1 Cloud Runtime, Ollama, LM Studio, Gemini, OpenRouter, GroqCloud, Mistral, and Nvidia NIM across `Explain`, `Build`, and `Code` modes.
+- **One-Click Code & Terminal Actions**: Apply AI code snippets directly into the active editor tab, open snippets as new tabs, or execute shell commands in the integrated `cmd.exe` terminal.
+- **Multi-File Context & Persistent Sessions**: Attach multiple workspace files to prompts and switch between saved chat threads.
 
 ## How to Build the Standalone `.exe` Binary
 

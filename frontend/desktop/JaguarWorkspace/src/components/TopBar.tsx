@@ -1,9 +1,10 @@
 import React from 'react';
-import { FolderOpen, Save, FilePlus, Terminal, Bot, Cpu, Sparkles } from 'lucide-react';
+import { FolderOpen, Save, FilePlus, FilePlus2, Terminal, Bot, Cpu, Sparkles } from 'lucide-react';
 
 interface TopBarProps {
   currentFolder: string;
   onOpenFolder: () => void;
+  onNewFile: () => void;
   onSaveCurrentFile: () => void;
   onSaveAsCurrentFile: () => void;
   onOpenOverview: () => void;
@@ -18,6 +19,7 @@ interface TopBarProps {
 export const TopBar: React.FC<TopBarProps> = ({
   currentFolder,
   onOpenFolder,
+  onNewFile,
   onSaveCurrentFile,
   onSaveAsCurrentFile,
   onOpenOverview,
@@ -37,10 +39,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             <Cpu className="w-4 h-4 text-slate-950 font-bold" />
           </div>
           <span className="font-bold text-sm tracking-wide text-amber-400">
-            JAGUAR <span className="text-slate-300 font-normal">WORKSPACE</span>
+            BEYOND-1 <span className="text-slate-300 font-normal">WORKSPACE</span>
           </span>
           <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono">
-            v0.1.0
+            Jaguar Runtime
           </span>
         </div>
 
@@ -56,16 +58,25 @@ export const TopBar: React.FC<TopBarProps> = ({
         </button>
 
         <button
+          onClick={onNewFile}
+          className="flex items-center space-x-1.5 px-2.5 py-1 bg-[#162032] hover:bg-[#1e2d47] text-slate-200 text-xs rounded border border-[#2d3f5e] transition-colors"
+          title="New Untitled File (Ctrl+N)"
+        >
+          <FilePlus2 className="w-3.5 h-3.5 text-sky-400" />
+          <span>New File</span>
+        </button>
+
+        <button
           onClick={onOpenOverview}
           className="flex items-center space-x-1.5 px-2.5 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs rounded border border-amber-500/30 transition-colors"
-          title="Explore Jaguar Runtime Overview"
+          title="Inspect Jaguar Runtime Adapter & Models"
         >
           <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-          <span>Explore Runtime</span>
+          <span>Jaguar Runtime Adapter</span>
         </button>
 
         {currentFolder && (
-          <span className="text-xs text-slate-400 truncate max-w-xs font-mono bg-[#0b0f19] px-2 py-0.5 rounded border border-[#1e293b] hidden lg:inline-block">
+          <span className="text-xs text-slate-400 truncate max-w-xs font-mono bg-[#0b0f19] px-2 py-0.5 rounded border border-[#1e293b] hidden xl:inline-block">
             📁 {currentFolder}
           </span>
         )}
@@ -125,7 +136,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
               : 'bg-[#162032] hover:bg-[#1e2d47] text-slate-400 border-[#2d3f5e]'
           }`}
-          title="Toggle Jaguar AI Sidebar"
+          title="Toggle Beyond-1 AI Sidebar"
         >
           <Bot className="w-4 h-4" />
         </button>
@@ -133,3 +144,4 @@ export const TopBar: React.FC<TopBarProps> = ({
     </header>
   );
 };
+

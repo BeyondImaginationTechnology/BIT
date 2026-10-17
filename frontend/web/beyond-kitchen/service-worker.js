@@ -1,10 +1,10 @@
-const CACHE_NAME = 'beyond-kitchen-0.0.2-assets-v9';
+const CACHE_NAME = 'beyond-kitchen-0.0.3-assets-v10';
 const APP_FILES = [
   './',
   './offline.html',
-  './assets/css/app.css?v=0.0.8',
-  './assets/js/recipe-library.js?v=0.0.2',
-  './assets/js/app.js?v=0.0.9',
+  './assets/css/app.css?v=0.1.0',
+  './assets/js/recipe-library.js?v=0.1.0',
+  './assets/js/app.js?v=0.1.0',
   './assets/kitchen-mark.svg',
   './assets/images/recipes/lemon-chickpea-bowls.png',
   './assets/images/recipes/tomato-butter-beans.jpg',
@@ -15,6 +15,11 @@ const APP_FILES = [
   './assets/images/recipes/haitian-griot-plate.jpg',
   './assets/images/recipes/haitian-diri-djon-djon.jpg',
   './assets/images/recipes/haitian-tassot-plantains.jpg',
+  './assets/images/lemon-chickpea-carousel/slide-01.jpg',
+  './assets/images/lemon-chickpea-carousel/slide-02.jpg',
+  './assets/images/lemon-chickpea-carousel/slide-03.jpg',
+  './assets/images/lemon-chickpea-carousel/slide-04.jpg',
+  './assets/images/lemon-chickpea-carousel/slide-05.jpg',
   './data/recipes.json',
   './data/budget-estimates.json',
   './manifest.webmanifest'

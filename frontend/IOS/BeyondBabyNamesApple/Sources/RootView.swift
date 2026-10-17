@@ -347,7 +347,13 @@ private struct CoupleView: View {
                                 HStack { Text(store.inviteCode).font(.system(.headline, design: .monospaced)); Spacer(); Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc") }
                                     .padding(16).background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
                             }.buttonStyle(.plain)
-                            Button(store.isCoupleSyncing ? "Syncing…" : "Refresh shared matches") { Task { await store.refreshCoupleState() } }.disabled(store.isCoupleSyncing)
+                            HStack(spacing: 12) {
+                                Button(store.isCoupleSyncing ? "Syncing…" : "Refresh shared matches") { Task { await store.refreshCoupleState() } }.disabled(store.isCoupleSyncing)
+                                Spacer()
+                                if !LaunchOptions.capturesScreenshots {
+                                    Button("Switch space", role: .destructive) { store.leaveCoupleSpace() }.font(.caption.bold())
+                                }
+                            }
                         } else {
                             Button(store.isCoupleSyncing ? "Creating…" : "Create private space") { store.savePartnerName(); Task { await store.createCoupleSpace() } }.buttonStyle(.borderedProminent).tint(Brand.pink).disabled(store.isCoupleSyncing)
                             TextField("Partner invite code", text: $joinCode).textInputAutocapitalization(.characters).autocorrectionDisabled().textFieldStyle(.roundedBorder)
@@ -358,7 +364,11 @@ private struct CoupleView: View {
                     .padding(20).background(.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 24))
                     HStack(spacing: 12) {
                         StatBlock(value: "\(store.favorites.count)", label: "you loved", symbol: "heart.fill")
-                        StatBlock(value: "\(store.partnerLikes.count)", label: "partner loved", symbol: "heart.circle.fill")
+                        StatBlock(
+                            value: LaunchOptions.capturesScreenshots ? "\(store.partnerLikes.count)" : "\(max(0, store.coupleMemberCount - 1))",
+                            label: LaunchOptions.capturesScreenshots ? "partner loved" : "partner",
+                            symbol: "heart.circle.fill"
+                        )
                         StatBlock(value: "\(store.matches.count)", label: "matches", symbol: "sparkles")
                     }
                     VStack(alignment: .leading, spacing: 12) {
@@ -378,6 +388,11 @@ private struct CoupleView: View {
             }
             .background(Brand.ink)
             .navigationTitle("Together")
+            .task {
+                if store.isCoupleConnected && !LaunchOptions.capturesScreenshots {
+                    await store.refreshCoupleState()
+                }
+            }
         }
     }
 }

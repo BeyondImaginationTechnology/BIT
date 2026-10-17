@@ -116,7 +116,7 @@ $catalog = beyond_app_catalog();
                 <div class="actions"><a class="btn primary" href="<?= e($meta['url']) ?>">Launch</a><form method="post"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="app_slug" value="<?= e($slug) ?>"><?php if (empty($row['revoked_at'])): ?><button class="danger" name="revoke" value="1">Revoke</button><?php else: ?><button name="connect" value="1">Reconnect</button><?php endif; ?></form></div>
             </article>
         <?php endforeach; ?>
-        <?php if (!$connected): ?><article class="card"><span class="mark">ID</span><div><h2>No apps connected yet</h2><p class="muted">Open a Beyond app while signed in and it will appear here.</p></div><div class="actions"><a class="btn primary" href="/app-store/">Browse apps</a></div></article><?php endif; ?>
+        <?php if (!$connected): ?><article class="card"><span class="mark">ID</span><div><h2>No apps connected yet</h2><p class="muted">Open a Beyond app while signed in and it will appear here.</p></div><div class="actions"><a class="btn primary" href="/beyond-apps/">Browse apps</a></div></article><?php endif; ?>
     </section>
 
     <h2 class="section-title">AVAILABLE BEYOND APPS</h2>

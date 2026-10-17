@@ -1,99 +1,897 @@
 <?php
 declare(strict_types=1);
+
 $layoutFile = dirname(__DIR__, 3) . '/lib/core/includes/app-layout.php';
 if (!is_file($layoutFile)) $layoutFile = dirname(__DIR__) . '/includes/app-layout.php';
 if (is_file($layoutFile)) require_once $layoutFile;
-$wallet = beyond_nav_bootstrap('Beyond Market');
-$redbubbleFeatured = require __DIR__ . '/data/redbubble-featured.php';
-$marketProducts = [
-    ['slug'=>'hoodies','category'=>'Apparel','title'=>'Cyberpunk Hoodies','copy'=>'Live hoodies and sweatshirts from independent Redbubble artists.','price'=>'Live pricing','icon'=>'♟','color'=>'#8d66e8','badge'=>'Redbubble','href'=>'https://www.redbubble.com/shop/cyberpunk%2Bsweatshirts','external'=>true],
-    ['slug'=>'wall-art','category'=>'Wall Art','title'=>'Space Art Prints','copy'=>'Gallery-ready space artwork sold and fulfilled through Redbubble.','price'=>'Live pricing','icon'=>'◫','color'=>'#ed6a5a','badge'=>'Redbubble','href'=>'https://www.redbubble.com/shop/space%2Bdesign%2Bart-prints','external'=>true],
-    ['slug'=>'stickers','category'=>'Stickers','title'=>'Anime Stickers','copy'=>'A live collection of vinyl and holographic designs from Redbubble artists.','price'=>'Live pricing','icon'=>'✦','color'=>'#f45db3','badge'=>'Redbubble','href'=>'https://www.redbubble.com/shop/anime%2Bstickers','external'=>true],
-    ['slug'=>'tote-bags','category'=>'Accessories','title'=>'Cartoon Tote Bags','copy'=>'Reusable tote bags featuring work from independent Redbubble artists.','price'=>'Live pricing','icon'=>'▱','color'=>'#e9b341','badge'=>'Redbubble','href'=>'https://www.redbubble.com/shop/cartoon%2Btote-bags','external'=>true],
-    ['slug'=>'mugs','category'=>'Home & Living','title'=>'Art Mugs','copy'=>'Shop real printed mugs and see current product options on Redbubble.','price'=>'Live pricing','icon'=>'☕','color'=>'#ff9e55','badge'=>'Redbubble','href'=>'https://www.redbubble.com/shop/mugs','external'=>true],
-    ['slug'=>'t-shirts','category'=>'Apparel','title'=>'Original Art T-Shirts','copy'=>'Graphic tees sold by Redbubble artists with checkout handled by Redbubble.','price'=>'Live pricing','icon'=>'♜','color'=>'#35c7df','badge'=>'Redbubble','href'=>'https://www.redbubble.com/shop/t-shirts','external'=>true],
-    ['slug'=>'phone-cases','category'=>'Accessories','title'=>'Art Phone Cases','copy'=>'Browse current phone models and artist-designed cases on Redbubble.','price'=>'Live pricing','icon'=>'▯','color'=>'#4ed1a5','badge'=>'Redbubble','href'=>'https://www.redbubble.com/shop/art%2Bphone-cases','external'=>true],
-    ['slug'=>'wallpapers','category'=>'Digital','title'=>'Beyond Wallpapers','copy'=>'Free and premium digital wallpaper packs sold directly through Beyond Market.','price'=>'Free or bit$','icon'=>'▥','color'=>'#6b8dff','badge'=>'Beyond','href'=>'/beyond-sell/'],
-    ['slug'=>'digital-svg','category'=>'Digital','title'=>'SVG & Digital Packs','copy'=>'Scalable graphics and downloadable creator assets from Beyond sellers.','price'=>'From $5','icon'=>'◇','color'=>'#48b8f2','badge'=>'Beyond','href'=>'/beyond-sell/'],
-    ['slug'=>'tattoo-prints','category'=>'Digital','title'=>'Tattoo Stencil Prints','copy'=>'Transfer-ready artwork and printable layouts from Beyond Tattoo.','price'=>'From $8','icon'=>'INK','color'=>'#c958e8','badge'=>'Beyond Tattoo','href'=>'/beyond-sell/'],
-];
-$starterArtworks = [
-    ['slug'=>'astronaut-garden','title'=>'Astronaut Garden','collection'=>'Cosmic'],
-    ['slug'=>'caribbean-sunrise','title'=>'Caribbean Sunrise','collection'=>'Island'],
-    ['slug'=>'celestial-moth','title'=>'Celestial Moth','collection'=>'Mystic'],
-    ['slug'=>'rooftop-hoop','title'=>'Rooftop Hoop','collection'=>'Sport'],
-    ['slug'=>'tropical-botanicals','title'=>'Tropical Botanicals','collection'=>'Nature'],
-    ['slug'=>'cosmic-cassette','title'=>'Cosmic Cassette','collection'=>'Retro'],
-    ['slug'=>'atom-gateway','title'=>'Atom Gateway','collection'=>'Beyond'],
-    ['slug'=>'haitian-kitchen','title'=>'Haitian Kitchen','collection'=>'Culture'],
-];
-$marketListings = [];
+
+$stripeFile = dirname(__DIR__, 3) . '/lib/core/includes/marketplace-stripe.php';
+if (!is_file($stripeFile)) $stripeFile = dirname(__DIR__) . '/includes/marketplace-stripe.php';
+if (is_file($stripeFile)) require_once $stripeFile;
+
+$wallet = bos_page_start(
+    'Beyond Market',
+    'The BIT Atom Hoodie — Official Storefront',
+    'Official Beyond Imagination Technologies Atom Hoodie. Heavyweight 460 GSM organic French terry with precision-embroidered luminous atom insignia.'
+);
+
+$pdo = null;
+$hoodieListing = null;
 try {
-    $marketListings = beyond_db()->query("SELECT id,title,item_type,listing_type,price_cash,price_bits,currency FROM listings WHERE status='active' ORDER BY created_at DESC LIMIT 8")->fetchAll();
-} catch (Throwable $exception) {
-    $marketListings = [];
+    $pdo = beyond_db();
+    $stmt = $pdo->prepare("SELECT id,title,short_description,price_cash,price_bits,currency,quantity,status FROM listings WHERE (title LIKE '%hoodie%' OR item_type='physical') AND status='active' ORDER BY id ASC LIMIT 1");
+    $stmt->execute();
+    $hoodieListing = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+} catch (Throwable $e) {
+    $hoodieListing = null;
 }
-if (!$marketListings) {
-    $marketListings = $redbubbleFeatured;
-}
+
+$listingId = $hoodieListing ? (int)$hoodieListing['id'] : 1;
+$cashPrice = $hoodieListing ? (float)$hoodieListing['price_cash'] : 88.00;
+$bitsPrice = $hoodieListing ? (int)$hoodieListing['price_bits'] : 4500;
+$currency = $hoodieListing ? (string)$hoodieListing['currency'] : 'USD';
+
+$artworks = [
+    [
+        'slug' => 'atom-gateway',
+        'title' => 'Atom Gateway',
+        'collection' => 'Beyond Core',
+        'desc' => 'Luminous gateway surrounded by atomic energy conduits.',
+        'sx' => 2, 'sy' => 1
+    ],
+    [
+        'slug' => 'astronaut-garden',
+        'title' => 'Astronaut Garden',
+        'collection' => 'Cosmic Series',
+        'desc' => 'Explorer tending lunar botanicals under distant nebulae.',
+        'sx' => 0, 'sy' => 0
+    ],
+    [
+        'slug' => 'celestial-moth',
+        'title' => 'Celestial Moth',
+        'collection' => 'Mystic Series',
+        'desc' => 'Iridescent wings navigating interstellar constellation maps.',
+        'sx' => 2, 'sy' => 0
+    ],
+    [
+        'slug' => 'cosmic-cassette',
+        'title' => 'Cosmic Cassette',
+        'collection' => 'Retro Wave',
+        'desc' => 'Analog synthesizer tape drifting through orbital coordinates.',
+        'sx' => 1, 'sy' => 1
+    ],
+    [
+        'slug' => 'caribbean-sunrise',
+        'title' => 'Caribbean Sunrise',
+        'collection' => 'Island Series',
+        'desc' => 'Warm dawn reflections across tropical coastal horizons.',
+        'sx' => 1, 'sy' => 0
+    ],
+    [
+        'slug' => 'tropical-botanicals',
+        'title' => 'Tropical Botanicals',
+        'collection' => 'Living Sanctuary',
+        'desc' => 'Layered flora and living foliage studies in vibrant emerald.',
+        'sx' => 0, 'sy' => 1
+    ],
+    [
+        'slug' => 'rooftop-hoop',
+        'title' => 'Rooftop Hoop',
+        'collection' => 'Urban Energy',
+        'desc' => 'Sunset court above metropolitan silhouettes and neon skyline.',
+        'sx' => 3, 'sy' => 0
+    ],
+    [
+        'slug' => 'haitian-kitchen',
+        'title' => 'Haitian Kitchen',
+        'collection' => 'Heritage & Culture',
+        'desc' => 'Vibrant culinary heritage, traditional spices, and warm hearth.',
+        'sx' => 3, 'sy' => 1
+    ],
+];
 ?>
-<!doctype html><html lang="en"><head><script>(function(){try{var t=localStorage.getItem('beyond-theme');document.documentElement.dataset.theme=['dark','light','sunset','ocean','forest'].includes(t)?t:'dark';}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11152b"><title>Beyond Market — Redbubble products &amp; creator goods</title><meta name="description" content="Shop curated Redbubble collections from independent artists and original digital goods from Beyond creators."><link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>"></head><body class="bos-page market-page">
-<main class="bos-main market-main">
-  <section class="bos-hero market-hero"><div class="market-hero-copy"><span class="bos-kicker">Beyond Market · Redbubble edit</span><h1>Real art.<br><em>Real products.</em></h1><p>Discover live Redbubble collections from independent artists alongside original digital goods from Beyond creators. Physical-product checkout and fulfillment stay on Redbubble.</p><div class="bos-actions"><a class="bos-btn" href="#shop">Shop real products</a><a class="bos-btn secondary" href="<?=e(beyond_url('beyond-sell/'))?>">Sell on Beyond</a></div><div class="market-stats"><span><b>Real</b> Redbubble inventory</span><span><b>Secure</b> external checkout</span><span><b>Direct</b> artist support</span></div></div><div class="market-showcase" aria-hidden="true"><div class="market-showcase-top"><span>Redbubble collections</span><b>Live catalog</b></div><div class="market-featured-art"><span>Independent artists</span></div><div class="market-showcase-copy"><div><small>Curated storefront</small><strong>Products that actually exist.</strong></div><span>04 live edits</span></div><div class="market-showcase-rail"><i class="hoodie"></i><i class="home"></i><i class="prints"></i><i class="carry"></i></div></div></section>
+<link rel="stylesheet" href="<?=e(beyond_url('beyond-market/assets/css/hoodie-storefront.css?v=20261016-1'))?>">
 
-  <form class="market-search" id="marketSearch" role="search"><label for="marketQuery">Search Beyond Market</label><input id="marketQuery" type="search" placeholder="Search mugs, posters, stickers, SVGs…"><select id="marketCategory" aria-label="Product category"><option value="all">All categories</option><option>Apparel</option><option>Accessories</option><option>Wall Art</option><option>Home &amp; Living</option><option>Stickers</option><option>Digital</option></select><button type="submit">Search</button></form>
+<div class="store-wrap">
+  <!-- Drop Status Bar -->
+  <aside class="store-drop-banner" aria-label="Drop announcement">
+    <div class="store-drop-tag">
+      <span class="pulse-dot"></span>
+      <span>Founder Edition · Drop 01</span>
+    </div>
+    <div class="store-drop-copy">
+      <strong>Limited to 250 numbered garments.</strong> Free worldwide carbon-neutral shipping &amp; 4K Wallpaper Vault unlock included.
+    </div>
+    <a class="store-drop-link" href="#wallpapers">Browse 4K Wallpapers ↓</a>
+  </aside>
 
-  <nav class="market-jump" aria-label="Beyond Market sections"><a href="#shop">Shop &amp; discover</a><a href="<?=e(beyond_url('beyond-tattoo/store.php'))?>">Tattoo supplies</a><a href="#starter-art">Original artwork</a><a href="#live-listings">Live listings</a><a href="#seller-tools">Sell</a><a href="<?=e(beyond_url('beyond-sell/orders.php'))?>">My orders</a><a href="<?=e(beyond_url('beyond-id/dashboard/wallet.php'))?>">Wallet</a></nav>
+  <!-- Flagship Single-Item Hero Showcase -->
+  <main class="flagship-hero">
+    <!-- Left Column: Interactive Vector Visualizer -->
+    <section class="visualizer-container" aria-label="Hoodie interactive showcase">
+      <div class="visualizer-stage" id="visualizerStage" data-colorway="obsidian" data-view="front">
+        <div class="visualizer-glow" id="visualizerGlow"></div>
 
-  <section class="product-market" id="shop">
-    <header class="market-heading"><div><span class="bos-kicker">Curated commerce</span><h2>Shop products that exist.</h2><p>Physical collections link to live Redbubble inventory. Prices, availability, payment, shipping and returns are shown and handled by Redbubble.</p></div><a href="https://www.redbubble.com/" target="_blank" rel="external noopener">Open Redbubble <span>↗</span></a></header>
-    <p class="market-disclosure"><b>External checkout:</b> Beyond Market curates these links but does not manufacture or fulfill Redbubble products. Affiliate tracking can be added after approval to Redbubble’s Impact program.</p>
-    <div class="category-strip" role="group" aria-label="Filter products"><button class="active" type="button" data-market-filter="all">All</button><?php foreach(array_values(array_unique(array_column($marketProducts,'category'))) as $category):?><button type="button" data-market-filter="<?=e($category)?>"><?=e($category)?></button><?php endforeach;?></div>
-    <div class="product-meta"><p id="productCount"><?=count($marketProducts)?> marketplace categories</p><select id="marketSort" aria-label="Sort products"><option value="featured">Sort: Featured</option><option value="low">Price: Low to high</option><option value="name">Name: A–Z</option></select></div>
-    <div class="product-grid" id="productGrid"><?php foreach($marketProducts as $index=>$product):
-      $productHref = (string)($product['href'] ?? '/beyond-sell/');
-      $productExternal = !empty($product['external']);
-    ?><article class="product-card product-<?=e($product['slug'])?>" data-category="<?=e($product['category'])?>" data-search="<?=e(strtolower($product['title'].' '.$product['copy'].' '.$product['category']))?>" data-name="<?=e($product['title'])?>" data-price="<?=intval(preg_replace('/\D+/','',$product['price']))?>" style="--product-color:<?=e($product['color'])?>"><button class="watch-button" type="button" aria-label="Watch <?=e($product['title'])?>" title="Save to watchlist">♡</button><a class="product-visual" href="<?=e($productHref)?>" aria-label="Browse <?=e($product['title'])?>"<?=$productExternal ? ' target="_blank" rel="external noopener"' : ''?>><?php if($product['badge']!==''):?><b><?=e($product['badge'])?></b><?php endif;?></a><div class="product-copy"><span><?=e($product['category'])?></span><h3><?=e($product['title'])?></h3><p><?=e($product['copy'])?></p><strong><?=e($product['price'])?></strong><small><?=$productExternal ? 'Sold & fulfilled on Redbubble' : 'Sold through Beyond Market'?></small><div class="product-actions"><a href="<?=e($productHref)?>"<?=$productExternal ? ' target="_blank" rel="external noopener"' : ''?>><?=$productExternal ? 'Shop on Redbubble ↗' : 'Browse listings'?></a><button class="quick-view" type="button" data-product="<?=e($product['title'])?>" data-category="<?=e($product['category'])?>" data-price="<?=e($product['price'])?>" data-copy="<?=e($product['copy'])?>" data-href="<?=e($productHref)?>" data-external="<?=$productExternal ? '1' : '0'?>">Quick view</button></div></div></article><?php endforeach;?></div>
-    <p class="product-empty" id="productEmpty" hidden>No categories match your search. Try a broader term.</p>
+        <div class="hoodie-interactive-wrap" id="hoodieWrap">
+          <!-- Interactive SVG Hoodie Mockup -->
+          <svg class="hoodie-svg" id="hoodieSvg" viewBox="0 0 500 520" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Colorway Gradients -->
+              <linearGradient id="gradObsidian" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#19202e"/>
+                <stop offset="45%" stop-color="#0f1420"/>
+                <stop offset="100%" stop-color="#080b11"/>
+              </linearGradient>
+              <linearGradient id="gradObsidianShade" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
+                <stop offset="100%" stop-color="rgba(0,0,0,0.55)"/>
+              </linearGradient>
+
+              <linearGradient id="gradViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2d1c47"/>
+                <stop offset="45%" stop-color="#1e1231"/>
+                <stop offset="100%" stop-color="#100a1c"/>
+              </linearGradient>
+
+              <linearGradient id="gradBone" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f6f3ec"/>
+                <stop offset="45%" stop-color="#e9e4da"/>
+                <stop offset="100%" stop-color="#d4cdc2"/>
+              </linearGradient>
+
+              <!-- Atom Logo Linear Gradient -->
+              <linearGradient id="hoodieAtomOrbit" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#62a5ff"/>
+                <stop offset="50%" stop-color="#9a6dff"/>
+                <stop offset="100%" stop-color="#f05ab8"/>
+              </linearGradient>
+
+              <filter id="atomGlow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3.5" result="glow"/>
+                <feMerge>
+                  <feMergeNode in="glow"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- FRONT VIEW GROUP -->
+            <g id="viewFront">
+              <!-- Hood Shadow & Back Rim -->
+              <path d="M185 85 C195 40 305 40 315 85 C290 60 210 60 185 85 Z" fill="#04060a" opacity="0.6"/>
+
+              <!-- Body Torso -->
+              <path class="hoodie-body-fill" d="M140 160 L105 210 L125 435 L170 440 L170 480 L330 480 L330 440 L375 435 L395 210 L360 160 L320 100 C290 120 210 120 180 100 Z" fill="url(#gradObsidian)"/>
+
+              <!-- Left & Right Sleeves with Drop Shoulder -->
+              <!-- Left Sleeve -->
+              <path class="hoodie-body-fill" d="M140 160 L50 290 L85 320 L135 240 L125 435 Z" fill="url(#gradObsidian)"/>
+              <path d="M50 290 L40 315 L72 342 L85 320 Z" fill="#0c1018" class="hoodie-rib-fill"/>
+
+              <!-- Right Sleeve -->
+              <path class="hoodie-body-fill" d="M360 160 L450 290 L415 320 L365 240 L375 435 Z" fill="url(#gradObsidian)"/>
+              <path d="M450 290 L460 315 L428 342 L415 320 Z" fill="#0c1018" class="hoodie-rib-fill"/>
+
+              <!-- Torso Shading & Seams -->
+              <path d="M140 160 L125 435 L170 440 L170 480 L330 480 L330 440 L375 435 L360 160 Z" fill="url(#gradObsidianShade)" opacity="0.3"/>
+
+              <!-- Bottom Ribbed Hem -->
+              <path d="M170 440 L330 440 L330 480 L170 480 Z" fill="#090d15" class="hoodie-rib-fill" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+              <!-- Kangaroo Pocket -->
+              <path d="M185 320 L315 320 L345 425 L155 425 Z" fill="#0b0f19" class="hoodie-pocket-fill" stroke="rgba(255,255,255,0.08)" stroke-width="1.2"/>
+              <path d="M185 320 L155 425" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M315 320 L345 425" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" stroke-linecap="round"/>
+
+              <!-- Double-Layer Crossover Hood -->
+              <path class="hoodie-body-fill" d="M175 100 C160 160 215 175 250 175 C285 175 340 160 325 100 C315 50 185 50 175 100 Z" fill="url(#gradObsidian)"/>
+              <!-- Hood Inner Layer -->
+              <path d="M210 110 C200 150 235 165 250 165 C265 165 300 150 290 110 C275 80 225 80 210 110 Z" fill="#05070c"/>
+              <!-- Drawstrings with Metallic Aglets -->
+              <path d="M232 165 C230 200 226 230 224 250" stroke="#d5dbe8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <rect x="222" y="250" width="4" height="14" rx="2" fill="url(#hoodieAtomOrbit)"/>
+
+              <path d="M268 165 C270 200 274 230 276 250" stroke="#d5dbe8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <rect x="274" y="250" width="4" height="14" rx="2" fill="url(#hoodieAtomOrbit)"/>
+
+              <!-- EMBROIDERED BIT ATOM LOGO (Chest Crest) -->
+              <g transform="translate(198, 205) scale(0.95)" filter="url(#atomGlow)">
+                <!-- Ambient Orbit Glow -->
+                <circle cx="24" cy="24" r="18" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="0.8" opacity="0.3"/>
+                <!-- Three Atomic Orbits -->
+                <ellipse cx="24" cy="24" rx="17" ry="6" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="1.8"/>
+                <ellipse cx="24" cy="24" rx="17" ry="6" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="1.8" transform="rotate(60 24 24)"/>
+                <ellipse cx="24" cy="24" rx="17" ry="6" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="1.8" transform="rotate(120 24 24)"/>
+                <!-- Orbit Particle Nodes -->
+                <circle cx="40" cy="22.5" r="1.3" fill="#fff"/>
+                <circle cx="15" cy="10.5" r="1.2" fill="#fff"/>
+                <circle cx="17" cy="38.5" r="1.2" fill="#fff"/>
+                <!-- Core Keyhole Gateway -->
+                <path d="M24 16.5 A4.8 4.8 0 0 0 21.5 25.5 L19.5 31.5 L28.5 31.5 L26.5 25.5 A4.8 4.8 0 0 0 24 16.5 Z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <!-- NFC Authentication Tag (Hem) -->
+              <g transform="translate(178, 452)">
+                <rect width="28" height="16" rx="3" fill="#080a10" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+                <text x="14" y="11" fill="var(--store-accent-cyan)" font-size="6" font-weight="900" text-anchor="middle" letter-spacing="0.5">NFC</text>
+              </g>
+            </g>
+
+            <!-- BACK VIEW GROUP (Initially Hidden) -->
+            <g id="viewBack" style="display:none;">
+              <!-- Hood Drawn Back -->
+              <path class="hoodie-body-fill" d="M175 80 C160 170 340 170 325 80 C315 45 185 45 175 80 Z" fill="url(#gradObsidian)"/>
+
+              <!-- Back Torso -->
+              <path class="hoodie-body-fill" d="M140 150 L105 210 L125 435 L170 440 L170 480 L330 480 L330 440 L375 435 L395 210 L360 150 L320 85 C290 100 210 100 180 85 Z" fill="url(#gradObsidian)"/>
+              <path d="M170 440 L330 440 L330 480 L170 480 Z" fill="#090d15" class="hoodie-rib-fill"/>
+
+              <!-- Left & Right Sleeves (Back) -->
+              <path class="hoodie-body-fill" d="M140 150 L50 290 L85 320 L135 240 L125 435 Z" fill="url(#gradObsidian)"/>
+              <path class="hoodie-body-fill" d="M360 150 L450 290 L415 320 L365 240 L375 435 Z" fill="url(#gradObsidian)"/>
+
+              <!-- EXPANDED BACK ATOMIC BLUEPRINT GRAPHIC -->
+              <g transform="translate(250, 275)" filter="url(#atomGlow)">
+                <!-- Target Rings & Reticles -->
+                <circle cx="0" cy="0" r="75" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.4"/>
+                <circle cx="0" cy="0" r="55" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="1.2" opacity="0.7"/>
+
+                <!-- Massive Atomic Orbits -->
+                <ellipse cx="0" cy="0" rx="68" ry="24" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="2.4"/>
+                <ellipse cx="0" cy="0" rx="68" ry="24" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="2.4" transform="rotate(60)"/>
+                <ellipse cx="0" cy="0" rx="68" ry="24" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="2.4" transform="rotate(120)"/>
+
+                <!-- Center Gateway Core -->
+                <path d="M0 -22 A12 12 0 0 0 -6 0 L-10 16 L10 16 L6 0 A12 12 0 0 0 0 -22 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Blueprint Coordinate Text -->
+                <text x="0" y="44" fill="#fff" font-size="9" font-weight="900" text-anchor="middle" letter-spacing="3">BEYOND IMAGINATION</text>
+                <text x="0" y="58" fill="var(--store-accent-cyan)" font-size="7" font-weight="700" text-anchor="middle" letter-spacing="2">SPEC 2.3 · ATOM CORE 01</text>
+              </g>
+            </g>
+
+            <!-- MACRO DETAIL VIEW GROUP (Initially Hidden) -->
+            <g id="viewMacro" style="display:none;">
+              <!-- Zoomed Fabric Canvas Background -->
+              <rect x="0" y="0" width="500" height="520" rx="20" fill="url(#gradObsidian)"/>
+              <rect x="0" y="0" width="500" height="520" rx="20" fill="url(#gradObsidianShade)" opacity="0.4"/>
+
+              <!-- Macro Embroidered Crest -->
+              <g transform="translate(250, 240) scale(3.4)" filter="url(#atomGlow)">
+                <ellipse cx="0" cy="0" rx="24" ry="8" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="1.8"/>
+                <ellipse cx="0" cy="0" rx="24" ry="8" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="1.8" transform="rotate(60)"/>
+                <ellipse cx="0" cy="0" rx="24" ry="8" fill="none" stroke="url(#hoodieAtomOrbit)" stroke-width="1.8" transform="rotate(120)"/>
+                <circle cx="23" cy="2" r="1.5" fill="#fff"/>
+                <circle cx="-12" cy="-18" r="1.5" fill="#fff"/>
+                <circle cx="-11" cy="20" r="1.5" fill="#fff"/>
+                <path d="M0 -8 A4.5 4.5 0 0 0 -2.5 0 L-3.8 6 L3.8 6 L2.5 0 A4.5 4.5 0 0 0 0 -8 Z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <text x="250" y="450" fill="#fff" font-size="12" font-weight="900" text-anchor="middle" letter-spacing="3">HIGH-DENSITY REFLECTIVE EMBROIDERY</text>
+              <text x="250" y="472" fill="var(--store-accent-cyan)" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">METALLIC IRIDESCENT THREAD · 460 GSM TERRY</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Hotspot Floating Badges -->
+        <div class="visualizer-hotspots" id="hotspots">
+          <span class="hotspot-pill hotspot-crest" title="Precision embroidered with reflective thread">
+            <i></i> Reflective Atom Crest
+          </span>
+          <span class="hotspot-pill hotspot-fabric" title="Heavyweight 460 GSM organic French terry cotton">
+            <i></i> 460 GSM French Terry
+          </span>
+          <span class="hotspot-pill hotspot-nfc" title="Integrated NFC chip linking to digital ownership passport">
+            <i></i> Beyond ID NFC Tag
+          </span>
+        </div>
+      </div>
+
+      <!-- View Angle Controls -->
+      <nav class="visualizer-controls" aria-label="Product angles">
+        <div class="view-toggle-group">
+          <button class="view-btn active" type="button" data-view="front">Front View</button>
+          <button class="view-btn" type="button" data-view="back">Back Graphic</button>
+          <button class="view-btn" type="button" data-view="macro">Macro Stitch</button>
+        </div>
+        <div class="visualizer-hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>
+          </svg>
+          <span>Interactive 3D Stage</span>
+        </div>
+      </nav>
+    </section>
+
+    <!-- Right Column: Purchasing & Customization Panel -->
+    <section class="purchase-panel" aria-label="Product ordering">
+      <div class="purchase-header">
+        <div class="kicker-row">
+          <span class="edition-badge">Founder Edition · 250 Units</span>
+          <span class="stock-status">In Production · Shipping Soon</span>
+        </div>
+        <h1 class="product-title">The BIT Atom Hoodie</h1>
+        <p class="product-tagline">
+          Architectural drop-shoulder silhouette crafted from 460 GSM organic French terry cotton. Features the iconic Beyond Imagination Technologies atom crest in reflective precision embroidery and an embedded Beyond ID NFC certificate.
+        </p>
+      </div>
+
+      <!-- Price Box -->
+      <div class="price-box">
+        <div class="price-main">
+          <span class="price-amount" id="displayCashPrice">$<?=number_format($cashPrice, 0)?></span>
+          <span class="price-bits" id="displayBitsPrice">or <?=number_format($bitsPrice)?> bit$</span>
+        </div>
+        <div class="shipping-perk">
+          <strong>Free Express Shipping</strong>
+          <span>Canada &amp; United States</span>
+        </div>
+      </div>
+
+      <!-- Colorway Selection -->
+      <div class="config-group">
+        <div class="config-label-row">
+          <span class="config-title">Colorway</span>
+          <span class="config-selected" id="colorwayLabel">Obsidian Black</span>
+        </div>
+        <div class="swatch-group" role="radiogroup" aria-label="Hoodie colorways">
+          <button class="colorway-swatch active" type="button" data-color="obsidian" data-name="Obsidian Black" data-glow="rgba(98, 165, 255, 0.3)">
+            <span class="swatch-dot" style="background:#0c1018;"></span>
+            <span>Obsidian</span>
+          </button>
+          <button class="colorway-swatch" type="button" data-color="violet" data-name="Cosmic Violet" data-glow="rgba(154, 109, 255, 0.4)">
+            <span class="swatch-dot" style="background:#1e1231;"></span>
+            <span>Cosmic Violet</span>
+          </button>
+          <button class="colorway-swatch" type="button" data-color="bone" data-name="Starlight Bone" data-glow="rgba(240, 90, 184, 0.3)">
+            <span class="swatch-dot" style="background:#e9e4da;"></span>
+            <span>Starlight Bone</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Size Selection -->
+      <div class="config-group">
+        <div class="config-label-row">
+          <span class="config-title">Select Size</span>
+          <button class="size-chart-trigger" id="sizeChartBtn" type="button">Size Guide &amp; Fit</button>
+        </div>
+        <div class="size-group" role="radiogroup" aria-label="Garment sizes">
+          <button class="size-btn" type="button" data-size="S">S</button>
+          <button class="size-btn active" type="button" data-size="M">M</button>
+          <button class="size-btn" type="button" data-size="L">L</button>
+          <button class="size-btn" type="button" data-size="XL">XL</button>
+          <button class="size-btn" type="button" data-size="2XL">2XL</button>
+        </div>
+      </div>
+
+      <!-- Quantity & Order Actions -->
+      <div class="cta-group">
+        <div class="qty-cta-row">
+          <div class="qty-stepper" aria-label="Quantity selector">
+            <button class="qty-btn" id="qtyMinus" type="button" aria-label="Decrease quantity">−</button>
+            <span class="qty-val" id="qtyDisplay">1</span>
+            <button class="qty-btn" id="qtyPlus" type="button" aria-label="Increase quantity">+</button>
+          </div>
+
+          <a class="btn-order-stripe" id="btnStripeCheckout" href="<?=e(beyond_url('beyond-sell/checkout.php?id=' . $listingId . '&method=stripe'))?>">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+            <span id="btnStripeLabel">Order Now · $<?=number_format($cashPrice, 0)?> USD</span>
+          </a>
+        </div>
+
+        <a class="btn-order-bits" id="btnBitsCheckout" href="<?=e(beyond_url('beyond-sell/checkout.php?id=' . $listingId . '&method=bits'))?>">
+          <span>⚡ Redeem with bit$ Wallet (<?=number_format($bitsPrice)?> bit$)</span>
+        </a>
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="trust-badges">
+        <div class="trust-item">
+          <strong>⚡ Priority Fulfillment</strong>
+          <span>Dispatches within 48h</span>
+        </div>
+        <div class="trust-item">
+          <strong>🛡️ Verified Authenticity</strong>
+          <span>Beyond ID NFC passport</span>
+        </div>
+        <div class="trust-item">
+          <strong>📦 30-Day Guarantee</strong>
+          <span>Hassle-free size exchange</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Craftsmanship / Technical Specifications Section -->
+  <section class="spec-section" aria-label="Garment specifications">
+    <header class="section-header">
+      <span class="section-kicker">Material Architecture</span>
+      <h2 class="section-title">Engineered to Outlast.</h2>
+      <p class="section-subtitle">
+        Every detail of the BIT Atom Hoodie is purposefully constructed for architectural structure, tactile comfort, and subtle technical precision.
+      </p>
+    </header>
+
+    <div class="spec-grid">
+      <article class="spec-card">
+        <span class="spec-card-num">01 / FLEECE</span>
+        <h3>460 GSM French Terry</h3>
+        <p>Ultra-dense, pre-shrunk organic cotton looped terry that holds a clean architectural shape without bagging or piling over time.</p>
+      </article>
+
+      <article class="spec-card">
+        <span class="spec-card-num">02 / EMBROIDERY</span>
+        <h3>Luminous Atomic Crest</h3>
+        <p>Multi-directional high-density embroidery utilizing light-reactive metallic threads that subtly illuminate in low-light environments.</p>
+      </article>
+
+      <article class="spec-card">
+        <span class="spec-card-num">03 / SILHOUETTE</span>
+        <h3>Architectural Crossover Hood</h3>
+        <p>Double-ply hood construction with an overlapping collar that naturally frames the neck and holds its form without drawstring sag.</p>
+      </article>
+
+      <article class="spec-card">
+        <span class="spec-card-num">04 / IDENTITY</span>
+        <h3>Beyond ID NFC Passport</h3>
+        <p>Tap your smartphone against the woven hem label to instantly verify garment authenticity and mint your digital ownership badge.</p>
+      </article>
+    </div>
   </section>
 
-  <section class="starter-art" id="starter-art"><header class="market-heading"><div><span class="bos-kicker">Beyond concept gallery</span><h2>Original artwork studies.</h2><p>These are clearly labeled display-only concept studies—not purchasable products. Shop the live Redbubble collections above for physical goods.</p></div><a href="#shop">Back to real products <span>↑</span></a></header><div class="artwork-grid"><?php foreach($starterArtworks as $index=>$artwork):?><article class="artwork-card artwork-<?=e($artwork['slug'])?>"><span class="artwork-image" aria-hidden="true"></span><span class="artwork-copy"><small><?=e($artwork['collection'])?> concept</small><strong><?=e($artwork['title'])?></strong><b>Display only · Not for sale</b></span></article><?php endforeach;?></div></section>
+  <!-- The Asset Drop: The 4K Beyond Wallpaper Collection -->
+  <section class="wallpaper-section" id="wallpapers" aria-label="Digital wallpaper gallery">
+    <aside class="wallpaper-banner">
+      <div class="wallpaper-banner-copy">
+        <h3>The 4K Beyond Wallpaper Collection</h3>
+        <p>Our original artworks remastered in crisp 3840×2160 ultra-HD for your desktop and mobile displays. Complimentary with every hoodie or unlocked below.</p>
+      </div>
+      <span class="wallpaper-badge">Included Free with Garment</span>
+    </aside>
 
-  <section class="bos-section creator-discovery"><span class="bos-kicker">Featured creator experiences</span><h2>Artwork, releases and services</h2><p>Discover creative work already available across the Beyond ecosystem.</p><div class="bos-grid">
-    <?=bos_app_card('Tattoo Stencil Library','Browse tattoo artwork, transfer files and studio-ready designs.','beyond-tattoo/stencils.php','INK','Browse library','assets/icons/app-store/beyond-tattoo.jpg')?>
-    <?=bos_app_card('Stencil of the Day','Discover today’s featured tattoo artwork and downloadable formats.','beyond-tattoo/stencil-of-day.php','DAY','View release','assets/icons/app-store/beyond-tattoo.jpg')?>
-    <?=bos_app_card('Find Tattoo Artists','Explore artists, studios and collaboration opportunities.','beyond-tattoo/studios.php','ART','Find artists','assets/icons/app-store/beyond-tattoo.jpg')?>
-    <?=bos_app_card('Tattoo Supply Store','Shop fake skin, stencil transfer paper and artist practice kits.','beyond-tattoo/store.php','SHOP','Open store','assets/icons/app-store/beyond-tattoo.jpg')?>
-  </div></section>
+    <div class="wallpaper-grid">
+      <!-- Special 4K Atom Core Procedural Wallpaper -->
+      <article class="wallpaper-card wp-atom-core" data-title="BIT Atom Nebula 4K" data-collection="Signature Edition" data-slug="atom-core">
+        <div class="wallpaper-visual">
+          <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="wpOrbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#62a5ff"/>
+                <stop offset="50%" stop-color="#9a6dff"/>
+                <stop offset="100%" stop-color="#f05ab8"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="10" fill="none" stroke="#a786ff" stroke-width="0.7" opacity="0.3"/>
+            <ellipse cx="24" cy="24" rx="16.5" ry="5.7" fill="none" stroke="url(#wpOrbitGrad)" stroke-width="1.2"/>
+            <ellipse cx="24" cy="24" rx="16.5" ry="5.7" fill="none" stroke="url(#wpOrbitGrad)" stroke-width="1.2" transform="rotate(60 24 24)"/>
+            <ellipse cx="24" cy="24" rx="16.5" ry="5.7" fill="none" stroke="url(#wpOrbitGrad)" stroke-width="1.2" transform="rotate(120 24 24)"/>
+            <path d="M24 17.4 A4.6 4.6 0 0 0 21.6 25.9 L19.8 31.2 L28.2 31.2 L26.4 25.9 A4.6 4.6 0 0 0 24 17.4 Z" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>
+          </svg>
+          <div class="wallpaper-overlay">
+            <div class="wallpaper-meta">
+              <small>Beyond Core</small>
+              <h4>BIT Atom Nebula 4K</h4>
+            </div>
+            <div class="wallpaper-actions">
+              <button class="wp-action-btn btn-wp-preview" type="button" data-slug="atom-core">Preview</button>
+              <button class="wp-action-btn btn-wp-download" type="button" data-slug="atom-core">Download 4K</button>
+            </div>
+          </div>
+        </div>
+      </article>
 
-  <section class="live-listings" id="live-listings"><header class="market-heading"><div><span class="bos-kicker">Live storefronts</span><h2><?=!empty($marketListings[0]['external']) ? 'Curated on Redbubble' : 'Live Beyond listings'?></h2><p><?=!empty($marketListings[0]['external']) ? 'Real collections from independent artists. Open any collection to see current products, prices and availability on Redbubble.' : 'Community items published through Beyond Sell appear here automatically.'?></p></div><a href="<?=e(beyond_url('beyond-sell/'))?>">Beyond seller listings <span>↗</span></a></header><div class="listing-grid"><?php foreach($marketListings as $listing):?><?php
-    $listingHref = isset($listing['market_url']) ? (string)$listing['market_url'] : (isset($listing['href']) ? (string)$listing['href'] : 'beyond-sell/listing.php?id=' . (int)$listing['id']);
-    $listingExternal = !empty($listing['external']);
-    $listingUrl = $listingExternal ? $listingHref : beyond_url($listingHref);
-    $listingVisual = (string)($listing['visual'] ?? 'default');
-    $listingPrice = isset($listing['price_label']) ? (string)$listing['price_label'] : '';
-?><a class="listing-card listing-<?=e($listingVisual)?>" href="<?=e($listingUrl)?>"<?=$listingExternal ? ' target="_blank" rel="external noopener"' : ''?>><span class="listing-visual" aria-hidden="true"></span><div><small><?=e((string)($listing['seller']??ucfirst((string)$listing['listing_type'])))?> · <?=e(ucfirst((string)$listing['item_type']))?></small><h3><?=e((string)$listing['title'])?></h3><strong><?php if($listingPrice !== ''):?><?=e($listingPrice)?><?php else:?><?php if($listing['price_bits']!==null):?><?=number_format((int)$listing['price_bits'])?> bit$<?php endif;?><?php if((float)$listing['price_cash']>0):?><?=($listing['price_bits']!==null?' or ':'')?>$<?=number_format((float)$listing['price_cash'],2)?> <?=e((string)$listing['currency'])?><?php endif;?><?php endif;?></strong></div><b><?=$listingExternal ? 'Redbubble ↗' : 'View →'?></b></a><?php endforeach;?></div></section>
-  <section class="bos-section" id="seller-tools"><span class="bos-kicker">Create &amp; earn</span><h2>Seller tools</h2><p>Turn skills and ideas into products for the Beyond ecosystem.</p><div class="bos-grid">
-    <?=bos_app_card('Sell a Wallpaper','Publish a free download or set a premium bit$ price in a guided form.','beyond-sell/create.php?type=wallpaper','WALL','Create listing','@atom')?>
-    <?=bos_app_card('Beyond Sell','List digital and physical products and manage your storefront.','beyond-sell/','SELL','Open seller tools','@atom')?>
-    <?=bos_app_card('Product Pricing','Set profit margins across all 78 physical product types.','beyond-sell/product-pricing.php','PRICE','Set margins','@atom')?>
-    <?=bos_app_card('Graphic Design & SVG','Build scalable artwork, icons and brand systems.','coding-school/?age=graphic-design-svg','SVG','Start pathway','@atom')?>
-    <?=bos_app_card('Beyond Wallet','Review bit$ rewards and marketplace activity.','beyond-id/dashboard/wallet.php','BW','Open Wallet','@atom')?>
-  </div></section>
-</main>
-<dialog class="product-dialog" id="productDialog"><button class="dialog-close" type="button" aria-label="Close">×</button><span class="bos-kicker" id="dialogCategory">Market product</span><h2 id="dialogTitle">Product</h2><p id="dialogCopy"></p><strong id="dialogPrice"></strong><div class="dialog-notice">Redbubble products open on Redbubble for current pricing, checkout, fulfillment and customer support. Beyond digital goods remain in Beyond Market.</div><div class="bos-actions"><a class="bos-btn" id="dialogCreate" href="#">Browse products</a><button class="bos-btn secondary dialog-close-action" type="button">Keep browsing</button></div></dialog>
-<style>
-.market-main{width:min(1320px,calc(100% - 28px));padding-bottom:64px}.market-page{background:radial-gradient(circle at 85% 0,rgba(255,184,67,.12),transparent 25%),var(--bos-bg)}.market-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);gap:clamp(30px,6vw,80px);align-items:center;min-height:520px;overflow:hidden;background:radial-gradient(circle at 85% 15%,rgba(255,192,83,.25),transparent 28%),radial-gradient(circle at 20% 90%,rgba(239,82,163,.22),transparent 35%),linear-gradient(135deg,#151a38,#30204e 55%,#48213f)}.market-hero-copy{position:relative;z-index:2;max-width:720px}.market-hero h1{font-size:clamp(3.4rem,7vw,6.6rem);line-height:.88;letter-spacing:-.065em}.market-hero h1 em{font-style:normal;background:linear-gradient(90deg,#ffbc56,#ff72b6 53%,#a888ff);-webkit-background-clip:text;background-clip:text;color:transparent}.market-stats{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}.market-stats span{padding:9px 12px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:rgba(255,255,255,.05);color:#b9bdd3;font-size:.8rem}.market-stats b{color:white}.market-showcase{position:relative;justify-self:center;width:min(34vw,410px);aspect-ratio:1;border:1px solid rgba(255,200,104,.3);border-radius:50%;background:radial-gradient(circle,rgba(250,117,181,.25),rgba(27,20,58,.35) 48%,transparent 69%);box-shadow:inset 0 0 70px rgba(255,181,79,.1),0 0 80px rgba(117,76,219,.16)}.market-showcase:before,.market-showcase:after{content:"";position:absolute;inset:12%;border:1px solid rgba(255,255,255,.15);border-radius:50%;transform:rotate(54deg)}.market-showcase:after{inset:24%;transform:rotate(-38deg)}.market-bag{position:absolute;z-index:3;inset:29%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.23);border-radius:32% 32% 40% 40%;background:linear-gradient(145deg,#e75ca8,#6d4dd2);box-shadow:0 22px 48px rgba(0,0,0,.35);font-size:6rem;font-weight:1000}.market-bag:before{content:"";position:absolute;left:28%;right:28%;top:-18%;height:32%;border:7px solid #ffbf62;border-bottom:0;border-radius:50% 50% 0 0}.market-bag span{position:absolute;right:13%;top:10%;color:#ffd076;font-size:1.6rem}.market-orbit{position:absolute;z-index:4;display:grid;place-items:center;width:58px;height:58px;border:1px solid rgba(255,255,255,.25);border-radius:18px;background:#13152f;color:white;font-style:normal;font-size:.72rem;font-weight:1000;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:marketFloat 3s ease-in-out infinite}.market-orbit.one{left:5%;top:44%;color:#72eadc}.market-orbit.two{right:9%;top:12%;color:#ff87c0;animation-delay:.8s}.market-orbit.three{right:3%;bottom:17%;color:#ffd070;animation-delay:1.4s}.market-search{position:relative;z-index:15;display:grid;grid-template-columns:minmax(0,1fr) 210px auto;gap:0;margin:-30px auto 14px;padding:8px;width:min(1120px,calc(100% - 28px));border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(10,12,32,.94);box-shadow:0 20px 55px rgba(0,0,0,.35);backdrop-filter:blur(18px)}.market-search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.market-search input,.market-search select{min-width:0;padding:14px;border:0;background:transparent;color:white;font:inherit}.market-search input{font-size:1rem}.market-search select{border-left:1px solid rgba(255,255,255,.12);color:#c0c5dc}.market-search button{padding:12px 24px;border:0;border-radius:12px;background:linear-gradient(135deg,#7252db,#df4b98);color:white;font:inherit;font-weight:950;cursor:pointer}.market-jump{position:sticky;top:74px;z-index:20;display:flex;gap:6px;overflow:auto;margin:14px 0;padding:7px;border:1px solid var(--bos-line);border-radius:16px;background:rgba(8,10,29,.86);box-shadow:0 12px 35px rgba(0,0,0,.25);backdrop-filter:blur(18px)}.market-jump a{padding:10px 14px;border-radius:11px;color:#b9bfd8;text-decoration:none;font-size:.84rem;font-weight:900;white-space:nowrap}.market-jump a:first-child{background:linear-gradient(135deg,#7555dd,#d84f98);color:white}.market-heading h2,.creator-discovery h2{margin:.3rem 0;font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.04em}.market-heading p{color:var(--bos-muted);line-height:1.65}.product-market,.live-listings{margin:18px 0;padding:clamp(24px,4vw,42px);border:1px solid var(--bos-line);border-radius:28px;background:rgba(15,16,42,.84);scroll-margin-top:145px}.market-heading{display:flex;align-items:end;justify-content:space-between;gap:28px}.market-heading>div{max-width:760px}.market-heading>a{color:#f28abb;text-decoration:none;font-weight:950;white-space:nowrap}.category-strip{display:flex;gap:8px;overflow:auto;margin:25px 0 14px;padding-bottom:4px}.category-strip button{padding:10px 13px;border:1px solid var(--bos-line);border-radius:999px;background:rgba(255,255,255,.035);color:#b7bcd2;font:inherit;font-size:.8rem;font-weight:900;white-space:nowrap;cursor:pointer}.category-strip button.active{border-color:#f078b1;background:linear-gradient(135deg,#6c4bd0,#d94e96);color:white}.product-meta{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px;color:#aab0ca;font-size:.83rem}.product-meta select{padding:10px 12px;border:1px solid var(--bos-line);border-radius:11px;background:#090c24;color:white;font:inherit}.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.product-card{position:relative;min-width:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--product-color) 34%,transparent);border-radius:19px;background:#080b20;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}.product-card[hidden]{display:none}.product-card:hover{transform:translateY(-5px);border-color:var(--product-color);box-shadow:0 18px 38px rgba(0,0,0,.3)}.watch-button{position:absolute;z-index:5;right:10px;top:10px;display:grid;place-items:center;width:37px;height:37px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(7,9,28,.78);color:white;font-size:1.35rem;cursor:pointer;backdrop-filter:blur(8px)}.watch-button.saved{background:#e94f98;color:white}.product-visual{position:relative;display:grid;place-items:center;align-content:center;aspect-ratio:1.22;text-decoration:none;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--product-color) 48%,transparent),transparent 48%),linear-gradient(145deg,#1b1740,#0b0d25);color:white}.product-visual>span{font-size:clamp(3rem,6vw,5.2rem);font-weight:1000;filter:drop-shadow(0 10px 18px rgba(0,0,0,.3))}.product-visual>small{margin-top:8px;color:#e5e2f1;font-size:.58rem;font-weight:950;letter-spacing:.16em}.product-visual>b{position:absolute;left:10px;top:10px;padding:5px 8px;border-radius:999px;background:white;color:#181328;font-size:.62rem;text-transform:uppercase}.product-copy{padding:15px}.product-copy>span{color:var(--product-color);font-size:.66rem;font-weight:950;letter-spacing:.08em;text-transform:uppercase}.product-copy h3{margin:6px 0;font-size:1.05rem}.product-copy p{min-height:3.8em;margin:0 0 12px;color:#aeb3cc;font-size:.78rem;line-height:1.45}.product-copy>strong,.product-copy>small{display:block}.product-copy>strong{font-size:1.08rem}.product-copy>small{margin-top:3px;color:#747c9d;font-size:.68rem}.product-actions{display:grid;gap:7px;margin-top:14px}.product-actions a,.product-actions button{padding:9px;border:1px solid rgba(255,255,255,.11);border-radius:9px;background:rgba(255,255,255,.035);color:#dddff0;text-align:center;text-decoration:none;font:inherit;font-size:.72rem;font-weight:900;cursor:pointer}.product-actions a{background:color-mix(in srgb,var(--product-color) 22%,#15152d);color:white}.product-empty{text-align:center;color:#aeb4ce}.creator-discovery{scroll-margin-top:145px}.market-main .bos-card-icon{width:62px;height:62px}.listing-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:24px}.listing-card{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:17px;border:1px solid var(--bos-line);border-radius:16px;background:#090c22;color:white;text-decoration:none}.listing-card:hover{border-color:#e26eaa}.listing-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#694ad2,#d74f95);font-size:1.4rem}.listing-card small{color:#ef84b8;text-transform:uppercase}.listing-card h3{margin:4px 0}.listing-card>b{color:#7ee7db;font-size:.78rem}.listing-empty{display:flex;align-items:center;gap:18px;margin-top:24px;padding:22px;border:1px dashed var(--bos-line);border-radius:16px}.listing-empty>span{font-size:2rem}.listing-empty h3,.listing-empty p{margin:3px 0}.listing-empty p{color:var(--bos-muted)}.listing-empty .bos-btn{margin-left:auto}.product-dialog{width:min(560px,calc(100% - 28px));padding:30px;border:1px solid rgba(255,255,255,.2);border-radius:24px;background:#11142f;color:white}.product-dialog::backdrop{background:rgba(2,4,13,.78);backdrop-filter:blur(8px)}.product-dialog h2{font-size:2.2rem;margin:.35rem 0}.product-dialog p,.dialog-notice{color:#b5bad2;line-height:1.6}.product-dialog>strong{display:block;margin:17px 0;font-size:1.4rem}.dialog-notice{padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.04);font-size:.8rem}.dialog-close{float:right;border:0;background:none;color:white;font-size:2rem;cursor:pointer}.market-page a:focus-visible,.market-page button:focus-visible,.market-page input:focus-visible,.market-page select:focus-visible{outline:3px solid #ff83bc;outline-offset:3px}@keyframes marketFloat{50%{transform:translateY(-11px) rotate(5deg)}}
-@media(max-width:1050px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:900px){.market-hero{grid-template-columns:1fr}.market-showcase{width:min(72vw,390px)}.market-search{grid-template-columns:1fr auto}.market-search select{display:none}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-jump{top:66px}}
-@media(max-width:640px){.market-main{width:min(100% - 18px,1320px)}.market-hero{padding:28px 18px}.market-hero h1{font-size:clamp(3.1rem,17vw,4.8rem)}.market-showcase{width:min(82vw,330px)}.market-search{width:calc(100% - 10px);margin-top:-18px}.market-search button{padding:11px 15px}.market-heading,.product-meta{display:block}.market-heading>a{display:inline-block;margin-top:10px}.product-meta select{width:100%;margin-top:8px}.product-grid,.listing-grid{grid-template-columns:1fr}.product-copy p{min-height:0}.listing-empty{display:grid}.listing-empty .bos-btn{margin-left:0}.market-jump{margin-left:-2px;margin-right:-2px}}
-</style>
-<style>
-.market-disclosure{margin:22px 0 0;padding:13px 15px;border:1px solid rgba(232,183,90,.26);border-radius:13px;background:rgba(232,183,90,.07);color:#bbc2ca;font-size:.76rem;line-height:1.55}
-.market-disclosure b{color:#f0c66d}
-</style>
-<style>@import url("<?=e(beyond_url('beyond-market/assets/css/market-premium.css?v=20260822-2'))?>");.listing-card strong:empty::after{content:"Free"}</style>
+      <!-- The 8 Original Artworks -->
+      <?php foreach ($artworks as $art): ?>
+        <article class="wallpaper-card wp-<?=e($art['slug'])?>" data-title="<?=e($art['title'])?>" data-collection="<?=e($art['collection'])?>" data-slug="<?=e($art['slug'])?>" data-sx="<?=$art['sx']?>" data-sy="<?=$art['sy']?>">
+          <div class="wallpaper-visual">
+            <div class="wallpaper-overlay">
+              <div class="wallpaper-meta">
+                <small><?=e($art['collection'])?></small>
+                <h4><?=e($art['title'])?></h4>
+              </div>
+              <div class="wallpaper-actions">
+                <button class="wp-action-btn btn-wp-preview" type="button" data-slug="<?=e($art['slug'])?>">Preview</button>
+                <button class="wp-action-btn btn-wp-download" type="button" data-slug="<?=e($art['slug'])?>">Download 4K</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      <?php endforeach; ?>
+    </div>
+  </section>
+</div>
+
+<!-- Size Chart Dialog -->
+<dialog class="store-modal" id="sizeModal">
+  <div class="modal-header">
+    <h3>Garment Fit &amp; Size Guide</h3>
+    <button class="modal-close-btn" id="closeSizeModal" type="button" aria-label="Close size guide">×</button>
+  </div>
+  <div class="unit-switch" role="group" aria-label="Measurement unit">
+    <button class="unit-btn active" id="unitInches" type="button">Inches (in)</button>
+    <button class="unit-btn" id="unitCm" type="button">Centimeters (cm)</button>
+  </div>
+  <div class="size-table-wrap">
+    <table class="size-table" id="sizeTable">
+      <thead>
+        <tr>
+          <th>Size</th>
+          <th>Chest Width</th>
+          <th>Body Length</th>
+          <th>Sleeve Length</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>S</strong></td><td class="val-chest" data-in="22.5" data-cm="57">22.5 in</td><td class="val-length" data-in="27.0" data-cm="68.5">27.0 in</td><td class="val-sleeve" data-in="33.5" data-cm="85">33.5 in</td></tr>
+        <tr><td><strong>M</strong></td><td class="val-chest" data-in="23.5" data-cm="60">23.5 in</td><td class="val-length" data-in="28.0" data-cm="71">28.0 in</td><td class="val-sleeve" data-in="34.5" data-cm="87.5">34.5 in</td></tr>
+        <tr><td><strong>L</strong></td><td class="val-chest" data-in="24.5" data-cm="62">24.5 in</td><td class="val-length" data-in="29.0" data-cm="73.5">29.0 in</td><td class="val-sleeve" data-in="35.5" data-cm="90">35.5 in</td></tr>
+        <tr><td><strong>XL</strong></td><td class="val-chest" data-in="25.5" data-cm="65">25.5 in</td><td class="val-length" data-in="30.0" data-cm="76">30.0 in</td><td class="val-sleeve" data-in="36.5" data-cm="92.5">36.5 in</td></tr>
+        <tr><td><strong>2XL</strong></td><td class="val-chest" data-in="26.5" data-cm="67">26.5 in</td><td class="val-length" data-in="31.0" data-cm="78.5">31.0 in</td><td class="val-sleeve" data-in="37.5" data-cm="95">37.5 in</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="color:var(--store-text-muted);font-size:0.8rem;line-height:1.5;margin:0;">
+    <strong>Fit Advisory:</strong> True-to-size architectural fit with a drop shoulder. If you prefer an oversized or slouchy streetwear drape, size up by one size.
+  </p>
+</dialog>
+
+<!-- Wallpaper Preview & Download Lightbox Dialog -->
+<dialog class="store-modal lightbox-modal" id="wallpaperModal">
+  <div class="modal-header">
+    <div id="lightboxTitleGroup">
+      <small style="color:var(--store-accent-cyan);font-weight:800;text-transform:uppercase;letter-spacing:1px;" id="lightboxCollection">Collection</small>
+      <h3 id="lightboxTitle" style="margin-top:2px;">Artwork Title</h3>
+    </div>
+    <button class="modal-close-btn" id="closeWallpaperModal" type="button" aria-label="Close preview">×</button>
+  </div>
+  <div class="lightbox-preview">
+    <canvas id="lightboxCanvas" width="1920" height="1080"></canvas>
+  </div>
+  <div class="lightbox-actions">
+    <div style="color:var(--store-text-muted);font-size:0.82rem;">
+      <strong>High-Resolution Asset</strong> · 4K Ultra-HD 3840×2160
+    </div>
+    <button class="btn-order-stripe" id="lightboxDownloadBtn" type="button" style="padding:10px 22px;font-size:0.85rem;">
+      Download 4K Image
+    </button>
+  </div>
+</dialog>
+
+<!-- Offscreen image loader for sprite slicing -->
+<img id="spriteAssetImage" src="<?=e(beyond_url('beyond-market/assets/images/beyond-original-artworks.png'))?>" alt="Asset Sprite" style="display:none;">
+
 <script>
-(()=>{const form=document.getElementById('marketSearch'),query=document.getElementById('marketQuery'),select=document.getElementById('marketCategory'),sort=document.getElementById('marketSort'),grid=document.getElementById('productGrid'),cards=[...grid.querySelectorAll('.product-card')],filters=[...document.querySelectorAll('[data-market-filter]')],count=document.getElementById('productCount'),empty=document.getElementById('productEmpty');let category='all';function update(){const term=query.value.trim().toLowerCase(),selected=select.value==='all'?category:select.value;let visible=0;cards.forEach(card=>{const matchCategory=selected==='all'||card.dataset.category===selected,matchText=!term||card.dataset.search.includes(term);card.hidden=!(matchCategory&&matchText);if(!card.hidden)visible++});count.textContent=visible+' marketplace categor'+(visible===1?'y':'ies');empty.hidden=visible!==0}function sortCards(){const mode=sort.value;cards.sort((a,b)=>mode==='low'?Number(a.dataset.price)-Number(b.dataset.price):mode==='name'?a.dataset.name.localeCompare(b.dataset.name):0).forEach(card=>grid.append(card))}form.addEventListener('submit',event=>{event.preventDefault();update();document.getElementById('shop').scrollIntoView({behavior:'smooth'})});query.addEventListener('input',update);select.addEventListener('change',update);sort.addEventListener('change',()=>{sortCards();update()});filters.forEach(button=>button.addEventListener('click',()=>{category=button.dataset.marketFilter;select.value='all';filters.forEach(item=>item.classList.toggle('active',item===button));update()}));document.querySelectorAll('.watch-button').forEach(button=>button.addEventListener('click',()=>{button.classList.toggle('saved');button.textContent=button.classList.contains('saved')?'♥':'♡';button.setAttribute('aria-pressed',button.classList.contains('saved')?'true':'false')}));const dialog=document.getElementById('productDialog'),title=document.getElementById('dialogTitle'),dialogCategory=document.getElementById('dialogCategory'),copy=document.getElementById('dialogCopy'),price=document.getElementById('dialogPrice'),create=document.getElementById('dialogCreate');document.querySelectorAll('.quick-view').forEach(button=>button.addEventListener('click',()=>{const external=button.dataset.external==='1';title.textContent=button.dataset.product;dialogCategory.textContent=button.dataset.category+(external?' · Sold on Redbubble':' · Beyond Market');copy.textContent=button.dataset.copy;price.textContent=button.dataset.price;create.href=button.dataset.href;create.textContent=external?'Shop on Redbubble ↗':'Browse listings';if(external){create.target='_blank';create.rel='external noopener'}else{create.removeAttribute('target');create.removeAttribute('rel')}dialog.showModal()}));dialog.querySelectorAll('.dialog-close,.dialog-close-action').forEach(button=>button.addEventListener('click',()=>dialog.close()));dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()})})();
+(() => {
+  // --- Price & State Variables ---
+  const BASE_PRICE_CASH = <?=json_encode($cashPrice)?>;
+  const BASE_PRICE_BITS = <?=json_encode($bitsPrice)?>;
+  const LISTING_ID = <?=json_encode($listingId)?>;
+  
+  let currentQty = 1;
+  let currentSize = 'M';
+  let currentColor = 'obsidian';
+
+  // --- Elements ---
+  const visualizerStage = document.getElementById('visualizerStage');
+  const hoodieWrap = document.getElementById('hoodieWrap');
+  const visualizerGlow = document.getElementById('visualizerGlow');
+  const colorwayLabel = document.getElementById('colorwayLabel');
+  const displayCashPrice = document.getElementById('displayCashPrice');
+  const displayBitsPrice = document.getElementById('displayBitsPrice');
+  const btnStripeCheckout = document.getElementById('btnStripeCheckout');
+  const btnBitsCheckout = document.getElementById('btnBitsCheckout');
+  const btnStripeLabel = document.getElementById('btnStripeLabel');
+  const qtyDisplay = document.getElementById('qtyDisplay');
+  const viewFront = document.getElementById('viewFront');
+  const viewBack = document.getElementById('viewBack');
+  const viewMacro = document.getElementById('viewMacro');
+  const hotspots = document.getElementById('hotspots');
+
+  // --- View Switcher ---
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const view = btn.dataset.view;
+      visualizerStage.dataset.view = view;
+
+      viewFront.style.display = view === 'front' ? 'block' : 'none';
+      viewBack.style.display = view === 'back' ? 'block' : 'none';
+      viewMacro.style.display = view === 'macro' ? 'block' : 'none';
+      hotspots.style.display = view === 'front' ? 'block' : 'none';
+    });
+  });
+
+  // --- Colorway Switcher ---
+  const colorMap = {
+    obsidian: {
+      bodyGrad: 'url(#gradObsidian)',
+      rib: '#0c1018',
+      pocket: '#0b0f19',
+      glow: 'rgba(98, 165, 255, 0.3)'
+    },
+    violet: {
+      bodyGrad: 'url(#gradViolet)',
+      rib: '#150c26',
+      pocket: '#130a21',
+      glow: 'rgba(154, 109, 255, 0.4)'
+    },
+    bone: {
+      bodyGrad: 'url(#gradBone)',
+      rib: '#d3ccc0',
+      pocket: '#ded8cc',
+      glow: 'rgba(240, 90, 184, 0.3)'
+    }
+  };
+
+  document.querySelectorAll('.colorway-swatch').forEach(swatch => {
+    swatch.addEventListener('click', () => {
+      document.querySelectorAll('.colorway-swatch').forEach(s => s.classList.remove('active'));
+      swatch.classList.add('active');
+      currentColor = swatch.dataset.color;
+      colorwayLabel.textContent = swatch.dataset.name;
+      visualizerStage.dataset.colorway = currentColor;
+
+      const conf = colorMap[currentColor];
+      if (conf) {
+        document.querySelectorAll('.hoodie-body-fill').forEach(el => el.setAttribute('fill', conf.bodyGrad));
+        document.querySelectorAll('.hoodie-rib-fill').forEach(el => el.setAttribute('fill', conf.rib));
+        document.querySelectorAll('.hoodie-pocket-fill').forEach(el => el.setAttribute('fill', conf.pocket));
+        visualizerGlow.style.background = `radial-gradient(circle, ${conf.glow}, transparent 70%)`;
+      }
+      updateCheckoutUrls();
+    });
+  });
+
+  // --- Size Selector ---
+  document.querySelectorAll('.size-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentSize = btn.dataset.size;
+      updateCheckoutUrls();
+    });
+  });
+
+  // --- Quantity Stepper ---
+  document.getElementById('qtyMinus').addEventListener('click', () => {
+    if (currentQty > 1) {
+      currentQty--;
+      updateQtyDisplay();
+    }
+  });
+
+  document.getElementById('qtyPlus').addEventListener('click', () => {
+    if (currentQty < 10) {
+      currentQty++;
+      updateQtyDisplay();
+    }
+  });
+
+  function updateQtyDisplay() {
+    qtyDisplay.textContent = currentQty;
+    const totalCash = (BASE_PRICE_CASH * currentQty).toFixed(0);
+    const totalBits = (BASE_PRICE_BITS * currentQty).toLocaleString();
+
+    displayCashPrice.textContent = `$${totalCash}`;
+    displayBitsPrice.textContent = `or ${totalBits} bit$`;
+    btnStripeLabel.textContent = `Order Now · $${totalCash} USD`;
+
+    updateCheckoutUrls();
+  }
+
+  function updateCheckoutUrls() {
+    const params = new URLSearchParams({
+      id: LISTING_ID,
+      method: 'stripe',
+      size: currentSize,
+      color: currentColor,
+      qty: currentQty
+    });
+    btnStripeCheckout.href = `<?=beyond_url('beyond-sell/checkout.php')?>?${params.toString()}`;
+
+    params.set('method', 'bits');
+    btnBitsCheckout.href = `<?=beyond_url('beyond-sell/checkout.php')?>?${params.toString()}`;
+  }
+  updateCheckoutUrls();
+
+  // --- Interactive 3D Perspective Tilt ---
+  visualizerStage.addEventListener('mousemove', (e) => {
+    const rect = visualizerStage.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    const tiltX = (y / rect.height) * -14;
+    const tiltY = (x / rect.width) * 14;
+
+    hoodieWrap.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(1.02)`;
+  });
+
+  visualizerStage.addEventListener('mouseleave', () => {
+    hoodieWrap.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+  });
+
+  // --- Size Chart Modal ---
+  const sizeModal = document.getElementById('sizeModal');
+  document.getElementById('sizeChartBtn').addEventListener('click', () => sizeModal.showModal());
+  document.getElementById('closeSizeModal').addEventListener('click', () => sizeModal.close());
+  sizeModal.addEventListener('click', (e) => { if (e.target === sizeModal) sizeModal.close(); });
+
+  const unitInches = document.getElementById('unitInches');
+  const unitCm = document.getElementById('unitCm');
+  unitInches.addEventListener('click', () => {
+    unitInches.classList.add('active');
+    unitCm.classList.remove('active');
+    document.querySelectorAll('.size-table td[data-in]').forEach(td => td.textContent = `${td.dataset.in} in`);
+  });
+  unitCm.addEventListener('click', () => {
+    unitCm.classList.add('active');
+    unitInches.classList.remove('active');
+    document.querySelectorAll('.size-table td[data-cm]').forEach(td => td.textContent = `${td.dataset.cm} cm`);
+  });
+
+  // --- Wallpaper Lightbox & 4K Generator ---
+  const wallpaperModal = document.getElementById('wallpaperModal');
+  const lightboxCanvas = document.getElementById('lightboxCanvas');
+  const lightboxTitle = document.getElementById('lightboxTitle');
+  const lightboxCollection = document.getElementById('lightboxCollection');
+  const lightboxDownloadBtn = document.getElementById('lightboxDownloadBtn');
+  const spriteImg = document.getElementById('spriteAssetImage');
+  const closeWallpaperModal = document.getElementById('closeWallpaperModal');
+
+  let activeWallpaperSlug = '';
+
+  function renderWallpaperToCanvas(slug, targetCanvas, width, height) {
+    targetCanvas.width = width;
+    targetCanvas.height = height;
+    const ctx = targetCanvas.getContext('2d');
+
+    if (slug === 'atom-core') {
+      // Procedural 4K Atom Core
+      const grad = ctx.createRadialGradient(width/2, height/2, 20, width/2, height/2, width/1.1);
+      grad.addColorStop(0, '#261b47');
+      grad.addColorStop(0.5, '#13182b');
+      grad.addColorStop(1, '#06080e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Starfield particles
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 280; i++) {
+        const px = Math.random() * width;
+        const py = Math.random() * height;
+        const pr = Math.random() * 2;
+        ctx.globalAlpha = Math.random() * 0.8 + 0.2;
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Glow behind Atom
+      const coreGlow = ctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, width * 0.25);
+      coreGlow.addColorStop(0, 'rgba(154, 109, 255, 0.45)');
+      coreGlow.addColorStop(0.7, 'rgba(98, 165, 255, 0.15)');
+      coreGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = coreGlow;
+      ctx.beginPath();
+      ctx.arc(width/2, height/2, width * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Orbits
+      const orbitGrad = ctx.createLinearGradient(width*0.35, height*0.35, width*0.65, height*0.65);
+      orbitGrad.addColorStop(0, '#62a5ff');
+      orbitGrad.addColorStop(0.5, '#9a6dff');
+      orbitGrad.addColorStop(1, '#f05ab8');
+
+      ctx.strokeStyle = orbitGrad;
+      ctx.lineWidth = width * 0.007;
+
+      const drawEllipse = (angle) => {
+        ctx.save();
+        ctx.translate(width/2, height/2);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, width * 0.22, height * 0.18, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      };
+      drawEllipse(0);
+      drawEllipse(Math.PI / 3);
+      drawEllipse(Math.PI * 2 / 3);
+
+      // Text signature
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.round(width * 0.015)}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.letterSpacing = '4px';
+      ctx.fillText('BEYOND IMAGINATION TECHNOLOGIES', width/2, height * 0.88);
+      ctx.fillStyle = '#62a5ff';
+      ctx.font = `${Math.round(width * 0.011)}px Inter, system-ui, sans-serif`;
+      ctx.fillText('4K ULTRA-HD ATOM MASTER · SPEC 2.3', width/2, height * 0.92);
+      return;
+    }
+
+    // Sliced artwork from sprite
+    const card = document.querySelector(`.wallpaper-card[data-slug="${slug}"]`);
+    if (!card) return;
+    const sxIndex = parseInt(card.dataset.sx, 10) || 0;
+    const syIndex = parseInt(card.dataset.sy, 10) || 0;
+
+    if (spriteImg.complete && spriteImg.naturalWidth > 0) {
+      const tileW = spriteImg.naturalWidth / 4;
+      const tileH = spriteImg.naturalHeight / 2;
+      const sx = sxIndex * tileW;
+      const sy = syIndex * tileH;
+
+      ctx.drawImage(spriteImg, sx, sy, tileW, tileH, 0, 0, width, height);
+
+      // Subtle high-end border frame
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(10, 10, width - 20, height - 20);
+    } else {
+      ctx.fillStyle = '#0e1422';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Loading Asset...', width/2, height/2);
+    }
+  }
+
+  function openWallpaperLightbox(card) {
+    const slug = card.dataset.slug;
+    const title = card.dataset.title;
+    const col = card.dataset.collection;
+    activeWallpaperSlug = slug;
+
+    lightboxTitle.textContent = title;
+    lightboxCollection.textContent = col;
+    renderWallpaperToCanvas(slug, lightboxCanvas, 1920, 1080);
+    wallpaperModal.showModal();
+  }
+
+  document.querySelectorAll('.btn-wp-preview').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = btn.closest('.wallpaper-card');
+      openWallpaperLightbox(card);
+    });
+  });
+
+  document.querySelectorAll('.wallpaper-card').forEach(card => {
+    card.addEventListener('click', () => openWallpaperLightbox(card));
+  });
+
+  function downloadFull4KWallpaper(slug, title) {
+    const exportCanvas = document.createElement('canvas');
+    renderWallpaperToCanvas(slug, exportCanvas, 3840, 2160);
+    const link = document.createElement('a');
+    link.download = `Beyond-${slug}-4K-Wallpaper.png`;
+    link.href = exportCanvas.toDataURL('image/png');
+    link.click();
+  }
+
+  document.querySelectorAll('.btn-wp-download').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = btn.closest('.wallpaper-card');
+      downloadFull4KWallpaper(card.dataset.slug, card.dataset.title);
+    });
+  });
+
+  lightboxDownloadBtn.addEventListener('click', () => {
+    if (activeWallpaperSlug) {
+      downloadFull4KWallpaper(activeWallpaperSlug, lightboxTitle.textContent);
+    }
+  });
+
+  closeWallpaperModal.addEventListener('click', () => wallpaperModal.close());
+  wallpaperModal.addEventListener('click', (e) => { if (e.target === wallpaperModal) wallpaperModal.close(); });
+})();
 </script>
+
 <?php bos_page_end(); ?>

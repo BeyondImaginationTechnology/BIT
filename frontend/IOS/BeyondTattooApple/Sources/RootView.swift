@@ -2,19 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     var body: some View {
-        TabView {
-            NavigationStack { TodayStencilView() }
-                .tabItem { Label("Today", systemImage: "sparkles.rectangle.stack.fill") }
-            NavigationStack { LibraryView() }
-                .tabItem { Label("Library", systemImage: "square.grid.2x2.fill") }
-            NavigationStack { CreateStencilView() }
-                .tabItem { Label("Create", systemImage: "wand.and.stars") }
-            NavigationStack { NeedleBotView() }
-                .tabItem { Label("Needle Bot", systemImage: "sparkles") }
-            NavigationStack { ProfileView() }
-                .tabItem { Label("Profile", systemImage: "person.crop.circle.fill") }
-        }
-        .tint(Color.tattooViolet)
+        ARTattooCameraMainView()
     }
 }
 

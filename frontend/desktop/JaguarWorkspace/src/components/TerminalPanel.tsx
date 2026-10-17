@@ -13,12 +13,16 @@ interface TerminalPanelProps {
   workingDir: string;
   isOpen: boolean;
   onToggle: () => void;
+  pendingCommand?: { id: string; command: string } | null;
+  onCommandConsumed?: () => void;
 }
 
 export const TerminalPanel: React.FC<TerminalPanelProps> = ({
   workingDir,
   isOpen,
   onToggle,
+  pendingCommand,
+  onCommandConsumed,
 }) => {
   const [entries, setEntries] = useState<TerminalEntry[]>([
     {
@@ -40,8 +44,6 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
     }
   }, [entries, isOpen]);
 
-  if (!isOpen) return null;
-
   const handleRunCommand = async (cmdToRun?: string) => {
     const cmd = (cmdToRun || inputCommand).trim();
     if (!cmd || isRunning) return;
@@ -62,7 +64,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
     setEntries((prev) => [...prev, cmdEntry]);
     setHistory((prev) => [cmd, ...prev]);
     setHistoryIndex(-1);
-    setInputCommand('');
+    if (!cmdToRun) setInputCommand('');
     setIsRunning(true);
 
     if (isTauriAvailable()) {
@@ -89,6 +91,8 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
         outputText = `[Jaguar CLI Node v24.19.0]\nRunning: ${cmd}\nTask completed successfully.`;
       } else if (cmd.startsWith('git')) {
         outputText = `[git] On branch main. Workspace clean.`;
+      } else if (cmd.startsWith('uvicorn') || cmd.includes('8088')) {
+        outputText = `[Llama-Jaguar Runtime v0.2.0] Starting FastAPI on http://127.0.0.1:8088 (4-bit NF4 ready)`;
       } else if (cmd.startsWith('error')) {
         outputText = `[Error] Command failed with exit status 1`;
         type = 'stderr';
@@ -108,6 +112,15 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
       setIsRunning(false);
     }, 400);
   };
+
+  useEffect(() => {
+    if (pendingCommand && pendingCommand.command) {
+      handleRunCommand(pendingCommand.command);
+      onCommandConsumed?.();
+    }
+  }, [pendingCommand?.id]);
+
+  if (!isOpen) return null;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -156,9 +169,21 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
         <div className="flex items-center space-x-2">
           <TerminalIcon className="w-3.5 h-3.5 text-amber-400" />
           <span className="font-semibold text-slate-300">Terminal</span>
-          <span className="text-[10px] text-slate-500 bg-[#0b0f19] px-2 py-0.5 rounded border border-[#1e293b]">
+          <span className="text-[10px] text-slate-500 bg-[#0b0f19] px-2 py-0.5 rounded border border-[#1e293b] truncate max-w-xs">
             📁 {workingDir || 'C:\\Projects\\jaguar-sample-project'}
           </span>
+          <div className="hidden sm:flex items-center space-x-1 pl-2">
+            {['git status', 'npm run build'].map((preset) => (
+              <button
+                key={preset}
+                onClick={() => handleRunCommand(preset)}
+                className="px-1.5 py-0.5 bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border border-[#2d3f5e] rounded text-[10px] transition-colors"
+                title={`Run ${preset}`}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-center space-x-2">
