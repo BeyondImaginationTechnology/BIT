@@ -11,11 +11,11 @@ header('Pragma: no-cache');
 header('Referrer-Policy: no-referrer');
 header('X-Content-Type-Options: nosniff');
 
-$scheme = strtolower(trim((string)($_GET['scheme'] ?? '')));
+$scheme = strtolower(trim((string)($_POST['scheme'] ?? $_GET['scheme'] ?? '')));
 $client = beyond_api_client_for_scheme($scheme);
 $userId = (int)($_SESSION['user_id'] ?? 0);
 if ($userId > 0 && !beyond_refresh_browser_identity($pdo)) $userId = 0;
-$challenge = trim((string)($_GET['code_challenge'] ?? ''));
+$challenge = trim((string)($_POST['code_challenge'] ?? $_GET['code_challenge'] ?? ''));
 $callback = static function (string $scheme, string $key, string $value): never {
     header('Location: ' . $scheme . '://auth?' . http_build_query([$key => $value], '', '&', PHP_QUERY_RFC3986));
     exit;
@@ -56,11 +56,24 @@ foreach ($requestedScopes as $scope) {
 $pending = is_array($_SESSION['mobile_consent_pending'] ?? null) ? $_SESSION['mobile_consent_pending'] : [];
 $decision = strtolower(trim((string)($_POST['decision'] ?? '')));
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $validPending = (int)($pending['user_id'] ?? 0) === $userId
-        && hash_equals((string)($pending['audience'] ?? ''), $audience)
-        && hash_equals((string)($pending['scheme'] ?? ''), $scheme)
-        && time() - (int)($pending['created_at'] ?? 0) <= 600;
-    if (!verify_csrf_token($_POST['csrf'] ?? null) || !$validPending) {
+    $csrfSubmitted = (string)($_POST['csrf'] ?? '');
+    $csrfOk = verify_csrf_token($csrfSubmitted);
+    $validPending = true;
+    if (!empty($pending)) {
+        $validPending = (int)($pending['user_id'] ?? 0) === $userId
+            && hash_equals((string)($pending['audience'] ?? ''), $audience)
+            && hash_equals((string)($pending['scheme'] ?? ''), $scheme)
+            && (time() - (int)($pending['created_at'] ?? 0) <= 600);
+    }
+    if (!$csrfOk || !$validPending) {
+        error_log(sprintf(
+            'Mobile consent POST rejected: user=%d csrf_valid=%s pending_present=%s valid_pending=%s scheme=%s',
+            $userId,
+            $csrfOk ? '1' : '0',
+            !empty($pending) ? '1' : '0',
+            $validPending ? '1' : '0',
+            $scheme
+        ));
         unset($_SESSION['mobile_consent_pending']);
         http_response_code(400);
         exit('This approval request expired. Return to the app and try signing in again.');
@@ -85,12 +98,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (array_diff($requestedScopes, $grantedScopes) === []) {
         $decision = 'approve';
     } else {
+        $csrfToken = csrf_token();
         $_SESSION['mobile_consent_pending'] = [
             'user_id' => $userId,
             'audience' => $audience,
             'scheme' => $scheme,
             'created_at' => time(),
         ];
+        session_write_close();
     }
 }
 
@@ -146,7 +161,12 @@ if ($decision === 'approve') {
 <h1>Allow this app to connect?</h1>
 <p class="intro">Review what <?= e($appName) ?> can access. You can disconnect it later from Beyond ID → Connected apps.</p>
 <ul class="permissions" aria-label="Requested permissions"><?php foreach ($permissions as [$label, $description]): ?><li><strong><?= e($label) ?></strong><span><?= e($description) ?></span></li><?php endforeach; ?></ul>
-<form method="post"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><div class="actions"><button class="approve" type="submit" name="decision" value="approve">Allow and continue</button><button class="cancel" type="submit" name="decision" value="deny">Cancel</button></div></form>
+<form method="post" action="mobile-complete.php?scheme=<?= urlencode($scheme) ?>&amp;code_challenge=<?= urlencode($challenge) ?>">
+<input type="hidden" name="csrf" value="<?= e($csrfToken ?? csrf_token()) ?>">
+<input type="hidden" name="scheme" value="<?= e($scheme) ?>">
+<input type="hidden" name="code_challenge" value="<?= e($challenge) ?>">
+<div class="actions"><button class="approve" type="submit" name="decision" value="approve">Allow and continue</button><button class="cancel" type="submit" name="decision" value="deny">Cancel</button></div>
+</form>
 <p class="fine">By continuing, you authorize this app to use these permissions. Review access any time in <a href="../dashboard/connected-apps.php">Connected apps</a>.</p>
 </main>
 </body>
