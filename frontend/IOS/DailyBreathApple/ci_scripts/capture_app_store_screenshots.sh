@@ -2,7 +2,7 @@
 # Capture App Store assets from the real DailyBreath app, not a rendered mockup.
 set -euo pipefail
 
-bundle_id="technology.co.beyondimagination.thedailybreath"
+bundle_id="thedaybreath.technology.co.beyondimagination"
 output_root="${1:?Provide the output directory for screenshots}"
 derived_data="${DERIVED_DATA_PATH:-$PWD/.build/app-store-screenshots}"
 rm -rf "$output_root"
