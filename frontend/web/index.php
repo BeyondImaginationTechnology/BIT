@@ -114,8 +114,9 @@ if (is_file($frenchLessonsPath)) {
 <title>Beyond Imagination Technology | Live. Learn. Earn. Explore. Protect.</title>
 <meta name="description" content="Beyond Imagination Technology connects health, education, creator commerce, entertainment and protection through Beyond ID and BIT OS.">
 <link rel="canonical" href="https://beyondimagination.co.technology/">
-<link rel="stylesheet" href="/assets/css/bit-fonts.css?v=1.0">
+<link rel="stylesheet" href="/assets/css/bit-fonts.css?v=1.1">
 <link rel="stylesheet" href="/assets/css/stylesheet-1-31.css?v=20261001-4">
+
 <link rel="preload" href="/beyond-tv/assets/css/video-ads.css?v=1.0.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="preload" href="/beyond-tv/assets/css/home-primetime.css?v=2" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript>

@@ -18,13 +18,14 @@
 .hoop-spotlight .art-label span{color:#ff9a5e}
 .hoop-play{background:linear-gradient(135deg,#ff9a45,#e64f37)!important}
 
-/* BIT Game Typography */
-.game-title, .hoop-overlay h1, .arcade-heading {
+/* BIT Game Typography: Luckiest Guy & Comic Sans in action */
+.game-title, .arcade-heading, .games-hero-copy h1, .flagship h2, .lineup h2, .library h2, .ecosystem h2, .game-card h3, .library-card h3, .console-top b, .console-bottom strong {
   font-family: var(--font-game-title) !important;
   letter-spacing: 0.04em;
 }
 
-.game-dialogue, .game-instructions, .hoop-feedback, .comic-accent {
+.game-dialogue, .game-instructions, .comic-accent, .bos-kicker, .hero-features span, .feature-checks span, .game-card p, .library-card p, .art-label, .console-bottom small, .games-jump a {
   font-family: var(--font-game-dialogue) !important;
 }
+
 

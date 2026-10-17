@@ -15,7 +15,8 @@ $wallet = beyond_nav_bootstrap('Beyond Hoop');
   <meta name="description" content="Hold, aim and release to sink rooftop shots in Beyond Hoop, an original skill-based basketball game from Beyond Games.">
   <link rel="manifest" href="<?=e(beyond_url('manifest.webmanifest'))?>">
   <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
-  <link rel="stylesheet" href="/beyond-games/assets/css/beyond-hoop.css?v=20260727-1">
+  <link rel="stylesheet" href="/beyond-games/assets/css/beyond-hoop.css?v=20261017-1">
+
 </head>
 <body class="bos-page hoop-page">
 <main class="hoop-shell">
