@@ -673,6 +673,9 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers
 
   ios-beyond-health-testflight:
     name: Beyond Health iOS TestFlight
