@@ -24,6 +24,10 @@
 		300000000000000000000015 /* Audio in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000018 /* Audio */; };
 		300000000000000000000016 /* TriviaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000019 /* TriviaView.swift */; };
 		300000000000000000000017 /* FrenchHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000020 /* FrenchHomeView.swift */; };
+		300000000000000000000018 /* BeyondFrenchAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000021 /* BeyondFrenchAuth.swift */; };
+		300000000000000000000019 /* FrenchGuidesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000022 /* FrenchGuidesView.swift */; };
+		300000000000000000000020 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000023 /* MoreView.swift */; };
+		300000000000000000000021 /* TranslateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000024 /* TranslateView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +61,10 @@
 		100000000000000000000018 /* Audio */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Audio; sourceTree = "<group>"; };
 		100000000000000000000019 /* TriviaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriviaView.swift; sourceTree = "<group>"; };
 		100000000000000000000020 /* FrenchHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrenchHomeView.swift; sourceTree = "<group>"; };
+		100000000000000000000021 /* BeyondFrenchAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeyondFrenchAuth.swift; sourceTree = "<group>"; };
+		100000000000000000000022 /* FrenchGuidesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrenchGuidesView.swift; sourceTree = "<group>"; };
+		100000000000000000000023 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
+		100000000000000000000024 /* TranslateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslateView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -94,13 +102,17 @@
 				100000000000000000000001 /* AcademyView.swift */,
 				100000000000000000000002 /* AppStore.swift */,
 				100000000000000000000003 /* BeyondFrenchApp.swift */,
+				100000000000000000000021 /* BeyondFrenchAuth.swift */,
 				100000000000000000000004 /* DictionaryView.swift */,
+				100000000000000000000022 /* FrenchGuidesView.swift */,
+				100000000000000000000020 /* FrenchHomeView.swift */,
 				100000000000000000000005 /* Models.swift */,
+				100000000000000000000023 /* MoreView.swift */,
 				100000000000000000000006 /* PracticeView.swift */,
 				100000000000000000000007 /* ProgressView.swift */,
 				100000000000000000000008 /* RootView.swift */,
 				100000000000000000000009 /* TodayView.swift */,
-				100000000000000000000020 /* FrenchHomeView.swift */,
+				100000000000000000000024 /* TranslateView.swift */,
 				100000000000000000000019 /* TriviaView.swift */,
 			);
 			path = Sources;
@@ -234,14 +246,18 @@
 				300000000000000000000001 /* AcademyView.swift in Sources */,
 				300000000000000000000002 /* AppStore.swift in Sources */,
 				300000000000000000000003 /* BeyondFrenchApp.swift in Sources */,
+				300000000000000000000018 /* BeyondFrenchAuth.swift in Sources */,
 				300000000000000000000004 /* DictionaryView.swift in Sources */,
+				300000000000000000000019 /* FrenchGuidesView.swift in Sources */,
+				300000000000000000000017 /* FrenchHomeView.swift in Sources */,
 				300000000000000000000005 /* Models.swift in Sources */,
+				300000000000000000000020 /* MoreView.swift in Sources */,
 				300000000000000000000006 /* PracticeView.swift in Sources */,
 				300000000000000000000007 /* ProgressView.swift in Sources */,
 				300000000000000000000008 /* RootView.swift in Sources */,
 				300000000000000000000009 /* TodayView.swift in Sources */,
+				300000000000000000000021 /* TranslateView.swift in Sources */,
 				300000000000000000000016 /* TriviaView.swift in Sources */,
-				300000000000000000000017 /* FrenchHomeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -282,9 +298,6 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
 					UIInterfaceOrientationPortrait,
-					UIInterfaceOrientationPortraitUpsideDown,
-					UIInterfaceOrientationLandscapeLeft,
-					UIInterfaceOrientationLandscapeRight,
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -297,7 +310,7 @@
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "beyond french xc";
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = "1";
 			};
 			name = Debug;
 		};
@@ -319,9 +332,6 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
 					UIInterfaceOrientationPortrait,
-					UIInterfaceOrientationPortraitUpsideDown,
-					UIInterfaceOrientationLandscapeLeft,
-					UIInterfaceOrientationLandscapeRight,
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -334,7 +344,7 @@
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "beyond french xc";
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = "1";
 			};
 			name = Release;
 		};

@@ -1,6 +1,47 @@
 <?php
 declare(strict_types=1);
 
+/** Return cookie domain for sharing session across beyondimagination.co.technology subdomains */
+function beyond_cookie_domain(): string
+{
+    $configuredDomain = strtolower(trim((string)getenv('BEYOND_SESSION_COOKIE_DOMAIN')));
+    if ($configuredDomain !== '') {
+        return $configuredDomain;
+    }
+    $requestHost = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')) ?? '');
+    if ($requestHost === 'beyondimagination.co.technology' || str_ends_with($requestHost, '.beyondimagination.co.technology')) {
+        return '.beyondimagination.co.technology';
+    }
+    return '';
+}
+
+/** Determine and create a private persistent sessions directory unaffected by OS tmp cleanups */
+function beyond_session_save_path(): string
+{
+    $configuredPath = trim((string)getenv('BEYOND_SESSION_SAVE_PATH'));
+    if ($configuredPath !== '' && is_dir($configuredPath) && is_writable($configuredPath)) {
+        return $configuredPath;
+    }
+
+    $candidates = [
+        dirname(__DIR__, 4) . '/var/sessions',
+        dirname(__DIR__, 5) . '/var/sessions',
+        dirname(__DIR__, 3) . '/backend/storage/sessions',
+        sys_get_temp_dir() . '/beyond_sessions',
+    ];
+
+    foreach ($candidates as $candidate) {
+        if (!is_dir($candidate)) {
+            @mkdir($candidate, 0700, true);
+        }
+        if (is_dir($candidate) && is_writable($candidate)) {
+            return $candidate;
+        }
+    }
+
+    return '';
+}
+
 /** Shared Beyond ID session for all apps under the same host. */
 function beyond_start_session(): void
 {
@@ -11,23 +52,27 @@ function beyond_start_session(): void
     $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 
-    // Keep local and custom-host installs host-only. Production Beyond hosts
-    // share the Beyond ID session across the parent domain and its apps.
-    $configuredDomain = strtolower(trim((string)getenv('BEYOND_SESSION_COOKIE_DOMAIN')));
-    $requestHost = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')) ?? '');
-    $isBeyondHost = $requestHost === 'beyondimagination.co.technology'
-        || str_ends_with($requestHost, '.beyondimagination.co.technology');
-    $cookieDomain = $configuredDomain === '.beyondimagination.co.technology' || ($configuredDomain === '' && $isBeyondHost)
-        ? '.beyondimagination.co.technology'
-        : '';
+    $cookieDomain = beyond_cookie_domain();
+    $savePath = beyond_session_save_path();
+    if ($savePath !== '') {
+        @ini_set('session.save_path', $savePath);
+        @session_save_path($savePath);
+    }
 
     $thirtyDays = 2592000;
     session_name('BEYOND_ID');
     @ini_set('session.gc_maxlifetime', (string)$thirtyDays);
+    @ini_set('session.gc_probability', '1');
+    @ini_set('session.gc_divisor', '100');
     @ini_set('session.cookie_lifetime', (string)$thirtyDays);
     @ini_set('session.use_strict_mode', '1');
     @ini_set('session.use_only_cookies', '1');
     @ini_set('session.cookie_httponly', '1');
+    @ini_set('session.cookie_samesite', 'Lax');
+    if ($secure) {
+        @ini_set('session.cookie_secure', '1');
+    }
+
     @session_set_cookie_params([
         'lifetime' => $thirtyDays,
         'path' => '/',

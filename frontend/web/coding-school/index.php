@@ -25,7 +25,7 @@ $wallet = beyond_nav_bootstrap('Beyond Coding School');
     <p>From semantic web foundations to Tauri desktop applications, systems programming, and local AI runtime adapters. Practice inside the browser or level up with the Beyond-1 Workspace desktop IDE.</p>
     <div class="bos-actions">
       <a class="bos-btn" href="<?=e(beyond_url('academy/pathway.php?course=web-development-foundations'))?>">Start Web Foundations →</a>
-      <a class="bos-btn secondary" href="<?=e(beyond_url('jaguar-workspace/'))?>">Beyond-1 Workspace</a>
+      <a class="bos-btn secondary" href="<?=e(beyond_url('ai/'))?>">Jaguar Runtime</a>
       <a class="bos-btn secondary" href="<?=e(beyond_url('academy/'))?>">← All Academies</a>
     </div>
   </header>
@@ -63,11 +63,11 @@ $wallet = beyond_nav_bootstrap('Beyond Coding School');
       <article class="bos-card" style="--track-color:#f59e0b">
         <div class="bos-card-icon" style="background:rgba(245,158,11,.18);color:#fbbf24">⚡</div>
         <div>
-          <strong>Beyond-1 Workspace &amp; Desktop IDE</strong>
-          <p>Cross-platform desktop application engineering with Rust, Tauri 2, React, TypeScript, and native shell execution.</p>
+          <strong>Jaguar AI Runtime &amp; Model Adapters</strong>
+          <p>Cross-platform runtime engineering with Rust, local GPU acceleration, Ollama bridge, and native shell execution.</p>
         </div>
         <div class="bos-card-status">
-          <a class="track-link" href="<?=e(beyond_url('jaguar-workspace/'))?>">Workspace Specs →</a>
+          <a class="track-link" href="<?=e(beyond_url('ai/'))?>">Runtime Architecture →</a>
         </div>
       </article>
 

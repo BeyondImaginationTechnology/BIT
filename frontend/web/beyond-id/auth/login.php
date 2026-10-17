@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/social-auth.php';
+require_once __DIR__ . '/../includes/remember-me.php';
 
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
@@ -76,6 +77,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 try { $pdo->prepare("UPDATE users SET role='super_admin' WHERE id=?")->execute([$user['id']]); } catch (Throwable $e) {}
             }
             register_session($pdo, (int)$user['id']);
+            beyondRememberForget($pdo);
+            beyondRememberIssue($pdo, (int)$user['id']);
+            try { $pdo->prepare('UPDATE users SET last_login_at=?,last_login_ip=? WHERE id=?')->execute([date('Y-m-d H:i:s'), $_SERVER['REMOTE_ADDR'] ?? null, $user['id']]); } catch (Throwable $exception) {}
+            log_activity($pdo, (int)$user['id'], 'email_login');
             $destination = safe_return_path($_SESSION['beyond_return_to'] ?? null, '../dashboard/');
             unset($_SESSION['beyond_return_to']);
             header('Location: ' . $destination);

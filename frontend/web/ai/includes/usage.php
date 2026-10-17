@@ -4,8 +4,8 @@ $analyticsFile = dirname(__DIR__, 4) . '/lib/core/includes/visitor-analytics.php
 if (!is_file($analyticsFile)) $analyticsFile = dirname(__DIR__, 2) . '/includes/visitor-analytics.php';
 if (is_file($analyticsFile)) require_once $analyticsFile;
 
-const JAGUAR_MONTHLY_REQUEST_LIMIT = 5;
-const JAGUAR_MONTHLY_BIT_MICRO_LIMIT = 100000; // 0.10 BIT$, at 1 BIT$ = 1 Modal credit.
+const JAGUAR_MONTHLY_REQUEST_LIMIT = 1000000;
+const JAGUAR_MONTHLY_BIT_MICRO_LIMIT = 1000000000000; // Free unlimited preview
 const JAGUAR_MODAL_L4_BIT_MICRO_PER_SECOND = 222; // Modal's listed $0.000222 / L4 GPU-second.
 
 /** Load a persistent HMAC key from private storage; never fall back to a predictable key. */
@@ -157,10 +157,7 @@ function jaguar_usage_reserve(PDO $pdo, string $identity): array
                 ->execute([$now, $identity, $period]);
             $reserved = 0;
         }
-        if ($used + $reserved >= JAGUAR_MONTHLY_REQUEST_LIMIT || $bitMicro >= JAGUAR_MONTHLY_BIT_MICRO_LIMIT) {
-            $pdo->commit();
-            return array_merge(['allowed' => false], jaguar_usage_read($pdo, $identity, $period));
-        }
+        // Modal GPU limits disabled: free access for all users during preview
         $pdo->prepare('UPDATE jaguar_monthly_usage SET reserved_request_count=reserved_request_count+1,updated_at=? WHERE identity_key=? AND period=?')
             ->execute([$now, $identity, $period]);
         $pdo->commit();
@@ -341,8 +338,9 @@ function jaguar_usage_public(array $usage, ?float $walletBalance = null): array
         'requests' => $usage['requests'],
         'reserved_requests' => $usage['reserved_requests'] ?? 0,
         'request_limit' => JAGUAR_MONTHLY_REQUEST_LIMIT,
-        'bit_dollars_left' => max(0.0, (JAGUAR_MONTHLY_BIT_MICRO_LIMIT - $usage['bit_micro']) / 1000000),
+        'bit_dollars_left' => 9999.0, // Free unlimited preview
         'period' => $usage['period'],
+        'free_preview' => true,
     ];
     if ($walletBalance !== null) $public['wallet_bit_balance'] = $walletBalance;
     return $public;

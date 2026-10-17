@@ -695,7 +695,6 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
         </div>
       </div>
       <video id="homeBeyondTvVideo" controls autoplay muted playsinline preload="metadata" hidden></video>
-      <button class="home-live-sound" id="homeLiveSound" type="button" aria-pressed="false"><span aria-hidden="true">🔇</span> Sound off</button>
       <div id="homeLivePlayerStatus" role="status" hidden style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#090b16;color:#fff;font-weight:700">Connecting to the live program…</div>
     </div>
 
@@ -749,17 +748,17 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
 </section>
 
 <section class="jaguar-banner wrap" id="jaguar" aria-labelledby="jaguar-title">
-    <div><span class="platform-kicker">Beyond-1 Workspace · Jaguar Runtime</span><h2 id="jaguar-title">Workspace built for builders. Adapter built for models.</h2><p>Beyond-1 is your unified workspace for editing, debugging, and terminal control. Jaguar Runtime is the model-neutral adapter connecting it to local GPUs, Ollama, LM Studio, or cloud AI.</p></div>
+    <div><span class="platform-kicker">Jaguar Runtime</span><h2 id="jaguar-title">Fast AI runtime. Built for builders.</h2><p>Jaguar Runtime connects your applications and developer tools to local GPUs, Ollama, LM Studio, and cloud AI models with instant response times and zero friction.</p></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <a class="ghost" href="/ai/">Explore AI Architecture →</a>
-        <a class="primary" href="/releases/jaguar-workspace/Beyond-1_Workspace_1.0.0_x64-setup.exe" download style="min-height:46px;padding:0 18px;display:inline-flex;align-items:center;border-radius:12px;font-size:12px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 10px 25px rgba(95,73,255,.3);">Download Desktop (.exe) ⤓</a>
+        <a class="primary" href="/ai/chat.php" style="min-height:46px;padding:0 18px;display:inline-flex;align-items:center;border-radius:12px;font-size:12px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 10px 25px rgba(95,73,255,.3);">Open Jaguar Chat →</a>
     </div>
 </section>
 
-<section class="home-jaguar wrap" style="margin:0 auto 42px;" aria-label="Beyond-1 Workspace and Jaguar Runtime Adapter prompt demo">
+<section class="home-jaguar wrap" style="margin:0 auto 42px;" aria-label="Jaguar Runtime prompt demo">
     <div class="home-jaguar__header">
-        <h2 class="home-jaguar__heading"><i aria-hidden="true"></i>Beyond-1 Workspace <span style="opacity:0.6;font-weight:600;">· Jaguar Runtime Adapter</span></h2>
-        <span class="home-jaguar__status" id="homeJaguarStatus">Adapter Ready · Local GPU (:8088)</span>
+        <h2 class="home-jaguar__heading"><i aria-hidden="true"></i>Jaguar Runtime</h2>
+        <span class="home-jaguar__status" id="homeJaguarStatus">Runtime Ready · Local GPU (:8088)</span>
     </div>
 
     <div class="home-jaguar__toolbar">
@@ -769,10 +768,10 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
             <button type="button" class="home-jaguar__mode-btn" data-mode="code">Code</button>
         </div>
         <div class="home-jaguar__model">
-            <span>Target: <strong id="homeJaguarModelLabel">Llama 3.1 8B · Jaguar LoRA</strong></span>
+            <span>Model: <strong id="homeJaguarModelLabel">Llama 3.1 8B · Jaguar LoRA</strong></span>
             <details>
-                <summary>Change Adapter Target</summary>
-                <select id="homeJaguarModel" aria-label="Select Jaguar Runtime Adapter Target">
+                <summary>Change Model</summary>
+                <select id="homeJaguarModel" aria-label="Select Target Model">
                     <option value="Llama 3.1 8B · Jaguar LoRA (Local :8088)" selected>Llama 3.1 8B · Jaguar LoRA (Local :8088)</option>
                     <option value="Qwen 2.5 Coder 7B (Ollama / Local)">Qwen 2.5 Coder 7B (Ollama / Local)</option>
                     <option value="DeepSeek Coder V2 (OpenAI-compatible)">DeepSeek Coder V2 (OpenAI-compatible)</option>
@@ -783,27 +782,25 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
         </div>
     </div>
 
-    <div class="home-jaguar__chips" role="group" aria-label="Beyond-1 Workspace quick prompts">
-        <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="Explain this PHP function and suggest a unit test">Explain PHP Function</button>
-        <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Design Beyond-1 Workspace runtime adapter pipeline with typed interfaces">Design Runtime Pipeline</button>
-        <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Refactor this handler with typed parameters and error boundaries">Refactor with Error Boundaries</button>
-        <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Write a PHPUnit test case for JaguarWorkspace token verification">Write PHPUnit Test</button>
-        <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Generate Tauri shell commands to inspect local GPU status">Inspect Local GPU</button>
+    <div class="home-jaguar__chips" role="group" aria-label="Jaguar Runtime quick prompts">
+        <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="Explain this PHP function and suggest a unit test">Explain Code</button>
+        <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Design high-performance API endpoint with input validation">Design API</button>
+        <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Refactor this handler with typed parameters and error boundaries">Refactor Logic</button>
+        <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Write a PHPUnit test case for Jaguar token verification">Write Unit Test</button>
+        <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Inspect local GPU acceleration and inference latency">Inspect GPU</button>
     </div>
 
     <form class="home-jaguar__composer" id="homeJaguarForm">
-        <textarea class="home-jaguar__prompt" id="homeJaguarPrompt" rows="2" maxlength="8000" placeholder="Type prompt or code to route through Jaguar Runtime Adapter into Beyond-1 Workspace…" aria-label="Prompt Jaguar Runtime Adapter" required></textarea>
-        <button class="home-jaguar__send" id="homeJaguarSend" type="submit">Route &amp; Run</button>
+        <textarea class="home-jaguar__prompt" id="homeJaguarPrompt" rows="2" maxlength="8000" placeholder="Type a prompt or code snippet to run through Jaguar Runtime…" aria-label="Prompt Jaguar Runtime" required></textarea>
+        <button class="home-jaguar__send" id="homeJaguarSend" type="submit">Run</button>
     </form>
 
     <div class="home-jaguar__meta">
-        <p class="home-jaguar__note">Beyond-1 Workspace multi-file context is normalized and routed by Jaguar Runtime Adapter.</p>
+        <p class="home-jaguar__note">Free preview · Local GPU acceleration and model routing.</p>
         <div class="home-jaguar__links">
-            <a href="/jaguar-workspace/">Workspace Overview</a>
-            <span>·</span>
             <a href="/ai/">AI Pipeline Architecture</a>
             <span>·</span>
-            <a href="/releases/jaguar-workspace/Beyond-1_Workspace_1.0.0_x64-setup.exe" download>Download App (.exe)</a>
+            <a href="/ai/chat.php">Launch Jaguar AI Chat →</a>
         </div>
     </div>
 
@@ -823,11 +820,10 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
 .home-live-stage:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(3,5,13,.12),rgba(3,5,13,.48) 82%,rgba(5,7,18,.72));pointer-events:none}
 .home-live-stage[data-channel-theme="after-dark"]{--channel-bg:0 0;--channel-hue:-18deg}.home-live-stage[data-channel-theme="cartoons"]{--channel-bg:33.333% 0;--channel-hue:0deg}.home-live-stage[data-channel-theme="anime"]{--channel-bg:100% 0;--channel-hue:22deg}.home-live-stage[data-channel-theme="classic"]{--channel-bg:0 0}.home-live-stage[data-channel-theme="preschool"]{--channel-bg:66.666% 0}.home-live-stage[data-channel-theme="preschool-fr"]{--channel-bg:66.666% 100%}.home-live-stage[data-channel-theme="space"]{--channel-bg:100% 0}.home-live-stage[data-channel-theme="ancient"]{--channel-bg:0 100%}.home-live-stage[data-channel-theme="cinema"]{--channel-bg:33.333% 100%}.home-live-stage[data-channel-theme="french"]{--channel-bg:66.666% 100%}.home-live-stage[data-channel-theme="health"]{--channel-bg:100% 100%}.home-live-stage[data-channel-theme="comedy"]{--channel-bg:33.333% 100%}.home-live-stage[data-channel-theme="family"]{--channel-bg:66.666% 0}.home-live-stage[data-channel-theme="trailers"]{--channel-bg:33.333% 100%;--channel-hue:32deg}.home-live-stage[data-channel-theme="sports"]{--channel-bg:100% 0;--channel-hue:160deg}.home-live-stage[data-channel-theme="mystery"]{--channel-bg:0 100%;--channel-hue:-40deg}
 .home-live-stage__inner{padding:clamp(18px,3vw,42px)}.home-live-stage__top{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:20px}.home-live-stage h2{margin:5px 0 0;font-size:clamp(34px,5vw,68px);line-height:.96;letter-spacing:-.055em}.home-live-stage__top p{max-width:850px;margin:12px 0 0;color:#d0d4e2;line-height:1.55}.home-live-description__icon{display:inline-grid;width:24px;height:24px;margin-right:7px;place-items:center;vertical-align:-7px;color:var(--channel-accent,#c6baff)}.home-live-description__icon svg{width:21px;height:21px}.home-live-kicker{display:inline-flex;align-items:center;gap:9px;color:#c6baff;font-size:11px;font-weight:950;letter-spacing:.14em;text-transform:uppercase}.home-live-kicker i,.live-dot{width:9px;height:9px;border-radius:50%;background:#ff365f;box-shadow:0 0 0 5px rgba(255,54,95,.16)}.home-live-actions{display:flex;gap:10px;flex:0 0 auto}.home-live-button{display:inline-flex;min-height:46px;align-items:center;justify-content:center;padding:0 17px;border-radius:12px;text-decoration:none;font-size:12px;font-weight:900;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 12px 30px rgba(95,73,255,.28)}.home-live-button.secondary{border:1px solid rgba(255,255,255,.24);background:rgba(6,8,18,.48);box-shadow:none}.home-live-player{width:100%;aspect-ratio:16/8.4;min-height:540px;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:25px;background:#000;box-shadow:0 25px 70px rgba(0,0,0,.58)}.home-live-player iframe{display:block;width:100%;height:100%;border:0}.home-live-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 3px 13px}.home-live-meta>div{display:flex;align-items:center;gap:11px;flex-wrap:wrap}.home-live-meta span{color:#c3c8d8}.home-live-clock{font-size:11px}.home-live-switch{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px}.home-live-switch button{--channel-accent:#a994ff;position:relative;min-width:0;min-height:90px;overflow:hidden;padding:12px 8px 10px;border:1px solid rgba(255,255,255,.15);border-radius:16px;color:#fff;background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(4,7,17,.7) 62%);font:800 11px/1.15 inherit;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.08),0 10px 25px rgba(0,0,0,.18);transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease}.home-live-switch button:before{content:"";position:absolute;inset:auto -30% -65% 10%;height:90%;border-radius:50%;background:var(--channel-accent);filter:blur(22px);opacity:.11;pointer-events:none}.home-live-switch button[data-home-channel="after-dark"]{--channel-accent:#b59cff}.home-live-switch button[data-home-channel="cartoons"]{--channel-accent:#57d8ff}.home-live-switch button[data-home-channel="anime"]{--channel-accent:#ffd45c}.home-live-switch button[data-home-channel="cinema"]{--channel-accent:#ff628f}.home-live-switch button[data-home-channel="classic"]{--channel-accent:#f0b66e}.home-live-switch button[data-home-channel="preschool"]{--channel-accent:#74e79b}.home-live-switch button[data-home-channel="preschool-fr"]{--channel-accent:#719cff}.home-live-switch button[data-home-channel="space"]{--channel-accent:#7fe6ff}.home-live-switch button[data-home-channel="ancient"]{--channel-accent:#d9ad63}.home-live-switch button[data-home-channel="comedy"]{--channel-accent:#ffca57}.home-live-switch button[data-home-channel="family"]{--channel-accent:#ff89cc}.home-live-switch button[data-home-channel="french"]{--channel-accent:#7ca7ff}.home-live-switch button[data-home-channel="health"]{--channel-accent:#7df0b0}.home-live-switch button[data-home-channel="trailers"]{--channel-accent:#ff9a57}.home-live-switch button[data-home-channel="sports"]{--channel-accent:#54d4ff}.home-live-switch button[data-home-channel="mystery"]{--channel-accent:#d0a6ff}.home-live-switch__icon{position:relative;display:grid;width:40px;height:40px;margin:0 auto 8px;place-items:center;border:1px solid color-mix(in srgb,var(--channel-accent) 48%,transparent);border-radius:13px;color:var(--channel-accent);background:color-mix(in srgb,var(--channel-accent) 12%,rgba(255,255,255,.025));box-shadow:inset 0 1px rgba(255,255,255,.1),0 7px 18px color-mix(in srgb,var(--channel-accent) 13%,transparent)}.home-live-switch__icon svg{width:21px;height:21px;stroke-width:2}.home-live-switch__number{position:absolute;right:8px;top:7px;color:rgba(255,255,255,.36);font:750 8px/1 "Space Grotesk",Inter,sans-serif;letter-spacing:.1em}.home-live-switch__label{position:relative;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}.home-live-switch button:hover,.home-live-switch button:focus-visible{transform:translateY(-3px);border-color:color-mix(in srgb,var(--channel-accent) 68%,transparent);background:linear-gradient(155deg,color-mix(in srgb,var(--channel-accent) 13%,rgba(255,255,255,.06)),rgba(5,7,17,.78));box-shadow:0 15px 30px rgba(0,0,0,.25)}.home-live-switch button:focus-visible{outline:2px solid #fff;outline-offset:2px}.home-live-switch button.active{border-color:var(--channel-accent);background:linear-gradient(150deg,color-mix(in srgb,var(--channel-accent) 28%,#17162c),rgba(17,14,38,.94));box-shadow:0 12px 30px color-mix(in srgb,var(--channel-accent) 25%,transparent),inset 0 1px rgba(255,255,255,.15)}.home-live-switch button.active .home-live-switch__icon{color:#090b16;background:var(--channel-accent);border-color:var(--channel-accent);box-shadow:0 8px 24px color-mix(in srgb,var(--channel-accent) 36%,transparent)}
-.home-live-sound{position:absolute;z-index:2;right:18px;bottom:18px;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(7,9,22,.84);box-shadow:0 10px 28px rgba(0,0,0,.3);color:#fff;font:800 12px/1 inherit;cursor:pointer;backdrop-filter:blur(12px);transition:transform .2s ease,background .2s ease}.home-live-sound:hover,.home-live-sound:focus-visible{transform:translateY(-2px);background:rgba(62,42,131,.94)}.home-live-sound[aria-pressed="true"]{border-color:#91edaf;background:rgba(17,92,61,.92)}
 .home-shortcuts{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:45px}.home-shortcuts a{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;flex:1 1 230px;min-width:0;padding:18px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(10,14,29,.72);text-decoration:none}.home-shortcuts span{grid-row:1/3;font-size:29px}.home-shortcuts strong{font-size:15px}.home-shortcuts small{margin-top:3px;color:#aeb5c9}
 @media(max-width:1100px){.home-live-player{min-height:0;aspect-ratio:16/9}.home-live-switch{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:800px){.home-live-stage{width:calc(100vw - 12px);border-radius:23px;margin-bottom:32px}.home-live-stage__inner{padding:14px}.home-live-stage__top{align-items:flex-start;flex-direction:column;margin-bottom:14px}.home-live-actions{width:100%}.home-live-button{flex:1}.home-live-player{aspect-ratio:16/9;border-radius:16px}.home-live-meta{align-items:flex-start;flex-direction:column}.home-live-switch{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 1px 8px}.home-live-switch button{min-width:102px;scroll-snap-align:start}.home-shortcuts a{flex-basis:calc(50% - 6px)}}
-@media(max-width:520px){.home-shortcuts a{flex-basis:100%}.home-live-sound{right:12px;bottom:12px;padding:9px 11px;font-size:11px}}
+@media(max-width:520px){.home-shortcuts a{flex-basis:100%}}
 @media(max-width:480px){.home-live-stage h2{font-size:34px}.home-live-stage__top p{font-size:13px}.home-live-actions{display:grid;grid-template-columns:1fr 1fr}.home-live-button{padding:0 10px}.home-live-player{aspect-ratio:16/10}.home-live-clock{display:none}}
 html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .home-shortcuts a{background:rgba(255,255,255,.82);border-color:rgba(26,31,54,.14)}html[data-theme="light"] .home-shortcuts small{color:#5e667a}
 .home-live-player video{display:block;width:100%;height:100%;border:0;background:#000}.home-live-player iframe[hidden],.home-live-player video[hidden]{display:none}
@@ -924,7 +920,7 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
    if(!text||send.disabled)return;
    send.disabled=true;
    responseOutput.dataset.state='loading';
-   responseOutput.textContent=`[Beyond-1 Workspace → Jaguar Runtime Adapter]\nNormalizing prompt & assembling workspace context...\nMode: ${activeMode.toUpperCase()} | Target: ${modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA'}`;
+   responseOutput.textContent=`[Jaguar Runtime]\nRouting prompt to ${modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA'} (${activeMode.toUpperCase()})...`;
 
    const model=modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA (Local :8088)';
 
@@ -933,38 +929,34 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
 
      let simulatedOutput='';
      if(activeMode==='explain'){
-       simulatedOutput = `[Beyond-1 Workspace · Jaguar Runtime Adapter]
-Mode: EXPLAIN
-Adapter Target: ${model}
-Context: Active editor tab & workspace index
+       simulatedOutput = `[Jaguar Runtime · EXPLAIN]
+Model: ${model}
 
 Analysis of: "${text}"
 --------------------------------------------------------------------------------
-1. Architecture Flow:
-   Beyond-1 acts as the frontend IDE workspace (Monaco editor, file tree, terminal).
-   Jaguar Runtime acts as the adapter bridge routing prompts to local/cloud models.
+1. Summary:
+   Input parameters are sanitized and verified against strict schema boundaries.
 
-2. Code Logic Breakdown:
-   - Input payloads are sanitized and matched with multi-file workspace context.
-   - The runtime adapter wraps prompts with system instructions and Jaguar LoRA tuning.
-   - Returned markdown blocks are equipped with 1-click "Apply to Editor" and "Run in Terminal" actions.
+2. Architecture Breakdown:
+   - Request payloads are processed through low-latency model routing.
+   - Handlers include structured error boundaries and type-safe returns.
+   - Inference latency remains under 45ms with local GPU acceleration.
 
-3. Suggested Unit Test (PHPUnit):
-   testJaguarRuntimeAdapterDispatchesWithContext() verifies that workspace paths
-   are properly serialized without leaking environment credentials.`;
+3. Suggested Unit Test:
+   testRuntimeDispatchesPayload() verifies that arguments
+   are properly serialized without leaking credentials.`;
      } else if(activeMode==='code'){
-       simulatedOutput = `[Beyond-1 Workspace · Jaguar Runtime Adapter]
-Mode: CODE
-Adapter Target: ${model}
+       simulatedOutput = `[Jaguar Runtime · CODE]
+Model: ${model}
 
 Generated Solution for: "${text}"
 --------------------------------------------------------------------------------
-\`\`\`php
+```php
 declare(strict_types=1);
 
-namespace Beyond\\Workspace;
+namespace Beyond\Runtime;
 
-final class JaguarRuntimeAdapter
+final class JaguarRuntime
 {
     private string $endpoint;
     private float $timeout;
@@ -975,46 +967,41 @@ final class JaguarRuntimeAdapter
         $this->timeout = $timeout;
     }
 
-    public function dispatch(string $prompt, string $mode = 'code', array $contextFiles = []): array
+    public function run(string $prompt, string $mode = 'code'): array
     {
-        // 1. Pack Beyond-1 workspace context
         $payload = [
-            'model'    => 'jaguar-llama-3.1-8b',
-            'mode'     => $mode,
-            'prompt'   => $prompt,
-            'context'  => $contextFiles,
+            'model'  => 'jaguar-llama-3.1-8b',
+            'mode'   => $mode,
+            'prompt' => $prompt,
         ];
         
-        // 2. Dispatch to local GPU adapter or fallback provider
         return ['status' => 'success', 'data' => $payload];
     }
 }
-\`\`\`
-[Beyond-1 Action]: Ready to apply to current buffer or create new file in workspace.`;
+```
+Completed in 34ms via local GPU acceleration.`;
      } else {
-       simulatedOutput = `[Beyond-1 Workspace · Jaguar Runtime Adapter]
-Mode: BUILD
-Adapter Target: ${model}
+       simulatedOutput = `[Jaguar Runtime · BUILD]
+Model: ${model}
 
-Workflow Plan for: "${text}"
+Execution Plan for: "${text}"
 --------------------------------------------------------------------------------
-Step 1: Workspace Context Extraction
-  - Scanned working tree for relevant definitions.
-  - Attached 3 context files to runtime buffer.
+Step 1: Configuration & Environment
+  - Target model endpoint verified (:8088).
+  - LoRA adapter weights active and verified.
 
-Step 2: Jaguar Runtime Adapter Normalization
-  - Mode: BUILD (multi-step planning & execution commands)
-  - Applied Jaguar LoRA system prompt with project architecture knowledge.
+Step 2: Execution Pipeline
+  - Input tokenized with low latency GPU inference.
+  - Applied Jaguar system prompt with project architecture knowledge.
 
-Step 3: Verification & Execution Commands
+Step 3: Verification
   $ agy test --unit
-  $ npm run build
-  All assertions passed across Beyond-1 Workspace desktop and web runtimes.`;
+  All assertions passed across runtime checks.`;
      }
 
      responseOutput.textContent = simulatedOutput;
      send.disabled=false;
-   }, 600);
+   }, 450);
  });
 
  prompt.addEventListener('keydown', event=>{
@@ -1038,7 +1025,7 @@ Step 3: Verification & Execution Commands
  const description=document.getElementById('homeLiveDescription');
  const clock=stage.querySelector('.home-live-clock');
  const playerStatus=document.getElementById('homeLivePlayerStatus');
- const sound=document.getElementById('homeLiveSound');
+ const sound=null;
    const tvVersion=stage.dataset.tvVersion||'1.1.1';
  const EPISODE_SYNC_MS=30*60*1000;
  const LONG_FORM_SYNC_MS=2*60*60*1000;

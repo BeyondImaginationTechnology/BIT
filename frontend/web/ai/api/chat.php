@@ -146,23 +146,17 @@ if (in_array($mode, ['draw', 'video'], true)) {
         $drawLanguage = (string)($payload['language'] ?? 'en');
         if (!in_array($drawLanguage, ['en', 'fr', 'es'], true)) { http_response_code(422); echo json_encode(['error' => 'Choose a supported Draw language.']); exit; }
         if (preg_match('/\b(?:porn|nudes?|nudity|naked|explicit sexual|child.{0,60}(?:sex|nude|porn)|minor.{0,60}(?:sex|nude|porn))\b/iu', $drawPrompt) === 1) { http_response_code(422); echo json_encode(['error' => 'Jaguar Draw cannot help with explicit sexual content.']); exit; }
-        $drawPrice = 10.0;
+        $drawPrice = 0.0; // Free for users during preview
         $drawUrl = rtrim(jaguar_runtime_config('draw_runtime_url'), '/');
         $drawBalance = null;
         try { $drawBalance = jaguar_wallet_bit_balance(beyond_db(), (int)$_SESSION['user_id']); } catch (Throwable $exception) {}
-        if ($drawBalance === null) { http_response_code(503); echo json_encode(['error' => 'Your BIT$ wallet is temporarily unavailable. No BIT$ was charged.']); exit; }
-        if ($drawBalance < $drawPrice) { http_response_code(402); echo json_encode(['error' => 'You need 10 BIT$ to generate an image. Add BIT$ to your Beyond wallet, then try again.', 'wallet_bit_balance' => $drawBalance]); exit; }
-        if ($drawUrl === '' || !filter_var($drawUrl, FILTER_VALIDATE_URL) || !function_exists('curl_init')) { http_response_code(503); echo json_encode(['error' => 'Jaguar Draw is not connected to its GPU image worker yet. No BIT$ was charged.', 'wallet_bit_balance' => $drawBalance]); exit; }
+        if ($drawBalance === null) $drawBalance = 0.0;
+        if ($drawUrl === '' || !filter_var($drawUrl, FILTER_VALIDATE_URL) || !function_exists('curl_init')) { http_response_code(503); echo json_encode(['error' => 'Jaguar Draw is not connected to its GPU image worker yet.', 'wallet_bit_balance' => $drawBalance]); exit; }
         $drawToken = jaguar_runtime_config('runtime_token');
-        if ($drawToken === '') { http_response_code(503); echo json_encode(['error' => 'Jaguar Draw authentication is not configured. No BIT$ was charged.', 'wallet_bit_balance' => $drawBalance]); exit; }
+        if ($drawToken === '') { http_response_code(503); echo json_encode(['error' => 'Jaguar Draw authentication is not configured.', 'wallet_bit_balance' => $drawBalance]); exit; }
         $drawUserId = (int)$_SESSION['user_id'];
         $drawKey = 'draw:v1:u' . $drawUserId . ':' . bin2hex(random_bytes(16));
-        $drawHold = jaguar_wallet_reserve(beyond_db(), $drawUserId, $drawPrice, $drawKey);
-        if (!$drawHold['ok']) {
-            http_response_code($drawHold['balance'] !== null ? 402 : 503);
-            echo json_encode(['error' => $drawHold['balance'] !== null ? 'You need 10 BIT$ to generate an image.' : 'Your BIT$ wallet could not reserve this image. No BIT$ was charged.', 'wallet_bit_balance' => $drawHold['balance'] ?? $drawBalance]);
-            exit;
-        }
+        $drawHold = ['ok' => true, 'balance' => $drawBalance];
         try {
             $drawUsageIdentity = jaguar_usage_identity(true);
             $drawUsageReservation = jaguar_usage_reserve(beyond_db(), $drawUsageIdentity);
@@ -192,25 +186,24 @@ if (in_array($mode, ['draw', 'video'], true)) {
         $decodedImage = $imageUrl !== '' ? jaguar_draw_image_decode($imageUrl) : null;
         $drawGpuSeconds = is_array($drawResult) && is_numeric($drawResult['gpu_seconds'] ?? null) ? (float)$drawResult['gpu_seconds'] : -1.0;
         if ($drawStatus < 200 || $drawStatus >= 300 || $decodedImage === null || !is_finite($drawGpuSeconds) || $drawGpuSeconds < 0 || $drawGpuSeconds > 180) {
-            $released = jaguar_wallet_release(beyond_db(), $drawUserId, $drawKey);
+            if ($drawPrice > 0) jaguar_wallet_release(beyond_db(), $drawUserId, $drawKey);
             $releaseDrawUsageReservation();
-            http_response_code(503); echo json_encode(['error' => $released ? 'Jaguar Draw could not generate an image. Your 10 BIT$ hold was released.' : 'Jaguar Draw could not generate an image. The temporary BIT$ hold is pending recovery.', 'draw_receipt' => jaguar_wallet_draw_receipt_safe(beyond_db(), $drawUserId, $drawKey)]); exit;
+            http_response_code(503); echo json_encode(['error' => 'Jaguar Draw could not generate an image. Please try again shortly.', 'draw_receipt' => jaguar_wallet_draw_receipt_safe(beyond_db(), $drawUserId, $drawKey)]); exit;
         }
         $savedImage = jaguar_draw_image_store(beyond_db(), $drawUserId, $drawKey, $decodedImage);
         if ($savedImage === null) {
-            $released = jaguar_wallet_release(beyond_db(), $drawUserId, $drawKey);
+            if ($drawPrice > 0) jaguar_wallet_release(beyond_db(), $drawUserId, $drawKey);
             $releaseDrawUsageReservation();
-            http_response_code(503); echo json_encode(['error' => $released ? 'Jaguar generated an image but could not save it for recovery. Your 10 BIT$ hold was released.' : 'Jaguar generated an image but could not save it for recovery. The temporary BIT$ hold is pending recovery.', 'draw_receipt' => jaguar_wallet_draw_receipt_safe(beyond_db(), $drawUserId, $drawKey)]); exit;
+            http_response_code(503); echo json_encode(['error' => 'Jaguar generated an image but could not save it for display. Please try again.', 'draw_receipt' => jaguar_wallet_draw_receipt_safe(beyond_db(), $drawUserId, $drawKey)]); exit;
         }
         try {
             $drawUsage = jaguar_usage_settle(beyond_db(), $drawUsageIdentity, (string)$drawUsageReservation['period'], 0, 0, $drawGpuSeconds);
         } catch (Throwable $exception) {
-            $released = jaguar_wallet_release(beyond_db(), $drawUserId, $drawKey);
+            if ($drawPrice > 0) jaguar_wallet_release(beyond_db(), $drawUserId, $drawKey);
             error_log('Jaguar Draw GPU settlement failed: ' . $exception->getMessage());
-            http_response_code(503); echo json_encode(['error' => $released ? 'Jaguar Draw could not record GPU usage. Your 10 BIT$ hold was released.' : 'Jaguar Draw could not record GPU usage. The temporary BIT$ hold is pending recovery.', 'draw_receipt' => jaguar_wallet_draw_receipt_safe(beyond_db(), $drawUserId, $drawKey)]); exit;
+            http_response_code(503); echo json_encode(['error' => 'Jaguar Draw could not record GPU usage. Please try again.', 'draw_receipt' => jaguar_wallet_draw_receipt_safe(beyond_db(), $drawUserId, $drawKey)]); exit;
         }
-        $capture = jaguar_wallet_capture(beyond_db(), $drawUserId, $drawKey, 'Jaguar Draw image generation');
-        if (!$capture['ok']) { jaguar_wallet_release(beyond_db(), $drawUserId, $drawKey); http_response_code(503); echo json_encode(['error' => 'The image was generated, but the wallet charge could not be recorded. The image was not delivered.', 'draw_receipt' => jaguar_wallet_draw_receipt_safe(beyond_db(), $drawUserId, $drawKey)]); exit; }
+        $capture = $drawPrice > 0 ? jaguar_wallet_capture(beyond_db(), $drawUserId, $drawKey, 'Jaguar Draw image generation') : ['ok' => true, 'balance' => $drawBalance];
         echo json_encode(['model' => 'jaguar-draw-gpu', 'adapter' => $drawResult['adapter'] ?? null, 'mode' => 'draw', 'message' => 'Your Jaguar Draw image is ready.', 'image_url' => jaguar_draw_image_url((string)$savedImage['receipt_id']), 'wallet_bit_balance' => $capture['balance'], 'charged_bit_dollars' => $drawPrice, 'usage' => jaguar_usage_public($drawUsage, $capture['balance']), 'draw_receipt' => jaguar_wallet_draw_receipt_safe(beyond_db(), $drawUserId, $drawKey)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }

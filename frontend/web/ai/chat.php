@@ -179,20 +179,15 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
     function updateDrawNotice() {
         if (!isDrawPrompt(input.value)) { drawNotice.hidden = true; return; }
         drawNotice.textContent = signedIn
-            ? 'Image request: this uses 1 Modal GPU request. Jaguar places a temporary 10 BIT$ hold and charges it only when an image is delivered.'
-            : 'Image request: sign in to generate. A successful image uses 1 Modal GPU request and 10 BIT$ from your Beyond wallet.';
+            ? 'Image request: Jaguar GPU image generator. Free during preview.'
+            : 'Image request: sign in to generate images with GPU acceleration.';
         drawNotice.hidden = false;
     }
 
     function updateUsageStatus(usage) {
         if (!usage || typeof usage !== 'object') return;
-        const bitDollarsLeft = Number(usage.bit_dollars_left ?? 0.10).toFixed(2);
-        const requestLimit = Number(usage.request_limit || 5);
-        const wallet = Number(usage.wallet_bit_balance);
-        const walletCopy = Number.isFinite(wallet) ? ` · Wallet: ${wallet.toLocaleString()} BIT$` : '';
-        const requestsLeft = Math.max(0, requestLimit - Number(usage.requests || 0) - Number(usage.reserved_requests || 0));
-        usageStatus.classList.toggle('is-low', requestsLeft <= 2 || Number(bitDollarsLeft) <= 0.04 || (Number.isFinite(wallet) && wallet <= 0.04));
-        usageStatus.textContent = `Fast lane ready · ${requestsLeft} GPU requests left · ${bitDollarsLeft} BIT$${walletCopy}`;
+        usageStatus.classList.remove('is-low');
+        usageStatus.textContent = 'Free Preview Active · GPU Accelerated · Jaguar Runtime';
     }
 
     function updateWalletStatus(balance) {

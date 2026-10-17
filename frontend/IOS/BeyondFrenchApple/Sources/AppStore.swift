@@ -95,7 +95,11 @@ final class AppStore: ObservableObject {
     private var isSyncing = false
     private var syncAgain = false
 
-    var completedAcademyLessonCount: Int { completedLessonIDs.count }
+    var completedAcademyLessonCount: Int {
+        academy.ageGroups
+            .filter { ["kids", "teen", "adult"].contains($0.slug) }
+            .reduce(0) { $0 + completedAcademyLessons(ageGroup: $1) }
+    }
 
     func configureAuth(_ auth: BeyondFrenchAuth) {
         self.auth = auth
@@ -103,12 +107,6 @@ final class AppStore: ObservableObject {
 
     var totalAcademyLessons: Int {
         academy.modules.reduce(0) { $0 + $1.lessons.count }
-    }
-
-    var unlockedAcademyLessons: Int {
-        academy.modules.reduce(0) { total, module in
-            total + module.lessons.indices.filter { isLessonUnlocked(module: module, lessonIndex: $0) }.count
-        }
     }
 
     func completedAcademyLessons(ageGroup: AgeGroup) -> Int {
@@ -156,13 +154,13 @@ final class AppStore: ObservableObject {
         do {
             let remote = try await cloudProgress(method: "GET", token: token)
             guard auth.isSignedIn, auth.userID == userID, activeProgressOwner == userID else { return }
-            completedLessonIDs.formUnion(remote.completedLessonIDs ?? [])
+            completedLessonIDs.formUnion(normalizeLessonIDs(remote.completedLessonIDs ?? []))
             completedDailyLessonIDs.formUnion(remote.completedDailyLessonIDs ?? [])
             correctPracticeCount = max(correctPracticeCount, remote.correctPracticeCount ?? 0)
             saveProgress()
             let merged = try await cloudProgress(method: "PUT", token: token)
             guard auth.isSignedIn, auth.userID == userID, activeProgressOwner == userID else { return }
-            completedLessonIDs.formUnion(merged.completedLessonIDs ?? [])
+            completedLessonIDs.formUnion(normalizeLessonIDs(merged.completedLessonIDs ?? []))
             completedDailyLessonIDs.formUnion(merged.completedDailyLessonIDs ?? [])
             correctPracticeCount = max(correctPracticeCount, merged.correctPracticeCount ?? 0)
             saveProgress()
@@ -190,7 +188,7 @@ final class AppStore: ObservableObject {
         }
     }
 
-    func speak(_ text: String, language: String = "fr-FR") {
+    func speak(_ text: String, language: String = "fr-FR", fallbackURL: URL? = nil) {
         speaker.stopSpeaking(at: .immediate)
         premiumVoicePlayer?.stop()
         configureAudioSession()
@@ -204,12 +202,31 @@ final class AppStore: ObservableObject {
                 premiumVoicePlayer = player
                 if player.play() {
                     statusMessage = result.provider.map { "\($0.capitalized) voice" } ?? "Premium voice"
-                } else {
-                    speakWithDeviceVoice(text, language: language, fallbackReason: "Premium playback failed")
+                    return
                 }
             } catch {
+                if let fallbackURL,
+                   let player = try? AVAudioPlayer(contentsOf: fallbackURL) {
+                    player.prepareToPlay()
+                    premiumVoicePlayer = player
+                    if player.play() {
+                        statusMessage = "Bundled voice"
+                        return
+                    }
+                }
                 speakWithDeviceVoice(text, language: language, fallbackReason: error.localizedDescription)
+                return
             }
+            if let fallbackURL,
+               let player = try? AVAudioPlayer(contentsOf: fallbackURL) {
+                player.prepareToPlay()
+                premiumVoicePlayer = player
+                if player.play() {
+                    statusMessage = "Bundled voice"
+                    return
+                }
+            }
+            speakWithDeviceVoice(text, language: language, fallbackReason: "Premium playback failed")
         }
     }
 
@@ -218,6 +235,7 @@ final class AppStore: ObservableObject {
         premiumVoicePlayer?.stop()
         configureAudioSession()
         let text = lesson.text(for: language)
+        let bundledURL = bundledLessonAudioURL(for: lesson, language: language)
 
         // The published Spanish lesson schedule carries Mateo-recorded MP3s.
         // Prefer those before local bundled audio, which may contain older tests.
@@ -239,7 +257,7 @@ final class AppStore: ObservableObject {
                 } catch {
                     // Fall through to the bundled or device voice if the network is unavailable.
                 }
-                if let url = bundledLessonAudioURL(for: lesson, language: language),
+                if let url = bundledURL,
                    let player = try? AVAudioPlayer(contentsOf: url) {
                     player.prepareToPlay()
                     premiumVoicePlayer = player
@@ -248,17 +266,17 @@ final class AppStore: ObservableObject {
                         return
                     }
                 }
-                speak(text, language: language.locale)
+                speak(text, language: language.locale, fallbackURL: bundledURL)
             }
             return
         }
 
         if language.usesLiveProviderDemoVoice {
-            speak(text, language: language.locale)
+            speak(text, language: language.locale, fallbackURL: bundledURL)
             return
         }
 
-        if let url = bundledLessonAudioURL(for: lesson, language: language),
+        if let url = bundledURL,
            let player = try? AVAudioPlayer(contentsOf: url) {
             player.prepareToPlay()
             premiumVoicePlayer = player
@@ -282,7 +300,7 @@ final class AppStore: ObservableObject {
             }
         }
         guard let remoteURL = remoteLessonAudioURL(for: lesson, language: language) else {
-            speak(text, language: language.locale)
+            speak(text, language: language.locale, fallbackURL: bundledURL)
             return
         }
         statusMessage = "Loading prerecorded \(language.title) lesson..."
@@ -298,10 +316,10 @@ final class AppStore: ObservableObject {
                 if player.play() {
                     statusMessage = "Prerecorded \(language.title) lesson"
                 } else {
-                    speak(text, language: language.locale)
+                    speak(text, language: language.locale, fallbackURL: bundledURL)
                 }
             } catch {
-                speak(text, language: language.locale)
+                speak(text, language: language.locale, fallbackURL: bundledURL)
             }
         }
     }
@@ -312,13 +330,14 @@ final class AppStore: ObservableObject {
         speaker.stopSpeaking(at: .immediate)
         premiumVoicePlayer?.stop()
         configureAudioSession()
+        let bundledURL = bundledDictionaryAudioURL(for: word, language: language)
 
         if language == .spanish || language.usesLiveProviderDemoVoice {
-            speak(text, language: language.locale)
+            speak(text, language: language.locale, fallbackURL: bundledURL)
             return
         }
 
-        if let url = bundledDictionaryAudioURL(for: word, language: language),
+        if let url = bundledURL,
            let player = try? AVAudioPlayer(contentsOf: url) {
             player.prepareToPlay()
             premiumVoicePlayer = player
@@ -328,7 +347,7 @@ final class AppStore: ObservableObject {
             }
         }
 
-        speak(text, language: language.locale)
+        speak(text, language: language.locale, fallbackURL: bundledURL)
     }
 
     private func speakWithDeviceVoice(_ text: String, language: String = "fr-FR", fallbackReason: String? = nil) {
@@ -399,17 +418,8 @@ final class AppStore: ObservableObject {
         return URL(string: value, relativeTo: siteEndpoint)?.absoluteURL
     }
 
-    func isLessonCompleted(module: AcademyModule, lessonIndex: Int) -> Bool {
-        completedLessonIDs.contains(lessonID(module: module, lessonIndex: lessonIndex))
-    }
-
     func isLessonCompleted(module: AcademyModule, lessonIndex: Int, ageGroup: AgeGroup) -> Bool {
         completedLessonIDs.contains(lessonID(module: module, lessonIndex: lessonIndex, ageGroup: ageGroup))
-    }
-
-    func isLessonUnlocked(module: AcademyModule, lessonIndex: Int) -> Bool {
-        guard lessonIndex > 0 else { return true }
-        return isLessonCompleted(module: module, lessonIndex: lessonIndex - 1)
     }
 
     func isLessonUnlocked(module: AcademyModule, lessonIndex: Int, ageGroup: AgeGroup) -> Bool {
@@ -422,12 +432,6 @@ final class AppStore: ObservableObject {
         return previous.lessons.indices.allSatisfy {
             isLessonCompleted(module: previous, lessonIndex: $0, ageGroup: ageGroup)
         }
-    }
-
-    func completeLesson(module: AcademyModule, lessonIndex: Int) {
-        completedLessonIDs.insert(lessonID(module: module, lessonIndex: lessonIndex))
-        saveProgress()
-        Task { await syncProgress() }
     }
 
     func completeLesson(module: AcademyModule, lessonIndex: Int, ageGroup: AgeGroup) {
@@ -493,10 +497,18 @@ final class AppStore: ObservableObject {
     private func localProgress(for owner: Int?) -> LocalProgress {
         let defaults = UserDefaults.standard
         return LocalProgress(
-            lessons: Set(defaults.stringArray(forKey: progressKey(owner, "lessons")) ?? []),
+            lessons: normalizeLessonIDs(defaults.stringArray(forKey: progressKey(owner, "lessons")) ?? []),
             daily: Set(defaults.array(forKey: progressKey(owner, "daily")) as? [Int] ?? []),
             practice: defaults.integer(forKey: progressKey(owner, "practice"))
         )
+    }
+
+    private func normalizeLessonIDs<S: Sequence>(_ ids: S) -> Set<String> where S.Element == String {
+        let knownAgeSlugs = Set(academy.ageGroups.map(\.slug)).union(["preschool", "kids", "preteen", "teen", "adult"])
+        return Set(ids.map { id in
+            let prefix = id.split(separator: "-", maxSplits: 1).first.map(String.init) ?? ""
+            return knownAgeSlugs.contains(prefix) ? id : "kids-\(id)"
+        })
     }
 
     private func save(snapshot: LocalProgress, for owner: Int?) {
@@ -542,10 +554,6 @@ final class AppStore: ObservableObject {
         let progress = try JSONDecoder().decode(CloudProgressResponse.self, from: data)
         guard progress.ok else { throw CloudProgressError.invalidResponse }
         return progress
-    }
-
-    private func lessonID(module: AcademyModule, lessonIndex: Int) -> String {
-        "\(module.slug)-\(lessonIndex + 1)"
     }
 
     private func lessonID(module: AcademyModule, lessonIndex: Int, ageGroup: AgeGroup) -> String {

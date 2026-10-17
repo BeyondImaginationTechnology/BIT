@@ -18,19 +18,47 @@ if (is_file($beyondSessionBootstrap)) {
     require_once $beyondSessionBootstrap;
 } elseif (session_status() !== PHP_SESSION_ACTIVE) {
     $secure = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
-    session_set_cookie_params([
-        'lifetime' => 0,
+    $thirtyDays = 2592000;
+    session_name('BEYOND_ID');
+    @session_set_cookie_params([
+        'lifetime' => $thirtyDays,
         'path' => '/',
+        'domain' => '.beyondimagination.co.technology',
         'secure' => $secure,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
-    session_start();
+    @session_start();
 }
 
 $beyondFunctionsBootstrap = $webRoot . '/beyond-id/includes/functions.php';
 if (is_file($beyondFunctionsBootstrap)) {
     require_once $beyondFunctionsBootstrap;
+}
+
+if (empty($_SESSION['user_id'])) {
+    $beyondRememberBootstrap = $webRoot . '/beyond-id/includes/remember-me.php';
+    if (is_file($beyondRememberBootstrap) && !empty($_COOKIE['beyond_id_remember'])) {
+        require_once $beyondRememberBootstrap;
+        try {
+            $db = beyond_db();
+            $rememberedUserId = beyondRememberRestore($db);
+            if ($rememberedUserId && $rememberedUserId > 0) {
+                $remStmt = $db->prepare("SELECT * FROM users WHERE id=? AND status='active' LIMIT 1");
+                $remStmt->execute([$rememberedUserId]);
+                $rememberedUser = $remStmt->fetch(PDO::FETCH_ASSOC);
+                if ($rememberedUser) {
+                    $_SESSION['user_id'] = (int)$rememberedUser['id'];
+                    $_SESSION['email'] = (string)$rememberedUser['email'];
+                    $_SESSION['name'] = (string)($rememberedUser['name'] ?? trim(($rememberedUser['first_name'] ?? '') . ' ' . ($rememberedUser['last_name'] ?? '')));
+                    $_SESSION['role'] = (string)($rememberedUser['role'] ?? 'user');
+                    $_SESSION['locale'] = (string)($rememberedUser['preferred_locale'] ?? 'en');
+                    $_SESSION['user'] = ['id'=>(int)$rememberedUser['id'],'email'=>$rememberedUser['email'],'role'=>$_SESSION['role']];
+                    register_session($db, (int)$rememberedUser['id']);
+                }
+            }
+        } catch (Throwable $e) {}
+    }
 }
 if (!function_exists('e')) {
     function e(?string $value): string {

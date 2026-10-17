@@ -96,6 +96,8 @@ private struct HomeActionCard: View {
 }
 
 struct FrenchQuestHubView: View {
+    @EnvironmentObject private var store: AppStore
+
     var body: some View {
         List {
             Section("FRENCH QUEST") {
@@ -103,16 +105,22 @@ struct FrenchQuestHubView: View {
                     Label("Duo Trivia", systemImage: "person.2.fill")
                 }
             }
+            .listRowBackground(Color.white.opacity(0.08))
         }
+        .scrollContentBackground(.hidden)
+        .background(store.appTheme.appBackground.ignoresSafeArea())
         .navigationTitle("French Quest")
     }
 }
 
 private struct FrenchSettingsView: View {
+    @EnvironmentObject private var store: AppStore
+
     var body: some View {
         ScrollView {
             ThemePicker().padding()
         }
+        .background(store.appTheme.appBackground.ignoresSafeArea())
         .navigationTitle("Settings")
     }
 }

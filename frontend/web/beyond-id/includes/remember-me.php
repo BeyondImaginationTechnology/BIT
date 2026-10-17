@@ -1,15 +1,20 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/functions.php';
+
 const BEYOND_REMEMBER_COOKIE = 'beyond_id_remember';
 const BEYOND_REMEMBER_YEARS = 0;
 const BEYOND_REMEMBER_DAYS = 30;
 
 function beyondRememberCookieOptions(int $expires): array
 {
+    $domain = function_exists('beyond_cookie_domain') ? beyond_cookie_domain() : '';
     return [
         'expires' => $expires,
         'path' => '/',
+        'domain' => $domain,
         'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'),
         'httponly' => true,
         'samesite' => 'Lax',
@@ -70,10 +75,7 @@ function beyondRememberRestore(PDO $pdo): ?int
     $query->execute(['selector' => $selector]);
     $token = $query->fetch(PDO::FETCH_ASSOC);
 
-    $agentHash = hash('sha256', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
-    $valid = $token
-        && hash_equals((string) $token['validator_hash'], hash('sha256', $validator))
-        && hash_equals((string) $token['user_agent_hash'], $agentHash);
+    $valid = $token && hash_equals((string) $token['validator_hash'], hash('sha256', $validator));
 
     if (!$valid) {
         beyondRememberForget($pdo);

@@ -8,14 +8,14 @@ private struct TriviaQuestion: Identifiable {
     let answer: String
 
     static let all: [TriviaQuestion] = [
-        .init(id: "math-1", category: "Math", prompt: "What is 8 × 7?", options: ["54", "56", "64", "49"], answer: "56"),
-        .init(id: "science-1", category: "Science", prompt: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Mercury"], answer: "Mars"),
-        .init(id: "history-1", category: "History", prompt: "Who was the first president of the United States?", options: ["Abraham Lincoln", "George Washington", "Thomas Jefferson", "John Adams"], answer: "George Washington"),
-        .init(id: "language-1", category: "Language", prompt: "Which word is a verb?", options: ["Happy", "Run", "Purple", "Table"], answer: "Run"),
-        .init(id: "geography-1", category: "Geography", prompt: "What is the largest ocean on Earth?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], answer: "Pacific"),
-        .init(id: "math-2", category: "Math", prompt: "What is 3/4 written as a decimal?", options: ["0.25", "0.5", "0.75", "0.8"], answer: "0.75"),
-        .init(id: "science-2", category: "Science", prompt: "Plants make food using sunlight in a process called…", options: ["Respiration", "Photosynthesis", "Evaporation", "Digestion"], answer: "Photosynthesis"),
-        .init(id: "language-2", category: "Language", prompt: "Which sentence uses correct punctuation?", options: ["Where are you going", "Where are you going?", "where are you going?", "Where are you going!"], answer: "Where are you going?")
+        .init(id: "greetings-1", category: "Greetings", prompt: "How do you say “Hello” or “Good morning” in French?", options: ["Bonsoir", "Bonjour", "Merci", "À bientôt"], answer: "Bonjour"),
+        .init(id: "courtesy-1", category: "Courtesy", prompt: "Which French phrase means “Please” in a polite conversation?", options: ["De rien", "Excusez-moi", "S'il vous plaît", "Enchanté"], answer: "S'il vous plaît"),
+        .init(id: "food-1", category: "Food & Café", prompt: "What does “Je voudrais de l'eau” mean?", options: ["I would like some water", "The bill, please", "I am hungry", "May I see the menu?"], answer: "I would like some water"),
+        .init(id: "grammar-1", category: "Grammar", prompt: "How does French express “I am hungry”?", options: ["Je suis faim", "J'ai faim", "Je prends faim", "J'aime faim"], answer: "J'ai faim"),
+        .init(id: "travel-1", category: "Travel", prompt: "If you ask “Où est la gare ?”, what are you looking for?", options: ["The airport", "The beach", "The train station", "The hotel"], answer: "The train station"),
+        .init(id: "culture-1", category: "Culture", prompt: "Which expression do you use in a French restaurant to ask for the check?", options: ["Le menu, s'il vous plaît", "L'addition, s'il vous plaît", "Une carafe d'eau", "C'est délicieux"], answer: "L'addition, s'il vous plaît"),
+        .init(id: "ocean-1", category: "Nature", prompt: "What does “Allons à la plage” invite someone to do?", options: ["Board the boat", "Go to the beach", "Watch the match", "Take the metro"], answer: "Go to the beach"),
+        .init(id: "conversation-1", category: "Conversation", prompt: "How do you say “See you soon” when leaving a friend?", options: ["À bientôt", "D'où venez-vous ?", "Bien joué !", "Comment allez-vous ?"], answer: "À bientôt")
     ]
 }
 
@@ -47,7 +47,7 @@ struct TriviaView: View {
                     Text("HEAD-TO-HEAD TRIVIA")
                         .font(.caption.weight(.black)).tracking(1.8)
                         .foregroundStyle(store.appTheme.accent)
-                    Text("Are you smarter than a 5th grader?")
+                    Text("Test your French skills")
                         .font(.system(size: 32, weight: .black, design: .rounded))
                         .foregroundStyle(.white)
                     Text(matchType == .cpu ? "Challenge the referee’s CPU opponent on this device." : "Pass the device, take turns, and let the referee settle the score.")
@@ -72,7 +72,7 @@ struct TriviaView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Label("How it works", systemImage: "flag.checkered")
                             .font(.headline.weight(.black))
-                        Text(matchType == .cpu ? "Eight mixed-subject questions · the CPU takes alternate turns · one point per correct answer" : "Eight mixed-subject questions · alternating turns · one point per correct answer")
+                        Text(matchType == .cpu ? "Eight French phrases & culture questions · the CPU takes alternate turns · one point per correct answer" : "Eight French phrases & culture questions · alternating turns · one point per correct answer")
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.7))
                     }
@@ -146,7 +146,7 @@ private struct TriviaMatchView: View {
     @State private var showResult = false
     @State private var cpuThinking = false
 
-    private var question: TriviaQuestion { TriviaQuestion.all[questionIndex] }
+    private var question: TriviaQuestion { TriviaQuestion.all[min(questionIndex, TriviaQuestion.all.count - 1)] }
     private var playerIndex: Int { questionIndex % game.players.count }
     private var isFinished: Bool { questionIndex >= TriviaQuestion.all.count }
     private var isCpuTurn: Bool { game.type == .cpu && playerIndex == 1 }

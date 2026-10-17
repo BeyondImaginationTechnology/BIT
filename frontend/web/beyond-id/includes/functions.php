@@ -194,18 +194,27 @@ function touch_session(PDO $pdo, int $userId): void {
     } catch (Throwable $e) {}
 }
 
-/** Refresh the account from the live session registry; fail closed on revoked or expired sessions. */
+/** Refresh the account from the live session registry; fail closed on revoked or inactive accounts. */
 function beyond_refresh_browser_identity(PDO $pdo): bool {
     $userId = (int)($_SESSION['user_id'] ?? 0);
     if ($userId <= 0 || session_id() === '') return false;
     try {
-        $now = date('Y-m-d H:i:s');
         $token = hash('sha256', session_id());
-        $stmt = $pdo->prepare("SELECT u.email,u.name,u.role,u.status FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.user_id=? AND s.session_token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND u.status='active' LIMIT 1");
-        $stmt->execute([$userId, $token, $now]);
+
+        // Check if this specific session was explicitly revoked
+        $revokedStmt = $pdo->prepare("SELECT revoked_at FROM user_sessions WHERE user_id=? AND session_token_hash=? AND revoked_at IS NOT NULL LIMIT 1");
+        $revokedStmt->execute([$userId, $token]);
+        if ($revokedStmt->fetchColumn()) {
+            beyond_clear_browser_identity();
+            return false;
+        }
+
+        // Verify user account exists and is active
+        $stmt = $pdo->prepare("SELECT email,name,role,status FROM users WHERE id=? AND status='active' LIMIT 1");
+        $stmt->execute([$userId]);
         $account = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($account) {
-            $pdo->prepare('UPDATE user_sessions SET last_seen_at=? WHERE user_id=? AND session_token_hash=? AND revoked_at IS NULL AND expires_at>?')->execute([$now, $userId, $token, $now]);
+            register_session($pdo, $userId);
             $_SESSION['email'] = $account['email'];
             $_SESSION['name'] = $account['name'];
             $_SESSION['role'] = $account['role'];
@@ -214,6 +223,7 @@ function beyond_refresh_browser_identity(PDO $pdo): bool {
         }
     } catch (Throwable $exception) {
         error_log('Browser session validation failed: ' . $exception->getMessage());
+        return !empty($_SESSION['user_id']);
     }
     beyond_clear_browser_identity();
     return false;

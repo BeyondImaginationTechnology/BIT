@@ -155,7 +155,7 @@ if ($isLoggedIn && function_exists('academy_progress')) {
       <h2 id="workspace-bridge-title">Code along with Beyond-1 Workspace &amp; Jaguar Runtime</h2>
       <p>Take your coding lessons straight into production. Use the <strong>Beyond-1 Workspace</strong> desktop IDE to edit project code, manage files, and route AI prompts through the <strong>Jaguar Runtime Adapter</strong> to your local GPU (`:8088`), Ollama, or Cloud AI.</p>
       <div class="bos-actions">
-        <a class="bos-btn" href="<?=e(beyond_url('jaguar-workspace/'))?>">Explore Beyond-1 Workspace →</a>
+        <a class="bos-btn" href="<?=e(beyond_url('ai/'))?>">Explore Jaguar Runtime →</a>
         <a class="bos-btn secondary" href="<?=e(beyond_url('releases/jaguar-workspace/Beyond-1_Workspace_1.0.0_x64-setup.exe'))?>" download>Download Windows Setup (.exe) ⤓</a>
       </div>
     </div>

@@ -74,12 +74,6 @@ struct MoreView: View {
         }
         .background(store.appTheme.appBackground.ignoresSafeArea())
         .navigationTitle("More")
-        .onChange(of: auth.userID) { _, userID in
-            if let userID {
-                store.switchProgressAccount(to: userID)
-                Task { await store.syncProgress() }
-            }
-        }
         .confirmationDialog(
             "Request deletion of your Beyond ID and its saved data?",
             isPresented: $showDeletionConfirmation,

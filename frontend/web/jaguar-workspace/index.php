@@ -1,16 +1,24 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/ecosystem.php';
-$layoutFile = dirname(__DIR__, 2) . '/lib/core/includes/app-layout.php';
-if (!is_file($layoutFile)) $layoutFile = __DIR__ . '/../includes/app-layout.php';
-if (is_file($layoutFile)) require_once $layoutFile;
+$layoutCandidates = [
+    dirname(__DIR__, 3) . '/lib/core/includes/app-layout.php',
+    dirname(__DIR__, 2) . '/lib/core/includes/app-layout.php',
+    dirname(__DIR__) . '/includes/app-layout.php',
+    __DIR__ . '/../includes/app-layout.php',
+];
+foreach ($layoutCandidates as $cand) {
+    if (is_file($cand)) { require_once $cand; break; }
+}
+if (is_file(__DIR__ . '/../includes/ecosystem.php')) {
+    require_once __DIR__ . '/../includes/ecosystem.php';
+}
 
 $version = '1.0.0';
 $installerName = 'Beyond-1_Workspace_1.0.0_x64-setup.exe';
 $downloadUrl = '/releases/jaguar-workspace/' . $installerName;
 
-$wallet = beyond_nav_bootstrap('Beyond-1 Workspace');
+$wallet = function_exists('beyond_nav_bootstrap') ? beyond_nav_bootstrap('Jaguar Runtime') : ['balance' => 0.0];
 ?>
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -150,7 +158,11 @@ $wallet = beyond_nav_bootstrap('Beyond-1 Workspace');
         <li><strong>Android:</strong> Android 8.0 (API 26) or newer · Standalone `.apk` package</li>
     </ul>
 </section>
-</main>
-<?php require_once __DIR__ . '/../includes/footer.php'; ?>
-</body>
-</html>
+<?php
+if (function_exists('bos_page_end')) {
+    bos_page_end();
+} else {
+    require_once __DIR__ . '/../includes/footer.php';
+    echo '</body></html>';
+}
+?>
