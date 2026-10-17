@@ -210,21 +210,22 @@ struct TodayView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(store.selectedDayRoutineItems) { item in
+                        let isDone: Bool = item.isComplete
                         Button {
                             store.toggleRoutine(item)
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: item.isComplete ? "checkmark.circle.fill" : "circle")
+                                Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                                     .font(.title3)
-                                    .foregroundStyle(item.isComplete ? Color.healthTeal : .secondary)
+                                    .foregroundStyle(isDone ? Color.healthTeal : Color.secondary)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.title)
                                         .font(.subheadline.weight(.bold))
-                                        .foregroundStyle(item.isComplete ? .secondary : .white)
-                                        .strikethrough(item.isComplete)
+                                        .foregroundStyle(isDone ? Color.secondary : Color.white)
+                                        .strikethrough(isDone)
                                     Text(item.dueTime)
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.secondary)
                                 }
                                 Spacer()
                                 CategoryPill(category: item.category)
