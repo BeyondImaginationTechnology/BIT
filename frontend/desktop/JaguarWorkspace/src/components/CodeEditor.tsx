@@ -141,7 +141,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
           onChange={(value) => onChangeContent(value || '')}
           options={{
             fontSize: 13,
-            fontFamily: "'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace",
+            fontFamily: "'Comic Code', 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace",
             minimap: { enabled: true },
             scrollBeyondLastLine: false,
             automaticLayout: true,

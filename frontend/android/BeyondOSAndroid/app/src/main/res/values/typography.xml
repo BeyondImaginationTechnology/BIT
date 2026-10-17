@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- BIT Ecosystem Universal Typography Tokens: The Fantastic 5 -->
+    <!-- 1. Luckiest Guy       -> Game & Arcade Display -->
+    <!-- 2. Comic Sans         -> Game Dialogue & Playful Accents -->
+    <!-- 3. Plus Jakarta Sans  -> Modern Brand Headings & Display -->
+    <!-- 4. Inter              -> System UI & Body Workhorse -->
+    <!-- 5. Comic Code         -> Developer Workspace & Terminal Monospace -->
+
+    <string name="font_family_game_title">Luckiest Guy</string>
+    <string name="font_family_game_dialogue">Comic Sans MS</string>
+    <string name="font_family_heading">Plus Jakarta Sans</string>
+    <string name="font_family_ui">Inter</string>
+    <string name="font_family_mono">Comic Code</string>
+
+    <style name="BIT.Typography.GameTitle" parent="android:Widget.TextView">
+        <item name="android:fontFamily">casual</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="BIT.Typography.GameDialogue" parent="android:Widget.TextView">
+        <item name="android:fontFamily">casual</item>
+    </style>
+
+    <style name="BIT.Typography.Heading" parent="android:Widget.TextView">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="BIT.Typography.UI" parent="android:Widget.TextView">
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style name="BIT.Typography.Mono" parent="android:Widget.TextView">
+        <item name="android:fontFamily">monospace</item>
+    </style>
+</resources>

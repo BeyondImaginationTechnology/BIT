@@ -1,3 +1,5 @@
+@import url('/assets/css/bit-fonts.css');
+
 .hoop-spotlight{
   border-color:rgba(255,113,51,.34);
   background:radial-gradient(circle at 92% 20%,rgba(255,110,42,.16),transparent 34%),rgba(25,13,36,.84);
@@ -15,3 +17,14 @@
 .hoop-mark span{filter:drop-shadow(0 0 14px #ff8d49)}
 .hoop-spotlight .art-label span{color:#ff9a5e}
 .hoop-play{background:linear-gradient(135deg,#ff9a45,#e64f37)!important}
+
+/* BIT Game Typography */
+.game-title, .hoop-overlay h1, .arcade-heading {
+  font-family: var(--font-game-title) !important;
+  letter-spacing: 0.04em;
+}
+
+.game-dialogue, .game-instructions, .hoop-feedback, .comic-accent {
+  font-family: var(--font-game-dialogue) !important;
+}
+
