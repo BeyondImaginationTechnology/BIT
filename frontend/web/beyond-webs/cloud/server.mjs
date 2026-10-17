@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 const profiles = JSON.parse(await readFile(new URL('./machine-profiles.json', import.meta.url), 'utf8')).profiles;
 const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
 const appOrigin = (process.env.BEYOND_WEBS_APP_ORIGIN || '').replace(/\/$/, '');
-const lookupUrl = process.env.BEYOND_WEBS_LOOKUP_URL || '';
+const lookupUrl = (process.env.BEYOND_WEBS_LOOKUP_URL || '').replace('https://hosting.beyondimagination.co.technology/', 'https://host.beyondimagination.co.technology/');
 const provisionerSecret = process.env.BEYOND_WEBS_PROVISIONER_SECRET || '';
 const ticketSecret = process.env.BEYOND_WEBS_GATEWAY_TICKET_SECRET || '';
 const cookieSecret = process.env.BEYOND_WEBS_GATEWAY_COOKIE_SECRET || '';
@@ -410,7 +410,13 @@ function requestPath(req) {
 async function exchangeTicket(req, res) {
   if (!ticketSecret || !cookieSecret || !appOrigin) return json(res, 503, { error: 'Browser session gateway is not configured.' });
   const origin = String(req.headers.origin || '');
-  if (origin && origin !== appOrigin) return json(res, 403, { error: 'Unexpected Beyond Webs origin.' });
+  const allowedOrigins = new Set([
+    appOrigin,
+    'https://host.beyondimagination.co.technology',
+    'https://hosting.beyondimagination.co.technology',
+    'https://beyondimagination.co.technology',
+  ]);
+  if (origin && origin !== 'null' && !allowedOrigins.has(origin)) return json(res, 403, { error: 'Unexpected Beyond Webs origin.' });
   const raw = await readBody(req, 4096);
   let ticket = '';
   if ((req.headers['content-type'] || '').startsWith('application/x-www-form-urlencoded')) ticket = new URLSearchParams(raw).get('ticket') || '';

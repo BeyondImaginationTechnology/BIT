@@ -12,8 +12,8 @@ $releasedFlavours = is_array($flavourCatalog['flavours'] ?? null)
 
 $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
 $configuredOrigin = rtrim((string)getenv('BEYOND_WEBS_ORIGIN'), '/');
-$isDedicatedHost = $host === 'hosting.beyondimagination.co.technology';
-$websOrigin = $configuredOrigin !== '' ? $configuredOrigin : ($isDedicatedHost ? 'https://hosting.beyondimagination.co.technology' : '');
+$isDedicatedHost = in_array($host, ['host.beyondimagination.co.technology', 'hosting.beyondimagination.co.technology'], true);
+$websOrigin = $configuredOrigin !== '' ? $configuredOrigin : ($isDedicatedHost ? 'https://host.beyondimagination.co.technology' : '');
 $returnTo = $websOrigin !== '' ? $websOrigin . '/' : '/beyond-webs/';
 $identityOrigin = 'https://beyondimagination.co.technology';
 
