@@ -8,7 +8,7 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if auth.isSignedIn || auth.isDemoMode {
+            if auth.isSignedIn {
                 NavigationSplitView {
                     conversationList
                 } detail: {
@@ -92,11 +92,6 @@ private struct JaguarWelcomeView: View {
                 .background(JaguarTheme.gradient, in: RoundedRectangle(cornerRadius: 18))
                 .buttonStyle(.plain)
                 .disabled(auth.isSigningIn)
-                Button("Try the reviewer demo") {
-                    auth.enterDemoMode()
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(JaguarTheme.mint)
                 Button("Try Draw Studio") { showingDrawStudio = true }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(JaguarTheme.magenta)
@@ -193,7 +188,7 @@ private struct JaguarChatView: View {
                 Text("Beyond-1 AI").font(.headline)
                 HStack(spacing: 5) {
                     Circle().fill(JaguarTheme.mint).frame(width: 7, height: 7)
-                    Text("Jaguar Runtime · v0.5.1")
+                    Text("Jaguar Runtime · v0.5.2")
                 }
                 .font(.caption)
                 .foregroundStyle(JaguarTheme.secondaryText)
@@ -358,10 +353,6 @@ private struct JaguarChatView: View {
     }
 
     private func send() async {
-        if auth.isDemoMode {
-            _ = await store.sendDemo()
-            return
-        }
         guard let token = auth.accessToken else {
             auth.signOut(message: "Your Beyond ID session expired. Sign in again to continue.")
             return
@@ -459,16 +450,13 @@ private struct JaguarAccountView: View {
         NavigationStack {
             List {
                 Section("Beyond ID") {
-                    if auth.isDemoMode {
-                        Label("Reviewer demo mode", systemImage: "checkmark.seal.fill").foregroundStyle(JaguarTheme.mint)
-                    } else {
-                        Label("Signed in securely", systemImage: "checkmark.shield.fill").foregroundStyle(JaguarTheme.mint)
-                    }
+                    Label("Signed in securely", systemImage: "checkmark.shield.fill").foregroundStyle(JaguarTheme.mint)
                     Button("Sign out", role: .destructive) { auth.signOut(); dismiss() }
                 }
                 Section("About") {
                     LabeledContent("App", value: "Beyond-1 AI")
-                    LabeledContent("Runtime", value: "Jaguar Runtime Adapter v0.5.1")
+                    LabeledContent("Version", value: "0.5.2 (Build 1)")
+                    LabeledContent("Runtime", value: "Jaguar Runtime Adapter v0.5.2")
                     Text("Conversation history stays on this device. Messages are routed through Jaguar Runtime Adapter.")
                 }
             }

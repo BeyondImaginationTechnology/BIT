@@ -2,6 +2,13 @@
 
 Native SwiftUI AI assistant powered by the Jaguar Runtime adapter, with a local Draw Studio for transparent tattoo-sketch exports.
 
+## v0.5.2 (Build 1)
+
+- Production release with live Beyond-1 Jaguar Runtime integration.
+- Removed reviewer demo mode and local mock responses.
+- Fixed response decoding for Jaguar fast-lane adapter null responses.
+- Bumped marketing version to 0.5.2 and build number to 1.
+
 ## v0.5.1
 
 - Updates the release and build versions for the Jaguar reliability release.
@@ -34,7 +41,6 @@ Native SwiftUI AI assistant powered by the Jaguar Runtime adapter, with a local 
 - Visible thinking stage and elapsed time
 - Mobile transcript scrolling with a jump-to-latest control
 - Rate-limit, expired-session, network, and server error states
-- Reviewer demo mode with local responses when Beyond ID credentials are unavailable
 - iPhone, iPad, and Mac Catalyst layouts
 
 ## Generate and run
@@ -50,5 +56,3 @@ open Beyond1.xcodeproj
 Choose the **Beyond1** scheme and an iOS 17 or newer simulator. The app requires a live Beyond ID account for chat. Tokens expire after one hour; an expired token returns the user to sign-in.
 
 The checked-in privacy manifest declares the Beyond ID user identifier and chat prompts used for app functionality. App Store privacy answers must match the deployed service before distribution.
-
-For App Review, tap **Try the reviewer demo** on the welcome screen. This opens the full conversation interface without an account and uses clearly labeled local responses; normal users can still use **Continue with Beyond ID** for live Jaguar responses.

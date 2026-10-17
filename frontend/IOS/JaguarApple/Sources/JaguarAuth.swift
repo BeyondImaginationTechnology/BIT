@@ -9,7 +9,6 @@ import UIKit
 @MainActor
 final class JaguarAuthManager: NSObject, ObservableObject, ASWebAuthenticationPresentationContextProviding {
     @Published private(set) var isSignedIn: Bool
-    @Published private(set) var isDemoMode = false
     @Published private(set) var isSigningIn = false
     @Published private(set) var message: String?
     @Published private(set) var signInDetail: String?
@@ -40,7 +39,6 @@ final class JaguarAuthManager: NSObject, ObservableObject, ASWebAuthenticationPr
         }
         webSession?.cancel()
         webSession = nil
-        isDemoMode = false
         message = nil
         signInDetail = nil
         isSigningIn = true
@@ -93,19 +91,7 @@ final class JaguarAuthManager: NSObject, ObservableObject, ASWebAuthenticationPr
         retryAvailableAt = nil
         JaguarKeychain.delete(service: service, account: tokenKey)
         isSignedIn = false
-        isDemoMode = false
         self.message = message
-        signInDetail = nil
-    }
-
-    func enterDemoMode() {
-        webSession?.cancel()
-        webSession = nil
-        activeAttemptID = nil
-        retryAvailableAt = nil
-        isDemoMode = true
-        isSignedIn = false
-        message = nil
         signInDetail = nil
     }
 

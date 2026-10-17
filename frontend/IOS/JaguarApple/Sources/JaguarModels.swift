@@ -62,9 +62,9 @@ struct JaguarChatRequest: Codable, Equatable, Sendable {
 }
 
 struct JaguarChatResponse: Codable, Equatable, Sendable {
-    let model: String
-    let adapter: String
-    let mode: String
+    let model: String?
+    let adapter: String?
+    let mode: String?
     let message: String
 }
 

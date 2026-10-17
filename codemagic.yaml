@@ -1044,7 +1044,8 @@ workflows:
       - name: Set the next App Store build number
         script: |
           set -euo pipefail
-          agvtool new-version -all $(($BUILD_NUMBER + 2000)) || true
+          agvtool new-marketing-version "0.5.2" || true
+          agvtool new-version -all 1 || true
       - name: Build signed IPA
         script: |
           set -euo pipefail

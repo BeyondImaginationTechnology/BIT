@@ -29,14 +29,12 @@ final class JaguarTests: XCTestCase {
         XCTAssertEqual(decoded, original)
     }
 
-    func testReviewerDemoReturnsLocalResponse() async {
-        let client = JaguarAPIClient(endpoint: URL(string: "https://example.invalid")!)
-        let response = await client.sendDemo(
-            messages: [JaguarMessage(role: .user, content: "Explain photosynthesis")],
-            language: .english
-        )
-        XCTAssertEqual(response.model, "jaguar-reviewer-demo")
-        XCTAssertTrue(response.message.contains("Explain photosynthesis"))
-        XCTAssertTrue(response.message.contains("runs locally"))
+    func testNullAdapterResponseDecodes() throws {
+        let json = #"{"model":"jaguar-fast-lane","adapter":null,"mode":"core","message":"Hello! I’m Jaguar. What would you like to explore?"}"#
+        let response = try JSONDecoder().decode(JaguarChatResponse.self, from: Data(json.utf8))
+        XCTAssertEqual(response.message, "Hello! I’m Jaguar. What would you like to explore?")
+        XCTAssertEqual(response.model, "jaguar-fast-lane")
+        XCTAssertNil(response.adapter)
+        XCTAssertEqual(response.mode, "core")
     }
 }
