@@ -2,7 +2,7 @@ import SwiftUI
 
 struct HealingView: View {
     @EnvironmentObject private var store: TattooStore
-    @StateObject private var healingStore = HealingTrackerStore()
+    @EnvironmentObject private var healingStore: HealingTrackerStore
 
     @State private var showNewTattooSheet = false
     @State private var showLogPhotoSheet = false
@@ -55,7 +55,7 @@ struct HealingView: View {
                 }
             }
 
-            // 2. Active Tattoo Day & Stage Hero Card
+            // 2. Active Tattoo Day & Stage Hero Card (or Empty State)
             if let active = healingStore.activeTattoo {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .top) {
@@ -76,7 +76,6 @@ struct HealingView: View {
 
                         Spacer()
 
-                        // Circular Progress
                         ZStack {
                             Circle()
                                 .stroke(Color.white.opacity(0.1), lineWidth: 7)
@@ -105,7 +104,6 @@ struct HealingView: View {
                         .foregroundStyle(.secondary)
                         .lineSpacing(3)
 
-                    // Placement & Wrap Specs Pill
                     HStack(spacing: 8) {
                         Label(active.placement, systemImage: "mappin.circle.fill")
                             .font(.caption.weight(.semibold))
@@ -122,6 +120,30 @@ struct HealingView: View {
                 .padding()
                 .background(Color.tattooPanel, in: RoundedRectangle(cornerRadius: 14))
                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.1), lineWidth: 1))
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("START TRACKING YOUR INK")
+                        .font(.system(size: 10, weight: .black))
+                        .tracking(1.4)
+                        .foregroundStyle(Color.tattooGold)
+                    Text("Track every stage from fresh wrap to settled dermis")
+                        .font(.title3.weight(.black))
+                        .foregroundStyle(Color.tattooInk)
+                    Text("Add your tattoo session details, wrap type, and daily photos to follow tailored 30-day care milestones and earn Reward Bits.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
+                    Button(action: { showNewTattooSheet = true }) {
+                        Label("Add Your Tattoo Session", systemImage: "plus.circle.fill")
+                            .fontWeight(.bold)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color.tattooViolet)
+                }
+                .padding()
+                .background(Color.tattooPanel, in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.tattooGold.opacity(0.25), lineWidth: 1))
             }
 
             // 3. Quick Action Buttons

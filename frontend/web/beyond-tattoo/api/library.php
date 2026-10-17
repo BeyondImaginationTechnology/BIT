@@ -54,6 +54,30 @@ foreach ($assets as $asset) {
 $released = array_values(array_filter($items, static fn(array $asset): bool => $asset['is_released']));
 $daily = $released ? end($released) : ($items[0] ?? null);
 
+$autumnInk = [];
+$autumnFile = __DIR__ . '/../data/autumn-ink-stylesheets.json';
+if (is_file($autumnFile)) {
+    $autumnCatalog = json_decode((string) file_get_contents($autumnFile), true);
+    if (is_array($autumnCatalog) && !empty($autumnCatalog['releases']) && is_array($autumnCatalog['releases'])) {
+        foreach ($autumnCatalog['releases'] as $release) {
+            if (!is_array($release) || empty($release['asset']) || empty($release['title']) || empty($release['date'])) {
+                continue;
+            }
+            $relAsset = ltrim((string) $release['asset'], '/');
+            if ((string) $release['date'] <= $today && is_file(__DIR__ . '/../' . $relAsset)) {
+                $autumnInk[] = [
+                    'sequence' => (int) ($release['sequence'] ?? 1),
+                    'date' => (string) $release['date'],
+                    'title' => (string) $release['title'],
+                    'asset_url' => $base . $relAsset,
+                    'style' => (string) ($release['style'] ?? 'Autumn Blackwork'),
+                    'placement' => (string) ($release['placement'] ?? 'Forearm, calf or upper arm'),
+                ];
+            }
+        }
+    }
+}
+
 echo json_encode([
     'version' => '1.2.2',
     'season_total' => 55,
@@ -63,4 +87,5 @@ echo json_encode([
     'generated_at' => gmdate('c'),
     'collections' => array_values($collections),
     'assets' => $items,
+    'autumn_ink' => $autumnInk,
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);

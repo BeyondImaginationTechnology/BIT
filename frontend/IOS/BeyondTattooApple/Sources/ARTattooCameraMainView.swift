@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ARTattooCameraMainView: View {
     @EnvironmentObject private var store: TattooStore
+    @EnvironmentObject private var healingStore: HealingTrackerStore
     @StateObject private var cameraService = CameraService()
     @StateObject private var placementState = ARTattooPlacementState()
 
@@ -10,6 +11,7 @@ struct ARTattooCameraMainView: View {
     @State private var showLibrarySheet = false
     @State private var showStudiosSheet = false
     @State private var showHealingSheet = false
+    @State private var showCreateSheet = false
     @State private var showNeedleBotSheet = false
     @State private var showOpacityControl = false
 
@@ -28,14 +30,17 @@ struct ARTattooCameraMainView: View {
                         .ignoresSafeArea()
                 }
 
-                // 2. Interactive Tattoo Stencil Overlay with gestures & anatomical guides
-                TattooPlacementCanvasView(state: placementState)
+                // 2. Interactive Tattoo Stencil Overlay with gestures, anatomical guides & Vision pose anchor
+                TattooPlacementCanvasView(
+                    state: placementState,
+                    poseAnchor: cameraService.detectedPoseAnchor
+                )
 
                 // 3. UI Overlays (Snapchat Style)
                 VStack(spacing: 0) {
                     // Top Navigation Bar
                     SnapchatTopBarView(
-                        bitBalance: store.totalRewardBits,
+                        bitBalance: store.combinedRewardBits(with: healingStore),
                         onOpenProfile: { showProfileSheet = true },
                         onOpenToday: { showTodaySheet = true }
                     )
@@ -73,6 +78,7 @@ struct ARTattooCameraMainView: View {
                             cameraService: cameraService,
                             placementState: placementState,
                             showNeedleBot: $showNeedleBotSheet,
+                            showCreateStencil: $showCreateSheet,
                             showOpacityControl: $showOpacityControl
                         )
                         .padding(.top, 12)
@@ -80,10 +86,10 @@ struct ARTattooCameraMainView: View {
 
                     Spacer()
 
-                    // Stencil Lens Carousel
+                    // Stencil Lens Carousel (Custom Imports + Store Stencils)
                     SnapchatLensCarouselView(
                         placementState: placementState,
-                        availableStencils: store.allARStencils
+                        availableStencils: placementState.customImportedStencils + store.allARStencils
                     )
                     .padding(.bottom, 10)
 
@@ -93,6 +99,7 @@ struct ARTattooCameraMainView: View {
                             performCapture(in: geometry.size)
                         },
                         onOpenLibrary: { showLibrarySheet = true },
+                        onOpenStudios: { showStudiosSheet = true },
                         onOpenHealing: { showHealingSheet = true },
                         isCapturing: isCapturing
                     )
@@ -115,6 +122,12 @@ struct ARTattooCameraMainView: View {
                 CapturedSnapshotReviewView(
                     compositeImage: identifiable.image,
                     stencil: placementState.selectedStencil,
+                    onSaveToHealing: { img in
+                        healingStore.quickLogSnapshot(
+                            image: img,
+                            stencilTitle: placementState.selectedStencil?.title
+                        )
+                    },
                     onDismiss: { capturedComposite = nil }
                 )
             }
@@ -122,26 +135,37 @@ struct ARTattooCameraMainView: View {
             .sheet(isPresented: $showProfileSheet) {
                 NavigationStack { ProfileView() }
                     .environmentObject(store)
+                    .environmentObject(healingStore)
             }
             .sheet(isPresented: $showTodaySheet) {
                 NavigationStack { TodayStencilView() }
                     .environmentObject(store)
+                    .environmentObject(healingStore)
             }
             .sheet(isPresented: $showLibrarySheet) {
                 NavigationStack { LibraryView() }
                     .environmentObject(store)
+                    .environmentObject(healingStore)
             }
             .sheet(isPresented: $showStudiosSheet) {
                 NavigationStack { StudiosView() }
                     .environmentObject(store)
+                    .environmentObject(healingStore)
             }
             .sheet(isPresented: $showHealingSheet) {
                 NavigationStack { HealingView() }
                     .environmentObject(store)
+                    .environmentObject(healingStore)
+            }
+            .sheet(isPresented: $showCreateSheet) {
+                NavigationStack { CreateStencilView() }
+                    .environmentObject(store)
+                    .environmentObject(healingStore)
             }
             .sheet(isPresented: $showNeedleBotSheet) {
                 NavigationStack { NeedleBotView() }
                     .environmentObject(store)
+                    .environmentObject(healingStore)
             }
         }
     }
@@ -149,6 +173,8 @@ struct ARTattooCameraMainView: View {
     private func performCapture(in viewSize: CGSize) {
         guard !isCapturing else { return }
         isCapturing = true
+        let isFront = (cameraService.cameraPosition == .front)
+        let currentPoseAnchor = cameraService.detectedPoseAnchor
 
         cameraService.capturePhoto { bgPhoto in
             guard let bgPhoto else {
@@ -156,32 +182,29 @@ struct ARTattooCameraMainView: View {
                 return
             }
 
-            // Resolve stencil image
-            Task {
-                var stencilUI: UIImage? = nil
-                if let local = placementState.selectedStencil?.localImage {
-                    stencilUI = local
-                } else if let url = placementState.selectedStencil?.previewURL {
+            Task { @MainActor in
+                var stencilUI: UIImage? = placementState.processedStencilImage ?? placementState.rawStencilImage ?? placementState.selectedStencil?.localImage
+                if stencilUI == nil, let url = placementState.selectedStencil?.previewURL {
                     if let (data, _) = try? await URLSession.shared.data(from: url),
                        let loaded = UIImage(data: data) {
                         stencilUI = loaded
                     }
                 }
 
-                await MainActor.run {
-                    if let stencilUI {
-                        let composite = ImageCompositor.composite(
-                            backgroundImage: bgPhoto,
-                            stencilImage: stencilUI,
-                            state: placementState,
-                            viewSize: viewSize
-                        )
-                        self.capturedComposite = composite
-                    } else {
-                        self.capturedComposite = bgPhoto
-                    }
-                    self.isCapturing = false
+                if let stencilUI {
+                    let composite = ImageCompositor.composite(
+                        backgroundImage: bgPhoto,
+                        stencilImage: stencilUI,
+                        state: placementState,
+                        viewSize: viewSize,
+                        isFrontCamera: isFront,
+                        poseAnchor: currentPoseAnchor
+                    )
+                    self.capturedComposite = composite
+                } else {
+                    self.capturedComposite = bgPhoto
                 }
+                self.isCapturing = false
             }
         }
     }
@@ -206,7 +229,6 @@ private struct SimulatorCameraCanvasView: View {
                 endPoint: .bottomTrailing
             )
 
-            // Stylized skin / studio background pattern for simulator testing
             VStack(spacing: 12) {
                 Image(systemName: cameraPosition == .front ? "person.crop.artframe" : "camera.viewfinder")
                     .font(.system(size: 64, weight: .light))

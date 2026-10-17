@@ -5,10 +5,11 @@ struct SnapchatActionRailView: View {
     @ObservedObject var cameraService: CameraService
     @ObservedObject var placementState: ARTattooPlacementState
     @Binding var showNeedleBot: Bool
+    @Binding var showCreateStencil: Bool
     @Binding var showOpacityControl: Bool
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             // Flip Camera
             SnapchatRailButton(
                 iconName: "arrow.triangle.2.circlepath.camera.fill",
@@ -24,6 +25,19 @@ struct SnapchatActionRailView: View {
                 isActive: cameraService.isTorchOn
             ) {
                 cameraService.toggleTorch()
+            }
+
+            // Vision Body-Pose Tracking Anchor
+            SnapchatRailButton(
+                iconName: "figure.arms.open",
+                label: cameraService.isVisionTrackingEnabled ? "ML Track" : "Track",
+                isActive: cameraService.isVisionTrackingEnabled,
+                accentColor: cameraService.isVisionTrackingEnabled ? Color.green : nil
+            ) {
+                cameraService.setVisionTracking(
+                    enabled: !cameraService.isVisionTrackingEnabled,
+                    guide: placementState.bodyGuide
+                )
             }
 
             // Blend Mode / Ink Style (Violet Stencil, Fresh Ink, Healed, White)
@@ -53,6 +67,9 @@ struct SnapchatActionRailView: View {
                 isActive: placementState.bodyGuide != .none
             ) {
                 placementState.cycleBodyGuide()
+                if cameraService.isVisionTrackingEnabled {
+                    cameraService.setVisionTracking(enabled: true, guide: placementState.bodyGuide)
+                }
             }
 
             // Opacity Fine-Tuning Slider Toggle
@@ -64,6 +81,15 @@ struct SnapchatActionRailView: View {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                     showOpacityControl.toggle()
                 }
+            }
+
+            // Violet Trace / Stencil Creator
+            SnapchatRailButton(
+                iconName: "wand.and.stars",
+                label: "Trace",
+                accentColor: Color.tattooGold
+            ) {
+                showCreateStencil = true
             }
 
             // Reset Placement
@@ -109,7 +135,7 @@ struct SnapchatRailButton: View {
                 ZStack {
                     Circle()
                         .fill(isActive ? Color.tattooViolet.opacity(0.85) : Color.black.opacity(0.55))
-                        .frame(width: 44, height: 44)
+                        .frame(width: 42, height: 42)
                         .overlay(
                             Circle()
                                 .stroke(isActive ? Color.tattooGold : Color.white.opacity(0.25), lineWidth: 1)
@@ -117,7 +143,7 @@ struct SnapchatRailButton: View {
                         .shadow(color: .black.opacity(0.4), radius: 6, x: 0, y: 3)
 
                     Image(systemName: iconName)
-                        .font(.system(size: 19, weight: .bold))
+                        .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(accentColor ?? (isActive ? Color.white : Color.white.opacity(0.92)))
                 }
 

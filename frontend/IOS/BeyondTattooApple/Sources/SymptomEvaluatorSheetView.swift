@@ -111,6 +111,12 @@ struct SymptomEvaluatorSheetView: View {
                     }
                     .padding()
                     .background(Color.tattooPanel, in: RoundedRectangle(cornerRadius: 14))
+
+                    // Medical Disclaimer
+                    Text("Educational aftercare guidance only — not medical advice or a clinical diagnosis. If you experience spreading redness, severe pain, pus discharge, or fever, consult a licensed physician or healthcare provider immediately.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
                 }
                 .padding()
             }

@@ -128,3 +128,5 @@ function beyond_optional_config(string $path, $default = null)
         return $default;
     }
 }
+
+beyond_live_config();

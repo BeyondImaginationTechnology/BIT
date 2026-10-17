@@ -2,9 +2,23 @@ import SwiftUI
 
 struct TattooPlacementCanvasView: View {
     @ObservedObject var state: ARTattooPlacementState
+    var poseAnchor: BodyPoseAnchor? = nil
 
     var body: some View {
         GeometryReader { geometry in
+            let baseFrame = ARTattooPlacementState.baseStencilFrame(for: geometry.size)
+            let anchorOffset: CGSize = {
+                guard let anchor = poseAnchor else { return .zero }
+                return CGSize(
+                    width: (anchor.centerNormalized.x - 0.5) * geometry.size.width,
+                    height: (anchor.centerNormalized.y - 0.5) * geometry.size.height
+                )
+            }()
+            let anchorAngle: Angle = {
+                guard let anchor = poseAnchor else { return .zero }
+                return .radians(anchor.angleRadians)
+            }()
+
             ZStack {
                 // Body Anatomy Alignment Guide
                 if state.bodyGuide != .none {
@@ -12,12 +26,37 @@ struct TattooPlacementCanvasView: View {
                         .transition(.opacity)
                 }
 
+                // Active Vision Body-Pose Anchor Indicator
+                if let anchor = poseAnchor {
+                    VStack {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(Color.green)
+                                .frame(width: 7, height: 7)
+                            Text(anchor.label.uppercased())
+                                .font(.system(size: 10, weight: .black))
+                                .tracking(1.1)
+                                .foregroundStyle(.white)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .background(Color.black.opacity(0.65), in: Capsule())
+                        .overlay(Capsule().stroke(Color.green.opacity(0.55), lineWidth: 1))
+                        .padding(.top, 58)
+                        Spacer()
+                    }
+                    .allowsHitTesting(false)
+                }
+
                 // Interactive Stencil Canvas
-                if let stencil = state.selectedStencil {
-                    StencilImageView(stencil: stencil, state: state)
+                if state.selectedStencil != nil {
+                    StencilImageView(state: state, baseFrame: baseFrame)
                         .scaleEffect(x: state.isMirrored ? -state.totalScale : state.totalScale, y: state.totalScale)
-                        .rotationEffect(state.totalRotation)
-                        .offset(state.totalOffset)
+                        .rotationEffect(state.totalRotation + anchorAngle)
+                        .offset(
+                            x: state.totalOffset.width + anchorOffset.width,
+                            y: state.totalOffset.height + anchorOffset.height
+                        )
                         .opacity(state.opacity)
                         .blendMode(state.blendMode.swiftUIBlendMode)
                         .gesture(
@@ -52,7 +91,6 @@ struct TattooPlacementCanvasView: View {
                             )
                         )
                 } else {
-                    // Empty stencil hint
                     VStack(spacing: 8) {
                         Image(systemName: "sparkles")
                             .font(.system(size: 38))
@@ -71,28 +109,29 @@ struct TattooPlacementCanvasView: View {
 }
 
 private struct StencilImageView: View {
-    let stencil: ARStencilItem
     @ObservedObject var state: ARTattooPlacementState
+    let baseFrame: CGSize
 
     var body: some View {
         Group {
-            if let local = stencil.localImage {
-                Image(uiImage: local)
+            if let processed = state.processedStencilImage {
+                Image(uiImage: processed)
                     .resizable()
-                    .renderingMode(state.blendMode == .violetStencil ? .template : .original)
-                    .foregroundColor(state.blendMode == .violetStencil ? state.blendMode.tintColor : nil)
                     .scaledToFit()
-                    .frame(maxWidth: 280, maxHeight: 380)
-            } else if let url = stencil.previewURL {
+                    .frame(maxWidth: baseFrame.width, maxHeight: baseFrame.height)
+            } else if state.isLoadingStencil {
+                ProgressView()
+                    .tint(.white)
+                    .frame(width: baseFrame.width, height: baseFrame.height)
+            } else if let url = state.selectedStencil?.previewURL {
                 AsyncImage(url: url) { phase in
                     switch phase {
                     case .success(let image):
                         image
                             .resizable()
-                            .renderingMode(state.blendMode == .violetStencil ? .template : .original)
-                            .foregroundColor(state.blendMode == .violetStencil ? state.blendMode.tintColor : nil)
                             .scaledToFit()
-                            .frame(maxWidth: 280, maxHeight: 380)
+                            .colorMultiply(state.blendMode.tintColor)
+                            .frame(maxWidth: baseFrame.width, maxHeight: baseFrame.height)
                     case .empty:
                         ProgressView().tint(.white)
                     case .failure:
@@ -189,7 +228,7 @@ private struct BodyGuideOverlayView: View {
                     }
             case .ribcage:
                 VStack(spacing: 16) {
-                    ForEach(0..<4) { _ in
+                    ForEach(0..<4, id: \.self) { _ in
                         Capsule()
                             .strokeBorder(Color.tattooGold.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [6, 6]))
                             .frame(width: 260, height: 38)

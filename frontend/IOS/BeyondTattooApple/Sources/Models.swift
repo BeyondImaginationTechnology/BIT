@@ -62,6 +62,22 @@ struct ScheduledStencil: Identifiable, Hashable {
     }()
 }
 
+struct AutumnInkAsset: Decodable, Identifiable, Hashable {
+    let sequence: Int
+    let date: String
+    let title: String
+    let assetURL: URL
+    let style: String
+    let placement: String
+
+    var id: String { "autumn-ink-\(String(format: "%02d", sequence))" }
+
+    enum CodingKeys: String, CodingKey {
+        case sequence, date, title, style, placement
+        case assetURL = "asset_url"
+    }
+}
+
 struct TattooLibraryManifest: Decodable {
     let version: String
     let seasonTotal: Int
@@ -69,12 +85,14 @@ struct TattooLibraryManifest: Decodable {
     let dailyID: String
     let collections: [ManifestCollection]
     let assets: [LibraryAsset]
+    let autumnInk: [AutumnInkAsset]?
 
     enum CodingKeys: String, CodingKey {
         case version, collections, assets
         case seasonTotal = "season_total"
         case assetCount = "asset_count"
         case dailyID = "daily_id"
+        case autumnInk = "autumn_ink"
     }
 
     static let endpoint = URL(string: "https://beyondimagination.co.technology/beyond-tattoo/api/library.php")!

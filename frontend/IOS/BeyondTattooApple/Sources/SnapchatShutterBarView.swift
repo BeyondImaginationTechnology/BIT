@@ -3,14 +3,15 @@ import SwiftUI
 struct SnapchatShutterBarView: View {
     let onCapture: () -> Void
     let onOpenLibrary: () -> Void
+    let onOpenStudios: () -> Void
     let onOpenHealing: () -> Void
     let isCapturing: Bool
 
     @State private var isPressed = false
 
     var body: some View {
-        HStack(alignment: .center) {
-            // Left: Library & Stencils Catalog Button
+        HStack(alignment: .center, spacing: 18) {
+            // Left 1: Library & Stencils Catalog Button
             Button(action: {
                 let impact = UIImpactFeedbackGenerator(style: .medium)
                 impact.impactOccurred()
@@ -20,12 +21,12 @@ struct SnapchatShutterBarView: View {
                     ZStack {
                         Circle()
                             .fill(Color.black.opacity(0.6))
-                            .frame(width: 48, height: 48)
+                            .frame(width: 46, height: 46)
                             .overlay(
                                 Circle().stroke(Color.white.opacity(0.3), lineWidth: 1)
                             )
                         Image(systemName: "square.grid.2x2.fill")
-                            .font(.system(size: 20, weight: .bold))
+                            .font(.system(size: 19, weight: .bold))
                             .foregroundStyle(Color.tattooGold)
                     }
                     Text("Library")
@@ -36,7 +37,33 @@ struct SnapchatShutterBarView: View {
             }
             .buttonStyle(.plain)
 
-            Spacer()
+            // Left 2: Studios Directory Button
+            Button(action: {
+                let impact = UIImpactFeedbackGenerator(style: .medium)
+                impact.impactOccurred()
+                onOpenStudios()
+            }) {
+                VStack(spacing: 3) {
+                    ZStack {
+                        Circle()
+                            .fill(Color.black.opacity(0.6))
+                            .frame(width: 46, height: 46)
+                            .overlay(
+                                Circle().stroke(Color.white.opacity(0.3), lineWidth: 1)
+                            )
+                        Image(systemName: "mappin.and.ellipse")
+                            .font(.system(size: 19, weight: .bold))
+                            .foregroundStyle(Color.tattooInk)
+                    }
+                    Text("Studios")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black, radius: 2)
+                }
+            }
+            .buttonStyle(.plain)
+
+            Spacer(minLength: 8)
 
             // Center: Snapchat-style Shutter Button
             Button(action: {
@@ -45,7 +72,6 @@ struct SnapchatShutterBarView: View {
                 onCapture()
             }) {
                 ZStack {
-                    // Outer Shutter Ring
                     Circle()
                         .strokeBorder(
                             LinearGradient(
@@ -55,17 +81,16 @@ struct SnapchatShutterBarView: View {
                             ),
                             lineWidth: 4.5
                         )
-                        .frame(width: 82, height: 82)
+                        .frame(width: 80, height: 80)
                         .shadow(color: Color.tattooViolet.opacity(0.5), radius: 10)
 
-                    // Inner Shutter Circle
                     if isCapturing {
                         ProgressView()
                             .tint(Color.tattooViolet)
                     } else {
                         Circle()
                             .fill(Color.white)
-                            .frame(width: 66, height: 66)
+                            .frame(width: 64, height: 64)
                             .scaleEffect(isPressed ? 0.88 : 1.0)
                             .overlay(
                                 Circle()
@@ -90,7 +115,7 @@ struct SnapchatShutterBarView: View {
                     }
             )
 
-            Spacer()
+            Spacer(minLength: 8)
 
             // Right: Healing Companion & Tracker Button
             Button(action: {
@@ -118,7 +143,7 @@ struct SnapchatShutterBarView: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 32)
+        .padding(.horizontal, 24)
         .padding(.bottom, 12)
     }
 }

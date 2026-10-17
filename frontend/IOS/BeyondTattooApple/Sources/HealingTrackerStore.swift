@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 import Combine
 
 @MainActor
@@ -8,12 +9,16 @@ final class HealingTrackerStore: ObservableObject {
     @Published var activeTattooId: UUID?
     @Published var entries: [HealingJournalEntry] = []
     @Published var todayCompletedTasks: Set<String> = []
+    @Published var lifetimeTaskBitsEarned: Int = 0
 
+    private let userDefaults: UserDefaults
     private let tattoosKey = "beyond_tattoo_tracked_tattoos_v1"
     private let entriesKey = "beyond_tattoo_journal_entries_v1"
+    private let lifetimeBitsKey = "beyond_tattoo_healing_bits_v1"
     private let tasksKeyPrefix = "beyond_tattoo_daily_tasks_"
 
-    init() {
+    init(userDefaults: UserDefaults = .standard) {
+        self.userDefaults = userDefaults
         loadData()
         loadTodayTasks()
     }
@@ -29,7 +34,12 @@ final class HealingTrackerStore: ObservableObject {
         guard let activeTattoo else { return [] }
         return entries
             .filter { $0.tattooId == activeTattoo.id }
-            .sorted { $0.dayNumber > $1.dayNumber }
+            .sorted {
+                if $0.dayNumber != $1.dayNumber {
+                    return $0.dayNumber > $1.dayNumber
+                }
+                return $0.date > $1.date
+            }
     }
 
     var day0Entry: HealingJournalEntry? {
@@ -39,6 +49,10 @@ final class HealingTrackerStore: ObservableObject {
 
     var latestEntry: HealingJournalEntry? {
         activeEntries.first
+    }
+
+    var totalEarnedBits: Int {
+        lifetimeTaskBitsEarned + (entries.count * 10)
     }
 
     var dailyCareItems: [DailyCareItem] {
@@ -78,10 +92,13 @@ final class HealingTrackerStore: ObservableObject {
         let generator = UIImpactFeedbackGenerator(style: .medium)
         generator.impactOccurred()
 
+        let reward = dailyCareItems.first(where: { $0.id == taskId })?.rewardBits ?? 5
         if todayCompletedTasks.contains(taskId) {
             todayCompletedTasks.remove(taskId)
+            lifetimeTaskBitsEarned = max(0, lifetimeTaskBitsEarned - reward)
         } else {
             todayCompletedTasks.insert(taskId)
+            lifetimeTaskBitsEarned += reward
         }
         saveTodayTasks()
     }
@@ -115,6 +132,17 @@ final class HealingTrackerStore: ObservableObject {
         symptoms: [HealingSymptom],
         photoImage: UIImage?
     ) {
+        if activeTattoo == nil {
+            addTattoo(
+                name: "My New Tattoo",
+                artistName: "",
+                studioName: "",
+                placement: "Forearm",
+                inkedDate: Date(),
+                wrapType: .secondSkin,
+                notes: "Created from healing log"
+            )
+        }
         guard let activeTattoo else { return }
 
         var fileName: String? = nil
@@ -138,6 +166,27 @@ final class HealingTrackerStore: ObservableObject {
 
         entries.insert(entry, at: 0)
         saveData()
+    }
+
+    func quickLogSnapshot(image: UIImage, stencilTitle: String?) {
+        if activeTattoo == nil {
+            addTattoo(
+                name: stencilTitle ?? "AR Tattoo Session",
+                artistName: "",
+                studioName: "",
+                placement: "Forearm",
+                inkedDate: Date(),
+                wrapType: .secondSkin,
+                notes: "Logged directly from Beyond Tattoo AR Camera."
+            )
+        }
+        let currentDay = activeTattoo?.currentDay ?? 0
+        addJournalEntry(
+            dayNumber: currentDay,
+            notes: stencilTitle.map { "AR Camera snapshot logged for \($0)." } ?? "Camera snapshot logged.",
+            symptoms: [.normal],
+            photoImage: image
+        )
     }
 
     func deleteEntry(id: UUID) {
@@ -164,75 +213,24 @@ final class HealingTrackerStore: ObservableObject {
     }
 
     private func loadData() {
-        if let data = UserDefaults.standard.data(forKey: tattoosKey),
-           let decoded = try? JSONDecoder().decode([TrackedTattoo].self, from: data),
-           !decoded.isEmpty {
+        if let data = userDefaults.data(forKey: tattoosKey),
+           let decoded = try? JSONDecoder().decode([TrackedTattoo].self, from: data) {
             tattoos = decoded
             activeTattooId = decoded.first?.id
-        } else {
-            // Seed verified initial active tattoo (Day 7 Nio Guardians matching legacy app)
-            let sevenDaysAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
-            let sampleTattoo = TrackedTattoo(
-                name: "Nio Guardians Forearm",
-                artistName: "Alex Vance",
-                studioName: "StonerInkk Ottawa",
-                placement: "Inner Left Forearm",
-                inkedDate: sevenDaysAgo,
-                wrapType: .secondSkin,
-                notes: "Black and grey realism piece with peony accents. Needle Bot placement consultation."
-            )
-            tattoos = [sampleTattoo]
-            activeTattooId = sampleTattoo.id
-
-            // Seed initial journal entries
-            let day0Date = sevenDaysAgo
-            let day2Date = Calendar.current.date(byAdding: .day, value: 2, to: sevenDaysAgo) ?? Date()
-            let day7Date = Date()
-
-            entries = [
-                HealingJournalEntry(
-                    tattooId: sampleTattoo.id,
-                    dayNumber: 7,
-                    date: day7Date,
-                    notes: "Entering peeling window. Peeling like light sunburn. Applying unscented Aveeno twice daily. Very itchy but not picking!",
-                    symptoms: [.flaking, .intenseItch],
-                    photoFileName: nil,
-                    tasksCompleted: ["wash_morning", "moisturize_thin", "avoid_soaking"]
-                ),
-                HealingJournalEntry(
-                    tattooId: sampleTattoo.id,
-                    dayNumber: 2,
-                    date: day2Date,
-                    notes: "SecondSkin wrap removed under warm shower. Washed gently with antibacterial foam. Lines are razor sharp, mild warmth.",
-                    symptoms: [.mildRedness, .plasmaWeeping],
-                    photoFileName: nil,
-                    tasksCompleted: ["wash_morning", "avoid_soaking"]
-                ),
-                HealingJournalEntry(
-                    tattooId: sampleTattoo.id,
-                    dayNumber: 0,
-                    date: day0Date,
-                    notes: "Fresh wrap applied at studio. 4-hour session completed. Wrap is holding plasma securely.",
-                    symptoms: [.normal, .plasmaWeeping],
-                    photoFileName: nil,
-                    tasksCompleted: ["avoid_soaking"]
-                )
-            ]
-            saveData()
         }
-
-        if let data = UserDefaults.standard.data(forKey: entriesKey),
+        if let data = userDefaults.data(forKey: entriesKey),
            let decoded = try? JSONDecoder().decode([HealingJournalEntry].self, from: data) {
             entries = decoded
         }
+        lifetimeTaskBitsEarned = userDefaults.integer(forKey: lifetimeBitsKey)
     }
 
     private func saveData() {
         if let encodedTattoos = try? JSONEncoder().encode(tattoos) {
-            UserDefaults.standard.set(encodedTattoos, forKey: tattoosKey)
+            userDefaults.set(encodedTattoos, forKey: tattoosKey)
         }
         if let encodedEntries = try? JSONEncoder().encode(entries) {
-            UserDefaults.standard.set(encodedEntries, forKey: entriesKey)
+            userDefaults.set(encodedEntries, forKey: entriesKey)
         }
     }
 
@@ -244,15 +242,16 @@ final class HealingTrackerStore: ObservableObject {
 
     private func loadTodayTasks() {
         let key = tasksKeyPrefix + todayDateString()
-        if let list = UserDefaults.standard.stringArray(forKey: key) {
+        if let list = userDefaults.stringArray(forKey: key) {
             todayCompletedTasks = Set(list)
         } else {
-            todayCompletedTasks = ["wash_morning"]
+            todayCompletedTasks = []
         }
     }
 
     private func saveTodayTasks() {
         let key = tasksKeyPrefix + todayDateString()
-        UserDefaults.standard.set(Array(todayCompletedTasks), forKey: key)
+        userDefaults.set(Array(todayCompletedTasks), forKey: key)
+        userDefaults.set(lifetimeTaskBitsEarned, forKey: lifetimeBitsKey)
     }
 }

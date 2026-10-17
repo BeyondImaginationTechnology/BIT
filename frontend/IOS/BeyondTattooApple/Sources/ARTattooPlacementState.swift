@@ -1,7 +1,8 @@
 import SwiftUI
+import UIKit
 import Combine
 
-enum TattooBlendMode: String, CaseIterable, Identifiable {
+enum TattooBlendMode: String, CaseIterable, Identifiable, Sendable {
     case violetStencil = "Violet Trace"
     case freshInk = "Fresh Ink"
     case healedInk = "Healed Ink"
@@ -38,15 +39,15 @@ enum TattooBlendMode: String, CaseIterable, Identifiable {
 
     var defaultOpacity: Double {
         switch self {
-        case .violetStencil: return 0.82
+        case .violetStencil: return 0.85
         case .freshInk: return 0.92
-        case .healedInk: return 0.72
-        case .whiteHighlight: return 0.85
+        case .healedInk: return 0.74
+        case .whiteHighlight: return 0.88
         }
     }
 }
 
-enum BodyPlacementGuide: String, CaseIterable, Identifiable {
+enum BodyPlacementGuide: String, CaseIterable, Identifiable, Sendable {
     case none = "Off"
     case forearm = "Forearm"
     case bicep = "Bicep"
@@ -118,7 +119,7 @@ struct ARStencilItem: Identifiable, Hashable {
             title: drop.title,
             collectionName: drop.collection,
             previewURL: drop.stencilURL,
-            style: "Drop #\(drop.rewardBits) Bits",
+            style: "Drop · \(drop.rewardBits) Bits",
             recommendedPlacement: drop.placement
         )
     }
@@ -146,14 +147,25 @@ final class ARTattooPlacementState: ObservableObject {
     @Published var rotation: Angle = .zero
     @Published var gestureRotation: Angle = .zero
 
-    @Published var opacity: Double = 0.82
-    @Published var blendMode: TattooBlendMode = .violetStencil
+    @Published var opacity: Double = 0.85
+    @Published var blendMode: TattooBlendMode = .violetStencil {
+        didSet { reprocessCurrentImage() }
+    }
     @Published var isMirrored: Bool = false
-    @Published var isInverted: Bool = false
+    @Published var isInverted: Bool = false {
+        didSet { reprocessCurrentImage() }
+    }
     @Published var bodyGuide: BodyPlacementGuide = .none
 
     @Published var selectedStencil: ARStencilItem?
     @Published var customImportedStencils: [ARStencilItem] = []
+
+    // Loaded & background-stripped stencil image for accurate rendering & compositing
+    @Published private(set) var rawStencilImage: UIImage?
+    @Published private(set) var processedStencilImage: UIImage?
+    @Published private(set) var isLoadingStencil: Bool = false
+
+    private var imageLoadTask: Task<Void, Never>?
 
     var totalOffset: CGSize {
         CGSize(
@@ -170,9 +182,56 @@ final class ARTattooPlacementState: ObservableObject {
         rotation + gestureRotation
     }
 
+    static func baseStencilFrame(for viewSize: CGSize) -> CGSize {
+        let maxW = min(280.0, max(160.0, viewSize.width * 0.72))
+        let maxH = min(380.0, max(200.0, viewSize.height * 0.48))
+        return CGSize(width: maxW, height: maxH)
+    }
+
     func selectStencil(_ stencil: ARStencilItem) {
         selectedStencil = stencil
         resetTransform()
+        loadStencilImage(for: stencil)
+    }
+
+    private func loadStencilImage(for stencil: ARStencilItem) {
+        imageLoadTask?.cancel()
+        if let local = stencil.localImage {
+            rawStencilImage = local
+            reprocessCurrentImage()
+            isLoadingStencil = false
+            return
+        }
+        guard let url = stencil.previewURL else {
+            rawStencilImage = nil
+            processedStencilImage = nil
+            isLoadingStencil = false
+            return
+        }
+
+        isLoadingStencil = true
+        let mode = blendMode
+        let inv = isInverted
+        imageLoadTask = Task {
+            do {
+                let (data, _) = try await URLSession.shared.data(from: url)
+                guard !Task.isCancelled, let loaded = UIImage(data: data) else { return }
+                let processed = StencilProcessor.processStencilImage(loaded, mode: mode, inverted: inv)
+                guard !Task.isCancelled else { return }
+                self.rawStencilImage = loaded
+                self.processedStencilImage = processed
+                self.isLoadingStencil = false
+            } catch {
+                if !Task.isCancelled {
+                    self.isLoadingStencil = false
+                }
+            }
+        }
+    }
+
+    private func reprocessCurrentImage() {
+        guard let raw = rawStencilImage else { return }
+        processedStencilImage = StencilProcessor.processStencilImage(raw, mode: blendMode, inverted: isInverted)
     }
 
     func resetTransform() {

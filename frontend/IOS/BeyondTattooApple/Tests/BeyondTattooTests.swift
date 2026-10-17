@@ -1,6 +1,7 @@
 import XCTest
 import CoreLocation
 import Foundation
+import UIKit
 @testable import BeyondTattoo
 
 final class BeyondTattooTests: XCTestCase {
@@ -86,10 +87,17 @@ final class BeyondTattooTests: XCTestCase {
         XCTAssertEqual(state.bodyGuide, .forearm)
 
         // Test custom stencil import
-        let testImage = UIImage()
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40))
+        let testImage = renderer.image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+            UIColor.black.setFill()
+            ctx.fill(CGRect(x: 10, y: 10, width: 20, height: 20))
+        }
         state.addCustomImported(image: testImage, name: "Flash Dragon")
         XCTAssertEqual(state.customImportedStencils.count, 1)
         XCTAssertEqual(state.selectedStencil?.title, "Flash Dragon")
+        XCTAssertNotNil(state.processedStencilImage)
 
         // Test transform reset
         state.offset = CGSize(width: 40, height: -30)
@@ -106,15 +114,19 @@ final class BeyondTattooTests: XCTestCase {
         XCTAssertFalse(arStencils.isEmpty)
         XCTAssertTrue(arStencils.contains { $0.title == "Nio Guardians" })
         XCTAssertTrue(arStencils.contains { $0.title == "Pumpkin Harvest" })
-        XCTAssertTrue(arStencils.contains { $0.title == "Grim Reaper" })
+        XCTAssertTrue(arStencils.contains { $0.title == "Midnight Harvest Flash" })
     }
 
     @MainActor
-    func testHealingTrackerStoreAndPhases() {
-        let healingStore = HealingTrackerStore()
-        XCTAssertFalse(healingStore.tattoos.isEmpty)
-        let active = try? XCTUnwrap(healingStore.activeTattoo)
-        XCTAssertNotNil(active)
+    func testHealingTrackerStoreAndPhases() throws {
+        let suiteName = "technology.co.beyondimagination.beyondtattoo.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let healingStore = HealingTrackerStore(userDefaults: defaults)
+        // Fresh store starts cleanly with no fake seed data
+        XCTAssertTrue(healingStore.tattoos.isEmpty)
+        XCTAssertEqual(healingStore.totalEarnedBits, 0)
 
         // Test Healing Phase progression
         XCTAssertEqual(HealingPhase.forDay(0), .plasma)
@@ -148,8 +160,12 @@ final class BeyondTattooTests: XCTestCase {
         XCTAssertEqual(healingStore.activeTattoo?.currentDay, 0)
         XCTAssertEqual(healingStore.activeTattoo?.currentPhase, .plasma)
 
-        // Test daily task checklist
+        // Test daily task checklist & real Bit earning
         healingStore.toggleDailyTask("wash_morning")
         XCTAssertTrue(healingStore.todayCompletedTasks.contains("wash_morning"))
+        XCTAssertEqual(healingStore.totalEarnedBits, 5)
+
+        let tattooStore = TattooStore()
+        XCTAssertEqual(tattooStore.combinedRewardBits(with: healingStore), 30)
     }
 }

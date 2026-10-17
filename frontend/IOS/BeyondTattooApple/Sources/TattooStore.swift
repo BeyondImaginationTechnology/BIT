@@ -14,6 +14,7 @@ final class TattooStore: ObservableObject {
     @Published private(set) var libraryVersion: String
 
     @Published private(set) var studios = StudioLead.seed
+    @Published private(set) var autumnInkAssets: [AutumnInkAsset] = TattooStore.defaultAutumnInk
 
     init() {
         let manifest = TattooLibraryManifest.bundled()
@@ -21,6 +22,9 @@ final class TattooStore: ObservableObject {
         dailyDrop = daily
         collections = manifest.tattooCollections
         libraryVersion = manifest.version
+        if let bundledAutumn = manifest.autumnInk, !bundledAutumn.isEmpty {
+            autumnInkAssets = bundledAutumn
+        }
         savedStencilIDs = [daily.id]
         Task {
             await refreshLibrary()
@@ -33,12 +37,15 @@ final class TattooStore: ObservableObject {
             let (data, response) = try await URLSession.shared.data(from: TattooLibraryManifest.endpoint)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return }
             let manifest = try JSONDecoder().decode(TattooLibraryManifest.self, from: data)
-            guard manifest.version == "1.2", !manifest.assets.isEmpty else { return }
+            guard manifest.version.hasPrefix("1.2"), !manifest.assets.isEmpty else { return }
             let updatedCollections = manifest.tattooCollections
             guard !updatedCollections.isEmpty else { return }
             dailyDrop = manifest.dailyAsset.dailyDrop
             collections = updatedCollections
             libraryVersion = manifest.version
+            if let remoteAutumn = manifest.autumnInk, !remoteAutumn.isEmpty {
+                autumnInkAssets = remoteAutumn
+            }
         } catch {
             // The bundled 1.2 manifest remains the offline source of truth.
         }
@@ -50,7 +57,7 @@ final class TattooStore: ObservableObject {
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return }
             let directory = try JSONDecoder().decode(StudioDirectoryResponse.self, from: data)
             let updatedStudios = directory.studios.compactMap(\.studioLead)
-            guard directory.version == "1.2", !updatedStudios.isEmpty else { return }
+            guard directory.version.hasPrefix("1.2"), !updatedStudios.isEmpty else { return }
             studios = updatedStudios
         } catch {
             // The verified Canadian seed remains available offline.
@@ -104,6 +111,10 @@ final class TattooStore: ObservableObject {
         savedStencilIDs.count * 25
     }
 
+    func combinedRewardBits(with healingStore: HealingTrackerStore) -> Int {
+        totalRewardBits + healingStore.totalEarnedBits
+    }
+
     var allARStencils: [ARStencilItem] {
         var items: [ARStencilItem] = []
         items.append(ARStencilItem.from(drop: dailyDrop))
@@ -116,51 +127,63 @@ final class TattooStore: ObservableObject {
             }
         }
 
-        let autumnInkItems = [
-            ARStencilItem(
-                id: "autumn-ink-01",
-                title: "Pumpkin Harvest",
-                collectionName: "Autumn Ink",
-                previewURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-01-pumpkin-harvest.png"),
-                style: "Autumn Illustrative",
-                recommendedPlacement: "Forearm or calf"
-            ),
-            ARStencilItem(
-                id: "autumn-ink-02",
-                title: "Midnight Flash",
-                collectionName: "Autumn Ink",
-                previewURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-02-midnight-harvest-flash.png"),
-                style: "Gothic Blackwork",
-                recommendedPlacement: "Wrist, ankle or forearm"
-            ),
-            ARStencilItem(
-                id: "autumn-ink-03",
-                title: "Thorned Dagger",
-                collectionName: "Autumn Ink",
-                previewURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-03-thorned-harvest-flash.png"),
-                style: "Gothic Linework",
-                recommendedPlacement: "Forearm or sternum"
-            ),
-            ARStencilItem(
-                id: "autumn-ink-15",
-                title: "Grim Reaper",
-                collectionName: "Autumn Ink",
-                previewURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-15-grim-reaper-relics.png"),
-                style: "Dark Blackwork",
-                recommendedPlacement: "Upper arm or calf"
-            ),
-            ARStencilItem(
-                id: "autumn-ink-23",
-                title: "Plague Doctor",
-                collectionName: "Autumn Ink",
-                previewURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-23-plague-doctor-alchemy.png"),
-                style: "Alchemical Linework",
-                recommendedPlacement: "Bicep or outer forearm"
+        for release in autumnInkAssets {
+            items.append(
+                ARStencilItem(
+                    id: release.id,
+                    title: release.title,
+                    collectionName: "Autumn Ink",
+                    previewURL: release.assetURL,
+                    style: release.style,
+                    recommendedPlacement: release.placement
+                )
             )
-        ]
-        items.append(contentsOf: autumnInkItems)
+        }
         return items
     }
+
+    static let defaultAutumnInk: [AutumnInkAsset] = [
+        AutumnInkAsset(
+            sequence: 1,
+            date: "2026-10-01",
+            title: "Pumpkin Harvest",
+            assetURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-01-pumpkin-harvest.png")!,
+            style: "Autumn Illustrative Blackwork",
+            placement: "Forearm, calf or upper arm"
+        ),
+        AutumnInkAsset(
+            sequence: 2,
+            date: "2026-10-02",
+            title: "Midnight Harvest Flash",
+            assetURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-02-midnight-harvest-flash.png")!,
+            style: "Gothic Autumn Blackwork",
+            placement: "Wrist, ankle, forearm or shoulder"
+        ),
+        AutumnInkAsset(
+            sequence: 3,
+            date: "2026-10-03",
+            title: "Thorned Harvest Flash",
+            assetURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-03-thorned-harvest-flash.png")!,
+            style: "Gothic Autumn Linework",
+            placement: "Forearm, calf or vertical sternum"
+        ),
+        AutumnInkAsset(
+            sequence: 4,
+            date: "2026-10-04",
+            title: "Harvest Haunts Flash",
+            assetURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-04-harvest-haunts-flash.png")!,
+            style: "Autumn Flash Linework",
+            placement: "Wrist, ankle, forearm or shoulder"
+        ),
+        AutumnInkAsset(
+            sequence: 5,
+            date: "2026-10-05",
+            title: "Haunted Relics Flash",
+            assetURL: URL(string: "https://beyondimagination.co.technology/beyond-tattoo/assets/stylesheets/autumn-ink-05-haunted-relics-flash.png")!,
+            style: "Gothic Relic Blackwork",
+            placement: "Forearm, upper arm or calf"
+        )
+    ]
 }
 
 enum UserRole: String, CaseIterable, Identifiable {

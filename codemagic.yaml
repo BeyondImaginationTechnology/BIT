@@ -894,6 +894,115 @@ workflows:
       app_store_connect:
         auth: integration
 
+  ios-beyond-1-testflight:
+    name: Beyond-1 iOS TestFlight
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    working_directory: frontend/IOS/JaguarApple
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+          source: true
+    integrations:
+      app_store_connect: beyond-apple-api
+    environment:
+      vars:
+        APPLE_TEAM_ID: "FK9QM3VUNH"
+        CERTIFICATE_PRIVATE_KEY: |
+          -----BEGIN PRIVATE KEY-----
+          MIIEuwIBADANBgkqhkiG9w0BAQEFAASCBKUwggShAgEAAoIBAQCukJmJ2a10QaZA
+          d6mV2GPqjDaScJymoiOsGVUk1gGCVfcusQg5ofoX/TYHRrllIddO6KjNXcg/qXYw
+          fKHGi9f2VEPkSe17dTF7g2snJ6KUzqdCrfbYHAfsG3fSbvykSgttQeZJRQFigHr2
+          UUj+LJTnQ4L/QJ3iVH0/+lJgGQsC9A4H1PHY6sNWMF30i2Yna2I2JHa7fF1Su3Cb
+          J93DgK15XVuTtO6owgBlznGEvdpZn5Hm4m8OaomavsuKx1OC8anmVjgykJTFeerK
+          MfDssRD6sWYDt3aJfnKDlodzDt5MdMJmasrQcjyREtgLxXSCPBpqJfecdJbaT/sJ
+          kqlyz4JBAgMBAAECgf8SGCHSHv4bvI2/DqhFaR+Egqi3vAbJ9c2qf/W39y2w3gFu
+          3rPyafMwLfOHKPtFdzNjTMzExeqpihT2KIdTKKuw5fjacPPahea2lIQiSt4GM0Ds
+          Q+Ukk8M+dggjPrlMu/Jg/EX99tbbnvWyNxYsHfLjmCUFGW2NSEb8diO4Uk3tUo5t
+          lQcCxFXzck7MUOWg1bfOmOhzlwTlGpCA6UaKQfpzEb9weIK0h/bs2nRsuouUE2nc
+          9YQQ6tASzK0RDtw6VlOcji/mFiJgfBjN6nQUU1lKcrf4C3j9FdFyzEvYIUlHUXmQ
+          BjrxTUV7gcPi83i8gwcw0kY6pEkpHz8y/l5dnvECgYEA2jEg4OOUIQHrA47wlNHI
+          JHZ1uPBLP8tHI3xvchjK1ciAP4oUvwMpgni7w6FZprCU/uVzIwC8KHrEJtcMwz1c
+          m8bE3xxbkXi8jhme4nD6Yg+UAwqGiR3vwiRxQ8wA5v9P5YuUl87Du6KrMYyY/2cl
+          2hMo9qqX/wzVV6VFkwreT3kCgYEAzNAy8hX8zxXw2p770jd+Ion9+v89HPxy+Fvw
+          pVTw7Xc1elxGvfiTEG+w84+eYD7JMAUTb6Tk8/4p2gUyI2RoxZLAbSr/SfD5kQdH
+          LjpQWxqN9o03sX2a47q1VkOAebvFC3wX8Huv4nPRGvLsXI6rpWfx+IiM29zW1grP
+          XKxDrwkCgYEAu7qXYkcMlRW0YdxjTHfubsjpYtSEuf+pVnPi41VHd4bKKWEhlnMf
+          DN3aF2jE3PGDUIiUdqJUQbPW/t/6YCV0f6cWjiw08MXj3ZNXq9au5x4mKDOvK1xx
+          hCWcuktU32r+EC73C2Jf8Bn2l2wz21OhMq9XiFug6VXeXUmawfgQ7GkCgYBJhCIF
+          S2cnXhTKJG73kfuwoh+MTLm/Ac6y3y2N6uNgGX4UobKy1drT94NoqZCLs327wtar
+          KGEWQ5D6NQs+MPh6kqaHiPuBqwGp0Rb3vO7DBNEYQrBPAWrre0VD5Y7kI0YjTTO6
+          mmsTucbBCZlVz9BE2v672yfUc3yZ799mwF67IQKBgEGLJvNY6WepQkbB1HAZTvl5
+          mu17Zc9163IDPEznt0TR3ICMZ3kkvVU0jqXIufwVcMSjhbb+9xEuJpiIovLhNCK6
+          rldFYVpfpVXWBcgpwJFnfA4oniQ6pb0YxJKbkteu0w106DeNYNsStAAp0UfO82GA
+          Bny6Hsz0ccR/AgdFAqh0
+          -----END PRIVATE KEY-----
+      xcode: latest
+    scripts:
+      - name: Initialize Keychain
+        script: |
+          keychain initialize
+      - name: Fetch Code Signing Files from App Store Connect
+        script: |
+          app-store-connect fetch-signing-files "technology.co.beyondimagination.beyond1" \
+            --type IOS_APP_STORE \
+            --create
+      - name: Add Certificates to Keychain
+        script: |
+          keychain add-certificates
+      - name: Generate Xcode project
+        script: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
+      - name: Configure signing profiles
+        script: |
+          set -euo pipefail
+          xcode-project use-profiles --verbose
+          if [ -f /Users/builder/export_options.plist ]; then
+            echo "=== Generated export_options.plist ==="
+            cat /Users/builder/export_options.plist
+          fi
+      - name: Set the next App Store build number
+        script: |
+          set -euo pipefail
+          agvtool new-version -all $(($BUILD_NUMBER + 2000)) || true
+      - name: Build signed IPA
+        script: |
+          set -euo pipefail
+          archive_path="$CM_BUILD_DIR/frontend/IOS/JaguarApple/build/ios/xcarchive/Beyond1.xcarchive"
+          export_path="$CM_BUILD_DIR/frontend/IOS/JaguarApple/build/ios/ipa"
+          rm -rf "$archive_path" "$export_path"
+          mkdir -p "$(dirname "$archive_path")" "$export_path" /tmp/xcodebuild_logs
+          if ! xcodebuild archive \
+            -project "Beyond1.xcodeproj" \
+            -scheme "Beyond1" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$archive_path" \
+            SWIFT_ENABLE_EXPLICIT_MODULES=NO \
+            ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee /tmp/xcodebuild_logs/archive.log; then
+            echo "=== XCODEBUILD ERROR SUMMARY ==="
+            grep -E "error:|fatal error:|warning:" /tmp/xcodebuild_logs/archive.log | tail -n 40 || true
+            exit 65
+          fi
+          xcodebuild -exportArchive \
+            -archivePath "$archive_path" \
+            -exportPath "$export_path" \
+            -exportOptionsPlist /Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - frontend/IOS/JaguarApple/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+
+
 
 
 
