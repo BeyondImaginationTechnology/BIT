@@ -314,7 +314,6 @@ struct BoxBreathingView: View {
     @EnvironmentObject private var store: HealthStore
     @State private var phase = 0 // 0: Inhale, 1: Hold, 2: Exhale, 3: Hold
     @State private var secondsRemaining = 60
-    @State private var timer: Publishers.Autoconnect<Timer.TimerPublisher>? = nil
     @State private var scale: CGFloat = 1.0
 
     private let phases = ["Inhale (4s)", "Hold (4s)", "Exhale (4s)", "Hold (4s)"]
@@ -375,26 +374,20 @@ struct BoxBreathingView: View {
                     Button("Close") { dismiss() }
                 }
             }
-            .onAppear {
-                startCycle()
-            }
-        }
-    }
-
-    private func startCycle() {
-        scale = 1.3
-        Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { t in
-            if secondsRemaining > 0 {
-                secondsRemaining -= 1
-                let cycleTime = (60 - secondsRemaining) % 16
-                let newPhase = cycleTime / 4
-                if newPhase != phase {
-                    phase = newPhase
-                    if phase == 0 { scale = 1.3 }
-                    else if phase == 2 { scale = 0.8 }
+            .task {
+                scale = 1.3
+                while !Task.isCancelled && secondsRemaining > 0 {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    if Task.isCancelled { break }
+                    secondsRemaining -= 1
+                    let cycleTime = (60 - secondsRemaining) % 16
+                    let newPhase = cycleTime / 4
+                    if newPhase != phase {
+                        phase = newPhase
+                        if phase == 0 { scale = 1.3 }
+                        else if phase == 2 { scale = 0.8 }
+                    }
                 }
-            } else {
-                t.invalidate()
             }
         }
     }
