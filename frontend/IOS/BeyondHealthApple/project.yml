@@ -31,6 +31,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.beyondhealthmobile
         PRODUCT_NAME: BeyondHealthMobile
         PRODUCT_MODULE_NAME: BeyondHealthMobile
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_KEY_CFBundleIconName: AppIcon
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: Resources/Info.plist
         PROVISIONING_PROFILE_SPECIFIER: ""
