@@ -1,32 +1,268 @@
 <?php
 declare(strict_types=1);
+
 $layoutFile = dirname(__DIR__, 3) . '/lib/core/includes/app-layout.php';
 if (!is_file($layoutFile)) $layoutFile = dirname(__DIR__) . '/includes/app-layout.php';
 if (is_file($layoutFile)) require_once $layoutFile;
+
+$certFile = dirname(__DIR__, 3) . '/lib/core/includes/academy-certificates.php';
+if (!is_file($certFile)) $certFile = dirname(__DIR__) . '/includes/academy-certificates.php';
+if (is_file($certFile)) require_once $certFile;
+
 $wallet = beyond_nav_bootstrap('Beyond Academy');
+
+// Check user login status for learner dashboard prompt
+$isLoggedIn = !empty($_SESSION['user_id']);
+$userStats = null;
+if ($isLoggedIn && function_exists('academy_progress')) {
+    $userId = (int)$_SESSION['user_id'];
+    $courses = academy_courses();
+    $completedCount = 0;
+    $certCount = 0;
+    foreach ($courses as $slug => $c) {
+        $p = academy_progress($userId, $slug);
+        $completedCount += (int)($p['completed'] ?? 0);
+        if (!empty($p['credential'])) $certCount++;
+    }
+    $userStats = [
+        'lessons' => $completedCount,
+        'certificates' => $certCount,
+        'badges' => function_exists('academy_badges') ? count(academy_badges($userId)) : 0
+    ];
+}
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11152b"><title>Beyond Academy | Beyond OS</title><meta name="description" content="Choose a live learning experience across Beyond OS."><link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>"></head><body class="bos-page">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#11152b">
+  <title>Beyond Academy | Beyond OS</title>
+  <meta name="description" content="Verified certificate pathways, university entrance prep, and interactive learning across Beyond OS.">
+  <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
+</head>
+<body class="bos-page">
 <main class="bos-main academy-main">
-  <section class="bos-hero academy-certificate-lead" id="certificates">
-    <span class="bos-kicker">Beyond Certificate</span>
-    <h1>Three pathways.<br>Real proof of learning.</h1>
-    <p>Begin with Essential Math, Web Development Foundations, or Personal Finance Foundations. Every pathway includes tracked lessons, a scored assessment, a Beyond ID badge, and a public verification record.</p>
-    <div class="bos-actions"><a class="bos-btn secondary" href="<?=e(beyond_url('academy/verify.php'))?>">Verify a certificate</a></div>
+
+  <!-- Hero Section -->
+  <header class="bos-hero academy-hero-lead" id="top">
+    <div class="academy-hero-lead__badge">
+      <span class="bos-kicker">Beyond Academy · Knowledge Campus</span>
+      <?php if ($userStats): ?>
+        <a class="academy-user-pill" href="<?=e(beyond_url('academy/dashboard.php'))?>">
+          <span class="pill-dot"></span>
+          <span>My Progress: <b><?=$userStats['lessons']?>/15</b> lessons · <b><?=$userStats['certificates']?></b> certs</span>
+        </a>
+      <?php else: ?>
+        <a class="academy-user-pill" href="<?=e(beyond_url('beyond-id/auth/login.php?app=academy'))?>">
+          <span>Sign in with <b>Beyond ID</b> to save credentials</span>
+        </a>
+      <?php endif; ?>
+    </div>
+    <h1>Learn with purpose.<br>Prove real skills.</h1>
+    <p>Beyond Academy brings together verified skill certification pathways, university entrance mathematics, language immersion, space exploration, and developer education — backed by public Beyond ID cryptographic certificates.</p>
+    <div class="bos-actions">
+      <a class="bos-btn" href="#certificates">Explore Certificate Pathways ↓</a>
+      <a class="bos-btn secondary" href="<?=e(beyond_url('academy/dashboard.php'))?>">Learner Dashboard</a>
+      <a class="bos-btn secondary" href="<?=e(beyond_url('academy/verify.php'))?>">Verify Credential ↗</a>
+    </div>
+  </header>
+
+  <!-- Section 1: Certificate Pathways -->
+  <section class="bos-section" id="certificates" aria-labelledby="cert-title">
+    <div class="bos-section-head">
+      <span class="bos-kicker">Verified Skill Certification</span>
+      <h2 id="cert-title">Three pathways. Verifiable proof of mastery.</h2>
+      <p>Every pathway is self-paced with guided instruction, interactive browser labs, automated knowledge checks, a scored final assessment (80%+ required), and a publicly verifiable Beyond ID certificate.</p>
+    </div>
+
     <div class="bos-grid academy-pathway-grid">
-    <?=bos_app_card('Essential Math','Numbers, percentages, measurement and everyday problem solving.','academy/pathway.php?course=essential-math','∑','Start pathway','@atom')?>
-    <?=bos_app_card('Web Development Foundations','HTML, CSS, JavaScript, responsive design and accessibility.','academy/pathway.php?course=web-development-foundations','CODE','Start pathway','@atom')?>
-    <?=bos_app_card('Personal Finance Foundations','Budgeting, saving, credit, interest and fraud awareness.','academy/pathway.php?course=personal-finance-foundations','$','Start pathway','@atom')?>
+      <article class="pathway-showcase-card" style="--card-accent:#51db78">
+        <div class="pathway-card-top">
+          <span class="pathway-icon" aria-hidden="true">∑</span>
+          <span class="pathway-badge">Foundations</span>
+        </div>
+        <h3>Essential Math</h3>
+        <p>Master everyday numbers, percentages, fractions, unit measurement, geometric reasoning, and step-by-step problem decomposition.</p>
+        <ul class="pathway-skills">
+          <li>5 interactive lessons</li>
+          <li>Practice calculators</li>
+          <li>Scored assessment</li>
+        </ul>
+        <div class="pathway-card-action">
+          <a class="bos-btn" href="<?=e(beyond_url('academy/pathway.php?course=essential-math'))?>">Start Math Pathway →</a>
+        </div>
+      </article>
+
+      <article class="pathway-showcase-card" style="--card-accent:#448cff">
+        <div class="pathway-card-top">
+          <span class="pathway-icon" aria-hidden="true">&lt;/&gt;</span>
+          <span class="pathway-badge">Developer</span>
+        </div>
+        <h3>Web Development Foundations</h3>
+        <p>Build accessible, responsive web interfaces with semantic HTML5, modern CSS Grid/Flexbox, DOM events, and safe developer security habits.</p>
+        <ul class="pathway-skills">
+          <li>5 lessons + live sandbox</li>
+          <li>Landing page capstone</li>
+          <li>Beyond ID badge</li>
+        </ul>
+        <div class="pathway-card-action">
+          <a class="bos-btn" href="<?=e(beyond_url('academy/pathway.php?course=web-development-foundations'))?>">Start Web Pathway →</a>
+        </div>
+      </article>
+
+      <article class="pathway-showcase-card" style="--card-accent:#ffbf32">
+        <div class="pathway-card-top">
+          <span class="pathway-icon" aria-hidden="true">$</span>
+          <span class="pathway-badge">Practical Life</span>
+        </div>
+        <h3>Personal Finance Foundations</h3>
+        <p>Practical personal finance: needs vs. wants budgeting, compound savings, interest calculation, debt management, and fraud protection.</p>
+        <ul class="pathway-skills">
+          <li>5 decision-driven lessons</li>
+          <li>Budgeting simulator</li>
+          <li>Scored assessment</li>
+        </ul>
+        <div class="pathway-card-action">
+          <a class="bos-btn" href="<?=e(beyond_url('academy/pathway.php?course=personal-finance-foundations'))?>">Start Finance Pathway →</a>
+        </div>
+      </article>
     </div>
   </section>
-  <section class="bos-section" id="academies"><span class="bos-kicker">Live learning</span><h2>Choose your academy</h2><p>These learning experiences are connected and ready to open now.</p><div class="bos-grid">
-    <?=bos_app_card('Beyond Math Academy','5 modules · 10 lessons each · interactive lessons.','beyond-math/academy.php','BM','Open Academy','beyond-math/assets/img/beyond-math-logo.webp')?>
-    <?=bos_app_card('Beyond Coding School','Web, iOS, Android, SVG, game and full-stack pathways.','coding-school/','CODE','Open School','@atom')?>
-    <?=bos_app_card('Beyond French Academy','Daily language practice, lessons, tests and conversation challenges.','beyond-french/academy.php','BF','Open Academy','assets/icons/app-store/beyond-french.jpg')?>
-    <?=bos_app_card('Bible Academy','Teen and Adult Scripture pathways, narrated lessons, checks, and module exams.','dailybreath/academy.php','DB','Open Academy','@atom')?>
-    <?=bos_app_card('Beyond Space Academy','50 narrated astronomy lessons, mission labs, saved progress, and module exams.','beyond-space/academy.php','BS','Open Academy','assets/icons/app-store/beyond-space.jpg')?>
-    <?=bos_app_card('Beyond Ancient Academy','World archaeology, primary sources, civilizations, artifact labs, and historical research.','beyond-ancient/academy.php','BA','Open Academy','assets/icons/app-store/beyond-ancient.jpg')?>
-  </div></section>
-  <section class="bos-hero academy-hero academy-closing"><span class="bos-kicker">Beyond Academy</span><h1>Learn it.<br>Prove it.</h1><p>Build real skills, complete guided lessons, pass assessments and earn a verifiable Beyond-issued certificate.</p><div class="bos-actions"><a class="bos-btn" href="#certificates">Choose a pathway</a><a class="bos-btn secondary" href="<?=e(beyond_url('academy/verify.php'))?>">Verify a certificate</a></div></section>
+
+  <!-- Section 2: Dedicated Subject Academies -->
+  <section class="bos-section" id="academies" aria-labelledby="academies-title">
+    <div class="bos-section-head">
+      <span class="bos-kicker">Connected Learning Campuses</span>
+      <h2 id="academies-title">Explore Specialized Academies</h2>
+      <p>Immersive interactive learning environments spanning university STEM, language fluency, history, theology, and developer engineering.</p>
+    </div>
+
+    <div class="bos-grid academy-campus-grid">
+      <?=bos_app_card('Beyond Math Academy','Calculus I/II, Discrete Math, Linear Algebra, and BC University Entrance (MPT) prep with live visual graphers.','beyond-math/academy.php','BM','Open Math Academy','beyond-math/assets/img/beyond-math-logo.webp')?>
+      <?=bos_app_card('Beyond Coding School','Web architecture, Rust desktop apps, game engines, and Jaguar Runtime Adapter engineering.','coding-school/','CODE','Open Coding School','@atom')?>
+      <?=bos_app_card('Beyond French Academy','Daily audio lessons, four-language tutor guides (French, Patois, Kreyòl, Spanish), and conversation challenges.','beyond-french/academy.php','BF','Open French Academy','assets/icons/app-store/beyond-french.jpg')?>
+      <?=bos_app_card('Beyond Space Academy','50 narrated astronomy lessons, interactive orbital mission labs, saved progress, and module exams.','beyond-space/academy.php','BS','Open Space Academy','assets/icons/app-store/beyond-space.jpg')?>
+      <?=bos_app_card('Beyond Ancient Academy','World archaeology, primary source analysis, ancient Nile and Mediterranean civilizations, and artifact labs.','beyond-ancient/academy.php','BA','Open Ancient Academy','assets/icons/app-store/beyond-ancient.jpg')?>
+      <?=bos_app_card('DailyBreath Scripture Academy','Multi-tradition wisdom pathways (Bible, Tanakh, Quran) featuring narrated lessons and reflective checks.','dailybreath/academy.php','DB','Open Academy','@atom')?>
+    </div>
+  </section>
+
+  <!-- Section 3: Beyond-1 Workspace + Developer AI Bridge -->
+  <section class="academy-workspace-feature" aria-labelledby="workspace-bridge-title">
+    <div class="academy-workspace-feature__content">
+      <span class="bos-kicker">Desktop &amp; AI Integration</span>
+      <h2 id="workspace-bridge-title">Code along with Beyond-1 Workspace &amp; Jaguar Runtime</h2>
+      <p>Take your coding lessons straight into production. Use the <strong>Beyond-1 Workspace</strong> desktop IDE to edit project code, manage files, and route AI prompts through the <strong>Jaguar Runtime Adapter</strong> to your local GPU (`:8088`), Ollama, or Cloud AI.</p>
+      <div class="bos-actions">
+        <a class="bos-btn" href="<?=e(beyond_url('jaguar-workspace/'))?>">Explore Beyond-1 Workspace →</a>
+        <a class="bos-btn secondary" href="<?=e(beyond_url('releases/jaguar-workspace/Beyond-1_Workspace_1.0.0_x64-setup.exe'))?>" download>Download Windows Setup (.exe) ⤓</a>
+      </div>
+    </div>
+    <div class="academy-workspace-feature__callout">
+      <div class="code-pill">
+        <span class="dot green"></span>
+        <span class="dot amber"></span>
+        <span class="dot purple"></span>
+        <code>beyond-1 --runtime jaguar</code>
+      </div>
+      <div class="feature-bullets">
+        <div><strong>Monaco Editor</strong><small>Multi-tab syntax highlighting &amp; file explorer</small></div>
+        <div><strong>Integrated Shell</strong><small>Run compiler tests &amp; scripts inside IDE</small></div>
+        <div><strong>Jaguar Adapter</strong><small>Explain, Build, and Code modes with LoRA</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Operating System Distribution -->
+  <section class="bos-section" id="os-distribution" aria-labelledby="os-title">
+    <div class="bos-section-head">
+      <span class="bos-kicker">Beyond OS Edition</span>
+      <h2 id="os-title">Beyond Academy OS</h2>
+      <p>A dedicated, distraction-free educational operating system environment built for students, schools, and self-learners.</p>
+    </div>
+
+    <div class="bos-card academy-os-card">
+      <div class="bos-card-icon" style="background:rgba(255,209,107,.15);color:#ffd16b">🎓</div>
+      <div style="flex:1">
+        <strong>academyOS · Dedicated Learning System</strong>
+        <p>Includes preloaded offline mathematics visualizers, language practice labs, coding sandboxes, and offline encyclopedias.</p>
+      </div>
+      <div class="bos-card-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="bos-btn secondary" href="/releases/academy/0.1/academyOS.exe" download style="font-size:12px;min-height:38px;padding:0 14px">Windows Wizard (.exe) ⤓</a>
+        <a class="bos-btn secondary" href="/os/#academy" style="font-size:12px;min-height:38px;padding:0 14px">OS Details →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Verification & Integrity Banner -->
+  <section class="bos-hero academy-closing-banner">
+    <span class="bos-kicker">Cryptographic Proof &amp; Beyond ID</span>
+    <h2>Verifiable skills. Permanent recognition.</h2>
+    <p>Every certificate issued by Beyond Academy carries a unique Credential ID (`BVC-XXXXXX...`) queryable via our public registry. Connect with potential collaborators, employers, and peers with confidence.</p>
+    <div class="bos-actions">
+      <a class="bos-btn" href="<?=e(beyond_url('academy/dashboard.php'))?>">Go to My Dashboard</a>
+      <a class="bos-btn secondary" href="<?=e(beyond_url('academy/verify.php'))?>">Verify an Issued Certificate</a>
+      <a class="bos-btn secondary" href="<?=e(beyond_url('beyond-id/dashboard/'))?>">Beyond ID Account</a>
+    </div>
+    <p class="academy-disclaimer"><strong>Notice:</strong> Beyond-issued skills certificates confirm course completion and assessment performance. They represent mastery within Beyond OS and do not substitute for government-accredited degrees or regulated licenses.</p>
+  </section>
+
 </main>
-<style>.academy-main{width:min(1240px,calc(100% - 28px))}.academy-certificate-lead,.academy-hero{background:radial-gradient(circle at 85% 12%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 28%),linear-gradient(135deg,var(--surface-deep),var(--surface-strong) 58%,color-mix(in srgb,var(--primary) 32%,var(--surface-deep)))}.academy-certificate-lead>p{max-width:780px}.academy-pathway-grid{margin-top:30px}.academy-pathway-grid .bos-card{background:color-mix(in srgb,var(--surface-strong) 90%,transparent);backdrop-filter:blur(16px)}.academy-closing{margin-top:28px}.academy-main .bos-card-icon{width:62px;height:62px}</style>
+
+<style>
+.academy-main{width:min(1240px,calc(100% - 28px))}
+.academy-hero-lead{position:relative;overflow:hidden;padding:clamp(32px,6vw,72px);border:1px solid var(--line);border-radius:30px;background:radial-gradient(circle at 85% 15%,rgba(139,92,246,.25),transparent 32%),linear-gradient(135deg,var(--surface-deep),var(--surface-strong) 60%,color-mix(in srgb,var(--primary) 28%,var(--surface-deep)));box-shadow:0 24px 70px rgba(0,0,0,.32)}
+.academy-hero-lead__badge{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:8px}
+.academy-user-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:var(--text);font-size:11.5px;text-decoration:none;transition:background .2s}
+.academy-user-pill:hover{background:rgba(255,255,255,.12)}
+.pill-dot{width:7px;height:7px;border-radius:50%;background:#83efa8;box-shadow:0 0 10px #83efa8}
+.academy-hero-lead h1{max-width:800px;margin:14px 0;font-size:clamp(48px,7.5vw,88px);line-height:.92;letter-spacing:-.06em}
+.academy-hero-lead p{max-width:760px;color:var(--muted);font-size:16px;line-height:1.6}
+
+/* Pathway Showcase Cards */
+.pathway-showcase-card{--card-accent:#8b5cf6;position:relative;display:flex;flex-direction:column;min-height:350px;padding:28px;border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle at 90% 10%,color-mix(in srgb,var(--card-accent) 18%,transparent),transparent 40%),linear-gradient(160deg,var(--surface-strong),var(--surface-deep) 65%);box-shadow:0 14px 38px rgba(0,0,0,.2);transition:transform .22s ease,border-color .22s ease}
+.pathway-showcase-card:hover{transform:translateY(-4px);border-color:var(--card-accent)}
+.pathway-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.pathway-icon{display:grid;width:52px;height:52px;place-items:center;border-radius:16px;background:color-mix(in srgb,var(--card-accent) 22%,transparent);color:var(--card-accent);font-size:22px;font-weight:900}
+.pathway-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.1)}
+.pathway-showcase-card h3{margin:0 0 10px;font-size:24px;letter-spacing:-.03em}
+.pathway-showcase-card p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.55}
+.pathway-skills{list-style:none;padding:0;margin:0 0 24px;display:flex;flex-direction:column;gap:6px}
+.pathway-skills li{position:relative;padding-left:18px;color:color-mix(in srgb,var(--text) 82%,transparent);font-size:12.5px;font-weight:600}
+.pathway-skills li::before{content:"✓";position:absolute;left:0;color:var(--card-accent);font-weight:900}
+.pathway-card-action{margin-top:auto}
+.pathway-card-action .bos-btn{width:100%}
+
+/* Workspace Integration Section */
+.academy-workspace-feature{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;margin-top:46px;padding:clamp(26px,5vw,42px);border:1px solid rgba(139,92,246,.35);border-radius:26px;background:radial-gradient(circle at 80% 20%,rgba(115,89,238,.16),transparent 35%),linear-gradient(130deg,rgba(17,24,55,.9),rgba(10,13,30,.92))}
+.academy-workspace-feature h2{margin:10px 0 12px;font-size:clamp(28px,3.8vw,42px);letter-spacing:-.04em}
+.academy-workspace-feature p{margin:0 0 20px;color:var(--muted);line-height:1.6}
+.academy-workspace-feature__callout{padding:24px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:rgba(4,6,18,.7);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.code-pill{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#0d1124;border:1px solid rgba(255,255,255,.08);margin-bottom:18px}
+.code-pill .dot{width:8px;height:8px;border-radius:50%}
+.code-pill .dot.green{background:#83efa8}
+.code-pill .dot.amber{background:#f59e0b}
+.code-pill .dot.purple{background:#a855f7}
+.code-pill code{color:#c4b5fd;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700}
+.feature-bullets{display:grid;gap:12px}
+.feature-bullets>div strong{display:block;color:var(--text);font-size:13px}
+.feature-bullets>div small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+
+/* OS Card */
+.academy-os-card{padding:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.academy-os-card .bos-card-icon{width:56px;height:56px;font-size:26px;flex:0 0 auto}
+
+/* Closing Banner */
+.academy-closing-banner{margin-top:46px;background:radial-gradient(circle at 75% 15%,rgba(233,68,159,.2),transparent 30%),linear-gradient(135deg,var(--surface-deep),var(--surface-strong))}
+.academy-disclaimer{margin-top:24px;padding:12px 16px;border-left:4px solid #ffbf32;background:rgba(255,191,50,.08);color:#d9cb9e;font-size:11.5px;line-height:1.5;border-radius:4px}
+
+@media(max-width:850px){
+  .academy-workspace-feature{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .academy-hero-lead__badge{flex-direction:column;align-items:flex-start}
+}
+</style>
+
 <?php bos_page_end(); ?>
