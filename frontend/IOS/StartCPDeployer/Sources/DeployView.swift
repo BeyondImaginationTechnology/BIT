@@ -86,7 +86,7 @@ struct DeployView: View {
                                     Text("DEPLOY NOW")
                                         .font(.system(size: 20, weight: .black, design: .rounded))
                                         .foregroundColor(.white)
-                                        .letterSpacing(1.2)
+                                        .tracking(1.2)
                                 }
                             }
                         }
