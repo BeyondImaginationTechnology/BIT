@@ -433,7 +433,7 @@ struct RootView: View {
                             }
                             .padding(16)
                             .background((store.isConfigurationLocked || store.isConfigurationUnchanged) ? Color.gray.opacity(0.3) : Color.cyan)
-                            .foregroundStyle((store.isConfigurationLocked || store.isConfigurationUnchanged) ? .secondary : .black)
+                            .foregroundStyle((store.isConfigurationLocked || store.isConfigurationUnchanged) ? Color.secondary : Color.black)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
                         .disabled(store.isConfigurationLocked || store.isConfigurationUnchanged || store.isBusy)
@@ -610,10 +610,10 @@ struct QuickFlavourPill: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(flavour.icon) \(flavour.id)")
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(isSelected ? .black : .white)
+                    .foregroundStyle(isSelected ? Color.black : Color.white)
                 Text(flavour.tagline)
                     .font(.caption2)
-                    .foregroundStyle(isSelected ? .black.opacity(0.75) : .secondary)
+                    .foregroundStyle(isSelected ? Color.black.opacity(0.75) : Color.secondary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
@@ -637,7 +637,7 @@ struct FlavourSelectionCard: View {
                     .font(.title2)
                     .frame(width: 36, height: 36)
                     .background(isSelected ? Color.cyan : Color.white.opacity(0.08))
-                    .foregroundStyle(isSelected ? .black : .cyan)
+                    .foregroundStyle(isSelected ? Color.black : Color.cyan)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
@@ -720,7 +720,7 @@ struct WorkModeCard: View {
         Button(action: onSelect) {
             HStack(spacing: 12) {
                 Image(systemName: mode.icon)
-                    .foregroundStyle(isSelected ? .cyan : .secondary)
+                    .foregroundStyle(isSelected ? Color.cyan : Color.secondary)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(mode.title)
