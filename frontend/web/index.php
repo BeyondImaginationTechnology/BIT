@@ -1039,7 +1039,8 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
       if(offset)scheduledUrl.searchParams.set('start',String(offset));
       embed=scheduledUrl.href;
     }
-    const directVideo=source&&sourceType!=='youtube'?source.url:'';
+    const playerOwnsEmbed=Boolean(button.dataset.embed);
+    const directVideo=!playerOwnsEmbed&&source&&sourceType!=='youtube'?source.url:'';
     const imageEl=document.getElementById('homeBeyondTvImage');
     const fallbackSlate=document.getElementById('homeBeyondTvFallbackSlate');
     const isImageSource=source&&(/\.(png|jpe?g|webp)$/i.test(source.url||'')||source.type==='image'||source.is_fallback);
@@ -1139,8 +1140,10 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
      video.removeAttribute('src');
      video.load();
      video.hidden=true;
-     frame.src='about:blank';
-     frame.hidden=true;
+     if(!button.dataset.embed){
+       frame.src='about:blank';
+       frame.hidden=true;
+     }
      if(playerStatus){playerStatus.textContent='Connecting to the live program…';playerStatus.hidden=false;}
    }
    buttons.forEach(item=>{

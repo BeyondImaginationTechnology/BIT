@@ -56,6 +56,7 @@ $streamEndpoint = $streamEndpoints[$slug] ?? ('api/channel-stream.php?slug=' . r
 <script>
 (()=>{'use strict';
 const endpoint=<?=json_encode($streamEndpoint, JSON_UNESCAPED_SLASHES)?>;
+const slug=<?=json_encode($slug)?>;
 const video=document.getElementById('video');
 const image=document.getElementById('image');
 const status=document.getElementById('status');
