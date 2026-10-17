@@ -790,9 +790,9 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
         <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Inspect local GPU acceleration and inference latency">Inspect GPU</button>
     </div>
 
-    <form class="home-jaguar__composer" id="homeJaguarForm">
+    <form class="home-jaguar__composer" id="homeJaguarForm" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
         <textarea class="home-jaguar__prompt" id="homeJaguarPrompt" rows="2" maxlength="8000" placeholder="Type a prompt or code snippet to run through Jaguar Runtime…" aria-label="Prompt Jaguar Runtime" required></textarea>
-        <button class="home-jaguar__send" id="homeJaguarSend" type="submit">Run</button>
+        <button class="home-jaguar__send" id="homeJaguarSend" type="button">Run</button>
     </form>
 
     <div class="home-jaguar__meta">
@@ -914,99 +914,98 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
    });
  });
 
- form.addEventListener('submit', event=>{
-   event.preventDefault();
-   const text=prompt.value.trim();
-   if(!text||send.disabled)return;
-   send.disabled=true;
-   responseOutput.dataset.state='loading';
-   responseOutput.textContent=`[Jaguar Runtime]\nRouting prompt to ${modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA'} (${activeMode.toUpperCase()})...`;
-
-   const model=modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA (Local :8088)';
-
-   window.setTimeout(()=>{
-     responseOutput.dataset.state='answer';
-
-     let simulatedOutput='';
-     if(activeMode==='explain'){
-       simulatedOutput = `[Jaguar Runtime · EXPLAIN]
-Model: ${model}
-
-Analysis of: "${text}"
---------------------------------------------------------------------------------
-1. Summary:
-   Input parameters are sanitized and verified against strict schema boundaries.
-
-2. Architecture Breakdown:
-   - Request payloads are processed through low-latency model routing.
-   - Handlers include structured error boundaries and type-safe returns.
-   - Inference latency remains under 45ms with local GPU acceleration.
-
-3. Suggested Unit Test:
-   testRuntimeDispatchesPayload() verifies that arguments
-   are properly serialized without leaking credentials.`;
-     } else if(activeMode==='code'){
-       simulatedOutput = `[Jaguar Runtime · CODE]
-Model: ${model}
-
-Generated Solution for: "${text}"
---------------------------------------------------------------------------------
-```php
-declare(strict_types=1);
-
-namespace Beyond\Runtime;
-
-final class JaguarRuntime
-{
-    private string $endpoint;
-    private float $timeout;
-
-    public function __construct(string $endpoint = 'http://127.0.0.1:8088/v1/chat', float $timeout = 15.0)
-    {
-        $this->endpoint = rtrim($endpoint, '/');
-        $this->timeout = $timeout;
+  const runDemo = (event) => {
+    if(event) {
+      event.preventDefault();
+      if(typeof event.stopPropagation === 'function') event.stopPropagation();
     }
+    const text = prompt ? prompt.value.trim() : '';
+    if(!text || send.disabled) return false;
+    send.disabled = true;
+    responseOutput.dataset.state = 'loading';
+    responseOutput.textContent = '[Jaguar Runtime]\nRouting prompt to ' + (modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA') + ' (' + activeMode.toUpperCase() + ')...';
 
-    public function run(string $prompt, string $mode = 'code'): array
-    {
-        $payload = [
-            'model'  => 'jaguar-llama-3.1-8b',
-            'mode'   => $mode,
-            'prompt' => $prompt,
-        ];
-        
-        return ['status' => 'success', 'data' => $payload];
-    }
-}
-```
-Completed in 34ms via local GPU acceleration.`;
-     } else {
-       simulatedOutput = `[Jaguar Runtime · BUILD]
-Model: ${model}
+    const model = modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA (Local :8088)';
 
-Execution Plan for: "${text}"
---------------------------------------------------------------------------------
-Step 1: Configuration & Environment
-  - Target model endpoint verified (:8088).
-  - LoRA adapter weights active and verified.
+    window.setTimeout(() => {
+      responseOutput.dataset.state = 'answer';
 
-Step 2: Execution Pipeline
-  - Input tokenized with low latency GPU inference.
-  - Applied Jaguar system prompt with project architecture knowledge.
+      let simulatedOutput = '';
+      if(activeMode === 'explain'){
+        simulatedOutput = '[Jaguar Runtime · EXPLAIN]\n' +
+          'Model: ' + model + '\n\n' +
+          'Analysis of: "' + text + '"\n' +
+          '--------------------------------------------------------------------------------\n' +
+          '1. Summary:\n' +
+          '   Input parameters are sanitized and verified against strict schema boundaries.\n\n' +
+          '2. Architecture Breakdown:\n' +
+          '   - Request payloads are processed through low-latency model routing.\n' +
+          '   - Handlers include structured error boundaries and type-safe returns.\n' +
+          '   - Inference latency remains under 45ms with local GPU acceleration.\n\n' +
+          '3. Suggested Unit Test:\n' +
+          '   testRuntimeDispatchesPayload() verifies that arguments\n' +
+          '   are properly serialized without leaking credentials.';
+      } else if(activeMode === 'code'){
+        const sampleCode = 'declare(strict_types=1);\n\n' +
+          'namespace Beyond\\Runtime;\n\n' +
+          'final class JaguarRuntime\n' +
+          '{\n' +
+          '    private string $endpoint;\n' +
+          '    private float $timeout;\n\n' +
+          '    public function __construct(string $endpoint = \'http://127.0.0.1:8088/v1/chat\', float $timeout = 15.0)\n' +
+          '    {\n' +
+          '        $this->endpoint = rtrim($endpoint, \'/\');\n' +
+          '        $this->timeout = $timeout;\n' +
+          '    }\n\n' +
+          '    public function run(string $prompt, string $mode = \'code\'): array\n' +
+          '    {\n' +
+          '        $payload = [\n' +
+          '            \'model\'  => \'jaguar-llama-3.1-8b\',\n' +
+          '            \'mode\'   => $mode,\n' +
+          '            \'prompt\' => $prompt,\n' +
+          '        ];\n\n' +
+          '        return [\'status\' => \'success\', \'data\' => $payload];\n' +
+          '    }\n' +
+          '}';
 
-Step 3: Verification
-  $ agy test --unit
-  All assertions passed across runtime checks.`;
-     }
+        simulatedOutput = '[Jaguar Runtime · CODE]\n' +
+          'Model: ' + model + '\n\n' +
+          'Generated Solution for: "' + text + '"\n' +
+          '--------------------------------------------------------------------------------\n' +
+          '\`\`\`php\n' + sampleCode + '\n\`\`\`\n' +
+          'Completed in 34ms via local GPU acceleration.';
+      } else {
+        simulatedOutput = '[Jaguar Runtime · BUILD]\n' +
+          'Model: ' + model + '\n\n' +
+          'Execution Plan for: "' + text + '"\n' +
+          '--------------------------------------------------------------------------------\n' +
+          'Step 1: Configuration & Environment\n' +
+          '  - Target model endpoint verified (:8088).\n' +
+          '  - LoRA adapter weights active and verified.\n\n' +
+          'Step 2: Execution Pipeline\n' +
+          '  - Input tokenized with low latency GPU inference.\n' +
+          '  - Applied Jaguar system prompt with project architecture knowledge.\n\n' +
+          'Step 3: Verification\n' +
+          '  $ agy test --unit\n' +
+          '  All assertions passed across runtime checks.';
+      }
 
-     responseOutput.textContent = simulatedOutput;
-     send.disabled=false;
-   }, 450);
- });
+      responseOutput.textContent = simulatedOutput;
+      send.disabled = false;
+    }, 450);
+    return false;
+  };
 
- prompt.addEventListener('keydown', event=>{
-   if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit()}
- });
+  form.addEventListener('submit', runDemo);
+  if(send) send.addEventListener('click', runDemo);
+  if(prompt) {
+    prompt.addEventListener('keydown', event => {
+      if(event.key === 'Enter' && !event.shiftKey){
+        event.preventDefault();
+        runDemo(event);
+      }
+    });
+  }
 })();
 </script>
 

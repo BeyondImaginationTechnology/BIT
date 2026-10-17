@@ -28,4 +28,4 @@ xcodegen generate
 open BeyondBabyNames.xcodeproj
 ```
 
-The bundle identifier is `technology.co.beyondimagination.beyondbabynames`, marketing version is `1.1.0`, and signing is configured for the repository’s existing Apple team.
+The bundle identifier is `technology.co.beyondimagination.beyondbabynames`, marketing version is `1.2.1`, and signing is configured for the repository’s existing Apple team.
