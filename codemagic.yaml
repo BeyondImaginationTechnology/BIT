@@ -396,6 +396,7 @@ workflows:
             SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS=NO \
             ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS=YES \
+            ASSETCATALOG_COMPILER_APPICON_NAME=AppIcon \
             COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee /tmp/xcodebuild_logs/archive.log; then
             echo "=== XCODEBUILD ERROR SUMMARY ==="
             grep -E "error:|fatal error:|warning:" /tmp/xcodebuild_logs/archive.log | tail -n 40 || true
