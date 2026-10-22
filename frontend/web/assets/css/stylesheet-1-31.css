@@ -17,24 +17,8 @@ html[data-theme="fall"] body.home-page {
     linear-gradient(180deg, #f6efe6 0%, #e8dfd2 30%, #efe7dd 100%);
 }
 
-html[data-theme="fall"] .top.site-header,
-html[data-theme="fall"] .mobile-drawer,
-html[data-theme="fall"] .welcome,
-html[data-theme="fall"] .world,
-html[data-theme="fall"] .identity,
-html[data-theme="fall"] .jaguar-banner,
-html[data-theme="fall"] .investor-banner,
-html[data-theme="fall"] .platform-loop,
-html[data-theme="fall"] .proof-strip,
-html[data-theme="fall"] .product-card,
-html[data-theme="fall"] .footer {
-  box-shadow: inset 0 0 0 1px rgba(70, 46, 31, 0.1);
-}
-
 html[data-theme="fall"] .top.site-header {
-  background: rgba(255, 249, 241, 0.72);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(73, 45, 30, 0.25);
+  border-bottom: 1px solid rgba(73, 45, 30, 0.15);
 }
 
 html[data-theme="fall"] .brand,
@@ -202,10 +186,8 @@ html[data-theme="fall"] .loop-step span {
 
 html[data-theme="fall"] .jaguar-banner,
 html[data-theme="fall"] .investor-banner,
-html[data-theme="fall"] .platform-loop,
-html[data-theme="fall"] .welcome,
-html[data-theme="fall"] .identity {
-  background: linear-gradient(120deg, rgba(255, 248, 239, 0.9), rgba(238, 225, 209, 0.9));
+html[data-theme="fall"] .platform-loop {
+  background: var(--bit-glass-bg);
 }
 
 html[data-theme="fall"] .jaguar-banner .ghost,
@@ -281,28 +263,7 @@ html[data-theme="fall"] .mobile-currency {
   }
 }
 
-html[data-theme="fall"] .footer {
-  background: transparent !important;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
-html[data-theme="fall"] .footer,
-html[data-theme="fall"] .footer a,
-html[data-theme="fall"] .footer h4,
-html[data-theme="fall"] .footer .brand span,
-html[data-theme="fall"] .footer .brand small {
-  color: #fff !important;
-}
-
-html[data-theme="fall"] .top.site-header {
-  background: transparent !important;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
 html[data-theme="fall"] .site-header .nav > a:not(.primary) {
-  color: #fff;
   border-top: none !important;
   border-left: none !important;
   border-right: none !important;
@@ -319,14 +280,5 @@ html[data-theme="fall"] .site-header .nav > a[href*="/beyond-market/"] { border-
 html[data-theme="fall"] .site-header .nav > a[href*="release-notes.php"] { border-bottom-color: #51db78 !important; }
 html[data-theme="fall"] .site-header .nav > a[href*="investors.php"] { border-bottom-color: #8f72ff !important; }
 
-html[data-theme="fall"] .top.site-header .nav a:not(.primary),
-html[data-theme="fall"] .top.site-header .login-btn,
-html[data-theme="fall"] .top.site-header .ghost,
-html[data-theme="fall"] .top.site-header .menu-toggle,
-html[data-theme="fall"] .top.site-header .drawer-close,
-html[data-theme="fall"] .top.site-header .currency-picker,
-html[data-theme="fall"] .top.site-header .theme-toggle,
-html[data-theme="fall"] .top.site-header .brand-atom {
-  background: transparent;
-  box-shadow: none;
-}
+
+
