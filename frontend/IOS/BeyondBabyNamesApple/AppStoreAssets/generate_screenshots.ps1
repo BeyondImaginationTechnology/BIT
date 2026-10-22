@@ -10,7 +10,8 @@ $devices = @(
     @{ Name = "iPhone-6.9"; Width = 1320; Height = 2868; PhoneX = 150; PhoneY = 760; PhoneW = 1020; PhoneH = 2000 },
     @{ Name = "iPhone-6.7"; Width = 1290; Height = 2796; PhoneX = 145; PhoneY = 740; PhoneW = 1000; PhoneH = 1950 },
     @{ Name = "iPhone-6.5"; Width = 1242; Height = 2688; PhoneX = 121; PhoneY = 700; PhoneW = 1000; PhoneH = 1900 },
-    @{ Name = "iPad-13";    Width = 2048; Height = 2732; PhoneX = 424; PhoneY = 720; PhoneW = 1200; PhoneH = 1900 }
+    @{ Name = "iPad-13";    Width = 2048; Height = 2732; PhoneX = 324; PhoneY = 720; PhoneW = 1400; PhoneH = 1900 },
+    @{ Name = "iPad-11";    Width = 1668; Height = 2388; PhoneX = 234; PhoneY = 640; PhoneW = 1200; PhoneH = 1650 }
 )
 
 $shots = @(
