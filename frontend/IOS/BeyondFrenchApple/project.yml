@@ -12,9 +12,6 @@ settings:
     CURRENT_PROJECT_VERSION: 1
     MARKETING_VERSION: 1.3
     SWIFT_VERSION: 6.0
-    GENERATE_INFOPLIST_FILE: YES
-    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 targets:
   BeyondFrench:
     type: application
@@ -25,24 +22,16 @@ targets:
       - path: Resources/dictionary.json
       - path: Resources/Audio
       - path: Resources/Assets.xcassets
-    urlTypes:
-      - name: technology.co.beyondimagination.beyondfrench.auth
-        schemes:
-          - beyondfrench
+      - path: Resources/LaunchScreen.storyboard
     settings:
       base:
-        GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.beyondfrench
         PRODUCT_NAME: BeyondFrench
         CODE_SIGN_ENTITLEMENTS: BeyondFrench.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Resources/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Beyond French
-        INFOPLIST_KEY_CFBundleIconName: AppIcon
-        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
     scheme:
       testTargets: [BeyondFrenchTests]
