@@ -31,6 +31,22 @@ targets:
       - path: Resources/dictionary.json
       - path: Resources/Assets.xcassets
       - path: Resources/LaunchScreen.storyboard
+      - path: Resources/AppIcon-120.png
+      - path: Resources/AppIcon-60@2x.png
+      - path: Resources/AppIcon-60@3x.png
+      - path: Resources/AppIcon-76.png
+      - path: Resources/AppIcon-76@2x.png
+      - path: Resources/AppIcon-83.5@2x.png
+      - path: Resources/AppIcon-152.png
+      - path: Resources/AppIcon-167.png
+      - path: Resources/AppIcon-180.png
+      - path: Resources/AppIcon-58.png
+      - path: Resources/AppIcon-80.png
+      - path: Resources/AppIcon-87.png
+      - path: Resources/AppIcon-29@2x.png
+      - path: Resources/AppIcon-29@3x.png
+      - path: Resources/AppIcon-40@2x.png
+      - path: Resources/AppIcon-40@3x.png
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.beyondfrench

@@ -22,6 +22,16 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
+	<key>CFBundleIconFiles</key>
+	<array>
+		<string>AppIcon-120</string>
+		<string>AppIcon-60</string>
+		<string>AppIcon-76</string>
+		<string>AppIcon-83.5</string>
+		<string>AppIcon-152</string>
+		<string>AppIcon-167</string>
+		<string>AppIcon-180</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationCategoryType</key>
