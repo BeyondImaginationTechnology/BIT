@@ -120,12 +120,6 @@ html[data-theme="fall"] .core .atom b {
   box-shadow: 0 0 0 6px rgba(212, 131, 59, 0.12), 0 0 28px rgba(194, 110, 61, 0.3);
 }
 
-html[data-theme="fall"] .planet {
-  background: rgba(78, 48, 32, 0.88);
-  color: #f4d79a;
-  box-shadow: 0 0 22px rgba(199, 103, 47, 0.18);
-}
-
 html[data-theme="fall"] .world::before {
   background: linear-gradient(90deg, rgba(60, 36, 23, 0.9), rgba(90, 62, 35, 0.72) 42%, rgba(210, 155, 87, 0.12) 78%, rgba(45, 28, 18, 0.72));
 }
@@ -263,22 +257,7 @@ html[data-theme="fall"] .mobile-currency {
   }
 }
 
-html[data-theme="fall"] .site-header .nav > a:not(.primary) {
-  border-top: none !important;
-  border-left: none !important;
-  border-right: none !important;
-  border-bottom: 2px solid transparent !important;
-}
 
-html[data-theme="fall"] .site-header .nav > a[href*="/academy/"] { border-bottom-color: #ffd16b !important; }
-html[data-theme="fall"] .site-header .nav > a[href*="/beyond-tv/"] { border-bottom-color: #f2469d !important; }
-html[data-theme="fall"] .site-header .nav > a[href*="/beyond-games/"] { border-bottom-color: #a855f7 !important; }
-html[data-theme="fall"] .site-header .nav > a[href*="host.beyondimagination"] { border-bottom-color: #86e9ca !important; }
-html[data-theme="fall"] .site-header .nav > a[href*="/ai/"] { border-bottom-color: #ffd16b !important; }
-html[data-theme="fall"] .site-header .nav > a[href*="os.beyondimagination"] { border-bottom-color: #83a7ff !important; }
-html[data-theme="fall"] .site-header .nav > a[href*="/beyond-market/"] { border-bottom-color: #448cff !important; }
-html[data-theme="fall"] .site-header .nav > a[href*="release-notes.php"] { border-bottom-color: #51db78 !important; }
-html[data-theme="fall"] .site-header .nav > a[href*="investors.php"] { border-bottom-color: #8f72ff !important; }
 
 
 
