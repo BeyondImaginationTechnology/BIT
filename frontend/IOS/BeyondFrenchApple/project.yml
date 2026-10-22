@@ -47,6 +47,11 @@ targets:
       - path: Resources/AppIcon-29@3x.png
       - path: Resources/AppIcon-40@2x.png
       - path: Resources/AppIcon-40@3x.png
+      - path: Resources/AppIcon60x60@2x.png
+      - path: Resources/AppIcon60x60@3x.png
+      - path: Resources/AppIcon76x76~ipad.png
+      - path: Resources/AppIcon76x76@2x~ipad.png
+      - path: Resources/AppIcon83.5x83.5@2x~ipad.png
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.beyondfrench

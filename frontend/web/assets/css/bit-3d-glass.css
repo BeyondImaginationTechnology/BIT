@@ -69,19 +69,19 @@ html[data-theme="forest"] {
   --bit-glass-specular-bottom: rgba(5, 18, 10, 0.6);
 }
 
-/* Fall Theme Adaptations (Warm Amber Glassmorphism) */
+/* Fall Theme Adaptations (Warm Smoked Amber 3D Glassmorphism) */
 html[data-theme="fall"] {
-  --bit-glass-bg: rgba(255, 248, 238, 0.72);
-  --bit-glass-bg-subtle: rgba(255, 255, 255, 0.52);
-  --bit-glass-bg-elevated: rgba(255, 252, 246, 0.92);
-  --bit-glass-border: rgba(115, 68, 38, 0.18);
-  --bit-glass-border-highlight: rgba(255, 255, 255, 0.95);
-  --bit-glass-specular-top: rgba(255, 255, 255, 0.98);
-  --bit-glass-specular-bottom: rgba(85, 48, 24, 0.18);
-  --bit-glass-bevel: inset 0 1.5px 1.5px 0 var(--bit-glass-specular-top), inset 0 -1px 2px 0 var(--bit-glass-specular-bottom);
-  --bit-glass-shadow-soft: 0 10px 28px -5px rgba(85, 48, 24, 0.14), 0 3px 8px rgba(85, 48, 24, 0.08);
-  --bit-glass-shadow-deep: 0 22px 52px -8px rgba(85, 48, 24, 0.22), 0 6px 18px rgba(85, 48, 24, 0.1);
-  --bit-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.16) 40%, transparent 60%);
+  --bit-glass-bg: rgba(46, 23, 14, 0.78);
+  --bit-glass-bg-subtle: rgba(255, 185, 120, 0.08);
+  --bit-glass-bg-elevated: rgba(62, 30, 18, 0.92);
+  --bit-glass-border: rgba(245, 160, 90, 0.24);
+  --bit-glass-border-highlight: rgba(255, 215, 165, 0.45);
+  --bit-glass-specular-top: rgba(255, 220, 180, 0.45);
+  --bit-glass-specular-bottom: rgba(18, 8, 4, 0.65);
+  --bit-glass-bevel: inset 0 1.5px 1.5px 0 var(--bit-glass-specular-top), inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom);
+  --bit-glass-shadow-soft: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.28);
+  --bit-glass-shadow-deep: 0 24px 60px -10px rgba(0, 0, 0, 0.7), 0 8px 24px rgba(0, 0, 0, 0.38);
+  --bit-glass-sheen: linear-gradient(135deg, rgba(255, 225, 190, 0.3) 0%, rgba(255, 255, 255, 0.05) 40%, transparent 60%);
 }
 
 /* Fall Theme Component Parity Overrides (Vibrant Amber & 3D Glass Contrast) */
@@ -170,12 +170,29 @@ html[data-theme="fall"] .top.site-header .currency-picker select {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
 }
 
-html[data-theme="fall"] .top.site-header .theme-toggle {
-  background: rgba(0, 0, 0, 0.25) !important;
-  border: 1px solid rgba(255, 255, 255, 0.35) !important;
-  border-top-color: rgba(255, 255, 255, 0.65) !important;
+/* Transparent Theme Switcher Parity in Fall Theme */
+html[data-theme="fall"] :is(.theme-toggle, .bos-theme-toggle) {
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
   color: #ffffff !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 4px 10px rgba(0, 0, 0, 0.2) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="fall"] :is(.theme-toggle, .bos-theme-toggle):hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+#beyond-os-shell .bos-tool-cluster :is(.bos-theme-toggle, .bos-locale) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#beyond-os-shell .bos-tool-cluster :is(.bos-theme-toggle, .bos-locale):hover {
+  background: rgba(255, 255, 255, 0.12) !important;
 }
 
 /* Fall Ecosystem Orbit & Planets (High Contrast 3D Glass) */
@@ -240,25 +257,26 @@ html[data-theme="fall"] .orbit-copy span {
 
 html[data-theme="fall"] :is(.ghost, .login-btn, .explore, .bos-btn.secondary) {
   background: var(--bit-glass-bg) !important;
-  color: #1b120d !important;
+  color: #ffffff !important;
   border: 1px solid var(--bit-glass-border) !important;
   border-top-color: var(--bit-glass-border-highlight) !important;
   box-shadow: var(--bit-glass-bevel), var(--bit-glass-shadow-soft) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
 }
 
 html[data-theme="fall"] :is(.ghost, .login-btn, .explore, .bos-btn.secondary):hover {
   background: var(--bit-glass-bg-elevated) !important;
-  color: #1b120d !important;
-  border-color: #c46a2d !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 215, 160, 0.5) !important;
   border-top-color: #ffffff !important;
 }
 
 html[data-theme="fall"] :is(.locale-picker select, .menu-toggle) {
-  background: var(--bit-glass-bg) !important;
-  color: #1b120d !important;
-  border: 1px solid var(--bit-glass-border) !important;
-  border-top-color: var(--bit-glass-border-highlight) !important;
-  box-shadow: var(--bit-glass-bevel), 0 4px 12px rgba(85, 48, 24, 0.1) !important;
+  background: rgba(0, 0, 0, 0.25) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-top-color: rgba(255, 255, 255, 0.65) !important;
+  box-shadow: var(--bit-glass-bevel), 0 4px 12px rgba(0, 0, 0, 0.2) !important;
 }
 
 html[data-theme="fall"] .world {
@@ -1109,17 +1127,315 @@ html[data-theme="fall"] .footer .brand span {
 }
 
 /* ==========================================================================
-   8. MOBILE DRAWER & MODALS
+   8. MOBILE DRAWER & MODALS (High-Contrast 3D Glass)
    ========================================================================== */
 
+.mobile-drawer-backdrop {
+  z-index: 999 !important;
+  background: rgba(4, 5, 12, 0.72) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
 .mobile-drawer {
-  backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(200%);
-  -webkit-backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(200%);
-  background: var(--bit-glass-bg-elevated) !important;
-  border-left: 1px solid var(--bit-glass-border-highlight) !important;
+  z-index: 1000 !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(28px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+  background: linear-gradient(165deg, rgba(24, 18, 38, 0.96) 0%, rgba(9, 10, 22, 0.98) 100%) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow:
-    inset 1px 0 1px 0 var(--bit-glass-specular-top),
-    -15px 0 50px rgba(0, 0, 0, 0.65) !important;
+    inset 1px 0 1px 0 rgba(255, 255, 255, 0.35),
+    -20px 0 60px rgba(0, 0, 0, 0.75) !important;
+}
+
+html[data-theme="fall"] .mobile-drawer {
+  background: linear-gradient(165deg, rgba(48, 24, 15, 0.97) 0%, rgba(20, 9, 5, 0.99) 100%) !important;
+  border-left: 1px solid rgba(255, 195, 135, 0.32) !important;
+  box-shadow:
+    inset 1px 0 1px 0 rgba(255, 220, 180, 0.38),
+    -20px 0 60px rgba(0, 0, 0, 0.8) !important;
+}
+
+.mobile-drawer-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding-bottom: 18px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+  margin-bottom: 14px !important;
+}
+
+.mobile-drawer-head strong {
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
+}
+
+.drawer-close {
+  width: 44px !important;
+  height: 44px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-top-color: rgba(255, 255, 255, 0.65) !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  font-size: 26px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 4px 10px rgba(0, 0, 0, 0.25) !important;
+  transition: background 0.18s ease, transform 0.18s ease !important;
+}
+
+.drawer-close:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  transform: scale(1.05) !important;
+}
+
+.mobile-drawer nav {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 6px 0 18px !important;
+}
+
+.mobile-drawer nav a {
+  min-height: 48px !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 16px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-top-color: rgba(255, 255, 255, 0.3) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.01em !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 3px 8px rgba(0, 0, 0, 0.2) !important;
+  transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease !important;
+}
+
+.mobile-drawer nav a:hover,
+.mobile-drawer nav a:focus-visible {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  transform: translateX(4px) !important;
+}
+
+html[data-theme="fall"] .mobile-drawer nav a {
+  background: rgba(0, 0, 0, 0.28) !important;
+  border: 1px solid rgba(245, 170, 105, 0.22) !important;
+  border-top-color: rgba(255, 215, 160, 0.4) !important;
+  border-bottom: 1px solid rgba(245, 170, 105, 0.22) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 4px 10px rgba(0, 0, 0, 0.25) !important;
+}
+
+html[data-theme="fall"] .mobile-drawer nav a:hover,
+html[data-theme="fall"] .mobile-drawer nav a:focus-visible {
+  background: rgba(230, 106, 40, 0.38) !important;
+  border-color: rgba(255, 215, 160, 0.55) !important;
+  color: #ffffff !important;
+  transform: translateX(4px) !important;
+}
+
+.mobile-drawer .primary {
+  width: 100% !important;
+  min-height: 52px !important;
+  margin-top: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  font-weight: 850 !important;
+  border-radius: 14px !important;
+}
+
+.mobile-currency {
+  color: #ffffff !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+  margin-top: 18px !important;
+  padding-top: 18px !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+}
+
+html[data-theme="fall"] .mobile-currency {
+  color: #fff4ea !important;
+  border-top-color: rgba(255, 210, 160, 0.22) !important;
+}
+
+.mobile-currency .currency-picker {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+}
+
+.mobile-currency .currency-picker select {
+  color: #ffffff !important;
+}
+
+.menu-toggle,
+html[data-theme="fall"] .menu-toggle {
+  background: rgba(0, 0, 0, 0.25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-top-color: rgba(255, 255, 255, 0.65) !important;
+  border-radius: 12px !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 4px 10px rgba(0, 0, 0, 0.2) !important;
+  transition: background 0.18s ease, transform 0.18s ease !important;
+}
+
+.menu-toggle:hover,
+html[data-theme="fall"] .menu-toggle:hover {
+  background: rgba(0, 0, 0, 0.38) !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  transform: scale(1.05) !important;
+}
+
+.menu-toggle svg,
+html[data-theme="fall"] .menu-toggle svg {
+  stroke: #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   ACADEMY & ECOSYSTEM TRANSPARENT PARITY (FALL THEME)
+   ========================================================================== */
+
+/* Academy Hero, Pathway Cards & Sections (Fall 3D Smoked Amber Glass) */
+html[data-theme="fall"] :is(.academy-hero-lead, .bos-hero, .academy-banner) {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(230, 106, 40, 0.24), transparent 38%),
+    linear-gradient(135deg, rgba(46, 23, 14, 0.94) 0%, rgba(22, 10, 5, 0.97) 100%) !important;
+  border: 1px solid rgba(245, 160, 90, 0.25) !important;
+  border-top: 1.5px solid rgba(255, 215, 160, 0.55) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 220, 180, 0.35),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.45),
+    0 24px 70px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-theme="fall"] :is(.academy-hero-lead, .bos-hero, .academy-banner) h1 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme="fall"] :is(.academy-hero-lead, .bos-hero, .academy-banner) p {
+  color: rgba(255, 232, 215, 0.82) !important;
+}
+
+html[data-theme="fall"] .academy-user-pill {
+  background: rgba(0, 0, 0, 0.28) !important;
+  border: 1px solid rgba(255, 210, 160, 0.25) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="fall"] :is(.pathway-showcase-card, .path-card, .bos-card, .academy-stat, .badge-card) {
+  background:
+    radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--card-accent, #e66a28) 18%, transparent), transparent 42%),
+    linear-gradient(160deg, rgba(50, 25, 15, 0.94) 0%, rgba(24, 11, 6, 0.96) 65%) !important;
+  border: 1px solid rgba(245, 160, 90, 0.22) !important;
+  border-top: 1.5px solid rgba(255, 215, 160, 0.45) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 220, 180, 0.25),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.4),
+    0 14px 38px rgba(0, 0, 0, 0.4) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="fall"] :is(.pathway-showcase-card, .path-card, .bos-card) h2,
+html[data-theme="fall"] :is(.pathway-showcase-card, .path-card, .bos-card) h3,
+html[data-theme="fall"] :is(.pathway-showcase-card, .path-card, .bos-card) strong {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+}
+
+html[data-theme="fall"] :is(.pathway-showcase-card, .path-card, .bos-card) p {
+  color: rgba(255, 230, 210, 0.78) !important;
+}
+
+html[data-theme="fall"] .pathway-skills li {
+  color: rgba(255, 238, 225, 0.88) !important;
+}
+
+html[data-theme="fall"] .academy-workspace-feature {
+  border-color: rgba(245, 160, 90, 0.35) !important;
+  border-top-color: rgba(255, 215, 160, 0.6) !important;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(230, 106, 40, 0.2), transparent 38%),
+    linear-gradient(130deg, rgba(46, 23, 14, 0.95), rgba(20, 10, 5, 0.97)) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 220, 180, 0.35),
+    0 24px 60px rgba(0, 0, 0, 0.5) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="fall"] .academy-workspace-feature h2 {
+  color: #ffffff !important;
+}
+
+html[data-theme="fall"] .academy-workspace-feature p {
+  color: rgba(255, 230, 210, 0.8) !important;
+}
+
+html[data-theme="fall"] .academy-workspace-feature__callout {
+  background: rgba(14, 7, 3, 0.82) !important;
+  border: 1px solid rgba(245, 160, 90, 0.25) !important;
+}
+
+html[data-theme="fall"] .feature-bullets > div strong {
+  color: #ffffff !important;
+}
+
+html[data-theme="fall"] .feature-bullets > div small {
+  color: rgba(255, 225, 205, 0.75) !important;
+}
+
+html[data-theme="fall"] .academy-closing-banner {
+  background:
+    radial-gradient(circle at 75% 15%, rgba(230, 106, 40, 0.22), transparent 32%),
+    linear-gradient(135deg, rgba(44, 21, 13, 0.94), rgba(20, 9, 5, 0.97)) !important;
+  border: 1px solid rgba(245, 160, 90, 0.25) !important;
+  border-top-color: rgba(255, 215, 160, 0.55) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="fall"] .academy-closing-banner h2 {
+  color: #ffffff !important;
+}
+
+html[data-theme="fall"] .academy-closing-banner p {
+  color: rgba(255, 230, 210, 0.8) !important;
+}
+
+html[data-theme="fall"] :is(.lesson-row, .assessment-card, .worked-example, .lesson-chapter, .decision-lab label) {
+  background: linear-gradient(160deg, rgba(46, 23, 14, 0.92) 0%, rgba(22, 10, 5, 0.96) 100%) !important;
+  border: 1px solid rgba(245, 160, 90, 0.22) !important;
+  border-top-color: rgba(255, 215, 160, 0.4) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="fall"] :is(.lesson-row, .assessment-card, .worked-example, .lesson-chapter) h2 {
+  color: #ffffff !important;
+}
+
+html[data-theme="fall"] :is(.lesson-row, .assessment-card, .worked-example, .lesson-chapter) p {
+  color: rgba(255, 228, 208, 0.75) !important;
 }
 
 /* ==========================================================================
