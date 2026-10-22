@@ -116,7 +116,7 @@ if (is_file($frenchLessonsPath)) {
 <link rel="canonical" href="https://beyondimagination.co.technology/">
 <link rel="stylesheet" href="/assets/css/bit-fonts.css?v=1.2">
 <link rel="stylesheet" href="/assets/css/stylesheet-1-31.css?v=20261022-4">
-<link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261022-4">
+<link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261022-5">
 
 
 <link rel="preload" href="/beyond-tv/assets/css/video-ads.css?v=1.0.0" as="style" onload="this.onload=null;this.rel='stylesheet'">

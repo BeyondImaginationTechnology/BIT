@@ -39,7 +39,7 @@ if ($isLoggedIn && function_exists('academy_progress')) {
   <meta name="theme-color" content="#11152b">
   <title>Beyond Academy | Beyond OS</title>
   <meta name="description" content="Verified certificate pathways, university entrance prep, and interactive learning across Beyond OS.">
-  <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
+  <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css?v=20261022-5'))?>">
 </head>
 <body class="bos-page">
 <main class="bos-main academy-main">
