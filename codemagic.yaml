@@ -272,12 +272,6 @@ workflows:
           app-store-connect fetch-signing-files "thedaybreath.technology.co.beyondimagination" \
             --type IOS_APP_STORE \
             --create
-          app-store-connect fetch-signing-files "thedaybreath.technology.co.beyondimagination.Clip" \
-            --type IOS_APP_STORE \
-            --create || true
-          app-store-connect fetch-signing-files "thedaybreath.technology.co.beyondimagination.widget" \
-            --type IOS_APP_STORE \
-            --create || true
       - name: Add Certificates to Keychain
         script: |
           keychain add-certificates

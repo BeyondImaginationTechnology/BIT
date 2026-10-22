@@ -23,11 +23,6 @@ targets:
       - path: Sources
     resources:
       - path: Resources
-    dependencies:
-      - target: TheDailyBreathClip
-        embed: true
-      - target: DailyBreathWidget
-        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: thedaybreath.technology.co.beyondimagination

@@ -298,14 +298,10 @@
 				600000000000000000000001 /* Sources */,
 				500000000000000000000001 /* Frameworks */,
 				600000000000000000000002 /* Resources */,
-				600000000000000000000006 /* Embed App Clips */,
-				600000000000000000000009 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				400000000000000000000004 /* PBXTargetDependency */,
-				400000000000000000000006 /* PBXTargetDependency */,
 			);
 			name = TheDailyBreath;
 			packageProductDependencies = (
