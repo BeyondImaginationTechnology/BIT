@@ -21,7 +21,7 @@
 		300000000000000000000012 /* engwebp_vpl.txt in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000014 /* engwebp_vpl.txt */; };
 		300000000000000000000013 /* DailyBreathClipApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000015 /* DailyBreathClipApp.swift */; };
 		300000000000000000000014 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000010 /* Assets.xcassets */; };
-		300000000000000000000015 /* The Daily Breath Clip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = 100000000000000000000016 /* The Daily Breath Clip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		300000000000000000000015 /* The Day Breath Clip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = 100000000000000000000016 /* The Day Breath Clip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		300000000000000000000016 /* DailyBreathTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000017 /* DailyBreathTheme.swift */; };
 		300000000000000000000018 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000018 /* LaunchScreen.storyboard */; };
 		300000000000000000000019 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000020 /* NotificationService.swift */; };
@@ -35,7 +35,7 @@
 		300000000000000000000028 /* DailyBreathWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000030 /* DailyBreathWidget.swift */; };
 		300000000000000000000029 /* daily-verses.json in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000023 /* daily-verses.json */; };
 		300000000000000000000030 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000033 /* PrivacyInfo.xcprivacy */; };
-		300000000000000000000031 /* Daily Breath Widget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 100000000000000000000032 /* Daily Breath Widget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		300000000000000000000031 /* The Day Breath Widget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 100000000000000000000032 /* The Day Breath Widget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		300000000000000000000032 /* InterfaithScripture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000035 /* InterfaithScripture.swift */; };
 		300000000000000000000033 /* ScriptureLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000036 /* ScriptureLibraryView.swift */; };
 		300000000000000000000034 /* quran-pickthall-vpl.txt in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000037 /* quran-pickthall-vpl.txt */; };
@@ -85,7 +85,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 16;
 			files = (
-				300000000000000000000015 /* The Daily Breath Clip.app in Embed App Clips */,
+				300000000000000000000015 /* The Day Breath Clip.app in Embed App Clips */,
 			);
 			name = "Embed App Clips";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -96,7 +96,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				300000000000000000000031 /* Daily Breath Widget.appex in Embed Foundation Extensions */,
+				300000000000000000000031 /* The Day Breath Widget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -115,11 +115,11 @@
 		100000000000000000000009 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		100000000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		100000000000000000000011 /* DailyBreathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathTests.swift; sourceTree = "<group>"; };
-		100000000000000000000012 /* The Daily Breath.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "The Daily Breath.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000012 /* The Day Breath.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "The Day Breath.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		100000000000000000000013 /* TheDailyBreathTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TheDailyBreathTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		100000000000000000000014 /* engwebp_vpl.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = engwebp_vpl.txt; sourceTree = "<group>"; };
 		100000000000000000000015 /* DailyBreathClipApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathClipApp.swift; sourceTree = "<group>"; };
-		100000000000000000000016 /* The Daily Breath Clip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "The Daily Breath Clip.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000016 /* The Day Breath Clip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "The Day Breath Clip.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		100000000000000000000017 /* DailyBreathTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathTheme.swift; sourceTree = "<group>"; };
 		100000000000000000000018 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		100000000000000000000019 /* TheDailyBreathClip.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TheDailyBreathClip.entitlements; sourceTree = "<group>"; };
@@ -134,7 +134,7 @@
 		100000000000000000000029 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		100000000000000000000030 /* DailyBreathWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBreathWidget.swift; sourceTree = "<group>"; };
 		100000000000000000000031 /* DailyBreathWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DailyBreathWidget.entitlements; sourceTree = "<group>"; };
-		100000000000000000000032 /* Daily Breath Widget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Daily Breath Widget.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000032 /* The Day Breath Widget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "The Day Breath Widget.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		100000000000000000000033 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		100000000000000000000034 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		100000000000000000000035 /* InterfaithScripture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaithScripture.swift; sourceTree = "<group>"; };
@@ -260,9 +260,9 @@
 		200000000000000000000005 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				100000000000000000000012 /* The Daily Breath.app */,
-				100000000000000000000016 /* The Daily Breath Clip.app */,
-				100000000000000000000032 /* Daily Breath Widget.appex */,
+				100000000000000000000012 /* The Day Breath.app */,
+				100000000000000000000016 /* The Day Breath Clip.app */,
+				100000000000000000000032 /* The Day Breath Widget.appex */,
 				100000000000000000000013 /* TheDailyBreathTests.xctest */,
 			);
 			name = Products;
@@ -310,8 +310,8 @@
 			name = TheDailyBreath;
 			packageProductDependencies = (
 			);
-			productName = "The Daily Breath";
-			productReference = 100000000000000000000012 /* The Daily Breath.app */;
+			productName = "The Day Breath";
+			productReference = 100000000000000000000012 /* The Day Breath.app */;
 			productType = "com.apple.product-type.application";
 		};
 		222222222222222222222222 /* TheDailyBreathTests */ = {
@@ -348,8 +348,8 @@
 			name = TheDailyBreathClip;
 			packageProductDependencies = (
 			);
-			productName = "The Daily Breath Clip";
-			productReference = 100000000000000000000016 /* The Daily Breath Clip.app */;
+			productName = "The Day Breath Clip";
+			productReference = 100000000000000000000016 /* The Day Breath Clip.app */;
 			productType = "com.apple.product-type.application.on-demand-install-capable";
 		};
 		444444444444444444444444 /* DailyBreathWidget */ = {
@@ -367,8 +367,8 @@
 			name = DailyBreathWidget;
 			packageProductDependencies = (
 			);
-			productName = "Daily Breath Widget";
-			productReference = 100000000000000000000032 /* Daily Breath Widget.appex */;
+			productName = "The Day Breath Widget";
+			productReference = 100000000000000000000032 /* The Day Breath Widget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */

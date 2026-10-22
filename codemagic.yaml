@@ -294,7 +294,11 @@ workflows:
         script: |
           xcode-project build-ipa \
             --project "frontend/IOS/DailyBreathApple/TheDailyBreath.xcodeproj" \
-            --scheme "The Daily Breath"
+            --scheme "The Daily Breath" || {
+              echo "=== ARCHIVE FAILED: DUMPING XCODEBUILD LOGS ==="
+              cat /tmp/xcodebuild_logs/*.log 2>/dev/null | tail -n 120
+              exit 1
+            }
     artifacts:
       - build/ios/ipa/*.ipa
       - frontend/IOS/DailyBreathApple/build/ios/ipa/*.ipa
