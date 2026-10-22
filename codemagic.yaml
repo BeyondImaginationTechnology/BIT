@@ -363,6 +363,11 @@ workflows:
       - name: Add Certificates to Keychain
         script: |
           keychain add-certificates
+      - name: Generate Xcode project
+        script: |
+          set -euo pipefail
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate
       - name: Configure signing profiles
         script: |
           set -euo pipefail
