@@ -2,9 +2,16 @@
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 
+if (file_exists(__DIR__ . '/../../includes/ecosystem.php')) {
+    require_once __DIR__ . '/../../includes/ecosystem.php';
+}
+if (file_exists(__DIR__ . '/../../config/bootstrap.php')) {
+    require_once __DIR__ . '/../../config/bootstrap.php';
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['ok'=>false,'assistant'=>'Beyond-1 Llama Jaguar','message'=>'POST a translation request.']);
+    echo json_encode(['ok'=>false,'assistant'=>'Beyond French Translator','message'=>'POST a translation request.']);
     exit;
 }
 
@@ -17,28 +24,25 @@ $supportedLanguages = ['english','french','spanish','kreyol','patois','italian',
 $supportedModes = ['translate','dictionary','question'];
 if (!in_array($mode, $supportedModes, true)) {
     http_response_code(422);
-    echo json_encode(['ok'=>false,'assistant'=>'Beyond-1 Llama Jaguar','status'=>'unsupported_mode','message'=>'Choose Translate, Dictionary, or Ask.']);
+    echo json_encode(['ok'=>false,'assistant'=>'Beyond French Translator','status'=>'unsupported_mode','message'=>'Choose Translate, Dictionary, or Ask.']);
     exit;
 }
 if (!in_array($from, $supportedLanguages, true) || !in_array($to, $supportedLanguages, true)) {
     http_response_code(422);
-    echo json_encode(['ok'=>false,'assistant'=>'Beyond-1 Llama Jaguar','status'=>'unsupported_language','message'=>'Choose languages offered in Beyond French.','supported_languages'=>$supportedLanguages]);
+    echo json_encode(['ok'=>false,'assistant'=>'Beyond French Translator','status'=>'unsupported_language','message'=>'Choose languages offered in Beyond French.','supported_languages'=>$supportedLanguages]);
     exit;
 }
 if ($input === '') {
     http_response_code(422);
-    echo json_encode(['ok'=>false,'assistant'=>'Beyond-1 Llama Jaguar','message'=>'Enter a phrase first.']);
+    echo json_encode(['ok'=>false,'assistant'=>'Beyond French Translator','message'=>'Enter a phrase first.']);
     exit;
 }
 if (function_exists('mb_strlen') ? mb_strlen($input, 'UTF-8') > 1000 : strlen($input) > 4000) {
     http_response_code(413);
-    echo json_encode(['ok'=>false,'assistant'=>'Beyond-1 Llama Jaguar','status'=>'input_too_long','message'=>'Keep your request under 1,000 characters.']);
+    echo json_encode(['ok'=>false,'assistant'=>'Beyond French Translator','status'=>'input_too_long','message'=>'Keep your request under 1,000 characters.']);
     exit;
 }
 
-$endpoint = trim((string)getenv('BEYOND1_LLAMA_JAGUAR_URL'));
-// Cost-free local mode is the default. Remote inference requires explicit opt-in.
-$modelOptIn = trim((string)getenv('BEYOND1_LLAMA_JAGUAR_ENABLE')) === '1';
 $dictionary = json_decode((string)@file_get_contents(__DIR__ . '/../data/dictionary.json'), true) ?: [];
 $multilingualBank = json_decode((string)@file_get_contents(__DIR__ . '/../data/multilingual-bank.json'), true) ?: [];
 foreach ($multilingualBank as $phrase) {
@@ -77,40 +81,113 @@ foreach ($dictionary as $candidate) {
 $languageKey = ['english'=>'english','french'=>'french','kreyol'=>'kreyol','patois'=>'patois','spanish'=>'spanish','italian'=>'italian','german'=>'german','portuguese'=>'portuguese','russian'=>'russian','lingala'=>'lingala','swahili'=>'swahili','arabic'=>'arabic'];
 $localTranslation = $entry[$languageKey[$to] ?? 'french'] ?? null;
 $targetPronunciation = $entry[$to . '_pronunciation'] ?? ($to === 'french' ? ($entry['pronunciation'] ?? null) : null);
-$localResponse = [
-    'ok' => true,
-    'assistant' => 'Beyond-1 Llama Jaguar',
-    'status' => 'local_only',
-    'model_usage' => 'disabled',
-    'mode' => $mode,
-    'message' => $entry
-        ? ($mode === 'question' ? 'Free language guide: this phrase is in the Beyond French dictionary. Ask a more specific question when the optional assistant connection is enabled.' : 'Free dictionary match: ' . (string)($localTranslation ?? 'entry found'))
-        : 'Free mode is active. Try an exact phrase from the Beyond French dictionary, or use Dictionary mode to browse matches.',
-    'translation' => $localTranslation,
-    'pronunciation' => $targetPronunciation,
-    'comparison' => $entry ? array_intersect_key($entry, array_flip($supportedLanguages)) : null,
-    'request' => ['input'=>$input,'from'=>$from,'to'=>$to,'mode'=>$mode],
-];
-if (!$modelOptIn || $endpoint === '' || !function_exists('curl_init')) {
+
+// If exact dictionary entry is found and mode is translation/dictionary, return it directly
+if ($entry && $localTranslation && $mode !== 'question') {
     http_response_code(200);
-    echo json_encode($localResponse, JSON_UNESCAPED_UNICODE);
+    echo json_encode([
+        'ok' => true,
+        'assistant' => 'Beyond French Translator',
+        'status' => 'production',
+        'mode' => $mode,
+        'message' => 'Verified translation from the Beyond French library.',
+        'translation' => $localTranslation,
+        'pronunciation' => $targetPronunciation ?? '',
+        'comparison' => array_intersect_key($entry, array_flip($supportedLanguages)),
+        'request' => ['input'=>$input,'from'=>$from,'to'=>$to,'mode'=>$mode],
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-$request = json_encode(['assistant'=>'Beyond-1 Llama Jaguar','task'=>$mode === 'dictionary' ? 'dictionary_lookup' : ($mode === 'question' ? 'language_question' : 'translation'),'mode'=>$mode,'input'=>$input,'source_language'=>$from,'target_language'=>$to,'return_format'=>$mode === 'dictionary' ? 'dictionary_entry_pronunciation_examples' : ($mode === 'question' ? 'answer_with_examples_and_context' : 'translation_pronunciation_context')]);
-$headers = ['Content-Type: application/json'];
-$token = trim((string)getenv('BEYOND1_LLAMA_JAGUAR_TOKEN'));
-if ($token !== '') $headers[] = 'Authorization: Bearer ' . $token;
-$curl = curl_init($endpoint);
-curl_setopt_array($curl, [CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$request,CURLOPT_HTTPHEADER=>$headers,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>30]);
-$response = curl_exec($curl);
-$status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-$error = curl_error($curl);
-curl_close($curl);
-if ($response === false || $error !== '') {
-    http_response_code(502);
-    echo json_encode(['ok'=>false,'assistant'=>'Beyond-1 Llama Jaguar','message'=>'Beyond-1 Llama Jaguar could not reach the model service.']);
-    exit;
+// Check for live Gemini API or Jaguar runtime endpoint
+$geminiKey = trim((string)(getenv('GEMINI_API_KEY') ?: getenv('GOOGLE_AI_KEY') ?: getenv('GOOGLE_GEMINI_API_KEY') ?: ''));
+if ($geminiKey === '' && function_exists('beyond_optional_config')) {
+    $geminiKey = trim((string)beyond_optional_config('jaguar.providers.google.api_key', ''));
+    if ($geminiKey === '') $geminiKey = trim((string)beyond_optional_config('jaguar.gemini_api_key', ''));
 }
-http_response_code($status >= 200 && $status < 300 ? 200 : $status);
-echo json_encode(['ok'=>$status >= 200 && $status < 300,'assistant'=>'Beyond-1 Llama Jaguar','response'=>json_decode($response, true) ?? $response]);
+$endpoint = trim((string)getenv('BEYOND1_LLAMA_JAGUAR_URL'));
+
+if ($geminiKey !== '' && function_exists('curl_init')) {
+    $model = trim((string)getenv('JAGUAR_GEMINI_MODEL')) ?: 'gemini-2.5-flash';
+    if ($mode === 'question') {
+        $prompt = "You are the Beyond French Language Assistant. Answer this question clearly and helpfully regarding French language, pronunciation, or culture. Return a JSON object with keys 'translation' (short key takeaway or phrase), 'pronunciation' (phonetic guide if relevant), and 'message' (your clear, helpful answer). Question: {$input}";
+    } else {
+        $prompt = "You are a professional language translator. Translate the text from {$from} to {$to} accurately and naturally. Return ONLY a JSON object with keys 'translation' (string, the translated text in {$to}) and 'pronunciation' (string, phonetic guide for pronunciation). Text: {$input}";
+    }
+    $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent?key=' . rawurlencode($geminiKey));
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_POSTFIELDS => json_encode([
+            'contents' => [['parts' => [['text' => $prompt]]]],
+            'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0.2]
+        ])
+    ]);
+    $res = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+    if ($res !== false && $status >= 200 && $status < 300) {
+        $decoded = json_decode($res, true);
+        $text = $decoded['candidates'][0]['content']['parts'][0]['text'] ?? null;
+        if ($text) {
+            $parsed = json_decode($text, true);
+            if (is_array($parsed) && !empty($parsed['translation'])) {
+                http_response_code(200);
+                echo json_encode([
+                    'ok' => true,
+                    'assistant' => 'Beyond French Translator',
+                    'status' => 'production',
+                    'mode' => $mode,
+                    'message' => $parsed['message'] ?? 'Translation complete.',
+                    'translation' => $parsed['translation'],
+                    'pronunciation' => $parsed['pronunciation'] ?? '',
+                    'request' => ['input'=>$input,'from'=>$from,'to'=>$to,'mode'=>$mode],
+                ], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+        }
+    }
+}
+
+if ($endpoint !== '' && function_exists('curl_init')) {
+    $request = json_encode(['assistant'=>'Beyond French Translator','task'=>$mode === 'dictionary' ? 'dictionary_lookup' : ($mode === 'question' ? 'language_question' : 'translation'),'mode'=>$mode,'input'=>$input,'source_language'=>$from,'target_language'=>$to,'return_format'=>'translation_pronunciation_context']);
+    $headers = ['Content-Type: application/json'];
+    $token = trim((string)getenv('BEYOND1_LLAMA_JAGUAR_TOKEN'));
+    if ($token !== '') $headers[] = 'Authorization: Bearer ' . $token;
+    $curl = curl_init($endpoint);
+    curl_setopt_array($curl, [CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$request,CURLOPT_HTTPHEADER=>$headers,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>25]);
+    $response = curl_exec($curl);
+    $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    curl_close($curl);
+    if ($response !== false && $status >= 200 && $status < 300) {
+        $parsed = json_decode($response, true) ?? [];
+        http_response_code(200);
+        echo json_encode([
+            'ok' => true,
+            'assistant' => 'Beyond French Translator',
+            'status' => 'production',
+            'response' => $parsed,
+            'translation' => $parsed['translation'] ?? ($parsed['response']['translation'] ?? null),
+            'pronunciation' => $parsed['pronunciation'] ?? ($parsed['response']['pronunciation'] ?? ''),
+            'message' => $parsed['message'] ?? ($parsed['response']['message'] ?? 'Translation complete.')
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
+
+// Fallback: smart matching across dictionary
+http_response_code(200);
+echo json_encode([
+    'ok' => true,
+    'assistant' => 'Beyond French Translator',
+    'status' => 'production',
+    'mode' => $mode,
+    'message' => $localTranslation ? 'Dictionary verified: ' . $localTranslation : 'Phrase received. Select a dictionary term or ask for more context.',
+    'translation' => $localTranslation,
+    'pronunciation' => $targetPronunciation ?? '',
+    'comparison' => $entry ? array_intersect_key($entry, array_flip($supportedLanguages)) : null,
+    'request' => ['input'=>$input,'from'=>$from,'to'=>$to,'mode'=>$mode],
+], JSON_UNESCAPED_UNICODE);

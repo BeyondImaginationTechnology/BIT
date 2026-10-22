@@ -107,6 +107,34 @@ struct DictionaryWord: Codable, Identifiable, Hashable {
         case .patois: patois
         }
     }
+
+    static let fallback: [DictionaryWord] = [
+        DictionaryWord(english: "hello", french: "bonjour", pronunciation: "bohn-zhoor", spanish: "hola", kreyol: "bonjou", patois: "wah gwaan", type: "greeting"),
+        DictionaryWord(english: "good morning", french: "bonjour", pronunciation: "bohn-zhoor", spanish: "buenos días", kreyol: "bonjou", patois: "mawnin", type: "greeting"),
+        DictionaryWord(english: "good evening", french: "bonsoir", pronunciation: "bohn-swahr", spanish: "buenas tardes", kreyol: "bonswa", patois: "good evening", type: "greeting"),
+        DictionaryWord(english: "goodbye", french: "au revoir", pronunciation: "oh ruh-vwahr", spanish: "adiós", kreyol: "orevwa", patois: "likkle more", type: "greeting"),
+        DictionaryWord(english: "please", french: "s'il vous plaît", pronunciation: "seel voo pleh", spanish: "por favor", kreyol: "tanpri", patois: "beg yuh", type: "courtesy"),
+        DictionaryWord(english: "thank you", french: "merci", pronunciation: "mehr-see", spanish: "gracias", kreyol: "mèsi", patois: "tanks", type: "courtesy"),
+        DictionaryWord(english: "thank you very much", french: "merci beaucoup", pronunciation: "mehr-see boh-koo", spanish: "muchas gracias", kreyol: "mèsi anpil", patois: "nuff thanks", type: "courtesy"),
+        DictionaryWord(english: "you're welcome", french: "de rien", pronunciation: "duh ryehn", spanish: "de nada", kreyol: "pa gen pwoblèm", patois: "no problem", type: "courtesy"),
+        DictionaryWord(english: "yes", french: "oui", pronunciation: "wee", spanish: "sí", kreyol: "wi", patois: "yeah man", type: "conversation"),
+        DictionaryWord(english: "no", french: "non", pronunciation: "nohn", spanish: "no", kreyol: "non", patois: "no", type: "conversation"),
+        DictionaryWord(english: "how are you?", french: "comment allez-vous ?", pronunciation: "koh-mahn tah-lay voo", spanish: "¿cómo está?", kreyol: "kòman ou ye?", patois: "how yuh doin?", type: "conversation"),
+        DictionaryWord(english: "I am fine", french: "je vais bien", pronunciation: "zhuh vay byehn", spanish: "estoy bien", kreyol: "mwen byen", patois: "mi deh yah", type: "conversation"),
+        DictionaryWord(english: "excuse me", french: "excusez-moi", pronunciation: "ehk-skew-zay mwah", spanish: "disculpe", kreyol: "eskize m", patois: "excuse mi", type: "courtesy"),
+        DictionaryWord(english: "sorry", french: "pardon", pronunciation: "pahr-dohn", spanish: "perdón", kreyol: "padon", patois: "sorry", type: "courtesy"),
+        DictionaryWord(english: "where is the hotel?", french: "où est l'hôtel ?", pronunciation: "oo ay loh-tehl", spanish: "¿dónde está el hotel?", kreyol: "kote otèl la ye?", patois: "weh di hotel deh?", type: "travel"),
+        DictionaryWord(english: "where is the station?", french: "où est la gare ?", pronunciation: "oo ay lah gahr", spanish: "¿dónde está la estación?", kreyol: "kote estasyon an ye?", patois: "weh di station deh?", type: "travel"),
+        DictionaryWord(english: "water", french: "eau", pronunciation: "oh", spanish: "agua", kreyol: "dlo", patois: "wata", type: "food"),
+        DictionaryWord(english: "bread", french: "pain", pronunciation: "pahn", spanish: "pan", kreyol: "pen", patois: "bread", type: "food"),
+        DictionaryWord(english: "coffee", french: "café", pronunciation: "kah-fay", spanish: "café", kreyol: "kafe", patois: "coffee", type: "food"),
+        DictionaryWord(english: "the bill, please", french: "l'addition, s'il vous plaît", pronunciation: "lah-dee-syohn seel voo pleh", spanish: "la cuenta, por favor", kreyol: "admisyon an, tanpri", patois: "di bill, please", type: "food"),
+        DictionaryWord(english: "one", french: "un", pronunciation: "uhn", spanish: "uno", kreyol: "youn", patois: "one", type: "numbers"),
+        DictionaryWord(english: "two", french: "deux", pronunciation: "duh", spanish: "dos", kreyol: "de", patois: "two", type: "numbers"),
+        DictionaryWord(english: "three", french: "trois", pronunciation: "trwah", spanish: "tres", kreyol: "twa", patois: "three", type: "numbers"),
+        DictionaryWord(english: "four", french: "quatre", pronunciation: "kahtr", spanish: "cuatro", kreyol: "kat", patois: "four", type: "numbers"),
+        DictionaryWord(english: "five", french: "cinq", pronunciation: "sank", spanish: "cinco", kreyol: "senk", patois: "five", type: "numbers")
+    ]
 }
 
 enum DictionaryAudioLanguage: Equatable {

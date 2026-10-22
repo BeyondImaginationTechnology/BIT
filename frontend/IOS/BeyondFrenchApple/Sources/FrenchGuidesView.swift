@@ -15,6 +15,15 @@ enum FrenchGuide: String, CaseIterable, Identifiable {
         }
     }
 
+    var flag: String {
+        switch self {
+        case .louis: "🇫🇷"
+        case .irie: "🇯🇲"
+        case .jazzy: "🇭🇹"
+        case .pablo: "🇪🇸"
+        }
+    }
+
     func imageName(borderless: Bool = false) -> String {
         borderless ? "Home\(name)" : "Guide\(name)"
     }
@@ -67,15 +76,16 @@ struct FrenchGuidesView: View {
     }
 
     private func guideCard(_ guide: FrenchGuide) -> some View {
-        VStack(spacing: 5) {
-                Image(guide.imageName(borderless: borderless))
-                    .resizable()
-                .scaledToFit()
-                .frame(height: 74)
-                .frame(maxWidth: .infinity)
-                .clipped()
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .accessibilityHidden(true)
+        VStack(spacing: 6) {
+            ZStack {
+                Circle()
+                    .fill(selectedGuide == guide ? Color.blue.opacity(0.24) : Color.white.opacity(0.08))
+                    .frame(width: 46, height: 46)
+                Text(guide.flag)
+                    .font(.system(size: 24))
+            }
+            .frame(height: 48)
+            .accessibilityHidden(true)
             Text(guide.name)
                 .font(.caption.weight(.bold))
                 .lineLimit(1)
@@ -86,7 +96,8 @@ struct FrenchGuidesView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, alignment: .top)
-        .padding(3)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
         .background(selectedGuide == guide ? Color.white.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(selectedGuide == guide ? Color.yellow : .clear, lineWidth: 2))
         .contentShape(Rectangle())

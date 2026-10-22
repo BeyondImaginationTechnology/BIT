@@ -44,11 +44,17 @@ struct MoreView: View {
                 .padding(18)
                 .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 20))
 
-                NavigationLink { FrenchQuestHubView() } label: {
-                    Label("French Quest", systemImage: "map.fill")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(18)
-                        .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 18))
+                Link(destination: URL(string: "https://beyondimagination.co.technology/beyond-french/quest.php")!) {
+                    HStack {
+                        Label("French Quest", systemImage: "map.fill")
+                        Spacer()
+                        Image(systemName: "arrow.up.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(18)
+                    .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 18))
                 }
                 .buttonStyle(.plain)
 

@@ -34,64 +34,22 @@ struct FrenchHomeView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
+                    NavigationLink { TodayView() } label: {
+                        Text("Translations & culture note")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .foregroundStyle(.secondary)
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 24))
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Learn French with four guides")
-                        .font(.title3.weight(.black))
-                    Text("Louis, Irie, Jazzy, and Pablo bring different voices and cultures to the same French lesson.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    FrenchGuidesView(borderless: true)
-                }
-
-                NavigationLink { AcademyView() } label: {
-                    HomeActionCard(title: "Academy", subtitle: "Choose your difficulty and follow a lesson path", symbol: "graduationcap.fill", color: store.appTheme.accent)
-                }
-                NavigationLink { TodayView() } label: {
-                    HomeActionCard(title: "Explore today's phrase", subtitle: "Meaning, pronunciation, and cultural bridges", symbol: "sun.max.fill", color: .yellow)
-                }
-                NavigationLink { FrenchQuestHubView() } label: {
-                    HomeActionCard(title: "French Quest", subtitle: "Trivia and challenges", symbol: "map.fill", color: .pink)
-                }
-                NavigationLink { FrenchSettingsView() } label: {
-                    HomeActionCard(title: "Settings", subtitle: "Appearance", symbol: "gearshape.fill", color: .purple)
-                }
             }
             .padding(20)
         }
         .background(store.appTheme.appBackground.ignoresSafeArea())
         .navigationTitle("Beyond French")
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-private struct HomeActionCard: View {
-    let title: String
-    let subtitle: String
-    let symbol: String
-    let color: Color
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: symbol)
-                .font(.title2.weight(.black))
-                .foregroundStyle(color)
-                .frame(width: 40)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline.weight(.black))
-                Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 4)
-            Image(systemName: "chevron.right").foregroundStyle(.secondary)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 18))
-        .foregroundStyle(.white)
     }
 }
 
@@ -110,17 +68,5 @@ struct FrenchQuestHubView: View {
         .scrollContentBackground(.hidden)
         .background(store.appTheme.appBackground.ignoresSafeArea())
         .navigationTitle("French Quest")
-    }
-}
-
-private struct FrenchSettingsView: View {
-    @EnvironmentObject private var store: AppStore
-
-    var body: some View {
-        ScrollView {
-            ThemePicker().padding()
-        }
-        .background(store.appTheme.appBackground.ignoresSafeArea())
-        .navigationTitle("Settings")
     }
 }

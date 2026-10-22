@@ -69,7 +69,7 @@ private enum PremiumVoiceError: LocalizedError {
 @MainActor
 final class AppStore: ObservableObject {
     @Published private(set) var lesson = FrenchLesson.fallback
-    @Published private(set) var dictionary: [DictionaryWord] = []
+    @Published private(set) var dictionary: [DictionaryWord] = DictionaryWord.fallback
     @Published private(set) var academy = AcademyCatalog.fallback
     @Published private(set) var completedLessonIDs: Set<String> = []
     @Published private(set) var completedDailyLessonIDs: Set<Int> = []
@@ -79,6 +79,13 @@ final class AppStore: ObservableObject {
     @Published private(set) var statusMessage = "Daily lesson"
     @Published var appTheme = AppTheme.classic {
         didSet { UserDefaults.standard.set(appTheme.rawValue, forKey: themeKey) }
+    }
+
+    init() {
+        loadDictionary()
+        loadAcademy()
+        loadProgress()
+        loadTheme()
     }
 
     private let endpoint = URL(string: "https://beyondimagination.co.technology/beyond-french/api/today.php")!
@@ -452,10 +459,31 @@ final class AppStore: ObservableObject {
     }
 
     private func loadDictionary() {
-        guard let url = Bundle.main.url(forResource: "dictionary", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let words = try? JSONDecoder().decode([DictionaryWord].self, from: data) else { return }
-        dictionary = words
+        let bundles = [Bundle.main, Bundle(for: AppStore.self)]
+        var fileData: Data?
+        for bundle in bundles {
+            if let url = bundle.url(forResource: "dictionary", withExtension: "json") ??
+                         bundle.url(forResource: "dictionary", withExtension: "json", subdirectory: "Resources") {
+                if let data = try? Data(contentsOf: url) {
+                    fileData = data
+                    break
+                }
+            }
+        }
+        guard let data = fileData else {
+            if dictionary.isEmpty { dictionary = DictionaryWord.fallback }
+            return
+        }
+        do {
+            let words = try JSONDecoder().decode([DictionaryWord].self, from: data)
+            if !words.isEmpty {
+                dictionary = words
+            } else if dictionary.isEmpty {
+                dictionary = DictionaryWord.fallback
+            }
+        } catch {
+            if dictionary.isEmpty { dictionary = DictionaryWord.fallback }
+        }
     }
 
     private func loadAcademy() {

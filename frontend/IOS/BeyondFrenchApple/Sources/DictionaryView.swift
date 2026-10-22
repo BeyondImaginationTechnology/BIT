@@ -54,7 +54,11 @@ struct DictionaryView: View {
         .searchable(text: $query, prompt: "Search every language")
         .overlay {
             if results.isEmpty {
-                ContentUnavailableView.search(text: query)
+                if query.isEmpty {
+                    ContentUnavailableView("Dictionary", systemImage: "book.closed", description: Text("No words found for this category."))
+                } else {
+                    ContentUnavailableView.search(text: query)
+                }
             }
         }
     }

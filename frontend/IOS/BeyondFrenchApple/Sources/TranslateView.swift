@@ -25,6 +25,7 @@ private enum SourceLanguage: String, CaseIterable, Identifiable {
 
 struct TranslateView: View {
     @EnvironmentObject private var store: AppStore
+    @FocusState private var isInputFocused: Bool
     @State private var mode: TranslateMode = .translate
     @State private var source: SourceLanguage = .english
     @State private var input = ""
@@ -70,6 +71,7 @@ struct TranslateView: View {
                     .tracking(1.4)
                     .foregroundStyle(store.appTheme.accent)
                 TextEditor(text: $input)
+                    .focused($isInputFocused)
                     .frame(minHeight: 140)
                     .scrollContentBackground(.hidden)
                     .padding(12)
@@ -77,6 +79,7 @@ struct TranslateView: View {
                     .accessibilityLabel(mode == .translate ? "Phrase to translate" : "French language question")
 
                 Button {
+                    isInputFocused = false
                     Task { await submit() }
                 } label: {
                     HStack {
@@ -113,12 +116,23 @@ struct TranslateView: View {
             }
             .padding(20)
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(store.appTheme.appBackground.ignoresSafeArea())
         .navigationTitle("Translate")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    isInputFocused = false
+                }
+                .fontWeight(.semibold)
+            }
+        }
     }
 
     private func submit() async {
+        isInputFocused = false
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         isLoading = true
