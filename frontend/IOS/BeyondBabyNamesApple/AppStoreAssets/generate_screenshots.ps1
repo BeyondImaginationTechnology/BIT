@@ -5,6 +5,9 @@ $iconPath = Join-Path $root "Resources\Assets.xcassets\AppIcon.appiconset\AppIco
 $hasIcon = Test-Path $iconPath
 
 $devices = @(
+    @{ Name = "iPhone-6.3"; Width = 1206; Height = 2622; PhoneX = 135; PhoneY = 690; PhoneW = 936; PhoneH = 1840 },
+    @{ Name = "iPhone-6.1"; Width = 1179; Height = 2556; PhoneX = 130; PhoneY = 670; PhoneW = 919; PhoneH = 1800 },
+    @{ Name = "iPhone-6.9"; Width = 1320; Height = 2868; PhoneX = 150; PhoneY = 760; PhoneW = 1020; PhoneH = 2000 },
     @{ Name = "iPhone-6.7"; Width = 1290; Height = 2796; PhoneX = 145; PhoneY = 740; PhoneW = 1000; PhoneH = 1950 },
     @{ Name = "iPhone-6.5"; Width = 1242; Height = 2688; PhoneX = 121; PhoneY = 700; PhoneW = 1000; PhoneH = 1900 },
     @{ Name = "iPad-13";    Width = 2048; Height = 2732; PhoneX = 424; PhoneY = 720; PhoneW = 1200; PhoneH = 1900 }
