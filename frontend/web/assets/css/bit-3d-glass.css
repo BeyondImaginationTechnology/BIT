@@ -1,0 +1,671 @@
+/**
+ * BIT Ecosystem - 3D Glassmorphism Master Design System
+ * Beyond Imagination Technology
+ * Version 1.0.0 (2026)
+ */
+
+:root {
+  /* 3D Glass Core Variables (Dark / Default) */
+  --bit-glass-bg: rgba(14, 20, 36, 0.62);
+  --bit-glass-bg-subtle: rgba(255, 255, 255, 0.04);
+  --bit-glass-bg-elevated: rgba(22, 30, 52, 0.74);
+  --bit-glass-border: rgba(255, 255, 255, 0.16);
+  --bit-glass-border-highlight: rgba(255, 255, 255, 0.32);
+  --bit-glass-specular-top: rgba(255, 255, 255, 0.38);
+  --bit-glass-specular-bottom: rgba(0, 0, 0, 0.42);
+  --bit-glass-bevel: inset 0 1.5px 1px 0 var(--bit-glass-specular-top), inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom);
+  --bit-glass-shadow-soft: 0 10px 30px -5px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --bit-glass-shadow-deep: 0 24px 60px -10px rgba(0, 0, 0, 0.65), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --bit-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 40%, transparent 60%);
+  --bit-glass-blur: 18px;
+  --bit-glass-blur-heavy: 28px;
+}
+
+/* Light Theme Adaptations */
+html[data-theme="light"] {
+  --bit-glass-bg: rgba(255, 255, 255, 0.72);
+  --bit-glass-bg-subtle: rgba(255, 255, 255, 0.45);
+  --bit-glass-bg-elevated: rgba(255, 255, 255, 0.88);
+  --bit-glass-border: rgba(30, 40, 70, 0.14);
+  --bit-glass-border-highlight: rgba(255, 255, 255, 0.85);
+  --bit-glass-specular-top: rgba(255, 255, 255, 0.95);
+  --bit-glass-specular-bottom: rgba(40, 50, 80, 0.15);
+  --bit-glass-bevel: inset 0 1.5px 1.5px 0 var(--bit-glass-specular-top), inset 0 -1px 2px 0 var(--bit-glass-specular-bottom);
+  --bit-glass-shadow-soft: 0 10px 28px -5px rgba(45, 55, 90, 0.12), 0 3px 8px rgba(45, 55, 90, 0.08);
+  --bit-glass-shadow-deep: 0 20px 48px -8px rgba(45, 55, 90, 0.16), 0 6px 18px rgba(45, 55, 90, 0.09);
+  --bit-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.1) 40%, transparent 60%);
+}
+
+/* Sunset Theme Adaptations */
+html[data-theme="sunset"] {
+  --bit-glass-bg: rgba(58, 24, 52, 0.65);
+  --bit-glass-bg-subtle: rgba(255, 180, 160, 0.07);
+  --bit-glass-bg-elevated: rgba(78, 30, 68, 0.78);
+  --bit-glass-border: rgba(255, 195, 180, 0.22);
+  --bit-glass-border-highlight: rgba(255, 220, 205, 0.45);
+  --bit-glass-specular-top: rgba(255, 225, 210, 0.42);
+  --bit-glass-specular-bottom: rgba(28, 10, 24, 0.55);
+}
+
+/* Ocean Theme Adaptations */
+html[data-theme="ocean"] {
+  --bit-glass-bg: rgba(10, 36, 56, 0.65);
+  --bit-glass-bg-subtle: rgba(96, 225, 194, 0.06);
+  --bit-glass-bg-elevated: rgba(14, 48, 72, 0.78);
+  --bit-glass-border: rgba(96, 225, 194, 0.24);
+  --bit-glass-border-highlight: rgba(160, 245, 225, 0.45);
+  --bit-glass-specular-top: rgba(190, 250, 240, 0.45);
+  --bit-glass-specular-bottom: rgba(3, 18, 28, 0.6);
+}
+
+/* Forest Theme Adaptations */
+html[data-theme="forest"] {
+  --bit-glass-bg: rgba(18, 36, 26, 0.68);
+  --bit-glass-bg-subtle: rgba(140, 220, 160, 0.06);
+  --bit-glass-bg-elevated: rgba(24, 48, 34, 0.8);
+  --bit-glass-border: rgba(140, 220, 160, 0.22);
+  --bit-glass-border-highlight: rgba(180, 245, 195, 0.42);
+  --bit-glass-specular-top: rgba(200, 255, 215, 0.42);
+  --bit-glass-specular-bottom: rgba(5, 18, 10, 0.6);
+}
+
+/* Fall Theme Adaptations */
+html[data-theme="fall"] {
+  --bit-glass-bg: rgba(246, 239, 230, 0.65);
+  --bit-glass-bg-subtle: rgba(196, 106, 45, 0.06);
+  --bit-glass-bg-elevated: rgba(255, 248, 238, 0.82);
+  --bit-glass-border: rgba(110, 65, 35, 0.18);
+  --bit-glass-border-highlight: rgba(255, 245, 230, 0.7);
+  --bit-glass-specular-top: rgba(255, 255, 255, 0.85);
+  --bit-glass-specular-bottom: rgba(70, 40, 20, 0.16);
+}
+
+/* ==========================================================================
+   1. NAVIGATION & TOPBAR (Floating 3D Glass Bar)
+   ========================================================================== */
+
+.top.site-header,
+.topbar {
+  position: sticky;
+  top: 10px;
+  z-index: 99;
+  backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(190%);
+  background: var(--bit-glass-bg);
+  border: 1px solid var(--bit-glass-border);
+  border-top: 1px solid var(--bit-glass-border-highlight);
+  border-radius: 20px;
+  box-shadow: var(--bit-glass-bevel), var(--bit-glass-shadow-soft);
+  margin: 10px auto 18px;
+  padding: 10px 24px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, background 0.25s ease;
+}
+
+/* ==========================================================================
+   2. 3D GLASS BUTTONS & CONTROLS
+   ========================================================================== */
+
+.primary,
+.ghost,
+.bos-btn,
+.login-btn,
+.explore,
+.home-live-button,
+.home-jaguar__send,
+.theme-toggle,
+.locale-picker select,
+.currency-picker,
+.menu-toggle {
+  position: relative;
+  isolation: isolate;
+  backdrop-filter: blur(var(--bit-glass-blur)) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur)) saturate(170%);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+              border-color 0.2s ease,
+              background 0.2s ease,
+              filter 0.2s ease !important;
+}
+
+/* Primary 3D Beveled Glass Action */
+.primary,
+.bos-btn:not(.secondary),
+.home-jaguar__send {
+  background: linear-gradient(135deg, rgba(160, 115, 255, 0.88) 0%, rgba(100, 65, 235, 0.85) 50%, rgba(65, 30, 190, 0.88) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  border-top-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 3px 0 rgba(0, 0, 0, 0.4),
+    0 10px 24px -4px rgba(115, 75, 255, 0.45),
+    0 3px 6px rgba(0, 0, 0, 0.2) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.primary:hover,
+.bos-btn:not(.secondary):hover,
+.home-jaguar__send:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-top-color: #ffffff !important;
+  box-shadow:
+    inset 0 2px 2px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -2px 3px 0 rgba(0, 0, 0, 0.35),
+    0 16px 36px -4px rgba(125, 85, 255, 0.6),
+    0 5px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+.primary:active,
+.bos-btn:not(.secondary):active,
+.home-jaguar__send:active {
+  transform: translateY(1.5px) scale(0.985);
+  box-shadow:
+    inset 0 2px 5px 0 rgba(0, 0, 0, 0.55),
+    0 4px 10px rgba(100, 65, 235, 0.3) !important;
+}
+
+/* Secondary 3D Glass / Ghost Buttons */
+.ghost,
+.login-btn,
+.explore,
+.bos-btn.secondary {
+  background: var(--bit-glass-bg) !important;
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top-color: var(--bit-glass-border-highlight) !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 var(--bit-glass-specular-top),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    0 6px 18px -3px rgba(0, 0, 0, 0.28) !important;
+}
+
+.ghost:hover,
+.login-btn:hover,
+.explore:hover,
+.bos-btn.secondary:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: var(--bit-glass-border-highlight) !important;
+  background: var(--bit-glass-bg-elevated) !important;
+  box-shadow:
+    inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    0 12px 26px -4px rgba(0, 0, 0, 0.38) !important;
+}
+
+.ghost:active,
+.login-btn:active,
+.explore:active,
+.bos-btn.secondary:active {
+  transform: translateY(1.5px) scale(0.985);
+  box-shadow:
+    inset 0 2px 4px 0 rgba(0, 0, 0, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Glass Floating Pills: Theme, Locale, Currency */
+.theme-toggle,
+.locale-picker select,
+.currency-picker {
+  background: var(--bit-glass-bg) !important;
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top-color: var(--bit-glass-border-highlight) !important;
+  box-shadow:
+    inset 0 1px 1px 0 var(--bit-glass-specular-top),
+    inset 0 -1px 2px 0 var(--bit-glass-specular-bottom),
+    0 6px 16px -4px rgba(0, 0, 0, 0.25) !important;
+}
+
+.theme-toggle:hover,
+.locale-picker select:hover,
+.currency-picker:hover {
+  transform: translateY(-2px) scale(1.05);
+  border-color: var(--bit-glass-border-highlight) !important;
+  background: var(--bit-glass-bg-elevated) !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 2px 0 var(--bit-glass-specular-bottom),
+    0 10px 22px -4px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* ==========================================================================
+   3. 3D GLASS WORLDS & ECOSYSTEM CARDS
+   ========================================================================== */
+
+.world {
+  position: relative;
+  isolation: isolate;
+  backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--bit-glass-border)) !important;
+  border-top: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--bit-glass-border-highlight)) !important;
+  border-radius: 26px !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 color-mix(in srgb, var(--accent) 30%, var(--bit-glass-specular-top)),
+    inset 0 -2px 3px 0 var(--bit-glass-specular-bottom),
+    0 24px 60px -15px rgba(0, 0, 0, 0.55),
+    0 0 45px -10px color-mix(in srgb, var(--accent) 22%, transparent) !important;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease;
+}
+
+.world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--bit-glass-sheen);
+  opacity: 0.7;
+  border-radius: inherit;
+  z-index: 0;
+}
+
+.world:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 2px 1.5px 0 color-mix(in srgb, var(--accent) 45%, #ffffff),
+    inset 0 -2px 3px 0 var(--bit-glass-specular-bottom),
+    0 32px 75px -15px rgba(0, 0, 0, 0.65),
+    0 0 65px -8px color-mix(in srgb, var(--accent) 35%, transparent) !important;
+}
+
+/* 3D Glass App Tiles within Worlds */
+.app {
+  position: relative;
+  isolation: isolate;
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  background: var(--bit-glass-bg) !important;
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top: 1px solid var(--bit-glass-border-highlight) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 var(--bit-glass-specular-top),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    0 10px 24px -5px rgba(0, 0, 0, 0.38) !important;
+  transform: perspective(600px) translateZ(0);
+  transition: transform 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+              box-shadow 0.24s ease,
+              border-color 0.24s ease,
+              background 0.24s ease !important;
+}
+
+.app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bit-glass-sheen);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.app:hover {
+  transform: perspective(600px) translateY(-7px) translateZ(15px) scale(1.05) !important;
+  background: var(--bit-glass-bg-elevated) !important;
+  border-color: var(--accent, #a99cff) !important;
+  border-top-color: #ffffff !important;
+  box-shadow:
+    inset 0 2px 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    0 18px 36px -6px rgba(0, 0, 0, 0.5),
+    0 0 24px -4px var(--accent, #a99cff) !important;
+  z-index: 10;
+}
+
+.app:active {
+  transform: perspective(600px) translateY(1px) scale(0.97) !important;
+  box-shadow:
+    inset 0 2px 4px 0 rgba(0, 0, 0, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.25) !important;
+}
+
+.app-icon {
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+  transition: transform 0.24s ease;
+}
+
+.app:hover .app-icon {
+  transform: scale(1.08) translateY(-2px);
+}
+
+/* ==========================================================================
+   4. 3D GLASS ORBS & PLANETS (Hero Cosmic Canvas)
+   ========================================================================== */
+
+.planet {
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  background: var(--bit-glass-bg) !important;
+  border: 1px solid color-mix(in srgb, currentColor 65%, var(--bit-glass-border)) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow:
+    inset 0 2px 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -3px 4px 0 rgba(0, 0, 0, 0.5),
+    0 14px 34px -5px rgba(0, 0, 0, 0.55),
+    0 0 28px -5px currentColor !important;
+  transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+              box-shadow 0.28s ease,
+              background 0.28s ease !important;
+}
+
+.planet:hover,
+.planet:focus-visible {
+  transform: translateY(-8px) scale(1.08) !important;
+  background: var(--bit-glass-bg-elevated) !important;
+  box-shadow:
+    inset 0 3px 3px 0 #ffffff,
+    inset 0 -3px 4px 0 rgba(0, 0, 0, 0.4),
+    0 22px 50px -8px rgba(0, 0, 0, 0.7),
+    0 0 45px 2px currentColor !important;
+  z-index: 10;
+}
+
+.core {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 2px 4px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -4px 8px 0 rgba(0, 0, 0, 0.6),
+    0 0 0 12px rgba(115, 85, 255, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.6),
+    0 0 60px rgba(110, 80, 255, 0.45) !important;
+  border: 2px solid rgba(220, 160, 255, 0.65) !important;
+}
+
+/* ==========================================================================
+   5. BIT IDENTITY 3D HOLOGRAPHIC GLASS CARD
+   ========================================================================== */
+
+.identity {
+  backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(190%);
+  background: linear-gradient(135deg, rgba(65, 30, 160, 0.72) 0%, rgba(180, 35, 120, 0.68) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.65) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 3px 0 rgba(0, 0, 0, 0.45),
+    0 24px 60px -10px rgba(0, 0, 0, 0.55),
+    0 0 40px -5px rgba(180, 60, 255, 0.3) !important;
+  transition: transform 0.26s ease, box-shadow 0.26s ease;
+}
+
+.identity:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 2px 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 3px 0 rgba(0, 0, 0, 0.45),
+    0 32px 75px -10px rgba(0, 0, 0, 0.65),
+    0 0 55px 0 rgba(195, 75, 255, 0.42) !important;
+}
+
+.shield {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.4),
+    0 12px 30px rgba(140, 80, 255, 0.45) !important;
+}
+
+/* ==========================================================================
+   6. BOS 2.1 & SUB-APP ECOSYSTEM CARDS (Academy, Games, TV, Release Notes)
+   ========================================================================== */
+
+.bos-hero {
+  backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(190%);
+  background: var(--bit-glass-bg) !important;
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top: 1.5px solid var(--bit-glass-border-highlight) !important;
+  border-radius: 30px !important;
+  box-shadow:
+    inset 0 2px 1.5px 0 var(--bit-glass-specular-top),
+    inset 0 -2px 3px 0 var(--bit-glass-specular-bottom),
+    var(--bit-glass-shadow-deep) !important;
+}
+
+.bos-card {
+  position: relative;
+  isolation: isolate;
+  backdrop-filter: blur(var(--bit-glass-blur)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur)) saturate(180%);
+  background: var(--bit-glass-bg) !important;
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top: 1.5px solid var(--bit-glass-border-highlight) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 var(--bit-glass-specular-top),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    var(--bit-glass-shadow-soft) !important;
+  transform: perspective(600px) translateZ(0);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.24s ease,
+              border-color 0.24s ease,
+              background 0.24s ease !important;
+}
+
+.bos-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bit-glass-sheen);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.bos-card:hover:not(.bos-card-locked) {
+  transform: perspective(600px) translateY(-5px) translateZ(12px) scale(1.02) !important;
+  background: var(--bit-glass-bg-elevated) !important;
+  border-color: var(--primary, #8b5cf6) !important;
+  border-top-color: #ffffff !important;
+  box-shadow:
+    inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    var(--bit-glass-shadow-deep),
+    0 0 30px -5px var(--primary, #8b5cf6) !important;
+}
+
+.bos-card-icon {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top-color: var(--bit-glass-border-highlight) !important;
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.3),
+    0 6px 14px -3px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* ==========================================================================
+   7. LIVE DEMOS, JAGUAR AI & PRIMETIME SECTIONS
+   ========================================================================== */
+
+.daily-demo {
+  backdrop-filter: blur(var(--bit-glass-blur)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur)) saturate(180%);
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top: 1.5px solid var(--bit-glass-border-highlight) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 var(--bit-glass-specular-top),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    var(--bit-glass-shadow-soft) !important;
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.daily-demo:hover {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow:
+    inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    var(--bit-glass-shadow-deep) !important;
+}
+
+.jaguar-banner,
+.home-jaguar {
+  backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(190%);
+  background: var(--bit-glass-bg) !important;
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top: 1.5px solid var(--bit-glass-border-highlight) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    inset 0 2px 1.5px 0 var(--bit-glass-specular-top),
+    inset 0 -2px 3px 0 var(--bit-glass-specular-bottom),
+    var(--bit-glass-shadow-deep) !important;
+}
+
+/* ==========================================================================
+   8. MOBILE DRAWER & MODALS
+   ========================================================================== */
+
+.mobile-drawer {
+  backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(200%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(200%);
+  background: var(--bit-glass-bg-elevated) !important;
+  border-left: 1px solid var(--bit-glass-border-highlight) !important;
+  box-shadow:
+    inset 1px 0 1px 0 var(--bit-glass-specular-top),
+    -15px 0 50px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* ==========================================================================
+   9. STORE & COMMERCE 3D GLASS (Beyond Market)
+   ========================================================================== */
+
+.store-drop-banner,
+.visualizer-container,
+.purchase-panel,
+.wallpaper-card {
+  backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(180%);
+  background: var(--bit-glass-bg) !important;
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top: 1.5px solid var(--bit-glass-border-highlight) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 var(--bit-glass-specular-top),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    var(--bit-glass-shadow-deep) !important;
+}
+
+.view-btn,
+.hotspot-pill,
+.color-swatch {
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top-color: var(--bit-glass-border-highlight) !important;
+  box-shadow:
+    inset 0 1px 1px 0 var(--bit-glass-specular-top),
+    inset 0 -1px 2px 0 var(--bit-glass-specular-bottom),
+    0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.view-btn:hover,
+.view-btn.active {
+  transform: translateY(-2px);
+  border-color: var(--bit-glass-border-highlight) !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 2px 0 var(--bit-glass-specular-bottom),
+    0 8px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* ==========================================================================
+   10. PRIMETIME, STATS & PLATFORM LOOP 3D GLASS
+   ========================================================================== */
+
+.home-primetime {
+  backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur-heavy)) saturate(180%);
+  background: var(--bit-glass-bg) !important;
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top: 1.5px solid var(--bit-glass-border-highlight) !important;
+  border-radius: 26px !important;
+  box-shadow:
+    inset 0 2px 1.5px 0 var(--bit-glass-specular-top),
+    inset 0 -2px 3px 0 var(--bit-glass-specular-bottom),
+    var(--bit-glass-shadow-deep) !important;
+}
+
+.home-primetime__card {
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top: 1.5px solid var(--bit-glass-border-highlight) !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 var(--bit-glass-specular-top),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    0 10px 24px rgba(0, 0, 0, 0.35) !important;
+  transform: perspective(600px) translateZ(0);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease !important;
+}
+
+.home-primetime__card:hover {
+  transform: perspective(600px) translateY(-5px) translateZ(10px) scale(1.02) !important;
+  box-shadow:
+    inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    0 18px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+.proof-strip,
+.platform-loop,
+.investor-banner {
+  backdrop-filter: blur(var(--bit-glass-blur)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bit-glass-blur)) saturate(180%);
+  background: var(--bit-glass-bg) !important;
+  border: 1px solid var(--bit-glass-border) !important;
+  border-top: 1.5px solid var(--bit-glass-border-highlight) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 var(--bit-glass-specular-top),
+    inset 0 -1.5px 2px 0 var(--bit-glass-specular-bottom),
+    var(--bit-glass-shadow-soft) !important;
+}
+
+.brand-atom {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.35),
+    0 8px 20px rgba(110, 80, 255, 0.35) !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.brand-atom:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow:
+    inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.35),
+    0 12px 28px rgba(110, 80, 255, 0.55) !important;
+}
+
+/* ==========================================================================
+   11. MOTION SAFETY ACCESSIBILITY
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .top.site-header,
+  .topbar,
+  .primary,
+  .ghost,
+  .bos-btn,
+  .world,
+  .app,
+  .planet,
+  .bos-card,
+  .daily-demo,
+  .home-primetime__card,
+  .brand-atom {
+    transition: none !important;
+    transform: none !important;
+  }
+}

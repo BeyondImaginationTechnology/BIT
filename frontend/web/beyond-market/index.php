@@ -90,6 +90,7 @@ $artworks = [
     ],
 ];
 ?>
+<link rel="stylesheet" href="<?=e(beyond_url('assets/css/bit-3d-glass.css?v=20261022-1'))?>">
 <link rel="stylesheet" href="<?=e(beyond_url('beyond-market/assets/css/hoodie-storefront.css?v=20261016-1'))?>">
 
 <div class="store-wrap">
