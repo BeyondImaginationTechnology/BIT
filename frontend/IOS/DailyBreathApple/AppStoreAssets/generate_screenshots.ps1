@@ -478,7 +478,7 @@ foreach ($dev in $devices) {
 
     foreach ($shot in $shots) {
         $outFile = Join-Path $devDir "$($shot.Slug).png"
-        $bmp = New-Object System.Drawing.Bitmap ($dev.Width, $dev.Height)
+        $bmp = New-Object System.Drawing.Bitmap ($dev.Width, $dev.Height, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
         $g = [System.Drawing.Graphics]::FromImage($bmp)
         $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
         $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
