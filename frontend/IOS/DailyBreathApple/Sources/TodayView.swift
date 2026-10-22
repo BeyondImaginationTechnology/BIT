@@ -207,7 +207,6 @@ struct TodayView: View {
         }
         .onChange(of: traditionID) { _, _ in
             stopNarration()
-            tvProgrammingID = DailyBreathTVProgramming.program(for: selectedTradition).id
             Task { await store.refreshToday() }
         }
         .onChange(of: store.approvedContent?.audioURL) { _, _ in stopNarration() }

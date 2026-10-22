@@ -76,7 +76,7 @@ struct AcademyView: View {
             guard phase == .active, auth.isSignedIn else { return }
             Task { await purchaseManager.load() }
         }
-        .onChange(of: completedLessonIDs) { _ in refreshCertificate() }
+        .onChange(of: completedLessonIDs) { _, _ in refreshCertificate() }
         .onChange(of: traditionID) { _, _ in
             store.publishSelectedFaithContent()
             refreshCertificate()
