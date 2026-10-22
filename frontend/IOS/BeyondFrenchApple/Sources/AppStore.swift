@@ -459,30 +459,14 @@ final class AppStore: ObservableObject {
     }
 
     private func loadDictionary() {
-        let bundles = [Bundle.main, Bundle(for: AppStore.self)]
-        var fileData: Data?
-        for bundle in bundles {
-            if let url = bundle.url(forResource: "dictionary", withExtension: "json") ??
-                         bundle.url(forResource: "dictionary", withExtension: "json", subdirectory: "Resources") {
-                if let data = try? Data(contentsOf: url) {
-                    fileData = data
-                    break
-                }
-            }
-        }
-        guard let data = fileData else {
-            if dictionary.isEmpty { dictionary = DictionaryWord.fallback }
-            return
-        }
-        do {
-            let words = try JSONDecoder().decode([DictionaryWord].self, from: data)
-            if !words.isEmpty {
-                dictionary = words
-            } else if dictionary.isEmpty {
-                dictionary = DictionaryWord.fallback
-            }
-        } catch {
-            if dictionary.isEmpty { dictionary = DictionaryWord.fallback }
+        if let url = Bundle.main.url(forResource: "dictionary", withExtension: "json") ??
+                     Bundle.main.url(forResource: "dictionary", withExtension: "json", subdirectory: "Resources"),
+           let data = try? Data(contentsOf: url),
+           let words = try? JSONDecoder().decode([DictionaryWord].self, from: data),
+           !words.isEmpty {
+            dictionary = words
+        } else if dictionary.isEmpty {
+            dictionary = DictionaryWord.fallback
         }
     }
 
