@@ -99,82 +99,182 @@ if ($entry && $localTranslation && $mode !== 'question') {
     exit;
 }
 
-// Check for live Gemini API or Jaguar runtime endpoint
-$geminiKey = trim((string)(getenv('GEMINI_API_KEY') ?: getenv('GOOGLE_AI_KEY') ?: getenv('GOOGLE_GEMINI_API_KEY') ?: ''));
-if ($geminiKey === '' && function_exists('beyond_optional_config')) {
-    $geminiKey = trim((string)beyond_optional_config('jaguar.providers.google.api_key', ''));
-    if ($geminiKey === '') $geminiKey = trim((string)beyond_optional_config('jaguar.gemini_api_key', ''));
-}
-$endpoint = trim((string)getenv('BEYOND1_LLAMA_JAGUAR_URL'));
+// Question / Ask Mode Handler with Academy Knowledge Base
+if ($mode === 'question') {
+    $academyFile = __DIR__ . '/../data/academy.json';
+    $academy = json_decode((string)@file_get_contents($academyFile), true) ?: [];
+    $inputLower = mb_strtolower($input, 'UTF-8');
 
-if ($geminiKey !== '' && function_exists('curl_init')) {
-    $model = trim((string)getenv('JAGUAR_GEMINI_MODEL')) ?: 'gemini-2.5-flash';
-    if ($mode === 'question') {
-        $prompt = "You are the Beyond French Language Assistant. Answer this question clearly and helpfully regarding French language, pronunciation, or culture. Return a JSON object with keys 'translation' (short key takeaway or phrase), 'pronunciation' (phonetic guide if relevant), and 'message' (your clear, helpful answer). Question: {$input}";
+    // Rule-based common grammar & culture FAQ matches
+    $foundTeaching = null;
+    $foundTitle = null;
+    $foundPronunciation = '';
+
+    if (preg_match('/\b(tu|vous)\b/i', $inputLower)) {
+        $foundTitle = "Tu (Informal) vs Vous (Formal)";
+        $foundTeaching = "In French, use 'vous' for formal situations, people you do not know well, elders, and groups. Use 'tu' only for friends, family members, children, and close peers.";
+        $foundPronunciation = "tew vs voo";
+    } elseif (preg_match('/\b(enchant[ée]|nice to meet)\b/i', $inputLower)) {
+        $foundTitle = "Enchanté / Enchantée";
+        $foundTeaching = "Enchanté is written by a man and enchantée by a woman, though both sound identical (ahn-shahn-tay). Use it politely when introduced to someone new.";
+        $foundPronunciation = "ahn-shahn-tay";
+    } elseif (preg_match('/\b(gender|masculine|feminine|le|la|un|une)\b/i', $inputLower)) {
+        $foundTitle = "Noun Gender: Le / Un (M) vs La / Une (F)";
+        $foundTeaching = "French nouns have grammatical gender. Masculine nouns use 'le' or 'un' (e.g. le café, un billet). Feminine nouns use 'la' or 'une' (e.g. la gare, une baguette).";
+        $foundPronunciation = "luh / uhn vs lah / ewn";
+    } elseif (preg_match('/\b(negative|not|pas|ne)\b/i', $inputLower)) {
+        $foundTitle = "Negation: Ne ... Pas";
+        $foundTeaching = "To make a sentence negative in French, place 'ne' before the conjugated verb and 'pas' after it (e.g., 'Je ne sais pas' = I don't know). In fast casual speech, 'ne' is often dropped.";
+        $foundPronunciation = "zhuh nuh say pah";
     } else {
-        $prompt = "You are a professional language translator. Translate the text from {$from} to {$to} accurately and naturally. Return ONLY a JSON object with keys 'translation' (string, the translated text in {$to}) and 'pronunciation' (string, phonetic guide for pronunciation). Text: {$input}";
+        // Search through Academy lessons for topic matches
+        foreach (($academy['modules'] ?? []) as $mod) {
+            foreach (($mod['lessons'] ?? []) as $lesson) {
+                $teaching = (string)($lesson['teaching'] ?? '');
+                $culture = (string)($lesson['culture'] ?? '');
+                $title = (string)($lesson['title'] ?? '');
+                $english = (string)($lesson['english'] ?? '');
+                if (stripos($teaching . ' ' . $culture . ' ' . $title . ' ' . $english, $inputLower) !== false) {
+                    $foundTitle = ($lesson['french'] ?? $title) . ' (' . ($lesson['english'] ?? '') . ')';
+                    $foundTeaching = $teaching . ' ' . $culture;
+                    $foundPronunciation = (string)($lesson['pronunciation'] ?? '');
+                    break 2;
+                }
+            }
+        }
     }
-    $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent?key=' . rawurlencode($geminiKey));
+
+    if ($foundTeaching !== null) {
+        http_response_code(200);
+        echo json_encode([
+            'ok' => true,
+            'assistant' => 'Beyond French Tutor',
+            'status' => 'production',
+            'mode' => 'question',
+            'message' => $foundTeaching,
+            'translation' => $foundTitle,
+            'pronunciation' => $foundPronunciation,
+            'request' => ['input'=>$input,'from'=>$from,'to'=>$to,'mode'=>$mode],
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
+
+// Google Translate GTX & Live Translation Engine
+$langCodes = [
+    'english' => 'en',
+    'french' => 'fr',
+    'spanish' => 'es',
+    'kreyol' => 'ht',
+    'patois' => 'auto',
+    'italian' => 'it',
+    'german' => 'de',
+    'portuguese' => 'pt',
+    'russian' => 'ru',
+    'lingala' => 'ln',
+    'swahili' => 'sw',
+    'arabic' => 'ar'
+];
+
+$fromCode = $langCodes[$from] ?? 'auto';
+$toCode = $langCodes[$to] ?? 'fr';
+
+function beyond_french_phonetics(string $french): string {
+    $clean = mb_strtolower(trim($french), 'UTF-8');
+    $patterns = [
+        "/s'il vous pla[iî]t/ui" => "seel voo pleh",
+        "/s'il te pla[iî]t/ui" => "seel tuh pleh",
+        "/merci beaucoup/ui" => "mair-see boh-koo",
+        "/comment allez-vous/ui" => "koh-mahn tah-lay voo",
+        "/je voudrais/ui" => "zhuh voo-dreh",
+        "/croissants?/ui" => "krwah-sahn",
+        "/baguettes?/ui" => "bah-get",
+        "/bonjour/ui" => "bohn-zhoor",
+        "/bonsoir/ui" => "bohn-swahr",
+        "/bonne nuit/ui" => "bun nwee",
+        "/au revoir/ui" => "oh ruh-vwahr",
+        "/à bientôt/ui" => "ah byan-toh",
+        "/enchanté[e]?/ui" => "ahn-shahn-tay",
+        "/oui/ui" => "wee",
+        "/non/ui" => "nohn",
+        "/s'il/ui" => "seel",
+        "/vous/ui" => "voo",
+        "/nous/ui" => "noo",
+        "/avec/ui" => "ah-vek",
+        "/pour/ui" => "poor",
+        "/dans/ui" => "dahn",
+        "/très/ui" => "tray",
+        "/beaucoup/ui" => "boh-koo",
+        "/bien/ui" => "byan",
+        "/merci/ui" => "mair-see",
+        "/gare/ui" => "gahr",
+        "/train/ui" => "tran",
+        "/billet/ui" => "bee-yay",
+        "/café/ui" => "kah-fay",
+        "/chaud/ui" => "shoh",
+        "/eau/ui" => "oh",
+        "/deux/ui" => "duh",
+        "/trois/ui" => "trwah",
+        "/quatre/ui" => "katr",
+        "/cinq/ui" => "sank",
+        "/un/ui" => "uhn",
+        "/une/ui" => "ewn",
+        "/le/ui" => "luh",
+        "/la/ui" => "lah",
+        "/les/ui" => "lay",
+        "/et/ui" => "ay",
+        "/ou/ui" => "oo",
+        "/où/ui" => "oo",
+        "/est/ui" => "eh",
+        "/c'est/ui" => "say",
+        "/ceci/ui" => "suh-see",
+        "/cela/ui" => "suh-lah",
+        "/ici/ui" => "ee-see",
+        "/là/ui" => "lah"
+    ];
+    $trans = preg_replace(array_keys($patterns), array_values($patterns), $clean);
+    return is_string($trans) ? trim($trans) : '';
+}
+
+if (function_exists('curl_init')) {
+    $gtxUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' . rawurlencode($fromCode) . '&tl=' . rawurlencode($toCode) . '&dt=t&q=' . rawurlencode($input);
+    $ch = curl_init($gtxUrl);
     curl_setopt_array($ch, [
-        CURLOPT_POST => true,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 4,
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
-        CURLOPT_POSTFIELDS => json_encode([
-            'contents' => [['parts' => [['text' => $prompt]]]],
-            'generationConfig' => ['responseMimeType' => 'application/json', 'temperature' => 0.2]
-        ])
+        CURLOPT_TIMEOUT => 8,
+        CURLOPT_USERAGENT => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)'
     ]);
     $res = curl_exec($ch);
     $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     curl_close($ch);
-    if ($res !== false && $status >= 200 && $status < 300) {
-        $decoded = json_decode($res, true);
-        $text = $decoded['candidates'][0]['content']['parts'][0]['text'] ?? null;
-        if ($text) {
-            $parsed = json_decode($text, true);
-            if (is_array($parsed) && !empty($parsed['translation'])) {
+
+    if ($res !== false && $status === 200) {
+        $gtxData = json_decode($res, true);
+        if (is_array($gtxData) && !empty($gtxData[0])) {
+            $translatedParts = [];
+            foreach ($gtxData[0] as $segment) {
+                if (is_array($segment) && !empty($segment[0])) {
+                    $translatedParts[] = (string)$segment[0];
+                }
+            }
+            $translatedText = trim(implode('', $translatedParts));
+            if ($translatedText !== '') {
+                $phonetic = beyond_french_phonetics($translatedText);
                 http_response_code(200);
                 echo json_encode([
                     'ok' => true,
                     'assistant' => 'Beyond French Translator',
                     'status' => 'production',
                     'mode' => $mode,
-                    'message' => $parsed['message'] ?? 'Translation complete.',
-                    'translation' => $parsed['translation'],
-                    'pronunciation' => $parsed['pronunciation'] ?? '',
+                    'message' => $mode === 'question' ? 'Here is the French expression for your question.' : 'Translation complete.',
+                    'translation' => $translatedText,
+                    'pronunciation' => $phonetic,
                     'request' => ['input'=>$input,'from'=>$from,'to'=>$to,'mode'=>$mode],
                 ], JSON_UNESCAPED_UNICODE);
                 exit;
             }
         }
-    }
-}
-
-if ($endpoint !== '' && function_exists('curl_init')) {
-    $request = json_encode(['assistant'=>'Beyond French Translator','task'=>$mode === 'dictionary' ? 'dictionary_lookup' : ($mode === 'question' ? 'language_question' : 'translation'),'mode'=>$mode,'input'=>$input,'source_language'=>$from,'target_language'=>$to,'return_format'=>'translation_pronunciation_context']);
-    $headers = ['Content-Type: application/json'];
-    $token = trim((string)getenv('BEYOND1_LLAMA_JAGUAR_TOKEN'));
-    if ($token !== '') $headers[] = 'Authorization: Bearer ' . $token;
-    $curl = curl_init($endpoint);
-    curl_setopt_array($curl, [CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$request,CURLOPT_HTTPHEADER=>$headers,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>25]);
-    $response = curl_exec($curl);
-    $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-    curl_close($curl);
-    if ($response !== false && $status >= 200 && $status < 300) {
-        $parsed = json_decode($response, true) ?? [];
-        http_response_code(200);
-        echo json_encode([
-            'ok' => true,
-            'assistant' => 'Beyond French Translator',
-            'status' => 'production',
-            'response' => $parsed,
-            'translation' => $parsed['translation'] ?? ($parsed['response']['translation'] ?? null),
-            'pronunciation' => $parsed['pronunciation'] ?? ($parsed['response']['pronunciation'] ?? ''),
-            'message' => $parsed['message'] ?? ($parsed['response']['message'] ?? 'Translation complete.')
-        ], JSON_UNESCAPED_UNICODE);
-        exit;
     }
 }
 

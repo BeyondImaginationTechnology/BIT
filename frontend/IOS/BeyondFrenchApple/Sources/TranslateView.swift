@@ -9,7 +9,7 @@ private enum TranslateMode: String, CaseIterable, Identifiable {
 }
 
 private enum SourceLanguage: String, CaseIterable, Identifiable {
-    case english, spanish, kreyol, patois, french
+    case english, spanish, kreyol, patois, italian, german, portuguese, russian, lingala, swahili, arabic, french
 
     var id: String { rawValue }
     var title: String {
@@ -18,6 +18,13 @@ private enum SourceLanguage: String, CaseIterable, Identifiable {
         case .spanish: "Spanish"
         case .kreyol: "Haitian Kreyòl"
         case .patois: "Jamaican Patois"
+        case .italian: "Italian"
+        case .german: "German"
+        case .portuguese: "Portuguese"
+        case .russian: "Russian"
+        case .lingala: "Lingala"
+        case .swahili: "Swahili"
+        case .arabic: "Arabic"
         case .french: "French"
         }
     }
@@ -30,8 +37,11 @@ struct TranslateView: View {
     @State private var source: SourceLanguage = .english
     @State private var input = ""
     @State private var output = ""
+    @State private var answer = ""
     @State private var pronunciation = ""
+    @State private var errorMessage = ""
     @State private var isLoading = false
+    @State private var hasCopied = false
 
     private let endpoint = URL(string: "https://beyondimagination.co.technology/beyond-french/api/jaguar.php")!
 
@@ -40,7 +50,7 @@ struct TranslateView: View {
             VStack(alignment: .leading, spacing: 18) {
                 Text("French is the destination")
                     .font(.largeTitle.weight(.black))
-                Text("Translate a phrase into French or ask for a French language tip.")
+                Text("Translate any phrase into French or ask for language guidance.")
                     .foregroundStyle(.secondary)
 
                 Picker("Mode", selection: $mode) {
@@ -49,6 +59,12 @@ struct TranslateView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .onChange(of: mode) { _ in
+                    output = ""
+                    answer = ""
+                    errorMessage = ""
+                    pronunciation = ""
+                }
 
                 if mode == .translate {
                     HStack {
@@ -57,6 +73,7 @@ struct TranslateView: View {
                                 Text(language.title).tag(language)
                             }
                         }
+                        .tint(store.appTheme.accent)
                         Spacer()
                         Label("French", systemImage: "arrow.right")
                             .font(.subheadline.weight(.bold))
@@ -66,17 +83,40 @@ struct TranslateView: View {
                     .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 14))
                 }
 
-                Text(mode == .translate ? "YOUR PHRASE" : "ASK ABOUT FRENCH")
-                    .font(.caption.weight(.black))
-                    .tracking(1.4)
-                    .foregroundStyle(store.appTheme.accent)
-                TextEditor(text: $input)
-                    .focused($isInputFocused)
-                    .frame(minHeight: 140)
-                    .scrollContentBackground(.hidden)
-                    .padding(12)
-                    .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
-                    .accessibilityLabel(mode == .translate ? "Phrase to translate" : "French language question")
+                HStack {
+                    Text(mode == .translate ? "YOUR PHRASE" : "ASK ABOUT FRENCH")
+                        .font(.caption.weight(.black))
+                        .tracking(1.4)
+                        .foregroundStyle(store.appTheme.accent)
+                    Spacer()
+                    if !input.isEmpty {
+                        Button {
+                            input = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Clear text")
+                    }
+                }
+
+                ZStack(alignment: .topLeading) {
+                    if input.isEmpty {
+                        Text(mode == .translate ? "Type any phrase in \(source.title)..." : "Ask about grammar, culture, or pronunciation (e.g., tu vs vous)...")
+                            .foregroundStyle(.secondary.opacity(0.6))
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 20)
+                            .allowsHitTesting(false)
+                    }
+                    TextEditor(text: $input)
+                        .focused($isInputFocused)
+                        .frame(minHeight: 120)
+                        .scrollContentBackground(.hidden)
+                        .padding(12)
+                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+                        .accessibilityLabel(mode == .translate ? "Phrase to translate" : "French language question")
+                }
 
                 Button {
                     isInputFocused = false
@@ -84,7 +124,7 @@ struct TranslateView: View {
                 } label: {
                     HStack {
                         if isLoading { SwiftUI.ProgressView() }
-                        Text(mode == .translate ? "Translate into French" : "Ask")
+                        Text(mode == .translate ? "Translate into French" : "Ask Question")
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -92,22 +132,76 @@ struct TranslateView: View {
                 .controlSize(.large)
                 .disabled(isLoading || input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
-                if !output.isEmpty {
+                if !errorMessage.isEmpty {
+                    HStack(spacing: 10) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                        Text(errorMessage)
+                            .font(.subheadline)
+                            .foregroundStyle(.primary)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+                }
+
+                if !answer.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(mode == .translate ? "FRENCH" : "ANSWER")
+                        Text("ANSWER")
                             .font(.caption.weight(.black))
                             .foregroundStyle(store.appTheme.accent)
+                        Text(answer)
+                            .font(.body)
+                            .lineSpacing(3)
+                            .textSelection(.enabled)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(18)
+                    .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 18))
+                }
+
+                if !output.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text(mode == .translate ? "FRENCH" : "FRENCH PHRASE")
+                                .font(.caption.weight(.black))
+                                .foregroundStyle(store.appTheme.accent)
+                            Spacer()
+                            Button {
+                                UIPasteboard.general.string = output
+                                withAnimation { hasCopied = true }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                    withAnimation { hasCopied = false }
+                                }
+                            } label: {
+                                Label(hasCopied ? "Copied" : "Copy", systemImage: hasCopied ? "checkmark" : "doc.on.doc")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(hasCopied ? .green : store.appTheme.accent)
+                            }
+                            .buttonStyle(.bordered)
+                            .buttonBorderShape(.capsule)
+                            .controlSize(.mini)
+                        }
+
                         Text(output)
                             .font(.title3.weight(.bold))
                             .textSelection(.enabled)
+
                         if !pronunciation.isEmpty {
-                            Text(pronunciation).foregroundStyle(.secondary)
+                            Text(pronunciation)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
                         }
-                        if mode == .translate {
-                            Button { store.speak(output, language: "fr-FR", character: "louis") } label: {
-                                Label("Listen in French", systemImage: "speaker.wave.2.fill")
-                            }
+
+                        Button {
+                            store.speak(output, language: "fr-FR", character: "louis")
+                        } label: {
+                            Label("Listen with Louis", systemImage: "speaker.wave.2.fill")
+                                .font(.subheadline.weight(.semibold))
                         }
+                        .buttonStyle(.bordered)
+                        .tint(store.appTheme.accent)
+                        .controlSize(.small)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(18)
@@ -115,6 +209,10 @@ struct TranslateView: View {
                 }
             }
             .padding(20)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isInputFocused = false
         }
         .scrollDismissesKeyboard(.interactively)
         .background(store.appTheme.appBackground.ignoresSafeArea())
@@ -136,6 +234,10 @@ struct TranslateView: View {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         isLoading = true
+        errorMessage = ""
+        output = ""
+        answer = ""
+        pronunciation = ""
         defer { isLoading = false }
 
         var request = URLRequest(url: endpoint)
@@ -151,22 +253,38 @@ struct TranslateView: View {
             let (data, response) = try await URLSession.shared.data(for: request)
             let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-                output = json?["message"] as? String ?? "Translation is unavailable. Try again later."
-                pronunciation = ""
+                errorMessage = json?["message"] as? String ?? "Translation is unavailable. Try again later."
                 return
             }
             let model = json?["response"] as? [String: Any]
-            output = (json?["translation"] as? String)
+            let trans = (json?["translation"] as? String)
                 ?? (model?["translation"] as? String)
+            let msg = (json?["message"] as? String)
                 ?? (model?["message"] as? String)
-                ?? (json?["message"] as? String)
-                ?? "No French translation was returned."
+
             pronunciation = (json?["pronunciation"] as? String)
                 ?? (model?["pronunciation"] as? String)
                 ?? ""
+
+            if mode == .ask {
+                answer = msg ?? ""
+                output = trans ?? ""
+            } else {
+                if let trans = trans, !trans.isEmpty {
+                    output = trans
+                } else if let fallback = offlineTranslation(for: text) {
+                    output = fallback
+                } else {
+                    errorMessage = msg ?? "No French translation was returned."
+                }
+            }
         } catch {
-            output = offlineTranslation(for: text) ?? "Translation is unavailable offline. Try a word from the Dictionary."
-            pronunciation = ""
+            if let fallback = offlineTranslation(for: text) {
+                output = fallback
+                pronunciation = ""
+            } else {
+                errorMessage = "Translation is unavailable offline. Try a word from the Dictionary."
+            }
         }
     }
 
