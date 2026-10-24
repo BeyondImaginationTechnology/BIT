@@ -4,46 +4,92 @@ struct TodayView: View {
     @EnvironmentObject private var store: AppStore
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                BrandHeader()
-                HStack {
-                    AccessPill(text: "FREE LESSON OF THE DAY")
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 10) {
+                // Compact top header bar
+                HStack(spacing: 10) {
+                    Image("BeyondFrenchLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 32, height: 32)
+                        .clipShape(Circle())
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("BEYOND FRENCH")
+                            .font(.caption.weight(.black))
+                            .tracking(1.2)
+                        Text("Lesson of the Day")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                     Spacer()
-                    Text(store.statusMessage).font(.caption).foregroundStyle(.secondary)
+                    AccessPill(text: "FREE")
                 }
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("TODAY'S PHRASE").font(.caption.bold()).tracking(2).foregroundStyle(store.appTheme.accent)
-                    Text(store.lesson.english).font(.system(size: 38, weight: .black, design: .rounded))
-                    Divider()
-                    Text(store.lesson.french).font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(store.appTheme.accent)
-                    Text(store.lesson.frenchPronunciation).font(.headline).foregroundStyle(.secondary)
+                .padding(.top, 2)
+
+                // Today's French phrase card
+                VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Button { store.speakLesson(store.lesson) } label: {
-                            Label("Listen", systemImage: "speaker.wave.2.fill").frame(maxWidth: .infinity)
+                        Text("TODAY'S PHRASE")
+                            .font(.caption2.bold())
+                            .tracking(1.5)
+                            .foregroundStyle(store.appTheme.accent)
+                        Spacer()
+                        Text(store.statusMessage)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+
+                    Text(store.lesson.english)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.85))
+
+                    Text(store.lesson.french)
+                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .foregroundStyle(store.appTheme.accent)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+
+                    Text(store.lesson.frenchPronunciation)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    HStack(spacing: 10) {
+                        Button { store.speakLesson(store.lesson, language: .french) } label: {
+                            Label("Listen", systemImage: "speaker.wave.2.fill")
+                                .font(.subheadline.bold())
+                                .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
+                        .controlSize(.regular)
+
                         NavigationLink {
                             PracticeView()
                         } label: {
-                            Label("Practice", systemImage: "pencil.and.outline").frame(maxWidth: .infinity)
+                            Label("Practice", systemImage: "pencil.and.outline")
+                                .font(.subheadline.bold())
+                                .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
+                        .controlSize(.regular)
                     }
-                    .controlSize(.large)
+                    .padding(.top, 2)
                 }
-                .padding(22)
-                .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 22))
-                .overlay(RoundedRectangle(cornerRadius: 22).stroke(store.appTheme.accent.opacity(0.24), lineWidth: 1))
-                .shadow(color: store.appTheme.accent.opacity(0.18), radius: 20, y: 10)
+                .padding(14)
+                .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).stroke(store.appTheme.accent.opacity(0.24), lineWidth: 1))
 
+                // Section header
                 Text("FOUR GUIDES · ONE FRENCH LESSON")
-                    .font(.caption.weight(.black))
-                    .tracking(1.5)
+                    .font(.caption2.weight(.black))
+                    .tracking(1.2)
                     .foregroundStyle(store.appTheme.accent)
-                LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: 12) {
+                    .padding(.top, 2)
+
+                // 2x2 Grid of 4 guides
+                LazyVGrid(columns: [.init(.flexible(), spacing: 8), .init(.flexible(), spacing: 8)], spacing: 8) {
                     LanguageTile(flag: "FR", name: "Louis · French", value: store.lesson.french, color: store.appTheme.accent) {
-                        store.speakLesson(store.lesson)
+                        store.speakLesson(store.lesson, language: .french)
                     }
                     LanguageTile(flag: "HT", name: "Jazzy · Kreyòl", value: store.lesson.kreyol, color: .red) {
                         store.speakLesson(store.lesson, language: .kreyol)
@@ -55,18 +101,24 @@ struct TodayView: View {
                         store.speakLesson(store.lesson, language: .spanish)
                     }
                 }
-                VStack(alignment: .leading, spacing: 8) {
+
+                // Culture note card
+                VStack(alignment: .leading, spacing: 4) {
                     Label("Culture note", systemImage: "globe.americas.fill")
-                        .font(.headline)
+                        .font(.caption.bold())
                         .foregroundStyle(store.appTheme.accent)
                     Text(store.lesson.cultureNote)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .foregroundStyle(.white.opacity(0.82))
+                        .font(.caption)
+                        .lineLimit(3)
+                        .foregroundStyle(.white.opacity(0.85))
                 }
-                .padding(16)
-                .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).stroke(store.appTheme.accent.opacity(0.16), lineWidth: 1))
-            }.padding()
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(store.appTheme.accent.opacity(0.16), lineWidth: 1))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
         }
         .background(store.appTheme.appBackground)
         .refreshable { await store.refreshLesson() }
@@ -81,26 +133,32 @@ private struct LanguageTile: View {
     let listen: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(flag).font(.title3.weight(.black))
+                Text(flag).font(.subheadline.weight(.black))
                 Spacer()
                 Button(action: listen) {
                     Image(systemName: "speaker.wave.2.fill")
-                        .font(.caption.weight(.bold))
-                        .frame(width: 30, height: 30)
-                        .background(color.opacity(0.22), in: Circle())
+                        .font(.caption2.weight(.bold))
+                        .frame(width: 26, height: 26)
+                        .background(color.opacity(0.24), in: Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Listen to \(name)")
             }
-            Text(name.uppercased()).font(.caption.bold()).foregroundStyle(color)
-            Text(value).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+            Text(name.uppercased())
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(color)
+            Text(value)
+                .font(.footnote.weight(.semibold))
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .foregroundStyle(.white)
-        .padding()
-        .frame(minHeight: 132)
-        .background(color.opacity(0.18), in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(color.opacity(0.24), lineWidth: 1))
+        .padding(10)
+        .frame(minHeight: 74, alignment: .topLeading)
+        .background(color.opacity(0.16), in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(color.opacity(0.22), lineWidth: 1))
     }
 }

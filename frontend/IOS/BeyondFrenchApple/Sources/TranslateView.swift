@@ -104,7 +104,7 @@ struct TranslateView: View {
                             Text(pronunciation).foregroundStyle(.secondary)
                         }
                         if mode == .translate {
-                            Button { store.speak(output) } label: {
+                            Button { store.speak(output, language: "fr-FR", character: "louis") } label: {
                                 Label("Listen in French", systemImage: "speaker.wave.2.fill")
                             }
                         }

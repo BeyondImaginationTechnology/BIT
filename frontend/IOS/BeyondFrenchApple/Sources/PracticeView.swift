@@ -53,7 +53,7 @@ struct PracticeView: View {
                         }
                         .buttonStyle(.borderedProminent)
 
-                        Button { store.speak(activePrompt.listenText) } label: {
+                        Button { store.speak(activePrompt.listenText, language: "fr-FR", character: "louis") } label: {
                             Image(systemName: "speaker.wave.2.fill")
                                 .frame(width: 44, height: 44)
                         }

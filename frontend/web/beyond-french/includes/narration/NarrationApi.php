@@ -10,12 +10,17 @@ require_once __DIR__ . '/AzureSpeechProvider.php';
 
 final class NarrationApiException extends RuntimeException
 {
+    private string $errorCode;
+    private int $httpStatus;
+
     public function __construct(
         string $message,
-        private readonly string $errorCode,
-        private readonly int $httpStatus
+        string $errorCode,
+        int $httpStatus
     ) {
         parent::__construct($message);
+        $this->errorCode = $errorCode;
+        $this->httpStatus = $httpStatus;
     }
 
     public function errorCode(): string { return $this->errorCode; }

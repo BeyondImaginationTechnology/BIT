@@ -5,6 +5,7 @@ import Foundation
 private struct PremiumVoiceRequest: Encodable {
     let text: String
     let locale: String
+    let character: String?
 }
 
 private struct PremiumVoiceResult {
@@ -195,7 +196,7 @@ final class AppStore: ObservableObject {
         }
     }
 
-    func speak(_ text: String, language: String = "fr-FR", fallbackURL: URL? = nil) {
+    func speak(_ text: String, language: String = "fr-FR", character: String? = nil, fallbackURL: URL? = nil) {
         speaker.stopSpeaking(at: .immediate)
         premiumVoicePlayer?.stop()
         configureAudioSession()
@@ -203,7 +204,7 @@ final class AppStore: ObservableObject {
 
         Task {
             do {
-                let result = try await premiumVoiceAudio(for: text, language: language)
+                let result = try await premiumVoiceAudio(for: text, language: language, character: character)
                 let player = try AVAudioPlayer(data: result.audio)
                 player.prepareToPlay()
                 premiumVoicePlayer = player
@@ -244,91 +245,15 @@ final class AppStore: ObservableObject {
         let text = lesson.text(for: language)
         let bundledURL = bundledLessonAudioURL(for: lesson, language: language)
 
-        // The published Spanish lesson schedule carries Mateo-recorded MP3s.
-        // Prefer those before local bundled audio, which may contain older tests.
-        if language == .spanish, let remoteURL = remoteLessonAudioURL(for: lesson, language: language) {
-            statusMessage = "Loading prerecorded \(language.title) lesson..."
-            Task {
-                do {
-                    let (data, response) = try await URLSession.shared.data(from: remoteURL)
-                    guard let http = response as? HTTPURLResponse,
-                          200..<300 ~= http.statusCode,
-                          data.count > 128 else { throw PremiumVoiceError.invalidAudio }
-                    let player = try AVAudioPlayer(data: data)
-                    player.prepareToPlay()
-                    premiumVoicePlayer = player
-                    if player.play() {
-                        statusMessage = "Prerecorded \(language.title) lesson"
-                        return
-                    }
-                } catch {
-                    // Fall through to the bundled or device voice if the network is unavailable.
-                }
-                if let url = bundledURL,
-                   let player = try? AVAudioPlayer(contentsOf: url) {
-                    player.prepareToPlay()
-                    premiumVoicePlayer = player
-                    if player.play() {
-                        statusMessage = "Bundled prerecorded \(language.title) lesson"
-                        return
-                    }
-                }
-                speak(text, language: language.locale, fallbackURL: bundledURL)
-            }
-            return
+        let character: String
+        switch language {
+        case .french: character = "louis"
+        case .kreyol: character = "jazzy"
+        case .patois: character = "irie"
+        case .spanish: character = "pablo"
         }
 
-        if language.usesLiveProviderDemoVoice {
-            speak(text, language: language.locale, fallbackURL: bundledURL)
-            return
-        }
-
-        if let url = bundledURL,
-           let player = try? AVAudioPlayer(contentsOf: url) {
-            player.prepareToPlay()
-            premiumVoicePlayer = player
-            if player.play() {
-                statusMessage = "Prerecorded \(language.title) lesson"
-                return
-            }
-        }
-        // Keep compatibility with apps built before lesson audio was separated
-        // from the dictionary resource tree.
-        if language == .french, let url = Bundle.main.url(
-            forResource: lesson.audioResourceName,
-            withExtension: "mp3",
-            subdirectory: "Audio/dictionary/fr-FR"
-        ), let player = try? AVAudioPlayer(contentsOf: url) {
-            player.prepareToPlay()
-            premiumVoicePlayer = player
-            if player.play() {
-                statusMessage = "Prerecorded Azure voice"
-                return
-            }
-        }
-        guard let remoteURL = remoteLessonAudioURL(for: lesson, language: language) else {
-            speak(text, language: language.locale, fallbackURL: bundledURL)
-            return
-        }
-        statusMessage = "Loading prerecorded \(language.title) lesson..."
-        Task {
-            do {
-                let (data, response) = try await URLSession.shared.data(from: remoteURL)
-                guard let http = response as? HTTPURLResponse,
-                      200..<300 ~= http.statusCode,
-                      data.count > 128 else { throw PremiumVoiceError.invalidAudio }
-                let player = try AVAudioPlayer(data: data)
-                player.prepareToPlay()
-                premiumVoicePlayer = player
-                if player.play() {
-                    statusMessage = "Prerecorded \(language.title) lesson"
-                } else {
-                    speak(text, language: language.locale, fallbackURL: bundledURL)
-                }
-            } catch {
-                speak(text, language: language.locale, fallbackURL: bundledURL)
-            }
-        }
+        speak(text, language: language.locale, character: character, fallbackURL: bundledURL)
     }
 
     func speakDictionaryWord(_ word: DictionaryWord, language: DictionaryAudioLanguage) {
@@ -339,22 +264,15 @@ final class AppStore: ObservableObject {
         configureAudioSession()
         let bundledURL = bundledDictionaryAudioURL(for: word, language: language)
 
-        if language == .spanish || language.usesLiveProviderDemoVoice {
-            speak(text, language: language.locale, fallbackURL: bundledURL)
-            return
+        let character: String
+        switch language {
+        case .french: character = "louis"
+        case .kreyol: character = "jazzy"
+        case .patois: character = "irie"
+        case .spanish: character = "pablo"
         }
 
-        if let url = bundledURL,
-           let player = try? AVAudioPlayer(contentsOf: url) {
-            player.prepareToPlay()
-            premiumVoicePlayer = player
-            if player.play() {
-                statusMessage = "\(language.title) voice"
-                return
-            }
-        }
-
-        speak(text, language: language.locale, fallbackURL: bundledURL)
+        speak(text, language: language.locale, character: character, fallbackURL: bundledURL)
     }
 
     private func speakWithDeviceVoice(_ text: String, language: String = "fr-FR", fallbackReason: String? = nil) {
@@ -374,13 +292,13 @@ final class AppStore: ObservableObject {
         speaker.speak(utterance)
     }
 
-    private func premiumVoiceAudio(for text: String, language: String) async throws -> PremiumVoiceResult {
+    private func premiumVoiceAudio(for text: String, language: String, character: String? = nil) async throws -> PremiumVoiceResult {
         var request = URLRequest(url: voiceEndpoint)
         request.httpMethod = "POST"
         request.timeoutInterval = 20
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("audio/mpeg", forHTTPHeaderField: "Accept")
-        request.httpBody = try JSONEncoder().encode(PremiumVoiceRequest(text: text, locale: language))
+        request.httpBody = try JSONEncoder().encode(PremiumVoiceRequest(text: text, locale: language, character: character))
 
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else {

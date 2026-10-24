@@ -239,7 +239,7 @@ private struct AcademyLessonDetailView: View {
                     Text(lesson.pronunciation)
                         .font(.headline)
                         .foregroundStyle(.secondary)
-                    Button { store.speak(lesson.french, language: "fr-FR") } label: {
+                    Button { store.speak(lesson.french, language: "fr-FR", character: "louis") } label: {
                         Label("Listen in French", systemImage: "speaker.wave.2.fill").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
@@ -259,7 +259,7 @@ private struct AcademyLessonDetailView: View {
                         Text(selectedGuide.bridge(in: phrase))
                             .font(.title3.weight(.bold))
                         Button {
-                            store.speak(selectedGuide.bridge(in: phrase), language: selectedGuide.audioLocale)
+                            store.speak(selectedGuide.bridge(in: phrase), language: selectedGuide.audioLocale, character: selectedGuide.rawValue)
                         } label: {
                             Label("Listen with \(selectedGuide.name)", systemImage: "speaker.wave.2.fill")
                         }

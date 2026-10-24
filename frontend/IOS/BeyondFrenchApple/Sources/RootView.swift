@@ -5,7 +5,7 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            NavigationStack { FrenchHomeView() }
+            NavigationStack { TodayView() }
                 .tabItem { Label("Today", systemImage: "sun.max.fill") }
             NavigationStack { AcademyView() }
                 .tabItem { Label("Academy", systemImage: "graduationcap.fill") }

@@ -45,7 +45,7 @@ try {
         try {
             $provider = narration_service()->provider($providerName);
             $voices = $provider->voices($locale);
-            $voiceId = public_voice_id($providerName, $locale, $voices);
+            $voiceId = public_voice_id($providerName, $locale, $voices, $character);
             if ($voiceId !== '') {
                 $voicePlan[] = ['provider' => $providerName, 'voice' => $voiceId];
             }
@@ -108,8 +108,24 @@ try {
     echo json_encode(['error' => 'Voice service unavailable']);
 }
 
-function public_voice_id(string $provider, string $locale, array $voices): string
+function public_voice_id(string $provider, string $locale, array $voices, string $character = ''): string
 {
+    if ($provider === 'elevenlabs') {
+        if ($character !== '') {
+            $charVoice = trim((string)beyond_optional_config('narration.elevenlabs.character_voices.' . $character, ''));
+            if ($charVoice !== '') return $charVoice;
+            if ($character === 'pablo') return '00uevfcKk0GtPlbU69ZH';
+            if ($character === 'jazzy') return 'ELf3eScSrJr0jn1jDw8T';
+            if ($character === 'irie') return 'mrDMz4sYNCz18XYFpmyV';
+            if ($character === 'louis') return 'bIHbv24MWmeRgasZH58o';
+        }
+        $configured = trim((string)beyond_optional_config('narration.elevenlabs.voices.' . $locale, ''));
+        if ($configured !== '') return $configured;
+        if ($locale === 'es-ES') return '00uevfcKk0GtPlbU69ZH';
+        if ($locale === 'ht-HT') return 'ELf3eScSrJr0jn1jDw8T';
+        if ($locale === 'en-JM') return 'mrDMz4sYNCz18XYFpmyV';
+        if ($locale === 'fr-FR' || $locale === 'fr-CA') return 'bIHbv24MWmeRgasZH58o';
+    }
     if ($provider === 'openai') {
         $configured = trim((string)beyond_optional_config('narration.openai.voices.' . $locale, beyond_optional_config('voice.openai_voice', 'coral')));
         return $configured !== '' ? $configured : 'coral';
