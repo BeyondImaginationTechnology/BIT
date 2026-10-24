@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-/* Protected live configuration. Keep beside public_html. */
+/* Example configuration template. Copy to live.php and populate with actual credentials. */
 return array (
   'app' => 
   array (
@@ -12,17 +12,17 @@ return array (
     'timezone' => 'America/Vancouver',
     'locale' => 'en',
     'fallback_locale' => 'en',
-    'google_maps_api_key' => 'AIzaSyC7rWCsM8O1dSAf_1817b6tQDAIVSLg9RI',
+    'google_maps_api_key' => 'YOUR_GOOGLE_MAPS_API_KEY',
     'maintenance_mode' => false,
   ),
   'database' => 
   array (
     'driver' => 'mysql',
-    'host' => 'sdb-84.hosting.stackcp.net',
+    'host' => 'localhost',
     'port' => 3306,
-    'name' => 'BeyondImagination-3530393677b6',
-    'user' => 'beyondadmin',
-    'pass' => 'ZatchBell232$',
+    'name' => 'YOUR_DATABASE_NAME',
+    'user' => 'YOUR_DATABASE_USER',
+    'pass' => 'YOUR_DATABASE_PASSWORD',
     'charset' => 'utf8mb4',
     'collation' => 'utf8mb4_unicode_ci',
     'prefix' => '',
@@ -38,16 +38,16 @@ return array (
   ),
   'smtp' => 
   array (
-    'host' => 'smtp.beyondimagination.co.technology',
+    'host' => 'smtp.example.com',
     'port' => 465,
     'secure' => 'ssl',
     'auth' => true,
-    'user' => 'noreply@beyondimagination.co.technology',
-    'username' => 'noreply@beyondimagination.co.technology',
-    'pass' => 'knowledge232',
-    'from' => 'noreply@beyondimagination.co.technology',
+    'user' => 'noreply@example.com',
+    'username' => 'noreply@example.com',
+    'pass' => 'YOUR_SMTP_PASSWORD',
+    'from' => 'noreply@example.com',
     'from_name' => 'Beyond Imagination',
-    'reply_to' => 'support@beyondimagination.co.technology',
+    'reply_to' => 'support@example.com',
     'timeout' => 15,
     'verify_peer' => true,
     'verify_peer_name' => true,
@@ -57,8 +57,8 @@ return array (
   array (
     'google' => 
     array (
-      'client_id' => '214111770670-2qvp160873r2si1dv579flbug9sj1unh.apps.googleusercontent.com',
-      'client_secret' => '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',
+      'client_id' => 'YOUR_GOOGLE_CLIENT_ID',
+      'client_secret' => 'YOUR_GOOGLE_CLIENT_SECRET',
     ),
     'instagram' => 
     array (
@@ -68,28 +68,27 @@ return array (
     ),
     'github' => 
     array (
-      'client_id' => 'Ov23liCkkBC4ZIKG6eZJ',
-      'client_secret' => 'd8f112662f295194d8d8f05ad12ec66efbc37a05',
+      'client_id' => 'YOUR_GITHUB_CLIENT_ID',
+      'client_secret' => 'YOUR_GITHUB_CLIENT_SECRET',
     ),
     'apple' => 
     array (
-      'client_id' => 'beyond-id.technology.co.beyondimagination',
-      'client_secret' => 'eyJhbGciOiJFUzI1NiIsImtpZCI6IkZBSFhZM1FGNzcifQ.eyJpc3MiOiJGSzlRTTNWVU5IIiwiaWF0IjoxNzkwMTg5ODU1LCJleHAiOjE4MDU3NDE4NTUsImF1ZCI6Imh0dHBzOi8vYXBwbGVpZC5hcHBsZS5jb20iLCJzdWIiOiJiZXlvbmQtaWQudGVjaG5vbG9neS5jby5iZXlvbmRpbWFnaW5hdGlvbiJ9.UVITi9WyObVFmjbQhWtgoJEEL-nYoKM9RG6gV3O3n3gFu4fL0dm5kcLy7WhSvqIMTQd1lU4YoTFPjGSurRTsbw
-',
+      'client_id' => 'YOUR_APPLE_CLIENT_ID',
+      'client_secret' => 'YOUR_APPLE_CLIENT_SECRET_JWT',
     ),
     'x' => 
     array (
-      'client_id' => 'RjVtYnR2ZTBoY3pDblduUWRDTzY6MTpjaQ',
-      'client_secret' => 'LNodZqXBEAVserS7DpEZn6OrdzaFwyn2YJShZMvVs1NFNCEnWM',
+      'client_id' => 'YOUR_X_CLIENT_ID',
+      'client_secret' => 'YOUR_X_CLIENT_SECRET',
     ),
   ),
   'stripe' => 
   array (
-    'public_key' => 'pk_live_51TowoPD5dbTEz20Yasn4FeKNIJdunJfyfB7CbLI2Is8JGcrq7WALw9d4rTmoFblUR7cey3oRQZhW0hTxrDff2q8o00JercR7MI',
-    'secret_key' => 'mk_1TowoYD5dbTEz20YET5XwDHt',
+    'public_key' => 'YOUR_STRIPE_PUBLIC_KEY',
+    'secret_key' => 'YOUR_STRIPE_SECRET_KEY',
     'webhook_secret' => '',
     'academy_webhook_secret' => '',
-    'academy_price_id' => 'price_1UGMrGD5dbTEz20YOfZVa5JQ',
+    'academy_price_id' => '',
     'currency' => 'cad',
     'api_version' => '',
     'success_url' => 'https://beyondimagination.co.technology/checkout/success',
@@ -101,7 +100,7 @@ return array (
   ),
   'security' => 
   array (
-    'jaguar_nonce_secret' => 'efb2a6392838b4a51d3fb77bed5dc0a869dedea3638918ec6e997fca9009c4c5',
+    'jaguar_nonce_secret' => 'YOUR_JAGUAR_NONCE_SECRET',
   ),
   'session' => 
   array (
@@ -147,7 +146,7 @@ return array (
   'storage' => 
   array (
     'driver' => 'local',
-    'root' => '/home/sites/42b/a/a9823859bb/beyondimagination.co.technology/var/storage',
+    'root' => '/path/to/storage',
     'public_url' => 'https://beyondimagination.co.technology/storage',
     'max_upload_bytes' => 20971520,
     'allowed_image_types' => 
@@ -168,7 +167,7 @@ return array (
   'voice' => 
   array (
     'provider' => 'openai',
-    'api_key' => 'sk_36587ed4a4a15263be6e2563997876ad22304fc0ac1ae1b9',
+    'api_key' => 'YOUR_VOICE_API_KEY',
     'model_id' => 'eleven_v3',
     'openai_voice' => 'coral',
     'timeout' => 60,
@@ -196,7 +195,7 @@ return array (
     'max_input_characters' => 10000,
     'openai' => 
     array (
-      'api_key' => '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',
+      'api_key' => 'YOUR_OPENAI_API_KEY',
       'base_url' => 'https://api.openai.com/v1',
       'model' => 'gpt-4o-mini-tts',
       'response_format' => 'mp3',
@@ -212,7 +211,7 @@ return array (
     ),
     'elevenlabs' => 
     array (
-      'api_key' => 'sk_36587ed4a4a15263be6e2563997876ad22304fc0ac1ae1b9',
+      'api_key' => 'YOUR_ELEVENLABS_API_KEY',
       'base_url' => 'https://api.elevenlabs.io/v1',
       'model' => 'eleven_v3',
       'output_format' => 'mp3_44100_128',
@@ -240,7 +239,7 @@ return array (
     ),
     'azure' => 
     array (
-      'api_key' => 'FGOlQhJ3VZJ7GAERm3ya5SDwlCOww4SOqt33s4xabCM8vYut56ddJQQJ99CGACBsN54XJ3w3AAAYACOG5Gyx',
+      'api_key' => 'YOUR_AZURE_API_KEY',
       'region' => 'canadacentral',
       'endpoint' => '',
       'output_format' => 'audio-24khz-48kbitrate-mono-mp3',
@@ -266,12 +265,12 @@ return array (
   array (
     'google' => 
     array (
-      'imagen_api_key' => 'AQ.Ab8RN6JuIs9vBiv_qDXby3aOfs5QAszTq9ePItYIp90pTYVZHw',
+      'imagen_api_key' => 'YOUR_IMAGEN_API_KEY',
       'imagen_model' => 'gemini-3.1-flash-image',
       'timeout' => 90,
       'azure_image' => 
       array (
-        'api_key' => '6HINU4SN5FmaigXlCLIyZtVFF2H0BWSxsAixdywIsuKAmsaCuO4KJQQJ99CHACYeBjFXJ3w3AAAAACOGr84K',
+        'api_key' => 'YOUR_AZURE_IMAGE_API_KEY',
         'endpoint' => 'https://beyond-image-generator.services.ai.azure.com',
         'model' => 'MAI-Image-2.5',
         'width' => 768,
@@ -280,7 +279,7 @@ return array (
     ),
     'openai' => 
     array (
-      'api_key' => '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',
+      'api_key' => 'YOUR_OPENAI_API_KEY',
       'base_url' => 'https://api.openai.com/v1',
       'organization' => '',
       'project' => '',
@@ -298,7 +297,7 @@ return array (
     ),
     'azure_translator' => 
     array (
-      'api_key' => 'CV8WsSdOtiLs56JXRDAaVvI9AMWpXCP51Exe1nCB3RACdLsoVLOnJQQJ99CHACULyCpXJ3w3AAAbACOGUqoF',
+      'api_key' => 'YOUR_AZURE_TRANSLATOR_KEY',
       'endpoint' => 'https://api.cognitive.microsofttranslator.com',
       'region' => 'global',
     ),
@@ -313,7 +312,7 @@ return array (
   'logging' => 
   array (
     'level' => 'warning',
-    'path' => '/home/sites/42b/a/a9823859bb/beyondimagination.co.technology/var/storage/logs/app.log',
+    'path' => '/path/to/storage/logs/app.log',
     'max_files' => 14,
     'include_context' => true,
   ),
@@ -322,7 +321,7 @@ return array (
     'driver' => 'files',
     'prefix' => 'beyond_',
     'ttl' => 3600,
-    'path' => '/home/sites/42b/a/a9823859bb/beyondimagination.co.technology/var/storage/cache',
+    'path' => '/path/to/storage/cache',
   ),
   'queue' => 
   array (
@@ -335,8 +334,8 @@ return array (
     'jamendo' => 
     array (
       'application' => 'Beyond Music',
-      'client_id' => '3ed5d059',
-      'client_secret' => '7e8a3a209cbcdf8ab8acfdb9ec098312',
+      'client_id' => 'YOUR_JAMENDO_CLIENT_ID',
+      'client_secret' => 'YOUR_JAMENDO_CLIENT_SECRET',
       'redirect_url' => '',
       'platform' => 'ios',
       'usage' => 'Non-commercial',
@@ -346,43 +345,45 @@ return array (
     ),
     'youtube' => 
     array (
-      'data_api_key' => 'AIzaSyAaq0e_qMeeXMRp9R56u7qK-oiy6XecHLE',
-      'audio_api_base_url' => '54.245.130.87',
-        'oauth_client_id' => '214111770670-kf64lsg2lvm9dk39aep327o6fj3o3ffr.apps.googleusercontent.com',
-        'oauth_client_secret' => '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',
-        'oauth_refresh_token' => '',
-        'channel_id' => '',
+      'data_api_key' => 'YOUR_YOUTUBE_DATA_API_KEY',
+      'audio_api_base_url' => '',
+      'oauth_client_id' => 'YOUR_YOUTUBE_OAUTH_CLIENT_ID',
+      'oauth_client_secret' => 'YOUR_YOUTUBE_OAUTH_CLIENT_SECRET',
+      'oauth_refresh_token' => '',
+      'channel_id' => '',
     ),
   ),
   'remotion' => 
   array (
     'bridge_url' => 'https://render.beyondimagination.co.technology',
-    'bridge_token' => '721672e72153c128f24dd9b4aaeab8747049d46c49eae320007243f9dc06c299',
+    'bridge_token' => 'YOUR_BRIDGE_TOKEN',
   ),
-        'jaguar' =>
-    array (
-        'draw_runtime_url' => 'https://beyondimaginationtechnology--jaguar-draw-v0-5-jaguar-draw-api.modal.run',
-        'runtime_url' => 'https://beyondimaginationtechnology--llama-jaguar-v0-2-jaguar-api.modal.run',
-        'runtime_token' => '70ff06386bd316ebc915812f16bb850da6cd2d7660ba96cbc2beec81e2fe8471',
-                'gemini_api_key' => 'AQ.Ab8RN6JuIs9vBiv_qDXby3aOfs5QAszTq9ePItYIp90pTYVZHw',
-        'gemini_model' => 'gemini-2.5-flash',
-    ),
-        'security' => array(
-                    'jwt_secret' => '5f5648c157bb0fa9c5698e43f946ebacf1e88ee006c685a45d294fcf7644c93f83f5cb58db6e6caea236dba859fbf4e7',
-                            'api_issuer' => 'https://beyondimagination.co.technology/beyond-id',
-                                ),
-    'dailybreath' => array(
-                'local_worker_token' => 'dbtv_wkr_K4fX8rM2qV7nC5tH9pL3sW6yD1aJ0uE4bG7zR2kN',
-                    ),
-    'beyond_webs' => array(
-        'provisioner_url' => 'https://beyond-webs-provisioner-214111770670.northamerica-northeast2.run.app',
-        'provisioner_secret' => '1502538b65478aef4cf8d91bdc8f5441d1dabb7864006000e5717d034ba515a8',
-        'gateway_origin' => 'https://beyond-webs-gateway-214111770670.northamerica-northeast2.run.app',
-        'gateway_ticket_secret' => 'e50e3d6a8d8c848ba472e44c2325c5263b9b6fdddcf5944f3d1aa8c47c625339',
-        'gateway_shared_secret' => 'af629783cc82dfd1f5be025b8ffba43c2a99aa87155eaf3ebbb5a14da399555b',
-        'start_enabled' => true,
-        'billing_enabled' => true,
-        'profile_rates_json' => '{"Launch":{"amount":"0.50","currency":"USD"},"Build":{"amount":"1.00","currency":"USD"},"Power":{"amount":"2.50","currency":"USD"}}',
-    ),
+  'jaguar' => 
+  array (
+    'draw_runtime_url' => 'https://beyondimaginationtechnology--jaguar-draw-v0-5-jaguar-draw-api.modal.run',
+    'runtime_url' => 'https://beyondimaginationtechnology--llama-jaguar-v0-2-jaguar-api.modal.run',
+    'runtime_token' => 'YOUR_RUNTIME_TOKEN',
+    'gemini_api_key' => 'YOUR_GEMINI_API_KEY',
+    'gemini_model' => 'gemini-2.5-flash',
+  ),
+  'security' => 
+  array (
+    'jwt_secret' => 'YOUR_JWT_SECRET',
+    'api_issuer' => 'https://beyondimagination.co.technology/beyond-id',
+  ),
+  'dailybreath' => 
+  array (
+    'local_worker_token' => 'YOUR_LOCAL_WORKER_TOKEN',
+  ),
+  'beyond_webs' => 
+  array (
+    'provisioner_url' => 'https://beyond-webs-provisioner-214111770670.northamerica-northeast2.run.app',
+    'provisioner_secret' => 'YOUR_PROVISIONER_SECRET',
+    'gateway_origin' => 'https://beyond-webs-gateway-214111770670.northamerica-northeast2.run.app',
+    'gateway_ticket_secret' => 'YOUR_GATEWAY_TICKET_SECRET',
+    'gateway_shared_secret' => 'YOUR_GATEWAY_SHARED_SECRET',
+    'start_enabled' => true,
+    'billing_enabled' => true,
+    'profile_rates_json' => '{"Launch":{"amount":"0.50","currency":"USD"},"Build":{"amount":"1.00","currency":"USD"},"Power":{"amount":"2.50","currency":"USD"}}',
+  ),
 );
-                    

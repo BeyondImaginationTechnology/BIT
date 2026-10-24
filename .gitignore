@@ -51,3 +51,9 @@ backend/db/*.sqlite-shm
 backend/data/beyond-tv/*.json
 !backend/logs/.gitkeep
 !backend/tmp/.gitkeep
+
+# Sensitive configuration & credentials
+backend/config/live.php
+server/config/live.php
+*.env
+.env.*
