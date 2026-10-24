@@ -110,22 +110,34 @@ if ($mode === 'question') {
     $foundTitle = null;
     $foundPronunciation = '';
 
-    if (preg_match('/\b(tu|vous)\b/i', $inputLower)) {
+    if (preg_match('/\b(tu|vous)\b/ui', $inputLower)) {
         $foundTitle = "Tu (Informal) vs Vous (Formal)";
         $foundTeaching = "In French, use 'vous' for formal situations, people you do not know well, elders, and groups. Use 'tu' only for friends, family members, children, and close peers.";
         $foundPronunciation = "tew vs voo";
-    } elseif (preg_match('/\b(enchant[ée]|nice to meet)\b/i', $inputLower)) {
+    } elseif (preg_match('/(enchant|nice to meet)/ui', $inputLower)) {
         $foundTitle = "Enchanté / Enchantée";
         $foundTeaching = "Enchanté is written by a man and enchantée by a woman, though both sound identical (ahn-shahn-tay). Use it politely when introduced to someone new.";
         $foundPronunciation = "ahn-shahn-tay";
-    } elseif (preg_match('/\b(gender|masculine|feminine|le|la|un|une)\b/i', $inputLower)) {
+    } elseif (preg_match('/(gender|masculine|feminine|\ble\b|\bla\b|\bun\b|\bune\b)/ui', $inputLower)) {
         $foundTitle = "Noun Gender: Le / Un (M) vs La / Une (F)";
         $foundTeaching = "French nouns have grammatical gender. Masculine nouns use 'le' or 'un' (e.g. le café, un billet). Feminine nouns use 'la' or 'une' (e.g. la gare, une baguette).";
         $foundPronunciation = "luh / uhn vs lah / ewn";
-    } elseif (preg_match('/\b(negative|not|pas|ne)\b/i', $inputLower)) {
+    } elseif (preg_match('/(negative|not|pas|ne\b)/ui', $inputLower)) {
         $foundTitle = "Negation: Ne ... Pas";
         $foundTeaching = "To make a sentence negative in French, place 'ne' before the conjugated verb and 'pas' after it (e.g., 'Je ne sais pas' = I don't know). In fast casual speech, 'ne' is often dropped.";
         $foundPronunciation = "zhuh nuh say pah";
+    } elseif (preg_match('/(bakery|baguette|boulangerie|bread|order)/ui', $inputLower)) {
+        $foundTitle = "Une baguette, s'il vous plaît.";
+        $foundTeaching = "Greeting the baker with 'Bonjour !' before ordering is a vital French custom. Then say: 'Une baguette, s'il vous plaît.' Finish with 'Merci, bonne journée !'";
+        $foundPronunciation = "ewn bah-get seel voo pleh";
+    } elseif (preg_match('/(bill|check|addition|pay)/ui', $inputLower)) {
+        $foundTitle = "L'addition, s'il vous plaît.";
+        $foundTeaching = "In France, servers will rarely bring the check until you request it so you can enjoy your table. Ask politely: 'L'addition, s'il vous plaît.'";
+        $foundPronunciation = "lah-dee-syon seel voo pleh";
+    } elseif (preg_match('/(metro|subway|train|station|gare)/ui', $inputLower)) {
+        $foundTitle = "Où est la gare / le métro ?";
+        $foundTeaching = "La gare refers to a train station, while une station or le métro refers to subway stops. Look for 'Sortie' for exits and 'Correspondance' for transfers.";
+        $foundPronunciation = "oo eh lah gahr / luh may-troh";
     } else {
         // Search through Academy lessons for topic matches
         foreach (($academy['modules'] ?? []) as $mod) {
@@ -160,7 +172,7 @@ if ($mode === 'question') {
     }
 }
 
-// Google Translate GTX & Live Translation Engine
+// Google Translate GTX & MyMemory Live Translation Engine
 $langCodes = [
     'english' => 'en',
     'french' => 'fr',
@@ -236,18 +248,28 @@ function beyond_french_phonetics(string $french): string {
     return is_string($trans) ? trim($trans) : '';
 }
 
+$translatedText = null;
+$debugInfo = [];
+
+// Provider 1: Google Translate GTX
 if (function_exists('curl_init')) {
     $gtxUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' . rawurlencode($fromCode) . '&tl=' . rawurlencode($toCode) . '&dt=t&q=' . rawurlencode($input);
     $ch = curl_init($gtxUrl);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 4,
-        CURLOPT_TIMEOUT => 8,
-        CURLOPT_USERAGENT => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)'
+        CURLOPT_TIMEOUT => 6,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => false,
+        CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
     ]);
     $res = curl_exec($ch);
     $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $cErr = curl_error($ch);
     curl_close($ch);
+
+    $debugInfo['gtx_status'] = $status;
+    if ($cErr) $debugInfo['gtx_error'] = $cErr;
 
     if ($res !== false && $status === 200) {
         $gtxData = json_decode($res, true);
@@ -258,24 +280,58 @@ if (function_exists('curl_init')) {
                     $translatedParts[] = (string)$segment[0];
                 }
             }
-            $translatedText = trim(implode('', $translatedParts));
-            if ($translatedText !== '') {
-                $phonetic = beyond_french_phonetics($translatedText);
-                http_response_code(200);
-                echo json_encode([
-                    'ok' => true,
-                    'assistant' => 'Beyond French Translator',
-                    'status' => 'production',
-                    'mode' => $mode,
-                    'message' => $mode === 'question' ? 'Here is the French expression for your question.' : 'Translation complete.',
-                    'translation' => $translatedText,
-                    'pronunciation' => $phonetic,
-                    'request' => ['input'=>$input,'from'=>$from,'to'=>$to,'mode'=>$mode],
-                ], JSON_UNESCAPED_UNICODE);
-                exit;
+            $candidate = trim(implode('', $translatedParts));
+            if ($candidate !== '') {
+                $translatedText = $candidate;
             }
         }
     }
+}
+
+// Provider 2: MyMemory Translation API fallback
+if ($translatedText === null && function_exists('curl_init')) {
+    $myMemoryPair = ($fromCode === 'auto' ? 'en' : $fromCode) . '|' . $toCode;
+    $mmUrl = 'https://api.mymemory.translated.net/get?q=' . rawurlencode($input) . '&langpair=' . rawurlencode($myMemoryPair);
+    $ch = curl_init($mmUrl);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_TIMEOUT => 6,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => false,
+        CURLOPT_USERAGENT => 'BeyondFrench/1.0'
+    ]);
+    $res = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $cErr = curl_error($ch);
+    curl_close($ch);
+
+    $debugInfo['mymemory_status'] = $status;
+    if ($cErr) $debugInfo['mymemory_error'] = $cErr;
+
+    if ($res !== false && $status === 200) {
+        $mmData = json_decode($res, true);
+        $candidate = trim((string)($mmData['responseData']['translatedText'] ?? ''));
+        if ($candidate !== '' && stripos($candidate, 'MYMEMORY WARNING') === false) {
+            $translatedText = html_entity_decode($candidate, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+    }
+}
+
+if ($translatedText !== null && $translatedText !== '') {
+    $phonetic = beyond_french_phonetics($translatedText);
+    http_response_code(200);
+    echo json_encode([
+        'ok' => true,
+        'assistant' => 'Beyond French Translator',
+        'status' => 'production',
+        'mode' => $mode,
+        'message' => $mode === 'question' ? 'Here is the French expression for your question.' : 'Translation complete.',
+        'translation' => $translatedText,
+        'pronunciation' => $phonetic,
+        'request' => ['input'=>$input,'from'=>$from,'to'=>$to,'mode'=>$mode],
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
 // Fallback: smart matching across dictionary
