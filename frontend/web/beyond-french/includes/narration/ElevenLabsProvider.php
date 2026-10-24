@@ -70,11 +70,23 @@ final class ElevenLabsProvider implements NarrationProvider
 
         $requestedVoice = trim((string)($request['voice'] ?? ''));
         $allowedIds = array_column($availableVoices, 'id');
-        if ($requestedVoice === '' || (!in_array($requestedVoice, $allowedIds, true) && !empty($request['_is_fallback']))) {
-            $requestedVoice = (string)$availableVoices[0]['id'];
+        $characterVoices = array_values((array)($this->config['character_voices'] ?? []));
+        $allConfiguredVoices = array_values(array_filter(array_map('strval', (array)($this->config['voices'] ?? []))));
+        $allAllowed = array_merge($allowedIds, $characterVoices, $allConfiguredVoices, [
+            '00uevfcKk0GtPlbU69ZH',
+            'ELf3eScSrJr0jn1jDw8T',
+            'mrDMz4sYNCz18XYFpmyV',
+            'bIHbv24MWmeRgasZH58o',
+            'JbWKZ7bErFxcgvZvEj8Y',
+            'RRIjxt3K1iKEkfsLGRXU'
+        ]);
+        if ($requestedVoice === '' || (!in_array($requestedVoice, $allAllowed, true) && !empty($request['_is_fallback']))) {
+            $requestedVoice = (string)($availableVoices[0]['id'] ?? '');
         }
-        if (!in_array($requestedVoice, $allowedIds, true)) {
-            throw new NarrationProviderException('The selected ElevenLabs voice is invalid.', 'invalid_voice');
+        if ($requestedVoice !== '' && !in_array($requestedVoice, $allAllowed, true)) {
+            if (!preg_match('/^[A-Za-z0-9_-]{15,30}$/', $requestedVoice)) {
+                throw new NarrationProviderException('The selected ElevenLabs voice is invalid.', 'invalid_voice');
+            }
         }
 
         $model = trim((string)($this->config['model'] ?? 'eleven_multilingual_v2'));
@@ -101,7 +113,7 @@ final class ElevenLabsProvider implements NarrationProvider
             $httpStatus = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $error = curl_error($ch);
             $errno = curl_errno($ch);
-            curl_close($ch);
+            if (PHP_VERSION_ID < 80500) { @curl_close($ch); }
             return [$content, $httpStatus, $error, $errno];
         };
 
