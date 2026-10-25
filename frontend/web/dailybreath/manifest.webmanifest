@@ -1,8 +1,8 @@
 {
   "id": "/dailybreath/",
-  "name": "Daily Breath",
-  "short_name": "Daily Breath",
-  "version": "2.3.0",
+  "name": "The Day Breath",
+  "short_name": "The Day Breath",
+  "version": "1.0.0",
   "description": "Bible, Tanakh, and Quran daily readings, scripture artwork, shareable reflections, complete local libraries, chat, breathing, and recovery support.",
   "start_url": "/dailybreath/?source=pwa",
   "scope": "/dailybreath/",

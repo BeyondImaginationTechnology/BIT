@@ -4,12 +4,12 @@ require_once __DIR__ . '/includes/legal-page.php';
 
 dailybreath_legal_start(
     'Privacy Policy',
-    'This policy explains how Daily Breath handles information across its web, iPhone, iPad, App Clip, widget, Android, Google Play, and Amazon app experiences.',
+    'This policy explains how The Day Breath handles information across its web, iPhone, iPad, App Clip, widget, Android, Google Play, and Amazon app experiences.',
     'September 26, 2026'
 );
 ?>
 <h2>Scope and operator</h2>
-<p>This Privacy Policy applies only to Daily Breath, operated by Beyond Imagination Technology. It covers the Daily Breath website and installed web app, Apple app and extensions, and Android app distributed through supported stores. Other Beyond products have separate notices. Beyond ID is used only when you choose account-connected features and is also governed by its own account privacy notice.</p>
+<p>This Privacy Policy applies to The Day Breath (also known as Daily Breath), operated by Beyond Imagination Technology. It covers The Day Breath website and installed web app, Apple app and extensions, and Android app distributed through supported stores. Other Beyond products have separate notices. Beyond ID is used only when you choose account-connected features and is also governed by its own account privacy notice.</p>
 
 <h2>Information you choose to provide</h2>
 <p>You may provide reflection journal text, scripture notes and highlights, favorite collections, breathing and challenge activity, Academy progress, chat questions, support messages, and newsletter details. Some of this information can reveal personal wellness or religious interests. Please do not place medical records, passwords, payment-card numbers, or information you are not authorized to share in notes, journals, support requests, or chat.</p>

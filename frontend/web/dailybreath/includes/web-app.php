@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const DAILYBREATH_WEB_VERSION = '2.3.0';
+const DAILYBREATH_WEB_VERSION = '1.0.0';
 
 function dailybreath_web_locale(): string
 {
@@ -32,14 +32,14 @@ function dailybreath_web_date(?string $date = null): string
     return date('l, F j, Y', $time);
 }
 
-function dailybreath_web_head(string $title = 'Daily Breath'): string
+function dailybreath_web_head(string $title = 'The Day Breath'): string
 {
     $safeTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
     return '<meta name="theme-color" content="#173f2c">'
-        . '<meta name="application-name" content="Daily Breath">'
+        . '<meta name="application-name" content="The Day Breath">'
         . '<meta name="apple-mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
-        . '<meta name="apple-mobile-web-app-title" content="Daily Breath">'
+        . '<meta name="apple-mobile-web-app-title" content="The Day Breath">'
         . '<link rel="manifest" href="/dailybreath/manifest.webmanifest">'
         . '<link rel="apple-touch-icon" href="/dailybreath/assets/icons/dailybreath-mark-v2.png?v=20260901-2">'
         . '<link rel="icon" type="image/png" href="/dailybreath/assets/icons/dailybreath-mark-v2.png?v=20260901-2">'
