@@ -104,18 +104,27 @@ struct TodayView: View {
 
                 // Culture note card
                 VStack(alignment: .leading, spacing: 4) {
-                    Label("Culture note", systemImage: "globe.americas.fill")
-                        .font(.caption.bold())
-                        .foregroundStyle(store.appTheme.accent)
+                    HStack {
+                        Label("CULTURE SPOTLIGHT", systemImage: "sparkles")
+                            .font(.system(size: 10, weight: .black))
+                            .tracking(1.2)
+                            .foregroundStyle(store.appTheme.accent)
+                        Spacer()
+                        Text("FRANCE & FRANCOPHONIE")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(.secondary)
+                    }
                     Text(store.lesson.cultureNote)
-                        .font(.caption)
-                        .lineLimit(3)
-                        .foregroundStyle(.white.opacity(0.85))
+                        .font(.system(size: 12, weight: .medium))
+                        .lineSpacing(2)
+                        .lineLimit(4)
+                        .foregroundStyle(.white.opacity(0.92))
                 }
-                .padding(10)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(store.appTheme.cardFill, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(store.appTheme.accent.opacity(0.16), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(store.appTheme.accent.opacity(0.18), lineWidth: 1))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)

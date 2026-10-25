@@ -61,7 +61,7 @@ struct FrenchLesson: Codable, Identifiable, Hashable {
         frenchPronunciation: "Kohn-tee-new", patois: "Keep on gwaan.",
         kreyol: "Kontinye.", spanish: "Sigue adelante.",
         meaning: "A way to encourage someone to continue.",
-        cultureNote: "A little encouragement can go a long way.",
+        cultureNote: "In French culture, encouragement is often pragmatic: 'Bon courage !' is wished before any test, commute, or task. 'Continue !' is warm praise given by mentors and coaches.",
         challenge: "How would you say “Keep going.” in French?", answer: "Continue.",
         audioUrl: nil, audioUrls: nil
     )
