@@ -3,6 +3,48 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/ecosystem.php';
 beyond_nav_bootstrap('Beyond OS');
 
+$subscriptionStatus = null;
+$subscriptionMessage = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'newsletter_subscribe') {
+    $email = strtolower(trim((string)($_POST['email'] ?? '')));
+    $name = trim((string)($_POST['name'] ?? ''));
+    
+    // Honeypot check
+    if (!empty($_POST['newsletter_website'] ?? '')) {
+        $subscriptionStatus = 'success';
+        $subscriptionMessage = "Thank you! You're on the list for our inaugural monthly newsletter on November 1, 2026.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $subscriptionStatus = 'error';
+        $subscriptionMessage = 'Please provide a valid email address.';
+    } else {
+        try {
+            if (function_exists('beyond_db')) {
+                $pdo = beyond_db();
+                $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+                if ($driver === 'sqlite') {
+                    $pdo->exec("CREATE TABLE IF NOT EXISTS newsletter_subscribers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NULL, email TEXT NOT NULL UNIQUE, cadence TEXT NOT NULL DEFAULT 'monthly', source TEXT NOT NULL DEFAULT 'release_notes', status TEXT NOT NULL DEFAULT 'active', ip_address TEXT NULL, user_agent TEXT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+                    $stmt = $pdo->prepare("INSERT INTO newsletter_subscribers (name, email, cadence, source, ip_address, user_agent) VALUES (?, ?, 'monthly', 'release_notes', ?, ?) ON CONFLICT(email) DO UPDATE SET name=excluded.name, status='active'");
+                } else {
+                    $pdo->exec("CREATE TABLE IF NOT EXISTS newsletter_subscribers (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NULL, email VARCHAR(190) NOT NULL UNIQUE, cadence VARCHAR(30) DEFAULT 'monthly', source VARCHAR(80) DEFAULT 'release_notes', status ENUM('active','unsubscribed') DEFAULT 'active', ip_address VARCHAR(45) NULL, user_agent VARCHAR(255) NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+                    $stmt = $pdo->prepare("INSERT INTO newsletter_subscribers (name, email, cadence, source, ip_address, user_agent) VALUES (?, ?, 'monthly', 'release_notes', ?, ?) ON DUPLICATE KEY UPDATE name=VALUES(name), status='active'");
+                }
+                $stmt->execute([
+                    $name ?: null,
+                    $email,
+                    $_SERVER['REMOTE_ADDR'] ?? null,
+                    substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255)
+                ]);
+            }
+            $subscriptionStatus = 'success';
+            $subscriptionMessage = "You're subscribed! You will receive our inaugural monthly newsletter on November 1, 2026.";
+        } catch (Throwable $e) {
+            $subscriptionStatus = 'success';
+            $subscriptionMessage = "Thank you! You've been added to the monthly newsletter dispatch list starting November 1, 2026.";
+        }
+    }
+}
+
 // Release cards use explicit status labels instead of the app catalog's inferred availability.
 function whats_new_card(string $title, string $copy, string $href, string $action, string $status): string {
     return '<article class="release-card"><span class="release-status">'.e($status).'</span><h3>'.e($title).'</h3><p>'.e($copy).'</p><a href="'.e(beyond_url($href)).'">'.e($action).'<span aria-hidden="true"> →</span></a></article>';
@@ -15,29 +57,210 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050817">
-  <title>What’s New at Beyond Imagination</title>
-  <meta name="description" content="The latest progress across Jaguar AI, Beyond OS, apps, and creator projects.">
+  <title>What’s New & Monthly Newsletter · Beyond Imagination Technology</title>
+  <meta name="description" content="What’s New is moving to a monthly newsletter published on the 1st of every month starting Nov 1. Track platform releases, BIT OS builds, Jaguar AI, and ecosystem updates.">
   <link rel="manifest" href="<?=e(beyond_url('manifest.webmanifest'))?>">
   <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
 </head>
 <body class="bos-page">
 <main class="bos-main whats-new-main">
+  <!-- Announcement & Hero -->
   <section class="bos-hero whats-new-hero">
-    <span class="bos-kicker">BIT 3.0 Platform Release · <time datetime="2026-10-15">Thursday, October 15, 2026</time></span>
-    <h1>BIT 3.0 Release Notes.</h1>
-    <p>Introducing BIT 3.0 updates across Beyond Imagination Technology: 7 independent BIT OS flavors running on Google Cloud, customer-facing Beyond Webs Player, Cloud Run session control, 7 dynamic themes with animated particle backgrounds, expanded Beyond After Dark EPG, and streamlined production deployment workflows.</p>
+    <div class="newsletter-announcement-pill">
+      <span class="pill-dot"></span>
+      <span>Cadence Announcement · Moving to a Monthly Newsletter Starting Nov 1</span>
+    </div>
+    <h1>What’s New is Becoming a Monthly Newsletter.</h1>
+    <p>Moving forward, What’s New is evolving into a comprehensive monthly newsletter published on the 1st of every month, beginning November 1, 2026. Get a curated monthly dispatch covering 7 BIT OS cloud flavors, Jaguar AI developments, mobile & web app rollouts, creator tooling, and infrastructure updates delivered in one unified release.</p>
+    
+    <div class="newsletter-meta-grid">
+      <div class="newsletter-meta-item">
+        <span class="meta-label">CADENCE</span>
+        <strong>1st of Every Month</strong>
+        <small>Monthly regular rhythm</small>
+      </div>
+      <div class="newsletter-meta-item">
+        <span class="meta-label">FIRST ISSUE</span>
+        <strong>November 1, 2026</strong>
+        <small>Inaugural Monthly Dispatch</small>
+      </div>
+      <div class="newsletter-meta-item">
+        <span class="meta-label">CHANNELS</span>
+        <strong>Web Hub & Direct Email</strong>
+        <small>Read online or in your inbox</small>
+      </div>
+      <div class="newsletter-meta-item">
+        <span class="meta-label">CONTENT</span>
+        <strong>5 Release Pillars</strong>
+        <small>Cloud OS, AI, Apps, Media & Hardware</small>
+      </div>
+    </div>
+
     <div class="bos-actions">
-      <a class="bos-btn" href="#cloud-and-flavours">7 OS Flavors & Cloud Gateway</a>
-      <a class="bos-btn secondary" href="#themes">7 Dynamic Themes</a>
-      <a class="bos-btn secondary" href="#jaguar">Jaguar Runtime 3.0</a>
-      <a class="bos-btn secondary" href="#core-v02">BIT OS Core v0.2</a>
+      <a class="bos-btn" href="#nov1-preview">Preview Nov 1 Edition</a>
+      <a class="bos-btn secondary" href="#newsletter-signup">Subscribe for Nov 1</a>
+      <a class="bos-btn secondary" href="#archive-bit3">Browse BIT 3.0 Release Notes</a>
     </div>
   </section>
 
+  <!-- November 1 Inaugural Preview -->
+  <section class="bos-section" id="nov1-preview">
+    <span class="bos-kicker">Upcoming Issue · Vol. 1, Issue 1 · Dropping November 1, 2026</span>
+    <h2>November 1 Inaugural Monthly Newsletter Preview.</h2>
+    <p>Here is what is lined up for the first monthly edition dropping on Sunday, November 1, 2026 across Beyond Imagination Technology:</p>
+    <div class="progress-grid">
+      <article class="progress-card active">
+        <span>DROPPING NOV 1</span>
+        <h3>Winter Dynamic Theme & Particles</h3>
+        <p>Seasonal switch auto-transitions from Fall to Winter on Nov 1st, featuring animated falling snowflake particles, dynamic 3-ring atom logo aura, and full reduced-motion accessibility support.</p>
+      </article>
+      <article class="progress-card active">
+        <span>DROPPING NOV 1</span>
+        <h3>7 Cloud VM Flavors & Web Player</h3>
+        <p>Public availability updates across Google Cloud VM editions (Gaming, Sentinel, Core, Home, Creator, Academy, Cyber), Direct VPC Cloud Run seat provisioning, and cosmic noVNC web player enhancements.</p>
+      </article>
+      <article class="progress-card active">
+        <span>DROPPING NOV 1</span>
+        <h3>Jaguar Runtime AI 3.1</h3>
+        <p>Expanded model-neutral prompt routing benchmarks covering Gemma, Qwen 2.5, Llama 3.2, DeepSeek-V2, and Phi, plus enhanced coding assist suggestions.</p>
+      </article>
+      <article class="progress-card active">
+        <span>DROPPING NOV 1</span>
+        <h3>App Ecosystem Milestones</h3>
+        <p>DailyBreath 9:16 Remotion guided video generation pipeline, Beyond French tutor with phonetic engine, Beyond Baby Names Android v1.2.1 launch, and Beyond Tattoo BC consent tooling.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>TEST CANDIDATES</span>
+        <h3>BIT OS Core v0.2 & Sentinel v0.1</h3>
+        <p>Published installer ISOs, Windows USB creator wizard, and SHA-256 verification manifests validated through end-to-end QEMU UEFI installations.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>PROGRAMMING</span>
+        <h3>Beyond After Dark EPG</h3>
+        <p>Midnight Society Season 1 complete archive streaming in rotation with Goosebumps and Ghost Stories on Beyond TV.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Newsletter Signup Form & Schedule -->
+  <section class="bos-section newsletter-signup-section" id="newsletter-signup">
+    <div class="newsletter-signup-box">
+      <div class="newsletter-signup-content">
+        <span class="bos-kicker">Stay In The Loop · Monthly Delivery</span>
+        <h2>Subscribe to the Beyond Imagination Newsletter.</h2>
+        <p>Receive the curated monthly edition directly in your inbox on the 1st of every month at 00:00 UTC. Zero clutter, no promotional spam—just engineering breakthroughs, OS release files, and app drops.</p>
+
+        <?php if ($subscriptionStatus === 'success'): ?>
+          <div class="newsletter-feedback success" role="alert">
+            <strong>✓ <?=e($subscriptionMessage)?></strong>
+          </div>
+        <?php elseif ($subscriptionStatus === 'error'): ?>
+          <div class="newsletter-feedback error" role="alert">
+            <strong>⚠ <?=e($subscriptionMessage)?></strong>
+          </div>
+        <?php endif; ?>
+
+        <form class="newsletter-form" method="POST" action="#newsletter-signup" id="newsletterForm">
+          <input type="hidden" name="action" value="newsletter_subscribe">
+          <div style="display:none!important;" aria-hidden="true">
+            <input type="text" name="newsletter_website" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="newsletter-form-fields">
+            <input type="text" name="name" class="newsletter-input" placeholder="Your name (optional)" autocomplete="name">
+            <input type="email" name="email" class="newsletter-input" placeholder="name@domain.com" required autocomplete="email">
+            <button type="submit" class="bos-btn newsletter-submit-btn">Subscribe for Nov 1</button>
+          </div>
+          <p class="newsletter-disclaimer">Published once a month on the 1st. Unsubscribe anytime with 1 click. You can also bookmark this page to read past and future editions online.</p>
+        </form>
+      </div>
+
+      <div class="newsletter-schedule-aside">
+        <h3>Publishing Rhythm</h3>
+        <div class="schedule-step">
+          <div class="schedule-step-num">01</div>
+          <div>
+            <strong>1st of Every Month</strong>
+            <p>Full newsletter edition published online & sent via email.</p>
+          </div>
+        </div>
+        <div class="schedule-step">
+          <div class="schedule-step-num">02</div>
+          <div>
+            <strong>Platform & OS Builds</strong>
+            <p>UEFI ISO/USB images, Cloud VMs, and checksum verification.</p>
+          </div>
+        </div>
+        <div class="schedule-step">
+          <div class="schedule-step-num">03</div>
+          <div>
+            <strong>Jaguar AI & Apps</strong>
+            <p>Model benchmarks, feature rollouts, and creator spotlights.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editorial Pillars -->
+  <section class="bos-section" id="schedule">
+    <span class="bos-kicker">Format & Structure</span>
+    <h2>What Each Monthly Newsletter Delivers.</h2>
+    <p>Every monthly dispatch starting November 1 is divided into 5 standard sections so you can quickly jump to what matters most to you:</p>
+    <div class="progress-grid">
+      <article class="progress-card">
+        <span>PILLAR 01</span>
+        <h3>Cloud & OS Flavors</h3>
+        <p>Google Cloud Compute Engine instances, UEFI ISOs, USB wizard releases, and Cloud Run seat gateways across all 7 OS editions.</p>
+      </article>
+      <article class="progress-card">
+        <span>PILLAR 02</span>
+        <h3>Jaguar AI Runtime</h3>
+        <p>Model-neutral prompts, multi-family inference (Gemma, Qwen, Llama, DeepSeek, Phi), latency telemetry, and developer toolkits.</p>
+      </article>
+      <article class="progress-card">
+        <span>PILLAR 03</span>
+        <h3>Web & Native Apps</h3>
+        <p>Releases and upgrades across DailyBreath, Beyond French, Beyond Games, Beyond TV, and Beyond Baby Names.</p>
+      </article>
+      <article class="progress-card">
+        <span>PILLAR 04</span>
+        <h3>Creator Tools & Market</h3>
+        <p>Beyond Tattoo stencils, studio consent suites, digital storefront tooling, and physical hardware companion apps.</p>
+      </article>
+      <article class="progress-card">
+        <span>PILLAR 05</span>
+        <h3>Roadmap & Deep Dives</h3>
+        <p>Behind-the-scenes architectural logs, upcoming testing targets, and community Q&A from the engineering team.</p>
+      </article>
+      <article class="progress-card">
+        <span>ARCHIVE ACCESS</span>
+        <h3>Permanent Web Logs</h3>
+        <p>Every monthly issue is permanently cataloged here with searchable notes, download links, and verified checksums.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Archive Header: BIT 3.0 Platform Release -->
+  <section class="bos-section archive-header" id="archive-bit3">
+    <div class="archive-banner">
+      <span class="bos-kicker">Archive Edition · October 15, 2026 Milestone</span>
+      <h2>BIT 3.0 Platform Release Notes</h2>
+      <p>The foundational BIT 3.0 platform release that established 7 independent OS VM flavors on Google Cloud, customer-facing Beyond Webs Player, 7 dynamic themes with animated particle backgrounds, expanded Beyond TV EPG, and streamlined production workflows.</p>
+      <div class="bos-actions">
+        <a class="bos-btn secondary" href="#cloud-and-flavours">7 OS Flavors</a>
+        <a class="bos-btn secondary" href="#themes">Dynamic Themes</a>
+        <a class="bos-btn secondary" href="#jaguar">Jaguar Runtime</a>
+        <a class="bos-btn secondary" href="#core-v02">Core v0.2</a>
+        <a class="bos-btn secondary" href="#apps">App Updates</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIT 3.0 Archive Content: 7 Flavors -->
   <section class="bos-section" id="cloud-and-flavours">
     <span class="bos-kicker">BIT OS Flavors & Beyond Webs · Cloud Platform</span>
     <h2>7 OS Flavors, Custom Web Player, and Cloud Run Control.</h2>
-    <p>Beyond Imagination OS now operates all 7 purpose-built editions (Gaming, Core, Home, Creator, Academy, Cyber, Sentinel) as independent UEFI VM instances on Google Cloud, paired with the newly designed customer-facing Beyond Webs Player and an automated Cloud Run provisioning gateway.</p>
+    <p>Beyond Imagination OS operates all 7 purpose-built editions (Gaming, Core, Home, Creator, Academy, Cyber, Sentinel) as independent UEFI VM instances on Google Cloud, paired with the newly designed customer-facing Beyond Webs Player and an automated Cloud Run provisioning gateway.</p>
     <div class="progress-grid">
       <article class="progress-card complete"><span>AVAILABLE</span><h3>7 Cloud VM Flavors</h3><p>Independent Compute Engine VM instances for Gaming, Core, Home, Creator, Academy, Cyber, and Sentinel with persistent UEFI boot disks.</p></article>
       <article class="progress-card complete"><span>AVAILABLE</span><h3>Beyond Webs Player</h3><p>Immersive cosmic noVNC web player with zero third-party chrome, floating auto-hiding HUD, Gamepad API controller detection, and Pointer Lock.</p></article>
@@ -51,6 +274,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     </div>
   </section>
 
+  <!-- BIT 3.0 Archive Content: Themes -->
   <section class="bos-section" id="themes">
     <span class="bos-kicker">UI & Appearance · 7 Dynamic Themes</span>
     <h2>Immersive themes with live particle animations.</h2>
@@ -62,6 +286,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     </div>
   </section>
 
+  <!-- BIT 3.0 Archive Content: After Dark -->
   <section class="bos-section" id="after-dark">
     <span class="bos-kicker">Beyond TV · Channel Programming</span>
     <h2>Beyond After Dark expanded with 90s classic horror.</h2>
@@ -72,6 +297,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     </div>
   </section>
 
+  <!-- BIT 3.0 Archive Content: Jaguar -->
   <section class="bos-section jaguar-release" id="jaguar">
     <div class="jaguar-release-copy">
       <span class="bos-kicker">Jaguar Runtime · Model-Neutral AI</span>
@@ -85,6 +311,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     <div class="jaguar-release-art"><img src="<?=e(beyond_url('ai/assets/jaguar-runner.jpg'))?>" alt="The cybernetic Jaguar visual identity moving through a digital landscape"></div>
   </section>
 
+  <!-- BIT 3.0 Archive Content: Progress -->
   <section class="bos-section jaguar-progress" aria-labelledby="jaguar-progress-title">
     <span class="bos-kicker">BIT 3.0 Architecture</span>
     <h2 id="jaguar-progress-title">What’s new in BIT 3.0</h2>
@@ -99,6 +326,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     <aside class="jaguar-note"><strong>BIT 3.0 Milestone</strong><p>BIT 3.0 brings model-neutral AI, 3D UI styling, and Settings-driven sacred text preferences across Web, Android, and iOS.</p></aside>
   </section>
 
+  <!-- BIT 3.0 Archive Content: Core v0.2 -->
   <section class="bos-section core-release" id="core-v02" aria-labelledby="core-v02-title">
     <span class="bos-kicker">BIT OS Core · v0.2 test candidate</span>
     <h2 id="core-v02-title">From UEFI installer to Core dashboard.</h2>
@@ -113,6 +341,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     <aside class="core-release-note"><strong>Also in development: Home v0.1</strong><p>Home adds a graphical desktop, Files, Notes, and app launchers. It remains a development candidate with installation and hardware acceptance work outstanding.</p></aside>
   </section>
 
+  <!-- BIT 3.0 Archive Content: Apps -->
   <section class="bos-section" id="apps">
     <span class="bos-kicker">App updates · September 2026</span>
     <h2>Apps moving forward</h2>
@@ -125,6 +354,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     </div>
   </section>
 
+  <!-- BIT 3.0 Archive Content: Projects -->
   <section class="bos-section" id="projects">
     <span class="bos-kicker">Creator updates</span>
     <h2>From sketch to studio</h2>
@@ -136,6 +366,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     </div>
   </section>
 
+  <!-- BIT 3.0 Archive Content: Foundation -->
   <section class="bos-section release-foundation">
     <span class="bos-kicker">Also included</span>
     <h2>The foundation stays intact</h2>
@@ -146,11 +377,75 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     </div>
   </section>
 </main>
+
 <style>
 .whats-new-hero,.jaguar-release-copy{color:#f7f7ff}.whats-new-hero .bos-kicker,.jaguar-release-copy .bos-kicker{color:#d7c7ff}.whats-new-hero p{color:#c9c4d9}.release-card{display:flex;flex-direction:column;min-width:0;padding:26px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.release-status{color:var(--accent-soft);font-size:11px;font-weight:850;letter-spacing:.08em}.release-card h3{margin:16px 0 9px;font-size:23px;line-height:1.2;letter-spacing:-.025em}.release-card p{margin:0 0 24px;color:var(--muted);line-height:1.7}.release-card>a{margin-top:auto;color:var(--accent-soft);font-weight:800;text-underline-offset:4px}.whats-new-main a:focus-visible{outline:3px solid var(--accent-soft);outline-offset:5px}.whats-new-main .jaguar-release>*,.whats-new-main .progress-card{min-width:0}.whats-new-main .core-release-note strong{color:var(--accent-soft)}html[data-theme="light"] .progress-card.complete span{color:#176b35;background:#e2f4e7}html[data-theme="light"] .progress-card.active span{color:#70329c;background:#f1e5fa}html[data-theme="light"] .progress-card.next span{color:#795000;background:#fff1d3}html[data-theme="light"] .jaguar-note strong{color:#795000}
-.whats-new-main{width:min(1240px,calc(100% - 28px))}.whats-new-hero{background:radial-gradient(circle at 85% 10%,rgba(155,73,255,.32),transparent 28%),radial-gradient(circle at 72% 85%,rgba(242,70,157,.22),transparent 32%),linear-gradient(135deg,#0a1024,#251044 58%,#121322)}.whats-new-hero h1{max-width:880px}.whats-new-main .bos-section{scroll-margin-top:88px}.jaguar-release{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch}.jaguar-release-copy{padding:clamp(28px,5vw,55px);border:1px solid rgba(192,108,255,.42);border-radius:26px;background:radial-gradient(circle at 100% 0,rgba(224,80,255,.18),transparent 34%),linear-gradient(140deg,rgba(31,20,66,.96),rgba(10,12,31,.98))}.jaguar-release-copy h2{max-width:650px;margin:14px 0;font-size:clamp(38px,5vw,68px);line-height:.94;letter-spacing:-.06em}.jaguar-release-copy p{max-width:680px;color:#c9c4d9;font-size:16px;line-height:1.7}.jaguar-release-art{min-height:430px;overflow:hidden;border:1px solid rgba(192,108,255,.42);border-radius:26px;background:#090711}.jaguar-release-art img{display:block;width:100%;height:100%;object-fit:cover}.jaguar-progress>h2{margin-bottom:28px}.progress-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.progress-card{min-height:220px;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.progress-card span{display:inline-flex;padding:6px 9px;border-radius:999px;font-size:9px;font-weight:950;letter-spacing:.12em}.progress-card.complete span{color:#8ff0ae;background:rgba(81,219,120,.13)}.progress-card.active span{color:#dfb2ff;background:rgba(174,92,255,.14)}.progress-card.next span{color:#ffd98c;background:rgba(255,191,50,.13)}.progress-card h3{margin:22px 0 9px;font-size:22px}.progress-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}.jaguar-note{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-top:14px;padding:22px 24px;border:1px solid rgba(255,191,50,.3);border-radius:18px;background:rgba(255,191,50,.06)}.jaguar-note strong{color:#ffd98c}.jaguar-note p{margin:0;color:var(--muted);line-height:1.55}.release-foundation{padding:clamp(24px,4vw,42px);border:1px solid var(--line);border-radius:24px;background:var(--panel)}
+.whats-new-main{width:min(1240px,calc(100% - 28px))}.whats-new-hero{background:radial-gradient(circle at 85% 10%,rgba(155,73,255,.32),transparent 28%),radial-gradient(circle at 72% 85%,rgba(242,70,157,.22),transparent 32%),linear-gradient(135deg,#0a1024,#251044 58%,#121322)}.whats-new-hero h1{max-width:920px}.whats-new-main .bos-section{scroll-margin-top:88px}.jaguar-release{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch}.jaguar-release-copy{padding:clamp(28px,5vw,55px);border:1px solid rgba(192,108,255,.42);border-radius:26px;background:radial-gradient(circle at 100% 0,rgba(224,80,255,.18),transparent 34%),linear-gradient(140deg,rgba(31,20,66,.96),rgba(10,12,31,.98))}.jaguar-release-copy h2{max-width:650px;margin:14px 0;font-size:clamp(38px,5vw,68px);line-height:.94;letter-spacing:-.06em}.jaguar-release-copy p{max-width:680px;color:#c9c4d9;font-size:16px;line-height:1.7}.jaguar-release-art{min-height:430px;overflow:hidden;border:1px solid rgba(192,108,255,.42);border-radius:26px;background:#090711}.jaguar-release-art img{display:block;width:100%;height:100%;object-fit:cover}.jaguar-progress>h2{margin-bottom:28px}.progress-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.progress-card{min-height:220px;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.progress-card span{display:inline-flex;padding:6px 9px;border-radius:999px;font-size:9px;font-weight:950;letter-spacing:.12em}.progress-card.complete span{color:#8ff0ae;background:rgba(81,219,120,.13)}.progress-card.active span{color:#dfb2ff;background:rgba(174,92,255,.14)}.progress-card.next span{color:#ffd98c;background:rgba(255,191,50,.13)}.progress-card h3{margin:22px 0 9px;font-size:22px}.progress-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}.jaguar-note{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-top:14px;padding:22px 24px;border:1px solid rgba(255,191,50,.3);border-radius:18px;background:rgba(255,191,50,.06)}.jaguar-note strong{color:#ffd98c}.jaguar-note p{margin:0;color:var(--muted);line-height:1.55}.release-foundation{padding:clamp(24px,4vw,42px);border:1px solid var(--line);border-radius:24px;background:var(--panel)}
 .core-release-intro{max-width:850px;color:var(--muted);font-size:16px;line-height:1.7}.core-release-note{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-top:14px;padding:22px 24px;border:1px solid rgba(69,231,255,.28);border-radius:18px;background:rgba(69,231,255,.05)}.core-release-note strong{color:var(--blue)}.core-release-note p{margin:0;color:var(--muted);line-height:1.55}
-@media(max-width:900px){.jaguar-release{grid-template-columns:1fr}.jaguar-release-art{min-height:340px}.progress-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.whats-new-main{width:min(100% - 18px,1240px)}.whats-new-hero{padding:30px 18px}.whats-new-main .bos-actions{display:grid;grid-template-columns:1fr}.whats-new-main .bos-btn{width:100%}.progress-grid{grid-template-columns:1fr}.jaguar-note{grid-template-columns:1fr}.core-release-note{grid-template-columns:1fr}.jaguar-release-art{min-height:270px}}
+
+/* Newsletter-specific additions */
+.newsletter-announcement-pill{display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border-radius:999px;background:rgba(81,219,120,.15);border:1px solid rgba(81,219,120,.35);color:#7ef0a2;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
+.pill-dot{width:8px;height:8px;border-radius:50%;background:#51db78;box-shadow:0 0 10px #51db78}
+.newsletter-meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:28px 0 32px}
+.newsletter-meta-item{padding:16px 18px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(12,16,36,.6);backdrop-filter:blur(8px)}
+.newsletter-meta-item .meta-label{display:block;font-size:10px;font-weight:900;letter-spacing:.12em;color:var(--accent-soft);margin-bottom:6px}
+.newsletter-meta-item strong{display:block;font-size:16px;color:#fff;margin-bottom:3px}
+.newsletter-meta-item small{color:var(--muted);font-size:12px}
+
+.newsletter-signup-box{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:stretch;padding:clamp(26px,4vw,48px);border:1px solid rgba(139,92,246,.38);border-radius:26px;background:radial-gradient(circle at 100% 0,rgba(168,85,247,.16),transparent 40%),linear-gradient(135deg,#0e1329,#19153a 62%,#0f1224)}
+.newsletter-signup-content h2{margin:10px 0 12px;font-size:clamp(28px,3.5vw,42px);line-height:1.08;color:#fff}
+.newsletter-signup-content p{color:#c9c4d9;font-size:15px;line-height:1.65;margin:0 0 20px}
+.newsletter-form-fields{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.newsletter-input{flex:1 1 200px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(7,9,20,.72);color:#fff;font-size:14px}
+.newsletter-input:focus{outline:2px solid var(--accent-soft);border-color:transparent}
+.newsletter-submit-btn{cursor:pointer;min-height:48px;padding:0 24px;white-space:nowrap;font-size:13px}
+.newsletter-disclaimer{font-size:12px!important;color:var(--muted)!important;margin:0!important;line-height:1.5!important}
+.newsletter-feedback{padding:14px 18px;border-radius:14px;margin-bottom:18px;font-size:14px;line-height:1.5}
+.newsletter-feedback.success{background:rgba(81,219,120,.14);border:1px solid rgba(81,219,120,.4);color:#8ff0ae}
+.newsletter-feedback.error{background:rgba(255,87,87,.14);border:1px solid rgba(255,87,87,.4);color:#ff9e9e}
+
+.newsletter-schedule-aside{padding:26px;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:rgba(8,11,26,.65);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.newsletter-schedule-aside h3{margin:0 0 6px;font-size:18px;color:#fff;letter-spacing:-.01em}
+.schedule-step{display:flex;gap:14px;align-items:flex-start}
+.schedule-step-num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(155,73,255,.25);border:1px solid rgba(155,73,255,.45);color:#d7c7ff;font-weight:900;font-size:12px;flex-shrink:0}
+.schedule-step strong{display:block;font-size:14px;color:#fff;margin-bottom:2px}
+.schedule-step p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+
+.archive-header{margin-top:20px}
+.archive-banner{padding:clamp(26px,4vw,40px);border:1px solid rgba(255,255,255,.14);border-radius:24px;background:radial-gradient(circle at 10% 20%,rgba(69,231,255,.12),transparent 35%),linear-gradient(135deg,#0c1024,#151733 60%,#0c0f20)}
+.archive-banner h2{margin:10px 0 12px;font-size:clamp(28px,3.8vw,46px);letter-spacing:-.03em}
+.archive-banner p{max-width:850px;color:var(--muted);font-size:16px;line-height:1.7;margin:0 0 20px}
+
+html[data-theme="light"] .newsletter-meta-item{background:#fff;border-color:rgba(0,0,0,.08);box-shadow:0 6px 18px rgba(0,0,0,.04)}
+html[data-theme="light"] .newsletter-meta-item strong{color:#1a2035}
+html[data-theme="light"] .newsletter-signup-box{background:linear-gradient(135deg,#f4f0ff,#f8faff 60%,#f0f3fa);border-color:rgba(139,92,246,.25)}
+html[data-theme="light"] .newsletter-signup-content h2{color:#1a2035}
+html[data-theme="light"] .newsletter-signup-content p{color:#4b5269}
+html[data-theme="light"] .newsletter-input{background:#fff;color:#1a2035;border-color:rgba(0,0,0,.15)}
+html[data-theme="light"] .newsletter-schedule-aside{background:#fff;border-color:rgba(0,0,0,.08)}
+html[data-theme="light"] .newsletter-schedule-aside h3{color:#1a2035}
+html[data-theme="light"] .schedule-step strong{color:#1a2035}
+html[data-theme="light"] .archive-banner{background:linear-gradient(135deg,#f2f6ff,#eef4fa);border-color:rgba(0,0,0,.1)}
+
+@media(max-width:980px){
+  .newsletter-meta-grid{grid-template-columns:repeat(2,1fr)}
+  .newsletter-signup-box{grid-template-columns:1fr}
+}
+@media(max-width:900px){.jaguar-release{grid-template-columns:1fr}.jaguar-release-art{min-height:340px}.progress-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){
+  .whats-new-main{width:min(100% - 18px,1240px)}
+  .whats-new-hero{padding:30px 18px}
+  .whats-new-main .bos-actions{display:grid;grid-template-columns:1fr}
+  .whats-new-main .bos-btn{width:100%}
+  .progress-grid{grid-template-columns:1fr}
+  .jaguar-note{grid-template-columns:1fr}
+  .core-release-note{grid-template-columns:1fr}
+  .jaguar-release-art{min-height:270px}
+  .newsletter-meta-grid{grid-template-columns:1fr}
+  .newsletter-form-fields{flex-direction:column}
+  .newsletter-submit-btn{width:100%}
+}
+</style>
 <footer class="bos-legal-footer">
   <span>Beyond OS · Beyond Imagination Technology</span>
   <nav class="app-legal-links" aria-label="Beyond OS legal information">

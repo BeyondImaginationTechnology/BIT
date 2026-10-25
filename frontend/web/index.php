@@ -814,7 +814,7 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
   <a href="/beyond-apps/"><span>🛍</span><strong>Beyond Apps</strong><small>Discover every Beyond app</small></a>
   <a href="/beyond-id/dashboard/wallet.php"><span>👛</span><strong>Wallet</strong><small>bit$, purchases and earnings</small></a>
   <a href="/beyond-market/"><span>🌐</span><strong>Marketplace</strong><small>Explore creators and products</small></a>
-  <a href="/release-notes.php"><span>✦</span><strong>What’s New</strong><small>See the latest app and project updates</small></a>
+  <a href="/release-notes.php"><span>✦</span><strong>What’s New</strong><small>Monthly newsletter & release updates</small></a>
 </nav>
 
 <style>
