@@ -299,8 +299,8 @@ function beyond_nav_bootstrap(string $appName, ?array $wallet = null): array {
                 $html = preg_replace('/<\/head>/i', $tag . '</head>', $html, 1) ?? $html;
             }
             if (!str_contains($html, 'beyond-theme-default.js')) {
-                $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261011-3')) . '" defer></script>'
-                    . '<script src="' . e(beyond_url('assets/js/beyond-locales.js?v=20261001-2')) . '" defer></script>'
+                $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261025-1')) . '" defer></script>'
+                    . '<script src="' . e(beyond_url('assets/js/beyond-locales.js?v=20261025-1')) . '" defer></script>'
                     . '<link rel="stylesheet" href="' . e(beyond_url('assets/css/beyond-dark-default.css?v=20261011-5')) . '">';
                 $html = preg_replace('/<\/head>/i', $themeAssets . '</head>', $html, 1) ?? $html;
             }
@@ -370,7 +370,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
         $accountActions = '<a class="bos-action bos-create" href="' . e(beyond_url('beyond-id/auth/login.php')) . '">Beyond ID</a>';
     }
 
-    $localeControl = '<label class="bos-locale" title="Choose language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span class="bos-sr-only">Language</span><select class="bos-locale-picker" aria-label="Choose language"><option value="en">English</option><option value="fr">Français</option><option value="ht">Kreyòl</option><option value="es">Español</option></select></label>';
+    $localeControl = '<label class="bos-locale" title="Choose language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span class="bos-sr-only">Language</span><select class="bos-locale-picker" aria-label="Choose language"><option value="en">English</option><option value="fr">Français</option><option value="ht">Kreyòl</option><option value="es">Español</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="zh">中文</option><option value="ja">日本語</option></select></label>';
     $themeControl = '<button class="theme-toggle bos-theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">☀</button>';
     $navTools = '<span class="bos-tool-cluster bos-tool-cluster-direct">' . $localeControl . $themeControl . '</span>'
         . '<details class="bos-utility-menu"><summary aria-label="Open display preferences" title="Display preferences"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.1 2.1-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56v.1h-3v-.1A1.7 1.7 0 0 0 10.7 18.6a1.7 1.7 0 0 0-1.88.34l-.06.06-2.1-2.1.06-.06A1.7 1.7 0 0 0 7.06 15a1.7 1.7 0 0 0-1.56-1.03h-.1v-3h.1A1.7 1.7 0 0 0 7.06 9.94a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.1-2.1.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1.03-1.56v-.1h3v.1a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.1 2.1-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03h.1v3h-.1A1.7 1.7 0 0 0 19.4 15Z"/></svg></summary><div class="bos-tool-cluster">' . $localeControl . $themeControl . '</div></details>';

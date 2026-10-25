@@ -65,6 +65,11 @@ a{color:inherit}
 .top nav{display:flex;align-items:center;gap:18px}
 .top nav a{text-decoration:none;color:var(--muted);font-size:13px;font-weight:700;transition:color .18s}
 .top nav a:hover{color:var(--purple)}
+.investor-locale-label{position:relative;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:border-color .18s}
+.investor-locale-label:hover{border-color:var(--purple)}
+.investor-locale-label .globe-icon{font-size:15px;line-height:1;pointer-events:none}
+.investor-locale-picker{appearance:none;-webkit-appearance:none;background:transparent;border:0;outline:0;color:var(--text);font-size:13px;font-weight:750;cursor:pointer;padding-right:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%237b67ff' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center}
+.investor-locale-picker option{background:var(--panel);color:var(--text)}
 
 .button{display:inline-flex;align-items:center;justify-content:center;min-height:49px;padding:0 22px;border:1px solid var(--border-highlight);border-radius:12px;background:linear-gradient(105deg,#526dff,#8658f6 50%,#e950aa);color:#fff!important;text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 14px 36px rgba(101,72,255,.24);transition:transform .18s,box-shadow .18s;cursor:pointer}
 .button:hover{transform:translateY(-2px);box-shadow:0 18px 42px rgba(101,72,255,.32)}
@@ -193,6 +198,8 @@ html[data-theme="dark"] .participate-tag,html[data-theme="sunset"] .participate-
   .wrap{width:min(100% - 24px,1180px)}
   .top{min-height:72px}
   .top nav>a:not(.button){display:none}
+  .investor-locale-label{height:38px;padding:0 8px}
+  .investor-locale-picker{font-size:12px;padding-right:14px}
   .hero{padding:60px 0 45px}
   .hero h1{font-size:clamp(44px,14vw,68px)}
   .hero-copy{gap:24px}
@@ -225,6 +232,19 @@ html[data-theme="dark"] .participate-tag,html[data-theme="sunset"] .participate-
       <a href="#roadmap">Milestones</a>
       <a href="#participate">Ways to Support</a>
       <a href="/release-notes.php">What’s New</a>
+      <label class="investor-locale-label" title="Choose language">
+        <span class="globe-icon" aria-hidden="true">🌐</span>
+        <select class="bos-locale-picker investor-locale-picker" aria-label="Choose language">
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="ht">Kreyòl</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+          <option value="pt">Português</option>
+          <option value="zh">中文</option>
+          <option value="ja">日本語</option>
+        </select>
+      </label>
       <a class="button secondary" href="/">Explore Products</a>
     </nav>
 </header>

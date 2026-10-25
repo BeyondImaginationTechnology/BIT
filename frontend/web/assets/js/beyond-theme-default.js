@@ -31,12 +31,15 @@
   }
   function initializeControls() {
     applyTheme(savedTheme());
+    var savedLocale = 'en';
+    try {
+      var param = (new URLSearchParams(window.location.search)).get('lang') || (new URLSearchParams(window.location.search)).get('locale');
+      savedLocale = param || localStorage.getItem('beyond-locale') || 'en';
+    } catch (error) {}
     each('.bos-locale-picker', function (picker) {
-      var locale = 'en';
-      try { locale = localStorage.getItem('beyond-locale') || 'en'; } catch (error) {}
-      for (var index = 0; index < picker.options.length; index += 1) if (picker.options[index].value === locale) picker.value = locale;
-      root.lang = picker.value;
+      for (var index = 0; index < picker.options.length; index += 1) if (picker.options[index].value === savedLocale) picker.value = savedLocale;
     });
+    root.lang = savedLocale;
   }
   var lastThemeTouch = 0;
   function activateTheme(event) {
@@ -63,7 +66,13 @@
     var picker = event.target;
     if (!picker || !picker.classList || !picker.classList.contains('bos-locale-picker')) return;
     root.lang = picker.value;
-    try { localStorage.setItem('beyond-locale', picker.value); } catch (error) {}
+    try {
+      localStorage.setItem('beyond-locale', picker.value);
+      document.cookie = 'beyond_locale=' + encodeURIComponent(picker.value) + '; path=/; max-age=31536000';
+    } catch (error) {}
+    each('.bos-locale-picker', function (other) {
+      if (other !== picker && other.value !== picker.value) other.value = picker.value;
+    });
     emitLocale(picker.value);
   });
   applyTheme(savedTheme());
