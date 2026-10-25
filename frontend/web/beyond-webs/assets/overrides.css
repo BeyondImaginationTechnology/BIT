@@ -749,3 +749,579 @@ footer {
     padding-block: 58px;
   }
 }
+
+/* ==========================================================================
+   Beyond VPN Section Styles
+   ========================================================================== */
+.vpn-section,
+.bot-agent-section {
+  padding-block: 72px;
+}
+
+.vpn-card-grid {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.vpn-status-card,
+.vpn-guide-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 10px 30px rgba(23, 43, 69, .04);
+}
+
+.vpn-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.vpn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--muted);
+  transition: all .25s ease;
+}
+
+.vpn-badge.connected {
+  background: rgba(32, 138, 118, .12);
+  color: #10b981;
+}
+
+.vpn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #94a3b8;
+  display: inline-block;
+  transition: all .25s ease;
+}
+
+.vpn-badge.connected .vpn-dot {
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+  animation: vpnPulse 2s infinite;
+}
+
+@keyframes vpnPulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.vpn-latency {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.vpn-details-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+
+.vpn-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vpn-detail-item span {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.vpn-detail-item strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.text-emerald {
+  color: #059669 !important;
+}
+
+.vpn-protocol-picker {
+  margin-bottom: 24px;
+}
+
+.vpn-protocol-picker label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.vpn-protocol-radios {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vpn-proto-btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.vpn-proto-btn:hover {
+  border-color: var(--blue);
+}
+
+.vpn-proto-btn.selected {
+  background: #eef4ff;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.vpn-actions-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.vpn-status-note,
+.bot-status-note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 1.2em;
+}
+
+.vpn-guide-card h3 {
+  font-size: 20px;
+  margin: 12px 0 16px;
+  color: var(--ink);
+}
+
+.vpn-step-list {
+  padding-left: 20px;
+  margin: 0 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.vpn-step-list strong {
+  color: var(--ink);
+}
+
+.vpn-stat-pill {
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.vpn-stat-pill span {
+  color: var(--muted);
+}
+
+.vpn-stat-pill b {
+  color: var(--purple);
+}
+
+/* ==========================================================================
+   Buy a Bot Agent & Visual Battery Usage Mascot
+   ========================================================================== */
+.bot-mascot-hero {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 36px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 36px;
+  box-shadow: 0 12px 34px rgba(23, 43, 69, .06);
+  margin-bottom: 36px;
+}
+
+.mascot-display-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #0b1120 0%, #172554 100%);
+  border-radius: 18px;
+  padding: 32px 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, .4);
+}
+
+/* The Battery Character Mascot ("Volt") */
+.battery-mascot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 150px;
+  margin-bottom: 20px;
+}
+
+.battery-cap {
+  width: 44px;
+  height: 14px;
+  background: linear-gradient(90deg, #94a3b8, #cbd5e1, #94a3b8);
+  border-radius: 6px 6px 0 0;
+  border: 2px solid #64748b;
+  border-bottom: 0;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, .3);
+}
+
+.battery-casing {
+  width: 140px;
+  height: 220px;
+  border: 4px solid #475569;
+  border-radius: 22px;
+  background: rgba(15, 23, 42, .85);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5), inset 0 0 12px rgba(255, 255, 255, .1);
+  transition: border-color .4s ease, box-shadow .4s ease;
+}
+
+/* Animated fluid inside the battery */
+.battery-fluid {
+  width: 100%;
+  height: 85%;
+  position: relative;
+  border-radius: 0 0 16px 16px;
+  transition: height .6s cubic-bezier(.4, 0, .2, 1), background .6s ease, box-shadow .6s ease;
+}
+
+/* Liquid Color States */
+.battery-fluid.battery-green {
+  background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+  box-shadow: 0 0 35px rgba(52, 211, 153, .65);
+}
+
+.battery-fluid.battery-amber {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  box-shadow: 0 0 35px rgba(251, 191, 36, .65);
+}
+
+.battery-fluid.battery-red {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  box-shadow: 0 0 40px rgba(239, 68, 68, .85);
+  animation: lowBatteryPulse 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes lowBatteryPulse {
+  0% { filter: brightness(1); }
+  100% { filter: brightness(1.3); }
+}
+
+.battery-bubble {
+  position: absolute;
+  background: rgba(255, 255, 255, .35);
+  border-radius: 50%;
+  animation: floatBubble 2.5s infinite ease-in;
+}
+
+.battery-bubble.b1 { width: 10px; height: 10px; left: 20%; bottom: 10px; animation-duration: 2.2s; }
+.battery-bubble.b2 { width: 14px; height: 14px; left: 50%; bottom: 8px; animation-duration: 3s; animation-delay: .7s; }
+.battery-bubble.b3 { width: 8px; height: 8px; left: 75%; bottom: 12px; animation-duration: 2s; animation-delay: 1.3s; }
+
+@keyframes floatBubble {
+  0% { transform: translateY(0) scale(.8); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-160px) scale(1.2); opacity: 0; }
+}
+
+/* Mascot Face floating in center */
+.mascot-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .8);
+}
+
+.mascot-eyes {
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: .08em;
+  margin-bottom: 4px;
+  transition: transform .3s ease;
+  user-select: none;
+}
+
+.mascot-bolt {
+  font-size: 28px;
+  color: #fef08a;
+  filter: drop-shadow(0 0 10px #facc15);
+  animation: boltBob 1.6s ease-in-out infinite alternate;
+  user-select: none;
+}
+
+@keyframes boltBob {
+  0% { transform: scale(0.92) rotate(-3deg); }
+  100% { transform: scale(1.08) rotate(3deg); }
+}
+
+.mascot-percent {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  margin-top: 6px;
+  letter-spacing: .02em;
+}
+
+.mascot-meta {
+  text-align: center;
+  color: #fff;
+}
+
+.mascot-meta h3 {
+  font-size: 19px;
+  margin: 0 0 6px;
+  color: #fff;
+}
+
+.mascot-mood {
+  font-size: 13px;
+  color: #93c5fd;
+  margin: 0 0 10px;
+}
+
+.battery-hours-pill {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .2);
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.mascot-control-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.mascot-control-panel h3 {
+  font-size: 24px;
+  margin: 8px 0 12px;
+  color: var(--ink);
+}
+
+.mascot-control-panel p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.power-mode-selector {
+  margin-bottom: 24px;
+}
+
+.power-mode-selector label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.power-mode-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.power-btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.power-btn:hover {
+  border-color: var(--purple);
+}
+
+.power-btn.selected {
+  background: #f3f0ff;
+  border-color: var(--purple);
+  color: var(--purple);
+}
+
+.mascot-quick-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Bot Tier Catalog Grid */
+.bot-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.bot-tier-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.bot-tier-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(23, 43, 69, .08);
+}
+
+.bot-tier-card.popular {
+  border-color: var(--purple);
+  box-shadow: 0 12px 36px rgba(83, 104, 219, .15);
+}
+
+.popular-ribbon {
+  position: absolute;
+  top: -12px;
+  right: 20px;
+  background: linear-gradient(115deg, #5368db, #3779e8);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(83, 104, 219, .4);
+}
+
+.bot-tier-header {
+  margin-bottom: 14px;
+}
+
+.bot-tier-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--purple);
+  display: inline-block;
+  margin-bottom: 6px;
+}
+
+.bot-tier-header h3 {
+  font-size: 22px;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+.bot-tier-price {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.bot-tier-price small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.bot-tier-price span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.bot-tier-summary {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.bot-tier-features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink);
+  flex-grow: 1;
+}
+
+.bot-tier-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bot-tier-features li::before {
+  content: '✓';
+  color: #10b981;
+  font-weight: 800;
+}
+
+@media (max-width: 980px) {
+  .vpn-card-grid,
+  .bot-mascot-hero,
+  .bot-tier-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -112,10 +112,86 @@ struct BeyondWebsSessionRequest: Codable, Equatable {
     }
 }
 
+struct BeyondWebsVPN: Codable, Equatable {
+    let status: String
+    let `protocol`: String
+    let region: String
+    let virtualIp: String
+    let meshSubnet: String
+    let pingMs: Int
+    let killSwitch: Bool
+    let lastConnectedAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case status
+        case `protocol`
+        case region
+        case virtualIp = "virtual_ip"
+        case meshSubnet = "mesh_subnet"
+        case pingMs = "ping_ms"
+        case killSwitch = "kill_switch"
+        case lastConnectedAt = "last_connected_at"
+    }
+}
+
+struct BeyondWebsBotAgent: Codable, Equatable {
+    let tier: String
+    let name: String
+    let batteryPercent: Int
+    let batteryHoursRemaining: Double
+    let batteryColor: String
+    let batteryExpression: String
+    let powerMode: String
+    let status: String
+    let lastRechargeAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case tier
+        case name
+        case batteryPercent = "battery_percent"
+        case batteryHoursRemaining = "battery_hours_remaining"
+        case batteryColor = "battery_color"
+        case batteryExpression = "battery_expression"
+        case powerMode = "power_mode"
+        case status
+        case lastRechargeAt = "last_recharge_at"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        tier = (try? container.decode(String.self, forKey: .tier)) ?? "builder"
+        name = (try? container.decode(String.self, forKey: .name)) ?? "Jaguar Bot Agent"
+        batteryPercent = (try? container.decode(Int.self, forKey: .batteryPercent)) ?? 85
+        if let dbl = try? container.decode(Double.self, forKey: .batteryHoursRemaining) {
+            batteryHoursRemaining = dbl
+        } else if let intVal = try? container.decode(Int.self, forKey: .batteryHoursRemaining) {
+            batteryHoursRemaining = Double(intVal)
+        } else {
+            batteryHoursRemaining = 72.4
+        }
+        let pct = batteryPercent
+        batteryColor = (try? container.decode(String.self, forKey: .batteryColor)) ?? (pct > 60 ? "green" : pct >= 25 ? "amber" : "red")
+        batteryExpression = (try? container.decode(String.self, forKey: .batteryExpression)) ?? (pct > 60 ? "^ ‿ ^" : pct >= 25 ? "• ‿ •" : "> ﹏ <")
+        powerMode = (try? container.decode(String.self, forKey: .powerMode)) ?? "balanced"
+        status = (try? container.decode(String.self, forKey: .status)) ?? "active"
+        lastRechargeAt = try? container.decode(String.self, forKey: .lastRechargeAt)
+    }
+}
+
 struct BeyondWebsStateResponse: Codable {
     let request: BeyondWebsSessionRequest?
+    let vpn: BeyondWebsVPN?
+    let botAgent: BeyondWebsBotAgent?
     let csrf: String?
     let error: String?
+
+    enum CodingKeys: String, CodingKey {
+        case request
+        case vpn
+        case botAgent = "bot_agent"
+        case csrf
+        case error
+    }
 }
 
 struct BeyondWebsTicketResponse: Codable, Identifiable {

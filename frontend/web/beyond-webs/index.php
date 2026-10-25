@@ -59,12 +59,12 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
   <meta name="description" content="Configure an hourly VPS session on a machine with BIT OS installed. Choose your BIT OS flavour and session size with Beyond Webs.">
   <title>Beyond Webs - VPS session control</title>
   <link rel="stylesheet" href="assets/app.css?v=0.0.1">
-  <link rel="stylesheet" href="assets/overrides.css?v=0.0.5">
+  <link rel="stylesheet" href="assets/overrides.css?v=0.0.6">
 </head>
 <body data-request-token="<?= htmlspecialchars((string)($_SESSION['beyond_webs_csrf'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
   <header class="site-header wrap">
     <a class="brand" href="<?= $websOrigin !== '' ? '/' : '/beyond-webs/' ?>" aria-label="Beyond Webs home"><span class="brand-mark">B</span><span>BEYOND <b>WEBS</b><small>VPS SESSION CONTROL</small></span></a>
-    <nav aria-label="Primary navigation"><a href="#flavours">Flavours</a><a href="#plans">Session sizes</a><a href="#tools">VPS tools</a><a href="#requests">My request</a></nav>
+    <nav aria-label="Primary navigation"><a href="#flavours">Flavours</a><a href="#plans">Session sizes</a><a href="#tools">VPS tools</a><a href="#requests">My request</a><a href="#vpn">VPN</a><a href="#bot-agent">Buy a Bot</a></nav>
     <?php if ($signedIn): ?><a class="account" href="#requests"><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?> <span>↗</span></a><?php else: ?><a class="account" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID <span>↗</span></a><?php endif; ?>
   </header>
 
@@ -142,9 +142,212 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
 
     <section class="requests-section" id="requests"><div class="wrap requests-grid"><div><p class="eyebrow">Beyond ID account</p><h2>My VPS request</h2><p>View your machine profile, metered usage, and protected browser desktop access here.</p></div><div class="request-card" id="requestCard"><?php if ($signedIn): ?><span class="request-kicker">CURRENT STATUS</span><strong id="accountStatus">Loading request…</strong><p id="accountDetails">Checking your Beyond ID account.</p><dl><div><dt>Request ID</dt><dd id="accountId">—</dd></div><div><dt>Requested</dt><dd id="accountDate">—</dd></div><div><dt>Browser desktop</dt><dd id="accountAccess">noVNC · pending provisioning</dd></div><div><dt>Hourly rate</dt><dd id="accountRate">Not configured</dd></div><div><dt>Metered use</dt><dd id="accountUsage">Not started</dd></div><div><dt>Usage estimate</dt><dd id="accountEstimate">—</dd></div></dl><p class="access-note">Compute time is metered by the hour. The session automatically stops at its runtime limit; its SSD stays attached and may continue to incur storage charges.</p><div class="session-controls" id="sessionControls" hidden><p id="sessionMessage" role="status" aria-live="polite"></p><button class="button primary" id="startVps" type="button" hidden>Start VPS session <span>→</span></button><button class="button primary" id="resumeVps" type="button" hidden>Resume VPS session <span>→</span></button><button class="button primary" id="openDesktop" type="button" hidden>Open BIT OS desktop <span>↗</span></button><button class="button" id="stopVps" type="button" hidden>Stop VPS session</button></div><?php else: ?><strong>Sign in to view your request</strong><p>Your saved VPS configuration will be linked to your Beyond ID.</p><a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Continue with Beyond ID <span>→</span></a><?php endif; ?></div></div></section>
 
+    <!-- Dedicated Beyond VPN Section -->
+    <section class="section wrap vpn-section" id="vpn">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Private Mesh Tunnel</p>
+          <h2>Beyond VPN</h2>
+        </div>
+        <p>Encrypted mesh routing into your private BIT OS cloud network (<code>10.188.0.0/20</code>). Secure desktop sessions, remote SSH keys, and zero-exposure telemetry.</p>
+      </div>
+
+      <div class="vpn-card-grid">
+        <div class="vpn-status-card">
+          <div class="vpn-header-row">
+            <span class="vpn-badge" id="vpnStatusBadge"><i class="vpn-dot"></i> <span id="vpnStatusText">DISCONNECTED</span></span>
+            <span class="vpn-latency" id="vpnPingText">18 ms latency</span>
+          </div>
+          <div class="vpn-details-list">
+            <div class="vpn-detail-item">
+              <span>Assigned Virtual IP</span>
+              <strong id="vpnVirtualIp">10.188.4.12 / 20</strong>
+            </div>
+            <div class="vpn-detail-item">
+              <span>Mesh Subnet</span>
+              <strong>10.188.0.0/20 (GCE VPC)</strong>
+            </div>
+            <div class="vpn-detail-item">
+              <span>Active Gateway</span>
+              <strong>northamerica-northeast2 (Montreal)</strong>
+            </div>
+            <div class="vpn-detail-item">
+              <span>Kill Switch</span>
+              <strong class="text-emerald">Active & Guarded</strong>
+            </div>
+          </div>
+
+          <div class="vpn-protocol-picker">
+            <label>Tunnel Protocol:</label>
+            <div class="vpn-protocol-radios">
+              <button type="button" class="vpn-proto-btn selected" data-protocol="wireguard" id="protoWireguard">WireGuard (High-Speed UDP)</button>
+              <button type="button" class="vpn-proto-btn" data-protocol="openvpn" id="protoOpenvpn">OpenVPN (AES-256-GCM)</button>
+            </div>
+          </div>
+
+          <div class="vpn-actions-row">
+            <?php if ($signedIn): ?>
+              <button type="button" class="button primary" id="toggleVpnBtn">Connect VPN Tunnel <span>→</span></button>
+              <a href="api/session.php?action=vpn-config&format=wireguard" class="button ghost" id="downloadWireguardBtn" download>Download WireGuard (.conf)</a>
+              <a href="api/session.php?action=vpn-config&format=openvpn" class="button ghost" id="downloadOpenvpnBtn" download>Download OpenVPN (.ovpn)</a>
+            <?php else: ?>
+              <a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to Connect VPN <span>→</span></a>
+            <?php endif; ?>
+          </div>
+          <p class="vpn-status-note" id="vpnMessage" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="vpn-guide-card">
+          <span class="request-kicker">DEVICE ONBOARDING</span>
+          <h3>Connect any device in 3 steps</h3>
+          <ol class="vpn-step-list">
+            <li><strong>Download your profile</strong>: Grab your pre-generated <code>.conf</code> or <code>.ovpn</code> client configuration above.</li>
+            <li><strong>Import to WireGuard / OpenVPN</strong>: Open on iOS, macOS, Windows, Linux, or Android with zero server setup.</li>
+            <li><strong>Access BIT OS securely</strong>: Connect directly to your remote VPS at <code>10.188.4.x</code> without opening public firewall ports.</li>
+          </ol>
+          <div class="vpn-stat-pill">
+            <span>Mesh Encryption</span>
+            <b>ChaCha20-Poly1305 / AES-256</b>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Buy a Bot Agent Powered by Jaguar Section -->
+    <section class="section wrap bot-agent-section" id="bot-agent">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Jaguar Autonomous AI</p>
+          <h2>Buy a Beyond Webs Bot Agent</h2>
+        </div>
+        <p>Deploy autonomous AI agents powered by the Jaguar runtime directly inside your BIT OS VPS. Agent work capacity is metered visually by your Bot’s real-time battery life.</p>
+      </div>
+
+      <!-- Mascot & Visual Battery Usage Hero Card -->
+      <div class="bot-mascot-hero">
+        <div class="mascot-display-panel">
+          <div class="battery-mascot" id="batteryMascot">
+            <!-- Battery Cap / Terminal -->
+            <div class="battery-cap"></div>
+            <!-- Battery Outer Frame -->
+            <div class="battery-casing">
+              <!-- Animated Liquid Fluid / Energy Level -->
+              <div class="battery-fluid" id="batteryFluid" style="height: 85%;">
+                <div class="battery-bubble b1"></div>
+                <div class="battery-bubble b2"></div>
+                <div class="battery-bubble b3"></div>
+              </div>
+              <!-- Mascot Expressive Face & Core Symbol -->
+              <div class="mascot-face" id="mascotFace">
+                <div class="mascot-eyes" id="mascotEyes">^ ‿ ^</div>
+                <div class="mascot-bolt" id="mascotBolt">⚡</div>
+                <div class="mascot-percent" id="mascotPercent">85%</div>
+              </div>
+            </div>
+          </div>
+          <div class="mascot-meta">
+            <h3 id="mascotBotName">Jaguar Bot Agent</h3>
+            <p class="mascot-mood" id="mascotMood">Status: Energetic & Ready</p>
+            <div class="battery-hours-pill">
+              <span id="mascotHours">72.4</span> hours remaining
+            </div>
+          </div>
+        </div>
+
+        <div class="mascot-control-panel">
+          <span class="request-kicker">REAL-TIME BATTERY VISUALIZATION & POWER CONTROLS</span>
+          <h3>Live Agent Model Usage</h3>
+          <p>Watch your Bot Agent drain from <strong style="color: #22c55e;">Green (Full Power)</strong> to <strong style="color: #f59e0b;">Amber (Medium Load)</strong> to <strong style="color: #ef4444;">Red (Low Battery)</strong> as it executes autonomous terminal and coding tasks.</p>
+
+          <div class="power-mode-selector">
+            <label>Agent Power Mode:</label>
+            <div class="power-mode-buttons">
+              <button type="button" class="power-btn" data-mode="eco" id="modeEco">Eco (0.5x drain)</button>
+              <button type="button" class="power-btn selected" data-mode="balanced" id="modeBalanced">Balanced (1.0x)</button>
+              <button type="button" class="power-btn" data-mode="turbo" id="modeTurbo">Turbo (2.5x high-IQ)</button>
+            </div>
+          </div>
+
+          <div class="mascot-quick-actions">
+            <?php if ($signedIn): ?>
+              <button type="button" class="button ghost" id="drainTestBtn" title="Simulate model task execution to watch battery drain">Simulate Model Task (-15%) ⌁</button>
+              <button type="button" class="button primary" id="rechargeBatteryBtn" title="Instantly recharge bot battery back to green">⚡ Recharge +100h Pack</button>
+            <?php else: ?>
+              <a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID to Manage Bot <span>→</span></a>
+            <?php endif; ?>
+          </div>
+          <p class="bot-status-note" id="botMessage" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- Buy a Bot Agent Tier Catalog -->
+      <div class="bot-tier-grid">
+        <div class="bot-tier-card" data-tier="scout">
+          <div class="bot-tier-header">
+            <span class="bot-tier-badge">LIGHTWEIGHT</span>
+            <h3>Jaguar Scout</h3>
+            <div class="bot-tier-price">$12<small>/month</small> <span>or $0.05/hr</span></div>
+          </div>
+          <p class="bot-tier-summary">Compact runtime for remote VPS health checks, log triage, and scheduled shell commands.</p>
+          <ul class="bot-tier-features">
+            <li><strong>100h Full Green Battery</strong></li>
+            <li>Jaguar 8B Model Runtime</li>
+            <li>Cron automation & alerts</li>
+            <li>Terminal & shell access</li>
+          </ul>
+          <?php if ($signedIn): ?>
+            <button type="button" class="button ghost deploy-bot-btn" data-tier="scout">Deploy Scout Agent <span>→</span></button>
+          <?php else: ?>
+            <a class="button ghost" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to Deploy <span>→</span></a>
+          <?php endif; ?>
+        </div>
+
+        <div class="bot-tier-card popular" data-tier="builder">
+          <div class="popular-ribbon">MOST POPULAR</div>
+          <div class="bot-tier-header">
+            <span class="bot-tier-badge">DEVELOPER</span>
+            <h3>Jaguar Builder</h3>
+            <div class="bot-tier-price">$29<small>/month</small> <span>or $0.12/hr</span></div>
+          </div>
+          <p class="bot-tier-summary">Autonomous developer copilot running inside BIT OS. Refactors code, runs unit tests, and commits via Git.</p>
+          <ul class="bot-tier-features">
+            <li><strong>350h Full Green Battery</strong></li>
+            <li>Jaguar 32B Code Optimization</li>
+            <li>Full filesystem & IDE integration</li>
+            <li>Multi-step test runner & Git CLI</li>
+          </ul>
+          <?php if ($signedIn): ?>
+            <button type="button" class="button primary deploy-bot-btn" data-tier="builder">Deploy Builder Agent <span>→</span></button>
+          <?php else: ?>
+            <a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to Deploy <span>→</span></a>
+          <?php endif; ?>
+        </div>
+
+        <div class="bot-tier-card" data-tier="sentinel">
+          <div class="bot-tier-header">
+            <span class="bot-tier-badge">ENTERPRISE</span>
+            <h3>Jaguar Sentinel</h3>
+            <div class="bot-tier-price">$79<small>/month</small> <span>or $0.30/hr</span></div>
+          </div>
+          <p class="bot-tier-summary">High-capacity autonomous agent with continuous self-healing, zero-trust network monitoring, and container failover.</p>
+          <ul class="bot-tier-features">
+            <li><strong>1000h Full Green Battery</strong></li>
+            <li>Jaguar 70B Reasoning Model</li>
+            <li>Autonomous container orchestration</li>
+            <li>24/7 self-healing VPS supervision</li>
+          </ul>
+          <?php if ($signedIn): ?>
+            <button type="button" class="button ghost deploy-bot-btn" data-tier="sentinel">Deploy Sentinel Agent <span>→</span></button>
+          <?php else: ?>
+            <a class="button ghost" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to Deploy <span>→</span></a>
+          <?php endif; ?>
+        </div>
+      </div>
+    </section>
+
     <section class="how" id="how"><div class="wrap"><p class="eyebrow">The VPS session flow</p><div class="how-grid"><h2>Choose. Request. Review.</h2><div><b>01</b><h3>Sign in</h3><p>Continue with Beyond ID to save your VPS request to your account.</p></div><div><b>02</b><h3>Configure</h3><p>Choose a BIT OS flavour and proposed session size.</p></div><div><b>03</b><h3>Save request</h3><p>Track your request in your account. No machine or hourly charges start yet.</p></div></div></div></section>
   </main>
   <footer class="wrap"><span>© <?= date('Y') ?> Beyond Imagination Technology</span><span>Beyond Webs v0.0.1 · BIT OS VPS sessions</span><nav class="app-legal-links" aria-label="Beyond Webs legal information"><a href="/legal/privacy.php?app=Beyond%20Webs">Privacy</a><a href="/legal/terms.php?app=Beyond%20Webs">Terms</a></nav></footer>
-  <script src="assets/app.js?v=0.0.7"></script>
+  <script src="assets/app.js?v=0.0.8"></script>
 </body>
 </html>

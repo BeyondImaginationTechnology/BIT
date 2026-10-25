@@ -15,17 +15,29 @@ struct RootView: View {
                 }
                 .tag(0)
 
+            beyondVPNTab
+                .tabItem {
+                    Label("Beyond VPN", systemImage: "shield.checkered")
+                }
+                .tag(1)
+
+            jaguarBotTab
+                .tabItem {
+                    Label("Jaguar Bot", systemImage: "bolt.batteryblock.fill")
+                }
+                .tag(2)
+
             configureTab
                 .tabItem {
                     Label("Configure", systemImage: "slider.horizontal.3")
                 }
-                .tag(1)
+                .tag(3)
 
             accountTab
                 .tabItem {
                     Label("Beyond ID", systemImage: "person.badge.key.fill")
                 }
-                .tag(2)
+                .tag(4)
         }
         .tint(.cyan)
         .preferredColorScheme(.dark)
@@ -296,7 +308,7 @@ struct RootView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Button {
-                    selectedTab = 1
+                    selectedTab = 3
                 } label: {
                     HStack {
                         Text("Configure Your BIT OS Session")
@@ -325,7 +337,7 @@ struct RootView: View {
                     .foregroundStyle(.cyan)
                 Spacer()
                 Button("Full Config →") {
-                    selectedTab = 1
+                    selectedTab = 3
                 }
                 .font(.caption.weight(.bold))
             }
@@ -337,7 +349,7 @@ struct RootView: View {
                             isSelected: store.selectedFlavour == flavour.id,
                             onSelect: {
                                 store.selectedFlavour = flavour.id
-                                selectedTab = 1
+                                selectedTab = 3
                             }
                         )
                     }
@@ -347,6 +359,427 @@ struct RootView: View {
         .padding(18)
         .background(Color(red: 0.06, green: 0.09, blue: 0.16))
         .clipShape(RoundedRectangle(cornerRadius: 18))
+    }
+
+    private var beyondVPNTab: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    vpnHeaderBanner
+
+                    if !auth.isSignedIn {
+                        signInPromptCard
+                    } else {
+                        vpnStatusCard
+                        vpnDeviceSetupCard
+                    }
+                }
+                .padding(20)
+            }
+            .background(Color(red: 0.031, green: 0.043, blue: 0.094).ignoresSafeArea())
+            .navigationTitle("Beyond VPN")
+        }
+    }
+
+    private var vpnHeaderBanner: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Circle().fill(Color.emeraldGreen).frame(width: 8, height: 8)
+                Text("PRIVATE MESH TUNNEL")
+                    .font(.caption.weight(.heavy))
+                    .foregroundStyle(Color.cyan)
+                    .tracking(1.2)
+            }
+            Text("Secure BIT OS Mesh")
+                .font(.title2.weight(.bold))
+                .foregroundStyle(.white)
+            Text("Encrypted WireGuard and OpenVPN tunnels routing traffic directly to your private BIT OS cloud network (10.188.0.0/20).")
+                .font(.footnote)
+                .foregroundStyle(Color.white.opacity(0.7))
+        }
+    }
+
+    private var vpnStatusCard: some View {
+        let isConnected = (store.vpn?.status == "connected")
+        let virtualIp = store.vpn?.virtualIp ?? "10.188.4.12"
+        let ping = store.vpn?.pingMs ?? 18
+        let proto = store.vpn?.protocol ?? "wireguard"
+
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack {
+                HStack(spacing: 8) {
+                    Circle()
+                        .fill(isConnected ? Color.emeraldGreen : Color.secondary)
+                        .frame(width: 10, height: 10)
+                        .shadow(color: isConnected ? Color.emeraldGreen : Color.clear, radius: 6)
+                    Text(isConnected ? "CONNECTED" : "DISCONNECTED")
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(isConnected ? Color.emeraldGreen : Color.secondary)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color.white.opacity(0.06))
+                .clipShape(Capsule())
+
+                Spacer()
+
+                Text("\(ping) ms latency")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Color.secondary)
+            }
+
+            Divider().overlay(Color.white.opacity(0.1))
+
+            VStack(spacing: 12) {
+                vpnMetricRow(label: "Assigned Virtual IP", value: "\(virtualIp) / 20")
+                vpnMetricRow(label: "Mesh Subnet", value: "10.188.0.0/20")
+                vpnMetricRow(label: "Gateway Region", value: "northamerica-northeast2")
+                vpnMetricRow(label: "Kill Switch", value: "Active & Guarded", valueColor: Color.emeraldGreen)
+            }
+
+            Divider().overlay(Color.white.opacity(0.1))
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Tunnel Protocol")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.white)
+
+                HStack(spacing: 12) {
+                    Button {
+                        Task {
+                            if let token = await auth.usableAccessToken() {
+                                await store.setVPNProtocol(token: token, proto: "wireguard")
+                            }
+                        }
+                    } label: {
+                        HStack {
+                            Image(systemName: proto == "wireguard" ? "checkmark.circle.fill" : "circle")
+                            Text("WireGuard")
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(proto == "wireguard" ? Color.cyan : Color.white.opacity(0.7))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(proto == "wireguard" ? Color.cyan.opacity(0.15) : Color.white.opacity(0.05))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(proto == "wireguard" ? Color.cyan : Color.white.opacity(0.1), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        Task {
+                            if let token = await auth.usableAccessToken() {
+                                await store.setVPNProtocol(token: token, proto: "openvpn")
+                            }
+                        }
+                    } label: {
+                        HStack {
+                            Image(systemName: proto == "openvpn" ? "checkmark.circle.fill" : "circle")
+                            Text("OpenVPN")
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(proto == "openvpn" ? Color.cyan : Color.white.opacity(0.7))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(proto == "openvpn" ? Color.cyan.opacity(0.15) : Color.white.opacity(0.05))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(proto == "openvpn" ? Color.cyan : Color.white.opacity(0.1), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            Button {
+                Task {
+                    if let token = await auth.usableAccessToken() {
+                        await store.toggleVPN(token: token)
+                    }
+                }
+            } label: {
+                HStack {
+                    Image(systemName: isConnected ? "stop.circle.fill" : "play.circle.fill")
+                    Text(isConnected ? "Disconnect VPN Tunnel" : "Connect VPN Tunnel")
+                }
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(isConnected ? Color.white : Color.black)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(isConnected ? Color.white.opacity(0.15) : Color.cyan)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(.plain)
+            .disabled(store.isBusy)
+        }
+        .padding(20)
+        .background(Color(red: 0.06, green: 0.09, blue: 0.16))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.08), lineWidth: 1))
+    }
+
+    private func vpnMetricRow(label: String, value: String, valueColor: Color = .white) -> some View {
+        HStack {
+            Text(label)
+                .font(.footnote)
+                .foregroundStyle(Color.secondary)
+            Spacer()
+            Text(value)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(valueColor)
+        }
+    }
+
+    private var vpnDeviceSetupCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("DEVICE ONBOARDING")
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(Color.cyan)
+
+            Text("Connect any iOS, macOS, Windows or Linux client")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("1. Install the official WireGuard or OpenVPN app on your device.")
+                Text("2. The tunnel assigns you an isolated 10.188.4.x address.")
+                Text("3. Access your BIT OS remote sessions without open firewall ports.")
+            }
+            .font(.footnote)
+            .foregroundStyle(Color.white.opacity(0.75))
+        }
+        .padding(20)
+        .background(Color(red: 0.06, green: 0.09, blue: 0.16))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.08), lineWidth: 1))
+    }
+
+    private var jaguarBotTab: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    botHeaderBanner
+
+                    if !auth.isSignedIn {
+                        signInPromptCard
+                    } else {
+                        let bot = store.botAgent
+                        let percent = bot?.batteryPercent ?? 85
+                        let hours = bot?.batteryHoursRemaining ?? 72.4
+                        let name = bot?.name ?? "Jaguar Bot Agent"
+                        let expr = bot?.batteryExpression ?? (percent > 60 ? "^ ‿ ^" : percent >= 25 ? "• ‿ •" : "> ﹏ <")
+
+                        BatteryMascotView(
+                            percent: percent,
+                            hoursRemaining: hours,
+                            botName: name,
+                            expression: expr
+                        )
+
+                        botPowerControlsCard
+                        botCatalogSection
+                    }
+                }
+                .padding(20)
+            }
+            .background(Color(red: 0.031, green: 0.043, blue: 0.094).ignoresSafeArea())
+            .navigationTitle("Buy a Bot Agent")
+        }
+    }
+
+    private var botHeaderBanner: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Circle().fill(Color.purple).frame(width: 8, height: 8)
+                Text("JAGUAR AUTONOMOUS RUNTIME")
+                    .font(.caption.weight(.heavy))
+                    .foregroundStyle(Color.purple)
+                    .tracking(1.2)
+            }
+            Text("Autonomous Bot Agents")
+                .font(.title2.weight(.bold))
+                .foregroundStyle(.white)
+            Text("Deploy autonomous AI agents running inside your BIT OS VPS. Metered visually by real-time battery life that drains from green to amber to red as models work.")
+                .font(.footnote)
+                .foregroundStyle(Color.white.opacity(0.7))
+        }
+    }
+
+    private var botPowerControlsCard: some View {
+        let currentMode = store.botAgent?.powerMode ?? "balanced"
+
+        return VStack(alignment: .leading, spacing: 16) {
+            Text("AGENT POWER & INTERACTIVE TEST")
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(Color.purple)
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Power Mode")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.white)
+
+                HStack(spacing: 8) {
+                    ForEach(["eco", "balanced", "turbo"], id: \.self) { mode in
+                        Button {
+                            Task {
+                                if let token = await auth.usableAccessToken() {
+                                    await store.setBotMode(token: token, mode: mode)
+                                }
+                            }
+                        } label: {
+                            Text(mode.capitalized)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(currentMode == mode ? Color.purple : Color.white.opacity(0.7))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                                .background(currentMode == mode ? Color.purple.opacity(0.2) : Color.white.opacity(0.05))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(currentMode == mode ? Color.purple : Color.white.opacity(0.1), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            Divider().overlay(Color.white.opacity(0.1))
+
+            HStack(spacing: 12) {
+                Button {
+                    Task {
+                        if let token = await auth.usableAccessToken() {
+                            await store.drainBot(token: token, percent: 15)
+                        }
+                    }
+                } label: {
+                    HStack {
+                        Image(systemName: "arrow.down.forward.and.arrow.up.backward")
+                        Text("Simulate Task (-15%)")
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Color.white.opacity(0.1))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    Task {
+                        if let token = await auth.usableAccessToken() {
+                            await store.rechargeBot(token: token, hours: 100)
+                        }
+                    }
+                } label: {
+                    HStack {
+                        Image(systemName: "bolt.fill")
+                        Text("Recharge +100h")
+                    }
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Color.black)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Color(red: 0.133, green: 0.773, blue: 0.369))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(20)
+        .background(Color(red: 0.06, green: 0.09, blue: 0.16))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.08), lineWidth: 1))
+    }
+
+    private var botCatalogSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("AVAILABLE BOT AGENTS")
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(Color.purple)
+
+            botTierRow(
+                tier: "scout",
+                name: "Jaguar Scout",
+                price: "$12/mo or $0.05/hr",
+                battery: "100h Full Green Battery",
+                summary: "Compact runtime for remote VPS health checks, log triage, and shell alerts."
+            )
+
+            botTierRow(
+                tier: "builder",
+                name: "Jaguar Builder",
+                price: "$29/mo or $0.12/hr",
+                battery: "350h Full Green Battery",
+                summary: "Autonomous developer copilot inside BIT OS. Refactors code, runs unit tests, and commits via Git.",
+                isPopular: true
+            )
+
+            botTierRow(
+                tier: "sentinel",
+                name: "Jaguar Sentinel",
+                price: "$79/mo or $0.30/hr",
+                battery: "1000h Full Green Battery",
+                summary: "High-capacity autonomous agent with continuous self-healing and container failover."
+            )
+        }
+    }
+
+    private func botTierRow(tier: String, name: String, price: String, battery: String, summary: String, isPopular: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        Text(name)
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(.white)
+                        if isPopular {
+                            Text("POPULAR")
+                                .font(.system(size: 9, weight: .black))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Color.purple)
+                                .clipShape(Capsule())
+                        }
+                    }
+                    Text(price)
+                        .font(.caption)
+                        .foregroundStyle(Color.secondary)
+                }
+                Spacer()
+                Text(battery)
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(Color(red: 0.133, green: 0.773, blue: 0.369))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color(red: 0.133, green: 0.773, blue: 0.369).opacity(0.15))
+                    .clipShape(Capsule())
+            }
+
+            Text(summary)
+                .font(.footnote)
+                .foregroundStyle(Color.white.opacity(0.75))
+
+            Button {
+                Task {
+                    if let token = await auth.usableAccessToken() {
+                        await store.deployBot(token: token, tier: tier)
+                    }
+                }
+            } label: {
+                Text("Deploy \(name)")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(isPopular ? Color.white : Color.purple)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(isPopular ? Color.purple : Color.purple.opacity(0.15))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+            .buttonStyle(.plain)
+            .disabled(store.isBusy)
+        }
+        .padding(16)
+        .background(Color(red: 0.06, green: 0.09, blue: 0.16))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(isPopular ? Color.purple : Color.white.opacity(0.08), lineWidth: isPopular ? 1.5 : 1))
     }
 
     private var configureTab: some View {
@@ -746,6 +1179,140 @@ struct WorkModeCard: View {
         }
         .buttonStyle(.plain)
         .disabled(isDisabled)
+    }
+}
+
+extension Color {
+    static let emeraldGreen = Color(red: 0.063, green: 0.725, blue: 0.506)
+}
+
+struct BatteryMascotView: View {
+    let percent: Int
+    let hoursRemaining: Double
+    let botName: String
+    let expression: String
+
+    private var batteryColor: Color {
+        if percent > 60 {
+            return Color(red: 0.133, green: 0.773, blue: 0.369) // Emerald Green
+        } else if percent >= 25 {
+            return Color(red: 0.961, green: 0.620, blue: 0.043) // Amber Gold
+        } else {
+            return Color(red: 0.937, green: 0.267, blue: 0.267) // Crimson Red
+        }
+    }
+
+    private var moodStatus: String {
+        if percent > 60 {
+            return "Status: Energetic & Ready"
+        } else if percent >= 25 {
+            return "Status: Active Processing"
+        } else {
+            return "Status: Battery Depleted - Needs Recharge!"
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            // Battery Mascot Character
+            VStack(spacing: 0) {
+                // Battery Anode Cap
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(white: 0.7), Color(white: 0.9), Color(white: 0.7)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(width: 40, height: 12)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4)
+                            .stroke(Color(white: 0.4), lineWidth: 1.5)
+                    )
+
+                // Battery Body Casing
+                ZStack(alignment: .bottom) {
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(Color(red: 0.05, green: 0.08, blue: 0.15))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 18)
+                                .stroke(Color(white: 0.25), lineWidth: 3)
+                        )
+
+                    // Fluid Fill (Draining visually with batteryColor transition)
+                    let fillRatio = CGFloat(max(5, min(100, percent))) / 100.0
+                    GeometryReader { geo in
+                        VStack {
+                            Spacer()
+                            RoundedRectangle(cornerRadius: 15)
+                                .fill(
+                                    LinearGradient(
+                                        colors: [batteryColor.opacity(0.85), batteryColor],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                                .frame(height: geo.size.height * fillRatio)
+                                .shadow(color: batteryColor.opacity(0.7), radius: 12)
+                        }
+                    }
+
+                    // Mascot Face overlay
+                    VStack(spacing: 6) {
+                        Text(expression)
+                            .font(.system(size: 26, weight: .black, design: .rounded))
+                            .foregroundColor(.white)
+                            .shadow(color: .black.opacity(0.8), radius: 4, x: 0, y: 2)
+
+                        Image(systemName: "bolt.fill")
+                            .font(.system(size: 26))
+                            .foregroundColor(Color(red: 1.0, green: 0.9, blue: 0.2))
+                            .shadow(color: Color.yellow.opacity(0.8), radius: 8)
+
+                        Text("\(percent)%")
+                            .font(.system(size: 16, weight: .bold, design: .monospaced))
+                            .foregroundColor(.white)
+                            .shadow(color: .black.opacity(0.8), radius: 4, x: 0, y: 2)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(width: 130, height: 180)
+            }
+
+            // Mascot Name & Mood Info
+            VStack(spacing: 6) {
+                Text(botName)
+                    .font(.title3.bold())
+                    .foregroundColor(.white)
+
+                Text(moodStatus)
+                    .font(.caption.weight(.medium))
+                    .foregroundColor(batteryColor)
+
+                Text(String(format: "%.1f hours remaining", hoursRemaining))
+                    .font(.caption2.bold())
+                    .foregroundColor(Color(white: 0.8))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
+                    .background(Color(white: 0.15))
+                    .clipShape(Capsule())
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity)
+        .background(
+            LinearGradient(
+                colors: [Color(red: 0.04, green: 0.07, blue: 0.13), Color(red: 0.08, green: 0.12, blue: 0.22)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
+        .cornerRadius(18)
+        .overlay(
+            RoundedRectangle(cornerRadius: 18)
+                .stroke(batteryColor.opacity(0.3), lineWidth: 1.5)
+        )
     }
 }
 

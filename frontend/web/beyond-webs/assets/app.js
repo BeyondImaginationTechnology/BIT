@@ -115,8 +115,74 @@
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Could not update your VPS session.');
     if (data.request) showRequest(data.request);
+    if (data.vpn) renderVpn(data.vpn);
+    if (data.bot_agent) renderBot(data.bot_agent);
     return data;
   }
+
+  const renderVpn = (vpn) => {
+    if (!vpn) return;
+    const isConn = vpn.status === 'connected';
+    const badge = $('#vpnStatusBadge');
+    if (badge) {
+      badge.classList.toggle('connected', isConn);
+    }
+    const statusText = $('#vpnStatusText');
+    if (statusText) statusText.textContent = isConn ? 'CONNECTED' : 'DISCONNECTED';
+    const vip = $('#vpnVirtualIp');
+    if (vip && vpn.virtual_ip) vip.textContent = `${vpn.virtual_ip} / 20`;
+    const ping = $('#vpnPingText');
+    if (ping && vpn.ping_ms) ping.textContent = `${vpn.ping_ms} ms latency`;
+
+    const toggleBtn = $('#toggleVpnBtn');
+    if (toggleBtn) {
+      toggleBtn.innerHTML = isConn ? 'Disconnect VPN Tunnel' : 'Connect VPN Tunnel <span>→</span>';
+      toggleBtn.classList.toggle('ghost', isConn);
+      toggleBtn.classList.toggle('primary', !isConn);
+    }
+
+    const proto = vpn.protocol || 'wireguard';
+    document.querySelectorAll('.vpn-proto-btn').forEach((btn) => {
+      btn.classList.toggle('selected', btn.dataset.protocol === proto);
+    });
+  };
+
+  const renderBot = (bot) => {
+    if (!bot) return;
+    const fluid = $('#batteryFluid');
+    const percent = Math.max(5, Math.min(100, Number(bot.battery_percent || 85)));
+    const color = bot.battery_color || (percent > 60 ? 'green' : percent >= 25 ? 'amber' : 'red');
+    const expression = bot.battery_expression || (color === 'green' ? '^ ‿ ^' : color === 'amber' ? '• ‿ •' : '> ﹏ <');
+
+    if (fluid) {
+      fluid.style.height = `${percent}%`;
+      fluid.className = `battery-fluid battery-${color}`;
+    }
+
+    const eyes = $('#mascotEyes');
+    if (eyes) eyes.textContent = expression;
+
+    const pctLabel = $('#mascotPercent');
+    if (pctLabel) pctLabel.textContent = `${percent}%`;
+
+    const nameLabel = $('#mascotBotName');
+    if (nameLabel && bot.name) nameLabel.textContent = bot.name;
+
+    const moodLabel = $('#mascotMood');
+    if (moodLabel) {
+      moodLabel.textContent = `Status: ${color === 'green' ? 'Energetic & Ready' : color === 'amber' ? 'Active Processing' : 'Battery Depleted - Needs Recharge!'}`;
+    }
+
+    const hoursLabel = $('#mascotHours');
+    if (hoursLabel && bot.battery_hours_remaining !== undefined) {
+      hoursLabel.textContent = Number(bot.battery_hours_remaining).toFixed(1);
+    }
+
+    const mode = bot.power_mode || 'balanced';
+    document.querySelectorAll('.power-btn').forEach((btn) => {
+      btn.classList.toggle('selected', btn.dataset.mode === mode);
+    });
+  };
 
   flavourButtons.forEach((button) => button.addEventListener('click', () => {
     select(flavourButtons, 'flavour', button.dataset.flavour);
@@ -149,11 +215,105 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not load your request.');
       showRequest(data.request);
+      if (data.vpn) renderVpn(data.vpn);
+      if (data.bot_agent) renderBot(data.bot_agent);
     })
     .catch((error) => {
       $('#accountStatus').textContent = 'Request status unavailable';
       $('#accountDetails').textContent = error.message;
     });
+
+  // VPN section event handlers
+  $('#toggleVpnBtn')?.addEventListener('click', async (event) => {
+    const btn = event.currentTarget;
+    btn.disabled = true;
+    const msg = $('#vpnMessage');
+    if (msg) msg.textContent = 'Updating VPN mesh state…';
+    try {
+      const res = await postAction('vpn-toggle');
+      if (msg) msg.textContent = res.message || 'VPN state updated.';
+    } catch (err) {
+      if (msg) msg.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.querySelectorAll('.vpn-proto-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const protocol = btn.dataset.protocol;
+      const msg = $('#vpnMessage');
+      if (msg) msg.textContent = `Switching protocol to ${protocol}…`;
+      try {
+        const res = await postAction('vpn-protocol', { protocol });
+        if (msg) msg.textContent = res.message || 'Protocol updated.';
+      } catch (err) {
+        if (msg) msg.textContent = err.message;
+      }
+    });
+  });
+
+  // Jaguar Bot Agent & Visual Battery Mascot event handlers
+  $('#drainTestBtn')?.addEventListener('click', async (event) => {
+    const btn = event.currentTarget;
+    btn.disabled = true;
+    const msg = $('#botMessage');
+    if (msg) msg.textContent = 'Simulating model inference execution…';
+    try {
+      const res = await postAction('bot-drain', { percent: 15 });
+      if (msg) msg.textContent = res.message || 'Battery drained by 15%.';
+    } catch (err) {
+      if (msg) msg.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('#rechargeBatteryBtn')?.addEventListener('click', async (event) => {
+    const btn = event.currentTarget;
+    btn.disabled = true;
+    const msg = $('#botMessage');
+    if (msg) msg.textContent = 'Recharging bot battery pack…';
+    try {
+      const res = await postAction('bot-recharge', { hours: 100 });
+      if (msg) msg.textContent = res.message || '⚡ Bot battery recharged!';
+    } catch (err) {
+      if (msg) msg.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.querySelectorAll('.power-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const mode = btn.dataset.mode;
+      const msg = $('#botMessage');
+      if (msg) msg.textContent = `Setting power mode to ${mode}…`;
+      try {
+        const res = await postAction('bot-mode', { mode });
+        if (msg) msg.textContent = res.message || 'Power mode set.';
+      } catch (err) {
+        if (msg) msg.textContent = err.message;
+      }
+    });
+  });
+
+  document.querySelectorAll('.deploy-bot-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const tier = btn.dataset.tier;
+      btn.disabled = true;
+      const msg = $('#botMessage');
+      if (msg) msg.textContent = `Deploying ${tier} bot agent…`;
+      try {
+        const res = await postAction('bot-deploy', { tier });
+        if (msg) msg.textContent = res.message || `Successfully deployed ${tier} agent!`;
+      } catch (err) {
+        if (msg) msg.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
 
   requestButton.addEventListener('click', async () => {
     requestButton.disabled = true;

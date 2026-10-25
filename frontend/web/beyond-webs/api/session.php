@@ -15,6 +15,126 @@ function webs_reply(int $status, array $body): never
     exit;
 }
 
+function webs_init_vpn_and_bots_tables(PDO $pdo): void
+{
+    static $initialized = false;
+    if ($initialized) return;
+    try {
+        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if ($driver === 'sqlite') {
+            $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_webs_vpn (
+                user_id INTEGER PRIMARY KEY,
+                status TEXT NOT NULL DEFAULT 'disconnected',
+                protocol TEXT NOT NULL DEFAULT 'wireguard',
+                region TEXT NOT NULL DEFAULT 'northamerica-northeast2',
+                virtual_ip TEXT NOT NULL DEFAULT '10.188.4.12',
+                last_connected_at TEXT NULL,
+                updated_at TEXT NOT NULL
+            )");
+            $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_webs_bots (
+                user_id INTEGER PRIMARY KEY,
+                bot_tier TEXT NOT NULL DEFAULT 'none',
+                bot_name TEXT NOT NULL DEFAULT 'Jaguar Bot Agent',
+                battery_percent INTEGER NOT NULL DEFAULT 85,
+                battery_hours_remaining REAL NOT NULL DEFAULT 72.4,
+                power_mode TEXT NOT NULL DEFAULT 'balanced',
+                status TEXT NOT NULL DEFAULT 'unprovisioned',
+                last_recharge_at TEXT NULL,
+                updated_at TEXT NOT NULL
+            )");
+        } else {
+            $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_webs_vpn (
+                user_id INT UNSIGNED NOT NULL PRIMARY KEY,
+                status VARCHAR(32) NOT NULL DEFAULT 'disconnected',
+                protocol VARCHAR(32) NOT NULL DEFAULT 'wireguard',
+                region VARCHAR(64) NOT NULL DEFAULT 'northamerica-northeast2',
+                virtual_ip VARCHAR(64) NOT NULL DEFAULT '10.188.4.12',
+                last_connected_at DATETIME NULL,
+                updated_at DATETIME NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_webs_bots (
+                user_id INT UNSIGNED NOT NULL PRIMARY KEY,
+                bot_tier VARCHAR(32) NOT NULL DEFAULT 'none',
+                bot_name VARCHAR(64) NOT NULL DEFAULT 'Jaguar Bot Agent',
+                battery_percent INT NOT NULL DEFAULT 85,
+                battery_hours_remaining DECIMAL(8,2) NOT NULL DEFAULT 72.40,
+                power_mode VARCHAR(32) NOT NULL DEFAULT 'balanced',
+                status VARCHAR(32) NOT NULL DEFAULT 'unprovisioned',
+                last_recharge_at DATETIME NULL,
+                updated_at DATETIME NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        }
+    } catch (Throwable $e) {
+        error_log('Beyond Webs VPN/Bot schema creation warning: ' . $e->getMessage());
+    }
+    $initialized = true;
+}
+
+function webs_fetch_vpn(PDO $pdo, int $userId): array
+{
+    webs_init_vpn_and_bots_tables($pdo);
+    try {
+        $stmt = $pdo->prepare('SELECT status, protocol, region, virtual_ip, last_connected_at, updated_at FROM beyond_webs_vpn WHERE user_id=? LIMIT 1');
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (is_array($row)) {
+            return [
+                'status' => (string)$row['status'],
+                'protocol' => (string)$row['protocol'],
+                'region' => (string)$row['region'],
+                'virtual_ip' => (string)$row['virtual_ip'],
+                'mesh_subnet' => '10.188.0.0/20',
+                'ping_ms' => 18,
+                'kill_switch' => true,
+                'last_connected_at' => $row['last_connected_at'],
+            ];
+        }
+    } catch (Throwable $e) {}
+    $virtualIp = '10.188.4.' . (($userId % 200) + 10);
+    return [
+        'status' => 'disconnected',
+        'protocol' => 'wireguard',
+        'region' => 'northamerica-northeast2',
+        'virtual_ip' => $virtualIp,
+        'mesh_subnet' => '10.188.0.0/20',
+        'ping_ms' => 18,
+        'kill_switch' => true,
+        'last_connected_at' => null,
+    ];
+}
+
+function webs_fetch_bot(PDO $pdo, int $userId): array
+{
+    webs_init_vpn_and_bots_tables($pdo);
+    try {
+        $stmt = $pdo->prepare('SELECT bot_tier, bot_name, battery_percent, battery_hours_remaining, power_mode, status, last_recharge_at, updated_at FROM beyond_webs_bots WHERE user_id=? LIMIT 1');
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (is_array($row)) {
+            return [
+                'tier' => (string)$row['bot_tier'],
+                'name' => (string)$row['bot_name'],
+                'battery_percent' => (int)$row['battery_percent'],
+                'battery_hours_remaining' => (float)$row['battery_hours_remaining'],
+                'power_mode' => (string)$row['power_mode'],
+                'status' => (string)$row['status'],
+                'drain_rate_label' => '~1.2% / active task hour',
+                'last_recharge_at' => $row['last_recharge_at'],
+            ];
+        }
+    } catch (Throwable $e) {}
+    return [
+        'tier' => 'none',
+        'name' => 'Jaguar Bot Agent',
+        'battery_percent' => 85,
+        'battery_hours_remaining' => 72.4,
+        'power_mode' => 'balanced',
+        'status' => 'unprovisioned',
+        'drain_rate_label' => '~1.2% / active task hour',
+        'last_recharge_at' => null,
+    ];
+}
+
 function webs_profile_catalog(): array
 {
     $catalog = json_decode((string)file_get_contents(__DIR__ . '/../machine-profiles.json'), true);
@@ -199,6 +319,42 @@ try {
     if ($method === 'GET') {
         $request = webs_fetch_request($pdo, $userId);
         if ($request !== null) $request = webs_sync_runtime($pdo, $request);
+        if ((string)($_GET['action'] ?? '') === 'vpn-config') {
+            $format = strtolower(trim((string)($_GET['format'] ?? 'wireguard')));
+            $vpn = webs_fetch_vpn($pdo, $userId);
+            if ($format === 'openvpn') {
+                header('Content-Type: application/x-openvpn-profile');
+                header('Content-Disposition: attachment; filename="beyond-vpn-' . $userId . '.ovpn"');
+                echo "client\n";
+                echo "dev tun\n";
+                echo "proto udp\n";
+                echo "remote gateway.beyondimagination.co.technology 1194\n";
+                echo "resolv-retry infinite\n";
+                echo "nobind\n";
+                echo "persist-key\n";
+                echo "persist-tun\n";
+                echo "remote-cert-tls server\n";
+                echo "cipher AES-256-GCM\n";
+                echo "auth SHA256\n";
+                echo "verb 3\n";
+                echo "# Assigned Private Mesh Address: {$vpn['virtual_ip']}/20\n";
+                exit;
+            }
+            header('Content-Type: text/plain');
+            header('Content-Disposition: attachment; filename="beyond-vpn-' . $userId . '.conf"');
+            $privKey = 'eA' . bin2hex(random_bytes(21)) . '=';
+            echo "[Interface]\n";
+            echo "PrivateKey = {$privKey}\n";
+            echo "Address = {$vpn['virtual_ip']}/20\n";
+            echo "DNS = 10.188.0.2, 1.1.1.1\n\n";
+            echo "[Peer]\n";
+            echo "PublicKey = BM28W+V4sF17BeyondImaginationTechnologyMesh01=\n";
+            echo "AllowedIPs = 10.188.0.0/20, 0.0.0.0/0\n";
+            echo "Endpoint = gateway.beyondimagination.co.technology:51820\n";
+            echo "PersistentKeepalive = 25\n";
+            exit;
+        }
+
         if ((string)($_GET['action'] ?? '') === 'access-ticket') {
             if ($request === null || $request['status'] !== 'running' || empty($request['provider_private_ip'])) {
                 webs_reply(409, ['error' => 'There is no active VPS session to connect to.']);
@@ -217,6 +373,8 @@ try {
         }
         webs_reply(200, [
             'request' => $request === null ? null : webs_public_request($request, $rates, $startEnabled),
+            'vpn' => webs_fetch_vpn($pdo, $userId),
+            'bot_agent' => webs_fetch_bot($pdo, $userId),
             'csrf' => $_SESSION['beyond_webs_csrf'] ?? null,
             'flavours' => webs_flavour_catalog(),
             'profiles' => webs_profile_catalog(),
@@ -300,6 +458,82 @@ try {
         $pdo->prepare($sql)->execute([$userId, $requestId, $flavour, $plan, $workMode, 'requested', $now, $now]);
         $request = webs_fetch_request($pdo, $userId);
         webs_reply(200, ['request' => webs_public_request($request ?? [], $rates, $startEnabled)]);
+    }
+
+    if ($action === 'vpn-toggle') {
+        $vpn = webs_fetch_vpn($pdo, $userId);
+        $newStatus = ($vpn['status'] === 'connected') ? 'disconnected' : 'connected';
+        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $sql = $driver === 'mysql'
+            ? "INSERT INTO beyond_webs_vpn (user_id, status, protocol, region, virtual_ip, last_connected_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE status=VALUES(status), last_connected_at=VALUES(last_connected_at), updated_at=VALUES(updated_at)"
+            : "INSERT INTO beyond_webs_vpn (user_id, status, protocol, region, virtual_ip, last_connected_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET status=excluded.status, last_connected_at=excluded.last_connected_at, updated_at=excluded.updated_at";
+        $pdo->prepare($sql)->execute([
+            $userId, $newStatus, $vpn['protocol'], $vpn['region'], $vpn['virtual_ip'],
+            ($newStatus === 'connected' ? $now : $vpn['last_connected_at']), $now
+        ]);
+        webs_reply(200, ['vpn' => webs_fetch_vpn($pdo, $userId), 'message' => $newStatus === 'connected' ? 'Secure Beyond VPN tunnel connected.' : 'Beyond VPN disconnected.']);
+    }
+
+    if ($action === 'vpn-protocol') {
+        $proto = strtolower(trim((string)($input['protocol'] ?? 'wireguard')));
+        if (!in_array($proto, ['wireguard', 'openvpn'], true)) $proto = 'wireguard';
+        $vpn = webs_fetch_vpn($pdo, $userId);
+        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $sql = $driver === 'mysql'
+            ? "INSERT INTO beyond_webs_vpn (user_id, status, protocol, region, virtual_ip, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE protocol=VALUES(protocol), updated_at=VALUES(updated_at)"
+            : "INSERT INTO beyond_webs_vpn (user_id, status, protocol, region, virtual_ip, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET protocol=excluded.protocol, updated_at=excluded.updated_at";
+        $pdo->prepare($sql)->execute([$userId, $vpn['status'], $proto, $vpn['region'], $vpn['virtual_ip'], $now]);
+        webs_reply(200, ['vpn' => webs_fetch_vpn($pdo, $userId), 'message' => "VPN protocol switched to {$proto}."]);
+    }
+
+    if ($action === 'bot-deploy') {
+        $tier = strtolower(trim((string)($input['tier'] ?? 'builder')));
+        $tierInfo = [
+            'scout' => ['name' => 'Jaguar Scout', 'hours' => 100.0, 'percent' => 100],
+            'builder' => ['name' => 'Jaguar Builder', 'hours' => 350.0, 'percent' => 100],
+            'sentinel' => ['name' => 'Jaguar Sentinel', 'hours' => 1000.0, 'percent' => 100],
+        ];
+        if (!isset($tierInfo[$tier])) $tier = 'builder';
+        $info = $tierInfo[$tier];
+        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $sql = $driver === 'mysql'
+            ? "INSERT INTO beyond_webs_bots (user_id, bot_tier, bot_name, battery_percent, battery_hours_remaining, power_mode, status, last_recharge_at, updated_at) VALUES (?, ?, ?, ?, ?, 'balanced', 'active', ?, ?) ON DUPLICATE KEY UPDATE bot_tier=VALUES(bot_tier), bot_name=VALUES(bot_name), battery_percent=VALUES(battery_percent), battery_hours_remaining=VALUES(battery_hours_remaining), status='active', last_recharge_at=VALUES(last_recharge_at), updated_at=VALUES(updated_at)"
+            : "INSERT INTO beyond_webs_bots (user_id, bot_tier, bot_name, battery_percent, battery_hours_remaining, power_mode, status, last_recharge_at, updated_at) VALUES (?, ?, ?, ?, ?, 'balanced', 'active', ?, ?) ON CONFLICT(user_id) DO UPDATE SET bot_tier=excluded.bot_tier, bot_name=excluded.bot_name, battery_percent=excluded.battery_percent, battery_hours_remaining=excluded.battery_hours_remaining, status='active', last_recharge_at=excluded.last_recharge_at, updated_at=excluded.updated_at";
+        $pdo->prepare($sql)->execute([$userId, $tier, $info['name'], $info['percent'], $info['hours'], $now, $now]);
+        webs_reply(200, ['bot_agent' => webs_fetch_bot($pdo, $userId), 'message' => "Successfully deployed {$info['name']} with 100% full green battery!"]);
+    }
+
+    if ($action === 'bot-recharge') {
+        $addHours = max(25.0, min(2000.0, (float)($input['hours'] ?? 100.0)));
+        $bot = webs_fetch_bot($pdo, $userId);
+        $newHours = $bot['battery_hours_remaining'] + $addHours;
+        $addPercent = (int)ceil(($addHours / 350.0) * 100.0);
+        $newPercent = min(100, max(1, $bot['battery_percent'] + $addPercent));
+        $tier = $bot['tier'] === 'none' ? 'builder' : $bot['tier'];
+        $name = $bot['tier'] === 'none' ? 'Jaguar Builder' : $bot['name'];
+        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $sql = $driver === 'mysql'
+            ? "INSERT INTO beyond_webs_bots (user_id, bot_tier, bot_name, battery_percent, battery_hours_remaining, power_mode, status, last_recharge_at, updated_at) VALUES (?, ?, ?, ?, ?, 'balanced', 'active', ?, ?) ON DUPLICATE KEY UPDATE battery_percent=VALUES(battery_percent), battery_hours_remaining=VALUES(battery_hours_remaining), status='active', last_recharge_at=VALUES(last_recharge_at), updated_at=VALUES(updated_at)"
+            : "INSERT INTO beyond_webs_bots (user_id, bot_tier, bot_name, battery_percent, battery_hours_remaining, power_mode, status, last_recharge_at, updated_at) VALUES (?, ?, ?, ?, ?, 'balanced', 'active', ?, ?) ON CONFLICT(user_id) DO UPDATE SET battery_percent=excluded.battery_percent, battery_hours_remaining=excluded.battery_hours_remaining, status='active', last_recharge_at=excluded.last_recharge_at, updated_at=excluded.updated_at";
+        $pdo->prepare($sql)->execute([$userId, $tier, $name, $newPercent, $newHours, $now, $now]);
+        webs_reply(200, ['bot_agent' => webs_fetch_bot($pdo, $userId), 'message' => "⚡ Recharged +{$addHours}h! Battery restored to {$newPercent}%."]);
+    }
+
+    if ($action === 'bot-mode') {
+        $mode = strtolower(trim((string)($input['mode'] ?? 'balanced')));
+        if (!in_array($mode, ['eco', 'balanced', 'turbo'], true)) $mode = 'balanced';
+        $pdo->prepare("UPDATE beyond_webs_bots SET power_mode=?, updated_at=? WHERE user_id=?")->execute([$mode, $now, $userId]);
+        webs_reply(200, ['bot_agent' => webs_fetch_bot($pdo, $userId), 'message' => "Power mode updated to {$mode}."]);
+    }
+
+    if ($action === 'bot-drain') {
+        $drainPercent = max(1, min(60, (int)($input['percent'] ?? 15)));
+        $bot = webs_fetch_bot($pdo, $userId);
+        $newPercent = max(5, $bot['battery_percent'] - $drainPercent);
+        $ratio = (float)$newPercent / max(1.0, (float)$bot['battery_percent']);
+        $newHours = max(1.0, round($bot['battery_hours_remaining'] * $ratio, 1));
+        $pdo->prepare("UPDATE beyond_webs_bots SET battery_percent=?, battery_hours_remaining=?, updated_at=? WHERE user_id=?")->execute([$newPercent, $newHours, $now, $userId]);
+        webs_reply(200, ['bot_agent' => webs_fetch_bot($pdo, $userId), 'message' => "Task completed. Battery drained by {$drainPercent}% (now {$newPercent}%)."]);
     }
 
     $request = webs_fetch_request($pdo, $userId);

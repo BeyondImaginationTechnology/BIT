@@ -4,6 +4,8 @@ import Foundation
 @MainActor
 final class BeyondWebsStore: ObservableObject {
     @Published var currentRequest: BeyondWebsSessionRequest?
+    @Published var vpn: BeyondWebsVPN?
+    @Published var botAgent: BeyondWebsBotAgent?
     @Published var selectedFlavour = "Home"
     @Published var selectedPlan = "Build"
     @Published var selectedWorkMode = "developer"
@@ -51,10 +53,69 @@ final class BeyondWebsStore: ObservableObject {
                 errorMessage = decoded.error ?? "Could not load your VPS session."
                 return
             }
-            applyRequest(decoded.request)
+            applyState(decoded)
         } catch {
             errorMessage = "Could not load VPS session status."
         }
+    }
+
+    func toggleVPN(token: String) async {
+        isBusy = true
+        errorMessage = nil
+        statusMessage = "Updating Beyond VPN mesh tunnel…"
+        defer { isBusy = false }
+
+        let payload: [String: Any] = ["action": "vpn-toggle"]
+        await performPost(token: token, payload: payload, successMessage: (vpn?.status == "connected") ? "Beyond VPN disconnected." : "Secure Beyond VPN tunnel connected.")
+    }
+
+    func setVPNProtocol(token: String, proto: String) async {
+        isBusy = true
+        errorMessage = nil
+        statusMessage = "Switching VPN protocol to \(proto)…"
+        defer { isBusy = false }
+
+        let payload: [String: Any] = ["action": "vpn-protocol", "protocol": proto]
+        await performPost(token: token, payload: payload, successMessage: "VPN protocol switched to \(proto).")
+    }
+
+    func deployBot(token: String, tier: String) async {
+        isBusy = true
+        errorMessage = nil
+        statusMessage = "Deploying Jaguar \(tier.capitalized) agent…"
+        defer { isBusy = false }
+
+        let payload: [String: Any] = ["action": "bot-deploy", "tier": tier]
+        await performPost(token: token, payload: payload, successMessage: "Successfully deployed Jaguar \(tier.capitalized) with 100% full green battery!")
+    }
+
+    func rechargeBot(token: String, hours: Double = 100.0) async {
+        isBusy = true
+        errorMessage = nil
+        statusMessage = "Recharging bot battery pack…"
+        defer { isBusy = false }
+
+        let payload: [String: Any] = ["action": "bot-recharge", "hours": hours]
+        await performPost(token: token, payload: payload, successMessage: "⚡ Battery recharged! Energy restored.")
+    }
+
+    func setBotMode(token: String, mode: String) async {
+        isBusy = true
+        errorMessage = nil
+        defer { isBusy = false }
+
+        let payload: [String: Any] = ["action": "bot-mode", "mode": mode]
+        await performPost(token: token, payload: payload, successMessage: "Power mode set to \(mode).")
+    }
+
+    func drainBot(token: String, percent: Int = 15) async {
+        isBusy = true
+        errorMessage = nil
+        statusMessage = "Simulating model inference execution…"
+        defer { isBusy = false }
+
+        let payload: [String: Any] = ["action": "bot-drain", "percent": percent]
+        await performPost(token: token, payload: payload, successMessage: "Simulated task completed. Battery drained by \(percent)%.")
     }
 
     func saveConfiguration(token: String) async {
@@ -154,11 +215,23 @@ final class BeyondWebsStore: ObservableObject {
                 statusMessage = nil
                 return
             }
-            applyRequest(decoded.request)
+            applyState(decoded)
             statusMessage = successMessage
         } catch {
             errorMessage = error.localizedDescription
             statusMessage = nil
+        }
+    }
+
+    private func applyState(_ decoded: BeyondWebsStateResponse) {
+        if let req = decoded.request {
+            applyRequest(req)
+        }
+        if let vpn = decoded.vpn {
+            self.vpn = vpn
+        }
+        if let bot = decoded.botAgent {
+            self.botAgent = bot
         }
     }
 
