@@ -379,8 +379,15 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
 </main>
 
 <style>
-.whats-new-hero,.jaguar-release-copy{color:#f7f7ff}.whats-new-hero .bos-kicker,.jaguar-release-copy .bos-kicker{color:#d7c7ff}.whats-new-hero p{color:#c9c4d9}.release-card{display:flex;flex-direction:column;min-width:0;padding:26px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.release-status{color:var(--accent-soft);font-size:11px;font-weight:850;letter-spacing:.08em}.release-card h3{margin:16px 0 9px;font-size:23px;line-height:1.2;letter-spacing:-.025em}.release-card p{margin:0 0 24px;color:var(--muted);line-height:1.7}.release-card>a{margin-top:auto;color:var(--accent-soft);font-weight:800;text-underline-offset:4px}.whats-new-main a:focus-visible{outline:3px solid var(--accent-soft);outline-offset:5px}.whats-new-main .jaguar-release>*,.whats-new-main .progress-card{min-width:0}.whats-new-main .core-release-note strong{color:var(--accent-soft)}html[data-theme="light"] .progress-card.complete span{color:#176b35;background:#e2f4e7}html[data-theme="light"] .progress-card.active span{color:#70329c;background:#f1e5fa}html[data-theme="light"] .progress-card.next span{color:#795000;background:#fff1d3}html[data-theme="light"] .jaguar-note strong{color:#795000}
-.whats-new-main{width:min(1240px,calc(100% - 28px))}.whats-new-hero{background:radial-gradient(circle at 85% 10%,rgba(155,73,255,.32),transparent 28%),radial-gradient(circle at 72% 85%,rgba(242,70,157,.22),transparent 32%),linear-gradient(135deg,#0a1024,#251044 58%,#121322)}.whats-new-hero h1{max-width:920px}.whats-new-main .bos-section{scroll-margin-top:88px}.jaguar-release{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch}.jaguar-release-copy{padding:clamp(28px,5vw,55px);border:1px solid rgba(192,108,255,.42);border-radius:26px;background:radial-gradient(circle at 100% 0,rgba(224,80,255,.18),transparent 34%),linear-gradient(140deg,rgba(31,20,66,.96),rgba(10,12,31,.98))}.jaguar-release-copy h2{max-width:650px;margin:14px 0;font-size:clamp(38px,5vw,68px);line-height:.94;letter-spacing:-.06em}.jaguar-release-copy p{max-width:680px;color:#c9c4d9;font-size:16px;line-height:1.7}.jaguar-release-art{min-height:430px;overflow:hidden;border:1px solid rgba(192,108,255,.42);border-radius:26px;background:#090711}.jaguar-release-art img{display:block;width:100%;height:100%;object-fit:cover}.jaguar-progress>h2{margin-bottom:28px}.progress-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.progress-card{min-height:220px;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.progress-card span{display:inline-flex;padding:6px 9px;border-radius:999px;font-size:9px;font-weight:950;letter-spacing:.12em}.progress-card.complete span{color:#8ff0ae;background:rgba(81,219,120,.13)}.progress-card.active span{color:#dfb2ff;background:rgba(174,92,255,.14)}.progress-card.next span{color:#ffd98c;background:rgba(255,191,50,.13)}.progress-card h3{margin:22px 0 9px;font-size:22px}.progress-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}.jaguar-note{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-top:14px;padding:22px 24px;border:1px solid rgba(255,191,50,.3);border-radius:18px;background:rgba(255,191,50,.06)}.jaguar-note strong{color:#ffd98c}.jaguar-note p{margin:0;color:var(--muted);line-height:1.55}.release-foundation{padding:clamp(24px,4vw,42px);border:1px solid var(--line);border-radius:24px;background:var(--panel)}
+.whats-new-hero h1{max-width:920px;color:#fff}
+.whats-new-hero p{color:#c9c4d9}
+.whats-new-hero .bos-kicker{color:#d7c7ff}
+.jaguar-release-copy{color:#f7f7ff}
+.jaguar-release-copy h2{color:#fff}
+.jaguar-release-copy p{color:#c9c4d9}
+.jaguar-release-copy .bos-kicker{color:#d7c7ff}
+.release-card{display:flex;flex-direction:column;min-width:0;padding:26px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.release-status{color:var(--accent-soft);font-size:11px;font-weight:850;letter-spacing:.08em}.release-card h3{margin:16px 0 9px;font-size:23px;line-height:1.2;letter-spacing:-.025em}.release-card p{margin:0 0 24px;color:var(--muted);line-height:1.7}.release-card>a{margin-top:auto;color:var(--accent-soft);font-weight:800;text-underline-offset:4px}.whats-new-main a:focus-visible{outline:3px solid var(--accent-soft);outline-offset:5px}.whats-new-main .jaguar-release>*,.whats-new-main .progress-card{min-width:0}.whats-new-main .core-release-note strong{color:var(--accent-soft)}
+.whats-new-main{width:min(1240px,calc(100% - 28px))}.whats-new-hero{background:radial-gradient(circle at 85% 10%,rgba(155,73,255,.32),transparent 28%),radial-gradient(circle at 72% 85%,rgba(242,70,157,.22),transparent 32%),linear-gradient(135deg,#0a1024,#251044 58%,#121322)}.whats-new-main .bos-section{scroll-margin-top:88px}.jaguar-release{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch}.jaguar-release-copy{padding:clamp(28px,5vw,55px);border:1px solid rgba(192,108,255,.42);border-radius:26px;background:radial-gradient(circle at 100% 0,rgba(224,80,255,.18),transparent 34%),linear-gradient(140deg,rgba(31,20,66,.96),rgba(10,12,31,.98))}.jaguar-release-copy h2{max-width:650px;margin:14px 0;font-size:clamp(38px,5vw,68px);line-height:.94;letter-spacing:-.06em}.jaguar-release-art{min-height:430px;overflow:hidden;border:1px solid rgba(192,108,255,.42);border-radius:26px;background:#090711}.jaguar-release-art img{display:block;width:100%;height:100%;object-fit:cover}.jaguar-progress>h2{margin-bottom:28px}.progress-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.progress-card{min-height:220px;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.progress-card span{display:inline-flex;padding:6px 9px;border-radius:999px;font-size:9px;font-weight:950;letter-spacing:.12em}.progress-card.complete span{color:#8ff0ae;background:rgba(81,219,120,.13)}.progress-card.active span{color:#dfb2ff;background:rgba(174,92,255,.14)}.progress-card.next span{color:#ffd98c;background:rgba(255,191,50,.13)}.progress-card h3{margin:22px 0 9px;font-size:22px}.progress-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}.jaguar-note{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-top:14px;padding:22px 24px;border:1px solid rgba(255,191,50,.3);border-radius:18px;background:rgba(255,191,50,.06)}.jaguar-note strong{color:#ffd98c}.jaguar-note p{margin:0;color:var(--muted);line-height:1.55}.release-foundation{padding:clamp(24px,4vw,42px);border:1px solid var(--line);border-radius:24px;background:var(--panel)}
 .core-release-intro{max-width:850px;color:var(--muted);font-size:16px;line-height:1.7}.core-release-note{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-top:14px;padding:22px 24px;border:1px solid rgba(69,231,255,.28);border-radius:18px;background:rgba(69,231,255,.05)}.core-release-note strong{color:var(--blue)}.core-release-note p{margin:0;color:var(--muted);line-height:1.55}
 
 /* Newsletter-specific additions */
@@ -413,19 +420,251 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
 
 .archive-header{margin-top:20px}
 .archive-banner{padding:clamp(26px,4vw,40px);border:1px solid rgba(255,255,255,.14);border-radius:24px;background:radial-gradient(circle at 10% 20%,rgba(69,231,255,.12),transparent 35%),linear-gradient(135deg,#0c1024,#151733 60%,#0c0f20)}
-.archive-banner h2{margin:10px 0 12px;font-size:clamp(28px,3.8vw,46px);letter-spacing:-.03em}
+.archive-banner h2{margin:10px 0 12px;font-size:clamp(28px,3.8vw,46px);letter-spacing:-.03em;color:#fff}
 .archive-banner p{max-width:850px;color:var(--muted);font-size:16px;line-height:1.7;margin:0 0 20px}
 
-html[data-theme="light"] .newsletter-meta-item{background:#fff;border-color:rgba(0,0,0,.08);box-shadow:0 6px 18px rgba(0,0,0,.04)}
-html[data-theme="light"] .newsletter-meta-item strong{color:#1a2035}
-html[data-theme="light"] .newsletter-signup-box{background:linear-gradient(135deg,#f4f0ff,#f8faff 60%,#f0f3fa);border-color:rgba(139,92,246,.25)}
-html[data-theme="light"] .newsletter-signup-content h2{color:#1a2035}
-html[data-theme="light"] .newsletter-signup-content p{color:#4b5269}
-html[data-theme="light"] .newsletter-input{background:#fff;color:#1a2035;border-color:rgba(0,0,0,.15)}
-html[data-theme="light"] .newsletter-schedule-aside{background:#fff;border-color:rgba(0,0,0,.08)}
-html[data-theme="light"] .newsletter-schedule-aside h3{color:#1a2035}
-html[data-theme="light"] .schedule-step strong{color:#1a2035}
-html[data-theme="light"] .archive-banner{background:linear-gradient(135deg,#f2f6ff,#eef4fa);border-color:rgba(0,0,0,.1)}
+/* ==========================================================================
+   LIGHT THEME CONTRAST & LEGIBILITY OVERRIDES
+   ========================================================================== */
+html[data-theme="light"] .whats-new-hero{
+  background:radial-gradient(circle at 85% 10%,rgba(139,92,246,0.12),transparent 32%),radial-gradient(circle at 72% 85%,rgba(233,68,159,0.08),transparent 35%),linear-gradient(135deg,#ffffff,#f7f9fd 65%,#eef3fb) !important;
+  border:1px solid #d4dae8 !important;
+  box-shadow:0 16px 45px rgba(25,40,75,0.06) !important;
+  color:#171a26 !important;
+}
+html[data-theme="light"] .whats-new-hero h1{
+  color:#0d1221 !important;
+  text-shadow:none !important;
+}
+html[data-theme="light"] .whats-new-hero p{
+  color:#333d52 !important;
+}
+html[data-theme="light"] .whats-new-hero .bos-kicker{
+  color:#5544b8 !important;
+}
+html[data-theme="light"] .newsletter-announcement-pill{
+  background:#e6f7ec !important;
+  border:1px solid #57bb88 !important;
+  color:#0b6132 !important;
+  box-shadow:0 2px 8px rgba(11,97,50,0.08) !important;
+}
+html[data-theme="light"] .newsletter-announcement-pill .pill-dot{
+  background:#0f7a3f !important;
+  box-shadow:0 0 8px rgba(15,122,63,0.6) !important;
+}
+html[data-theme="light"] .newsletter-meta-item{
+  background:#ffffff !important;
+  border:1px solid #d6dce8 !important;
+  box-shadow:0 6px 18px rgba(20,30,60,0.05) !important;
+}
+html[data-theme="light"] .newsletter-meta-item .meta-label{
+  color:#5044b5 !important;
+}
+html[data-theme="light"] .newsletter-meta-item strong{
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .newsletter-meta-item small{
+  color:#4b556b !important;
+  font-weight:600 !important;
+}
+
+/* Light Theme: Progress Cards & Badges */
+html[data-theme="light"] .progress-card{
+  background:#ffffff !important;
+  border:1px solid #d8dce7 !important;
+  box-shadow:0 8px 24px rgba(20,30,60,0.04) !important;
+}
+html[data-theme="light"] .progress-card h3{
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .progress-card p{
+  color:#475166 !important;
+}
+html[data-theme="light"] .progress-card span{
+  color:#3730a3 !important;
+  background:#eef2ff !important;
+}
+html[data-theme="light"] .progress-card.active span{
+  color:#6b21a8 !important;
+  background:#f3e8ff !important;
+}
+html[data-theme="light"] .progress-card.complete span{
+  color:#14532d !important;
+  background:#dcfce7 !important;
+}
+html[data-theme="light"] .progress-card.next span{
+  color:#854d0e !important;
+  background:#fef9c3 !important;
+}
+
+/* Light Theme: Section Headers & Kickers */
+html[data-theme="light"] .bos-section h2{
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .bos-section > p{
+  color:#333d52 !important;
+}
+html[data-theme="light"] .bos-kicker{
+  color:#5544b8 !important;
+}
+
+/* Light Theme: Newsletter Signup */
+html[data-theme="light"] .newsletter-signup-box{
+  background:linear-gradient(135deg,#f2edfe,#f7f9ff 60%,#ecf1f8) !important;
+  border:1px solid rgba(139,92,246,0.35) !important;
+  box-shadow:0 20px 50px rgba(60,50,110,0.08) !important;
+}
+html[data-theme="light"] .newsletter-signup-content h2{
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .newsletter-signup-content p{
+  color:#333d52 !important;
+}
+html[data-theme="light"] .newsletter-input{
+  background:#ffffff !important;
+  color:#0d1221 !important;
+  border:1px solid #c7d0e3 !important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,0.04) !important;
+}
+html[data-theme="light"] .newsletter-input::placeholder{
+  color:#7a8599 !important;
+}
+html[data-theme="light"] .newsletter-input:focus{
+  border-color:#5968db !important;
+  outline:2px solid rgba(89,104,219,0.35) !important;
+}
+html[data-theme="light"] .newsletter-disclaimer{
+  color:#555f75 !important;
+}
+html[data-theme="light"] .newsletter-schedule-aside{
+  background:#ffffff !important;
+  border:1px solid #d8dce7 !important;
+  box-shadow:0 10px 30px rgba(20,30,60,0.05) !important;
+}
+html[data-theme="light"] .newsletter-schedule-aside h3{
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .schedule-step-num{
+  background:#eef2ff !important;
+  border:1px solid #c7d2fe !important;
+  color:#3730a3 !important;
+}
+html[data-theme="light"] .schedule-step strong{
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .schedule-step p{
+  color:#475166 !important;
+}
+
+/* Light Theme: Archive Banner */
+html[data-theme="light"] .archive-banner{
+  background:linear-gradient(135deg,#eef4fd,#f7f9fd 60%,#eaf0fa) !important;
+  border:1px solid #d2dbe8 !important;
+  box-shadow:0 16px 40px rgba(25,45,80,0.06) !important;
+}
+html[data-theme="light"] .archive-banner h2{
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .archive-banner p{
+  color:#333d52 !important;
+}
+html[data-theme="light"] .archive-banner .bos-kicker{
+  color:#4338ca !important;
+}
+
+/* Light Theme: Jaguar Release Card */
+html[data-theme="light"] .jaguar-release-copy{
+  background:linear-gradient(140deg,#f5efff,#faf7ff 70%,#edf2fa) !important;
+  border:1px solid rgba(168,85,247,0.35) !important;
+  box-shadow:0 18px 45px rgba(100,50,160,0.07) !important;
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .jaguar-release-copy h2{
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .jaguar-release-copy p{
+  color:#333d52 !important;
+}
+html[data-theme="light"] .jaguar-release-copy .bos-kicker{
+  color:#6b21a8 !important;
+}
+html[data-theme="light"] .jaguar-release-art{
+  border-color:rgba(168,85,247,0.35) !important;
+}
+html[data-theme="light"] .jaguar-note{
+  background:#fffbeb !important;
+  border:1px solid #fde68a !important;
+}
+html[data-theme="light"] .jaguar-note strong{
+  color:#92400e !important;
+}
+html[data-theme="light"] .jaguar-note p{
+  color:#4b5269 !important;
+}
+
+/* Light Theme: Core Candidate & Foundation */
+html[data-theme="light"] .core-release-intro{
+  color:#333d52 !important;
+}
+html[data-theme="light"] .core-release-note{
+  background:#f0f9ff !important;
+  border:1px solid #bae6fd !important;
+}
+html[data-theme="light"] .core-release-note strong{
+  color:#0369a1 !important;
+}
+html[data-theme="light"] .core-release-note p{
+  color:#475166 !important;
+}
+html[data-theme="light"] .release-foundation{
+  background:#ffffff !important;
+  border:1px solid #d8dce7 !important;
+}
+html[data-theme="light"] .release-foundation h2{
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .release-foundation p{
+  color:#333d52 !important;
+}
+
+/* Light Theme: Release Cards & App Blocks */
+html[data-theme="light"] .release-card{
+  background:#ffffff !important;
+  border:1px solid #d8dce7 !important;
+  box-shadow:0 8px 24px rgba(20,30,60,0.04) !important;
+}
+html[data-theme="light"] .release-status{
+  color:#4f46e5 !important;
+}
+html[data-theme="light"] .release-card h3{
+  color:#0d1221 !important;
+}
+html[data-theme="light"] .release-card p{
+  color:#475166 !important;
+}
+html[data-theme="light"] .release-card > a{
+  color:#4338ca !important;
+}
+
+/* Light Theme: Buttons */
+html[data-theme="light"] .bos-btn.secondary{
+  background:#ffffff !important;
+  border:1px solid #cbd4e6 !important;
+  color:#1a2238 !important;
+  box-shadow:0 4px 14px rgba(20,30,60,0.06) !important;
+}
+html[data-theme="light"] .bos-btn.secondary:hover{
+  background:#f1f4fb !important;
+  border-color:#5968db !important;
+  color:#5968db !important;
+}
+html[data-theme="light"] .bos-legal-footer{
+  color:#555f77 !important;
+  border-top-color:#d8dce7 !important;
+}
+html[data-theme="light"] .app-legal-links a{
+  color:#404961 !important;
+}
 
 @media(max-width:980px){
   .newsletter-meta-grid{grid-template-columns:repeat(2,1fr)}
