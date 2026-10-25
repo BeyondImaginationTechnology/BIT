@@ -59,7 +59,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
   <meta name="description" content="Configure an hourly VPS session on a machine with BIT OS installed. Choose your BIT OS flavour and session size with Beyond Webs.">
   <title>Beyond Webs - VPS session control</title>
   <link rel="stylesheet" href="assets/app.css?v=0.0.1">
-  <link rel="stylesheet" href="assets/overrides.css?v=0.0.6">
+  <link rel="stylesheet" href="assets/overrides.css?v=0.0.7">
 </head>
 <body data-request-token="<?= htmlspecialchars((string)($_SESSION['beyond_webs_csrf'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
   <header class="site-header wrap">
@@ -217,10 +217,10 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
     <section class="section wrap bot-agent-section" id="bot-agent">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Jaguar Autonomous AI</p>
-          <h2>Buy a Beyond Webs Bot Agent</h2>
+          <p class="eyebrow">Jaguar Automate · Meta App</p>
+          <h2>Buy a Bot: Jaguar Automate</h2>
         </div>
-        <p>Deploy autonomous AI agents powered by the Jaguar runtime directly inside your BIT OS VPS. Agent work capacity is metered visually by your Bot’s real-time battery life.</p>
+        <p>A specialized autonomous AI meta app built directly into your BIT OS VPS. Automates complete user tax account registration (CRA, IRS, GST/HST), document OCR intake, bookkeeping ledger categorization, and compliance filings. Powered by Jaguar and metered visually by your agent's real-time battery life.</p>
       </div>
 
       <!-- Mascot & Visual Battery Usage Hero Card -->
@@ -246,8 +246,8 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
             </div>
           </div>
           <div class="mascot-meta">
-            <h3 id="mascotBotName">Jaguar Bot Agent</h3>
-            <p class="mascot-mood" id="mascotMood">Status: Energetic & Ready</p>
+            <h3 id="mascotBotName">Jaguar Automate</h3>
+            <p class="mascot-mood" id="mascotMood">Status: Energetic & Ready for Tax Setup</p>
             <div class="battery-hours-pill">
               <span id="mascotHours">72.4</span> hours remaining
             </div>
@@ -256,90 +256,83 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
 
         <div class="mascot-control-panel">
           <span class="request-kicker">REAL-TIME BATTERY VISUALIZATION & POWER CONTROLS</span>
-          <h3>Live Agent Model Usage</h3>
-          <p>Watch your Bot Agent drain from <strong style="color: #22c55e;">Green (Full Power)</strong> to <strong style="color: #f59e0b;">Amber (Medium Load)</strong> to <strong style="color: #ef4444;">Red (Low Battery)</strong> as it executes autonomous terminal and coding tasks.</p>
+          <h3>Tax Account Automation & Usage</h3>
+          <p>Watch Jaguar Automate's battery mascot drain from <strong style="color: #22c55e;">Green (Full Capacity)</strong> to <strong style="color: #f59e0b;">Amber (Processing Return)</strong> to <strong style="color: #ef4444;">Red (Low Battery)</strong> as it registers tax accounts, ingests statements, and prepares compliance schedules.</p>
 
           <div class="power-mode-selector">
             <label>Agent Power Mode:</label>
             <div class="power-mode-buttons">
-              <button type="button" class="power-btn" data-mode="eco" id="modeEco">Eco (0.5x drain)</button>
-              <button type="button" class="power-btn selected" data-mode="balanced" id="modeBalanced">Balanced (1.0x)</button>
-              <button type="button" class="power-btn" data-mode="turbo" id="modeTurbo">Turbo (2.5x high-IQ)</button>
+              <button type="button" class="power-btn" data-mode="eco" id="modeEco">Eco (Expense Watcher · 0.5x)</button>
+              <button type="button" class="power-btn selected" data-mode="balanced" id="modeBalanced">Balanced (Tax Prep & Filing · 1.0x)</button>
+              <button type="button" class="power-btn" data-mode="turbo" id="modeTurbo">Turbo (Multi-Entity Setup · 2.5x)</button>
             </div>
           </div>
 
           <div class="mascot-quick-actions">
             <?php if ($signedIn): ?>
-              <button type="button" class="button ghost" id="drainTestBtn" title="Simulate model task execution to watch battery drain">Simulate Model Task (-15%) ⌁</button>
+              <button type="button" class="button ghost" id="drainTestBtn" title="Simulate tax account setup step to watch battery drain">Run Tax Setup Step (-15%) ⌁</button>
               <button type="button" class="button primary" id="rechargeBatteryBtn" title="Instantly recharge bot battery back to green">⚡ Recharge +100h Pack</button>
             <?php else: ?>
-              <a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID to Manage Bot <span>→</span></a>
+              <a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID to Manage Automate <span>→</span></a>
             <?php endif; ?>
           </div>
           <p class="bot-status-note" id="botMessage" role="status" aria-live="polite"></p>
         </div>
       </div>
 
-      <!-- Buy a Bot Agent Tier Catalog -->
-      <div class="bot-tier-grid">
-        <div class="bot-tier-card" data-tier="scout">
+      <!-- Buy a Bot Agent Exclusive Catalog: Jaguar Automate Meta App -->
+      <div class="bot-tier-grid single-agent-grid">
+        <div class="bot-tier-card popular meta-app-card" data-tier="automate">
+          <div class="popular-ribbon">EXCLUSIVE META APP</div>
           <div class="bot-tier-header">
-            <span class="bot-tier-badge">LIGHTWEIGHT</span>
-            <h3>Jaguar Scout</h3>
-            <div class="bot-tier-price">$12<small>/month</small> <span>or $0.05/hr</span></div>
+            <span class="bot-tier-badge">AI META APPLICATION</span>
+            <h3>Jaguar Automate</h3>
+            <div class="bot-tier-price">$29<small>/month</small> <span>or $0.12/hr · included with BIT OS Pro</span></div>
           </div>
-          <p class="bot-tier-summary">Compact runtime for remote VPS health checks, log triage, and scheduled shell commands.</p>
-          <ul class="bot-tier-features">
-            <li><strong>100h Full Green Battery</strong></li>
-            <li>Jaguar 8B Model Runtime</li>
-            <li>Cron automation & alerts</li>
-            <li>Terminal & shell access</li>
-          </ul>
-          <?php if ($signedIn): ?>
-            <button type="button" class="button ghost deploy-bot-btn" data-tier="scout">Deploy Scout Agent <span>→</span></button>
-          <?php else: ?>
-            <a class="button ghost" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to Deploy <span>→</span></a>
-          <?php endif; ?>
-        </div>
+          <p class="bot-tier-summary"><strong>Autonomous User Tax Account Setup & Compliance Automation.</strong> Installs as a native meta app inside your remote BIT OS desktop to automate the entire lifecycle of corporate and personal tax administration.</p>
+          
+          <div class="tax-features-grid">
+            <div class="tax-feature-item">
+              <div class="tax-feature-icon">🏛️</div>
+              <div>
+                <strong>User Tax Account Setup</strong>
+                <p>Automated registration and verification of CRA Business Numbers, GST/HST accounts, IRS EINs, and state/provincial sales tax IDs.</p>
+              </div>
+            </div>
+            <div class="tax-feature-item">
+              <div class="tax-feature-icon">📑</div>
+              <div>
+                <strong>Automated Document & Receipt OCR</strong>
+                <p>Watches your BIT OS folders to parse PDF invoices, bank statements, T4/W-2/1099 slips, and automatically extracts itemized line items.</p>
+              </div>
+            </div>
+            <div class="tax-feature-item">
+              <div class="tax-feature-icon">⚖️</div>
+              <div>
+                <strong>Intelligent Bookkeeping & Deductions</strong>
+                <p>Categorizes write-offs, amortizes assets, checks multi-jurisdiction nexus rules, and maintains audit-ready double-entry ledgers.</p>
+              </div>
+            </div>
+            <div class="tax-feature-item">
+              <div class="tax-feature-icon">🔒</div>
+              <div>
+                <strong>Cryptographic Filing & Remittance</strong>
+                <p>Pre-fills quarterly and annual tax returns, calculates estimated liabilities, and generates tamper-evident submission packages.</p>
+              </div>
+            </div>
+          </div>
 
-        <div class="bot-tier-card popular" data-tier="builder">
-          <div class="popular-ribbon">MOST POPULAR</div>
-          <div class="bot-tier-header">
-            <span class="bot-tier-badge">DEVELOPER</span>
-            <h3>Jaguar Builder</h3>
-            <div class="bot-tier-price">$29<small>/month</small> <span>or $0.12/hr</span></div>
-          </div>
-          <p class="bot-tier-summary">Autonomous developer copilot running inside BIT OS. Refactors code, runs unit tests, and commits via Git.</p>
           <ul class="bot-tier-features">
-            <li><strong>350h Full Green Battery</strong></li>
-            <li>Jaguar 32B Code Optimization</li>
-            <li>Full filesystem & IDE integration</li>
-            <li>Multi-step test runner & Git CLI</li>
+            <li><strong>350h Full Green Battery Included</strong> with visual drain mascot</li>
+            <li>Native BIT OS Meta App daemon running 24/7 in background</li>
+            <li>Encrypted local credentials vault (never leaves your VPS)</li>
+            <li>Exportable standard CRA, IRS, TurboTax, and QuickBooks formats</li>
           </ul>
-          <?php if ($signedIn): ?>
-            <button type="button" class="button primary deploy-bot-btn" data-tier="builder">Deploy Builder Agent <span>→</span></button>
-          <?php else: ?>
-            <a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to Deploy <span>→</span></a>
-          <?php endif; ?>
-        </div>
 
-        <div class="bot-tier-card" data-tier="sentinel">
-          <div class="bot-tier-header">
-            <span class="bot-tier-badge">ENTERPRISE</span>
-            <h3>Jaguar Sentinel</h3>
-            <div class="bot-tier-price">$79<small>/month</small> <span>or $0.30/hr</span></div>
-          </div>
-          <p class="bot-tier-summary">High-capacity autonomous agent with continuous self-healing, zero-trust network monitoring, and container failover.</p>
-          <ul class="bot-tier-features">
-            <li><strong>1000h Full Green Battery</strong></li>
-            <li>Jaguar 70B Reasoning Model</li>
-            <li>Autonomous container orchestration</li>
-            <li>24/7 self-healing VPS supervision</li>
-          </ul>
           <?php if ($signedIn): ?>
-            <button type="button" class="button ghost deploy-bot-btn" data-tier="sentinel">Deploy Sentinel Agent <span>→</span></button>
+            <button type="button" class="button primary deploy-bot-btn" data-tier="automate">Deploy Jaguar Automate Meta App <span>→</span></button>
           <?php else: ?>
-            <a class="button ghost" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to Deploy <span>→</span></a>
+            <a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to Deploy Jaguar Automate <span>→</span></a>
           <?php endif; ?>
         </div>
       </div>
@@ -348,6 +341,6 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
     <section class="how" id="how"><div class="wrap"><p class="eyebrow">The VPS session flow</p><div class="how-grid"><h2>Choose. Request. Review.</h2><div><b>01</b><h3>Sign in</h3><p>Continue with Beyond ID to save your VPS request to your account.</p></div><div><b>02</b><h3>Configure</h3><p>Choose a BIT OS flavour and proposed session size.</p></div><div><b>03</b><h3>Save request</h3><p>Track your request in your account. No machine or hourly charges start yet.</p></div></div></div></section>
   </main>
   <footer class="wrap"><span>© <?= date('Y') ?> Beyond Imagination Technology</span><span>Beyond Webs v0.0.1 · BIT OS VPS sessions</span><nav class="app-legal-links" aria-label="Beyond Webs legal information"><a href="/legal/privacy.php?app=Beyond%20Webs">Privacy</a><a href="/legal/terms.php?app=Beyond%20Webs">Terms</a></nav></footer>
-  <script src="assets/app.js?v=0.0.8"></script>
+  <script src="assets/app.js?v=0.0.9"></script>
 </body>
 </html>

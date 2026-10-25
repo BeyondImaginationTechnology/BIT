@@ -1318,6 +1318,62 @@ footer {
   font-weight: 800;
 }
 
+/* Exclusive Meta App: Jaguar Automate styling */
+.single-agent-grid {
+  grid-template-columns: 1fr;
+}
+
+.meta-app-card {
+  padding: 36px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdfe 100%);
+  border: 2px solid var(--purple);
+}
+
+.tax-features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin: 24px 0;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.tax-feature-item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.tax-feature-icon {
+  font-size: 26px;
+  line-height: 1;
+  padding: 8px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.tax-feature-item strong {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.tax-feature-item p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .tax-features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 980px) {
   .vpn-card-grid,
   .bot-mascot-hero,

@@ -564,7 +564,7 @@ struct RootView: View {
                         let bot = store.botAgent
                         let percent = bot?.batteryPercent ?? 85
                         let hours = bot?.batteryHoursRemaining ?? 72.4
-                        let name = bot?.name ?? "Jaguar Bot Agent"
+                        let name = bot?.name ?? "Jaguar Automate"
                         let expr = bot?.batteryExpression ?? (percent > 60 ? "^ ‿ ^" : percent >= 25 ? "• ‿ •" : "> ﹏ <")
 
                         BatteryMascotView(
@@ -581,7 +581,7 @@ struct RootView: View {
                 .padding(20)
             }
             .background(Color(red: 0.031, green: 0.043, blue: 0.094).ignoresSafeArea())
-            .navigationTitle("Buy a Bot Agent")
+            .navigationTitle("Buy a Bot: Jaguar Automate")
         }
     }
 
@@ -589,15 +589,15 @@ struct RootView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Circle().fill(Color.purple).frame(width: 8, height: 8)
-                Text("JAGUAR AUTONOMOUS RUNTIME")
+                Text("JAGUAR AUTOMATE · META APP")
                     .font(.caption.weight(.heavy))
                     .foregroundStyle(Color.purple)
                     .tracking(1.2)
             }
-            Text("Autonomous Bot Agents")
+            Text("Jaguar Automate")
                 .font(.title2.weight(.bold))
                 .foregroundStyle(.white)
-            Text("Deploy autonomous AI agents running inside your BIT OS VPS. Metered visually by real-time battery life that drains from green to amber to red as models work.")
+            Text("Autonomous AI meta app for user tax account setup, business tax registration (CRA, IRS, GST/HST), document OCR intake, bookkeeping ledger categorization, and compliance filings. Metered visually by real-time battery life.")
                 .font(.footnote)
                 .foregroundStyle(Color.white.opacity(0.7))
         }
@@ -607,7 +607,7 @@ struct RootView: View {
         let currentMode = store.botAgent?.powerMode ?? "balanced"
 
         return VStack(alignment: .leading, spacing: 16) {
-            Text("AGENT POWER & INTERACTIVE TEST")
+            Text("TAX AUTOMATION & USAGE CONTROLS")
                 .font(.caption.weight(.heavy))
                 .foregroundStyle(Color.purple)
 
@@ -625,8 +625,8 @@ struct RootView: View {
                                 }
                             }
                         } label: {
-                            Text(mode.capitalized)
-                                .font(.footnote.weight(.semibold))
+                            Text(mode == "eco" ? "Eco (0.5x)" : mode == "balanced" ? "Balanced (1.0x)" : "Turbo (2.5x)")
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(currentMode == mode ? Color.purple : Color.white.opacity(0.7))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 8)
@@ -651,7 +651,7 @@ struct RootView: View {
                 } label: {
                     HStack {
                         Image(systemName: "arrow.down.forward.and.arrow.up.backward")
-                        Text("Simulate Task (-15%)")
+                        Text("Run Tax Setup (-15%)")
                     }
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.white)
@@ -691,95 +691,104 @@ struct RootView: View {
 
     private var botCatalogSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("AVAILABLE BOT AGENTS")
+            Text("BOT CATALOGUE: EXCLUSIVE META APP")
                 .font(.caption.weight(.heavy))
                 .foregroundStyle(Color.purple)
 
-            botTierRow(
-                tier: "scout",
-                name: "Jaguar Scout",
-                price: "$12/mo or $0.05/hr",
-                battery: "100h Full Green Battery",
-                summary: "Compact runtime for remote VPS health checks, log triage, and shell alerts."
-            )
-
-            botTierRow(
-                tier: "builder",
-                name: "Jaguar Builder",
-                price: "$29/mo or $0.12/hr",
-                battery: "350h Full Green Battery",
-                summary: "Autonomous developer copilot inside BIT OS. Refactors code, runs unit tests, and commits via Git.",
-                isPopular: true
-            )
-
-            botTierRow(
-                tier: "sentinel",
-                name: "Jaguar Sentinel",
-                price: "$79/mo or $0.30/hr",
-                battery: "1000h Full Green Battery",
-                summary: "High-capacity autonomous agent with continuous self-healing and container failover."
-            )
+            jaguarAutomateMetaAppCard
         }
     }
 
-    private func botTierRow(tier: String, name: String, price: String, battery: String, summary: String, isPopular: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+    private var jaguarAutomateMetaAppCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
-                        Text(name)
-                            .font(.headline.weight(.bold))
+                        Text("Jaguar Automate")
+                            .font(.title3.weight(.bold))
                             .foregroundStyle(.white)
-                        if isPopular {
-                            Text("POPULAR")
-                                .font(.system(size: 9, weight: .black))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Color.purple)
-                                .clipShape(Capsule())
-                        }
+                        Text("META APP")
+                            .font(.system(size: 9, weight: .black))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Color.purple)
+                            .clipShape(Capsule())
                     }
-                    Text(price)
+                    Text("$29/month or $0.12/hr · included with BIT OS Pro")
                         .font(.caption)
                         .foregroundStyle(Color.secondary)
                 }
                 Spacer()
-                Text(battery)
-                    .font(.caption2.weight(.bold))
+                Text("350h Battery")
+                    .font(.caption.weight(.bold))
                     .foregroundStyle(Color(red: 0.133, green: 0.773, blue: 0.369))
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background(Color(red: 0.133, green: 0.773, blue: 0.369).opacity(0.15))
                     .clipShape(Capsule())
             }
 
-            Text(summary)
-                .font(.footnote)
-                .foregroundStyle(Color.white.opacity(0.75))
+            Text("End-to-end user tax account setup and compliance automation running as a native meta app inside your remote BIT OS desktop.")
+                .font(.subheadline)
+                .foregroundStyle(Color.white.opacity(0.85))
+
+            VStack(alignment: .leading, spacing: 10) {
+                taxFeatureBullet(icon: "building.columns.fill", title: "User Tax Account Setup", desc: "Automated registration and verification of CRA Business Numbers, GST/HST, IRS EINs, and sales tax IDs.")
+                taxFeatureBullet(icon: "doc.text.viewfinder", title: "Automated Document OCR", desc: "Watches BIT OS folders for invoices, bank statements, T4/W-2/1099 slips, extracting itemized entries.")
+                taxFeatureBullet(icon: "chart.bar.doc.horizontal.fill", title: "Intelligent Bookkeeping", desc: "Auto-categorizes deductible expenses, amortizes capital assets, and maintains double-entry ledgers.")
+                taxFeatureBullet(icon: "lock.shield.fill", title: "Cryptographic Filing Prep", desc: "Pre-fills quarterly & annual tax returns, calculates liabilities, and outputs verified filing packages.")
+            }
+            .padding(.vertical, 4)
 
             Button {
                 Task {
                     if let token = await auth.usableAccessToken() {
-                        await store.deployBot(token: token, tier: tier)
+                        await store.deployBot(token: token, tier: "automate")
                     }
                 }
             } label: {
-                Text("Deploy \(name)")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(isPopular ? Color.white : Color.purple)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(isPopular ? Color.purple : Color.purple.opacity(0.15))
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                HStack {
+                    Image(systemName: "sparkles")
+                    Text("Deploy Jaguar Automate Meta App")
+                }
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(
+                    LinearGradient(
+                        colors: [Color.purple, Color.blue],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(.plain)
             .disabled(store.isBusy)
         }
-        .padding(16)
+        .padding(20)
         .background(Color(red: 0.06, green: 0.09, blue: 0.16))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(isPopular ? Color.purple : Color.white.opacity(0.08), lineWidth: isPopular ? 1.5 : 1))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.purple, lineWidth: 1.5))
+    }
+
+    private func taxFeatureBullet(icon: String, title: String, desc: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon)
+                .font(.subheadline)
+                .foregroundStyle(Color.cyan)
+                .frame(width: 22)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.white)
+                Text(desc)
+                    .font(.caption)
+                    .foregroundStyle(Color.secondary)
+            }
+        }
     }
 
     private var configureTab: some View {

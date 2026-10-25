@@ -170,7 +170,7 @@
 
     const moodLabel = $('#mascotMood');
     if (moodLabel) {
-      moodLabel.textContent = `Status: ${color === 'green' ? 'Energetic & Ready' : color === 'amber' ? 'Active Processing' : 'Battery Depleted - Needs Recharge!'}`;
+      moodLabel.textContent = `Status: ${color === 'green' ? 'Energetic & Ready for Tax Setup' : color === 'amber' ? 'Processing Tax Accounts & Filings' : 'Battery Depleted - Needs Recharge!'}`;
     }
 
     const hoursLabel = $('#mascotHours');
@@ -300,13 +300,12 @@
 
   document.querySelectorAll('.deploy-bot-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      const tier = btn.dataset.tier;
       btn.disabled = true;
       const msg = $('#botMessage');
-      if (msg) msg.textContent = `Deploying ${tier} bot agent…`;
+      if (msg) msg.textContent = 'Deploying Jaguar Automate meta app…';
       try {
-        const res = await postAction('bot-deploy', { tier });
-        if (msg) msg.textContent = res.message || `Successfully deployed ${tier} agent!`;
+        const res = await postAction('bot-deploy', { tier: 'automate' });
+        if (msg) msg.textContent = res.message || 'Successfully deployed Jaguar Automate!';
       } catch (err) {
         if (msg) msg.textContent = err.message;
       } finally {

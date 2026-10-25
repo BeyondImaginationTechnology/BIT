@@ -79,14 +79,14 @@ final class BeyondWebsStore: ObservableObject {
         await performPost(token: token, payload: payload, successMessage: "VPN protocol switched to \(proto).")
     }
 
-    func deployBot(token: String, tier: String) async {
+    func deployBot(token: String, tier: String = "automate") async {
         isBusy = true
         errorMessage = nil
-        statusMessage = "Deploying Jaguar \(tier.capitalized) agent…"
+        statusMessage = "Deploying Jaguar Automate meta app…"
         defer { isBusy = false }
 
-        let payload: [String: Any] = ["action": "bot-deploy", "tier": tier]
-        await performPost(token: token, payload: payload, successMessage: "Successfully deployed Jaguar \(tier.capitalized) with 100% full green battery!")
+        let payload: [String: Any] = ["action": "bot-deploy", "tier": "automate"]
+        await performPost(token: token, payload: payload, successMessage: "Successfully deployed Jaguar Automate! Meta app ready for user tax account setup automation.")
     }
 
     func rechargeBot(token: String, hours: Double = 100.0) async {
@@ -111,11 +111,11 @@ final class BeyondWebsStore: ObservableObject {
     func drainBot(token: String, percent: Int = 15) async {
         isBusy = true
         errorMessage = nil
-        statusMessage = "Simulating model inference execution…"
+        statusMessage = "Executing tax account setup automation step…"
         defer { isBusy = false }
 
         let payload: [String: Any] = ["action": "bot-drain", "percent": percent]
-        await performPost(token: token, payload: payload, successMessage: "Simulated task completed. Battery drained by \(percent)%.")
+        await performPost(token: token, payload: payload, successMessage: "Tax account automation step executed. Battery drained by \(percent)%.")
     }
 
     func saveConfiguration(token: String) async {

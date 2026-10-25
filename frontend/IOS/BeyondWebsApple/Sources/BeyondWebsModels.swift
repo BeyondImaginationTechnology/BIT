@@ -159,8 +159,8 @@ struct BeyondWebsBotAgent: Codable, Equatable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        tier = (try? container.decode(String.self, forKey: .tier)) ?? "builder"
-        name = (try? container.decode(String.self, forKey: .name)) ?? "Jaguar Bot Agent"
+        tier = (try? container.decode(String.self, forKey: .tier)) ?? "automate"
+        name = (try? container.decode(String.self, forKey: .name)) ?? "Jaguar Automate"
         batteryPercent = (try? container.decode(Int.self, forKey: .batteryPercent)) ?? 85
         if let dbl = try? container.decode(Double.self, forKey: .batteryHoursRemaining) {
             batteryHoursRemaining = dbl

@@ -33,8 +33,8 @@ function webs_init_vpn_and_bots_tables(PDO $pdo): void
             )");
             $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_webs_bots (
                 user_id INTEGER PRIMARY KEY,
-                bot_tier TEXT NOT NULL DEFAULT 'none',
-                bot_name TEXT NOT NULL DEFAULT 'Jaguar Bot Agent',
+                bot_tier TEXT NOT NULL DEFAULT 'automate',
+                bot_name TEXT NOT NULL DEFAULT 'Jaguar Automate',
                 battery_percent INTEGER NOT NULL DEFAULT 85,
                 battery_hours_remaining REAL NOT NULL DEFAULT 72.4,
                 power_mode TEXT NOT NULL DEFAULT 'balanced',
@@ -54,8 +54,8 @@ function webs_init_vpn_and_bots_tables(PDO $pdo): void
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
             $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_webs_bots (
                 user_id INT UNSIGNED NOT NULL PRIMARY KEY,
-                bot_tier VARCHAR(32) NOT NULL DEFAULT 'none',
-                bot_name VARCHAR(64) NOT NULL DEFAULT 'Jaguar Bot Agent',
+                bot_tier VARCHAR(32) NOT NULL DEFAULT 'automate',
+                bot_name VARCHAR(64) NOT NULL DEFAULT 'Jaguar Automate',
                 battery_percent INT NOT NULL DEFAULT 85,
                 battery_hours_remaining DECIMAL(8,2) NOT NULL DEFAULT 72.40,
                 power_mode VARCHAR(32) NOT NULL DEFAULT 'balanced',
@@ -124,8 +124,9 @@ function webs_fetch_bot(PDO $pdo, int $userId): array
         }
     } catch (Throwable $e) {}
     return [
-        'tier' => 'none',
-        'name' => 'Jaguar Bot Agent',
+        'tier' => 'automate',
+        'name' => 'Jaguar Automate',
+        'tagline' => 'Meta App: User Tax Account Setup Automation',
         'battery_percent' => 85,
         'battery_hours_remaining' => 72.4,
         'power_mode' => 'balanced',
@@ -487,20 +488,16 @@ try {
     }
 
     if ($action === 'bot-deploy') {
-        $tier = strtolower(trim((string)($input['tier'] ?? 'builder')));
-        $tierInfo = [
-            'scout' => ['name' => 'Jaguar Scout', 'hours' => 100.0, 'percent' => 100],
-            'builder' => ['name' => 'Jaguar Builder', 'hours' => 350.0, 'percent' => 100],
-            'sentinel' => ['name' => 'Jaguar Sentinel', 'hours' => 1000.0, 'percent' => 100],
-        ];
-        if (!isset($tierInfo[$tier])) $tier = 'builder';
-        $info = $tierInfo[$tier];
+        $tier = 'automate';
+        $botName = 'Jaguar Automate';
+        $hours = 350.0;
+        $percent = 100;
         $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
         $sql = $driver === 'mysql'
             ? "INSERT INTO beyond_webs_bots (user_id, bot_tier, bot_name, battery_percent, battery_hours_remaining, power_mode, status, last_recharge_at, updated_at) VALUES (?, ?, ?, ?, ?, 'balanced', 'active', ?, ?) ON DUPLICATE KEY UPDATE bot_tier=VALUES(bot_tier), bot_name=VALUES(bot_name), battery_percent=VALUES(battery_percent), battery_hours_remaining=VALUES(battery_hours_remaining), status='active', last_recharge_at=VALUES(last_recharge_at), updated_at=VALUES(updated_at)"
             : "INSERT INTO beyond_webs_bots (user_id, bot_tier, bot_name, battery_percent, battery_hours_remaining, power_mode, status, last_recharge_at, updated_at) VALUES (?, ?, ?, ?, ?, 'balanced', 'active', ?, ?) ON CONFLICT(user_id) DO UPDATE SET bot_tier=excluded.bot_tier, bot_name=excluded.bot_name, battery_percent=excluded.battery_percent, battery_hours_remaining=excluded.battery_hours_remaining, status='active', last_recharge_at=excluded.last_recharge_at, updated_at=excluded.updated_at";
-        $pdo->prepare($sql)->execute([$userId, $tier, $info['name'], $info['percent'], $info['hours'], $now, $now]);
-        webs_reply(200, ['bot_agent' => webs_fetch_bot($pdo, $userId), 'message' => "Successfully deployed {$info['name']} with 100% full green battery!"]);
+        $pdo->prepare($sql)->execute([$userId, $tier, $botName, $percent, $hours, $now, $now]);
+        webs_reply(200, ['bot_agent' => webs_fetch_bot($pdo, $userId), 'message' => "Successfully deployed Jaguar Automate with 100% full green battery! Meta app ready for user tax account setup automation."]);
     }
 
     if ($action === 'bot-recharge') {
@@ -509,8 +506,8 @@ try {
         $newHours = $bot['battery_hours_remaining'] + $addHours;
         $addPercent = (int)ceil(($addHours / 350.0) * 100.0);
         $newPercent = min(100, max(1, $bot['battery_percent'] + $addPercent));
-        $tier = $bot['tier'] === 'none' ? 'builder' : $bot['tier'];
-        $name = $bot['tier'] === 'none' ? 'Jaguar Builder' : $bot['name'];
+        $tier = 'automate';
+        $name = 'Jaguar Automate';
         $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
         $sql = $driver === 'mysql'
             ? "INSERT INTO beyond_webs_bots (user_id, bot_tier, bot_name, battery_percent, battery_hours_remaining, power_mode, status, last_recharge_at, updated_at) VALUES (?, ?, ?, ?, ?, 'balanced', 'active', ?, ?) ON DUPLICATE KEY UPDATE battery_percent=VALUES(battery_percent), battery_hours_remaining=VALUES(battery_hours_remaining), status='active', last_recharge_at=VALUES(last_recharge_at), updated_at=VALUES(updated_at)"
@@ -533,7 +530,7 @@ try {
         $ratio = (float)$newPercent / max(1.0, (float)$bot['battery_percent']);
         $newHours = max(1.0, round($bot['battery_hours_remaining'] * $ratio, 1));
         $pdo->prepare("UPDATE beyond_webs_bots SET battery_percent=?, battery_hours_remaining=?, updated_at=? WHERE user_id=?")->execute([$newPercent, $newHours, $now, $userId]);
-        webs_reply(200, ['bot_agent' => webs_fetch_bot($pdo, $userId), 'message' => "Task completed. Battery drained by {$drainPercent}% (now {$newPercent}%)."]);
+        webs_reply(200, ['bot_agent' => webs_fetch_bot($pdo, $userId), 'message' => "Tax account automation task completed. Battery drained by {$drainPercent}% (now {$newPercent}%)."]);
     }
 
     $request = webs_fetch_request($pdo, $userId);
