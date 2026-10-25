@@ -690,6 +690,425 @@ html[data-theme="fall"] .footer .brand span {
 }
 
 /* ==========================================================================
+   LIGHT THEME COMPONENT LEGIBILITY & CONTRAST OVERRIDES
+   Ensures WCAG AA compliance (min 4.5:1 text, min 3:1 controls) on light themes
+   ========================================================================== */
+
+/* Top Navigation Bar */
+html[data-theme="light"] .top.site-header,
+html[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(30, 40, 75, 0.16) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 1.5px #ffffff,
+    inset 0 -1px 2px rgba(45, 55, 90, 0.08),
+    0 10px 28px -5px rgba(45, 55, 90, 0.12),
+    0 3px 8px rgba(45, 55, 90, 0.06) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .top.site-header .brand {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .top.site-header .brand span {
+  background: linear-gradient(120deg, #3b28b6 0%, #a21caf 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="light"] .top.site-header .brand small {
+  color: #475569 !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="light"] .top.site-header .brand-atom {
+  background: #ffffff !important;
+  border: 1px solid rgba(99, 102, 241, 0.3) !important;
+  box-shadow: inset 0 1px 1px #ffffff, 0 4px 12px rgba(99, 102, 241, 0.14) !important;
+}
+
+html[data-theme="light"] .top.site-header .nav > a:not(.primary) {
+  color: #1e293b !important;
+  font-weight: 750 !important;
+  text-shadow: none !important;
+  background: transparent !important;
+}
+
+html[data-theme="light"] .top.site-header .nav > a:not(.primary):hover {
+  background: rgba(15, 23, 42, 0.06) !important;
+  border-color: rgba(30, 40, 75, 0.22) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .top.site-header .currency-picker {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(30, 40, 75, 0.2) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .top.site-header .currency-picker select {
+  color: #0f172a !important;
+  font-weight: 850 !important;
+  text-shadow: none !important;
+}
+
+/* Secondary & Ghost 3D Glass Buttons */
+html[data-theme="light"] :is(.ghost, .login-btn, .explore, .bos-btn.secondary) {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(30, 40, 75, 0.2) !important;
+  border-top-color: #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 1px #ffffff,
+    inset 0 -1px 2px rgba(45, 55, 90, 0.08),
+    0 4px 14px rgba(45, 55, 90, 0.1) !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="light"] :is(.ghost, .login-btn, .explore, .bos-btn.secondary):hover {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(67, 56, 202, 0.45) !important;
+  border-top-color: #ffffff !important;
+  box-shadow:
+    inset 0 2px 1.5px #ffffff,
+    0 8px 22px rgba(67, 56, 202, 0.14) !important;
+}
+
+/* Theme, Locale & Menu Controls */
+html[data-theme="light"] :is(.theme-toggle, .bos-theme-toggle) {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(30, 40, 75, 0.2) !important;
+  border-top-color: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: inset 0 1px 1px #ffffff, 0 3px 8px rgba(45, 55, 90, 0.08) !important;
+}
+
+html[data-theme="light"] :is(.theme-toggle, .bos-theme-toggle):hover {
+  background: #ffffff !important;
+  border-color: rgba(67, 56, 202, 0.45) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] :is(.locale-picker select, .menu-toggle, .drawer-close) {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(30, 40, 75, 0.2) !important;
+}
+
+/* Worlds & Ecosystem Cards */
+html[data-theme="light"] .world {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(30, 40, 75, 0.16) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 1.5px #ffffff,
+    inset 0 -1.5px 2px rgba(45, 55, 90, 0.08),
+    0 16px 42px -8px rgba(45, 55, 90, 0.12) !important;
+}
+
+html[data-theme="light"] .world-inner {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .world h2 {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .world h3 {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] .world p {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .app {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(30, 40, 75, 0.16) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 1px #ffffff,
+    inset 0 -1px 2px rgba(45, 55, 90, 0.08),
+    0 6px 16px -3px rgba(45, 55, 90, 0.1) !important;
+}
+
+html[data-theme="light"] .app:hover {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(67, 56, 202, 0.4) !important;
+  border-top-color: #ffffff !important;
+  box-shadow:
+    inset 0 2px 1.5px #ffffff,
+    0 14px 28px -4px rgba(67, 56, 202, 0.16) !important;
+}
+
+html[data-theme="light"] .app span,
+html[data-theme="light"] .app strong {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .app small {
+  color: #475569 !important;
+}
+
+/* BOS 2.1 Cards, Heroes & Daily Demos */
+html[data-theme="light"] :is(.bos-hero, .bos-card, .daily-demo) {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(30, 40, 75, 0.15) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 1.5px #ffffff,
+    inset 0 -1.5px 2px rgba(45, 55, 90, 0.08),
+    0 12px 32px -6px rgba(45, 55, 90, 0.1) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] :is(.bos-hero, .bos-card, .daily-demo) :is(h1, h2, h3, strong) {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] :is(.bos-hero, .bos-card, .daily-demo) p {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] :is(.bos-hero, .bos-card, .daily-demo) .bos-kicker,
+html[data-theme="light"] :is(.bos-hero, .bos-card, .daily-demo) .daily-demo-kicker {
+  color: #4338ca !important;
+  font-weight: 900 !important;
+}
+
+html[data-theme="light"] .daily-demo.verse .daily-demo-kicker {
+  color: #15803d !important;
+}
+
+html[data-theme="light"] .daily-demo-action {
+  color: #4338ca !important;
+}
+
+html[data-theme="light"] .demo-badge {
+  color: #475569 !important;
+  background: rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .bos-card:hover {
+  background: #ffffff !important;
+  border-color: rgba(67, 56, 202, 0.35) !important;
+  box-shadow:
+    inset 0 2px 1.5px #ffffff,
+    0 18px 40px -6px rgba(45, 55, 90, 0.14) !important;
+}
+
+/* Primetime & TV Glass Sections */
+html[data-theme="light"] .home-primetime {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(30, 40, 75, 0.15) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 1.5px #ffffff,
+    inset 0 -2px 3px rgba(45, 55, 90, 0.08),
+    0 20px 48px -8px rgba(45, 55, 90, 0.12) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .home-primetime .home-live-kicker {
+  color: #4338ca !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="light"] .home-primetime__head h2 {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="light"] .home-primetime__head p {
+  color: #334155 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="light"] .home-primetime__head a {
+  color: #4338ca !important;
+  font-weight: 850 !important;
+}
+
+html[data-theme="light"] .home-primetime__arrow {
+  background: rgba(15, 23, 42, 0.07) !important;
+  border: 1px solid rgba(15, 23, 42, 0.18) !important;
+  border-top-color: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: inset 0 1px 1px #ffffff, 0 3px 8px rgba(45, 55, 90, 0.08) !important;
+}
+
+html[data-theme="light"] .home-primetime__arrow:hover {
+  background: rgba(67, 56, 202, 0.14) !important;
+  border-color: #4338ca !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .home-primetime__rail {
+  scrollbar-color: #4338ca #e2e8f0 !important;
+}
+
+html[data-theme="light"] .home-primetime__card {
+  background: #ffffff !important;
+  border: 1px solid rgba(30, 40, 75, 0.15) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow: 0 8px 24px rgba(45, 55, 90, 0.09) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .home-primetime__card h3 {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .home-primetime__source {
+  color: #b91c1c !important;
+}
+
+html[data-theme="light"] .home-primetime__meta {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .home-primetime__actions a:not(.home-primetime__signin),
+html[data-theme="light"] .home-primetime__actions button:not(.home-primetime__signin) {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+html[data-theme="light"] .home-primetime__actions a:not(.home-primetime__signin):hover {
+  background: #e2e8f0 !important;
+}
+
+/* Store & Commerce 3D Glass */
+html[data-theme="light"] :is(.store-drop-banner, .visualizer-container, .purchase-panel, .wallpaper-card) {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(30, 40, 75, 0.15) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 1.5px #ffffff,
+    0 16px 40px -8px rgba(45, 55, 90, 0.12) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] :is(.store-drop-banner, .visualizer-container, .purchase-panel, .wallpaper-card) :is(h1, h2, h3) {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] :is(.store-drop-banner, .visualizer-container, .purchase-panel, .wallpaper-card) :is(p, span, label) {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] :is(.view-btn, .hotspot-pill, .color-swatch) {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(30, 40, 75, 0.2) !important;
+}
+
+/* Proof, Platform Loop & Banners */
+html[data-theme="light"] :is(.proof-strip, .platform-loop, .investor-banner) {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(30, 40, 75, 0.15) !important;
+  border-top: 1.5px solid #ffffff !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] :is(.proof-strip, .platform-loop, .investor-banner) :is(h2, h3, strong) {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] :is(.proof-strip, .platform-loop, .investor-banner) p {
+  color: #334155 !important;
+}
+
+/* Academy Showcase, Pathways & Chapters */
+html[data-theme="light"] :is(.lesson-row, .assessment-card, .worked-example, .lesson-chapter, .decision-lab label, .pathway-showcase-card) {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(30, 40, 75, 0.14) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 1.5px #ffffff,
+    0 10px 25px -4px rgba(45, 55, 90, 0.08) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] :is(.lesson-row, .assessment-card, .worked-example, .lesson-chapter, .pathway-showcase-card) :is(h1, h2, h3, strong) {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] :is(.lesson-row, .assessment-card, .worked-example, .lesson-chapter, .pathway-showcase-card) p {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .academy-workspace-feature {
+  background: linear-gradient(130deg, #ffffff 0%, #f6f3ff 100%) !important;
+  border: 1px solid rgba(124, 58, 237, 0.3) !important;
+  border-top: 1.5px solid #ffffff !important;
+  box-shadow: 0 18px 45px rgba(99, 102, 241, 0.08) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .academy-workspace-feature h2 {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .academy-workspace-feature p {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .academy-workspace-feature__callout {
+  background: #ffffff !important;
+  border: 1px solid rgba(30, 40, 75, 0.12) !important;
+  box-shadow: 0 8px 24px rgba(30, 41, 59, 0.06) !important;
+}
+
+html[data-theme="light"] .code-pill {
+  background: #f1f5f9 !important;
+  border-color: rgba(30, 40, 75, 0.12) !important;
+}
+
+html[data-theme="light"] .code-pill code {
+  color: #4338ca !important;
+}
+
+html[data-theme="light"] .feature-bullets > div strong {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .feature-bullets > div small {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .academy-disclaimer {
+  background: #fef3c7 !important;
+  color: #78350f !important;
+  border-left: 4px solid #d97706 !important;
+}
+
+html[data-theme="light"] .academy-closing-banner {
+  background: linear-gradient(135deg, #ffffff, #f1f4fb) !important;
+  border: 1px solid rgba(30, 40, 75, 0.15) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .academy-closing-banner h2 {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .academy-closing-banner p {
+  color: #334155 !important;
+}
+
+
+
+/* ==========================================================================
    1. NAVIGATION & TOPBAR (Floating 3D Glass Bar)
    ========================================================================== */
 

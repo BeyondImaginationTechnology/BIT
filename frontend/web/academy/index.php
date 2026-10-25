@@ -257,6 +257,27 @@ if ($isLoggedIn && function_exists('academy_progress')) {
 .academy-closing-banner{margin-top:46px;background:radial-gradient(circle at 75% 15%,rgba(233,68,159,.2),transparent 30%),linear-gradient(135deg,var(--surface-deep),var(--surface-strong))}
 .academy-disclaimer{margin-top:24px;padding:12px 16px;border-left:4px solid #ffbf32;background:rgba(255,191,50,.08);color:#d9cb9e;font-size:11.5px;line-height:1.5;border-radius:4px}
 
+html[data-theme="light"] .academy-hero-lead h1{color:#0f172a}
+html[data-theme="light"] .academy-hero-lead p{color:#334155}
+html[data-theme="light"] .bos-kicker{color:#4338ca}
+html[data-theme="light"] .pathway-showcase-card{background:linear-gradient(160deg,#ffffff,#f1f4fb);box-shadow:0 12px 32px rgba(30,41,59,.08);border-color:rgba(30,41,59,.14)}
+html[data-theme="light"] .pathway-showcase-card h3{color:#0f172a}
+html[data-theme="light"] .pathway-showcase-card p{color:#475569}
+html[data-theme="light"] .pathway-badge{background:rgba(15,23,42,.06);color:#334155;border-color:rgba(15,23,42,.12)}
+html[data-theme="light"] .pathway-skills li{color:#1e293b}
+html[data-theme="light"] .academy-workspace-feature{background:linear-gradient(130deg,#ffffff,#f6f3ff);border-color:rgba(124,58,237,.3);box-shadow:0 18px 45px rgba(99,102,241,.08)}
+html[data-theme="light"] .academy-workspace-feature h2{color:#0f172a}
+html[data-theme="light"] .academy-workspace-feature p{color:#334155}
+html[data-theme="light"] .academy-workspace-feature__callout{background:#ffffff;border-color:rgba(30,41,59,.12);box-shadow:0 8px 24px rgba(30,41,59,.06)}
+html[data-theme="light"] .code-pill{background:#f1f5f9;border-color:rgba(30,41,59,.12)}
+html[data-theme="light"] .code-pill code{color:#4338ca}
+html[data-theme="light"] .feature-bullets>div strong{color:#0f172a}
+html[data-theme="light"] .feature-bullets>div small{color:#475569}
+html[data-theme="light"] .academy-disclaimer{background:#fef3c7!important;color:#78350f!important;border-left-color:#d97706!important}
+html[data-theme="light"] .academy-closing-banner{background:linear-gradient(135deg,#ffffff,#f1f4fb);border-color:rgba(30,41,59,.15)}
+html[data-theme="light"] .academy-closing-banner h2{color:#0f172a}
+html[data-theme="light"] .academy-closing-banner p{color:#334155}
+
 @media(max-width:850px){
   .academy-workspace-feature{grid-template-columns:1fr}
 }
