@@ -67,7 +67,7 @@ a{color:inherit}
 .top nav a:hover{color:var(--purple)}
 .investor-locale-label{position:relative;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:border-color .18s}
 .investor-locale-label:hover{border-color:var(--purple)}
-.investor-locale-label .globe-icon{font-size:15px;line-height:1;pointer-events:none}
+.investor-locale-label .globe-icon{display:inline-flex;align-items:center;color:var(--purple);line-height:1;pointer-events:none}
 .investor-locale-picker{appearance:none;-webkit-appearance:none;background:transparent;border:0;outline:0;color:var(--text);font-size:13px;font-weight:750;cursor:pointer;padding-right:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%237b67ff' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center}
 .investor-locale-picker option{background:var(--panel);color:var(--text)}
 
@@ -233,7 +233,7 @@ html[data-theme="dark"] .participate-tag,html[data-theme="sunset"] .participate-
       <a href="#participate">Ways to Support</a>
       <a href="/release-notes.php">What’s New</a>
       <label class="investor-locale-label" title="Choose language">
-        <span class="globe-icon" aria-hidden="true">🌐</span>
+        <span class="globe-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:block;"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span>
         <select class="bos-locale-picker investor-locale-picker" aria-label="Choose language">
           <option value="en">English</option>
           <option value="fr">Français</option>
