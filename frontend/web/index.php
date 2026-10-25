@@ -810,6 +810,15 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
     <div class="home-jaguar__response" id="homeJaguarResponse" role="status" aria-live="polite"></div>
 </section>
 
+<section class="investor-banner wrap" aria-labelledby="investorBannerHeading">
+    <div>
+        <span class="platform-kicker">Investor Relations · Platform Brief</span>
+        <h2 id="investorBannerHeading">Building the Next Generation Operating Foundation.</h2>
+        <p>BIT connects 4 consumer app pillars with 7 independent Cloud OS flavors on Google Cloud, Jaguar model-neutral AI, and a unified Beyond ID wallet. Review our updated thesis, business model, and milestones.</p>
+    </div>
+    <a class="primary" href="/investors.php" style="min-height:50px;padding:0 24px;display:inline-flex;align-items:center;border-radius:12px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 12px 30px rgba(95,73,255,.28);white-space:nowrap;">Read Investor Brief →</a>
+</section>
+
 <nav class="home-shortcuts wrap" aria-label="Beyond Imagination Technology quick destinations">
   <a href="/beyond-apps/"><span>🛍</span><strong>Beyond Apps</strong><small>Discover every Beyond app</small></a>
   <a href="/beyond-id/dashboard/wallet.php"><span>👛</span><strong>Wallet</strong><small>bit$, purchases and earnings</small></a>
