@@ -59,7 +59,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
   <meta name="description" content="Configure an hourly VPS session on a machine with BIT OS installed. Choose your BIT OS flavour and session size with Beyond Webs.">
   <title>Beyond Webs - VPS session control</title>
   <link rel="stylesheet" href="assets/app.css?v=0.0.1">
-  <link rel="stylesheet" href="assets/overrides.css?v=0.0.8">
+  <link rel="stylesheet" href="assets/overrides.css?v=0.0.9">
 </head>
 <body data-request-token="<?= htmlspecialchars((string)($_SESSION['beyond_webs_csrf'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
   <header class="site-header wrap">

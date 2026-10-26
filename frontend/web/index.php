@@ -318,7 +318,8 @@ html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-w
   gap: 6px !important;
   background: linear-gradient(145deg, #c05621, #9c4215) !important;
   color: #ffffff !important;
-  border: 1px solid #d97706 !important;
+  border: 0 !important;
+  outline: 0 !important;
   box-shadow: 0 4px 14px rgba(192, 86, 33, .35), inset 0 1px rgba(255, 255, 255, .25) !important;
   font-weight: 800 !important;
   font-size: 13px !important;
@@ -339,6 +340,8 @@ html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-w
 .site-header .nav > a:not(.primary):hover,
 .site-header .nav > a:not(.primary):focus-visible {
   background: linear-gradient(145deg, #d97706, #c05621) !important;
+  border: 0 !important;
+  outline: 0 !important;
   box-shadow: 0 6px 20px rgba(192, 86, 33, .45), inset 0 1px rgba(255, 255, 255, .4) !important;
   transform: translateY(-1px) !important;
   color: #ffffff !important;
@@ -705,7 +708,7 @@ html[data-theme="light"] .bg-particle-light {
       <a href="/beyond-games/beyond-hoop.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🏀 Beyond Hoop</a>
       <a href="/beyond-games/french-quest.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">⚔️ French Quest RPG</a>
 
-      <a href="https://host.beyondimagination.co.technology/" style="background:linear-gradient(135deg,#c05621,#9c4215);color:#fff;border-color:#d97706;">VPS Cloud Desktop ▾</a>
+      <a href="https://host.beyondimagination.co.technology/" style="background:linear-gradient(135deg,#c05621,#9c4215);color:#fff;border:0;">VPS Cloud Desktop ▾</a>
       <a href="https://host.beyondimagination.co.technology/#vpn" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🛡️ Beyond VPN</a>
       <a href="https://host.beyondimagination.co.technology/#bot-agent" style="padding-left:26px;font-size:13.5px;opacity:0.9;">⚡ AI Agents (Jaguar)</a>
 
