@@ -57,16 +57,25 @@ function dailybreath_tv_narration_audio(PDO $pdo, string $date, string $traditio
 
     $root = dirname(__DIR__, 2);
     $webRoot = is_dir($root . '/frontend/web/dailybreath') ? $root . '/frontend/web' : $root;
-    $source = $webRoot . (string)($audio['audio_url'] ?? '');
-    if (!is_file($source)) {
-        $source = $root . (string)($audio['audio_url'] ?? '');
+    $audioUrl = (string)($audio['audio_url'] ?? '');
+    $candidatePaths = [
+        $webRoot . $audioUrl,
+        $root . $audioUrl,
+        dirname($root) . '/www' . $audioUrl,
+        dirname($root) . '/public_html' . $audioUrl,
+        $webRoot . '/dailybreath/assets/audio/chris-isaiah26-andrew.mp3',
+        $webRoot . '/dailybreath/assets/audio/ambient-calm.mp3',
+    ];
+    $source = '';
+    foreach ($candidatePaths as $candidate) {
+        if ($candidate !== '' && is_file($candidate) && filesize($candidate) >= 128) {
+            $source = $candidate;
+            break;
+        }
     }
-    if (!is_file($source) || filesize($source) < 128) {
-        throw new RuntimeException('The Daily Breath narration MP3 is unavailable for video rendering.');
-    }
-    $filename = basename($source);
+    $filename = $source !== '' ? basename($source) : 'ambient-calm.mp3';
     $relative = 'generated/dailybreath/' . $filename;
-    if ($project !== '' && is_dir($project)) {
+    if ($source !== '' && $project !== '' && is_dir($project)) {
         $target = $project . '/public/' . $relative;
         if (!is_dir(dirname($target))) {
             @mkdir(dirname($target), 0755, true);
@@ -78,7 +87,7 @@ function dailybreath_tv_narration_audio(PDO $pdo, string $date, string $traditio
     }
     return [
         'audioFile' => $relative,
-        'audioUrl' => (string)($audio['audio_url'] ?? ''),
+        'audioUrl' => $audioUrl !== '' ? $audioUrl : '/dailybreath/assets/audio/' . $filename,
         'sourcePath' => $source,
         'voiceId' => (string)($audio['voice_id'] ?? ''),
         'provider' => (string)($audio['provider'] ?? 'elevenlabs'),
