@@ -638,8 +638,8 @@ html[data-theme="light"] .bg-particle-light {
           <div class="nav-dropdown">
             <a href="https://host.beyondimagination.co.technology/" class="nav-trigger" aria-haspopup="true">VPS <span class="nav-arrow" aria-hidden="true">▾</span></a>
             <div class="nav-dropdown-menu" role="menu">
-              <a href="https://host.beyondimagination.co.technology/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">☁️</span><span class="nav-item-text"><strong>VPS Cloud Desktop</strong><small>Remote BIT OS workstations</small></span></a>
-              <a href="https://host.beyondimagination.co.technology/#vpn" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🛡️</span><span class="nav-item-text"><strong>Beyond VPN</strong><small>Encrypted private mesh tunnel</small></span></a>
+              <a href="https://host.beyondimagination.co.technology/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">☁️</span><span class="nav-item-text"><strong>VPS Cloud Desktop</strong><small>1-Click BIT OS workstations</small></span></a>
+              <a href="https://host.beyondimagination.co.technology/vpn.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🛡️</span><span class="nav-item-text"><strong>Beyond VPN (1-Click SaaS)</strong><small>In-browser surfer & mesh tunnel</small></span></a>
               <a href="https://host.beyondimagination.co.technology/#bot-agent" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">⚡</span><span class="nav-item-text"><strong>AI Agents</strong><small>Jaguar Automate tax setup</small></span></a>
             </div>
           </div>

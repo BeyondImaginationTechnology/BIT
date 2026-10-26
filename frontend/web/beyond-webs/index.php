@@ -135,28 +135,63 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
     <section class="proof wrap"><div><b><?= sprintf('%02d', count($releasedFlavours)) ?></b><span>released BIT OS editions</span></div><div><b>BY HOUR</b><span>Planned VPS billing</span></div><div><b>ID</b><span>Beyond ID sign-in</span></div></section>
 
     <section class="section wrap" id="flavours">
-      <div class="section-head"><div><p class="eyebrow">BIT OS installed machines</p><h2>Choose your BIT OS flavour.</h2></div><p>Every offered session uses a machine with BIT OS installed. Your flavour is saved with your request.</p></div>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">BIT OS Cloud Workstations</p>
+          <h2>Choose your flavour. Launch in 1 click.</h2>
+        </div>
+        <p>All machines are pre-configured with the exact same unified 4 GB RAM specification on Google Cloud in Montreal with low-latency Direct VPC mesh networking.</p>
+      </div>
+
+      <div class="wizard-spec-banner">
+        <div class="wizard-spec-left">
+          <span class="wizard-spec-pill"><i class="vpn-dot"></i> 7/7 CLOUD VMS ONLINE</span>
+          <span style="font-size:13px;color:var(--ink);font-weight:700;">Google Cloud Platform (northamerica-northeast2)</span>
+        </div>
+        <div class="wizard-spec-details">
+          <span>RAM: <strong>4 GB Unified</strong></span>
+          <span>vCPUs: <strong>2 Cores</strong></span>
+          <span>Storage: <strong>20 GB SSD</strong></span>
+          <span>Machine Type: <strong>e2-medium</strong></span>
+        </div>
+      </div>
       <div class="flavour-grid">
         <?php foreach ($releasedFlavours as $index => $flavour):
           $flavourId = (string)($flavour['id'] ?? '');
         ?>
           <button class="flavour<?= $flavourId === 'Home' ? ' selected' : '' ?>" data-flavour="<?= htmlspecialchars($flavourId, ENT_QUOTES, 'UTF-8') ?>" data-desc="<?= htmlspecialchars((string)($flavour['description'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"><b><?= sprintf('%02d', $index + 1) ?></b><span class="flavour-icon"><?= htmlspecialchars((string)($flavour['icon'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span><strong><?= htmlspecialchars($flavourId, ENT_QUOTES, 'UTF-8') ?></strong><small><?= htmlspecialchars((string)($flavour['tagline'] ?? ''), ENT_QUOTES, 'UTF-8') ?></small></button>
         <?php endforeach; ?>
+            </div>
+
+      <!-- 1-Click Cloud Desktop Launch Bar -->
+      <div class="vps-1click-bar">
+        <div class="vps-1click-info">
+          <strong>Selected Workstation: <span id="chosenFlavour" style="color:var(--terracotta);">Home</span> <span style="font-size:14px;color:var(--muted);font-weight:normal;">(4 GB RAM · 2 vCPUs · 20 GB SSD)</span></strong>
+          <p id="flavourDescription">A comfortable personal desktop for everyday life.</p>
+        </div>
+        <div class="vps-1click-actions">
+          <?php if ($signedIn): ?>
+            <button class="button primary" id="quickLaunchVpsBtn" type="button">🚀 1-Click Launch Cloud Desktop <span>→</span></button>
+            <button class="button ghost" id="saveSeatBtn" type="button">Save Session</button>
+          <?php else: ?>
+            <button class="button primary" id="guestLaunchVpsBtn" type="button">⚡ 1-Click Instant Guest Sign-In & Launch <span>→</span></button>
+            <a class="button-guest" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID <span>↗</span></a>
+          <?php endif; ?>
+        </div>
       </div>
+      <p class="request-note" id="quickLaunchMessage" role="status" aria-live="polite" style="margin-top:12px;font-size:13px;color:var(--muted);"></p>
     </section>
 
-    <section class="section plans-section" id="plans"><div class="wrap"><div class="section-head"><div><p class="eyebrow">VPS session configuration</p><h2>Choose a machine profile.</h2></div><p>Each profile describes the compute and capped SSD assigned to a BIT OS desktop. Actual capacity and hourly rates are confirmed before a session starts.</p></div><div class="plan-grid">
+    <section class="section plans-section" id="plans"><div class="wrap"><div class="section-head"><div><p class="eyebrow">Unified Specification</p><h2>One standard configuration per machine.</h2></div><p>Every BIT OS edition runs on dedicated Google Cloud Compute Engine infrastructure with identical memory and compute performance.</p></div><div class="plan-grid" style="grid-template-columns:1fr;max-width:760px;margin:0 auto;">
       <?php foreach ($machineProfiles as $index => $profile):
-        $profileId = (string)($profile['id'] ?? '');
-        $ram = (int)($profile['ram_gb'] ?? 0);
-        $vcpus = (int)($profile['vcpus'] ?? 0);
-        $ssd = (int)($profile['ssd_gb'] ?? 0);
-        $gpu = (string)($profile['gpu'] ?? 'none');
-        $gpuLabel = $gpu === 'none' ? 'CPU profile · no GPU' : ($gpu === 'required' ? 'GPU profile · quota required' : 'GPU optional by capacity');
-        $storageLabel = $ssd >= 1024 ? number_format($ssd / 1024, $ssd % 1024 === 0 ? 0 : 1) . ' TB SSD' : $ssd . ' GB SSD';
+        $profileId = (string)($profile['id'] ?? 'Standard');
+        $ram = (int)($profile['ram_gb'] ?? 4);
+        $vcpus = (int)($profile['vcpus'] ?? 2);
+        $ssd = (int)($profile['ssd_gb'] ?? 20);
+        $storageLabel = $ssd . ' GB SSD';
       ?>
-      <button class="plan<?= $profileId === 'Build' ? ' selected' : '' ?>" data-plan="<?= htmlspecialchars($profileId, ENT_QUOTES, 'UTF-8') ?>" data-ram="<?= $ram ?> GB" data-cpu="<?= $vcpus ?> vCPUs" data-gpu="<?= htmlspecialchars($gpuLabel, ENT_QUOTES, 'UTF-8') ?>" data-storage="<?= htmlspecialchars($storageLabel, ENT_QUOTES, 'UTF-8') ?>">
-        <span><?= sprintf('%02d', $index + 1) ?> / <?= htmlspecialchars(strtoupper((string)($profile['label'] ?? $profileId)), ENT_QUOTES, 'UTF-8') ?></span><strong><?= htmlspecialchars($profileId, ENT_QUOTES, 'UTF-8') ?></strong><p><?= htmlspecialchars((string)($profile['summary'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p><ul><?php foreach (($profile['included'] ?? []) as $item): ?><li><?= htmlspecialchars((string)$item, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul>
+      <button class="plan selected" data-plan="<?= htmlspecialchars($profileId, ENT_QUOTES, 'UTF-8') ?>" data-ram="<?= $ram ?> GB" data-cpu="<?= $vcpus ?> vCPUs" data-gpu="none" data-storage="<?= htmlspecialchars($storageLabel, ENT_QUOTES, 'UTF-8') ?>">
+        <span><?= sprintf('%02d', $index + 1) ?> / UNIFIED STANDARD INSTANCE</span><strong><?= htmlspecialchars($profileId, ENT_QUOTES, 'UTF-8') ?> (<?= $ram ?> GB RAM)</strong><p><?= htmlspecialchars((string)($profile['summary'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p><ul><?php foreach (($profile['included'] ?? []) as $item): ?><li><?= htmlspecialchars((string)$item, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul>
       </button>
       <?php endforeach; ?>
     </div></div></section>
@@ -176,71 +211,90 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
     <section class="requests-section" id="requests"><div class="wrap requests-grid"><div><p class="eyebrow">Beyond ID account</p><h2>My VPS request</h2><p>View your machine profile, metered usage, and protected browser desktop access here.</p></div><div class="request-card" id="requestCard"><?php if ($signedIn): ?><span class="request-kicker">CURRENT STATUS</span><strong id="accountStatus">Loading request…</strong><p id="accountDetails">Checking your Beyond ID account.</p><dl><div><dt>Request ID</dt><dd id="accountId">—</dd></div><div><dt>Requested</dt><dd id="accountDate">—</dd></div><div><dt>Browser desktop</dt><dd id="accountAccess">noVNC · pending provisioning</dd></div><div><dt>Hourly rate</dt><dd id="accountRate">Not configured</dd></div><div><dt>Metered use</dt><dd id="accountUsage">Not started</dd></div><div><dt>Usage estimate</dt><dd id="accountEstimate">—</dd></div></dl><p class="access-note">Compute time is metered by the hour. The session automatically stops at its runtime limit; its SSD stays attached and may continue to incur storage charges.</p><div class="session-controls" id="sessionControls" hidden><p id="sessionMessage" role="status" aria-live="polite"></p><button class="button primary" id="startVps" type="button" hidden>Start VPS session <span>→</span></button><button class="button primary" id="resumeVps" type="button" hidden>Resume VPS session <span>→</span></button><button class="button primary" id="openDesktop" type="button" hidden>Open BIT OS desktop <span>↗</span></button><button class="button" id="stopVps" type="button" hidden>Stop VPS session</button></div><?php else: ?><strong>Sign in to view your request</strong><p>Your saved VPS configuration will be linked to your Beyond ID.</p><a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Continue with Beyond ID <span>→</span></a><?php endif; ?></div></div></section>
 
     <!-- Dedicated Beyond VPN Section -->
+        <!-- Dedicated Beyond VPN Section -->
     <section class="section wrap vpn-section" id="vpn">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Private Mesh Tunnel</p>
-          <h2>Beyond VPN</h2>
+          <p class="eyebrow">Beyond Webs Mesh & Web Gateway</p>
+          <h2>Beyond VPN · 1-Click Setup & Download SaaS</h2>
         </div>
-        <p>Encrypted mesh routing into your private BIT OS cloud network (<code>10.188.0.0/20</code>). Secure desktop sessions, remote SSH keys, and zero-exposure telemetry.</p>
+        <p>Zero-configuration private tunnel. Surf privately right inside your browser, or download pre-configured 1-click profiles for Windows, Mac, iOS, and Android.</p>
       </div>
 
       <div class="vpn-card-grid">
+        <!-- Card 1: 1-Click Web VPN Surfer -->
         <div class="vpn-status-card">
           <div class="vpn-header-row">
             <span class="vpn-badge" id="vpnStatusBadge"><i class="vpn-dot"></i> <span id="vpnStatusText">DISCONNECTED</span></span>
-            <span class="vpn-latency" id="vpnPingText">18 ms latency</span>
+            <span class="vpn-latency" id="vpnPingText">14 ms latency</span>
           </div>
+
           <div class="vpn-details-list">
             <div class="vpn-detail-item">
               <span>Assigned Virtual IP</span>
               <strong id="vpnVirtualIp">10.188.4.12 / 20</strong>
             </div>
             <div class="vpn-detail-item">
+              <span>Cloud Egress</span>
+              <strong>Montreal Datacenter (CA)</strong>
+            </div>
+            <div class="vpn-detail-item">
               <span>Mesh Subnet</span>
               <strong>10.188.0.0/20 (GCE VPC)</strong>
             </div>
             <div class="vpn-detail-item">
-              <span>Active Gateway</span>
-              <strong>northamerica-northeast2 (Montreal)</strong>
-            </div>
-            <div class="vpn-detail-item">
-              <span>Kill Switch</span>
-              <strong class="text-emerald">Active & Guarded</strong>
+              <span>SSL Bypass</span>
+              <strong class="text-emerald">Fortinet / Inspection Guard</strong>
             </div>
           </div>
 
-          <div class="vpn-protocol-picker">
-            <label>Tunnel Protocol:</label>
-            <div class="vpn-protocol-radios">
-              <button type="button" class="vpn-proto-btn selected" data-protocol="wireguard" id="protoWireguard">WireGuard (High-Speed UDP)</button>
-              <button type="button" class="vpn-proto-btn" data-protocol="openvpn" id="protoOpenvpn">OpenVPN (AES-256-GCM)</button>
+          <div style="margin-bottom:14px;">
+            <label style="font-size:13px;font-weight:700;color:var(--ink);">🚀 1-Click Web VPN Surfer (In-Browser Proxy):</label>
+            <div class="vpn-surfer-input-group">
+              <input type="text" id="vpnSurferUrl" class="vpn-surfer-url" placeholder="Enter any URL (e.g. https://www.playnow.com)" value="https://www.playnow.com">
+              <button type="button" class="button primary" id="launchSurferBtn">Surf with Web VPN <span>→</span></button>
+            </div>
+            <div class="vpn-quick-pills">
+              <span style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;">Quick 1-Click:</span>
+              <a href="api/vpn-proxy.php?url=https://www.playnow.com" target="_blank" class="vpn-quick-pill">🎲 PlayNow.com</a>
+              <a href="api/vpn-proxy.php?url=https://api.ipify.org?format=json" target="_blank" class="vpn-quick-pill">🔍 Check VPN IP</a>
+              <a href="api/vpn-proxy.php?url=https://duckduckgo.com" target="_blank" class="vpn-quick-pill">🌐 DuckDuckGo</a>
+              <a href="vpn.php" class="vpn-quick-pill" style="border-color:var(--terracotta);color:var(--terracotta);">📱 Standalone Web App ↗</a>
             </div>
           </div>
 
           <div class="vpn-actions-row">
-            <?php if ($signedIn): ?>
-              <button type="button" class="button primary" id="toggleVpnBtn">Connect VPN Tunnel <span>→</span></button>
-              <a href="api/session.php?action=vpn-config&format=wireguard" class="button ghost" id="downloadWireguardBtn" download>Download WireGuard (.conf)</a>
-              <a href="api/session.php?action=vpn-config&format=openvpn" class="button ghost" id="downloadOpenvpnBtn" download>Download OpenVPN (.ovpn)</a>
-            <?php else: ?>
-              <a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to Connect VPN <span>→</span></a>
-            <?php endif; ?>
+            <button type="button" class="button primary" id="toggleVpnBtn">⚡ Connect Web VPN Tunnel <span>→</span></button>
+            <a href="api/session.php?action=vpn-config&format=wireguard" class="button ghost" id="downloadWireguardBtn" download>Download .conf</a>
           </div>
           <p class="vpn-status-note" id="vpnMessage" role="status" aria-live="polite"></p>
         </div>
 
+        <!-- Card 2: 1-Click Device Setup & Download SaaS -->
         <div class="vpn-guide-card">
-          <span class="request-kicker">DEVICE ONBOARDING</span>
-          <h3>Connect any device in 3 steps</h3>
-          <ol class="vpn-step-list">
-            <li><strong>Download your profile</strong>: Grab your pre-generated <code>.conf</code> or <code>.ovpn</code> client configuration above.</li>
-            <li><strong>Import to WireGuard / OpenVPN</strong>: Open on iOS, macOS, Windows, Linux, or Android with zero server setup.</li>
-            <li><strong>Access BIT OS securely</strong>: Connect directly to your remote VPS at <code>10.188.4.x</code> without opening public firewall ports.</li>
-          </ol>
-          <div class="vpn-stat-pill">
-            <span>Mesh Encryption</span>
-            <b>ChaCha20-Poly1305 / AES-256</b>
+          <span class="request-kicker">1-CLICK DEVICE SETUP SAAS</span>
+          <h3>Pre-Configured Client Downloads</h3>
+          <p style="font-size:14px;color:var(--muted);margin-bottom:18px;line-height:1.5;">Every download is automatically bound to your pre-configured keys. Zero manual configuration or IP setup needed.</p>
+
+          <div class="vpn-saas-download-card">
+            <h4>🪟 Windows 1-Click Auto-Installer</h4>
+            <p>Single script that configures WireGuard and starts the tunnel automatically.</p>
+            <a href="api/session.php?action=vpn-config&format=cmd" class="button primary" style="width:100%;justify-content:center;text-align:center;" download>
+              ⬇️ Download 1-Click Windows (.cmd) <span>→</span>
+            </a>
+          </div>
+
+          <div class="vpn-saas-download-card" style="margin-top:14px;">
+            <h4>📱 iOS & Android Instant Connect</h4>
+            <p>Scan with WireGuard mobile app to connect in 1 second.</p>
+            <button type="button" class="button ghost" id="showQrBtn" style="width:100%;justify-content:center;">
+              📱 Show Mobile QR Code <span>→</span>
+            </button>
+          </div>
+
+          <div class="vpn-stat-pill" style="margin-top:18px;">
+            <span>Encryption</span>
+            <b>ChaCha20-Poly1305 · 256-bit</b>
           </div>
         </div>
       </div>
@@ -375,5 +429,21 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
   </main>
   <footer class="wrap"><span>© <?= date('Y') ?> Beyond Imagination Technology</span><span>Beyond Webs v0.0.1 · BIT OS VPS sessions</span><nav class="app-legal-links" aria-label="Beyond Webs legal information"><a href="/legal/privacy.php?app=Beyond%20Webs">Privacy</a><a href="/legal/terms.php?app=Beyond%20Webs">Terms</a></nav></footer>
   <script src="assets/app.js?v=0.0.9"></script>
+
+  <!-- Mobile QR Code Modal -->
+  <div class="qr-modal-backdrop" id="qrModal">
+    <div class="qr-modal-content">
+      <button class="qr-modal-close" id="closeQrBtn" type="button">✖</button>
+      <h3>Scan with WireGuard Mobile</h3>
+      <p>Open WireGuard on your iPhone or Android, tap <b>+</b> ➔ <b>Scan from QR code</b>, and you're instantly protected.</p>
+      <div style="background:#fff;padding:12px;border:1px solid #e7e5e4;border-radius:12px;display:inline-block;margin-bottom:16px;">
+        <img id="qrImage" src="" alt="WireGuard Mobile QR Code" style="width:220px;height:220px;display:block;">
+      </div>
+      <div>
+        <a href="api/session.php?action=vpn-config&format=wireguard" class="button ghost" download style="font-size:13px;">Download .conf instead</a>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

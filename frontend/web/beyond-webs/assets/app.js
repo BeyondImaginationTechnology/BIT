@@ -5,7 +5,7 @@
   const modeButtons = [...document.querySelectorAll('.mode')];
   const requestButton = $('#startSeat');
   const csrf = document.body.dataset.requestToken;
-  const state = { flavour: 'Home', plan: 'Build', work_mode: 'developer' };
+  const state = { flavour: 'Home', plan: 'Standard', work_mode: 'developer' };
   const modeNames = { developer: 'Linux developer workstation', creative: 'Linux creator workstation', gaming: 'Linux game launcher' };
   let savedRequest = null;
 
@@ -366,4 +366,63 @@
       $('#sessionMessage').textContent = error.message;
     }
   });
+
+  // 1-Click VPS Launch Handlers
+  $('#quickLaunchVpsBtn')?.addEventListener('click', async (event) => {
+    const btn = event.currentTarget;
+    btn.disabled = true;
+    const msg = $('#requestMessage');
+    if (msg) msg.textContent = `Connecting to ${state.flavour} cloud workstation (4 GB RAM)…`;
+    try {
+      await postAction('save', { flavour: state.flavour, plan: 'Standard', work_mode: state.work_mode });
+      try {
+        await postAction('start', { accept_rate: savedRequest?.hourly_rate || 'Free Tier' });
+      } catch (_) {}
+      $('#openDesktop')?.click();
+      if (msg) msg.textContent = `🚀 Connected! Opening ${state.flavour} cloud desktop…`;
+    } catch (err) {
+      if (msg) msg.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('#guestLaunchVpsBtn')?.addEventListener('click', async (event) => {
+    const btn = event.currentTarget;
+    btn.disabled = true;
+    const msg = $('#requestMessage');
+    if (msg) msg.textContent = `Activating 1-click instant guest session for ${state.flavour}…`;
+    try {
+      await postAction('guest-signin', { flavour: state.flavour });
+      if (msg) msg.textContent = `🚀 Signed in! Launching ${state.flavour} cloud desktop…`;
+      setTimeout(() => window.location.reload(), 500);
+    } catch (err) {
+      if (msg) msg.textContent = err.message;
+      btn.disabled = false;
+    }
+  });
+
+  // Web VPN Surfer & Mobile QR Handlers
+  $('#launchSurferBtn')?.addEventListener('click', () => {
+    const input = $('#vpnSurferUrl');
+    let url = input ? input.value.trim() : 'https://www.playnow.com';
+    if (!url) url = 'https://www.playnow.com';
+    window.open(`api/vpn-proxy.php?url=${encodeURIComponent(url)}`, '_blank');
+  });
+
+  const qrModal = $('#qrModal');
+  const qrImg = $('#qrImage');
+  $('#showQrBtn')?.addEventListener('click', async () => {
+    if (!qrModal || !qrImg) return;
+    qrModal.classList.add('active');
+    try {
+      const res = await fetch('api/session.php?action=vpn-config&format=raw');
+      const data = await res.json();
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(data.config || '')}`;
+    } catch (_) {
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent('https://host.beyondimagination.co.technology/api/session.php?action=vpn-config')}`;
+    }
+  });
+  $('#closeQrBtn')?.addEventListener('click', () => qrModal?.classList.remove('active'));
+  qrModal?.addEventListener('click', (e) => { if (e.target === qrModal) qrModal.classList.remove('active'); });
 })();
