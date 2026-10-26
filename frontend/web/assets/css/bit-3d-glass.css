@@ -271,9 +271,20 @@ html[data-theme="fall"] :is(.ghost, .login-btn, .explore, .bos-btn.secondary):ho
   border-top-color: #ffffff !important;
 }
 
-html[data-theme="fall"] :is(.locale-picker select, .menu-toggle) {
+html[data-theme="fall"] .menu-toggle {
   background: rgba(0, 0, 0, 0.25) !important;
   color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-top-color: rgba(255, 255, 255, 0.65) !important;
+  box-shadow: var(--bit-glass-bevel), 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+html[data-theme="fall"] .locale-picker select {
+  background: rgba(0, 0, 0, 0.25) !important;
+  color: transparent !important;
+  text-indent: -9999px !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
   border: 1px solid rgba(255, 255, 255, 0.35) !important;
   border-top-color: rgba(255, 255, 255, 0.65) !important;
   box-shadow: var(--bit-glass-bevel), 0 4px 12px rgba(0, 0, 0, 0.2) !important;
@@ -1290,6 +1301,22 @@ html[data-theme="light"] .academy-closing-banner p {
     inset 0 1px 1px 0 var(--bit-glass-specular-top),
     inset 0 -1px 2px 0 var(--bit-glass-specular-bottom),
     0 6px 16px -4px rgba(0, 0, 0, 0.25) !important;
+}
+
+.locale-picker select {
+  color: transparent !important;
+  text-indent: -9999px !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  cursor: pointer !important;
+}
+
+.locale-picker select option {
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+  color: #0f172a !important;
+  background: #ffffff !important;
+  text-indent: 0 !important;
 }
 
 .theme-toggle:hover,
