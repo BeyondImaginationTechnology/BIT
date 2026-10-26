@@ -14,8 +14,17 @@ function dailybreath_render_tv_verse(string $tradition = 'bible', string $locale
 
     $root = dirname(__DIR__, 2);
     $webRoot = is_dir($root . '/frontend/web/dailybreath') ? $root . '/frontend/web' : $root;
+    if (is_file($webRoot . '/config/bootstrap.php')) {
+        require_once $webRoot . '/config/bootstrap.php';
+    }
+    if (is_file($webRoot . '/includes/ecosystem.php')) {
+        require_once $webRoot . '/includes/ecosystem.php';
+    }
     require_once $webRoot . '/dailybreath/includes/web-app.php';
     require_once $webRoot . '/dailybreath/includes/verse-of-day.php';
+    if (is_file($webRoot . '/dailybreath/includes/sacred-text.php')) {
+        require_once $webRoot . '/dailybreath/includes/sacred-text.php';
+    }
     require_once __DIR__ . '/daily-breath-tv-narration.php';
 
     $timezone = new DateTimeZone('America/Vancouver');

@@ -8,7 +8,13 @@ declare(strict_types=1);
  */
 function dailybreath_tv_narration_audio(PDO $pdo, string $date, string $tradition, string $locale, array $content, string $project, string $additionalNarration = ''): array
 {
-    require_once dirname(__DIR__, 2) . '/includes/narration/StudioNarration.php';
+    $snInclude = dirname(__DIR__, 2) . '/lib/core/includes/narration/StudioNarration.php';
+    if (!is_file($snInclude)) {
+        $snInclude = dirname(__DIR__, 2) . '/includes/narration/StudioNarration.php';
+    }
+    if (is_file($snInclude)) {
+        require_once $snInclude;
+    }
 
     $script = dailybreath_narration_script($content);
     if ($script === "\n\n") {
