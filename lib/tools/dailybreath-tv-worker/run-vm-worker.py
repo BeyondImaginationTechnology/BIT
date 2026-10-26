@@ -62,6 +62,7 @@ def find_remotion(project_dir: str) -> str:
 def http_get_json(url: str, token: str) -> dict:
     req = urllib.request.Request(url, headers={
         "Authorization": f"Bearer {token}",
+        "X-DailyBreath-Token": token,
         "Accept": "application/json",
         "User-Agent": "BIT-DailyBreath-VM-Worker/1.0",
     })
@@ -74,6 +75,7 @@ def download_narration(base_url: str, audio_url: str, token: str, destination: s
     os.makedirs(os.path.dirname(destination), exist_ok=True)
     req = urllib.request.Request(full_url, headers={
         "Authorization": f"Bearer {token}",
+        "X-DailyBreath-Token": token,
         "User-Agent": "BIT-DailyBreath-VM-Worker/1.0",
     })
     with urllib.request.urlopen(req, timeout=120) as resp, open(destination, "wb") as out:
@@ -120,6 +122,7 @@ def upload_worker_video(upload_url: str, token: str, video_path: str, metadata: 
     meta_b64 = base64.b64encode(json.dumps(metadata, separators=(",", ":")).encode("utf-8")).decode("ascii")
     req = urllib.request.Request(upload_url, data=payload, method="POST", headers={
         "Authorization": f"Bearer {token}",
+        "X-DailyBreath-Token": token,
         "Content-Type": "application/octet-stream",
         "X-DailyBreath-Metadata": meta_b64,
         "User-Agent": "BIT-DailyBreath-VM-Worker/1.0",
