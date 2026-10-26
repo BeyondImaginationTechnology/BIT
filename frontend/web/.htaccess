@@ -67,6 +67,20 @@ DirectoryIndex index.php index.html
   RewriteEngine On
   RewriteBase /
 
+  # Consolidate all promotional/alias domains into the primary lifetime domain
+  # https://beyondimagination.co.technology (excluding ACME SSL challenges and deploy webhook)
+  RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+  RewriteCond %{REQUEST_URI} !^/clone-bit\.php$ [NC]
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?(?:beyondimaginationcotechnology\.com|beyondimaginationtechnology\.(?:com|ca|info|icu))$ [NC,OR]
+  RewriteCond %{HTTP_HOST} ^www\.beyondimagination\.co\.technology$ [NC]
+  RewriteRule ^(.*)$ https://beyondimagination.co.technology/$1 [R=301,L,NE]
+
+  # Redirect subdomains on promotional/alias domains to matching *.beyondimagination.co.technology
+  RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+  RewriteCond %{REQUEST_URI} !^/clone-bit\.php$ [NC]
+  RewriteCond %{HTTP_HOST} ^(?!www\.)([a-z0-9-]+)\.(?:beyondimaginationcotechnology\.com|beyondimaginationtechnology\.(?:com|ca|info|icu))$ [NC]
+  RewriteRule ^(.*)$ https://%1.beyondimagination.co.technology/$1 [R=301,L,NE]
+
   # Keep the Breathe subdomain on the complete Daily Breath app. Its document
   # root is this shared www directory so existing /dailybreath assets and APIs
   # resolve on the same host.

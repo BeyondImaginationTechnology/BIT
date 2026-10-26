@@ -1,5 +1,27 @@
 <?php
 declare(strict_types=1);
+$reqHost = strtolower(trim((string)($_SERVER['HTTP_HOST'] ?? ''), '.'));
+$reqUri = (string)($_SERVER['REQUEST_URI'] ?? '/');
+if (
+    in_array($reqHost, [
+        'beyondimaginationcotechnology.com',
+        'www.beyondimaginationcotechnology.com',
+        'beyondimaginationtechnology.com',
+        'www.beyondimaginationtechnology.com',
+        'beyondimaginationtechnology.ca',
+        'www.beyondimaginationtechnology.ca',
+        'beyondimaginationtechnology.info',
+        'www.beyondimaginationtechnology.info',
+        'beyondimaginationtechnology.icu',
+        'www.beyondimaginationtechnology.icu',
+        'www.beyondimagination.co.technology',
+    ], true)
+    && strpos($reqUri, '/.well-known/') !== 0
+    && strpos($reqUri, '/clone-bit.php') !== 0
+) {
+    header('Location: https://beyondimagination.co.technology' . $reqUri, true, 301);
+    exit;
+}
 header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
 header('CDN-Cache-Control: no-store');
 header('Surrogate-Control: no-store');
@@ -114,6 +136,119 @@ if (is_file($frenchLessonsPath)) {
 <title>Beyond Imagination Technology | Live. Learn. Earn. Explore. Protect.</title>
 <meta name="description" content="Beyond Imagination Technology connects health, education, creator commerce, entertainment and protection through Beyond ID and BIT OS.">
 <link rel="canonical" href="https://beyondimagination.co.technology/">
+<meta property="og:site_name" content="Beyond Imagination Technology">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Beyond Imagination Technology | Live. Learn. Earn. Explore. Protect.">
+<meta property="og:description" content="Beyond Imagination Technology (BIT) connects health, education, creator commerce, entertainment, AI and digital protection through Beyond ID and BIT OS.">
+<meta property="og:url" content="https://beyondimagination.co.technology/">
+<meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@beyondimaginationtech">
+<meta name="twitter:title" content="Beyond Imagination Technology | Live. Learn. Earn. Explore. Protect.">
+<meta name="twitter:description" content="Beyond Imagination Technology (BIT) connects health, education, creator commerce, entertainment, AI and digital protection through Beyond ID and BIT OS.">
+<meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondimagination.co.technology/#organization",
+      "name": "Beyond Imagination Technology",
+      "legalName": "Beyond Imagination Technology",
+      "alternateName": [
+        "Beyond Imagination",
+        "BIT",
+        "Beyond Imagination Technology (BIT)",
+        "BIT OS"
+      ],
+      "url": "https://beyondimagination.co.technology/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg"
+      },
+      "description": "Beyond Imagination Technology (BIT) is a connected digital ecosystem for wellness, accredited skill education (Beyond Academy), creator commerce (Beyond Market), streaming entertainment (Beyond TV & Beyond Games), sovereign AI (Jaguar AI), and operating-system protection (BIT OS).",
+      "sameAs": [
+        "https://x.com/beyondimaginationtech",
+        "https://github.com/BeyondImaginationTechnology",
+        "https://www.instagram.com/beyondimaginationtech/",
+        "https://www.youtube.com/@beyondimaginationtech",
+        "https://www.snapchat.com/add/beyondapp",
+        "https://beyondimaginationtechnology.com/",
+        "https://beyondimaginationtechnology.ca/",
+        "https://beyondimaginationtechnology.info/",
+        "https://beyondimaginationtechnology.icu/",
+        "https://beyondimaginationcotechnology.com/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondimagination.co.technology/#website",
+      "url": "https://beyondimagination.co.technology/",
+      "name": "Beyond Imagination Technology",
+      "alternateName": "BIT Ecosystem",
+      "publisher": {
+        "@id": "https://beyondimagination.co.technology/#organization"
+      }
+    },
+    {
+      "@type": "ItemList",
+      "name": "Beyond Imagination Technology Ecosystem Navigation",
+      "itemListElement": [
+        {
+          "@type": "SiteNavigationElement",
+          "position": 1,
+          "name": "Beyond Academy",
+          "description": "Verified skill certification pathways and interactive STEM, language, and coding campuses.",
+          "url": "https://beyondimagination.co.technology/academy/"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 2,
+          "name": "Beyond TV",
+          "description": "Free 24/7 live channels, primetime cinema, cartoons, and original series.",
+          "url": "https://beyondimagination.co.technology/beyond-tv/"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 3,
+          "name": "Beyond Games",
+          "description": "Original browser and mobile arcade, RPG, and simulation games.",
+          "url": "https://beyondimagination.co.technology/beyond-games/"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 4,
+          "name": "Jaguar AI",
+          "description": "Multi-turn reasoning chat, code studio, and autonomous workflow agents.",
+          "url": "https://beyondimagination.co.technology/ai/"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 5,
+          "name": "BIT OS",
+          "description": "Operating system editions for Home, Creator, Academy, Gaming, Cyber, and Sentinel.",
+          "url": "https://os.beyondimagination.co.technology/"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 6,
+          "name": "VPS Cloud Desktop & VPN",
+          "description": "1-Click cloud BIT OS workstations and encrypted Beyond VPN mesh.",
+          "url": "https://host.beyondimagination.co.technology/"
+        },
+        {
+          "@type": "SiteNavigationElement",
+          "position": 7,
+          "name": "Beyond Market",
+          "description": "Creator marketplace for digital apps, 4K wallpapers, and BIT$ commerce.",
+          "url": "https://beyondimagination.co.technology/beyond-market/"
+        }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="stylesheet" href="/assets/css/bit-fonts.css?v=1.2">
 <link rel="stylesheet" href="/assets/css/stylesheet-1-31.css?v=20261025-8">
 <link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261025-8">
