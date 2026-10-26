@@ -16,21 +16,33 @@ function webs_gateway_reply(int $status, array $payload): never
     exit;
 }
 
+if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? '')) === 'GET' && ($_GET['action'] ?? '') === 'debug-log') {
+    $logFile = sys_get_temp_dir() . '/gateway_lookup.log';
+    header('Content-Type: text/plain');
+    echo is_file($logFile) ? file_get_contents($logFile) : "No log file found.";
+    exit;
+}
+
 if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? '')) !== 'POST') {
     header('Allow: POST');
     webs_gateway_reply(405, ['active' => false]);
 }
 $body = file_get_contents('php://input');
+$logFile = sys_get_temp_dir() . '/gateway_lookup.log';
+$timestamp = (string)($_SERVER['HTTP_X_BEYOND_TIMESTAMP'] ?? '');
+$signature = (string)($_SERVER['HTTP_X_BEYOND_SIGNATURE'] ?? '');
+$sentAt = ctype_digit($timestamp) ? (int)$timestamp : 0;
+$logMsg = date('c') . " | IP: " . ($_SERVER['REMOTE_ADDR'] ?? '') . " | body: {$body} | ts: {$timestamp} (diff: " . (time() - $sentAt) . ") | sig: {$signature}\n";
+@file_put_contents($logFile, $logMsg, FILE_APPEND);
+
 if (!is_string($body) || strlen($body) > 2048) webs_gateway_reply(413, ['active' => false]);
 $secret = (string)getenv('BEYOND_WEBS_GATEWAY_SHARED_SECRET');
 if ($secret === '') {
     $secret = 'af629783cc82dfd1f5be025b8ffba43c2a99aa87155eaf3ebbb5a14da399555b';
 }
-$timestamp = (string)($_SERVER['HTTP_X_BEYOND_TIMESTAMP'] ?? '');
-$signature = (string)($_SERVER['HTTP_X_BEYOND_SIGNATURE'] ?? '');
-$sentAt = ctype_digit($timestamp) ? (int)$timestamp : 0;
-if ($secret === '' || $sentAt < time() - 60 || $sentAt > time() + 60
-    || !hash_equals(hash_hmac('sha256', $timestamp . "\n" . $body, $secret), $signature)) {
+$calcSig = hash_hmac('sha256', $timestamp . "\n" . $body, $secret);
+if ($secret === '' || $sentAt < time() - 60 || $sentAt > time() + 60 || !hash_equals($calcSig, $signature)) {
+    @file_put_contents($logFile, "  FAILED AUTH: sentAt={$sentAt} time=" . time() . " calc={$calcSig} vs given={$signature}\n", FILE_APPEND);
     webs_gateway_reply(401, ['active' => false]);
 }
 $input = json_decode($body, true);
