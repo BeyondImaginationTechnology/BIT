@@ -17,9 +17,9 @@ function webs_gateway_reply(int $status, array $payload): never
 }
 
 if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? '')) === 'GET' && ($_GET['action'] ?? '') === 'debug-log') {
-    $logFile = sys_get_temp_dir() . '/gateway_lookup.log';
+    $logFile = __DIR__ . '/trace.txt';
     header('Content-Type: text/plain');
-    echo is_file($logFile) ? file_get_contents($logFile) : "No log file found.";
+    echo is_file($logFile) ? file_get_contents($logFile) : "No trace.txt found.";
     exit;
 }
 
@@ -28,7 +28,7 @@ if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? '')) !== 'POST') {
     webs_gateway_reply(405, ['active' => false]);
 }
 $body = file_get_contents('php://input');
-$logFile = sys_get_temp_dir() . '/gateway_lookup.log';
+$logFile = __DIR__ . '/trace.txt';
 $timestamp = (string)($_SERVER['HTTP_X_BEYOND_TIMESTAMP'] ?? '');
 $signature = (string)($_SERVER['HTTP_X_BEYOND_SIGNATURE'] ?? '');
 $sentAt = ctype_digit($timestamp) ? (int)$timestamp : 0;
