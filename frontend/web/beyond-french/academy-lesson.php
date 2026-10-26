@@ -32,7 +32,7 @@ require __DIR__.'/includes/header.php';
  <article class="reading-card">
   <span class="eyebrow"><?=h($lesson['age_title'])?> · <?=h((french_age_groups()[$age]['level']??''))?> · MODULE <?=array_search($module,array_keys(french_academy_modules()),true)+1?> · LESSON <?=$lessonNumber?></span>
   <h1><?=h($lesson['title'])?></h1>
-  <div class="phrase-panel"><small><?=h($lesson['english'])?></small><strong lang="fr"><?=h($lesson['french'])?></strong><em><?=h($lesson['pronunciation'])?></em><button class="academy-button secondary" type="button" onclick="speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(<?=json_encode($lesson['french'])?>);u.lang='fr-FR';u.rate=.82;speechSynthesis.speak(u)">🔊 Listen</button></div>
+  <div class="phrase-panel"><small><?=h($lesson['english'])?></small><strong lang="fr"><?=h($lesson['french'])?></strong><em><?=h($lesson['pronunciation'])?></em><button class="academy-button secondary" id="academy-listen-btn" type="button" onclick="playLouis(<?=json_encode($lesson['french'])?>, this)">🔊 Listen with Louis</button></div>
   <div class="lesson-sections"><section><h2>Learn</h2><p><?=h($lesson['teaching'])?></p><p><strong>For <?=h($lesson['age_title'])?>:</strong> <?=h($lesson['age_guidance'])?></p></section><section><h2>Practice</h2><p><?=h($lesson['practice'])?></p><p><strong>Culture:</strong> <?=h($lesson['culture'])?></p></section></div>
   <section class="french-practice-path" id="practice-path">
    <header><div><span class="eyebrow">REQUIRED PRACTICE</span><h2>Use the phrase three different ways.</h2></div><strong><?=count($practiceResponses)?>/3 complete</strong></header>
@@ -55,4 +55,33 @@ require __DIR__.'/includes/header.php';
   </div>
  </article>
 </div>
+<script>
+let academyAudio = null;
+async function playLouis(text, btn) {
+  if (academyAudio) { academyAudio.pause(); academyAudio = null; }
+  window.speechSynthesis?.cancel();
+  btn.textContent = '▶ Playing…';
+  try {
+    const res = await fetch('api/voice.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, locale: 'fr-FR', character: 'louis' })
+    });
+    if (!res.ok) throw new Error('unavailable');
+    academyAudio = new Audio(URL.createObjectURL(await res.blob()));
+    academyAudio.onended = () => { btn.textContent = '🔊 Listen with Louis'; };
+    await academyAudio.play();
+  } catch (e) {
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'fr-FR';
+      u.rate = 0.88;
+      u.onend = () => { btn.textContent = '🔊 Listen with Louis'; };
+      window.speechSynthesis.speak(u);
+    } else {
+      btn.textContent = '🔊 Listen with Louis';
+    }
+  }
+}
+</script>
 <?php require __DIR__.'/includes/footer.php';?>

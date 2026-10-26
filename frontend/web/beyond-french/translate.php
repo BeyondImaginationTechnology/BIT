@@ -124,8 +124,45 @@ body.app-shell .translate-note{max-width:650px;margin:12px auto 0;font-size:.72r
 <script>
 (()=>{
     const from=document.getElementById('translate-from'),to=document.getElementById('translate-to'),input=document.getElementById('translate-input'),output=document.getElementById('translate-output'),submit=document.getElementById('translate-submit'),record=document.getElementById('translate-record'),toolbar=document.querySelector('.translate-toolbar'),browser=document.getElementById('dictionary-browser'),list=document.getElementById('dictionary-list'),count=document.getElementById('dictionary-count'),words=<?= json_encode($dictionaryWords, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) ?>;
-    const showOutput=(label,content,copyable=false)=>{output.innerHTML='<div class="translate-output-head"><small>'+label+'</small><button type="button" id="translate-copy" aria-label="Copy translation" '+(copyable?'':'disabled')+'>Copy</button></div><p>'+content+'</p>'};
-    output.addEventListener('click',async event=>{if(event.target.closest('#translate-copy')){const text=output.querySelector('p')?.innerText||'';try{await navigator.clipboard.writeText(text);event.target.closest('button').textContent='Copied'}catch(error){event.target.closest('button').textContent='Select and copy'}}});
+    const showOutput=(label,content,copyable=false,rawTranslation='')=>{
+        const listenBtn = rawTranslation ? '<button type="button" id="translate-listen" data-text="'+esc(rawTranslation)+'" aria-label="Listen to translation">🔊 Listen</button>' : '';
+        output.innerHTML='<div class="translate-output-head"><small>'+label+'</small><div style="display:flex;gap:6px">'+listenBtn+'<button type="button" id="translate-copy" aria-label="Copy translation" '+(copyable?'':'disabled')+'>Copy</button></div></div><p>'+content+'</p>';
+    };
+    output.addEventListener('click',async event=>{
+        if(event.target.closest('#translate-copy')){
+            const text=output.querySelector('p strong')?.innerText||output.querySelector('p')?.innerText||'';
+            try{await navigator.clipboard.writeText(text);event.target.closest('button').textContent='Copied'}catch(error){event.target.closest('button').textContent='Select and copy'}
+        }
+        if(event.target.closest('#translate-listen')){
+            const btn = event.target.closest('#translate-listen');
+            const text = btn.dataset.text || output.querySelector('p strong')?.innerText || '';
+            if(!text) return;
+            const targetLang = to.value;
+            const guideMap = { french: { character: 'louis', locale: 'fr-FR' }, spanish: { character: 'pablo', locale: 'es-ES' }, kreyol: { character: 'jazzy', locale: 'ht-HT' }, patois: { character: 'irie', locale: 'en-JM' } };
+            const guide = guideMap[targetLang] || { character: 'louis', locale: 'fr-FR' };
+            btn.textContent = '▶ Playing…';
+            try {
+                const res = await fetch('api/voice.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, locale: guide.locale, character: guide.character })
+                });
+                if(!res.ok) throw new Error('unavailable');
+                const a = new Audio(URL.createObjectURL(await res.blob()));
+                a.onended = () => { btn.textContent = '🔊 Listen'; };
+                await a.play();
+            } catch(e) {
+                if('speechSynthesis' in window) {
+                    const u = new SpeechSynthesisUtterance(text);
+                    u.lang = guide.locale;
+                    u.onend = () => { btn.textContent = '🔊 Listen'; };
+                    window.speechSynthesis.speak(u);
+                } else {
+                    btn.textContent = '🔊 Listen';
+                }
+            }
+        }
+    });
     let mode='translate';
     const locales={english:'en-US',french:'fr-FR',spanish:'es-ES',kreyol:'ht-HT',patois:'en-JM',italian:'it-IT',german:'de-DE',portuguese:'pt-PT',russian:'ru-RU',lingala:'ln-CD',swahili:'sw-KE',arabic:'ar-SA'};
     const labels={english:'English',french:'French',spanish:'Spanish',kreyol:'Kreyòl',patois:'Patois',italian:'Italian',german:'German',portuguese:'Portuguese',russian:'Russian',lingala:'Lingala',swahili:'Swahili',arabic:'Arabic'};
@@ -135,7 +172,7 @@ body.app-shell .translate-note{max-width:650px;margin:12px auto 0;font-size:.72r
     const setMode=next=>{mode=next;document.querySelectorAll('[data-mode]').forEach(button=>{const active=button.dataset.mode===mode;button.classList.toggle('active',active);button.setAttribute('aria-selected',active?'true':'false')});const copy={translate:['Translate →','Type a phrase or tap the microphone…'],dictionary:['Look up word →','Search the imported iOS dictionary or speak a word…'],question:['Ask','Ask a grammar, culture, or language question…']}[mode];submit.textContent=copy[0];input.placeholder=copy[1];if(toolbar)toolbar.hidden=mode==='question';if(browser)browser.hidden=mode!=='dictionary';if(mode==='dictionary')renderDictionary(input.value)};
     document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));
     document.getElementById('swap-languages').addEventListener('click',()=>{const current=from.value;from.value=to.value;to.value=current});
-    submit.addEventListener('click',async()=>{const text=input.value.trim();if(!text){showOutput('READY WHEN YOU ARE','Enter or speak something first.');if(mode==='dictionary')renderDictionary('');return}if(mode==='dictionary'){renderDictionary(text);showOutput('DICTIONARY','Showing matches from the imported iOS vocabulary.');return}showOutput('TRANSLATING','Translating phrase…');try{const response=await fetch('api/jaguar.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:text,from:from.value,to:to.value,mode})}),data=await response.json();if(!response.ok)throw new Error(data.message||'Request failed');const translated=data.translation?'<strong>'+esc(data.translation)+'</strong>'+'<br><em>'+esc(data.pronunciation||'')+'</em>':'';showOutput('TRANSLATION',translated+(translated?'<br>':'')+esc(data.message||'Translation received.'),!!data.translation)}catch(error){showOutput('NOTICE',esc(error.message||'Check your connection and try again.'))}});
+    submit.addEventListener('click',async()=>{const text=input.value.trim();if(!text){showOutput('READY WHEN YOU ARE','Enter or speak something first.');if(mode==='dictionary')renderDictionary('');return}if(mode==='dictionary'){renderDictionary(text);showOutput('DICTIONARY','Showing matches from the imported iOS vocabulary.');return}showOutput('TRANSLATING','Translating phrase…');try{const response=await fetch('api/jaguar.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:text,from:from.value,to:to.value,mode})}),data=await response.json();if(!response.ok)throw new Error(data.message||'Request failed');const translated=data.translation?'<strong>'+esc(data.translation)+'</strong>'+'<br><em>'+esc(data.pronunciation||'')+'</em>':'';showOutput('TRANSLATION',translated+(translated?'<br>':'')+esc(data.message||'Translation received.'),!!data.translation,data.translation||'')}catch(error){showOutput('NOTICE',esc(error.message||'Check your connection and try again.'))}});
     input.addEventListener('input',()=>{if(mode==='dictionary')renderDictionary(input.value)});
     document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{input.value=button.dataset.prompt;input.focus()}));
     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(Recognition){const recognition=new Recognition();recognition.continuous=false;recognition.interimResults=true;record.addEventListener('click',()=>{if(record.classList.contains('recording')){recognition.stop();return}recognition.lang=locales[from.value]||'fr-FR';try{recognition.start()}catch(error){showOutput('SPEECH INPUT','Microphone is already listening. Try again in a moment.')}});recognition.onstart=()=>{record.textContent='■ Listening…';record.classList.add('recording');showOutput('SPEECH INPUT','Listening… review the transcription when you finish.')};recognition.onresult=event=>{let transcript='';for(let index=0;index<event.results.length;index++)transcript+=event.results[index][0].transcript+' ';input.value=transcript.trim();if(mode==='dictionary')renderDictionary(input.value)};recognition.onerror=()=>{showOutput('SPEECH INPUT','We could not hear that clearly. Try again.')};recognition.onend=()=>{record.textContent='🎙 Speak';record.classList.remove('recording');if(input.value.trim())showOutput('SPEECH INPUT READY','Review the transcription, then submit it.')}}else record.addEventListener('click',()=>{showOutput('MICROPHONE UNAVAILABLE','Speech input is not supported in this browser.')});

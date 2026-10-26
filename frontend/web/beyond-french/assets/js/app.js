@@ -129,11 +129,7 @@ class BeyondLocalVoiceAPI {
     this.setSelectedCard(card);
     this.activeLocale = card.dataset.locale || "fr-FR";
     this.refreshSelect(this.activeLocale);
-    if (card.dataset.audioUrl) {
-      this.playPublished(card.dataset.audioUrl, card);
-    } else {
-      this.speak(card.dataset.speak || "", this.activeLocale, card);
-    }
+    this.speak(card.dataset.speak || "", this.activeLocale, card);
   }
 
   async playPublished(url, card) {
@@ -144,7 +140,7 @@ class BeyondLocalVoiceAPI {
       this.audio = new Audio(url);
       this.audio.onended = () => {
         this.clearPlayingCard();
-        this.setStatus("Finished. Tap another translation to compare.");
+        this.setStatus("Finished. Tap another guide to listen.");
       };
       this.audio.onerror = () => this.speak(card.dataset.speak || "", this.activeLocale, card);
       await this.audio.play();
@@ -157,57 +153,52 @@ class BeyondLocalVoiceAPI {
   async speak(text, locale, card = null) {
     if (!text) return;
     this.stop(false);
-    if (this.liveProviderDemoOnly(locale)) {
-      await this.playApi(text, locale, card);
-      return;
-    }
-    const matches = this.matching(locale);
-    const voice = this.select && this.select.value !== "" ? this.voices[Number(this.select.value)] : matches[0];
-
-    if (this.synth && voice) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = locale;
-      utterance.rate = Number(this.rate?.value || 0.88);
-      utterance.voice = voice;
-      utterance.onstart = () => {
-        this.setPlayingCard(card);
-        this.setStatus("Lesson narration is playing.");
-      };
-      utterance.onend = () => {
-        this.clearPlayingCard();
-        this.setStatus("Finished. Tap another translation to compare.");
-      };
-      utterance.onerror = () => this.playApi(text, locale, card);
-      this.synth.speak(utterance);
-      return;
-    }
-
     await this.playApi(text, locale, card);
   }
 
   async playApi(text, locale, card) {
     try {
       this.setPlayingCard(card);
-      this.setStatus("Loading live personal-test voice for " + (card?.dataset.language || locale) + "...");
+      const character = card?.dataset?.character || "";
+      const guideLabel = card?.dataset?.label || card?.dataset?.language || locale;
+      this.setStatus("Playing authentic voice for " + guideLabel + "…");
       const response = await fetch("api/voice.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, locale }),
+        body: JSON.stringify({ text, locale, character }),
       });
       if (!response.ok) throw new Error("unavailable");
       const blob = await response.blob();
       if (this.audioObjectUrl) URL.revokeObjectURL(this.audioObjectUrl);
       this.audioObjectUrl = URL.createObjectURL(blob);
       this.audio = new Audio(this.audioObjectUrl);
-      this.audio.playbackRate = Number(this.rate?.value || 0.88);
+      this.audio.playbackRate = Number(this.rate?.value || 0.95);
       this.audio.onended = () => {
         this.clearPlayingCard();
-        this.setStatus("Finished · personal testing only");
+        this.setStatus("Finished. Tap another guide to listen.");
       };
       await this.audio.play();
     } catch (error) {
       this.clearPlayingCard();
-      this.setStatus("No compatible voice is configured for this translation yet.");
+      if (this.synth) {
+        const matches = this.matching(locale);
+        const voice = this.select && this.select.value !== "" ? this.voices[Number(this.select.value)] : matches[0];
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = locale;
+        utterance.rate = Number(this.rate?.value || 0.88);
+        if (voice) utterance.voice = voice;
+        utterance.onstart = () => {
+          this.setPlayingCard(card);
+          this.setStatus("Playing device voice for " + (card?.dataset.language || locale) + "…");
+        };
+        utterance.onend = () => {
+          this.clearPlayingCard();
+          this.setStatus("Finished. Tap another guide to listen.");
+        };
+        this.synth.speak(utterance);
+        return;
+      }
+      this.setStatus("Voice currently unavailable. Check your connection.");
     }
   }
 

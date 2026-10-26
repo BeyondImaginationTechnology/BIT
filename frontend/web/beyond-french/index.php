@@ -107,32 +107,32 @@ body.app-shell{background:#061633;color:#fff}body.app-shell>.site-header{backgro
         <section class="voice-lab" aria-labelledby="voice-lab-title">
             <div class="voice-lab-head">
                 <div>
-                    <span class="eyebrow">LESSON AUDIO</span>
-                    <h3 id="voice-lab-title">Listen to today’s phrase</h3>
-                    <p>French uses prerecorded Azure audio. Spanish uses Azure Elvira live; Kreyòl and Patois use temporary noncommercial ElevenLabs test voices.</p>
+                    <span class="eyebrow">AUTHENTIC GUIDES</span>
+                    <h3 id="voice-lab-title">Listen with your 4 native guides</h3>
+                    <p>Hear authentic native voices: Louis (Parisian French), Pablo (Native Spanish), Jazzy (Haitian Kreyòl), and Irie (Jamaican Patois).</p>
                 </div>
                 <button class="voice-stop" type="button" aria-label="Stop audio">■ Stop</button>
             </div>
             <div class="voice-grid">
-                <button class="voice-card voice-fr active" type="button" data-locale="fr-FR" data-language="French" data-label="French · France" data-speak="<?= h($lesson['french']) ?>" data-audio-url="<?= h($frenchAudioUrl) ?>">
-                    <span class="voice-flag">🇫🇷</span><span><strong>Français</strong><small>France voice</small></span><i>▶</i>
+                <button class="voice-card voice-fr active" type="button" data-character="louis" data-locale="fr-FR" data-language="French" data-label="Louis · French" data-speak="<?= h($lesson['french']) ?>">
+                    <span class="voice-flag">🇫🇷</span><span><strong>Louis</strong><small>Parisian French</small></span><i>▶</i>
                 </button>
-                <button class="voice-card voice-es" type="button" data-locale="es-ES" data-language="Spanish" data-label="Spanish · Spain" data-speak="<?= h($lesson['spanish']) ?>" data-audio-url="<?= h((string)($lessonAudio['es-ES'] ?? '')) ?>">
-                    <span class="voice-flag">🇪🇸</span><span><strong>Español</strong><small>Spanish voice</small></span><i>▶</i>
+                <button class="voice-card voice-es" type="button" data-character="pablo" data-locale="es-ES" data-language="Spanish" data-label="Pablo · Spanish" data-speak="<?= h($lesson['spanish']) ?>">
+                    <span class="voice-flag">🇪🇸</span><span><strong>Pablo</strong><small>Native Spanish</small></span><i>▶</i>
                 </button>
-                <button class="voice-card voice-ht" type="button" data-locale="ht-HT" data-language="Kreyòl" data-label="Haitian Creole" data-speak="<?= h($lesson['kreyol']) ?>" data-audio-url="<?= h((string)($lessonAudio['ht-HT'] ?? '')) ?>">
-                    <span class="voice-flag">🇭🇹</span><span><strong>Kreyòl</strong><small>Haitian voice</small></span><i>▶</i>
+                <button class="voice-card voice-ht" type="button" data-character="jazzy" data-locale="ht-HT" data-language="Kreyòl" data-label="Jazzy · Kreyòl" data-speak="<?= h($lesson['kreyol']) ?>">
+                    <span class="voice-flag">🇭🇹</span><span><strong>Jazzy</strong><small>Haitian Kreyòl</small></span><i>▶</i>
                 </button>
-                <button class="voice-card voice-jm" type="button" data-locale="en-JM" data-language="Patois" data-label="Jamaican Patois" data-speak="<?= h($lesson['patois']) ?>" data-audio-url="<?= h((string)($lessonAudio['en-JM'] ?? '')) ?>">
-                    <span class="voice-flag">🇯🇲</span><span><strong>Patois</strong><small>Jamaican voice</small></span><i>▶</i>
+                <button class="voice-card voice-jm" type="button" data-character="irie" data-locale="en-JM" data-language="Patois" data-label="Irie · Patois" data-speak="<?= h($lesson['patois']) ?>">
+                    <span class="voice-flag">🇯🇲</span><span><strong>Irie</strong><small>Jamaican Patois</small></span><i>▶</i>
                 </button>
             </div>
             <div class="voice-controls">
-                <label>Voice<select id="local-voice-select" aria-label="Available local voices"><option>Loading device voices…</option></select></label>
-                <label>Speed<input id="voice-rate" type="range" min="0.65" max="1.15" value="0.88" step="0.05"><output id="voice-rate-output">0.88×</output></label>
+                <label>Voice<select id="local-voice-select" aria-label="Available local voices"><option>ElevenLabs authentic native voices</option></select></label>
+                <label>Speed<input id="voice-rate" type="range" min="0.65" max="1.15" value="0.95" step="0.05"><output id="voice-rate-output">0.95×</output></label>
             </div>
-            <div class="voice-status" role="status" aria-live="polite">Choose a voice and tap play.</div>
-            <small>Personal testing only · Kreyòl and Patois voice demos powered by <a href="https://elevenlabs.io" rel="noopener" target="_blank">elevenlabs.io</a></small>
+            <div class="voice-status" role="status" aria-live="polite">Choose a guide and tap play.</div>
+            <small>Authentic native audio guides powered by ElevenLabs.</small>
         </section>
         <div class="culture-note"><strong>💡 Culture note:</strong> <?= h($lesson['culture_note']) ?></div>
         <div class="lesson-actions">

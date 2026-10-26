@@ -33,12 +33,12 @@ require __DIR__ . '/includes/header.php';
         </div>
         <div class="lesson-actions">
             <?php foreach ([
-                ['French', 'fr-FR', $lesson['french'] ?? '', $frenchAudioUrl],
-                ['Spanish', 'es-ES', $lesson['spanish'] ?? '', (string)($lessonAudio['es-ES'] ?? '')],
-                ['Kreyòl', 'ht-HT', $lesson['kreyol'] ?? '', (string)($lessonAudio['ht-HT'] ?? '')],
-                ['Patois', 'en-JM', $lesson['patois'] ?? '', (string)($lessonAudio['en-JM'] ?? '')],
-            ] as [$audioLabel, $audioLocale, $audioText, $audioUrl]): ?>
-                <button class="button secondary lesson-audio-button" type="button" data-label="<?= h($audioLabel) ?>" data-locale="<?= h($audioLocale) ?>" data-audio-url="<?= h($audioUrl) ?>" data-speak="<?= h($audioText) ?>">🔊 Hear <?= h($audioLabel) ?></button>
+                ['Louis · French', 'fr-FR', 'louis', $lesson['french'] ?? ''],
+                ['Pablo · Spanish', 'es-ES', 'pablo', $lesson['spanish'] ?? ''],
+                ['Jazzy · Kreyòl', 'ht-HT', 'jazzy', $lesson['kreyol'] ?? ''],
+                ['Irie · Patois', 'en-JM', 'irie', $lesson['patois'] ?? ''],
+            ] as [$audioLabel, $audioLocale, $audioCharacter, $audioText]): ?>
+                <button class="button secondary lesson-audio-button" type="button" data-label="<?= h($audioLabel) ?>" data-locale="<?= h($audioLocale) ?>" data-character="<?= h($audioCharacter) ?>" data-speak="<?= h($audioText) ?>">🔊 Hear <?= h($audioLabel) ?></button>
             <?php endforeach; ?>
         </div>
         <div class="culture-note"><strong>💡 Culture note:</strong> <?= h($lesson['culture_note'] ?? '') ?></div>
@@ -47,10 +47,26 @@ require __DIR__ . '/includes/header.php';
 </section>
 <script>
 document.querySelectorAll('.lesson-audio-button').forEach(button=>button.addEventListener('click',async function(){
- const url=button.dataset.audioUrl,text=button.dataset.speak||'',locale=button.dataset.locale||'fr-FR',label=button.dataset.label||'lesson';
- if(url){try{button.textContent='▶ Playing…';const audio=new Audio(url);audio.onended=()=>button.textContent='🔊 Hear '+label;audio.onerror=()=>button.textContent='Audio unavailable';await audio.play();return}catch(error){}}
- try{button.textContent='Loading personal-test voice…';const response=await fetch('api/voice.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,locale})});if(!response.ok)throw new Error('unavailable');const audio=new Audio(URL.createObjectURL(await response.blob()));audio.onended=()=>button.textContent='🔊 Hear '+label;await audio.play()}catch(error){button.textContent='Test voice unavailable'}
+ const text=button.dataset.speak||'',locale=button.dataset.locale||'fr-FR',label=button.dataset.label||'guide',character=button.dataset.character||'';
+ try{
+   button.textContent='▶ Playing '+label+'…';
+   const response=await fetch('api/voice.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,locale,character})});
+   if(!response.ok)throw new Error('unavailable');
+   const audio=new Audio(URL.createObjectURL(await response.blob()));
+   audio.onended=()=>button.textContent='🔊 Hear '+label;
+   await audio.play();
+ }catch(error){
+   if('speechSynthesis' in window){
+     const u=new SpeechSynthesisUtterance(text);
+     u.lang=locale;
+     u.rate=0.88;
+     u.onend=()=>button.textContent='🔊 Hear '+label;
+     window.speechSynthesis.speak(u);
+   } else {
+     button.textContent='Audio unavailable';
+   }
+ }
 }));
 </script>
-<p><small>Personal testing only · Kreyòl and Patois voice demos powered by <a href="https://elevenlabs.io" rel="noopener" target="_blank">elevenlabs.io</a></small></p>
+<p><small>Authentic native audio guides powered by ElevenLabs.</small></p>
 <?php require __DIR__ . '/includes/footer.php'; ?>
