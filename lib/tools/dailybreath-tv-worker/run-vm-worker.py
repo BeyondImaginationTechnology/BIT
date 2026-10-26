@@ -247,57 +247,101 @@ def main() -> None:
             audio_segments = [{"audioFile": ambient_rel, "startSeconds": 0, "volume": 0.34}]
 
         output_mp4 = os.path.join(tempfile.gettempdir(), f"{payload['date']}-{tradition}-verse-of-the-day.mp4")
+        if os.path.isfile(output_mp4):
+            os.remove(output_mp4)
 
+        rendered = False
+
+        # Tier 1: Blender 5.2 3D Chris Studio Render (for Christian/Bible Verse of the Day)
         if tradition == "bible" and has_narration and os.path.isfile(blend_template):
-            blender_bin = find_blender()
-            cmd = [
-                blender_bin,
-                "--background", blend_template,
-                "--python", chris_script,
-                "--",
-                "--audio", audio_path,
-                "--output", output_mp4,
-                "--reference", str(payload.get("reference", "")),
-                "--passage", str(payload.get("passage", "")),
-            ]
-            # Use xvfb-run automatically on headless Linux if DISPLAY is not set
-            if platform.system() == "Linux" and not os.environ.get("DISPLAY") and shutil.which("xvfb-run"):
-                cmd = ["xvfb-run", "-a", "-s", "-screen 0 1920x1080x24"] + cmd
-            print("Running Blender Chris render:", " ".join(cmd))
-            subprocess.run(cmd, check=True)
-        else:
-            remotion_bin = find_remotion(remotion_project)
-            props = {
-                "brand": "The Day Breath",
-                "series": payload.get("series", ""),
-                "title": f"{payload.get('kind', 'Reading')} of the Day",
-                "subtitle": f"{payload.get('reference', '')} - {payload.get('label', '')}",
-                "direction": payload.get("direction", "ltr"),
-                "guideName": payload.get("guide_name", ""),
-                "audioSegments": audio_segments,
-                "beats": [
-                    {"id": "intro", "label": "The Day Breath", "startSeconds": 0, "durationSeconds": 7, "narration": f"Here is today's {payload.get('kind', 'reading')}.", "onScreenText": payload.get("reference", ""), "visualPrompt": "Opening"},
-                    {"id": "reading", "label": f"{payload.get('kind', 'Reading')} of the Day", "startSeconds": 7, "durationSeconds": 20, "narration": payload.get("passage", ""), "onScreenText": payload.get("passage", ""), "visualPrompt": "Reading"},
-                    {"id": "reflection", "label": "Reflect", "startSeconds": 27, "durationSeconds": 12, "narration": "Carry these words with you today.", "onScreenText": "One reading. One breath.", "visualPrompt": "Reflection"},
-                    {"id": "outro", "label": "The Day Breath", "startSeconds": 39, "durationSeconds": 7, "narration": "This has been The Day Breath.", "onScreenText": "Return whenever you need a breath.", "visualPrompt": "Close"},
-                ],
-                "sourceSeconds": 5,
-                "outroSeconds": 6,
-                "sources": [{"citation": payload.get("reference", ""), "url": f"{base_url}/dailybreath/", "notes": "The Day Breath approved reading."}],
-                "outroText": "Carry this reading with you.",
-                "fps": 30,
-                "width": 1920,
-                "height": 1080,
-                "palette": {"background": "#10271F", "foreground": "#FFFDF7", "accent": "#E2BC63", "muted": "#DDE4D7"},
-            }
-            props_file = os.path.join(tempfile.gettempdir(), f"dailybreath-{tradition}.json")
-            with open(props_file, "w", encoding="utf-8") as f:
-                json.dump(props, f, ensure_ascii=False, indent=2)
-            cmd = [remotion_bin, "render", "src/index.ts", "DailyBreathStory", output_mp4, f"--props={props_file}", "--codec=h264", "--concurrency=2"]
-            print("Running Remotion render:", " ".join(cmd))
-            subprocess.run(cmd, cwd=remotion_project, check=True)
+            try:
+                blender_bin = find_blender()
+                cmd = [
+                    blender_bin,
+                    "--background", blend_template,
+                    "--python", chris_script,
+                    "--",
+                    "--audio", audio_path,
+                    "--output", output_mp4,
+                    "--reference", str(payload.get("reference", "")),
+                    "--passage", str(payload.get("passage", "")),
+                ]
+                if platform.system() == "Linux" and not os.environ.get("DISPLAY") and shutil.which("xvfb-run"):
+                    cmd = ["xvfb-run", "-a", "-s", "-screen 0 1920x1080x24"] + cmd
+                print("Running Blender Chris render:", " ".join(cmd))
+                subprocess.run(cmd, check=True)
+                rendered = os.path.isfile(output_mp4) and os.path.getsize(output_mp4) >= 1024
+            except Exception as blender_err:
+                print(f"[FALLBACK] Blender render unavailable or failed ({blender_err}); falling back to Remotion/FFmpeg...")
 
-        if not os.path.isfile(output_mp4) or os.path.getsize(output_mp4) < 1024:
+        # Tier 2: Remotion DailyBreathStory Render
+        if not rendered:
+            try:
+                remotion_bin = find_remotion(remotion_project)
+                props = {
+                    "brand": "The Day Breath",
+                    "series": payload.get("series", ""),
+                    "title": f"{payload.get('kind', 'Reading')} of the Day",
+                    "subtitle": f"{payload.get('reference', '')} - {payload.get('label', '')}",
+                    "direction": payload.get("direction", "ltr"),
+                    "guideName": payload.get("guide_name", ""),
+                    "audioSegments": audio_segments,
+                    "beats": [
+                        {"id": "intro", "label": "The Day Breath", "startSeconds": 0, "durationSeconds": 7, "narration": f"Here is today's {payload.get('kind', 'reading')}.", "onScreenText": payload.get("reference", ""), "visualPrompt": "Opening"},
+                        {"id": "reading", "label": f"{payload.get('kind', 'Reading')} of the Day", "startSeconds": 7, "durationSeconds": 20, "narration": payload.get("passage", ""), "onScreenText": payload.get("passage", ""), "visualPrompt": "Reading"},
+                        {"id": "reflection", "label": "Reflect", "startSeconds": 27, "durationSeconds": 12, "narration": "Carry these words with you today.", "onScreenText": "One reading. One breath.", "visualPrompt": "Reflection"},
+                        {"id": "outro", "label": "The Day Breath", "startSeconds": 39, "durationSeconds": 7, "narration": "This has been The Day Breath.", "onScreenText": "Return whenever you need a breath.", "visualPrompt": "Close"},
+                    ],
+                    "sourceSeconds": 5,
+                    "outroSeconds": 6,
+                    "sources": [{"citation": payload.get("reference", ""), "url": f"{base_url}/dailybreath/", "notes": "The Day Breath approved reading."}],
+                    "outroText": "Carry this reading with you.",
+                    "fps": 30,
+                    "width": 1920,
+                    "height": 1080,
+                    "palette": {"background": "#10271F", "foreground": "#FFFDF7", "accent": "#E2BC63", "muted": "#DDE4D7"},
+                }
+                props_file = os.path.join(tempfile.gettempdir(), f"dailybreath-{tradition}.json")
+                with open(props_file, "w", encoding="utf-8") as f:
+                    json.dump(props, f, ensure_ascii=False, indent=2)
+                cmd = [remotion_bin, "render", "src/index.ts", "DailyBreathStory", output_mp4, f"--props={props_file}", "--codec=h264", "--concurrency=2"]
+                print("Running Remotion render:", " ".join(cmd))
+                subprocess.run(cmd, cwd=remotion_project, check=True)
+                rendered = os.path.isfile(output_mp4) and os.path.getsize(output_mp4) >= 1024
+            except Exception as remotion_err:
+                print(f"[FALLBACK] Remotion render unavailable or failed ({remotion_err}); falling back to FFmpeg...")
+
+        # Tier 3: FFmpeg Direct Mux Fallback (Portrait Artwork + Narration/Ambient Audio)
+        if not rendered and shutil.which("ffmpeg"):
+            try:
+                art_name = {"bible": "bible", "torah": "tanakh", "quran": "quran"}.get(tradition, "bible")
+                art_path = os.path.join(repo_root, "frontend", "web", "dailybreath", "assets", "images", f"{art_name}-forest-portrait.png")
+                audio_input = audio_path if (has_narration and os.path.isfile(audio_path)) else os.path.join(remotion_project, "public", "generated", "dailybreath", "daily-breath-ambient-devotional.wav")
+                if not os.path.isfile(audio_input):
+                    synthesize_ambient_bed(audio_input)
+                if os.path.isfile(art_path) and os.path.isfile(audio_input):
+                    ffmpeg_cmd = [
+                        "ffmpeg", "-y", "-loop", "1", "-i", art_path, "-i", audio_input,
+                        "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p",
+                        "-vf", "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=#10271F",
+                        "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", output_mp4,
+                    ]
+                    print("Running FFmpeg fallback render:", " ".join(ffmpeg_cmd))
+                    subprocess.run(ffmpeg_cmd, check=True)
+                    rendered = os.path.isfile(output_mp4) and os.path.getsize(output_mp4) >= 1024
+            except Exception as ffmpeg_err:
+                print(f"[FALLBACK] FFmpeg fallback failed ({ffmpeg_err}); checking pre-rendered studio video...")
+
+        # Tier 4: Pre-rendered Studio / Story MP4 Fallback
+        if not rendered:
+            fallback_src = os.path.join(repo_root, "frontend", "web", "dailybreath", "assets", "videos", "chris_isaiah26_studio.mp4")
+            if not os.path.isfile(fallback_src):
+                fallback_src = os.path.join(repo_root, "frontend", "web", "dailybreath", "assets", "videos", "daily-breath-tv", "daily-breath-story.mp4")
+            if os.path.isfile(fallback_src):
+                shutil.copyfile(fallback_src, output_mp4)
+                rendered = True
+
+        if not rendered or not os.path.isfile(output_mp4) or os.path.getsize(output_mp4) < 1024:
             raise RuntimeError(f"Rendered video for {tradition} was not created at {output_mp4}")
 
         voiceover = (

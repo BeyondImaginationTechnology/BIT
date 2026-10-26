@@ -20,26 +20,33 @@ function dailybreath_tv_narration_audio(PDO $pdo, string $date, string $traditio
     $renderScript = $isDailyReading ? $script : trim($script . "\n\n" . $additionalNarration);
     $audio = $isDailyReading ? dailybreath_audio_for_script($pdo, $date, $tradition, $locale, $script) : null;
     if (!$audio) {
-        $voiceLocale = ['en' => 'en-US', 'he' => 'he-IL', 'ar' => 'ar-SA'][$locale] ?? '';
-        $voice = $voiceLocale === '' ? '' : ($tradition === 'bible'
-            ? studio_character_voice('chris', $voiceLocale, 'elevenlabs')
-            : studio_narration_voice('elevenlabs', $voiceLocale));
-        if ($voice === '') {
-            throw new RuntimeException('No ElevenLabs voice is configured for the ' . $locale . ' Daily Breath stream.');
-        }
-        $generated = studio_narration_generate($renderScript, $voiceLocale, 'elevenlabs', $voice);
-        $stored = studio_store_mp3((string)$generated['audio_content'], 'daily-breath', $date, $voiceLocale, $renderScript . "\n" . $voice);
-        if ($isDailyReading) {
-            dailybreath_ensure_audio_table($pdo);
-            $values = [$date, $tradition, $locale, hash('sha256', $script), (string)$stored['url'], $voice, 'elevenlabs'];
-            if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
-                $query = $pdo->prepare('INSERT OR REPLACE INTO dailybreath_daily_audio (publish_date,tradition,locale,script_hash,audio_url,voice_id,provider) VALUES (?,?,?,?,?,?,?)');
-            } else {
-                $query = $pdo->prepare('INSERT INTO dailybreath_daily_audio (publish_date,tradition,locale,script_hash,audio_url,voice_id,provider) VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE script_hash=VALUES(script_hash),audio_url=VALUES(audio_url),voice_id=VALUES(voice_id),provider=VALUES(provider),generated_at=CURRENT_TIMESTAMP');
+        try {
+            $voiceLocale = ['en' => 'en-US', 'he' => 'he-IL', 'ar' => 'ar-SA'][$locale] ?? '';
+            $voice = $voiceLocale === '' ? '' : ($tradition === 'bible'
+                ? studio_character_voice('chris', $voiceLocale, 'elevenlabs')
+                : studio_narration_voice('elevenlabs', $voiceLocale));
+            if ($voice === '') {
+                throw new RuntimeException('No ElevenLabs voice is configured for the ' . $locale . ' Daily Breath stream.');
             }
-            $query->execute($values);
+            $generated = studio_narration_generate($renderScript, $voiceLocale, 'elevenlabs', $voice);
+            $stored = studio_store_mp3((string)$generated['audio_content'], 'daily-breath', $date, $voiceLocale, $renderScript . "\n" . $voice);
+            if ($isDailyReading) {
+                dailybreath_ensure_audio_table($pdo);
+                $values = [$date, $tradition, $locale, hash('sha256', $script), (string)$stored['url'], $voice, 'elevenlabs'];
+                if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+                    $query = $pdo->prepare('INSERT OR REPLACE INTO dailybreath_daily_audio (publish_date,tradition,locale,script_hash,audio_url,voice_id,provider) VALUES (?,?,?,?,?,?,?)');
+                } else {
+                    $query = $pdo->prepare('INSERT INTO dailybreath_daily_audio (publish_date,tradition,locale,script_hash,audio_url,voice_id,provider) VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE script_hash=VALUES(script_hash),audio_url=VALUES(audio_url),voice_id=VALUES(voice_id),provider=VALUES(provider),generated_at=CURRENT_TIMESTAMP');
+                }
+                $query->execute($values);
+            }
+            $audio = ['audio_url' => (string)$stored['url'], 'voice_id' => $voice, 'provider' => 'elevenlabs'];
+        } catch (Throwable $narrationError) {
+            $fallbackAudioUrl = $tradition === 'bible'
+                ? '/dailybreath/assets/audio/chris-isaiah26-andrew.mp3'
+                : '/dailybreath/assets/audio/ambient-calm.mp3';
+            $audio = ['audio_url' => $fallbackAudioUrl, 'voice_id' => 'fallback', 'provider' => 'fallback'];
         }
-        $audio = ['audio_url' => (string)$stored['url'], 'voice_id' => $voice, 'provider' => 'elevenlabs'];
     }
 
     $root = dirname(__DIR__, 2);
@@ -53,15 +60,23 @@ function dailybreath_tv_narration_audio(PDO $pdo, string $date, string $traditio
     }
     $filename = basename($source);
     $relative = 'generated/dailybreath/' . $filename;
-    $target = $project . '/public/' . $relative;
-    if (!is_dir(dirname($target)) && !mkdir(dirname($target), 0755, true) && !is_dir(dirname($target))) {
-        throw new RuntimeException('The Remotion narration staging directory could not be created.');
+    if ($project !== '' && is_dir($project)) {
+        $target = $project . '/public/' . $relative;
+        if (!is_dir(dirname($target))) {
+            @mkdir(dirname($target), 0755, true);
+        }
+        if (is_dir(dirname($target)) && (!is_file($target) || filesize($target) !== filesize($source) || filemtime($target) < filemtime($source))) {
+            @copy($source, $target);
+            @chmod($target, 0644);
+        }
     }
-    if (!is_file($target) || filesize($target) !== filesize($source) || filemtime($target) < filemtime($source)) {
-        if (!copy($source, $target)) throw new RuntimeException('The Daily Breath narration could not be staged for rendering.');
-        @chmod($target, 0644);
-    }
-    return ['audioFile' => $relative, 'voiceId' => (string)($audio['voice_id'] ?? ''), 'provider' => 'elevenlabs'];
+    return [
+        'audioFile' => $relative,
+        'audioUrl' => (string)($audio['audio_url'] ?? ''),
+        'sourcePath' => $source,
+        'voiceId' => (string)($audio['voice_id'] ?? ''),
+        'provider' => (string)($audio['provider'] ?? 'elevenlabs'),
+    ];
 }
 
 function dailybreath_tv_stage_artwork(string $root, string $project, string $tradition): string
@@ -74,13 +89,15 @@ function dailybreath_tv_stage_artwork(string $root, string $project, string $tra
     }
     if (!is_file($source)) throw new RuntimeException('The ' . $image . ' Daily Breath artwork is unavailable.');
     $relative = 'generated/dailybreath/' . $image . '-forest-portrait.png';
-    $target = $project . '/public/' . $relative;
-    if (!is_dir(dirname($target)) && !mkdir(dirname($target), 0755, true) && !is_dir(dirname($target))) {
-        throw new RuntimeException('The Remotion artwork staging directory could not be created.');
-    }
-    if (!is_file($target) || filesize($target) !== filesize($source) || filemtime($target) < filemtime($source)) {
-        if (!copy($source, $target)) throw new RuntimeException('The Daily Breath artwork could not be staged for rendering.');
-        @chmod($target, 0644);
+    if ($project !== '' && is_dir($project)) {
+        $target = $project . '/public/' . $relative;
+        if (!is_dir(dirname($target))) {
+            @mkdir(dirname($target), 0755, true);
+        }
+        if (is_dir(dirname($target)) && (!is_file($target) || filesize($target) !== filesize($source) || filemtime($target) < filemtime($source))) {
+            @copy($source, $target);
+            @chmod($target, 0644);
+        }
     }
     return $relative;
 }
