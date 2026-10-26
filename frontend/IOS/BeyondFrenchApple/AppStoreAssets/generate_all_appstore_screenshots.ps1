@@ -24,6 +24,24 @@ $devices = @(
         PhoneH = 1950
     },
     @{
+        Name = "iPhone-6.3"
+        Width = 1206
+        Height = 2622
+        PhoneX = 135
+        PhoneY = 690
+        PhoneW = 936
+        PhoneH = 1820
+    },
+    @{
+        Name = "iPhone-6.1"
+        Width = 1179
+        Height = 2556
+        PhoneX = 130
+        PhoneY = 675
+        PhoneW = 919
+        PhoneH = 1780
+    },
+    @{
         Name = "iPhone-6.5-1284"
         Width = 1284
         Height = 2778
