@@ -241,7 +241,7 @@
   </style>
 
   <script type="module" crossorigin="anonymous">
-    import RFB from './core/rfb.js';
+    import RFB from 'https://cdn.jsdelivr.net/npm/@novnc/novnc/core/rfb.js';
 
     let rfb = null;
     let desktopName = 'BIT OS Cloud';
@@ -342,6 +342,12 @@
       rfb.resizeSession = false;
       rfb.viewOnly = false;
       rfb.focusOnClick = true;
+
+      setTimeout(() => {
+        if (!rfb || loadingScreen.classList.contains('hidden')) return;
+        statusText.textContent = 'Connection Taking Longer Than Expected';
+        statusDetail.innerHTML = 'Connecting to Google Cloud VM (Direct VPC)...<br><button class="btn" style="margin-top:14px;" onclick="location.reload()">Retry Connection</button>';
+      }, 12000);
     } catch (err) {
       statusText.textContent = 'Connection Error';
       statusDetail.textContent = err.message || 'Failed to initialize RFB client.';
