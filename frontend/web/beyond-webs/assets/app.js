@@ -3,11 +3,16 @@
   const flavourButtons = [...document.querySelectorAll('.flavour')];
   const planButtons = [...document.querySelectorAll('.plan')];
   const modeButtons = [...document.querySelectorAll('.mode')];
-  const requestButton = $('#startSeat');
+  const requestButton = $('#startSeat') || $('#saveSeatBtn');
   const csrf = document.body.dataset.requestToken;
   const state = { flavour: 'Home', plan: 'Standard', work_mode: 'developer' };
   const modeNames = { developer: 'Linux developer workstation', creative: 'Linux creator workstation', gaming: 'Linux game launcher' };
   let savedRequest = null;
+
+  const setText = (selector, value) => {
+    const element = typeof selector === 'string' ? $(selector) : selector;
+    if (element) element.textContent = value ?? '';
+  };
 
   const select = (buttons, key, value) => {
     const button = buttons.find((item) => item.dataset[key] === value);
@@ -31,44 +36,53 @@
     const available = Boolean(request);
     setHidden('#sessionControls', !available);
     if (!available) return;
-    $('#accountStatus').textContent = request.status === 'requested' ? 'Request saved'
+    setText('#accountStatus', request.status === 'requested' ? 'Request saved'
       : request.status === 'running' ? 'VPS session running'
         : request.status === 'stopped' ? 'VPS session stopped'
-          : request.status.charAt(0).toUpperCase() + request.status.slice(1);
-    $('#accountAccess').textContent = request.session_access_ready ? 'Ready · protected noVNC' : 'noVNC · pending session';
-    $('#accountRate').textContent = request.hourly_rate || 'Not configured';
+          : request.status.charAt(0).toUpperCase() + request.status.slice(1));
+    setText('#accountAccess', request.session_access_ready ? 'Ready · protected noVNC' : 'noVNC · pending session');
+    setText('#accountRate', request.hourly_rate || 'Not configured');
     const seconds = Number(request.usage_seconds_estimate || 0);
-    $('#accountUsage').textContent = seconds > 0 ? `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m` : 'Not started';
+    setText('#accountUsage', seconds > 0 ? `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m` : 'Not started');
     const hours = Number(request.billable_hours_estimate || 0);
-    $('#accountEstimate').textContent = hours ? `${hours} billed hour${hours === 1 ? '' : 's'} at ${request.hourly_rate || 'rate unavailable'} · estimate` : 'No usage yet';
-    $('#sessionMessage').textContent = '';
+    setText('#accountEstimate', hours ? `${hours} billed hour${hours === 1 ? '' : 's'} at ${request.hourly_rate || 'rate unavailable'} · estimate` : 'No usage yet');
+    setText('#sessionMessage', '');
     const accepted = Boolean(request.start_enabled && request.hourly_rate);
     setHidden('#startVps', !(request.status === 'requested' && accepted));
     setHidden('#resumeVps', !(request.status === 'stopped' && accepted));
     setHidden('#openDesktop', !(request.status === 'running' && request.session_access_ready));
     setHidden('#stopVps', request.status !== 'running');
     if (request.status === 'requested' && !accepted) {
-      $('#sessionMessage').textContent = 'Session start is disabled until provisioning, customer billing, and a confirmed hourly rate are configured.';
+      setText('#sessionMessage', 'Session start is disabled until provisioning, customer billing, and a confirmed hourly rate are configured.');
     } else if (request.status === 'stopped') {
-      $('#sessionMessage').textContent = 'Your VM disk is retained for the next session and may continue to incur storage charges.';
+      setText('#sessionMessage', 'Your VM disk is retained for the next session and may continue to incur storage charges.');
     } else if (request.status === 'provisioning') {
-      $('#sessionMessage').textContent = 'Google Cloud is preparing your VM.';
+      setText('#sessionMessage', 'Google Cloud is preparing your VM.');
     } else if (request.status === 'running') {
-      $('#sessionMessage').textContent = `The VM automatically stops after its ${Math.round(Number(request.session_runtime_seconds || 14400) / 3600)} hour session limit.`;
+      setText('#sessionMessage', `The VM automatically stops after its ${Math.round(Number(request.session_runtime_seconds || 14400) / 3600)} hour session limit.`);
     }
   };
 
   const render = () => {
     const flavour = flavourButtons.find((item) => item.dataset.flavour === state.flavour);
-    const plan = planButtons.find((item) => item.dataset.plan === state.plan);
-    if (!flavour || !plan || !modeNames[state.work_mode]) return;
-    $('#chosenFlavour').textContent = $('#previewFlavour').textContent = state.flavour;
-    $('#chosenPlan').textContent = $('#previewPlan').textContent = state.plan;
-    $('#chosenMode').textContent = modeNames[state.work_mode];
-    $('#flavourDescription').textContent = flavour.dataset.desc;
-    for (const key of ['ram', 'cpu', 'gpu', 'storage']) {
-      $('#' + key).textContent = $('#preview' + key[0].toUpperCase() + key.slice(1)).textContent = plan.dataset[key];
+    const plan = planButtons.find((item) => item.dataset.plan === state.plan) || planButtons[0];
+    if (!flavour) return;
+
+    setText('#chosenFlavour', state.flavour);
+    setText('#previewFlavour', state.flavour);
+    setText('#currentFlavourTitle', state.flavour);
+    setText('#chosenPlan', state.plan);
+    setText('#previewPlan', state.plan);
+    if (modeNames[state.work_mode]) setText('#chosenMode', modeNames[state.work_mode]);
+    if (flavour.dataset.desc) setText('#flavourDescription', flavour.dataset.desc);
+
+    if (plan) {
+      for (const key of ['ram', 'cpu', 'gpu', 'storage']) {
+        setText('#' + key, plan.dataset[key]);
+        setText('#preview' + key[0].toUpperCase() + key.slice(1), plan.dataset[key]);
+      }
     }
+
     if (requestButton) {
       const editable = !savedRequest || ['requested', 'stopped'].includes(savedRequest.status);
       const unchanged = savedRequest && editable && savedRequest.flavour === state.flavour && savedRequest.plan === state.plan && savedRequest.work_mode === state.work_mode;
@@ -77,7 +91,7 @@
       requestButton.innerHTML = locked ? 'Stop session to reconfigure <span>✓</span>'
         : unchanged ? 'Request saved <span>✓</span>'
           : savedRequest ? 'Update session request <span>→</span>' : 'Save session request <span>→</span>';
-      $('#seatState').textContent = unchanged ? 'REQUEST SAVED' : savedRequest?.status === 'running' ? 'SESSION RUNNING' : 'READY TO REQUEST';
+      setText('#seatState', unchanged ? 'REQUEST SAVED' : savedRequest?.status === 'running' ? 'SESSION RUNNING' : 'READY TO REQUEST');
     }
     renderControls(savedRequest);
     remember();
@@ -86,11 +100,11 @@
   const showRequest = (request) => {
     savedRequest = request;
     if (!request) {
-      $('#accountStatus').textContent = 'No request yet';
-      $('#accountDetails').textContent = 'Choose a BIT OS flavour and machine profile, then save your request.';
-      $('#accountId').textContent = '—';
-      $('#accountDate').textContent = '—';
-      $('#previewState').textContent = 'NOT REQUESTED';
+      setText('#accountStatus', 'No request yet');
+      setText('#accountDetails', 'Choose a BIT OS flavour and machine profile, then save your request.');
+      setText('#accountId', '—');
+      setText('#accountDate', '—');
+      setText('#previewState', 'NOT REQUESTED');
       render();
       return;
     }
@@ -98,11 +112,11 @@
     select(planButtons, 'plan', request.plan);
     state.work_mode = modeNames[request.work_mode] ? request.work_mode : 'developer';
     select(modeButtons, 'mode', state.work_mode);
-    $('#accountDetails').textContent = `${request.flavour} · ${request.plan} · ${modeNames[state.work_mode]}.`;
-    $('#accountId').textContent = request.request_id;
+    setText('#accountDetails', `${request.flavour} · ${request.plan} · ${modeNames[state.work_mode]}.`);
+    setText('#accountId', request.request_id);
     const date = new Date(request.requested_at.replace(' ', 'T') + 'Z');
-    $('#accountDate').textContent = Number.isNaN(date.getTime()) ? request.requested_at : date.toLocaleString();
-    $('#previewState').textContent = request.status === 'running' ? 'SESSION RUNNING' : request.status.toUpperCase();
+    setText('#accountDate', Number.isNaN(date.getTime()) ? request.requested_at : date.toLocaleString());
+    setText('#previewState', request.status === 'running' ? 'SESSION RUNNING' : request.status.toUpperCase());
     render();
   };
 
@@ -127,12 +141,9 @@
     if (badge) {
       badge.classList.toggle('connected', isConn);
     }
-    const statusText = $('#vpnStatusText');
-    if (statusText) statusText.textContent = isConn ? 'CONNECTED' : 'DISCONNECTED';
-    const vip = $('#vpnVirtualIp');
-    if (vip && vpn.virtual_ip) vip.textContent = `${vpn.virtual_ip} / 20`;
-    const ping = $('#vpnPingText');
-    if (ping && vpn.ping_ms) ping.textContent = `${vpn.ping_ms} ms latency`;
+    setText('#vpnStatusText', isConn ? 'CONNECTED' : 'DISCONNECTED');
+    if (vpn.virtual_ip) setText('#vpnVirtualIp', `${vpn.virtual_ip} / 20`);
+    if (vpn.ping_ms) setText('#vpnPingText', `${vpn.ping_ms} ms latency`);
 
     const toggleBtn = $('#toggleVpnBtn');
     if (toggleBtn) {
@@ -159,23 +170,13 @@
       fluid.className = `battery-fluid battery-${color}`;
     }
 
-    const eyes = $('#mascotEyes');
-    if (eyes) eyes.textContent = expression;
+    setText('#mascotEyes', expression);
+    setText('#mascotPercent', `${percent}%`);
+    if (bot.name) setText('#mascotBotName', bot.name);
+    setText('#mascotMood', `Status: ${color === 'green' ? 'Energetic & Ready for Tax Setup' : color === 'amber' ? 'Processing Tax Accounts & Filings' : 'Battery Depleted - Needs Recharge!'}`);
 
-    const pctLabel = $('#mascotPercent');
-    if (pctLabel) pctLabel.textContent = `${percent}%`;
-
-    const nameLabel = $('#mascotBotName');
-    if (nameLabel && bot.name) nameLabel.textContent = bot.name;
-
-    const moodLabel = $('#mascotMood');
-    if (moodLabel) {
-      moodLabel.textContent = `Status: ${color === 'green' ? 'Energetic & Ready for Tax Setup' : color === 'amber' ? 'Processing Tax Accounts & Filings' : 'Battery Depleted - Needs Recharge!'}`;
-    }
-
-    const hoursLabel = $('#mascotHours');
-    if (hoursLabel && bot.battery_hours_remaining !== undefined) {
-      hoursLabel.textContent = Number(bot.battery_hours_remaining).toFixed(1);
+    if (bot.battery_hours_remaining !== undefined) {
+      setText('#mascotHours', Number(bot.battery_hours_remaining).toFixed(1));
     }
 
     const mode = bot.power_mode || 'balanced';
@@ -186,8 +187,7 @@
 
   flavourButtons.forEach((button) => button.addEventListener('click', () => {
     select(flavourButtons, 'flavour', button.dataset.flavour);
-    const title = $('#currentFlavourTitle');
-    if (title) title.textContent = state.flavour;
+    setText('#currentFlavourTitle', state.flavour);
     render();
   }));
   planButtons.forEach((button) => button.addEventListener('click', () => {
@@ -211,18 +211,18 @@
   } catch (_) { /* Use the default configuration. */ }
   render();
 
-  if (!requestButton || !csrf) return;
+  // Load initial session state in background (non-blocking)
   fetch('api/session.php', { credentials: 'same-origin', cache: 'no-store' })
     .then(async (response) => {
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Could not load your request.');
-      showRequest(data.request);
+      if (!response.ok) return;
+      if (data.request) showRequest(data.request);
       if (data.vpn) renderVpn(data.vpn);
       if (data.bot_agent) renderBot(data.bot_agent);
     })
     .catch((error) => {
-      $('#accountStatus').textContent = 'Request status unavailable';
-      $('#accountDetails').textContent = error.message;
+      setText('#accountStatus', 'Request status unavailable');
+      setText('#accountDetails', error.message);
     });
 
   // VPN section event handlers
@@ -316,14 +316,14 @@
     });
   });
 
-  requestButton.addEventListener('click', async () => {
+  requestButton?.addEventListener('click', async () => {
     requestButton.disabled = true;
-    $('#requestMessage').textContent = 'Saving your request…';
+    setText('#requestMessage', 'Saving your request…');
     try {
       await postAction('save', { flavour: state.flavour, plan: state.plan, work_mode: state.work_mode });
-      $('#requestMessage').textContent = 'Saved to your Beyond ID. No machine or usage starts yet.';
+      setText('#requestMessage', 'Saved to your Beyond ID. No machine or usage starts yet.');
     } catch (error) {
-      $('#requestMessage').textContent = error.message;
+      setText('#requestMessage', error.message);
       requestButton.disabled = false;
     }
   });
@@ -331,9 +331,9 @@
   const startSession = async (button) => {
     if (!savedRequest?.hourly_rate || !window.confirm(`Start this VPS session at ${savedRequest.hourly_rate}? Compute usage is metered by the hour. The SSD can continue to incur storage charges after the VM stops.`)) return;
     button.disabled = true;
-    $('#sessionMessage').textContent = 'Starting your VPS session…';
+    setText('#sessionMessage', 'Starting your VPS session…');
     try { await postAction('start', { accept_rate: savedRequest.hourly_rate }); }
-    catch (error) { $('#sessionMessage').textContent = error.message; }
+    catch (error) { setText('#sessionMessage', error.message); }
     finally { button.disabled = false; }
   };
   $('#startVps')?.addEventListener('click', (event) => startSession(event.currentTarget));
@@ -341,18 +341,23 @@
   $('#stopVps')?.addEventListener('click', async (event) => {
     if (!window.confirm('Stop your VPS session now? Its SSD data is retained and may continue to incur storage charges.')) return;
     event.currentTarget.disabled = true;
-    $('#sessionMessage').textContent = 'Stopping your VPS session…';
+    setText('#sessionMessage', 'Stopping your VPS session…');
     try { await postAction('stop'); }
-    catch (error) { $('#sessionMessage').textContent = error.message; }
+    catch (error) { setText('#sessionMessage', error.message); }
     finally { event.currentTarget.disabled = false; }
   });
+
   // Unified 1-Click Desktop Launcher
   async function launchDesktop(flavour) {
     const targetFlavour = flavour || state.flavour || 'Home';
+    const feedback = $('#quickLaunchMessage') || $('#requestMessage');
+    if (feedback) feedback.textContent = `🚀 Launching BIT OS ${targetFlavour} Cloud Desktop...`;
+
     const windowName = `BeyondWebs_${Date.now()}`;
     const desktopWindow = window.open('about:blank', windowName);
     if (!desktopWindow) {
       alert('Please allow pop-ups to open the BIT OS Cloud Desktop.');
+      if (feedback) feedback.textContent = 'Pop-up blocked. Please allow pop-ups for this site.';
       return;
     }
     desktopWindow.document.title = `Connecting to BIT OS ${targetFlavour}...`;
@@ -374,6 +379,8 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not authorize desktop access.');
 
+      if (feedback) feedback.textContent = `✅ Connected! Opening ${targetFlavour} desktop...`;
+
       // POST ticket to Gateway exchange
       const form = document.createElement('form');
       form.method = 'post';
@@ -388,6 +395,7 @@
       form.submit();
       form.remove();
     } catch (error) {
+      if (feedback) feedback.textContent = `Connection failed: ${error.message}`;
       desktopWindow.document.body.innerHTML = `
         <div style="background:#080518;color:#ff6b7b;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;">
           <div style="background:#1c1328;border:1px solid rgba(255,107,123,0.4);border-radius:20px;padding:40px;max-width:440px;">
@@ -404,18 +412,8 @@
   $('#quickLaunchVpsBtn')?.addEventListener('click', () => launchDesktop(state.flavour));
   $('#directLaunchDesktopBtn')?.addEventListener('click', () => launchDesktop(state.flavour));
 
-  $('#guestLaunchVpsBtn')?.addEventListener('click', async (event) => {
-    const btn = event.currentTarget;
-    btn.disabled = true;
-    const msg = $('#requestMessage');
-    if (msg) msg.textContent = `Activating 1-click instant session for ${state.flavour}…`;
-    try {
-      await postAction('guest-signin', { flavour: state.flavour });
-      launchDesktop(state.flavour);
-    } catch (err) {
-      if (msg) msg.textContent = err.message;
-      btn.disabled = false;
-    }
+  $('#guestLaunchVpsBtn')?.addEventListener('click', (event) => {
+    launchDesktop(state.flavour);
   });
 
   // Web VPN Surfer & Mobile QR Handlers
