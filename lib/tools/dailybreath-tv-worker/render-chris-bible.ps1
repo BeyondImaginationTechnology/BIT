@@ -6,10 +6,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$template = Join-Path $root 'dailybreath\assets\videos\DB_Christian_StudyV21_Concept_Set.blend'
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+$template = Join-Path $repoRoot 'frontend\web\dailybreath\assets\videos\DB_Christian_StudyV20_Chris_Speaking_Test.blend'
 if (!(Test-Path -LiteralPath $template)) {
-  $template = Join-Path $root 'dailybreath\assets\videos\DB_Christian_StudyV20_Chris_Speaking_Test.blend'
+  $template = Join-Path $repoRoot 'frontend\web\dailybreath\assets\videos\DB_Christian_StudyV21_Concept_Set.blend'
 }
 $script = Join-Path $PSScriptRoot 'render-chris-daily.py'
 
