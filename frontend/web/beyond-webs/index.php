@@ -55,47 +55,80 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f7fb">
+  <meta name="theme-color" content="#c05621">
   <meta name="description" content="Configure an hourly VPS session on a machine with BIT OS installed. Choose your BIT OS flavour and session size with Beyond Webs.">
   <title>Beyond Webs - VPS session control</title>
   <link rel="stylesheet" href="assets/app.css?v=0.0.1">
-  <link rel="stylesheet" href="assets/overrides.css?v=0.0.7">
+  <link rel="stylesheet" href="assets/overrides.css?v=0.0.8">
 </head>
 <body data-request-token="<?= htmlspecialchars((string)($_SESSION['beyond_webs_csrf'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
   <header class="site-header wrap">
     <a class="brand" href="<?= $websOrigin !== '' ? '/' : '/beyond-webs/' ?>" aria-label="Beyond Webs home"><span class="brand-mark">B</span><span>BEYOND <b>WEBS</b><small>VPS SESSION CONTROL</small></span></a>
-    <nav aria-label="Primary navigation"><a href="#flavours">Flavours</a><a href="#plans">Session sizes</a><a href="#tools">VPS tools</a><a href="#requests">My request</a><a href="#vpn">VPN</a><a href="#bot-agent">Buy a Bot</a></nav>
+    <nav aria-label="Primary navigation">
+      <a href="#flavours">Flavours</a>
+      <a href="#plans">Session sizes</a>
+      <div class="vps-dropdown">
+        <a href="#launch" class="vps-nav-link" aria-haspopup="true">
+          <span>VPS</span><span class="vps-dropdown-arrow" aria-hidden="true">▾</span>
+        </a>
+        <div class="vps-dropdown-menu" role="menu">
+          <a href="#launch" class="vps-dropdown-item" role="menuitem">
+            <span class="vps-item-icon">☁️</span>
+            <span class="vps-item-text">
+              <strong>VPS Cloud Desktop</strong>
+              <small>Configure & launch BIT OS</small>
+            </span>
+          </a>
+          <a href="#vpn" class="vps-dropdown-item" role="menuitem">
+            <span class="vps-item-icon">🛡️</span>
+            <span class="vps-item-text">
+              <strong>Beyond VPN</strong>
+              <small>Encrypted private mesh tunnel</small>
+            </span>
+          </a>
+          <a href="#bot-agent" class="vps-dropdown-item" role="menuitem">
+            <span class="vps-item-icon">⚡</span>
+            <span class="vps-item-text">
+              <strong>AI Agents</strong>
+              <small>Jaguar Automate tax setup</small>
+            </span>
+          </a>
+        </div>
+      </div>
+      <a href="#tools">Tools</a>
+      <a href="#requests">My request</a>
+    </nav>
     <?php if ($signedIn): ?><a class="account" href="#requests"><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?> <span>↗</span></a><?php else: ?><a class="account" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID <span>↗</span></a><?php endif; ?>
   </header>
 
   <main>
     <section class="hero wrap">
       <div class="hero-copy">
-        <p class="eyebrow"><i></i> VPS SESSION CONTROL</p>
-        <h1>Configure a VPS.<br><em>Run your work.</em></h1>
-        <p class="lede">Choose a session size and BIT OS flavour, then request access to a machine with BIT OS installed. Work in your remote BIT OS desktop as if it were local.</p>
+        <p class="eyebrow"><i></i> PERSONAL CLOUD WORKSTATIONS</p>
+        <h1>Your Cloud Desktop.<br><em>Ready when you are.</em></h1>
+        <p class="lede">Select your BIT OS edition and compute specs, then launch your dedicated workstation in the browser. Powered by Beyond ID with hourly billing.</p>
         <div class="hero-actions"><a class="button primary" href="#launch">Configure a request <span>→</span></a><a class="button ghost" href="#plans">Compare session sizes</a></div>
-        <p class="identity"><span>✦</span> Sign in with Beyond ID · Hourly usage begins only when a VPS is available and started.</p>
+        <p class="identity"><span>✦</span> Flexible hourly compute · Access anytime with your Beyond ID.</p>
       </div>
       <div class="workspace-preview" aria-label="Illustrative VPS session configuration preview">
-        <div class="preview-top"><span class="lights"><i></i><i></i><i></i></span><span>BEYOND WEBS / SESSION</span><b id="previewState">NOT STARTED</b></div>
+        <div class="preview-top"><span class="lights"><i></i><i></i><i></i></span><span>BIT OS · CLOUD DESKTOP</span><b id="previewState">NOT STARTED</b></div>
         <div class="preview-body">
           <aside><strong>B</strong><span class="selected">01</span><span>02</span><span>03</span></aside>
           <section>
             <div class="terminal-line"><span>SESSION SETUP</span> / VPS</div>
-            <div class="checks"><p><b>01</b> Choose a BIT OS flavour</p><p><b>02</b> Select a session size</p><p><b>03</b> Save your request</p><p><b>04</b> Check its status</p></div>
+
             <article class="session-card">
-              <small>CONFIGURATION PREVIEW · NOT A LIVE VPS</small>
+              <small>WORKSTATION CONFIGURATION</small>
               <strong><span id="previewFlavour">Home</span> <i>·</i> <span id="previewPlan">Build</span></strong>
               <div class="resource"><span>RAM</span><b id="previewRam">32 GB</b></div>
               <div class="resource"><span>CPU</span><b id="previewCpu">8 vCPUs</b></div>
               <div class="resource"><span>GPU</span><b id="previewGpu">GPU optional by capacity</b></div>
               <div class="resource"><span>STORAGE</span><b id="previewStorage">512 GB SSD</b></div>
-              <p>Request only · No machine or charge is started here</p>
+              <p class="session-ready-pill">✦ Connected via private encrypted mesh</p>
             </article>
           </section>
         </div>
-        <div class="preview-bottom"><span>SESSION CONTROL</span><span>ILLUSTRATIVE PREVIEW</span></div>
+
       </div>
     </section>
 
