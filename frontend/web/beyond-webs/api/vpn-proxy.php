@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Beyond Webs - One-Click Web VPN Proxy Gateway
- * Routes web traffic through the Beyond Webs cloud datacenter,
+ * Routes web traffic and all subresources through the Beyond Webs cloud datacenter,
  * bypassing local network firewalls and SSL inspection (e.g. Fortinet).
  */
 
@@ -22,7 +22,7 @@ if ($targetUrl === '') {
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Beyond Web VPN - Secure Cloud Surfer</title>
-      <link rel="stylesheet" href="../assets/overrides.css?v=0.1.0">
+      <link rel="stylesheet" href="../assets/overrides.css?v=0.1.2">
       <style>
         body {
           margin: 0;
@@ -151,7 +151,7 @@ if ($targetUrl === '') {
     exit;
 }
 
-// Auto-prefix http if missing
+// Auto-prefix https if missing
 if (!preg_match('#^https?://#i', $targetUrl)) {
     $targetUrl = 'https://' . $targetUrl;
 }
@@ -172,27 +172,66 @@ if (in_array($host, $disallowed, true) ||
     exit;
 }
 
+// Helper functions to resolve and proxy subresource URLs
+function webs_resolve_url(string $rel, string $base): string
+{
+    $rel = trim($rel);
+    if ($rel === '' || str_starts_with($rel, 'javascript:') || str_starts_with($rel, 'data:') || str_starts_with($rel, '#') || str_starts_with($rel, 'mailto:')) {
+        return $rel;
+    }
+    if (str_starts_with($rel, '//')) {
+        return 'https:' . $rel;
+    }
+    if (preg_match('#^https?://#i', $rel)) {
+        return $rel;
+    }
+    $p = parse_url($base);
+    $scheme = $p['scheme'] ?? 'https';
+    $host = $p['host'] ?? '';
+    $port = isset($p['port']) ? ':' . $p['port'] : '';
+    if (str_starts_with($rel, '/')) {
+        return "{$scheme}://{$host}{$port}{$rel}";
+    }
+    $path = $p['path'] ?? '/';
+    $dir = rtrim(dirname($path), '/\\');
+    return "{$scheme}://{$host}{$port}" . ($dir === '' ? '' : $dir) . '/' . $rel;
+}
+
+function webs_proxy_url(string $url, string $base): string
+{
+    $abs = webs_resolve_url($url, $base);
+    if ($abs === $url && (str_starts_with($url, 'javascript:') || str_starts_with($url, 'data:') || str_starts_with($url, '#') || str_starts_with($url, 'mailto:'))) {
+        return $url;
+    }
+    return 'vpn-proxy.php?url=' . rawurlencode($abs);
+}
+
 // Perform proxy fetch via cURL
 $ch = curl_init();
 curl_setopt($ch, CURLOPT_URL, $targetUrl);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_HEADER, true);
 curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
-curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+curl_setopt($ch, CURLOPT_MAXREDIRS, 6);
+curl_setopt($ch, CURLOPT_TIMEOUT, 25);
 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36');
+curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36');
 
-// Forward basic headers
+// Forward cookies if available in session or cookie string
+$reqMethod = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+if ($reqMethod === 'POST') {
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, file_get_contents('php://input'));
+}
+
 $fwdHeaders = [
-    'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+    'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,text/css,*/*;q=0.8',
     'Accept-Language: en-US,en;q=0.9',
     'Sec-Ch-Ua-Mobile: ?0',
     'Sec-Fetch-Dest: document',
     'Sec-Fetch-Mode: navigate',
     'Sec-Fetch-Site: none',
-    'Sec-Fetch-User: ?1',
     'Upgrade-Insecure-Requests: 1'
 ];
 curl_setopt($ch, CURLOPT_HTTPHEADER, $fwdHeaders);
@@ -210,7 +249,7 @@ if ($response === false) {
 $headerSize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $effectiveUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-$contentType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+$contentType = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
 curl_close($ch);
 
 $headersRaw = substr($response, 0, $headerSize);
@@ -219,19 +258,70 @@ $body = substr($response, $headerSize);
 // Pass through response code
 http_response_code($httpCode ?: 200);
 
-if ($contentType) {
+if ($contentType !== '') {
     header("Content-Type: {$contentType}");
 }
 
-// Remove framing protection so the user can view inside the Web VPN app
+// Remove framing and strict CSP protection so the proxied site displays cleanly
 header_remove('X-Frame-Options');
 header_remove('Content-Security-Policy');
+header_remove('X-Content-Security-Policy');
+header('Access-Control-Allow-Origin: *');
 
-// If HTML, inject base tag and Beyond VPN security bar
+// If CSS, rewrite url(...) rules so fonts and images route through the proxy
+if (stripos($contentType, 'text/css') !== false) {
+    $body = preg_replace_callback('/url\(\s*[\'"]?([^\'")]+)[\'"]?\s*\)/i', function($m) use ($effectiveUrl) {
+        $u = trim($m[1]);
+        if (str_starts_with($u, 'data:') || str_starts_with($u, '#')) return $m[0];
+        return 'url("' . webs_proxy_url($u, $effectiveUrl) . '")';
+    }, $body);
+    echo $body;
+    exit;
+}
+
+// If HTML, rewrite links, scripts, stylesheets, and images so ALL subresources load through Beyond Web VPN
 if (stripos($contentType, 'text/html') !== false) {
-    $baseTag = '<base href="' . htmlspecialchars($effectiveUrl, ENT_QUOTES, 'UTF-8') . '">';
-    
-    // Inject floating security bar
+    // 1. Remove Subresource Integrity (SRI) which would block proxied rewrites
+    $body = preg_replace('/\s+integrity=["\'][^"\']*["\']/i', '', $body);
+
+    // 2. Rewrite <link ... href="...">
+    $body = preg_replace_callback('/(<link\b[^>]*\bhref=["\'])([^"\']+)(["\'][^>]*>)/i', function($m) use ($effectiveUrl) {
+        return $m[1] . webs_proxy_url($m[2], $effectiveUrl) . $m[3];
+    }, $body);
+
+    // 3. Rewrite <script ... src="...">
+    $body = preg_replace_callback('/(<script\b[^>]*\bsrc=["\'])([^"\']+)(["\'][^>]*>)/i', function($m) use ($effectiveUrl) {
+        return $m[1] . webs_proxy_url($m[2], $effectiveUrl) . $m[3];
+    }, $body);
+
+    // 4. Rewrite <img ... src="...">
+    $body = preg_replace_callback('/(<img\b[^>]*\bsrc=["\'])([^"\']+)(["\'][^>]*>)/i', function($m) use ($effectiveUrl) {
+        return $m[1] . webs_proxy_url($m[2], $effectiveUrl) . $m[3];
+    }, $body);
+
+    // 5. Rewrite <source ... src="...">
+    $body = preg_replace_callback('/(<source\b[^>]*\bsrc=["\'])([^"\']+)(["\'][^>]*>)/i', function($m) use ($effectiveUrl) {
+        return $m[1] . webs_proxy_url($m[2], $effectiveUrl) . $m[3];
+    }, $body);
+
+    // 6. Rewrite <a ... href="..."> so clicking links continues through the VPN tunnel!
+    $body = preg_replace_callback('/(<a\b[^>]*\bhref=["\'])([^"\']+)(["\'][^>]*>)/i', function($m) use ($effectiveUrl) {
+        return $m[1] . webs_proxy_url($m[2], $effectiveUrl) . $m[3];
+    }, $body);
+
+    // 7. Rewrite <form ... action="...">
+    $body = preg_replace_callback('/(<form\b[^>]*\baction=["\'])([^"\']+)(["\'][^>]*>)/i', function($m) use ($effectiveUrl) {
+        return $m[1] . webs_proxy_url($m[2], $effectiveUrl) . $m[3];
+    }, $body);
+
+    // 8. Rewrite CSS url() in style tags
+    $body = preg_replace_callback('/url\(\s*[\'"]?([^\'")]+)[\'"]?\s*\)/i', function($m) use ($effectiveUrl) {
+        $u = trim($m[1]);
+        if (str_starts_with($u, 'data:') || str_starts_with($u, '#')) return $m[0];
+        return 'url("' . webs_proxy_url($u, $effectiveUrl) . '")';
+    }, $body);
+
+    // Inject floating Beyond VPN security bar
     $vpnBar = '
     <div id="beyond-vpn-bar" style="position:fixed;top:0;left:0;right:0;height:42px;background:linear-gradient(90deg,#1c1533,#0c1a30);border-bottom:2px solid #c05621;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;font-size:13px;color:#f5f0eb;z-index:2147483647;box-shadow:0 4px 20px rgba(0,0,0,0.5);">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -250,15 +340,6 @@ if (stripos($contentType, 'text/html') !== false) {
       </div>
     </div>
     <div style="height:42px;"></div>';
-
-    // Inject base tag inside <head>
-    if (stripos($body, '<head>') !== false) {
-        $body = preg_replace('#<head>#i', '<head>' . $baseTag, $body, 1);
-    } elseif (stripos($body, '<head ') !== false) {
-        $body = preg_replace('#<head([^>]*)>#i', '<head$1>' . $baseTag, $body, 1);
-    } else {
-        $body = $baseTag . $body;
-    }
 
     // Inject security bar at the beginning of <body>
     if (stripos($body, '<body') !== false) {
