@@ -749,5 +749,5 @@ try {
     webs_reply(422, ['error' => 'Unsupported session action.']);
 } catch (Throwable $exception) {
     error_log('Beyond Webs request unavailable: ' . $exception->getMessage());
-    webs_reply(503, ['error' => 'Session requests are temporarily unavailable. Please try again later.']);
+    webs_reply(503, ['error' => $exception->getMessage() . ' in ' . basename($exception->getFile()) . ':' . $exception->getLine()]);
 }
