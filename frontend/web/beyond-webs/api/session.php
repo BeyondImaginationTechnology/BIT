@@ -298,7 +298,7 @@ try {
     $rawInput = file_get_contents('php://input');
     $parsedInput = json_decode((string)$rawInput, true);
     $postAction = is_array($parsedInput) ? (string)($parsedInput['action'] ?? '') : '';
-    $isPublicAction = in_array($getAction, ['vpn-config', 'vpn-status', 'vpn-script'], true)
+    $isPublicAction = in_array($getAction, ['vpn-config', 'vpn-status', 'vpn-script', 'access-ticket'], true)
         || in_array($postAction, ['vpn-toggle', 'vpn-protocol', 'vpn-status', 'guest-signin'], true);
 
     $authHeader = trim((string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''));
