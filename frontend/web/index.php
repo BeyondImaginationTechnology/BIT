@@ -251,7 +251,7 @@ if (is_file($frenchLessonsPath)) {
 </script>
 <link rel="stylesheet" href="/assets/css/bit-fonts.css?v=1.2">
 <link rel="stylesheet" href="/assets/css/stylesheet-1-31.css?v=20261025-8">
-<link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261025-8">
+<link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261025-9">
 
 
 <link rel="preload" href="/beyond-tv/assets/css/video-ads.css?v=1.0.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -444,26 +444,28 @@ html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-w
 @media(max-width:560px){body.home-page>.top{display:none}.footer a{display:flex;align-items:center;min-height:44px;margin:0}.footer h4{margin-bottom:8px}}
 .site-header{position:relative;z-index:30;min-height:76px;width:100%;max-width:1320px;margin:auto;box-sizing:border-box}@media(min-width:1081px){.site-header .nav{gap:8px!important;display:flex!important;align-items:center!important}}
 .nav-dropdown,.vps-dropdown{position:relative;display:inline-flex;align-items:center}
-/* Unified Terracotta 3D Button for ALL primary nav items (matching VPS button) */
+/* Clean transparent nav links matching the header background (not buttons) */
 .nav-dropdown .nav-trigger,
 .vps-dropdown .vps-nav-link,
 .site-header .nav > a:not(.primary) {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px !important;
-  background: linear-gradient(145deg, #c05621, #9c4215) !important;
+  gap: 5px !important;
+  background: transparent !important;
   color: #ffffff !important;
   border: 0 !important;
+  border-bottom: 0 !important;
   outline: 0 !important;
-  box-shadow: 0 4px 14px rgba(192, 86, 33, .35), inset 0 1px rgba(255, 255, 255, .25) !important;
-  font-weight: 800 !important;
-  font-size: 13px !important;
-  border-radius: 10px !important;
-  padding: 6px 12px !important;
+  box-shadow: none !important;
+  font-weight: 750 !important;
+  font-size: 13.5px !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
   text-decoration: none !important;
   white-space: nowrap !important;
   cursor: pointer !important;
-  transition: all .18s ease !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+  transition: opacity .18s ease, transform .18s ease, color .18s ease !important;
   line-height: 1.2 !important;
 }
 .nav-dropdown:hover .nav-trigger,
@@ -474,12 +476,13 @@ html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-w
 .vps-dropdown:focus-within .vps-nav-link,
 .site-header .nav > a:not(.primary):hover,
 .site-header .nav > a:not(.primary):focus-visible {
-  background: linear-gradient(145deg, #d97706, #c05621) !important;
+  background: transparent !important;
   border: 0 !important;
   outline: 0 !important;
-  box-shadow: 0 6px 20px rgba(192, 86, 33, .45), inset 0 1px rgba(255, 255, 255, .4) !important;
+  box-shadow: none !important;
   transform: translateY(-1px) !important;
-  color: #ffffff !important;
+  color: #fff3e0 !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 255, 255, 0.35) !important;
 }
 .nav-arrow,.vps-dropdown-arrow{font-size:9px;line-height:1;display:inline-block;transition:transform .2s ease;opacity:.9;color:#fff!important}
 .nav-dropdown:hover .nav-arrow,.nav-dropdown:focus-within .nav-arrow,.vps-dropdown:hover .vps-dropdown-arrow,.vps-dropdown:focus-within .vps-dropdown-arrow{transform:rotate(180deg)}
