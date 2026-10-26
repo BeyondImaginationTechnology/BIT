@@ -73,7 +73,8 @@ function verifyJwt(token, secret, expectedAudience) {
   const now = Math.floor(Date.now() / 1000);
   if (claims.aud !== expectedAudience || !Number.isInteger(claims.sub) || claims.sub < 1
     || !/^[a-f0-9]{32}$/.test(claims.rid || '') || !Number.isInteger(claims.exp)
-    || claims.exp <= now || claims.exp > now + 120) throw new Error('Ticket is expired or invalid.');
+    || claims.exp <= now) throw new Error('Ticket is expired or invalid.');
+  if (expectedAudience === 'beyond-webs-gateway' && claims.exp > now + 120) throw new Error('Ticket is expired or invalid.');
   return claims;
 }
 function json(res, status, value) {
