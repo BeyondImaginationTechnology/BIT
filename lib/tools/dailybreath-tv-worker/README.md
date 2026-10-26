@@ -1,39 +1,59 @@
-# Daily Breath local TV worker
+# The Day Breath — Cloud VM & Local TV Worker
 
-Run once while signed in:
+The Daily Breath TV worker renders and publishes the three daily faith readings (**Bible** with Chris in Blender 5.2, plus **Tanakh** and **Quran** in Remotion) and uploads them to Beyond TV (`beyondimagination.co.technology`) and YouTube.
 
-```powershell
-.\setup-secret.ps1 -Token 'the-token-from-private-live-config'
-schtasks /Create /TN "Beyond Daily Breath TV" /SC DAILY /ST 05:40 /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Users\Greg\Documents\Beyond_OS\tools\dailybreath-tv-worker\run.ps1" /RL LIMITED /F
-```
+To ensure **your laptop never needs to be turned on**, the worker now supports two cloud VM execution modes in addition to local Windows execution:
 
-`worker-secret.xml` is encrypted with Windows DPAPI for the current Windows account. The server endpoint and upload endpoint require the same value from private `dailybreath.local_worker_token`.
+---
 
-## Daily Windows task
+## Option 1: GitHub Actions Cloud VM (Zero-Maintenance, $0/month)
 
-The installed **Daily Breath — Daily Readings Production** task runs each day at **8:00 PM Pacific** while Greg is signed in. It writes one timestamped log for every run in `logs/`, can run on battery, wakes the PC when Windows permits it, and starts when the next interactive session is available after a missed schedule. Each run prepares the following calendar day so the files exist before early prayer-based programming slots.
+A scheduled GitHub Actions workflow ([`.github/workflows/dailybreath-tv-worker.yml`](file:///c:/Users/Greg/Documents/BIT/.github/workflows/dailybreath-tv-worker.yml)) automatically spins up an Ubuntu Cloud VM every day at **8:00 PM Pacific (`03:00 UTC`)**, installs headless Blender 5.2 (`xvfb` + OpenGL/EGL), Node.js 20, FFmpeg, and Remotion, renders all three traditions, and uploads them to Beyond TV and YouTube.
 
-It produces three faith-specific videos:
+### Required GitHub Repository Secrets
+In **GitHub → Settings → Secrets and variables → Actions**, add:
+- `DAILYBREATH_WORKER_TOKEN`: The shared token matching `dailybreath.local_worker_token` in your server's private live config.
+- `YOUTUBE_CLIENT_ID` *(optional)*: OAuth Client ID for private YouTube uploads.
+- `YOUTUBE_CLIENT_SECRET` *(optional)*: OAuth Client Secret.
+- `YOUTUBE_REFRESH_TOKEN` *(optional)*: OAuth Refresh Token.
 
-- **Bible:** the Daily Bible Verse, narrated by Chris's selected ElevenLabs voice (Prayan), rendered with the Chris study presenter scene in Blender.
-- **Tanakh and Quran:** their own language-matched ElevenLabs narration and current Daily Breath TV render.
+You can also trigger a cloud render at any time from your phone or browser via **GitHub → Actions → Daily Breath TV Cloud Worker → Run workflow**.
 
-Chris's present rig has a timed seated body-performance loop but no facial bones or mouth shape keys. The narration and performance render together; adding phoneme-accurate lipsync requires a later facial-rig pass.
+---
 
-## YouTube upload authorization
+## Option 2: Dedicated BIT Linux VM (`systemd` Timer)
 
-Google Cloud must have the `youtube.upload` scope and the channel owner must be a test user while the OAuth app is in Testing. Run this once in PowerShell, using the OAuth client ID and client secret stored in the private production configuration:
+To run the worker on a dedicated always-on Ubuntu VM (e.g., Google Cloud Compute Engine, AWS, or DigitalOcean):
 
-```powershell
-.\authorize-youtube.ps1 -ClientId 'your-client-id' -ClientSecret 'your-client-secret'
-```
+1. Clone the repository on the VM and run the one-command bootstrapper:
+   ```bash
+   bash lib/tools/dailybreath-tv-worker/setup-bit-vm.sh
+   ```
+2. Add your worker token in `/etc/dailybreath-tv-worker.env`:
+   ```ini
+   DAILYBREATH_WORKER_TOKEN=your-private-worker-token
+   DAILYBREATH_BASE_URL=https://beyondimagination.co.technology
+   YOUTUBE_CLIENT_ID=
+   YOUTUBE_CLIENT_SECRET=
+   YOUTUBE_REFRESH_TOKEN=
+   ```
+3. Verify or trigger the `systemd` timer:
+   ```bash
+   sudo systemctl status dailybreath-tv-worker.timer
+   sudo systemctl start dailybreath-tv-worker.service
+   ```
 
-The script opens Google consent, listens only on `http://localhost:8765/oauth2/callback`, and writes an encrypted `youtube-oauth.xml` refresh token for the current Windows account. It does not upload a video. Keep this file private.
+---
 
-To publish the three rendered daily readings to YouTube as **private** videos, run the worker explicitly with:
+## Option 3: Local Manual Execution (Cross-Platform Python or Windows PowerShell)
 
-```powershell
-.\run.ps1
-```
-
-Each normal run uploads the completed video to Beyond TV and then to YouTube as a private video. Run `authorize-youtube.ps1` once before starting the worker. Use `-SkipYouTube` only when you need to produce a Beyond TV-only run.
+- **Cross-Platform Python (`run-vm-worker.py`)**:
+  ```powershell
+  $env:DAILYBREATH_WORKER_TOKEN = "your-token"
+  python lib/tools/dailybreath-tv-worker/run-vm-worker.py
+  ```
+- **Legacy Windows DPAPI PowerShell (`run.ps1`)**:
+  ```powershell
+  .\setup-secret.ps1 -Token 'the-token-from-private-live-config'
+  .\run.ps1
+  ```

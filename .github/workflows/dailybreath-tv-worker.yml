@@ -1,0 +1,87 @@
+name: Daily Breath TV Cloud Worker
+
+on:
+  schedule:
+    # Runs daily at 8:00 PM Pacific (03:00 UTC) so the user's laptop never has to be on
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      content_date:
+        description: 'Target content date (YYYY-MM-DD). Leave blank for tomorrow (Pacific).'
+        required: false
+        default: ''
+      traditions:
+        description: 'Comma-separated traditions to render (bible,torah,quran)'
+        required: false
+        default: 'bible,torah,quran'
+      skip_youtube:
+        description: 'Skip YouTube private upload'
+        required: false
+        default: 'false'
+
+jobs:
+  render-and-publish-tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout BIT Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install System Dependencies (FFmpeg, Xvfb, OpenGL/EGL, Remotion/Chromium libs)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            ffmpeg \
+            xvfb \
+            libegl1 \
+            libgl1 \
+            libgomp1 \
+            libxi6 \
+            libxkbcommon0 \
+            libxrender1 \
+            libxxf86vm1 \
+            libxfixes3 \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2t64 || sudo apt-get install -y libasound2
+
+      - name: Install Blender 5.2 LTS
+        run: |
+          mkdir -p /tmp/blender-dl /opt/blender
+          BLENDER_URL="https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz"
+          if ! curl -fsSL "$BLENDER_URL" -o /tmp/blender-dl/blender.tar.xz; then
+            BLENDER_URL="https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz"
+            curl -fsSL "$BLENDER_URL" -o /tmp/blender-dl/blender.tar.xz
+          fi
+          sudo tar -xJf /tmp/blender-dl/blender.tar.xz -C /opt/blender --strip-components=1
+          sudo ln -sf /opt/blender/blender /usr/local/bin/blender
+          blender --version
+
+      - name: Install Remotion Stencil Video Dependencies
+        working-directory: lib/tools/daily-stencil-video
+        run: npm ci
+
+      - name: Run Daily Breath TV Worker
+        env:
+          DAILYBREATH_WORKER_TOKEN: ${{ secrets.DAILYBREATH_WORKER_TOKEN }}
+          DAILYBREATH_BASE_URL: ${{ vars.DAILYBREATH_BASE_URL || 'https://beyondimagination.co.technology' }}
+          DAILYBREATH_CONTENT_DATE: ${{ github.event.inputs.content_date || '' }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          SKIP_YOUTUBE: ${{ github.event.inputs.skip_youtube || 'false' }}
+        run: |
+          python3 lib/tools/dailybreath-tv-worker/run-vm-worker.py \
+            --traditions "${{ github.event.inputs.traditions || 'bible,torah,quran' }}"
