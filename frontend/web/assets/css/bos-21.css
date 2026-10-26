@@ -1,5 +1,5 @@
 @import url('/assets/css/bit-fonts.css');
-@import url('/assets/css/bit-3d-glass.css?v=20261022-5');
+@import url('/assets/css/bit-3d-glass.css?v=20261025-8');
 :root{--bg:#090912;--panel:#141421;--text:#f7f7ff;--muted:#aaaabd;--line:#303044;--primary:#8b5cf6;--accent:#e9449f;--pink:#e9449f;--surface-strong:#19182b;--surface-deep:#11111d;--theme-glow:rgba(112,60,176,.26);--accent-soft:#b9a8ff;--on-primary:#fff}
 html[data-theme="light"]{--bg:#f4f6fc;--panel:#fff;--text:#171a26;--muted:#62697a;--line:#d8dce7;--primary:#5968db;--accent:#d13a87;--pink:#d13a87;--surface-strong:#fff;--surface-deep:#eef1f7;--theme-glow:rgba(89,104,219,.13);--accent-soft:#5b50a7;--on-primary:#fff}
 html[data-theme="sunset"]{--bg:#32113d;--panel:#472044;--text:#fff5fa;--muted:#d3b4ca;--line:#70435f;--primary:#ff7a8a;--accent:#ffb45e;--pink:#ff7a8a;--surface-strong:#4d213d;--surface-deep:#2e142e;--theme-glow:rgba(255,122,138,.2);--accent-soft:#ffc1b0;--on-primary:#28100c}
