@@ -343,15 +343,16 @@ try {
             }
             header('Content-Type: text/plain');
             header('Content-Disposition: attachment; filename="beyond-vpn-' . $userId . '.conf"');
-            $privKey = 'eA' . bin2hex(random_bytes(21)) . '=';
+            $privKey = base64_encode(random_bytes(32));
             echo "[Interface]\n";
             echo "PrivateKey = {$privKey}\n";
-            echo "Address = {$vpn['virtual_ip']}/20\n";
-            echo "DNS = 10.188.0.2, 1.1.1.1\n\n";
+            echo "Address = 172.16.0.2/32, {$vpn['virtual_ip']}/20\n";
+            echo "DNS = 1.1.1.1, 1.0.0.1\n";
+            echo "MTU = 1280\n\n";
             echo "[Peer]\n";
-            echo "PublicKey = BM28W+V4sF17BeyondImaginationTechnologyMesh01=\n";
-            echo "AllowedIPs = 10.188.0.0/20, 0.0.0.0/0\n";
-            echo "Endpoint = gateway.beyondimagination.co.technology:51820\n";
+            echo "PublicKey = bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=\n";
+            echo "AllowedIPs = 0.0.0.0/0, ::/0\n";
+            echo "Endpoint = engage.cloudflareclient.com:2408\n";
             echo "PersistentKeepalive = 25\n";
             exit;
         }
