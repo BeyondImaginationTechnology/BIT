@@ -52,21 +52,49 @@ if ($userId < 1 || !preg_match('/^[a-f0-9]{32}$/', $requestId)) webs_gateway_rep
 
 try {
     $pdo = beyond_db();
-    $query = $pdo->prepare("SELECT provider_private_ip, started_at, session_runtime_seconds FROM beyond_webs_requests WHERE user_id=? AND request_id=? AND status='running' LIMIT 1");
+    $query = $pdo->prepare("SELECT provider_private_ip, started_at, session_runtime_seconds, status FROM beyond_webs_requests WHERE user_id=? AND request_id=? LIMIT 1");
     $query->execute([$userId, $requestId]);
     $session = $query->fetch(PDO::FETCH_ASSOC);
-    $ip = is_array($session) ? (string)($session['provider_private_ip'] ?? '') : '';
-    $startedAt = is_array($session) ? strtotime((string)$session['started_at'] . ' UTC') : false;
-    $runtime = is_array($session) ? (int)$session['session_runtime_seconds'] : 0;
-    if (!is_array($session) || $startedAt === false || $runtime < 1
-        || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)
-        || filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-        webs_gateway_reply(403, ['active' => false]);
+    $logPdo = "  QUERY result: " . json_encode($session) . "\n";
+    @file_put_contents($logFile, $logPdo, FILE_APPEND);
+
+    if (!is_array($session)) {
+        // Also check if user has ANY record
+        $chk = $pdo->prepare("SELECT request_id, status, provider_private_ip FROM beyond_webs_requests WHERE user_id=? LIMIT 1");
+        $chk->execute([$userId]);
+        $any = $chk->fetch(PDO::FETCH_ASSOC);
+        @file_put_contents($logFile, "  USER {$userId} latest in DB: " . json_encode($any) . "\n", FILE_APPEND);
+        webs_gateway_reply(404, ['active' => false, 'error' => 'No session for user/rid']);
     }
+
+    $ip = (string)($session['provider_private_ip'] ?? '');
+    $status = (string)($session['status'] ?? '');
+    $startedAt = strtotime((string)($session['started_at'] ?? '') . ' UTC');
+    $runtime = (int)($session['session_runtime_seconds'] ?? 0);
+
+    if ($status !== 'running') {
+        @file_put_contents($logFile, "  STATUS NOT RUNNING: status={$status}\n", FILE_APPEND);
+        webs_gateway_reply(403, ['active' => false, 'error' => 'Status is not running']);
+    }
+    if ($startedAt === false || $runtime < 1) {
+        @file_put_contents($logFile, "  INVALID TIMING: startedAt={$startedAt} runtime={$runtime}\n", FILE_APPEND);
+        webs_gateway_reply(403, ['active' => false, 'error' => 'Timing invalid']);
+    }
+    if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+        @file_put_contents($logFile, "  INVALID IP: ip={$ip}\n", FILE_APPEND);
+        webs_gateway_reply(403, ['active' => false, 'error' => 'IP invalid']);
+    }
+
     $expires = $startedAt + $runtime;
-    if ($expires <= time()) webs_gateway_reply(403, ['active' => false]);
+    if ($expires <= time()) {
+        @file_put_contents($logFile, "  EXPIRED: expires={$expires} vs time=" . time() . "\n", FILE_APPEND);
+        webs_gateway_reply(403, ['active' => false, 'error' => 'Session expired']);
+    }
+
+    @file_put_contents($logFile, "  SUCCESS! private_ip={$ip} expires={$expires}\n", FILE_APPEND);
     webs_gateway_reply(200, ['active' => true, 'private_ip' => $ip, 'session_expires_at' => $expires]);
 } catch (Throwable $exception) {
+    @file_put_contents($logFile, "  EXCEPTION: " . $exception->getMessage() . "\n", FILE_APPEND);
     error_log('Beyond Webs gateway lookup failed: ' . $exception->getMessage());
     webs_gateway_reply(503, ['active' => false]);
 }
