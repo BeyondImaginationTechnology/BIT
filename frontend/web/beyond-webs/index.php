@@ -196,19 +196,23 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
       <?php endforeach; ?>
     </div></div></section>
 
-    <section class="section wrap tools-section" id="tools">
-      <div class="section-head"><div><p class="eyebrow">VPS tools</p><h2>Pick a ready to work setup.</h2></div><p>Choose the tool environment you want on your session request. App and operating system compatibility is confirmed before a machine is offered.</p></div>
-      <div class="mode-grid">
-        <button class="mode selected" data-mode="developer"><span class="mode-number">01 / BUILD</span><span class="mode-icon">⌘</span><strong>Linux developer workstation</strong><p>Open a capable BIT OS machine with Code OSS, Git, Python, and terminal tools ready for your projects.</p><small>Code OSS · Git · Python · containers</small></button>
-        <button class="mode" data-mode="creative"><span class="mode-number">02 / CREATE</span><span class="mode-icon">✦</span><strong>Linux creator workstation</strong><p>Start with Blender, Krita, GIMP, and Kdenlive preinstalled. Create with open formats and keep the work you make.</p><small>3D · illustration · images · video</small></button>
-        <button class="mode" data-mode="gaming"><span class="mode-number">03 / PLAY</span><span class="mode-icon">⌁</span><strong>Linux game launcher</strong><p>Launch native Linux games including OpenTTD, 0 A.D., and The Battle for Wesnoth from the BIT OS game hub.</p><small>Strategy · simulation · multiplayer</small></button>
+        <!-- Straight-Forward Active Cloud Workstation Panel -->
+    <section class="section wrap" id="active-session">
+      <div class="vps-1click-bar" style="background:#1c1533;border:1px solid rgba(192,86,33,0.35);padding:32px;border-radius:20px;box-shadow:0 15px 40px rgba(0,0,0,0.3);">
+        <div class="vps-1click-info">
+          <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,0.15);color:#10b981;font-size:12px;font-weight:700;letter-spacing:0.05em;padding:5px 12px;border-radius:999px;width:fit-content;margin-bottom:8px;">
+            <i class="vpn-dot" style="background:#10b981;box-shadow:0 0 10px #10b981;"></i> CLOUD WORKSTATION READY
+          </div>
+          <strong style="font-size:22px;color:#fff;">Dedicated <span id="currentFlavourTitle" style="color:var(--terracotta);">Home</span> Desktop (Montreal GCP)</strong>
+          <p style="color:#a89f91;font-size:14px;margin-top:4px;">Direct low-latency browser access via noVNC. 2 vCPUs · 4 GB RAM · 20 GB SSD · Direct VPC (10.188.0.0/20).</p>
+        </div>
+        <div class="vps-1click-actions">
+          <button class="button primary" id="directLaunchDesktopBtn" type="button" style="padding:14px 26px;font-size:15px;">
+            🚀 Open BIT OS Desktop <span>↗</span>
+          </button>
+        </div>
       </div>
-      <p class="mode-note">These are requested Linux work modes. The app and its license notices will be included in the session image; game add-ons and user content may have separate terms.</p>
     </section>
-
-    <section class="launch wrap" id="launch"><div class="launch-copy"><p class="eyebrow">VPS session request</p><h2>Review your configuration.</h2><p id="flavourDescription">A comfortable personal desktop for everyday life.</p><div class="chosen"><span id="chosenFlavour">Home</span><i></i><span id="chosenPlan">Build</span></div><div class="chosen"><span id="chosenMode">Developer workstation</span></div></div><div class="seat-summary"><div class="summary-top"><span>PROPOSED SESSION</span><b id="seatState">READY TO REQUEST</b></div><div class="resource"><span>RAM</span><strong id="ram">32 GB</strong></div><div class="resource"><span>CPU</span><strong id="cpu">8 vCPUs</strong></div><div class="resource"><span>GPU</span><strong id="gpu">GPU optional by capacity</strong></div><div class="resource"><span>STORAGE</span><strong id="storage">512 GB SSD</strong></div><div class="resource"><span>ACCESS</span><strong>Browser desktop · noVNC</strong></div><div class="resource"><span>USAGE</span><strong>Not started</strong></div><?php if ($signedIn): ?><button class="start-seat" id="startSeat">Save session request <span>→</span></button><?php else: ?><a class="start-seat" id="signInSeat" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Continue with Beyond ID <span>→</span></a><?php endif; ?><p class="request-note" id="requestMessage" role="status" aria-live="polite">No charge or machine starts when you save a request.</p></div></section>
-
-    <section class="requests-section" id="requests"><div class="wrap requests-grid"><div><p class="eyebrow">Beyond ID account</p><h2>My VPS request</h2><p>View your machine profile, metered usage, and protected browser desktop access here.</p></div><div class="request-card" id="requestCard"><?php if ($signedIn): ?><span class="request-kicker">CURRENT STATUS</span><strong id="accountStatus">Loading request…</strong><p id="accountDetails">Checking your Beyond ID account.</p><dl><div><dt>Request ID</dt><dd id="accountId">—</dd></div><div><dt>Requested</dt><dd id="accountDate">—</dd></div><div><dt>Browser desktop</dt><dd id="accountAccess">noVNC · pending provisioning</dd></div><div><dt>Hourly rate</dt><dd id="accountRate">Not configured</dd></div><div><dt>Metered use</dt><dd id="accountUsage">Not started</dd></div><div><dt>Usage estimate</dt><dd id="accountEstimate">—</dd></div></dl><p class="access-note">Compute time is metered by the hour. The session automatically stops at its runtime limit; its SSD stays attached and may continue to incur storage charges.</p><div class="session-controls" id="sessionControls" hidden><p id="sessionMessage" role="status" aria-live="polite"></p><button class="button primary" id="startVps" type="button" hidden>Start VPS session <span>→</span></button><button class="button primary" id="resumeVps" type="button" hidden>Resume VPS session <span>→</span></button><button class="button primary" id="openDesktop" type="button" hidden>Open BIT OS desktop <span>↗</span></button><button class="button" id="stopVps" type="button" hidden>Stop VPS session</button></div><?php else: ?><strong>Sign in to view your request</strong><p>Your saved VPS configuration will be linked to your Beyond ID.</p><a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Continue with Beyond ID <span>→</span></a><?php endif; ?></div></div></section>
 
     <!-- Dedicated Beyond VPN Section -->
         <!-- Dedicated Beyond VPN Section -->

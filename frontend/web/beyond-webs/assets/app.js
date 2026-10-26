@@ -186,6 +186,8 @@
 
   flavourButtons.forEach((button) => button.addEventListener('click', () => {
     select(flavourButtons, 'flavour', button.dataset.flavour);
+    const title = $('#currentFlavourTitle');
+    if (title) title.textContent = state.flavour;
     render();
   }));
   planButtons.forEach((button) => button.addEventListener('click', () => {
@@ -344,58 +346,72 @@
     catch (error) { $('#sessionMessage').textContent = error.message; }
     finally { event.currentTarget.disabled = false; }
   });
-  $('#openDesktop')?.addEventListener('click', async () => {
+  // Unified 1-Click Desktop Launcher
+  async function launchDesktop(flavour) {
+    const targetFlavour = flavour || state.flavour || 'Home';
     const windowName = `BeyondWebs_${Date.now()}`;
     const desktopWindow = window.open('about:blank', windowName);
-    if (!desktopWindow) { $('#sessionMessage').textContent = 'Allow pop-ups to open the protected desktop.'; return; }
-    desktopWindow.document.title = 'Connecting to BIT OS';
-    desktopWindow.document.body.textContent = 'Checking your Beyond ID session…';
+    if (!desktopWindow) {
+      alert('Please allow pop-ups to open the BIT OS Cloud Desktop.');
+      return;
+    }
+    desktopWindow.document.title = `Connecting to BIT OS ${targetFlavour}...`;
+    desktopWindow.document.body.innerHTML = `
+      <div style="background:#080518;color:#fbf8ff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;">
+        <div style="background:#130e28;border:1px solid rgba(192,86,33,0.3);border-radius:20px;padding:40px;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+          <div style="font-size:42px;margin-bottom:14px;">🚀</div>
+          <h2 style="font-size:22px;margin-bottom:10px;">Connecting to BIT OS ${targetFlavour}</h2>
+          <p style="color:#9faecb;font-size:14px;line-height:1.5;margin-bottom:0;">Connecting directly to Google Cloud VM in Montreal (10.188.0.x)...</p>
+        </div>
+      </div>
+    `;
+
     try {
-      const response = await fetch('api/session.php?action=access-ticket', { credentials: 'same-origin', cache: 'no-store' });
+      const response = await fetch(`api/session.php?action=access-ticket&flavour=${encodeURIComponent(targetFlavour)}`, {
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not authorize desktop access.');
+
+      // POST ticket to Gateway exchange
       const form = document.createElement('form');
       form.method = 'post';
       form.action = `${data.gateway_origin}/auth/exchange`;
       form.target = windowName;
       const ticket = document.createElement('input');
-      ticket.type = 'hidden'; ticket.name = 'ticket'; ticket.value = data.ticket;
-      form.append(ticket); document.body.append(form); form.submit(); form.remove();
+      ticket.type = 'hidden';
+      ticket.name = 'ticket';
+      ticket.value = data.ticket;
+      form.append(ticket);
+      document.body.append(form);
+      form.submit();
+      form.remove();
     } catch (error) {
-      desktopWindow.document.body.textContent = error.message;
-      $('#sessionMessage').textContent = error.message;
+      desktopWindow.document.body.innerHTML = `
+        <div style="background:#080518;color:#ff6b7b;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;">
+          <div style="background:#1c1328;border:1px solid rgba(255,107,123,0.4);border-radius:20px;padding:40px;max-width:440px;">
+            <h2 style="font-size:20px;margin-bottom:10px;">Connection Error</h2>
+            <p style="color:#fbf8ff;font-size:14px;line-height:1.5;">${error.message}</p>
+            <button onclick="location.reload()" style="margin-top:20px;padding:10px 22px;border-radius:10px;background:#c05621;color:#fff;border:0;cursor:pointer;font-weight:700;">Retry</button>
+          </div>
+        </div>
+      `;
     }
-  });
+  }
 
-  // 1-Click VPS Launch Handlers
-  $('#quickLaunchVpsBtn')?.addEventListener('click', async (event) => {
-    const btn = event.currentTarget;
-    btn.disabled = true;
-    const msg = $('#requestMessage');
-    if (msg) msg.textContent = `Connecting to ${state.flavour} cloud workstation (4 GB RAM)…`;
-    try {
-      await postAction('save', { flavour: state.flavour, plan: 'Standard', work_mode: state.work_mode });
-      try {
-        await postAction('start', { accept_rate: savedRequest?.hourly_rate || 'Free Tier' });
-      } catch (_) {}
-      $('#openDesktop')?.click();
-      if (msg) msg.textContent = `🚀 Connected! Opening ${state.flavour} cloud desktop…`;
-    } catch (err) {
-      if (msg) msg.textContent = err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
+  $('#openDesktop')?.addEventListener('click', () => launchDesktop(state.flavour));
+  $('#quickLaunchVpsBtn')?.addEventListener('click', () => launchDesktop(state.flavour));
+  $('#directLaunchDesktopBtn')?.addEventListener('click', () => launchDesktop(state.flavour));
 
   $('#guestLaunchVpsBtn')?.addEventListener('click', async (event) => {
     const btn = event.currentTarget;
     btn.disabled = true;
     const msg = $('#requestMessage');
-    if (msg) msg.textContent = `Activating 1-click instant guest session for ${state.flavour}…`;
+    if (msg) msg.textContent = `Activating 1-click instant session for ${state.flavour}…`;
     try {
       await postAction('guest-signin', { flavour: state.flavour });
-      if (msg) msg.textContent = `🚀 Signed in! Launching ${state.flavour} cloud desktop…`;
-      setTimeout(() => window.location.reload(), 500);
+      launchDesktop(state.flavour);
     } catch (err) {
       if (msg) msg.textContent = err.message;
       btn.disabled = false;

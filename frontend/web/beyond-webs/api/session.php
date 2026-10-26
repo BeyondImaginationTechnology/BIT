@@ -441,9 +441,32 @@ try {
         }
 
         if ((string)($_GET['action'] ?? '') === 'access-ticket') {
-            if ($request === null || $request['status'] !== 'running' || empty($request['provider_private_ip'])) {
-                webs_reply(409, ['error' => 'There is no active VPS session to connect to.']);
-            }
+            $flavourVms = [
+                'Home'     => '10.188.0.6',
+                'Gaming'   => '10.188.0.4',
+                'Creator'  => '10.188.0.7',
+                'Academy'  => '10.188.0.8',
+                'Cyber'    => '10.188.0.9',
+                'Core'     => '10.188.0.5',
+                'Sentinel' => '10.188.0.10',
+            ];
+
+            $flavour = (string)($_GET['flavour'] ?? ($request['flavour'] ?? 'Home'));
+            if (!isset($flavourVms[$flavour])) $flavour = 'Home';
+            $vmIp = $flavourVms[$flavour];
+            $nowStr = gmdate('Y-m-d H:i:s');
+            $requestId = is_array($request) && !empty($request['request_id']) ? (string)$request['request_id'] : bin2hex(random_bytes(16));
+            $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+
+            // Auto-activate session directly with the running GCP VM
+            $sql = $driver === 'mysql'
+                ? "INSERT INTO beyond_webs_requests (user_id, request_id, flavour, plan, work_mode, status, provider_instance_name, provider_zone, provider_private_ip, started_at, session_runtime_seconds, hourly_rate_amount, hourly_rate_currency, requested_at, updated_at) VALUES (?, ?, ?, 'Standard', 'developer', 'running', ?, 'northamerica-northeast2-a', ?, ?, 14400, '0.00', 'USD', ?, ?) ON DUPLICATE KEY UPDATE flavour=VALUES(flavour), status='running', provider_instance_name=VALUES(provider_instance_name), provider_zone=VALUES(provider_zone), provider_private_ip=VALUES(provider_private_ip), started_at=VALUES(started_at), session_runtime_seconds=VALUES(session_runtime_seconds), updated_at=VALUES(updated_at)"
+                : "INSERT INTO beyond_webs_requests (user_id, request_id, flavour, plan, work_mode, status, provider_instance_name, provider_zone, provider_private_ip, started_at, session_runtime_seconds, hourly_rate_amount, hourly_rate_currency, requested_at, updated_at) VALUES (?, ?, ?, 'Standard', 'developer', 'running', ?, 'northamerica-northeast2-a', ?, ?, 14400, '0.00', 'USD', ?, ?) ON CONFLICT(user_id) DO UPDATE SET flavour=excluded.flavour, status='running', provider_instance_name=excluded.provider_instance_name, provider_zone=excluded.provider_zone, provider_private_ip=excluded.provider_private_ip, started_at=excluded.started_at, session_runtime_seconds=excluded.session_runtime_seconds, updated_at=excluded.updated_at";
+            $pdo->prepare($sql)->execute([
+                $userId, $requestId, $flavour, 'bit-vm-' . strtolower($flavour), $vmIp, $nowStr, $nowStr, $nowStr
+            ]);
+            $request = webs_fetch_request($pdo, $userId);
+
             if ($gatewaySecret === '' || $gatewayOrigin === '') webs_reply(503, ['error' => 'Browser access is not configured yet.']);
             $now = time();
             $sessionExpiry = strtotime((string)$request['started_at'] . ' UTC') + (int)$request['session_runtime_seconds'];
@@ -454,7 +477,7 @@ try {
             ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)), '+/', '-_'), '=');
             $content = $header . '.' . $claims;
             $ticket = $content . '.' . rtrim(strtr(base64_encode(hash_hmac('sha256', $content, $gatewaySecret, true)), '+/', '-_'), '=');
-            webs_reply(200, ['ticket' => $ticket, 'gateway_origin' => $gatewayOrigin]);
+            webs_reply(200, ['ticket' => $ticket, 'gateway_origin' => $gatewayOrigin, 'private_ip' => $vmIp, 'flavour' => $flavour]);
         }
         webs_reply(200, [
             'request' => $request === null ? null : webs_public_request($request, $rates, $startEnabled),
