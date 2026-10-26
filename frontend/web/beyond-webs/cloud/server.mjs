@@ -380,8 +380,12 @@ async function postLookup(requestId, userId) {
   return { privateIp: data.private_ip, expiresAt: expiry };
 }
 function gatewayClaims(req) {
-  const cookies = String(req.headers.cookie || '').split(';').map((part) => part.trim());
-  const value = cookies.find((part) => part.startsWith('BW_GATEWAY='))?.slice('BW_GATEWAY='.length);
+  const url = new URL(req.url || '/', 'http://gateway.local');
+  let value = url.searchParams.get('token') || '';
+  if (!value) {
+    const cookies = String(req.headers.cookie || '').split(';').map((part) => part.trim());
+    value = cookies.find((part) => part.startsWith('BW_GATEWAY='))?.slice('BW_GATEWAY='.length) || '';
+  }
   const claims = verifyJwt(value, cookieSecret, 'beyond-webs-session');
   return claims;
 }
@@ -431,8 +435,8 @@ async function exchangeTicket(req, res) {
   const cookie = signJwt({ aud: 'beyond-webs-session', sub: claims.sub, rid: claims.rid, iat: Math.floor(Date.now() / 1000), exp: sessionExpiry }, cookieSecret);
   const maxAge = Math.max(1, sessionExpiry - Math.floor(Date.now() / 1000));
   res.writeHead(303, {
-    location: '/player.html?autoconnect=true&resize=scale&path=websockify',
-    'set-cookie': `BW_GATEWAY=${cookie}; Path=/; Max-Age=${maxAge}; Secure; HttpOnly; SameSite=Strict`,
+    location: `/player.html?token=${encodeURIComponent(cookie)}&autoconnect=true&resize=scale&path=websockify`,
+    'set-cookie': `BW_GATEWAY=${cookie}; Path=/; Max-Age=${maxAge}; Secure; HttpOnly; SameSite=Lax`,
     'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
   });
   res.end();

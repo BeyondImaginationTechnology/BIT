@@ -280,6 +280,7 @@
     const host = getQuery('host', window.location.hostname);
     const port = getQuery('port', window.location.port);
     const path = getQuery('path', 'websockify');
+    const token = getQuery('token', '');
     const password = getQuery('password', '');
     const autoscale = getQuery('scale', 'true') === 'true';
     const initialFlavour = getQuery('flavour', '');
@@ -290,7 +291,7 @@
 
     // WebSocket URL resolution
     const proto = (window.location.protocol === 'https:') ? 'wss' : 'ws';
-    const wsUrl = `${proto}://${host}${port ? ':' + port : ''}/${path}`;
+    const wsUrl = `${proto}://${host}${port ? ':' + port : ''}/${path}${token ? '?token=' + encodeURIComponent(token) : ''}`;
 
     function onConnected() {
       liveBadge.innerHTML = '<i></i> LIVE';

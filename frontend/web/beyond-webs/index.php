@@ -96,7 +96,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
         </div>
       </div>
       <a href="#tools">Tools</a>
-      <a href="#requests">My request</a>
+      <a href="#flavours">Workstations</a>
     </nav>
     <?php if ($signedIn): ?><a class="account" href="#requests"><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?> <span>↗</span></a><?php else: ?><a class="account" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID <span>↗</span></a><?php endif; ?>
   </header>
@@ -107,11 +107,11 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
         <p class="eyebrow"><i></i> PERSONAL CLOUD WORKSTATIONS</p>
         <h1>Your Cloud Desktop.<br><em>Ready when you are.</em></h1>
         <p class="lede">Select your BIT OS edition and compute specs, then launch your dedicated workstation in the browser. Powered by Beyond ID with hourly billing.</p>
-        <div class="hero-actions"><a class="button primary" href="#launch">Configure a request <span>→</span></a><a class="button ghost" href="#plans">Compare session sizes</a></div>
+        <div class="hero-actions"><button class="button primary" id="heroLaunchBtn" type="button">🚀 1-Click Launch Desktop <span>→</span></button><a class="button ghost" href="#flavours">Choose Edition</a></div>
         <p class="identity"><span>✦</span> Flexible hourly compute · Access anytime with your Beyond ID.</p>
       </div>
       <div class="workspace-preview" aria-label="Illustrative VPS session configuration preview">
-        <div class="preview-top"><span class="lights"><i></i><i></i><i></i></span><span>BIT OS · CLOUD DESKTOP</span><b id="previewState">NOT STARTED</b></div>
+        <div class="preview-top"><span class="lights"><i></i><i></i><i></i></span><span>BIT OS · CLOUD DESKTOP</span><b id="previewState">ONLINE · READY</b></div>
         <div class="preview-body">
           <aside><strong>B</strong><span class="selected">01</span><span>02</span><span>03</span></aside>
           <section>
@@ -429,7 +429,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
       </div>
     </section>
 
-    <section class="how" id="how"><div class="wrap"><p class="eyebrow">The VPS session flow</p><div class="how-grid"><h2>Choose. Request. Review.</h2><div><b>01</b><h3>Sign in</h3><p>Continue with Beyond ID to save your VPS request to your account.</p></div><div><b>02</b><h3>Configure</h3><p>Choose a BIT OS flavour and proposed session size.</p></div><div><b>03</b><h3>Save request</h3><p>Track your request in your account. No machine or hourly charges start yet.</p></div></div></div></section>
+    <section class="how" id="how"><div class="wrap"><p class="eyebrow">1-Click Cloud Workstations</p><div class="how-grid"><h2>Choose. Connect. Work.</h2><div><b>01</b><h3>Select Edition</h3><p>Pick Home, Gaming, Creator, Cyber, Core, Academy, or Sentinel.</p></div><div><b>02</b><h3>1-Click Launch</h3><p>Instantly connect to your dedicated cloud workstation in Montreal.</p></div><div><b>03</b><h3>Full Control</h3><p>Enjoy low-latency high-performance compute directly in your browser.</p></div></div></div></section>
   </main>
   <footer class="wrap"><span>© <?= date('Y') ?> Beyond Imagination Technology</span><span>Beyond Webs v0.0.1 · BIT OS VPS sessions</span><nav class="app-legal-links" aria-label="Beyond Webs legal information"><a href="/legal/privacy.php?app=Beyond%20Webs">Privacy</a><a href="/legal/terms.php?app=Beyond%20Webs">Terms</a></nav></footer>
   <script src="assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>"></script>

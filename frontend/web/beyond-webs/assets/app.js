@@ -409,6 +409,7 @@
   }
 
   $('#openDesktop')?.addEventListener('click', () => launchDesktop(state.flavour));
+  $('#heroLaunchBtn')?.addEventListener('click', () => launchDesktop(state.flavour));
   $('#quickLaunchVpsBtn')?.addEventListener('click', () => launchDesktop(state.flavour));
   $('#directLaunchDesktopBtn')?.addEventListener('click', () => launchDesktop(state.flavour));
 
