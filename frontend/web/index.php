@@ -307,14 +307,43 @@ html[data-theme="light"] .investor-banner .platform-kicker{color:#4b30a5!importa
 html[data-theme="light"] .investor-banner h2{color:#15182a!important}
 html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-width:980px){.product-grid{grid-template-columns:repeat(2,1fr)}.platform-loop{grid-template-columns:1fr}.nav>a[href="/release-notes.php"]{display:none!important}}@media(max-width:760px){.jaguar-banner{grid-template-columns:1fr;padding:30px}.platform-proof{padding:58px 0 70px}.platform-head{grid-template-columns:1fr;gap:18px}.proof-strip{grid-template-columns:1fr}.proof-stat{min-height:auto;border-right:0;border-bottom:1px solid var(--line)}.proof-stat:last-child{border-bottom:0}.loop-steps{grid-template-columns:repeat(2,1fr)}.investor-banner{align-items:flex-start;flex-direction:column;padding:30px}.investor-banner .primary,.jaguar-banner .ghost{width:100%}}@media(max-width:560px){.hero-kicker{margin-bottom:14px}.platform-head h2{font-size:42px}.product-grid{grid-template-columns:1fr}.product-card{min-height:230px}.platform-loop{padding:25px 20px}.nav>a[href="/investors.php"]{display:none!important}}
 @media(max-width:560px){body.home-page>.top{display:none}.footer a{display:flex;align-items:center;min-height:44px;margin:0}.footer h4{margin-bottom:8px}}
-.site-header{position:relative;z-index:30;min-height:76px}.site-header .nav{gap:18px}.site-header .nav>a:not(.primary){white-space:nowrap}.site-header .nav>a[href="/ai/"]{border-color:#ffd16b}.site-header .nav>a[href="/ai/"]:hover,.site-header .nav>a[href="/ai/"]:focus-visible{color:#ffe3a2}.site-header .nav>a[href="https://os.beyondimagination.co.technology/"]{border-color:#83a7ff}.site-header .nav>a[href="https://os.beyondimagination.co.technology/"]:hover,.site-header .nav>a[href="https://os.beyondimagination.co.technology/"]:focus-visible{color:#a9c2ff}.site-header .nav>a[href="https://host.beyondimagination.co.technology/"]{border-color:#86e9ca}.site-header .nav>a[href="https://host.beyondimagination.co.technology/"]:hover,.site-header .nav>a[href="https://host.beyondimagination.co.technology/"]:focus-visible{color:#a7f4da}
+.site-header{position:relative;z-index:30;min-height:76px}.site-header .nav{gap:8px!important;display:flex!important;align-items:center!important}
 .nav-dropdown,.vps-dropdown{position:relative;display:inline-flex;align-items:center}
-.nav-dropdown .nav-trigger{display:inline-flex;align-items:center;gap:5px;text-decoration:none;white-space:nowrap;font-weight:700;font-size:13px;padding:6px 10px;border-radius:10px;transition:all .18s ease;color:inherit}
-.nav-dropdown .nav-trigger:hover,.nav-dropdown .nav-trigger:focus-visible{color:#fff;background:rgba(255,255,255,.12)}
-html[data-theme="light"] .nav-dropdown .nav-trigger:hover,html[data-theme="light"] .nav-dropdown .nav-trigger:focus-visible{color:#15182a;background:rgba(0,0,0,.06)}
-.nav-dropdown .nav-trigger.vps-pill,.vps-dropdown .vps-nav-link{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(145deg,#c05621,#9c4215)!important;color:#fff!important;border:1px solid #d97706!important;box-shadow:0 4px 14px rgba(192,86,33,.35),inset 0 1px rgba(255,255,255,.25);font-weight:800;border-radius:10px;padding:6px 13px;text-decoration:none;transition:all .18s ease}
-.nav-dropdown:hover .nav-trigger.vps-pill,.nav-dropdown:focus-within .nav-trigger.vps-pill,.vps-dropdown:hover .vps-nav-link,.vps-dropdown:focus-within .vps-nav-link{background:linear-gradient(145deg,#d97706,#c05621)!important;box-shadow:0 6px 20px rgba(192,86,33,.45),inset 0 1px rgba(255,255,255,.4);transform:translateY(-1px)}
-.nav-arrow,.vps-dropdown-arrow{font-size:9px;line-height:1;display:inline-block;transition:transform .2s ease;opacity:.85}
+/* Unified Terracotta 3D Button for ALL primary nav items (matching VPS button) */
+.nav-dropdown .nav-trigger,
+.vps-dropdown .vps-nav-link,
+.site-header .nav > a:not(.primary) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: linear-gradient(145deg, #c05621, #9c4215) !important;
+  color: #ffffff !important;
+  border: 1px solid #d97706 !important;
+  box-shadow: 0 4px 14px rgba(192, 86, 33, .35), inset 0 1px rgba(255, 255, 255, .25) !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+  padding: 6px 12px !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: all .18s ease !important;
+  line-height: 1.2 !important;
+}
+.nav-dropdown:hover .nav-trigger,
+.nav-dropdown:focus-within .nav-trigger,
+.nav-dropdown .nav-trigger:hover,
+.nav-dropdown .nav-trigger:focus-visible,
+.vps-dropdown:hover .vps-nav-link,
+.vps-dropdown:focus-within .vps-nav-link,
+.site-header .nav > a:not(.primary):hover,
+.site-header .nav > a:not(.primary):focus-visible {
+  background: linear-gradient(145deg, #d97706, #c05621) !important;
+  box-shadow: 0 6px 20px rgba(192, 86, 33, .45), inset 0 1px rgba(255, 255, 255, .4) !important;
+  transform: translateY(-1px) !important;
+  color: #ffffff !important;
+}
+.nav-arrow,.vps-dropdown-arrow{font-size:9px;line-height:1;display:inline-block;transition:transform .2s ease;opacity:.9;color:#fff!important}
 .nav-dropdown:hover .nav-arrow,.nav-dropdown:focus-within .nav-arrow,.vps-dropdown:hover .vps-dropdown-arrow,.vps-dropdown:focus-within .vps-dropdown-arrow{transform:rotate(180deg)}
 .nav-dropdown-menu,.vps-dropdown-menu{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(6px);min-width:270px;max-height:calc(100vh - 110px);overflow-y:auto;background:#fff;border:1px solid #e7ded5;border-radius:14px;box-shadow:0 18px 45px rgba(28,25,23,.18),0 2px 10px rgba(0,0,0,.06);padding:7px;display:flex;flex-direction:column;gap:3px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s ease;z-index:1000}
 .nav-dropdown.align-left .nav-dropdown-menu{left:0;transform:translateY(6px)}
@@ -604,7 +633,7 @@ html[data-theme="light"] .bg-particle-light {
 
           <!-- 4. VPS (Terracotta Pill) -->
           <div class="nav-dropdown">
-            <a href="https://host.beyondimagination.co.technology/" class="nav-trigger vps-pill" aria-haspopup="true">VPS <span class="nav-arrow" aria-hidden="true">▾</span></a>
+            <a href="https://host.beyondimagination.co.technology/" class="nav-trigger" aria-haspopup="true">VPS <span class="nav-arrow" aria-hidden="true">▾</span></a>
             <div class="nav-dropdown-menu" role="menu">
               <a href="https://host.beyondimagination.co.technology/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">☁️</span><span class="nav-item-text"><strong>VPS Cloud Desktop</strong><small>Remote BIT OS workstations</small></span></a>
               <a href="https://host.beyondimagination.co.technology/#vpn" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🛡️</span><span class="nav-item-text"><strong>Beyond VPN</strong><small>Encrypted private mesh tunnel</small></span></a>
