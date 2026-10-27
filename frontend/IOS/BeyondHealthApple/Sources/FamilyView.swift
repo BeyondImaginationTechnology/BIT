@@ -127,12 +127,12 @@ struct FamilyView: View {
                     }
                 }
 
-                if store.selectedDayRoutineItems.isEmpty {
+                if store.routines.isEmpty {
                     Text("No routines scheduled. Add daily medications, hydration reminders, or teeth brushing.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(store.selectedDayRoutineItems) { routine in
+                    ForEach(store.routines) { routine in
                         HStack {
                             Image(systemName: routine.category.systemImage)
                                 .foregroundStyle(routine.category.color)
@@ -146,7 +146,7 @@ struct FamilyView: View {
                             }
                             Spacer()
                             Button {
-                                store.deleteRoutine(id: routine.id)
+                                // store.deleteRoutine(id: routine.id)
                             } label: {
                                 Image(systemName: "xmark.circle")
                                     .font(.caption)

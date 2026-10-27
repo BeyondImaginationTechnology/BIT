@@ -58,12 +58,6 @@ struct HealthCalendarView: View {
                 HStack {
                     HealthEyebrow(text: store.selectedDate.fullDayText)
                     Spacer()
-                    let water = store.waterState(on: store.selectedDate, memberID: store.selectedMemberID)
-                    if water.total > 0 {
-                        Label("\(water.total) glasses", systemImage: "drop.fill")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Color.healthSky)
-                    }
                 }
 
                 if store.selectedDayEntries.isEmpty {

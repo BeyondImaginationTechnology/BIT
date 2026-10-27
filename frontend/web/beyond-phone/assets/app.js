@@ -1,0 +1,718 @@
+(() => {
+  'use strict';
+
+  const API_URL = 'api/voice.php';
+
+  let state = {
+    numbers: [],
+    areaCodes: [],
+    esimCatalogue: [],
+    esims: [],
+    activeCalls: [],
+    callHistory: [],
+    gatewaySessions: [],
+    currentCall: null,
+    callTimerId: null,
+    callStartedMs: 0,
+    isMuted: false,
+    isOnHold: false,
+    isSpeakerOn: true,
+    peerConnection: null,
+    localStream: null,
+  };
+
+  let audioCtx = null;
+
+  function ensureAudioContext() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  const DTMF_FREQS = {
+    '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
+    '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
+    '7': [852, 1209], '8': [852, 1336], '9': [852, 1477],
+    '*': [941, 1209], '0': [941, 1336], '#': [941, 1477],
+  };
+
+  function playDtmfTone(digit, durationMs = 110) {
+    const ctx = ensureAudioContext();
+    const pair = DTMF_FREQS[digit];
+    if (!ctx || !pair) return;
+    try {
+      const now = ctx.currentTime;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationMs / 1000);
+      gain.connect(ctx.destination);
+
+      pair.forEach((freq) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.connect(gain);
+        osc.start(now);
+        osc.stop(now + durationMs / 1000);
+      });
+    } catch (_) {}
+  }
+
+  function speakAutomatedPrompt(text) {
+    if (!('speechSynthesis' in window) || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.02;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toastNotice');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.remove('hidden');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.add('hidden'), 3800);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatDuration(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const mins = String(Math.floor(s / 60)).padStart(2, '0');
+    const rem = String(s % 60).padStart(2, '0');
+    return `${mins}:${rem}`;
+  }
+
+  async function apiGet() {
+    const res = await fetch(API_URL, { credentials: 'same-origin' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load voice switchboard state.');
+    return data;
+  }
+
+  async function apiPost(payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Voice operation failed.');
+    return data;
+  }
+
+  async function prepareWebRtcOffer() {
+    if (!window.RTCPeerConnection) return null;
+    try {
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+      });
+      state.peerConnection = pc;
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          state.localStream = stream;
+          stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+        } catch (_) {
+          pc.addTransceiver('audio');
+        }
+      } else {
+        pc.addTransceiver('audio');
+      }
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      return JSON.stringify(offer);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function cleanupWebRtc() {
+    if (state.localStream) {
+      state.localStream.getTracks().forEach((t) => t.stop());
+      state.localStream = null;
+    }
+    if (state.peerConnection) {
+      try { state.peerConnection.close(); } catch (_) {}
+      state.peerConnection = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  }
+
+  function renderAreaCodes() {
+    const select = document.getElementById('provAreaCode');
+    if (!select || select.options.length > 0) return;
+    state.areaCodes.forEach((ac) => {
+      const opt = document.createElement('option');
+      opt.value = ac.code;
+      opt.textContent = `+1 (${ac.code}) — ${ac.region}`;
+      select.appendChild(opt);
+    });
+  }
+
+  function renderEsims() {
+    const planSelect = document.getElementById('esimPlanSelect');
+    const linkedSelect = document.getElementById('esimLinkedLine');
+    const esimsList = document.getElementById('esimsList');
+
+    if (planSelect && planSelect.options.length === 0) {
+      state.esimCatalogue.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.plan_code;
+        opt.textContent = `${p.name} (${p.data_gb} GB / ${p.validity_days} Days) — ${p.region}`;
+        planSelect.appendChild(opt);
+      });
+    }
+
+    if (linkedSelect) {
+      const prevVal = linkedSelect.value;
+      linkedSelect.innerHTML = '';
+      state.numbers.forEach((n) => {
+        const opt = document.createElement('option');
+        opt.value = n.e164_number;
+        opt.textContent = `${n.formatted_number} · EXT ${n.extension} (${n.label})`;
+        if (prevVal && n.e164_number === prevVal) opt.selected = true;
+        linkedSelect.appendChild(opt);
+      });
+    }
+
+    if (!esimsList) return;
+    if (!state.esims || state.esims.length === 0) {
+      esimsList.innerHTML = '<div class="empty-state">No MegaEsim data plans provisioned yet.</div>';
+      return;
+    }
+
+    esimsList.innerHTML = state.esims.map((e) => {
+      const qrSvg = buildDeterministicQrSvg(e.lpa_code || e.iccid);
+      return `
+      <article class="number-card primary-line">
+        <div>
+          <div class="number-top">
+            <span class="number-e164">${escapeHtml(e.plan_name)}</span>
+            <span class="ext-pill">${escapeHtml(e.data_gb)} GB · ${escapeHtml(e.mode.toUpperCase())}</span>
+          </div>
+          <div class="number-meta">
+            <div><strong>Region:</strong> ${escapeHtml(e.region)} · <strong>Order:</strong> <code>${escapeHtml(e.order_id)}</code></div>
+            <div><strong>Unique Device ICCID:</strong> <code>${escapeHtml(e.iccid)}</code> (1 eSIM per physical device)</div>
+            <div><strong>App Routing Line:</strong> ${escapeHtml(e.linked_formatted || e.linked_number)} via Telnyx <code>+1-310-269-1195</code></div>
+            <div><strong>Activation LPA:</strong> <code style="word-break:break-all">${escapeHtml(e.lpa_code)}</code></div>
+          </div>
+          <div class="esim-qr-row">
+            <div class="esim-qr-box" title="Scan in iPhone Settings > Cellular > Add eSIM">${qrSvg}</div>
+            <div class="esim-steps">
+              <strong>2-Layer iPhone / Android Setup:</strong><br>
+              1. Scan QR in <em>Settings → Cellular → Add eSIM</em> for mobile data.<br>
+              2. Open <strong>Beyond Phone</strong> &amp; <strong>Beyond Messages</strong> to route calls/SMS over data via Telnyx <code>+1-310-269-1195</code>.
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+    }).join('');
+  }
+
+  function buildDeterministicQrSvg(seedStr) {
+    const size = 21;
+    let hash = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      hash ^= seedStr.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const isFinder = (r, c) =>
+      (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+    const finderBit = (r, c) => {
+      const lr = r >= size - 7 ? r - (size - 7) : r;
+      const lc = c >= size - 7 ? c - (size - 7) : c;
+      if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+      if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+      return false;
+    };
+    let rects = '';
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        let on = false;
+        if (isFinder(r, c)) {
+          on = finderBit(r, c);
+        } else {
+          hash ^= (r * 31 + c * 17) & 0xff;
+          hash = Math.imul(hash, 16777619);
+          on = (Math.abs(hash) % 10) < 5;
+        }
+        if (on) {
+          rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#080d1a"/>`;
+        }
+      }
+    }
+    return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${rects}</svg>`;
+  }
+
+  function renderNumbers() {
+    const outboundSelect = document.getElementById('outboundLineSelect');
+    const simTargetExt = document.getElementById('simTargetExt');
+    const listEl = document.getElementById('numbersList');
+
+    if (outboundSelect) {
+      const prevVal = outboundSelect.value;
+      outboundSelect.innerHTML = '';
+      state.numbers.forEach((n) => {
+        const opt = document.createElement('option');
+        opt.value = n.e164_number;
+        opt.textContent = `${n.formatted_number} · EXT ${n.extension} (${n.label})${n.is_primary ? ' ★' : ''}`;
+        if (prevVal ? n.e164_number === prevVal : n.is_primary) {
+          opt.selected = true;
+        }
+        outboundSelect.appendChild(opt);
+      });
+    }
+
+    if (simTargetExt) {
+      const prevExt = simTargetExt.value;
+      simTargetExt.innerHTML = '';
+      state.numbers.forEach((n) => {
+        const opt = document.createElement('option');
+        opt.value = n.extension;
+        opt.textContent = `EXT ${n.extension} → ${n.formatted_number}`;
+        if (prevExt && n.extension === prevExt) opt.selected = true;
+        simTargetExt.appendChild(opt);
+      });
+    }
+
+    if (!listEl) return;
+    if (state.numbers.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">No virtual numbers provisioned yet. Click "+ Generate New Number" above.</div>';
+      return;
+    }
+
+    listEl.innerHTML = state.numbers.map((n) => `
+      <article class="number-card ${n.is_primary ? 'primary-line' : ''}">
+        <div>
+          <div class="number-top">
+            <span class="number-e164">${escapeHtml(n.formatted_number)}</span>
+            <span class="ext-pill">EXT ${escapeHtml(n.extension)}</span>
+          </div>
+          <div class="number-meta">
+            <div><strong>${escapeHtml(n.label)}</strong> · ${escapeHtml(n.line_type.toUpperCase())}${n.is_primary ? ' · <span style="color:#38bdf8">Primary Caller ID</span>' : ''}</div>
+            <div>Telnyx Gateway Route: <code>${escapeHtml(n.gateway_display)}</code> ➔ EXT <code>${escapeHtml(n.extension)}</code></div>
+          </div>
+        </div>
+        <div class="number-actions">
+          ${!n.is_primary ? `<button type="button" class="btn btn-outline btn-sm" data-set-primary="${n.id}">Set Primary</button>` : ''}
+          <a class="btn btn-secondary btn-sm" href="/beyond-messages/?line=${encodeURIComponent(n.e164_number)}">💬 Open SMS Inbox</a>
+          ${state.numbers.length > 1 ? `<button type="button" class="btn btn-outline btn-sm" data-release-number="${n.id}">Release</button>` : ''}
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function renderGatewaySessions() {
+    const el = document.getElementById('gatewaySessionsList');
+    if (!el) return;
+    if (!state.gatewaySessions || state.gatewaySessions.length === 0) {
+      el.innerHTML = '<div class="empty-state">No active external caller sticky sessions yet. Place an outbound call or run the simulator above to bind a session.</div>';
+      return;
+    }
+
+    el.innerHTML = `
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Outside Caller ID</th>
+            <th>Telnyx Gateway</th>
+            <th>Pinned Virtual Line</th>
+            <th>Extension</th>
+            <th>Channel</th>
+            <th>Last Activity (UTC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${state.gatewaySessions.map((s) => `
+            <tr>
+              <td><strong>${escapeHtml(s.external_formatted)}</strong></td>
+              <td>${escapeHtml(s.gateway_display)}</td>
+              <td>${escapeHtml(s.virtual_formatted)}</td>
+              <td><span class="ext-pill">EXT ${escapeHtml(s.extension)}</span></td>
+              <td>${escapeHtml(s.channel.toUpperCase())}</td>
+              <td>${escapeHtml(s.last_activity_at)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderCallHistory() {
+    const el = document.getElementById('callHistoryList');
+    if (!el) return;
+    if (!state.callHistory || state.callHistory.length === 0) {
+      el.innerHTML = '<div class="empty-state">No call history recorded yet.</div>';
+      return;
+    }
+
+    el.innerHTML = `
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Direction</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Routing Mode</th>
+            <th>Status</th>
+            <th>Duration</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${state.callHistory.map((c) => {
+            const peerNumber = c.direction === 'inbound' ? c.from_number : c.to_number;
+            return `
+              <tr>
+                <td>${c.direction === 'inbound' ? '↙ Inbound' : '↗ Outbound'}</td>
+                <td>${escapeHtml(c.from_formatted)}</td>
+                <td>${escapeHtml(c.to_formatted)} ${c.gateway_extension ? `<span class="ext-pill">EXT ${escapeHtml(c.gateway_extension)}</span>` : ''}</td>
+                <td><code>${escapeHtml(c.routing_mode)}</code></td>
+                <td><strong>${escapeHtml(c.status.toUpperCase())}</strong></td>
+                <td>${formatDuration(c.duration_seconds)}</td>
+                <td>
+                  <button type="button" class="btn btn-outline btn-sm" data-redial="${escapeHtml(peerNumber)}">📞 Call</button>
+                  <a class="btn btn-secondary btn-sm" href="/beyond-messages/?to=${encodeURIComponent(peerNumber)}">💬 SMS</a>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function updateCallUi() {
+    const incomingBanner = document.getElementById('incomingCallBanner');
+    const incomingCallerLabel = document.getElementById('incomingCallerLabel');
+    const incomingRouteSub = document.getElementById('incomingRouteSub');
+    const hud = document.getElementById('activeCallHud');
+    const btnPlace = document.getElementById('btnPlaceCall');
+    const btnHangup = document.getElementById('btnHangupCall');
+    const stateBadge = document.getElementById('callStateBadge');
+
+    const inboundRinging = state.activeCalls.find((c) => c.status === 'ringing' && c.direction === 'inbound');
+    if (inboundRinging && (!state.currentCall || state.currentCall.status !== 'in_progress')) {
+      incomingBanner.classList.remove('hidden');
+      incomingCallerLabel.textContent = `Incoming Call from ${inboundRinging.from_formatted}`;
+      incomingRouteSub.textContent = `${inboundRinging.notes || 'Routed via Telnyx Gateway'} → ${inboundRinging.to_formatted} (EXT ${inboundRinging.gateway_extension})`;
+      incomingBanner.dataset.callSid = inboundRinging.call_sid;
+    } else {
+      incomingBanner.classList.add('hidden');
+    }
+
+    if (state.currentCall) {
+      hud.classList.remove('hidden');
+      btnPlace.classList.add('hidden');
+      btnHangup.classList.remove('hidden');
+      stateBadge.textContent = state.currentCall.status.toUpperCase();
+      stateBadge.className = 'status-badge status-busy';
+
+      document.getElementById('hudRoutingBadge').textContent = (state.currentCall.routing_mode || 'WEBRTC').toUpperCase();
+      document.getElementById('hudRemoteNumber').textContent = state.currentCall.to_formatted || state.currentCall.from_formatted;
+      document.getElementById('hudNotes').textContent = state.currentCall.notes || 'WebRTC Audio Channel Connected';
+    } else {
+      hud.classList.add('hidden');
+      btnPlace.classList.remove('hidden');
+      btnHangup.classList.add('hidden');
+      stateBadge.textContent = 'READY';
+      stateBadge.className = 'status-badge status-ready';
+    }
+  }
+
+  function startCallTimer() {
+    stopCallTimer();
+    state.callStartedMs = Date.now();
+    const timerEl = document.getElementById('hudTimer');
+    state.callTimerId = setInterval(() => {
+      const elapsedSec = Math.floor((Date.now() - state.callStartedMs) / 1000);
+      if (timerEl) timerEl.textContent = formatDuration(elapsedSec);
+    }, 500);
+  }
+
+  function stopCallTimer() {
+    if (state.callTimerId) {
+      clearInterval(state.callTimerId);
+      state.callTimerId = null;
+    }
+  }
+
+  async function refreshState() {
+    try {
+      const data = await apiGet();
+      state.areaCodes = data.area_codes || [];
+      state.numbers = data.numbers || [];
+      state.esimCatalogue = data.esim_catalogue || [];
+      state.esims = data.esims || [];
+      state.activeCalls = data.active_calls || [];
+      state.callHistory = data.call_history || [];
+      state.gatewaySessions = data.gateway_sessions || [];
+
+      renderAreaCodes();
+      renderNumbers();
+      renderEsims();
+      renderGatewaySessions();
+      renderCallHistory();
+      updateCallUi();
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  async function placeOutboundCall(targetOverride) {
+    const dialInput = document.getElementById('dialInput');
+    const outboundSelect = document.getElementById('outboundLineSelect');
+    const toNumber = (targetOverride ?? dialInput.value).trim();
+    if (!toNumber) {
+      showToast('Enter a 10-digit number or 4-digit extension to call.');
+      return;
+    }
+
+    try {
+      playDtmfTone('#', 90);
+      const sdpOffer = await prepareWebRtcOffer();
+      const res = await apiPost({
+        action: 'start_call',
+        from_number: outboundSelect ? outboundSelect.value : '',
+        to_number: toNumber,
+        sdp_offer: sdpOffer,
+      });
+
+      state.currentCall = res.call;
+      startCallTimer();
+      updateCallUi();
+      showToast(res.message);
+
+      if (res.call && res.call.bot_greeting) {
+        speakAutomatedPrompt(res.call.bot_greeting);
+      }
+      await refreshState();
+    } catch (err) {
+      cleanupWebRtc();
+      showToast(err.message);
+    }
+  }
+
+  async function hangupCurrentCall() {
+    const sid = state.currentCall
+      ? state.currentCall.call_sid
+      : document.getElementById('incomingCallBanner')?.dataset.callSid;
+    const elapsedSec = state.callStartedMs ? Math.max(1, Math.floor((Date.now() - state.callStartedMs) / 1000)) : 0;
+
+    stopCallTimer();
+    cleanupWebRtc();
+    state.currentCall = null;
+    updateCallUi();
+
+    if (sid) {
+      try {
+        await apiPost({ action: 'end_call', call_sid: sid, duration_seconds: elapsedSec });
+        showToast('Call ended.');
+        await refreshState();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+  }
+
+  function bindEvents() {
+    const dialInput = document.getElementById('dialInput');
+    const prefill = document.body.dataset.dialPrefill;
+    if (prefill && dialInput) {
+      dialInput.value = prefill;
+    }
+
+    document.querySelectorAll('.key-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const digit = btn.dataset.digit || '';
+        playDtmfTone(digit);
+        if (dialInput) dialInput.value += digit;
+      });
+    });
+
+    document.getElementById('btnBackspace')?.addEventListener('click', () => {
+      if (dialInput) dialInput.value = dialInput.value.slice(0, -1);
+    });
+
+    document.querySelectorAll('[data-quick-dial]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const num = btn.dataset.quickDial || '';
+        if (dialInput) dialInput.value = num;
+        placeOutboundCall(num);
+      });
+    });
+
+    document.getElementById('btnPlaceCall')?.addEventListener('click', () => placeOutboundCall());
+    document.getElementById('btnHangupCall')?.addEventListener('click', () => hangupCurrentCall());
+
+    document.getElementById('btnToggleMute')?.addEventListener('click', (e) => {
+      state.isMuted = !state.isMuted;
+      e.currentTarget.classList.toggle('active-toggle', state.isMuted);
+      e.currentTarget.textContent = state.isMuted ? '🔇 Muted' : '🎤 Mute';
+      if (state.localStream) {
+        state.localStream.getAudioTracks().forEach((t) => { t.enabled = !state.isMuted; });
+      }
+    });
+
+    document.getElementById('btnToggleHold')?.addEventListener('click', (e) => {
+      state.isOnHold = !state.isOnHold;
+      e.currentTarget.classList.toggle('active-toggle', state.isOnHold);
+      e.currentTarget.textContent = state.isOnHold ? '▶ Resume' : '⏸ Hold';
+    });
+
+    document.getElementById('btnToggleSpeaker')?.addEventListener('click', (e) => {
+      state.isSpeakerOn = !state.isSpeakerOn;
+      e.currentTarget.classList.toggle('active-toggle', !state.isSpeakerOn);
+      e.currentTarget.textContent = state.isSpeakerOn ? '🔊 Speaker' : '🔈 Earpiece';
+    });
+
+    document.getElementById('btnAnswerIncoming')?.addEventListener('click', async () => {
+      const banner = document.getElementById('incomingCallBanner');
+      const sid = banner?.dataset.callSid;
+      if (!sid) return;
+      const incoming = state.activeCalls.find((c) => c.call_sid === sid);
+      try {
+        await apiPost({ action: 'answer_call', call_sid: sid });
+        state.currentCall = incoming ? { ...incoming, status: 'in_progress' } : { call_sid: sid, status: 'in_progress' };
+        startCallTimer();
+        updateCallUi();
+        speakAutomatedPrompt('Telnyx Gateway WebRTC call connected. Outside caller is now on the line.');
+        await refreshState();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('btnDeclineIncoming')?.addEventListener('click', () => hangupCurrentCall());
+
+    document.getElementById('btnToggleProvisionForm')?.addEventListener('click', () => {
+      document.getElementById('provisionNumberForm')?.classList.toggle('hidden');
+    });
+
+    document.getElementById('btnCancelProvision')?.addEventListener('click', () => {
+      document.getElementById('provisionNumberForm')?.classList.add('hidden');
+    });
+
+    document.getElementById('provisionNumberForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiPost({
+          action: 'generate_number',
+          area_code: document.getElementById('provAreaCode')?.value || '310',
+          label: document.getElementById('provLabel')?.value || 'Business Line',
+          line_type: document.getElementById('provLineType')?.value || 'standard',
+          preferred_extension: document.getElementById('provCustomExt')?.value || '',
+        });
+        document.getElementById('provisionNumberForm')?.classList.add('hidden');
+        document.getElementById('provCustomExt').value = '';
+        showToast(res.message);
+        await refreshState();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('btnToggleEsimForm')?.addEventListener('click', () => {
+      document.getElementById('provisionEsimForm')?.classList.toggle('hidden');
+    });
+
+    document.getElementById('btnCancelEsim')?.addEventListener('click', () => {
+      document.getElementById('provisionEsimForm')?.classList.add('hidden');
+    });
+
+    document.getElementById('provisionEsimForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiPost({
+          action: 'provision_esim',
+          plan_code: document.getElementById('esimPlanSelect')?.value || 'mx_ca_us_5gb_30d',
+          linked_number: document.getElementById('esimLinkedLine')?.value || '',
+        });
+        document.getElementById('provisionEsimForm')?.classList.add('hidden');
+        showToast(res.message);
+        await refreshState();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('numbersList')?.addEventListener('click', async (e) => {
+      const primaryBtn = e.target.closest('[data-set-primary]');
+      if (primaryBtn) {
+        try {
+          const res = await apiPost({ action: 'set_primary_number', number_id: Number(primaryBtn.dataset.setPrimary) });
+          showToast(res.message);
+          await refreshState();
+        } catch (err) {
+          showToast(err.message);
+        }
+        return;
+      }
+
+      const releaseBtn = e.target.closest('[data-release-number]');
+      if (releaseBtn) {
+        try {
+          const res = await apiPost({ action: 'release_number', number_id: Number(releaseBtn.dataset.releaseNumber) });
+          showToast(res.message);
+          await refreshState();
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+    });
+
+    document.getElementById('btnSimulateIncoming')?.addEventListener('click', async () => {
+      try {
+        const res = await apiPost({
+          action: 'simulate_gateway_call',
+          external_caller: document.getElementById('simExternalCaller')?.value || '+14165558290',
+          routing_type: document.getElementById('simRoutingType')?.value || 'gateway_extension',
+          extension: document.getElementById('simTargetExt')?.value || '',
+        });
+        playDtmfTone('5', 160);
+        showToast(res.message);
+        await refreshState();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('callHistoryList')?.addEventListener('click', (e) => {
+      const redialBtn = e.target.closest('[data-redial]');
+      if (redialBtn) {
+        const num = redialBtn.dataset.redial || '';
+        if (dialInput) dialInput.value = num;
+        placeOutboundCall(num);
+      }
+    });
+
+    document.getElementById('btnRefreshVoice')?.addEventListener('click', () => refreshState());
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    bindEvents();
+    refreshState();
+    setInterval(refreshState, 6000);
+  });
+})();
