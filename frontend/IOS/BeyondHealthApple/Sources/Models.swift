@@ -74,6 +74,36 @@ struct RoutineItem: Identifiable, Codable, Hashable {
     var isComplete: Bool
 }
 
+// --- New Prompt & Schedule Models ---
+
+enum TaskState: String, Codable, Hashable {
+    case pending
+    case current
+    case missed
+    case snoozed
+    case completed
+}
+
+enum TaskType: String, Codable, Hashable {
+    case wake
+    case hygiene
+    case water
+    case herb
+    case shower
+    case custom
+}
+
+struct PromptTask: Identifiable, Codable, Hashable {
+    var id: UUID
+    var scheduledTime: Date
+    var title: String
+    var subtitle: String
+    var type: TaskType
+    var state: TaskState
+    var loggedValue: Double?
+    var loggedText: String?
+}
+
 struct WorkoutRecommendation: Identifiable, Codable, Hashable {
     var id: String
     var memberID: String

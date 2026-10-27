@@ -5,6 +5,10 @@ final class HealthStore: ObservableObject {
     @Published private(set) var hasCompletedOnboarding: Bool = false
     @Published private(set) var members: [FamilyMember] = []
     @Published private(set) var entries: [HealthLogEntry] = []
+
+    // New Prompts timeline tracking
+    @Published var dailyPrompts: [PromptTask] = []
+
     @Published private(set) var routines: [RoutineItem] = []
     @Published private(set) var workouts: [WorkoutRecommendation] = []
     @Published private(set) var checkins: [DailyCheckin] = []
@@ -12,6 +16,8 @@ final class HealthStore: ObservableObject {
     
     @Published var selectedMemberID: String = ""
     @Published var selectedDate: Date = Calendar.current.startOfDay(for: .now)
+
+    private let inMemoryOnly: Bool
 
     init(inMemoryOnly: Bool = false) {
         self.inMemoryOnly = inMemoryOnly
@@ -25,9 +31,9 @@ final class HealthStore: ObservableObject {
         if let first = members.first, selectedMemberID.isEmpty || !members.contains(where: { $0.id == selectedMemberID }) {
             selectedMemberID = first.id
         }
-    }
 
-    private let inMemoryOnly: Bool
+        generateDailyPromptsIfNeeded()
+    }
 
     var selectedMember: FamilyMember {
         members.first { $0.id == selectedMemberID }
@@ -39,45 +45,132 @@ final class HealthStore: ObservableObject {
         entries(on: selectedDate, memberID: selectedMemberID)
     }
 
-    var selectedDayRoutineItems: [RoutineItem] {
-        routines.filter { $0.memberID == selectedMemberID }
+    // MARK: - Prompt & Timeline Logic
+
+    func generateDailyPromptsIfNeeded() {
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: Date.now)
+
+        // If we already have prompts for today, just update states
+        let hasTodayPrompts = dailyPrompts.contains { calendar.isDate($0.scheduledTime, inSameDayAs: todayStart) }
+
+        if !hasTodayPrompts {
+            var newTasks: [PromptTask] = []
+
+            // 6:00 AM Wake up
+            if let wakeTime = calendar.date(bySettingHour: 6, minute: 0, second: 0, of: todayStart) {
+                newTasks.append(PromptTask(id: UUID(), scheduledTime: wakeTime, title: "Wake up", subtitle: "Log wake time or snooze", type: .wake, state: .pending))
+            }
+
+            // 6:15 AM Hygiene
+            if let hygieneTime = calendar.date(bySettingHour: 6, minute: 15, second: 0, of: todayStart) {
+                newTasks.append(PromptTask(id: UUID(), scheduledTime: hygieneTime, title: "Washroom & Teeth", subtitle: "Morning hygiene routine", type: .hygiene, state: .pending))
+            }
+
+            // Generate 15-minute interval generic water/herb checks starting from 6:30 AM to 10:00 PM
+            var currentTime = calendar.date(bySettingHour: 6, minute: 30, second: 0, of: todayStart)!
+            let endTime = calendar.date(bySettingHour: 22, minute: 0, second: 0, of: todayStart)!
+
+            while currentTime <= endTime {
+                let hour = calendar.component(.hour, from: currentTime)
+
+                // Add a water/herb prompt every hour
+                if calendar.component(.minute, from: currentTime) == 0 {
+                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Hydration & Herb Check", subtitle: "Track oz of water or grams of herb", type: .custom, state: .pending))
+                }
+
+                // Add a shower prompt at 8:00 AM
+                if hour == 8 && calendar.component(.minute, from: currentTime) == 0 {
+                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Shower", subtitle: "Track shower duration", type: .shower, state: .pending))
+                }
+
+                currentTime = calendar.date(byAdding: .minute, value: 15, to: currentTime)!
+            }
+
+            dailyPrompts = newTasks
+        }
+
+        updatePromptStates()
     }
 
-    var recommendedWorkout: WorkoutRecommendation? {
-        if let latestCheckin = checkin(on: selectedDate, memberID: selectedMemberID) {
-            if latestCheckin.energy <= 2 || latestCheckin.sleepRating <= 2 {
-                return workouts.first { $0.intensity.localizedCaseInsensitiveContains("Gentle") || $0.intensity.localizedCaseInsensitiveContains("Easy") } ?? workouts.first
+    func updatePromptStates() {
+        let now = Date.now
+
+        for i in 0..<dailyPrompts.count {
+            let task = dailyPrompts[i]
+
+            // Don't change completed or snoozed
+            if task.state == .completed || task.state == .snoozed { continue }
+
+            // If the task time is in the past by more than 15 mins, it's missed
+            let timeDiff = now.timeIntervalSince(task.scheduledTime)
+
+            if timeDiff > 15 * 60 {
+                dailyPrompts[i].state = .missed
+            }
+            // If we are within 15 minutes of the task, it's current
+            else if timeDiff >= 0 && timeDiff <= 15 * 60 {
+                dailyPrompts[i].state = .current
+            }
+            // If before 6am and it's the 6am wake task
+            else if task.type == .wake && timeDiff < 0 {
+                dailyPrompts[i].state = .current
+            }
+            else {
+                dailyPrompts[i].state = .pending
             }
         }
-        return workouts.first { $0.memberID == selectedMemberID || $0.memberID == "any" } ?? workouts.first
+
+        persist()
     }
 
-    var completionRatio: Double {
-        guard !selectedDayRoutineItems.isEmpty else { return 0 }
-        let completeCount = selectedDayRoutineItems.filter(\.isComplete).count
-        return Double(completeCount) / Double(selectedDayRoutineItems.count)
-    }
+    func completePrompt(id: UUID, value: Double? = nil, text: String? = nil) {
+        if let idx = dailyPrompts.firstIndex(where: { $0.id == id }) {
+            dailyPrompts[idx].state = .completed
+            dailyPrompts[idx].loggedValue = value
+            dailyPrompts[idx].loggedText = text
 
-    var allMedsTakenToday: Bool {
-        let medRoutines = selectedDayRoutineItems.filter { $0.category == .medication }
-        guard !medRoutines.isEmpty else {
-            return selectedDayEntries.contains { $0.category == .medication }
+            let task = dailyPrompts[idx]
+
+            // Log entry
+            var cat: HealthCategory = .body
+            if task.type == .hygiene || task.type == .shower { cat = .hygiene }
+            if task.type == .herb { cat = .smoke }
+
+            var detail = text ?? "Completed scheduled prompt"
+            if let val = value {
+                detail += " (Value: \(val))"
+            }
+
+            addEntry(category: cat, title: task.title, detail: detail, date: .now)
+            updatePromptStates()
         }
-        return medRoutines.allSatisfy(\.isComplete)
     }
 
-    // Complete Onboarding with real user profile(s) & chosen baseline routines
+    func snoozePrompt(id: UUID) {
+        if let idx = dailyPrompts.firstIndex(where: { $0.id == id }) {
+            dailyPrompts[idx].state = .snoozed
+            // Create a new task 15 mins from now
+            let newTask = PromptTask(
+                id: UUID(),
+                scheduledTime: Date.now.addingTimeInterval(15 * 60),
+                title: dailyPrompts[idx].title + " (Snoozed)",
+                subtitle: dailyPrompts[idx].subtitle,
+                type: dailyPrompts[idx].type,
+                state: .pending
+            )
+            dailyPrompts.append(newTask)
+            dailyPrompts.sort { $0.scheduledTime < $1.scheduledTime }
+            updatePromptStates()
+        }
+    }
+
+    // MARK: - Legacy / Standard Methods
+
     func completeOnboarding(
         primaryName: String,
         ageSummary: String,
-        accent: HealthAccent,
-        householdMembers: [FamilyMember] = [],
-        enableMorningBrush: Bool = true,
-        enableEveningBrush: Bool = true,
-        enableHydrationCheck: Bool = true,
-        enableDailyMovement: Bool = true,
-        customMedicationName: String? = nil,
-        customMedicationTime: String = "8:30 AM"
+        accent: HealthAccent
     ) {
         let cleanName = primaryName.trimmingCharacters(in: .whitespacesAndNewlines)
         let finalName = cleanName.isEmpty ? "Me" : cleanName
@@ -92,33 +185,11 @@ final class HealthStore: ObservableObject {
             accent: accent
         )
 
-        members = [primary] + householdMembers
+        members = [primary]
         selectedMemberID = primary.id
-
-        var initialRoutines: [RoutineItem] = []
-        if enableMorningBrush {
-            initialRoutines.append(RoutineItem(id: UUID().uuidString, memberID: primary.id, title: "Brush teeth (AM)", category: .hygiene, dueTime: "8:00 AM", isComplete: false))
-        }
-        if enableEveningBrush {
-            initialRoutines.append(RoutineItem(id: UUID().uuidString, memberID: primary.id, title: "Brush teeth (PM)", category: .hygiene, dueTime: "9:30 PM", isComplete: false))
-        }
-        if enableHydrationCheck {
-            initialRoutines.append(RoutineItem(id: UUID().uuidString, memberID: primary.id, title: "Daytime hydration check", category: .body, dueTime: "2:00 PM", isComplete: false))
-        }
-        if enableDailyMovement {
-            initialRoutines.append(RoutineItem(id: UUID().uuidString, memberID: primary.id, title: "20 minute movement or walk", category: .workout, dueTime: "5:00 PM", isComplete: false))
-        }
-        if let med = customMedicationName?.trimmingCharacters(in: .whitespacesAndNewlines), !med.isEmpty {
-            initialRoutines.append(RoutineItem(id: UUID().uuidString, memberID: primary.id, title: med, category: .medication, dueTime: customMedicationTime, isComplete: false))
-        }
-
-        routines = initialRoutines
         hasCompletedOnboarding = true
+        generateDailyPromptsIfNeeded()
         persist()
-    }
-
-    func reopenOnboarding() {
-        hasCompletedOnboarding = false
     }
 
     func dayKey(for date: Date) -> String {
@@ -127,38 +198,10 @@ final class HealthStore: ObservableObject {
         return f.string(from: date)
     }
 
-    func waterState(on date: Date, memberID: String) -> WaterLogState {
-        let k = dayKey(for: date)
-        return waterByDay[k]?[memberID] ?? WaterLogState(dayGlasses: 0, overnightGlasses: 0)
-    }
-
-    func addWater(isOvernight: Bool, count: Int = 1) {
-        let k = dayKey(for: selectedDate)
-        var memberMap = waterByDay[k] ?? [:]
-        var current = memberMap[selectedMemberID] ?? WaterLogState(dayGlasses: 0, overnightGlasses: 0)
-        if isOvernight {
-            current.overnightGlasses = max(0, current.overnightGlasses + count)
-        } else {
-            current.dayGlasses = max(0, current.dayGlasses + count)
-        }
-        memberMap[selectedMemberID] = current
-        waterByDay[k] = memberMap
-        persist()
-
-        if count > 0 {
-            let label = isOvernight ? "Overnight water (+1)" : "Daytime water (+1)"
-            addEntry(category: .body, title: label, detail: "Total today: \(current.total) glasses", date: Date.now)
-        }
-    }
-
     func entries(on date: Date, memberID: String) -> [HealthLogEntry] {
         entries
             .filter { $0.memberID == memberID && Calendar.current.isDate($0.date, inSameDayAs: date) }
             .sorted { $0.date > $1.date }
-    }
-
-    func categoryCount(_ category: HealthCategory, memberID: String) -> Int {
-        entries.filter { $0.memberID == memberID && $0.category == category }.count
     }
 
     func addEntry(category: HealthCategory, title: String, detail: String, attachmentLabel: String? = nil, metrics: [String: Double]? = nil, date: Date = .now) {
@@ -183,170 +226,6 @@ final class HealthStore: ObservableObject {
         persist()
     }
 
-    func checkin(on date: Date, memberID: String) -> DailyCheckin? {
-        checkins.first { $0.memberID == memberID && Calendar.current.isDate($0.date, inSameDayAs: date) }
-    }
-
-    func saveCheckin(mood: String, energy: Int, stress: Int, sleepRating: Int, note: String? = nil, date: Date = .now) {
-        let calendar = Calendar.current
-        checkins.removeAll { $0.memberID == selectedMemberID && calendar.isDate($0.date, inSameDayAs: date) }
-        let newCheckin = DailyCheckin(
-            memberID: selectedMemberID,
-            date: date,
-            mood: mood,
-            energy: energy,
-            stress: stress,
-            sleepRating: sleepRating,
-            note: note
-        )
-        checkins.insert(newCheckin, at: 0)
-
-        addEntry(
-            category: .body,
-            title: "Daily Check-in: \(mood)",
-            detail: "Energy \(energy)/5 · Stress \(stress)/5 · Sleep \(sleepRating)/5",
-            metrics: ["energy": Double(energy), "stress": Double(stress), "sleep": Double(sleepRating)],
-            date: date
-        )
-        persist()
-    }
-
-    func toggleRoutine(_ item: RoutineItem) {
-        guard let index = routines.firstIndex(where: { $0.id == item.id }) else { return }
-        routines[index].isComplete.toggle()
-        persist()
-    }
-
-    func addRoutine(title: String, category: HealthCategory, dueTime: String) {
-        let item = RoutineItem(
-            id: UUID().uuidString,
-            memberID: selectedMemberID,
-            title: title.trimmingCharacters(in: .whitespacesAndNewlines),
-            category: category,
-            dueTime: dueTime.trimmingCharacters(in: .whitespacesAndNewlines),
-            isComplete: false
-        )
-        routines.append(item)
-        persist()
-    }
-
-    func deleteRoutine(id: String) {
-        routines.removeAll { $0.id == id }
-        persist()
-    }
-
-    func logGoingToSleep() {
-        let sleepEst = Calendar.current.date(byAdding: .minute, value: 25, to: .now) ?? .now
-        let timeFormatter = DateFormatter()
-        timeFormatter.timeStyle = .short
-        let timeString = timeFormatter.string(from: sleepEst)
-        addEntry(
-            category: .sleep,
-            title: "Going to Sleep",
-            detail: "Wind down started at \(Date.now.timeText). Estimated sleep onset: ~\(timeString) (+25m). Rest well.",
-            attachmentLabel: "Bedtime Tracker",
-            date: .now
-        )
-    }
-
-    func logHaircare(isCut: Bool, hairHealthRating: Int, note: String) {
-        let title = isCut ? "Haircut & Hair Health Log" : "Hair Health Checkup"
-        let detail = "Rating: \(hairHealthRating)/5 stars. \(note.isEmpty ? "Hair maintenance logged." : note)"
-        addEntry(
-            category: .hygiene,
-            title: title,
-            detail: detail,
-            attachmentLabel: isCut ? "New Haircut" : "Hair Care",
-            metrics: ["hair_health": Double(hairHealthRating)],
-            date: .now
-        )
-    }
-
-    func logBrushingTeeth(isNight: Bool) {
-        let title = isNight ? "Brushed Teeth (Night)" : "Brushed Teeth (Morning)"
-        addEntry(
-            category: .hygiene,
-            title: title,
-            detail: "2-minute clean completed for dental health.",
-            date: .now
-        )
-        if let idx = routines.firstIndex(where: { $0.memberID == selectedMemberID && $0.title.localizedCaseInsensitiveContains("brush") }) {
-            routines[idx].isComplete = true
-            persist()
-        }
-    }
-
-    func logWeight(type: String, weightValue: Double, unit: String = "lbs") {
-        let title = "\(type) Weight: \(String(format: "%.1f", weightValue)) \(unit)"
-        addEntry(
-            category: .body,
-            title: title,
-            detail: "Logged \(type.lowercased()) body mass.",
-            metrics: ["weight": weightValue],
-            date: .now
-        )
-    }
-
-    func logHeight(inches: Double, source: String = "AR Measure") {
-        let feet = Int(inches) / 12
-        let remainingInches = Int(inches) % 12
-        let title = "Height: \(feet)′ \(remainingInches)″ (\(String(format: "%.1f", inches * 2.54)) cm)"
-        addEntry(
-            category: .body,
-            title: title,
-            detail: "Measured via \(source). Stature tracking point.",
-            metrics: ["height_inches": inches],
-            date: .now
-        )
-    }
-
-    func logSmokeQuestionnaire(count: Int, trigger: String, feelingUrge: Int) {
-        let title = count == 0 ? "Smoke-Free Session / Check-in" : "Smoke Session: \(count) recorded"
-        let detail = "Urge: \(feelingUrge)/5. Trigger: \(trigger.isEmpty ? "None noted" : trigger)."
-        addEntry(
-            category: .smoke,
-            title: title,
-            detail: detail,
-            metrics: ["smoke_count": Double(count), "urge": Double(feelingUrge)],
-            date: .now
-        )
-    }
-
-    func addMember(name: String, relationship: String, ageSummary: String, accent: HealthAccent) {
-        let newMember = FamilyMember(
-            id: UUID().uuidString.lowercased().prefix(8).description,
-            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
-            relationship: relationship.trimmingCharacters(in: .whitespacesAndNewlines),
-            ageSummary: ageSummary.trimmingCharacters(in: .whitespacesAndNewlines),
-            accent: accent
-        )
-        members.append(newMember)
-        selectedMemberID = newMember.id
-        hasCompletedOnboarding = true
-        persist()
-    }
-
-    func updateMember(id: String, name: String, relationship: String, ageSummary: String, accent: HealthAccent) {
-        guard let idx = members.firstIndex(where: { $0.id == id }) else { return }
-        members[idx].name = name
-        members[idx].relationship = relationship
-        members[idx].ageSummary = ageSummary
-        members[idx].accent = accent
-        persist()
-    }
-
-    func deleteMember(id: String) {
-        guard members.count > 1 else { return }
-        members.removeAll { $0.id == id }
-        entries.removeAll { $0.memberID == id }
-        routines.removeAll { $0.memberID == id }
-        checkins.removeAll { $0.memberID == id }
-        if selectedMemberID == id {
-            selectedMemberID = members.first?.id ?? ""
-        }
-        persist()
-    }
-
     private func purgeLegacyScaffoldIfNeeded() {
         let fakeIDs: Set<String> = ["mia", "zak", "nana"]
         let hadFakeMembers = members.contains { fakeIDs.contains($0.id.lowercased()) }
@@ -367,15 +246,12 @@ final class HealthStore: ObservableObject {
         var hasCompletedOnboarding: Bool?
         var members: [FamilyMember]
         var entries: [HealthLogEntry]
-        var routines: [RoutineItem]
-        var workouts: [WorkoutRecommendation]
-        var checkins: [DailyCheckin]
-        var waterByDay: [String: [String: WaterLogState]]
+        var dailyPrompts: [PromptTask]?
     }
 
     private var storageFileURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("beyond_health_data.json")
+            .appendingPathComponent("beyond_health_v2.json")
     }
 
     func persist() {
@@ -384,10 +260,7 @@ final class HealthStore: ObservableObject {
             hasCompletedOnboarding: hasCompletedOnboarding,
             members: members,
             entries: entries,
-            routines: routines,
-            workouts: workouts,
-            checkins: checkins,
-            waterByDay: waterByDay
+            dailyPrompts: dailyPrompts
         )
         do {
             let data = try JSONEncoder().encode(container)
@@ -403,8 +276,7 @@ final class HealthStore: ObservableObject {
             hasCompletedOnboarding = false
             members = []
             entries = []
-            routines = []
-            workouts = HealthWorkoutCatalog.defaults
+            dailyPrompts = []
             return
         }
         do {
@@ -412,56 +284,17 @@ final class HealthStore: ObservableObject {
             let container = try JSONDecoder().decode(StorageContainer.self, from: data)
             members = container.members
             entries = container.entries
-            routines = container.routines
-            workouts = container.workouts
-            checkins = container.checkins
-            waterByDay = container.waterByDay
+            dailyPrompts = container.dailyPrompts ?? []
             hasCompletedOnboarding = container.hasCompletedOnboarding ?? !members.isEmpty
         } catch {
             hasCompletedOnboarding = false
             members = []
             entries = []
-            routines = []
-            workouts = HealthWorkoutCatalog.defaults
-        }
-    }
-
-    func exportJSON() -> String {
-        let container = StorageContainer(
-            hasCompletedOnboarding: hasCompletedOnboarding,
-            members: members,
-            entries: entries,
-            routines: routines,
-            workouts: workouts,
-            checkins: checkins,
-            waterByDay: waterByDay
-        )
-        guard let data = try? JSONEncoder().encode(container),
-              let string = String(data: data, encoding: .utf8) else {
-            return "{}"
-        }
-        return string
-    }
-
-    func deleteAllHealthData() {
-        members = []
-        entries = []
-        routines = []
-        checkins = []
-        waterByDay = [:]
-        workouts = HealthWorkoutCatalog.defaults
-        hasCompletedOnboarding = false
-        selectedMemberID = ""
-        if !inMemoryOnly {
-            try? FileManager.default.removeItem(at: storageFileURL)
+            dailyPrompts = []
         }
     }
 }
 
 enum HealthWorkoutCatalog {
-    static let defaults: [WorkoutRecommendation] = [
-        WorkoutRecommendation(id: "reset-mobility", memberID: "any", title: "Low-impact reset", durationMinutes: 18, intensity: "Gentle", reason: "Light movement for recovery and joint mobility.", moves: ["Cat-cow", "Wall pushups", "Hip circles", "Easy walk"]),
-        WorkoutRecommendation(id: "steady-core", memberID: "any", title: "Steady Core & Spine", durationMinutes: 22, intensity: "Moderate", reason: "Core stability and posture alignment.", moves: ["Dead bug", "Bird-dog", "Side plank", "Glute bridge"]),
-        WorkoutRecommendation(id: "chair-mobility", memberID: "any", title: "Seated Circulation & Stretch", durationMinutes: 12, intensity: "Easy", reason: "Joint-friendly movement and neck/shoulder decompression.", moves: ["Seated march", "Ankle circles", "Shoulder rolls"])
-    ]
+    static let defaults: [WorkoutRecommendation] = []
 }

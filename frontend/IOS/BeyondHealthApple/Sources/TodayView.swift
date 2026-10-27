@@ -1,623 +1,353 @@
 import SwiftUI
-import Combine
 
 struct TodayView: View {
     @EnvironmentObject private var store: HealthStore
-    @State private var showingBreathingSheet = false
-    @State private var showingWorkoutSheet = false
-    @State private var showingCheckinSheet = false
-    @State private var showingBedtimeConfirm = false
+
+    // Timer to update prompt states every minute
+    let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        HealthScreen(title: "Today") {
-            FamilySwitcher()
-
-            // Header summary
-            HealthPanel {
-                HealthEyebrow(text: store.selectedMember.name)
-                Text(Date.now.fullDayText)
-                    .font(.title2.weight(.black))
-                    .foregroundStyle(.white)
-                Text("Mind, body & family daily health companion.")
-                    .foregroundStyle(.secondary)
-
-                HStack(spacing: 10) {
-                    StatTile(title: "Entries", value: "\(store.selectedDayEntries.count)")
-                    StatTile(title: "Routines", value: "\(Int(store.completionRatio * 100))%")
-                    StatTile(title: "Meds Status", value: store.allMedsTakenToday ? "✓ All Taken" : "Pending")
-                }
-            }
-
-            // Daily Check-in Card (Mood, Energy, Stress, Sleep)
-            HealthPanel {
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HealthEyebrow(text: "Daily Reflection")
-                        if let checkin = store.checkin(on: store.selectedDate, memberID: store.selectedMemberID) {
-                            Text("Feeling \(checkin.mood)")
-                                .font(.title3.weight(.bold))
-                                .foregroundStyle(Color.healthGold)
-                            Text("Energy: \(checkin.energy)/5 · Stress: \(checkin.stress)/5 · Sleep: \(checkin.sleepRating)/5")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        } else {
-                            Text("How are you arriving?")
-                                .font(.title3.weight(.bold))
-                                .foregroundStyle(.white)
-                            Text("Record your mood, energy, stress, and sleep rating.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    Spacer()
-                    Button {
-                        showingCheckinSheet = true
-                    } label: {
-                        Text(store.checkin(on: store.selectedDate, memberID: store.selectedMemberID) != nil ? "Edit" : "Check in")
-                            .font(.subheadline.weight(.bold))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(Color.healthTeal, in: Capsule())
-                            .foregroundStyle(.black)
-                    }
-                }
-            }
-
-            // Quick Actions: Going to Sleep, Brushing Teeth, Box Breathing
-            HealthPanel {
-                HealthEyebrow(text: "Daily Essentials")
-                
-                // Water Tracker
-                let water = store.waterState(on: store.selectedDate, memberID: store.selectedMemberID)
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Label("Hydration Tracker", systemImage: "drop.fill")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Color.healthSky)
-                        Spacer()
-                        Text("\(water.total) glasses (\(water.dayGlasses) day · \(water.overnightGlasses) night)")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                    HStack(spacing: 8) {
-                        Button {
-                            store.addWater(isOvernight: false, count: 1)
-                        } label: {
-                            Label("Day +1", systemImage: "sun.max.fill")
-                                .font(.caption.weight(.bold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Color.healthPanelSoft, in: RoundedRectangle(cornerRadius: 6))
-                                .foregroundStyle(Color.healthSky)
-                        }
-                        Button {
-                            store.addWater(isOvernight: true, count: 1)
-                        } label: {
-                            Label("Overnight +1", systemImage: "moon.stars.fill")
-                                .font(.caption.weight(.bold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Color.healthPanelSoft, in: RoundedRectangle(cornerRadius: 6))
-                                .foregroundStyle(Color.healthLavender)
-                        }
-                    }
-                }
-                .padding(.vertical, 4)
-
-                Divider().background(Color.secondary.opacity(0.3))
-
-                // Going to sleep button
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Label("Going to Sleep", systemImage: "bed.double.fill")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Color.healthLavender)
-                        Text("Logs bedtime & assumes sleep onset within ~25 mins")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button {
-                        store.logGoingToSleep()
-                        showingBedtimeConfirm = true
-                    } label: {
-                        Text("Sleep Now")
-                            .font(.caption.weight(.bold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(Color.healthLavender.opacity(0.2), in: Capsule())
-                            .foregroundStyle(Color.healthLavender)
-                    }
-                }
-                .padding(.vertical, 4)
-
-                Divider().background(Color.secondary.opacity(0.3))
-
-                // Brushing teeth quick logger
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Label("Brushing Teeth", systemImage: "sparkles")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Color.healthTeal)
-                        Text("Dental hygiene routine tracker")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    HStack(spacing: 6) {
-                        Button("AM") { store.logBrushingTeeth(isNight: false) }
-                            .font(.caption.weight(.bold))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Color.healthPanelSoft, in: RoundedRectangle(cornerRadius: 6))
-                            .foregroundStyle(.white)
-                        Button("PM") { store.logBrushingTeeth(isNight: true) }
-                            .font(.caption.weight(.bold))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Color.healthPanelSoft, in: RoundedRectangle(cornerRadius: 6))
-                            .foregroundStyle(.white)
-                    }
-                }
-                .padding(.vertical, 4)
-
-                Divider().background(Color.secondary.opacity(0.3))
-
-                // Guided Box Breathing Trigger
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Label("Box Breathing Timer", systemImage: "lungs.fill")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Color.healthLeaf)
-                        Text("Visual 4-4-4-4 rhythm for calm and autonomic reset")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button {
-                        showingBreathingSheet = true
-                    } label: {
-                        Text("Start 1m")
-                            .font(.caption.weight(.bold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(Color.healthLeaf.opacity(0.2), in: Capsule())
-                            .foregroundStyle(Color.healthLeaf)
-                    }
-                }
-            }
-
-            // Recommended Workout Card with Interactive Timer
-            if let workout = store.recommendedWorkout {
-                WorkoutCard(workout: workout) {
-                    showingWorkoutSheet = true
-                }
-            }
-
-            // Routine Checklist
-            HealthPanel {
-                HStack {
-                    HealthEyebrow(text: "Routine Checklist")
-                    Spacer()
-                    Text(store.allMedsTakenToday ? "All Meds Taken ✓" : "")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(Color.healthTeal)
-                }
-
-                if store.selectedDayRoutineItems.isEmpty {
-                    Text("No routines set for \(store.selectedMember.name). Add some in Family.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(store.selectedDayRoutineItems) { item in
-                        let isDone: Bool = item.isComplete
-                        Button {
-                            store.toggleRoutine(item)
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-                                    .font(.title3)
-                                    .foregroundStyle(isDone ? Color.healthTeal : Color.secondary)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.title)
-                                        .font(.subheadline.weight(.bold))
-                                        .foregroundStyle(isDone ? Color.secondary : Color.white)
-                                        .strikethrough(isDone)
-                                    Text(item.dueTime)
-                                        .font(.caption)
-                                        .foregroundStyle(Color.secondary)
+        ScrollView {
+            VStack(spacing: 20) {
+                // Member Selector
+                if store.members.count > 1 {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            ForEach(store.members) { member in
+                                Button(action: {
+                                    withAnimation { store.selectedMemberID = member.id }
+                                }) {
+                                    VStack {
+                                        ZStack {
+                                            Circle()
+                                                .fill(store.selectedMemberID == member.id ? member.accent.color : Color.healthPanelSoft)
+                                                .frame(width: 50, height: 50)
+                                            Text(String(member.name.prefix(1)).uppercased())
+                                                .font(.headline)
+                                                .foregroundStyle(store.selectedMemberID == member.id ? .black : .white)
+                                        }
+                                        Text(member.name)
+                                            .font(.caption)
+                                            .foregroundStyle(store.selectedMemberID == member.id ? .white : .secondary)
+                                    }
                                 }
-                                Spacer()
-                                CategoryPill(category: item.category)
                             }
                         }
-                        .buttonStyle(.plain)
+                        .padding(.horizontal)
                     }
+                    .padding(.top, 10)
                 }
-            }
 
-            // Timeline entries
-            HealthPanel {
-                HealthEyebrow(text: "Timeline")
-                if store.selectedDayEntries.isEmpty {
-                    EmptyState(title: "No entries for this day yet", systemImage: "calendar.badge.plus")
+                // Current Action / Next Action Prompts
+                let currentTasks = store.dailyPrompts.filter { $0.state == .current }
+                
+                if let current = currentTasks.first {
+                    CurrentPromptCard(task: current)
+                        .padding(.horizontal)
+                } else if let next = store.dailyPrompts.first(where: { $0.state == .pending }) {
+                    NextPromptCard(task: next)
+                        .padding(.horizontal)
                 } else {
-                    ForEach(store.selectedDayEntries) { entry in
-                        LogEntryRow(entry: entry)
+                    HealthPanel {
+                        Text("All caught up!")
+                            .font(.headline)
+                            .foregroundStyle(Color.healthTeal)
+                        Text("No more prompts scheduled for today.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal)
+                }
+
+                // Timeline of Today's Prompts
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Today's Schedule")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal)
+                        .padding(.bottom, 10)
+
+                    let todayPrompts = store.dailyPrompts.filter { Calendar.current.isDate($0.scheduledTime, inSameDayAs: Date.now) }
+
+                    ForEach(todayPrompts) { task in
+                        TimelineRow(task: task)
                     }
                 }
+                .padding(.top, 10)
+
+                Spacer(minLength: 40)
             }
+            .padding(.vertical)
         }
-        .sheet(isPresented: $showingBreathingSheet) {
-            BoxBreathingView()
+        .background(Color.healthBackground.ignoresSafeArea())
+        .navigationTitle("Today")
+        .onAppear {
+            store.generateDailyPromptsIfNeeded()
         }
-        .sheet(isPresented: $showingWorkoutSheet) {
-            if let workout = store.recommendedWorkout {
-                WorkoutPlayerView(workout: workout)
-            }
-        }
-        .sheet(isPresented: $showingCheckinSheet) {
-            DailyCheckinSheet()
-        }
-        .alert("Sleep Logged", isPresented: $showingBedtimeConfirm) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text("Bedtime recorded. Beyond Health estimated sleep onset in ~25 minutes. Rest well!")
+        .onReceive(timer) { _ in
+            store.updatePromptStates()
         }
     }
 }
 
-struct WorkoutCard: View {
-    let workout: WorkoutRecommendation
-    let onStart: () -> Void
+// MARK: - Current Prompt Card
+
+struct CurrentPromptCard: View {
+    @EnvironmentObject private var store: HealthStore
+    let task: PromptTask
+
+    @State private var inputValue: String = ""
+    @State private var showCamera: Bool = false
 
     var body: some View {
         HealthPanel {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    HealthEyebrow(text: "Personalized Workout")
-                    Text(workout.title)
-                        .font(.title3.weight(.black))
+                    HealthEyebrow(text: "CURRENT TASK")
+                        .foregroundStyle(Color.healthTeal)
+
+                    Text(task.title)
+                        .font(.title2.weight(.bold))
                         .foregroundStyle(.white)
-                    Text(workout.reason)
+
+                    Text(task.subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                VStack {
-                    Text("\(workout.durationMinutes)")
-                        .font(.title.weight(.black))
-                        .foregroundStyle(Color.healthTeal)
-                    Text("min")
-                        .font(.caption.weight(.bold))
+                Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
+                    .font(.caption.weight(.bold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.healthTeal.opacity(0.2))
+                    .foregroundStyle(Color.healthTeal)
+                    .clipShape(Capsule())
+            }
+
+            // Task Specific Inputs
+            if task.type == .water {
+                HStack {
+                    TextField("Ounces", text: $inputValue)
+                        .keyboardType(.decimalPad)
+                        .padding(12)
+                        .background(Color.healthPanelSoft)
+                        .cornerRadius(8)
+                    Text("oz")
                         .foregroundStyle(.secondary)
                 }
+            } else if task.type == .herb {
+                HStack {
+                    TextField("Grams", text: $inputValue)
+                        .keyboardType(.decimalPad)
+                        .padding(12)
+                        .background(Color.healthPanelSoft)
+                        .cornerRadius(8)
+                    Text("g")
+                        .foregroundStyle(.secondary)
+                }
+            } else if task.type == .wake {
+                HStack {
+                    TextField("Time (e.g. 6:00)", text: $inputValue)
+                        .padding(12)
+                        .background(Color.healthPanelSoft)
+                        .cornerRadius(8)
+                }
             }
-            Text(workout.moves.joined(separator: " · "))
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.white)
 
-            Button(action: onStart) {
-                Label("Begin Guided Workout", systemImage: "play.circle.fill")
-                    .font(.subheadline.weight(.bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
+            // Actions
+            HStack(spacing: 12) {
+                Button(action: {
+                    store.snoozePrompt(id: task.id)
+                }) {
+                    Text("Snooze 15m")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(Color.healthPanelSoft)
+                        .foregroundStyle(.white)
+                        .cornerRadius(12)
+                }
+
+                Button(action: {
+                    let val = Double(inputValue)
+                    store.completePrompt(id: task.id, value: val, text: inputValue.isEmpty ? nil : "Logged: \(inputValue)")
+                }) {
+                    Text("Log & Complete")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(Color.healthTeal)
+                        .foregroundStyle(.black)
+                        .cornerRadius(12)
+                }
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color.healthTeal)
+            .padding(.top, 8)
+
+            if task.type == .water || task.type == .herb {
+                Button(action: {
+                    showCamera = true
+                }) {
+                    HStack {
+                        Image(systemName: "camera.viewfinder")
+                        Text("Camera Assisted Tracking")
+                    }
+                    .font(.caption.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(Color.healthPanelSoft.opacity(0.5))
+                    .foregroundStyle(Color.healthTeal)
+                    .cornerRadius(8)
+                }
+                .sheet(isPresented: $showCamera) {
+                    CameraTrackingPlaceholder()
+                }
+            }
         }
+        .overlay(
+            RoundedRectangle(cornerRadius: 24)
+                .stroke(Color.healthTeal.opacity(0.5), lineWidth: 1)
+        )
     }
 }
 
-// Visual 4-4-4-4 Box Breathing interactive pacer
-struct BoxBreathingView: View {
-    @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var store: HealthStore
-    @State private var phase = 0 // 0: Inhale, 1: Hold, 2: Exhale, 3: Hold
-    @State private var secondsRemaining = 60
-    @State private var scale: CGFloat = 1.0
+// MARK: - Next Prompt Card
 
-    private let phases = ["Inhale (4s)", "Hold (4s)", "Exhale (4s)", "Hold (4s)"]
+struct NextPromptCard: View {
+    let task: PromptTask
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 36) {
-                Text(phases[phase])
-                    .font(.title.weight(.black))
-                    .foregroundStyle(Color.healthLeaf)
+        HealthPanel {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    HealthEyebrow(text: "UP NEXT")
 
-                ZStack {
-                    Circle()
-                        .stroke(Color.healthLeaf.opacity(0.3), lineWidth: 8)
-                        .frame(width: 220, height: 220)
+                    Text(task.title)
+                        .font(.headline)
+                        .foregroundStyle(.white)
 
-                    Circle()
-                        .fill(Color.healthLeaf.opacity(0.2))
-                        .frame(width: 200, height: 200)
-                        .scaleEffect(scale)
-                        .animation(.easeInOut(duration: 4.0), value: scale)
-
-                    VStack {
-                        Image(systemName: "lungs.fill")
-                            .font(.system(size: 44))
-                            .foregroundStyle(Color.healthLeaf)
-                        Text("\(secondsRemaining)s")
-                            .font(.headline.weight(.bold))
-                            .foregroundStyle(.white)
-                    }
+                    Text(task.subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-
-                Text("Box breathing balances oxygen and carbon dioxide, signaling safety to the vagus nerve.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-
-                Button("Finish Practice") {
-                    store.addEntry(
-                        category: .body,
-                        title: "Box Breathing (1 min)",
-                        detail: "Completed 4-4-4-4 vagal tone reset exercise.",
-                        attachmentLabel: "Mindfulness",
-                        date: .now
-                    )
-                    dismiss()
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Color.healthLeaf)
+                Spacer()
+                Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
+                    .font(.caption.weight(.bold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.healthPanelSoft)
+                    .foregroundStyle(.white)
+                    .clipShape(Capsule())
             }
-            .padding()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.healthBackground.ignoresSafeArea())
-            .navigationTitle("Guided Breathing")
+        }
+        .opacity(0.7)
+    }
+}
+
+// MARK: - Timeline Row
+
+struct TimelineRow: View {
+    let task: PromptTask
+
+    var color: Color {
+        switch task.state {
+        case .completed: return .green
+        case .missed: return .red
+        case .current: return .healthTeal
+        case .snoozed: return .orange
+        case .pending: return .gray
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            // Time column
+            Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(.secondary)
+                .frame(width: 55, alignment: .trailing)
+                .padding(.top, 4)
+
+            // Timeline line & dot
+            VStack(spacing: 0) {
+                Circle()
+                    .fill(color)
+                    .frame(width: 10, height: 10)
+                    .padding(.top, 6)
+
+                Rectangle()
+                    .fill(Color.healthPanelSoft)
+                    .frame(width: 2)
+            }
+
+            // Content
+            VStack(alignment: .leading, spacing: 4) {
+                Text(task.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(task.state == .pending || task.state == .missed ? .secondary : .white)
+
+                if let val = task.loggedText {
+                    Text(val)
+                        .font(.caption)
+                        .foregroundStyle(color)
+                }
+
+                if task.state == .missed {
+                    Text("Missed")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.red)
+                } else if task.state == .snoozed {
+                    Text("Snoozed")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.orange)
+                }
+            }
+            .padding(.bottom, 24)
+
+            Spacer()
+        }
+        .padding(.horizontal)
+    }
+}
+
+// MARK: - Camera Placeholder
+
+struct CameraTrackingPlaceholder: View {
+    @Environment(\.dismiss) var dismiss
+
+    var body: some View {
+        NavigationView {
+            ZStack {
+                Color.black.ignoresSafeArea()
+
+                VStack(spacing: 20) {
+                    Image(systemName: "camera.viewfinder")
+                        .font(.system(size: 60))
+                        .foregroundStyle(Color.healthTeal)
+
+                    Text("Camera Assisted Tracking")
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(.white)
+
+                    Text("Computer vision models will analyze fluid levels and weights to automatically log measurements.")
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 40)
+
+                    Text("Feature in development.")
+                        .font(.caption.weight(.bold))
+                        .padding(8)
+                        .background(Color.healthPanelSoft)
+                        .cornerRadius(8)
+                }
+            }
+            .navigationTitle("Scanner")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
                 }
             }
-            .task {
-                scale = 1.3
-                while !Task.isCancelled && secondsRemaining > 0 {
-                    try? await Task.sleep(nanoseconds: 1_000_000_000)
-                    if Task.isCancelled { break }
-                    secondsRemaining -= 1
-                    let cycleTime = (60 - secondsRemaining) % 16
-                    let newPhase = cycleTime / 4
-                    if newPhase != phase {
-                        phase = newPhase
-                        if phase == 0 { scale = 1.3 }
-                        else if phase == 2 { scale = 0.8 }
-                    }
-                }
-            }
         }
-    }
-}
-
-// Step-by-step Guided Workout Player
-struct WorkoutPlayerView: View {
-    let workout: WorkoutRecommendation
-    @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var store: HealthStore
-    @State private var currentMoveIndex = 0
-    @State private var moveSecondsRemaining = 45
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 28) {
-                HealthEyebrow(text: workout.title)
-
-                Text(workout.moves.indices.contains(currentMoveIndex) ? workout.moves[currentMoveIndex] : "Complete!")
-                    .font(.largeTitle.weight(.black))
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-
-                Text("Move \(currentMoveIndex + 1) of \(workout.moves.count)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-
-                ZStack {
-                    Circle()
-                        .stroke(Color.healthTeal.opacity(0.3), lineWidth: 10)
-                        .frame(width: 180, height: 180)
-                    Text("\(moveSecondsRemaining)s")
-                        .font(.system(size: 48, weight: .black))
-                        .foregroundStyle(Color.healthTeal)
-                }
-
-                HStack(spacing: 16) {
-                    Button("Previous") {
-                        if currentMoveIndex > 0 {
-                            currentMoveIndex -= 1
-                            moveSecondsRemaining = 45
-                        }
-                    }
-                    .disabled(currentMoveIndex == 0)
-
-                    Button(currentMoveIndex < workout.moves.count - 1 ? "Next Move" : "Complete") {
-                        if currentMoveIndex < workout.moves.count - 1 {
-                            currentMoveIndex += 1
-                            moveSecondsRemaining = 45
-                        } else {
-                            store.addEntry(
-                                category: .workout,
-                                title: workout.title,
-                                detail: "Completed full \(workout.durationMinutes)-minute routine (\(workout.moves.joined(separator: ", "))).",
-                                attachmentLabel: "Completed Workout",
-                                metrics: ["minutes": Double(workout.durationMinutes)],
-                                date: .now
-                            )
-                            dismiss()
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Color.healthTeal)
-                }
-            }
-            .padding()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.healthBackground.ignoresSafeArea())
-            .navigationTitle("Workout Session")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("End") { dismiss() }
-                }
-            }
-        }
-    }
-}
-
-// Daily check-in sheet (Web parity: Mood, Energy, Stress, Sleep)
-struct DailyCheckinSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var store: HealthStore
-    @State private var selectedMood = "Grounded"
-    @State private var energy = 3
-    @State private var stress = 3
-    @State private var sleep = 3
-    @State private var note = ""
-
-    let moods = ["Grounded", "Tired", "Stretched", "Hopeful", "Heavy", "Focused", "Calm"]
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    HealthEyebrow(text: "Arrival & Energy")
-                    Text("Give today a name. A quick, honest signal is enough.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(moods, id: \.self) { mood in
-                                Button {
-                                    selectedMood = mood
-                                } label: {
-                                    Text(mood)
-                                        .font(.subheadline.weight(.bold))
-                                        .padding(.horizontal, 14)
-                                        .padding(.vertical, 8)
-                                        .background(selectedMood == mood ? Color.healthGold : Color.healthPanelSoft, in: Capsule())
-                                        .foregroundStyle(selectedMood == mood ? .black : .white)
-                                }
-                            }
-                        }
-                    }
-
-                    VStack(spacing: 14) {
-                        HStack {
-                            Text("Energy: \(energy)/5")
-                                .font(.subheadline.weight(.bold))
-                            Spacer()
-                        }
-                        Slider(value: Binding(get: { Double(energy) }, set: { energy = Int($0) }), in: 1...5, step: 1)
-                            .tint(Color.healthTeal)
-
-                        HStack {
-                            Text("Stress: \(stress)/5")
-                                .font(.subheadline.weight(.bold))
-                            Spacer()
-                        }
-                        Slider(value: Binding(get: { Double(stress) }, set: { stress = Int($0) }), in: 1...5, step: 1)
-                            .tint(Color.healthRose)
-
-                        HStack {
-                            Text("Sleep Quality: \(sleep)/5")
-                                .font(.subheadline.weight(.bold))
-                            Spacer()
-                        }
-                        Slider(value: Binding(get: { Double(sleep) }, set: { sleep = Int($0) }), in: 1...5, step: 1)
-                            .tint(Color.healthSky)
-                    }
-                    .padding(14)
-                    .background(Color.healthPanelSoft, in: RoundedRectangle(cornerRadius: 8))
-
-                    TextField("Reflection note (optional)", text: $note)
-                        .padding(12)
-                        .background(Color.healthPanelSoft, in: RoundedRectangle(cornerRadius: 8))
-
-                    Button {
-                        store.saveCheckin(mood: selectedMood, energy: energy, stress: stress, sleepRating: sleep, note: note)
-                        dismiss()
-                    } label: {
-                        Text("Save Check-in")
-                            .font(.headline.weight(.bold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Color.healthTeal)
-                }
-                .padding()
-            }
-            .background(Color.healthBackground.ignoresSafeArea())
-            .navigationTitle("Daily Check-in")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-            }
-            .onAppear {
-                if let existing = store.checkin(on: store.selectedDate, memberID: store.selectedMemberID) {
-                    selectedMood = existing.mood
-                    energy = existing.energy
-                    stress = existing.stress
-                    sleep = existing.sleepRating
-                    note = existing.note ?? ""
-                }
-            }
-        }
-    }
-}
-
-struct LogEntryRow: View {
-    let entry: HealthLogEntry
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: entry.category.systemImage)
-                .frame(width: 34, height: 34)
-                .foregroundStyle(entry.category.color)
-                .background(entry.category.color.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(entry.title)
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(.white)
-                    Spacer()
-                    Text(entry.date.timeText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Text(entry.detail)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                if let attachmentLabel = entry.attachmentLabel {
-                    Label(attachmentLabel, systemImage: "sparkles")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Color.healthGold)
-                }
-            }
-        }
-    }
-}
-
-struct StatTile: View {
-    let title: String
-    let value: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title.uppercased())
-                .font(.caption2.weight(.black))
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.headline.weight(.black))
-                .foregroundStyle(.white)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.healthPanelSoft, in: RoundedRectangle(cornerRadius: 8))
     }
 }
