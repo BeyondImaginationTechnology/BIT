@@ -11,12 +11,6 @@ struct RootView: View {
                 TabView {
                     NavigationStack { TodayView() }
                         .tabItem { Label("Today", systemImage: "sun.max.fill") }
-                    NavigationStack { HealthCalendarView() }
-                        .tabItem { Label("Calendar", systemImage: "calendar") }
-                    NavigationStack { AddLogView() }
-                        .tabItem { Label("Add", systemImage: "plus.circle.fill") }
-                    NavigationStack { FamilyView() }
-                        .tabItem { Label("Profiles", systemImage: "person.2.fill") }
                 }
                 .tint(Color.healthTeal)
             }
