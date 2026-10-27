@@ -15,8 +15,6 @@ struct RootView: View {
                         .tabItem { Label("Calendar", systemImage: "calendar") }
                     NavigationStack { AddLogView() }
                         .tabItem { Label("Add", systemImage: "plus.circle.fill") }
-                    NavigationStack { InsightsView() }
-                        .tabItem { Label("Insights", systemImage: "chart.xyaxis.line") }
                     NavigationStack { FamilyView() }
                         .tabItem { Label("Profiles", systemImage: "person.2.fill") }
                 }
@@ -277,14 +275,7 @@ struct OnboardingView: View {
                                 store.completeOnboarding(
                                     primaryName: primaryName,
                                     ageSummary: ageSummary,
-                                    accent: accent,
-                                    householdMembers: isHouseholdMode ? householdMembers : [],
-                                    enableMorningBrush: enableMorningBrush,
-                                    enableEveningBrush: enableEveningBrush,
-                                    enableHydrationCheck: enableHydrationCheck,
-                                    enableDailyMovement: enableDailyMovement,
-                                    customMedicationName: enableCustomMedication ? (customMedicationName.isEmpty ? "Daily Medication" : customMedicationName) : nil,
-                                    customMedicationTime: customMedicationTime
+                                    accent: accent
                                 )
                             } label: {
                                 Label("Launch Beyond Health", systemImage: "checkmark.circle.fill")

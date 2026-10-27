@@ -283,7 +283,7 @@ struct TimelineRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(task.title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(task.state == .pending || task.state == .missed ? .secondary : .white)
+                    .foregroundStyle(task.state == .pending || task.state == .missed ? AnyShapeStyle(Color.secondary) : AnyShapeStyle(Color.white))
 
                 if let val = task.loggedText {
                     Text(val)
