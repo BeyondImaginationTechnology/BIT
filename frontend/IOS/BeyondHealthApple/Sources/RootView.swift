@@ -483,14 +483,15 @@ extension Date {
 }
 
 extension Color {
-    static let healthBackground = Color(red: 0.05, green: 0.07, blue: 0.07)
-    static let healthPanel = Color(red: 0.10, green: 0.13, blue: 0.13)
-    static let healthPanelSoft = Color(red: 0.16, green: 0.21, blue: 0.20)
-    static let healthTeal = Color(red: 0.16, green: 0.76, blue: 0.68)
-    static let healthGold = Color(red: 0.95, green: 0.70, blue: 0.28)
-    static let healthRose = Color(red: 0.94, green: 0.36, blue: 0.48)
-    static let healthSky = Color(red: 0.36, green: 0.66, blue: 0.96)
-    static let healthLeaf = Color(red: 0.44, green: 0.78, blue: 0.35)
-    static let healthSmoke = Color(red: 0.68, green: 0.68, blue: 0.72)
+    // New Light/Purple Theme (Matching Beyond OS)
+    static let healthBackground = Color(red: 0.96, green: 0.96, blue: 0.99) // #F4F6FC
+    static let healthPanel = Color.white
+    static let healthPanelSoft = Color(red: 0.93, green: 0.95, blue: 0.98) // #EEF2FB
+    static let healthTeal = Color(red: 0.44, green: 0.34, blue: 1.0) // #7057FF (Beyond Violet)
+    static let healthGold = Color(red: 1.0, green: 0.75, blue: 0.20) // #FFBF32 (Beyond Gold)
+    static let healthRose = Color(red: 0.95, green: 0.27, blue: 0.62) // #F2469D (Beyond Pink)
+    static let healthSky = Color(red: 0.27, green: 0.55, blue: 1.0) // #448CFF (Beyond Blue)
+    static let healthLeaf = Color(red: 0.32, green: 0.86, blue: 0.47) // #51DB78 (Beyond Green)
+    static let healthSmoke = Color(red: 0.72, green: 0.75, blue: 0.82) // #B8BED2 (Muted)
     static let healthLavender = Color(red: 0.66, green: 0.54, blue: 0.96)
 }

@@ -40,40 +40,32 @@ struct TodayView: View {
 
                 // Current Action / Next Action Prompts
                 let currentTasks = store.dailyPrompts.filter { $0.state == .current }
-                
+                let pendingTasks = store.dailyPrompts.filter { $0.state == .pending }
+
                 if let current = currentTasks.first {
                     CurrentPromptCard(task: current)
                         .padding(.horizontal)
-                } else if let next = store.dailyPrompts.first(where: { $0.state == .pending }) {
+                        .padding(.top, 20)
+                }
+
+                if let next = pendingTasks.first {
                     NextPromptCard(task: next)
                         .padding(.horizontal)
-                } else {
+                        .padding(.top, 10)
+                }
+
+                if currentTasks.isEmpty && pendingTasks.isEmpty {
                     HealthPanel {
                         Text("All caught up!")
-                            .font(.headline)
+                            .font(.title2.weight(.bold))
                             .foregroundStyle(Color.healthTeal)
                         Text("No more prompts scheduled for today.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                     .padding(.horizontal)
+                    .padding(.top, 20)
                 }
-
-                // Timeline of Today's Prompts
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Today's Schedule")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal)
-                        .padding(.bottom, 10)
-
-                    let todayPrompts = store.dailyPrompts.filter { Calendar.current.isDate($0.scheduledTime, inSameDayAs: Date.now) }
-
-                    ForEach(todayPrompts) { task in
-                        TimelineRow(task: task)
-                    }
-                }
-                .padding(.top, 10)
 
                 Spacer(minLength: 40)
             }
@@ -102,24 +94,25 @@ struct CurrentPromptCard: View {
     var body: some View {
         HealthPanel {
             HStack {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 6) {
                     HealthEyebrow(text: "CURRENT TASK")
                         .foregroundStyle(Color.healthTeal)
+                        .font(.subheadline.weight(.heavy))
 
                     Text(task.title)
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(.white)
+                        .font(.system(size: 32, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.primary)
 
                     Text(task.subtitle)
-                        .font(.subheadline)
+                        .font(.title3)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
-                    .font(.caption.weight(.bold))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.healthTeal.opacity(0.2))
+                    .font(.subheadline.weight(.bold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Color.healthTeal.opacity(0.15))
                     .foregroundStyle(Color.healthTeal)
                     .clipShape(Capsule())
             }
@@ -129,29 +122,40 @@ struct CurrentPromptCard: View {
                 HStack {
                     TextField("Ounces", text: $inputValue)
                         .keyboardType(.decimalPad)
-                        .padding(12)
+                        .font(.title2.weight(.semibold))
+                        .padding(16)
                         .background(Color.healthPanelSoft)
-                        .cornerRadius(8)
+                        .cornerRadius(12)
+                        .foregroundStyle(.primary)
                     Text("oz")
+                        .font(.title3.weight(.bold))
                         .foregroundStyle(.secondary)
                 }
+                .padding(.top, 10)
             } else if task.type == .herb {
                 HStack {
                     TextField("Grams", text: $inputValue)
                         .keyboardType(.decimalPad)
-                        .padding(12)
+                        .font(.title2.weight(.semibold))
+                        .padding(16)
                         .background(Color.healthPanelSoft)
-                        .cornerRadius(8)
+                        .cornerRadius(12)
+                        .foregroundStyle(.primary)
                     Text("g")
+                        .font(.title3.weight(.bold))
                         .foregroundStyle(.secondary)
                 }
+                .padding(.top, 10)
             } else if task.type == .wake {
                 HStack {
                     TextField("Time (e.g. 6:00)", text: $inputValue)
-                        .padding(12)
+                        .font(.title2.weight(.semibold))
+                        .padding(16)
                         .background(Color.healthPanelSoft)
-                        .cornerRadius(8)
+                        .cornerRadius(12)
+                        .foregroundStyle(.primary)
                 }
+                .padding(.top, 10)
             }
 
             // Actions
@@ -160,12 +164,12 @@ struct CurrentPromptCard: View {
                     store.snoozePrompt(id: task.id)
                 }) {
                     Text("Snooze 15m")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.headline.weight(.semibold))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                        .padding(.vertical, 16)
                         .background(Color.healthPanelSoft)
-                        .foregroundStyle(.white)
-                        .cornerRadius(12)
+                        .foregroundStyle(.primary)
+                        .cornerRadius(14)
                 }
 
                 Button(action: {
@@ -173,15 +177,16 @@ struct CurrentPromptCard: View {
                     store.completePrompt(id: task.id, value: val, text: inputValue.isEmpty ? nil : "Logged: \(inputValue)")
                 }) {
                     Text("Log & Complete")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.headline.weight(.heavy))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                        .padding(.vertical, 16)
                         .background(Color.healthTeal)
-                        .foregroundStyle(.black)
-                        .cornerRadius(12)
+                        .foregroundStyle(.white)
+                        .cornerRadius(14)
+                        .shadow(color: Color.healthTeal.opacity(0.3), radius: 8, x: 0, y: 4)
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, 16)
 
             if task.type == .water || task.type == .herb {
                 Button(action: {
@@ -191,22 +196,25 @@ struct CurrentPromptCard: View {
                         Image(systemName: "camera.viewfinder")
                         Text("Camera Assisted Tracking")
                     }
-                    .font(.caption.weight(.bold))
+                    .font(.subheadline.weight(.bold))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(Color.healthPanelSoft.opacity(0.5))
+                    .padding(.vertical, 14)
+                    .background(Color.healthPanelSoft)
                     .foregroundStyle(Color.healthTeal)
-                    .cornerRadius(8)
+                    .cornerRadius(12)
                 }
+                .padding(.top, 8)
                 .sheet(isPresented: $showCamera) {
                     CameraTrackingPlaceholder()
                 }
             }
         }
+        .padding(6)
         .overlay(
             RoundedRectangle(cornerRadius: 24)
-                .stroke(Color.healthTeal.opacity(0.5), lineWidth: 1)
+                .stroke(Color.healthTeal.opacity(0.5), lineWidth: 2)
         )
+        .shadow(color: Color.healthTeal.opacity(0.15), radius: 15, x: 0, y: 5)
     }
 }
 
@@ -223,7 +231,7 @@ struct NextPromptCard: View {
 
                     Text(task.title)
                         .font(.headline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
 
                     Text(task.subtitle)
                         .font(.caption)
@@ -235,11 +243,11 @@ struct NextPromptCard: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(Color.healthPanelSoft)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .clipShape(Capsule())
             }
         }
-        .opacity(0.7)
+        .opacity(0.8)
     }
 }
 
