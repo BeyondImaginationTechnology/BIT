@@ -772,8 +772,10 @@ html[data-theme="light"] .top.site-header .currency-picker {
   color: #0f172a !important;
 }
 
-html[data-theme="light"] .top.site-header .currency-picker select {
+html[data-theme="light"] .top.site-header .currency-picker select,
+html[data-theme="light"] #homeCurrency {
   color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   font-weight: 850 !important;
   text-shadow: none !important;
 }
