@@ -494,6 +494,7 @@ extension Color {
     static let healthPanel = Color.white
     static let healthPanelSoft = Color(red: 0.93, green: 0.95, blue: 0.98) // #EEF2FB
     static let healthTeal = Color(red: 0.44, green: 0.34, blue: 1.0) // #7057FF (Beyond Violet)
+    static let healthPurple = Color(red: 0.44, green: 0.34, blue: 1.0) // #7057FF (Beyond Violet)
     static let healthGold = Color(red: 1.0, green: 0.75, blue: 0.20) // #FFBF32 (Beyond Gold)
     static let healthRose = Color(red: 0.95, green: 0.27, blue: 0.62) // #F2469D (Beyond Pink)
     static let healthSky = Color(red: 0.27, green: 0.55, blue: 1.0) // #448CFF (Beyond Blue)
