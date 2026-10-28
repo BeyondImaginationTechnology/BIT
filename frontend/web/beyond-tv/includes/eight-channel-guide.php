@@ -165,14 +165,27 @@ function beyond_tv_after_dark_hourly_rows(): array {
     $total = array_sum($durations);
     if (!$playlist || $total < 1) return [];
     $day = new DateTimeImmutable('today', new DateTimeZone('America/Vancouver'));
+    $dayIndex = (int)$day->format('z');
+    $dailyOffset = ($dayIndex * 7200 * 5) % $total;
     $rows = [];
-    for ($hour = 0; $hour < 24; $hour++) {
-        $position = $day->setTime($hour, 0)->getTimestamp() % $total; $index = 0;
-        foreach ($durations as $candidate => $duration) { if ($position < $duration) { $index = $candidate; break; } $position -= $duration; }
+    for ($hour = 0; $hour < 24; $hour += 2) {
+        $position = ($dailyOffset + ($hour * 3600)) % $total;
+        $index = 0;
+        foreach ($durations as $candidate => $duration) {
+            if ($position < $duration) { $index = $candidate; break; }
+            $position -= $duration;
+        }
         $episode = $playlist[$index];
         $series = (string)($episode['series'] ?? 'Are You Afraid of the Dark?');
-        $lineup = !empty($episode['is_movie']) ? 'Feature film' : 'S1 E'.(int)($episode['episode'] ?? ($index+1)).' · '.(string)($episode['title'] ?? 'Episode');
-        $rows[] = ['start'=>$hour,'end'=>$hour+1,'icon'=>in_array($series, ['Are You Afraid of the Dark?','Goosebumps','Ghost Stories'], true) ? '👻' : '🌙','title'=>$series,'lineup'=>$lineup];
+        $epTitle = (string)($episode['title'] ?? 'Episode');
+        $lineup = !empty($episode['is_movie']) ? 'Feature film' : 'S1 E'.(int)($episode['episode'] ?? ($index+1)).' · '.$epTitle;
+        $rows[] = [
+            'start' => $hour,
+            'end' => $hour + 2,
+            'icon' => in_array($series, ['Are You Afraid of the Dark?','Goosebumps','Ghost Stories'], true) ? '👻' : '🌙',
+            'title' => $series,
+            'lineup' => $lineup,
+        ];
     }
     return $rows;
 }
@@ -181,11 +194,41 @@ function beyond_tv_anime_rows(): array {
     return beyond_anime_guide_rows();
 }
 
+/**
+ * Returns dynamic 2-hour schedule rows for any channel, rotating episodes and movies by date & time.
+ */
+function beyond_tv_channel_resolved_rows(string $slug, array $channelMeta = []): array {
+    if ($slug === 'classic-cinema') {
+        return beyond_tv_movie_hourly_rows();
+    }
+    if ($slug === 'beyond-after-dark') {
+        return beyond_tv_after_dark_hourly_rows();
+    }
+    if ($slug === 'beyond-cartoons') {
+        return beyond_tv_cartoon_hourly_rows();
+    }
+    if ($slug === 'yugioh-tv') {
+        return beyond_tv_anime_rows();
+    }
+    if (in_array($slug, ['bubble-guppies','preschool-francais','beyond-comedy','beyond-family','beyond-mystery'], true)) {
+        $catalogRows = beyond_tv_catalog_hourly_rows($slug);
+        if ($catalogRows) return $catalogRows;
+    }
+    $schedules = json_decode((string)@file_get_contents(__DIR__ . '/../data/channel-schedules.json'), true) ?: [];
+    if (in_array($slug, ['space-tv','beyond-ancient','beyond-health'], true)) {
+        $baseRows = $schedules[$slug] ?? beyond_tv_channel_fallback_rows($channelMeta);
+        return beyond_tv_confirmed_presentation_rows($slug, $baseRows);
+    }
+    if (!empty($schedules[$slug])) {
+        return $schedules[$slug];
+    }
+    return beyond_tv_channel_fallback_rows($channelMeta);
+}
+
 /** Kept under the original function name for backwards compatibility. */
 function beyond_tv_eight_channel_guide(array $classicState, array $cartoonState): array {
     $featured = json_decode((string) @file_get_contents(__DIR__ . '/../data/featured-channels.json'), true) ?: [];
     $catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../data/channels.json'), true) ?: [];
-    $schedules = json_decode((string) @file_get_contents(__DIR__ . '/../data/channel-schedules.json'), true) ?: [];
     $catalogueBySlug = [];
     foreach ($catalogue as $catalogueChannel) {
         $catalogueSlug = (string)($catalogueChannel['slug'] ?? '');
@@ -196,16 +239,13 @@ function beyond_tv_eight_channel_guide(array $classicState, array $cartoonState)
         $slug = (string)($channel['slug'] ?? '');
         $channelMeta = array_merge($catalogueBySlug[$slug] ?? [], $channel);
         $isPreview = ($channelMeta['source_type'] ?? '') === 'placeholder';
-        $rows = $isPreview && empty($channelMeta['slate_file']) ? [] : ($schedules[$slug] ?? []);
-        if ($slug === 'classic-cartoon-theater' && ($channelMeta['source_type'] ?? '') !== 'placeholder' && !empty($classicState['blocks'])) { $rows = $classicState['blocks']; }
-        if ($slug === 'beyond-cartoons' && !empty($cartoonState['blocks'])) { $rows = $cartoonState['blocks']; }
-        if ($slug === 'beyond-after-dark') { $rows = beyond_tv_after_dark_hourly_rows(); }
-        if ($slug === 'yugioh-tv') { $rows = beyond_tv_anime_rows(); }
-        if ($slug === 'beyond-cartoons') { $rows = beyond_tv_cartoon_hourly_rows(); }
-        if ($slug === 'classic-cinema') { $rows = beyond_tv_movie_hourly_rows(); }
-        if (in_array($slug, ['bubble-guppies','preschool-francais','beyond-comedy','beyond-family','beyond-mystery'], true)) { $catalogRows=beyond_tv_catalog_hourly_rows($slug); if($catalogRows)$rows=$catalogRows; }
-        if (in_array($slug, ['space-tv','beyond-ancient','beyond-health'], true)) { $rows=beyond_tv_confirmed_presentation_rows($slug,$rows); }
-        if (!$rows) { $rows = beyond_tv_channel_fallback_rows($channelMeta); }
+        if ($slug === 'classic-cartoon-theater' && ($channelMeta['source_type'] ?? '') !== 'placeholder' && !empty($classicState['blocks'])) {
+            $rows = $classicState['blocks'];
+        } else {
+            $rows = $isPreview && empty($channelMeta['slate_file'])
+                ? []
+                : beyond_tv_channel_resolved_rows($slug, $channelMeta);
+        }
         $guide[] = [
             'slug' => $slug,
             'name' => (string)($channelMeta['name'] ?? $slug),

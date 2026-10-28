@@ -17,19 +17,12 @@ if (!$channel) {
     exit;
 }
 
+require_once dirname(__DIR__) . '/includes/eight-channel-guide.php';
+
 $timezone = new DateTimeZone('America/Vancouver');
 $now = new DateTimeImmutable('now', $timezone);
 $minutesSinceMidnight = ((int)$now->format('G') * 60) + (int)$now->format('i');
-$schedule = is_array($schedules[$slug] ?? null) && !empty($schedules[$slug]) ? $schedules[$slug] : [];
-if (empty($schedule) && in_array($slug, ['beyond-after-dark', 'beyond-comedy', 'beyond-family'], true)) {
-    require_once dirname(__DIR__) . '/includes/eight-channel-guide.php';
-    if ($slug === 'beyond-after-dark') {
-        $schedule = beyond_tv_after_dark_hourly_rows();
-    } else {
-        $dynamicSchedule = beyond_tv_catalog_hourly_rows($slug);
-        if ($dynamicSchedule) $schedule = $dynamicSchedule;
-    }
-}
+$schedule = beyond_tv_channel_resolved_rows($slug, $channel);
 $currentIndex = 0;
 foreach ($schedule as $index => $block) {
     $start = (float)($block['start'] ?? 0) * 60;
@@ -80,5 +73,6 @@ echo json_encode([
         'current'=>$current,
         'next'=>$next,
         'embed_url'=>$embedUrl,
+        'schedule'=>$schedule,
     ], static fn($value): bool => $value !== null),
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

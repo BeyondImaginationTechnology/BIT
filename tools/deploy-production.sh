@@ -47,6 +47,12 @@ PREV_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo "000000000000")"
 git fetch --prune origin main
 git reset --hard origin/main
 
+# Ensure frontend/web contents are copied to public web root
+if [[ -d "${REPOSITORY_ROOT}/frontend/web" && -d "${PUBLIC_ROOT}" ]]; then
+  cp -r "${REPOSITORY_ROOT}/frontend/web/." "${PUBLIC_ROOT}/" 2>/dev/null || true
+  chmod -R a+rX "${PUBLIC_ROOT}" 2>/dev/null || true
+fi
+
 # Ensure backend/server is copied to public server/ directory
 if [[ -d "${REPOSITORY_ROOT}/backend/server" && -d "${PUBLIC_ROOT}" ]]; then
   rm -rf "${PUBLIC_ROOT}/server"

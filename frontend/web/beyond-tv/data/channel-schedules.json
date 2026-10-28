@@ -4,22 +4,22 @@
       "start": 0,
       "end": 2,
       "icon": "🌙",
-      "title": "Tales from the Darkside",
-      "lineup": "Late-night supernatural anthology"
+      "title": "Are You Afraid of the Dark?",
+      "lineup": "Midnight Society campfire legends"
     },
     {
       "start": 2,
       "end": 4,
       "icon": "👻",
       "title": "Ghost Stories",
-      "lineup": "Cult supernatural animation"
+      "lineup": "Cult supernatural schoolhouse investigations"
     },
     {
       "start": 4,
       "end": 6,
       "icon": "🌙",
       "title": "The Haunting Hour",
-      "lineup": "Creepy twilight tales"
+      "lineup": "R.L. Stine twilight chills anthology"
     },
     {
       "start": 6,
@@ -33,142 +33,142 @@
       "end": 10,
       "icon": "🌙",
       "title": "Are You Afraid of the Dark?",
-      "lineup": "Midnight Society campfire mysteries"
+      "lineup": "Tale of the Phantom Cab & twists"
     },
     {
       "start": 10,
       "end": 12,
       "icon": "👻",
       "title": "The Haunting Hour",
-      "lineup": "R.L. Stine chilling anthology"
+      "lineup": "Mystery, suspense, and the unknown"
     },
     {
       "start": 12,
       "end": 14,
       "icon": "🌙",
       "title": "Ghost Stories",
-      "lineup": "Afternoon ghost investigations"
+      "lineup": "Afternoon supernatural encounters"
     },
     {
       "start": 14,
       "end": 16,
       "icon": "👻",
-      "title": "Are You Afraid of the Dark?",
-      "lineup": "Supernatural adventures"
+      "title": "Goosebumps: Night of the Living Dummy",
+      "lineup": "Haunted ventriloquist mysteries"
     },
     {
       "start": 16,
       "end": 18,
       "icon": "🌙",
-      "title": "Goosebumps: Night of the Living Dummy",
-      "lineup": "Twilight terrors"
+      "title": "Are You Afraid of the Dark?",
+      "lineup": "Tale of Laughing in the Dark"
     },
     {
       "start": 18,
       "end": 20,
       "icon": "👻",
       "title": "The Haunting Hour Prime",
-      "lineup": "Prime-time mystery and suspense"
+      "lineup": "Prime-time supernatural suspense"
     },
     {
       "start": 20,
       "end": 22,
       "icon": "🌙",
-      "title": "Are You Afraid of the Dark? Prime",
-      "lineup": "Classic campfire legends"
+      "title": "Midnight Society Prime",
+      "lineup": "Classic campfire storytelling"
     },
     {
       "start": 22,
       "end": 24,
       "icon": "👻",
       "title": "Midnight Supernatural Feature",
-      "lineup": "Cult horror and midnight thrillers"
+      "lineup": "Cult horror and twilight thrillers"
     }
   ],
   "beyond-cartoons": [
     {
       "start": 0,
       "end": 2,
-      "icon": "📺",
-      "title": "Vintage Toons Late Night",
-      "lineup": "Classic animation vault"
+      "icon": "🧸",
+      "title": "Mr. Bean: The Animated Series",
+      "lineup": "Cartoon comedy & slapstick fun"
     },
     {
       "start": 2,
       "end": 4,
-      "icon": "📺",
-      "title": "Looney Tunes Overnight",
-      "lineup": "Golden age animated shorts"
+      "icon": "🐶",
+      "title": "Courage the Cowardly Dog",
+      "lineup": "Overnight Nowhere Kansas mysteries"
     },
     {
       "start": 4,
       "end": 6,
-      "icon": "📺",
-      "title": "Early Bird Cartoons",
-      "lineup": "Morning slapstick & adventures"
+      "icon": "🗡️",
+      "title": "Adventure Time",
+      "lineup": "Finn & Jake early morning quests in Ooo"
     },
     {
       "start": 6,
       "end": 8,
-      "icon": "📺",
-      "title": "Saturday Morning Fever",
-      "lineup": "Classic breakfast animation"
+      "icon": "⚡",
+      "title": "Zatch Bell! Season 1",
+      "lineup": "Mamodo morning battles & spell book power"
     },
     {
       "start": 8,
       "end": 10,
-      "icon": "📺",
-      "title": "Popeye & Friends",
-      "lineup": "Maritime laughs & cartoon classics"
+      "icon": "🃏",
+      "title": "Yu-Gi-Oh! Season 1",
+      "lineup": "Duel Monsters morning tournament trials"
     },
     {
       "start": 10,
       "end": 12,
-      "icon": "📺",
-      "title": "Superman & Superfriends",
-      "lineup": "Golden age animated heroes"
+      "icon": "🧸",
+      "title": "Mr. Bean: The Animated Series",
+      "lineup": "Lunchtime animated mischief & laughs"
     },
     {
       "start": 12,
       "end": 14,
-      "icon": "📺",
-      "title": "Midday Toon Matinee",
-      "lineup": "Bugs, Daffy, and merry melodies"
+      "icon": "🌈",
+      "title": "Adventure Time",
+      "lineup": "Afternoon adventures across Candy Kingdom"
     },
     {
       "start": 14,
       "end": 16,
-      "icon": "📺",
-      "title": "Afternoon Cartoon Carnival",
-      "lineup": "Retro animation block"
+      "icon": "🐶",
+      "title": "Courage the Cowardly Dog",
+      "lineup": "Afternoon chills with Muriel and Eustace"
     },
     {
       "start": 16,
       "end": 18,
-      "icon": "📺",
-      "title": "Action Animation Block",
-      "lineup": "Action hero classic cartoons"
+      "icon": "⚡",
+      "title": "Zatch Bell! Season 1",
+      "lineup": "After-school battle for Mamodo King"
     },
     {
       "start": 18,
       "end": 20,
-      "icon": "📺",
-      "title": "Prime Time Cartoons",
-      "lineup": "Family cartoon favorites"
+      "icon": "🎴",
+      "title": "Yu-Gi-Oh! Season 1",
+      "lineup": "Duelist Kingdom prime-time battles"
     },
     {
       "start": 20,
       "end": 22,
-      "icon": "📺",
-      "title": "Animation Masterpieces",
-      "lineup": "Award-winning short films"
+      "icon": "🌙",
+      "title": "Courage the Cowardly Dog",
+      "lineup": "Spooky prime-time Nowhere adventures"
     },
     {
       "start": 22,
       "end": 24,
-      "icon": "📺",
-      "title": "Late Night Looney Tunes",
-      "lineup": "Classic midnight comedy"
+      "icon": "🧸",
+      "title": "Mr. Bean: The Animated Series",
+      "lineup": "Late night cozy comedy favorites"
     }
   ],
   "yugioh-tv": [
@@ -262,85 +262,85 @@
       "start": 0,
       "end": 2,
       "icon": "🎬",
-      "title": "Plan 9 from Outer Space",
-      "lineup": "1959 · Sci-Fi Cult Classic"
+      "title": "Orange County",
+      "lineup": "2002 · Comedy Classic"
     },
     {
       "start": 2,
       "end": 4,
       "icon": "🎬",
-      "title": "The Little Shop of Horrors",
-      "lineup": "1960 · Dark Comedy Classic"
+      "title": "Zoolander",
+      "lineup": "2001 · Comedy · Cult Classic"
     },
     {
       "start": 4,
       "end": 6,
       "icon": "🎬",
-      "title": "The General",
-      "lineup": "1926 · Buster Keaton Masterpiece"
+      "title": "Meet the Parents",
+      "lineup": "2000 · Comedy · Romance"
     },
     {
       "start": 6,
       "end": 8,
       "icon": "🎬",
-      "title": "His Girl Friday",
-      "lineup": "1940 · Screwball Comedy"
+      "title": "Little Fockers",
+      "lineup": "2010 · Comedy · Family"
     },
     {
       "start": 8,
       "end": 10,
       "icon": "🎬",
-      "title": "Charade",
-      "lineup": "1963 · Romantic Mystery Thriller"
+      "title": "Tropic Thunder",
+      "lineup": "2008 · Comedy · Action"
     },
     {
       "start": 10,
       "end": 12,
       "icon": "🎬",
-      "title": "Night of the Living Dead",
-      "lineup": "1968 · Landmark Horror"
+      "title": "The Heartbreak Kid",
+      "lineup": "2007 · Comedy · Romance"
     },
     {
       "start": 12,
       "end": 14,
       "icon": "🎬",
-      "title": "His Girl Friday",
-      "lineup": "1940 · Cary Grant & Rosalind Russell"
+      "title": "School for Scoundrels",
+      "lineup": "2006 · Comedy · Romance"
     },
     {
       "start": 14,
       "end": 16,
       "icon": "🎬",
-      "title": "Steamboat Bill, Jr.",
-      "lineup": "1928 · Silent Film Classic"
+      "title": "Madagascar",
+      "lineup": "2005 · Animation · Family"
     },
     {
       "start": 16,
       "end": 18,
       "icon": "🎬",
-      "title": "The Stranger",
-      "lineup": "1946 · Orson Welles Noir"
+      "title": "Dodgeball: A True Underdog Story",
+      "lineup": "2004 · Comedy · Sports"
     },
     {
       "start": 18,
       "end": 20,
       "icon": "🎬",
-      "title": "Charade",
-      "lineup": "1963 · Audrey Hepburn & Cary Grant"
+      "title": "Along Came Polly",
+      "lineup": "2004 · Comedy · Romance"
     },
     {
       "start": 20,
       "end": 22,
       "icon": "🎬",
-      "title": "House on Haunted Hill",
-      "lineup": "1959 · Vincent Price Classic"
+      "title": "Meet the Fockers",
+      "lineup": "2004 · Comedy · Romance"
     },
     {
       "start": 22,
       "end": 24,
       "icon": "🎬",
-      "title": "Carnival of Souls",
-      "lineup": "1962 · Psychological Horror"
+      "title": "Envy",
+      "lineup": "2004 · Dark Comedy"
     }
   ],
   "beyond-comedy": [
