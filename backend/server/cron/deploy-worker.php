@@ -14,6 +14,7 @@ if (!@rename($paths['queue'], $paths['processing'])) { fwrite(STDERR, "Could not
 
 $request = beyond_deployment_read_json($paths['processing']) ?? [];
 $requestId = preg_replace('/[^a-f0-9]/', '', (string)($request['id'] ?? '')) ?: bin2hex(random_bytes(8));
+$projectRoot = defined('BIT_ROOT') ? BIT_ROOT : dirname(__DIR__, 2);
 $candidates = [
     $projectRoot . '/tools/deploy-production.sh',
     $projectRoot . '/lib/tools/deploy-production.sh',
