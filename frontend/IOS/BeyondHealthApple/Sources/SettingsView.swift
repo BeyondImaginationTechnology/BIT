@@ -11,6 +11,7 @@ struct SettingsView: View {
                 SettingsHeader()
                 ActiveProfileCard()
                 WalletRewardsSection()
+                DentalHealthSection()
                 ScheduleManagementSection(showingResetAlert: $showingResetAlert)
                 DataPrivacySection(showingDeleteAlert: $showingDeleteAlert)
                 AppInfoSection()
@@ -32,12 +33,12 @@ struct SettingsView: View {
             Text("This will immediately erase all saved logs and schedule tasks from this device.")
         }
         .alert("Reload Master Schedule?", isPresented: $showingResetAlert) {
-            Button("Reload 31 Milestones", role: .none) {
+            Button("Reload 32 Milestones", role: .none) {
                 store.generateDailyPromptsIfNeeded(forceRegenerate: true)
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This will replace today's schedule with the complete 31-milestone schedule (including Dinner at 5 PM and 32 oz Gatorade bottle hydration).")
+            Text("This will replace today's schedule with the complete 32-milestone schedule (including 5:45 AM Wake/Prayer/Daily Breath, Dinner at 5 PM, and 32 oz Gatorade bottle hydration).")
         }
     }
 }
@@ -154,6 +155,67 @@ struct WalletRewardsSection: View {
     }
 }
 
+struct DentalHealthSection: View {
+    @EnvironmentObject private var store: HealthStore
+    @State private var showDentalHub = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("DENTAL HEALTH & TRACKING")
+                .font(.caption.weight(.black))
+                .foregroundStyle(Color.healthTeal)
+                .padding(.horizontal)
+
+            Button(action: {
+                showDentalHub = true
+            }) {
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle()
+                            .fill(Color.healthTeal.opacity(0.15))
+                            .frame(width: 44, height: 44)
+                        Image(systemName: "mouth.fill")
+                            .font(.title3)
+                            .foregroundStyle(Color.healthTeal)
+                    }
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack {
+                            Text("Teeth & Dentist Photo Hub")
+                                .font(.subheadline.weight(.black))
+                                .foregroundStyle(.black)
+                            Spacer()
+                            if store.dentalBrushingStreak > 0 {
+                                Text("\(store.dentalBrushingStreak)d streak 🔥")
+                                    .font(.caption.weight(.black))
+                                    .foregroundStyle(.orange)
+                            }
+                        }
+                        Text("\(store.dentalRecords.count) reference photos · ML Kit landmark logs & export report")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.black)
+                }
+                .padding(16)
+                .background(Color.white)
+                .cornerRadius(16)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.black.opacity(0.15), lineWidth: 1)
+                )
+            }
+            .padding(.horizontal)
+            .sheet(isPresented: $showDentalHub) {
+                DentalHealthHubView()
+            }
+        }
+    }
+}
+
 struct ScheduleManagementSection: View {
     @EnvironmentObject private var store: HealthStore
     @Binding var showingResetAlert: Bool
@@ -174,10 +236,10 @@ struct ScheduleManagementSection: View {
                         .foregroundStyle(Color.healthPurple)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Reload 31-Milestone Schedule")
+                        Text("Reload 32-Milestone Schedule")
                             .font(.subheadline.weight(.black))
                             .foregroundStyle(.black)
-                        Text("Includes Dinner at 5 PM & 32 oz Gatorade hydration check-ins")
+                        Text("5:45 AM alarm, Dinner at 5 PM & 32 oz Gatorade hydration check-ins")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

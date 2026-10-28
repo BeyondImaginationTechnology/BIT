@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TodayView: View {
     @EnvironmentObject private var store: HealthStore
+    @State private var showDentalHub: Bool = false
 
     // Timer to update prompt states every minute
     let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
@@ -9,8 +10,8 @@ struct TodayView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                // Header Bar with BIT$ Balance
-                HStack {
+                // Header Bar with BIT$ Balance & Dental Hub Shortcut
+                HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Today")
                             .font(.system(size: 32, weight: .black, design: .rounded))
@@ -22,20 +23,46 @@ struct TodayView: View {
 
                     Spacer()
 
-                    // BIT$ Balance Pill
-                    HStack(spacing: 6) {
-                        Image(systemName: "diamond.fill")
-                            .font(.caption)
-                            .foregroundStyle(Color.healthTeal)
-                        Text("\(String(format: "%.2f", store.bitBalance)) BIT$")
-                            .font(.subheadline.weight(.black))
-                            .foregroundStyle(.black)
+                    HStack(spacing: 8) {
+                        // Dental Health Hub Pill
+                        Button(action: {
+                            showDentalHub = true
+                        }) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "mouth.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(Color.healthTeal)
+                                Text("Teeth")
+                                    .font(.caption.weight(.black))
+                                    .foregroundStyle(.black)
+                                if store.dentalBrushingStreak > 0 {
+                                    Text("\(store.dentalBrushingStreak)d")
+                                        .font(.caption2.weight(.heavy))
+                                        .foregroundStyle(.orange)
+                                }
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(Color.white)
+                            .clipShape(Capsule())
+                            .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
+                        }
+
+                        // BIT$ Balance Pill
+                        HStack(spacing: 5) {
+                            Image(systemName: "diamond.fill")
+                                .font(.caption)
+                                .foregroundStyle(Color.healthTeal)
+                            Text("\(String(format: "%.2f", store.bitBalance)) BIT$")
+                                .font(.caption.weight(.black))
+                                .foregroundStyle(.black)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(Color.white)
+                        .clipShape(Capsule())
+                        .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Color.white)
-                    .clipShape(Capsule())
-                    .shadow(color: Color.black.opacity(0.06), radius: 6, x: 0, y: 3)
                 }
                 .padding(.horizontal)
                 .padding(.top, 10)
@@ -107,6 +134,9 @@ struct TodayView: View {
         }
         .background(Color.healthBackground.ignoresSafeArea())
         .navigationBarHidden(true)
+        .sheet(isPresented: $showDentalHub) {
+            DentalHealthHubView()
+        }
         .onAppear {
             store.generateDailyPromptsIfNeeded()
         }
@@ -125,6 +155,7 @@ struct CurrentPromptCard: View {
     @State private var inputValue: String = ""
     @State private var showCamera: Bool = false
     @State private var showRewardedAdFlow: Bool = false
+    @State private var showTeethScanner: Bool = false
 
     var body: some View {
         HealthPanel {
@@ -139,6 +170,17 @@ struct CurrentPromptCard: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "sparkles")
                                 Text("+0.01 BIT$")
+                            }
+                            .font(.caption2.weight(.black))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.healthTeal.opacity(0.15))
+                            .foregroundStyle(Color.healthTeal)
+                            .clipShape(Capsule())
+                        } else if task.type == .hygiene {
+                            HStack(spacing: 4) {
+                                Image(systemName: "mouth.fill")
+                                Text("Dental ML")
                             }
                             .font(.caption2.weight(.black))
                             .padding(.horizontal, 6)
@@ -199,6 +241,47 @@ struct CurrentPromptCard: View {
                             }
                         }
                     }
+                }
+                .padding(.top, 8)
+            } else if task.type == .hygiene {
+                VStack(alignment: .leading, spacing: 8) {
+                    // Direct Teeth ML Kit Photo Tracking Button
+                    Button(action: {
+                        showTeethScanner = true
+                    }) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "mouth.fill")
+                                .font(.headline)
+                            Text("Track Teeth Photo with ML Kit")
+                                .font(.headline.weight(.black))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(
+                            LinearGradient(
+                                colors: [Color.healthTeal, Color.healthPurple],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .foregroundStyle(.white)
+                        .cornerRadius(14)
+                        .shadow(color: Color.healthTeal.opacity(0.4), radius: 8, x: 0, y: 4)
+                    }
+                    .padding(.top, 4)
+                    .sheet(isPresented: $showTeethScanner) {
+                        TeethVisionScannerView(
+                            initialSessionType: task.scheduledTime < Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date.now)! ? .morning : .evening,
+                            taskIDToComplete: task.id
+                        )
+                    }
+
+                    TextField("Hygiene notes (e.g. Brushed 2m, flossed, mouthwash)", text: $inputValue)
+                        .font(.subheadline.weight(.bold))
+                        .padding(14)
+                        .background(Color.healthPanelSoft)
+                        .cornerRadius(12)
+                        .foregroundStyle(.black)
                 }
                 .padding(.top, 8)
             } else if task.type == .meal {
@@ -268,13 +351,57 @@ struct CurrentPromptCard: View {
                 }
                 .padding(.top, 8)
             } else if task.type == .wake {
-                HStack {
-                    TextField("Wake time (e.g. 6:00 AM)", text: $inputValue)
-                        .font(.title2.weight(.bold))
-                        .padding(14)
-                        .background(Color.healthPanelSoft)
-                        .cornerRadius(12)
-                        .foregroundStyle(.black)
+                VStack(alignment: .leading, spacing: 10) {
+                    // Daily Breath Verse of the Day Card
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "book.closed.fill")
+                                .foregroundStyle(Color.healthPurple)
+                            Text("DAILY BREATH · VERSE OF THE DAY")
+                                .font(.caption2.weight(.black))
+                                .foregroundStyle(Color.healthPurple)
+                            Spacer()
+                            Text("5:45 AM Alarm")
+                                .font(.caption2.weight(.bold))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(Color.healthPurple.opacity(0.12))
+                                .foregroundStyle(Color.healthPurple)
+                                .clipShape(Capsule())
+                        }
+
+                        Text("“You will keep in perfect peace those whose minds are steadfast, because they trust in you.”")
+                            .font(.subheadline.weight(.bold).italic())
+                            .foregroundStyle(.black)
+                            .lineSpacing(3)
+                            .padding(.vertical, 2)
+
+                        HStack {
+                            Text("Peace & Prayer Reflection")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Text("— Isaiah 26:3 (NIV)")
+                                .font(.caption.weight(.black))
+                                .foregroundStyle(Color.healthTeal)
+                        }
+                    }
+                    .padding(14)
+                    .background(Color.white)
+                    .cornerRadius(14)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14)
+                            .stroke(Color.healthPurple.opacity(0.35), lineWidth: 1.5)
+                    )
+
+                    HStack {
+                        TextField("Morning prayer notes or wake time", text: $inputValue)
+                            .font(.subheadline.weight(.bold))
+                            .padding(14)
+                            .background(Color.healthPanelSoft)
+                            .cornerRadius(12)
+                            .foregroundStyle(.black)
+                    }
                 }
                 .padding(.top, 8)
             } else {

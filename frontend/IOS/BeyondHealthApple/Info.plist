@@ -51,7 +51,9 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.healthcare-fitness</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Beyond Health uses the camera for AR height tracking and food photo logging.</string>
+	<string>Beyond Health uses the camera for dental health tracking, water bottle scanning, AR height tracking, and meal logging.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Beyond Health saves dental health reference photos and dentist reports to your photo library.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

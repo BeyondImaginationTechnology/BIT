@@ -11,7 +11,7 @@ struct ScheduleView: View {
                         Text("Today's Schedule")
                             .font(.largeTitle.weight(.black))
                             .foregroundStyle(.black)
-                        Text("31 Daily milestones · Dinner at 5 PM")
+                        Text("32 Daily milestones · 5:45 AM Alarm · Dinner at 5 PM")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }

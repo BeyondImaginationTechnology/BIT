@@ -147,3 +147,35 @@ struct WaterLogState: Codable, Hashable {
 
     var total: Int { dayGlasses + overnightGlasses }
 }
+
+// --- Dental & Teeth Health Tracking ---
+
+enum DentalSessionType: String, CaseIterable, Codable, Hashable {
+    case morning = "Morning Brush"
+    case evening = "Evening Brush"
+    case dentistCheckup = "Dentist Reference"
+    case progress = "Teeth Health Check"
+}
+
+enum DentalAngle: String, CaseIterable, Codable, Hashable {
+    case frontSmile = "Front Smile / Teeth"
+    case upperArch = "Upper Teeth Arch"
+    case lowerArch = "Lower Teeth Arch"
+    case leftBite = "Left Molars"
+    case rightBite = "Right Molars"
+}
+
+struct DentalRecord: Identifiable, Codable, Hashable {
+    var id: UUID = UUID()
+    var date: Date = .now
+    var sessionType: DentalSessionType
+    var angle: DentalAngle = .frontSmile
+    var imageFileName: String?
+    var gumHealthScore: Int = 4 // 1-5
+    var whitenessScore: Int = 4 // 1-5
+    var flossed: Bool = true
+    var mouthwashUsed: Bool = true
+    var notesForDentist: String = ""
+    var mlKitConfidence: Double = 0.95
+    var isVerified: Bool = true
+}

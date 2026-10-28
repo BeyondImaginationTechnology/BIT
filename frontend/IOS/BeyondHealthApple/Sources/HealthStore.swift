@@ -15,6 +15,7 @@ final class HealthStore: ObservableObject {
     @Published private(set) var workouts: [WorkoutRecommendation] = []
     @Published private(set) var checkins: [DailyCheckin] = []
     @Published var waterByDay: [String: [String: WaterLogState]] = [:] // key: YYYY-MM-DD -> [memberID: WaterLogState]
+    @Published var dentalRecords: [DentalRecord] = []
 
     @Published var selectedMemberID: String = ""
     @Published var selectedDate: Date = Calendar.current.startOfDay(for: .now)
@@ -66,10 +67,11 @@ final class HealthStore: ObservableObject {
         if !hasTodayPrompts || hasLegacyWaterSpam || forceRegenerate {
             var newTasks: [PromptTask] = []
 
-            // Greg's Full Master Daily Schedule (31 milestones covering the complete day)
+            // Greg's Full Master Daily Schedule (32 milestones covering the complete day)
             let masterSchedule: [(time: String, title: String, subtitle: String, type: TaskType)] = [
-                ("06:00", "Wake Up & Morning Hydration", "Drink 8-16 oz from 32 oz Gatorade bottle (+0.01 BIT$)", .water),
-                ("06:15", "Washroom & Morning Hygiene", "Brushing teeth, cold face splash & prep bag", .hygiene),
+                ("05:45", "Wake Up, Prayer & Daily Breath Verse", "Morning alarm: prayer time, Daily Breath verse of the day & 8 oz water (+0.01 BIT$)", .wake),
+                ("06:05", "Morning Hydration & Sunlight", "Drink 8-16 oz from 32 oz Gatorade bottle & get morning sunlight", .water),
+                ("06:15", "Washroom & Morning Hygiene", "Brushing teeth (ML Kit), cold face splash & prep bag", .hygiene),
                 ("06:20", "Catch #40 VIU Bus (19 Nicol St)", "Transit to Gym & VIU campus", .transit),
                 ("06:45", "Morning Gym Workout", "Active strength & cardio workout at gym", .workout),
                 ("07:30", "Gym Shower & Refresh", "Post-workout shower & clean change", .shower),
@@ -134,7 +136,7 @@ final class HealthStore: ObservableObject {
                 let content = UNMutableNotificationContent()
                 content.title = task.title
                 content.body = task.subtitle
-                content.sound = .default
+                content.sound = task.type == .wake ? UNNotificationSound.defaultCritical : UNNotificationSound.default
                 content.userInfo = ["taskId": task.id.uuidString, "taskType": task.type.rawValue]
 
                 let triggerDate = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: task.scheduledTime)
@@ -318,12 +320,92 @@ final class HealthStore: ObservableObject {
         }
     }
 
+    // MARK: - Dental & Teeth Health Photo Tracking
+
+    var dentalPhotosDirectory: URL {
+        let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("dental_photos", isDirectory: true)
+        if !FileManager.default.fileExists(atPath: dir.path) {
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        }
+        return dir
+    }
+
+    @discardableResult
+    func saveDentalRecord(_ record: DentalRecord, image: UIImage?) -> DentalRecord {
+        var updated = record
+        if let img = image {
+            let fileName = "teeth_\(record.id.uuidString).jpg"
+            let fileURL = dentalPhotosDirectory.appendingPathComponent(fileName)
+            if let data = img.jpegData(compressionQuality: 0.88) {
+                try? data.write(to: fileURL, options: .atomic)
+                updated.imageFileName = fileName
+            }
+        }
+
+        dentalRecords.insert(updated, at: 0)
+
+        // Log to Care/Hygiene category timeline
+        let note = "Dental Session: \(updated.sessionType.rawValue) · Angle: \(updated.angle.rawValue) · Flossed: \(updated.flossed ? "Yes" : "No") · Gum Score: \(updated.gumHealthScore)/5 · Notes: \(updated.notesForDentist.isEmpty ? "Routine" : updated.notesForDentist)"
+        addEntry(category: .hygiene, title: "Teeth Tracking (\(updated.sessionType.rawValue))", detail: note, date: updated.date)
+
+        persist()
+        return updated
+    }
+
+    func loadDentalImage(fileName: String) -> UIImage? {
+        let fileURL = dentalPhotosDirectory.appendingPathComponent(fileName)
+        guard FileManager.default.fileExists(atPath: fileURL.path),
+              let data = try? Data(contentsOf: fileURL) else {
+            return nil
+        }
+        return UIImage(data: data)
+    }
+
+    func deleteDentalRecord(id: UUID) {
+        if let idx = dentalRecords.firstIndex(where: { $0.id == id }) {
+            if let fileName = dentalRecords[idx].imageFileName {
+                let fileURL = dentalPhotosDirectory.appendingPathComponent(fileName)
+                try? FileManager.default.removeItem(at: fileURL)
+            }
+            dentalRecords.remove(at: idx)
+            persist()
+        }
+    }
+
+    var dentalBrushingStreak: Int {
+        let calendar = Calendar.current
+        var streak = 0
+        var checkDate = calendar.startOfDay(for: Date.now)
+
+        while true {
+            let hasRecord = dentalRecords.contains { calendar.isDate($0.date, inSameDayAs: checkDate) }
+            if hasRecord {
+                streak += 1
+                guard let prev = calendar.date(byAdding: .day, value: -1, to: checkDate) else { break }
+                checkDate = prev
+            } else {
+                if streak == 0, let yesterday = calendar.date(byAdding: .day, value: -1, to: checkDate) {
+                    let hasYesterday = dentalRecords.contains { calendar.isDate($0.date, inSameDayAs: yesterday) }
+                    if hasYesterday {
+                        streak += 1
+                        checkDate = yesterday
+                        continue
+                    }
+                }
+                break
+            }
+        }
+        return streak
+    }
+
     private struct StorageContainer: Codable {
         var hasCompletedOnboarding: Bool?
         var members: [FamilyMember]
         var entries: [HealthLogEntry]
         var dailyPrompts: [PromptTask]?
         var bitBalance: Double?
+        var dentalRecords: [DentalRecord]?
     }
 
     private var storageFileURL: URL {
@@ -338,7 +420,8 @@ final class HealthStore: ObservableObject {
             members: members,
             entries: entries,
             dailyPrompts: dailyPrompts,
-            bitBalance: bitBalance
+            bitBalance: bitBalance,
+            dentalRecords: dentalRecords
         )
         do {
             let data = try JSONEncoder().encode(container)
@@ -356,6 +439,7 @@ final class HealthStore: ObservableObject {
             entries = []
             dailyPrompts = []
             bitBalance = 0.0
+            dentalRecords = []
             return
         }
         do {
@@ -365,6 +449,7 @@ final class HealthStore: ObservableObject {
             entries = container.entries
             dailyPrompts = container.dailyPrompts ?? []
             bitBalance = container.bitBalance ?? 0.0
+            dentalRecords = container.dentalRecords ?? []
             hasCompletedOnboarding = container.hasCompletedOnboarding ?? !members.isEmpty
         } catch {
             hasCompletedOnboarding = false
@@ -372,6 +457,7 @@ final class HealthStore: ObservableObject {
             entries = []
             dailyPrompts = []
             bitBalance = 0.0
+            dentalRecords = []
         }
     }
 
@@ -381,7 +467,8 @@ final class HealthStore: ObservableObject {
             members: members,
             entries: entries,
             dailyPrompts: dailyPrompts,
-            bitBalance: bitBalance
+            bitBalance: bitBalance,
+            dentalRecords: dentalRecords
         )
         guard let data = try? JSONEncoder().encode(container),
               let string = String(data: data, encoding: .utf8) else {
@@ -398,11 +485,13 @@ final class HealthStore: ObservableObject {
         waterByDay = [:]
         dailyPrompts = []
         bitBalance = 0.0
+        dentalRecords = []
         workouts = HealthWorkoutCatalog.defaults
         hasCompletedOnboarding = false
         selectedMemberID = ""
         if !inMemoryOnly {
             try? FileManager.default.removeItem(at: storageFileURL)
+            try? FileManager.default.removeItem(at: dentalPhotosDirectory)
         }
     }
 }
