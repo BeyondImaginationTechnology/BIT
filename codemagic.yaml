@@ -1086,8 +1086,8 @@ workflows:
       - name: Set App Store build number
         script: |
           set -euo pipefail
-          # Explicitly set build 3 and sequentially increment by 1 from there
-          BASE_BUILD=3
+          # Explicitly set build 1 and sequentially increment by 1 from there
+          BASE_BUILD=1
           NEXT_BUILD=$(( BASE_BUILD + ${BUILD_NUMBER:-1} - 1 ))
           echo "Setting Beyond Health iOS build number to: $NEXT_BUILD"
           agvtool new-version -all "$NEXT_BUILD" || true
