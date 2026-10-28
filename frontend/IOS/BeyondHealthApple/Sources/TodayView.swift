@@ -188,25 +188,23 @@ struct CurrentPromptCard: View {
             }
             .padding(.top, 16)
 
-            if task.type == .water || task.type == .herb {
-                Button(action: {
-                    showCamera = true
-                }) {
-                    HStack {
-                        Image(systemName: "camera.viewfinder")
-                        Text("Camera Assisted Tracking")
-                    }
-                    .font(.subheadline.weight(.bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.healthPanelSoft)
-                    .foregroundStyle(Color.healthTeal)
-                    .cornerRadius(12)
+            Button(action: {
+                showCamera = true
+            }) {
+                HStack {
+                    Image(systemName: "camera.viewfinder")
+                    Text("AI Vision Camera Scan")
                 }
-                .padding(.top, 8)
-                .sheet(isPresented: $showCamera) {
-                    CameraTrackingPlaceholder()
-                }
+                .font(.subheadline.weight(.bold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(Color.healthPanelSoft)
+                .foregroundStyle(Color.healthTeal)
+                .cornerRadius(12)
+            }
+            .padding(.top, 8)
+            .sheet(isPresented: $showCamera) {
+                CameraVisionScannerView(task: task)
             }
         }
         .padding(6)
