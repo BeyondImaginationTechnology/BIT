@@ -46,6 +46,10 @@ final class HealthStore: ObservableObject {
         entries(on: selectedDate, memberID: selectedMemberID)
     }
 
+    var recommendedWorkout: WorkoutRecommendation? {
+        workouts.first ?? WorkoutRecommendation(id: "reset-mobility", memberID: "any", title: "Low-impact Reset", durationMinutes: 18, intensity: "Gentle", reason: "Light movement for recovery and joint mobility.", moves: ["Cat-cow", "Wall pushups", "Hip circles", "Easy walk"])
+    }
+
     // MARK: - Prompt & Timeline Logic
 
     func generateDailyPromptsIfNeeded() {

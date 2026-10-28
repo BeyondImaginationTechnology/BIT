@@ -4,6 +4,11 @@ struct SettingsView: View {
     @EnvironmentObject private var store: HealthStore
     @State private var showingDeleteAlert = false
 
+    private var memberInitial: String {
+        let firstChar = store.selectedMember.name.prefix(1)
+        return String(firstChar).uppercased()
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -30,7 +35,7 @@ struct SettingsView: View {
                             .fill(Color.healthPurple)
                             .frame(width: 50, height: 50)
                             .overlay(
-                                Text(String(store.selectedMember.name.prefix(1)).uppercased())
+                                Text(memberInitial)
                                     .font(.title2.weight(.black))
                                     .foregroundStyle(.white)
                             )
