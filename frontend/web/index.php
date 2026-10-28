@@ -285,7 +285,7 @@ html[data-theme="light"] .home-primetime__actions .home-primetime__signin{backgr
 
 
 /* Beyond OS 2.1 vector hero: additive overrides preserve the existing page CSS. */
-.ecosystem-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none}.orbit>.planet,.orbit>.orbit-copy{z-index:2}.svg-orbits use{vector-effect:non-scaling-stroke}.svg-gateway{transform-box:fill-box;transform-origin:center;animation:gateway-breathe 6.8s ease-in-out infinite}.svg-atom{transform-box:fill-box;transform-origin:center;animation:atom-drift 14s linear infinite}.svg-sheen{animation:sheen-pulse 5.8s ease-in-out infinite}.svg-connections path{stroke-dasharray:7 13;animation:connection-glow 5s ease-in-out infinite alternate}.svg-connections path:nth-child(2){animation-delay:-1.2s}.svg-connections path:nth-child(3){animation-delay:-2.4s}.svg-connections path:nth-child(4){animation-delay:-3.6s}.svg-connections path:nth-child(5){animation-delay:-4.8s}@keyframes gateway-breathe{0%,100%{opacity:.92}50%{opacity:1}}@keyframes atom-drift{to{transform:rotate(360deg)}}@keyframes sheen-pulse{0%,65%,100%{opacity:.13}78%{opacity:.34}}@keyframes connection-glow{0%{opacity:.22}100%{opacity:.78}}.svg-orbit-track{transform-box:view-box;transform-origin:360px 306px;will-change:transform}.track-1{animation:orbit-spin-1 14s linear infinite}.track-2{animation:orbit-spin-2 18s linear infinite reverse}.track-3{animation:orbit-spin-3 22s linear infinite}.track-4{animation:orbit-spin-4 26s linear infinite reverse}@keyframes orbit-spin-1{to{transform:rotate(360deg)}}@keyframes orbit-spin-2{to{transform:rotate(-360deg)}}@keyframes orbit-spin-3{to{transform:rotate(360deg)}}@keyframes orbit-spin-4{to{transform:rotate(-360deg)}}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:first-child{stop-color:#ffffff}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:nth-child(2){stop-color:#eceefe}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:last-child{stop-color:#dfe3f7}html[data-theme="light"] .svg-ambient circle{opacity:.05}html[data-theme="light"] .svg-nucleus{animation:nucleusPulse 4s ease-in-out infinite;transform-origin:center}.svg-nucleus circle{filter:drop-shadow(0 0 10px rgba(168,85,247,.55))}html[data-theme="light"] .svg-nucleus circle{filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}@keyframes nucleusPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.svg-gateway,.svg-atom,.svg-sheen,.svg-connections path,.svg-orbit-track{animation:none!important}.svg-particles{display:none}}@media(max-width:560px){.ecosystem-svg{inset:2% -2% -2%;width:104%;height:100%}.svg-connections path{animation:none!important;opacity:.65}.svg-particles{display:none!important}.theme-bg-particle{filter:none!important}}
+.ecosystem-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none}.orbit>.planet,.orbit>.orbit-copy{z-index:2}.svg-orbits use{vector-effect:non-scaling-stroke}.svg-gateway{transform-box:fill-box;transform-origin:center;animation:gateway-breathe 6.8s ease-in-out infinite}.svg-atom{transform-box:fill-box;transform-origin:center;animation:atom-drift 14s linear infinite}.svg-sheen{animation:sheen-pulse 5.8s ease-in-out infinite}.svg-connections path{stroke-dasharray:7 13;animation:connection-glow 5s ease-in-out infinite alternate}.svg-connections path:nth-child(2){animation-delay:-1.2s}.svg-connections path:nth-child(3){animation-delay:-2.4s}.svg-connections path:nth-child(4){animation-delay:-3.6s}.svg-connections path:nth-child(5){animation-delay:-4.8s}@keyframes gateway-breathe{0%,100%{opacity:.92}50%{opacity:1}}@keyframes atom-drift{to{transform:rotate(360deg)}}@keyframes sheen-pulse{0%,65%,100%{opacity:.13}78%{opacity:.34}}@keyframes connection-glow{0%{opacity:.22}100%{opacity:.78}}.svg-orbit-track{transform-box:view-box;transform-origin:360px 306px;will-change:transform}.track-1{animation:orbit-spin-1 14s linear infinite}.track-2{animation:orbit-spin-2 18s linear infinite reverse}.track-3{animation:orbit-spin-3 22s linear infinite}.track-4{animation:orbit-spin-4 26s linear infinite reverse}@keyframes orbit-spin-1{to{transform:rotate(360deg)}}@keyframes orbit-spin-2{to{transform:rotate(-360deg)}}@keyframes orbit-spin-3{to{transform:rotate(360deg)}}@keyframes orbit-spin-4{to{transform:rotate(-360deg)}}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:first-child{stop-color:#ffffff}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:nth-child(2){stop-color:#eceefe}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:last-child{stop-color:#dfe3f7}html[data-theme="light"] .svg-ambient circle{opacity:.05}html[data-theme="light"] .svg-nucleus{animation:nucleusPulse 4s ease-in-out infinite;transform-origin:center}.svg-nucleus circle{filter:drop-shadow(0 0 10px rgba(168,85,247,.55))}html[data-theme="light"] .svg-nucleus circle{filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}@keyframes nucleusPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.svg-gateway,.svg-atom,.svg-sheen,.svg-connections path,.svg-orbit-track{animation:none!important}.svg-particles{display:none}}@media(max-width:560px){.ecosystem-svg{inset:2% -2% -2%;width:104%;height:100%}.svg-connections path{animation:none!important;opacity:.65}.svg-particles{display:block!important}.theme-bg-particle{filter:none!important}}
 .root-live-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:stretch;margin:10px 0 4px}.root-live-guide>div,.root-live-guide>a{display:flex;flex-direction:column;justify-content:center;min-height:82px;padding:13px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);text-decoration:none;color:#fff}.root-live-guide b{font-size:12px}.root-live-guide span{margin-top:5px;font-weight:850}.root-live-guide small{margin-top:3px;color:#aeb4c7}.root-live-guide>a{font-weight:850;color:#d7caff}@media(max-width:760px){.root-live-guide{grid-template-columns:1fr}.root-live-guide>a{min-height:52px}}
 
 /* 2.2 hero scale refinement */
@@ -913,6 +913,7 @@ html[data-theme="light"] .bg-particle-light {
                 <path id="orbitB" d="M151 128 C324 56 594 179 566 345 C541 500 252 573 121 416 C18 292 42 174 151 128Z"/>
                 <path id="orbitC" d="M122 418 C58 273 237 109 430 122 C608 134 681 309 564 435 C451 558 188 567 122 418Z"/>
                 <path id="orbitD" d="M105 228 C214 76 518 70 625 226 C729 378 557 548 357 544 C160 541 3 374 105 228Z"/>
+                <path id="heroAtomTrack" d="M -72,0 a 72,31 0 1,0 144,0 a 72,31 0 1,0 -144,0 Z"/>
             </defs>
             <g class="svg-ambient" aria-hidden="true">
                 <circle cx="360" cy="306" r="150" fill="#775cff" opacity=".08"/>
@@ -925,10 +926,10 @@ html[data-theme="light"] .bg-particle-light {
                 <use href="#orbitD" stroke="#f2469d" stroke-opacity=".30"/>
             </g>
             <g class="svg-particles" aria-hidden="true">
-                <g class="svg-orbit-track track-1"><circle cx="100" cy="304" r="5" fill="#70a7ff"/></g>
-                <g class="svg-orbit-track track-2"><circle cx="566" cy="240" r="4" fill="#ffd16b"/></g>
-                <g class="svg-orbit-track track-3"><circle cx="180" cy="220" r="4.5" fill="#70e99a"/></g>
-                <g class="svg-orbit-track track-4"><circle cx="540" cy="390" r="4.5" fill="#ff6fba"/></g>
+                <g class="svg-orbit-track track-1"><circle cx="100" cy="304" r="8" fill="#70a7ff" opacity=".9" filter="url(#particleGlow)"/><circle cx="100" cy="304" r="3.5" fill="#fff"/></g>
+                <g class="svg-orbit-track track-2"><circle cx="566" cy="240" r="7.5" fill="#ffd16b" opacity=".9" filter="url(#particleGlow)"/><circle cx="566" cy="240" r="3" fill="#fff"/></g>
+                <g class="svg-orbit-track track-3"><circle cx="180" cy="220" r="8" fill="#70e99a" opacity=".9" filter="url(#particleGlow)"/><circle cx="180" cy="220" r="3.5" fill="#fff"/></g>
+                <g class="svg-orbit-track track-4"><circle cx="540" cy="390" r="8" fill="#ff6fba" opacity=".9" filter="url(#particleGlow)"/><circle cx="540" cy="390" r="3.5" fill="#fff"/></g>
             </g>
             <g class="svg-connections" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <path d="M313 267 C255 215 185 180 122 152" stroke="#51db78" stroke-opacity=".32"/>
@@ -942,6 +943,29 @@ html[data-theme="light"] .bg-particle-light {
                     <ellipse rx="72" ry="31" transform="rotate(0)"/>
                     <ellipse rx="72" ry="31" transform="rotate(60)"/>
                     <ellipse rx="72" ry="31" transform="rotate(120)"/>
+                </g>
+                <g class="svg-atom-particles" aria-hidden="true">
+                    <g>
+                        <circle r="7.5" fill="#93c5fd" opacity=".95" filter="url(#particleGlow)"/>
+                        <circle r="3.5" fill="#ffffff"/>
+                        <animateMotion dur="5.5s" repeatCount="indefinite">
+                            <mpath href="#heroAtomTrack"/>
+                        </animateMotion>
+                    </g>
+                    <g transform="rotate(60)">
+                        <circle r="7.5" fill="#f472b6" opacity=".95" filter="url(#particleGlow)"/>
+                        <circle r="3.5" fill="#ffffff"/>
+                        <animateMotion dur="7s" begin="-2.3s" repeatCount="indefinite">
+                            <mpath href="#heroAtomTrack"/>
+                        </animateMotion>
+                    </g>
+                    <g transform="rotate(120)">
+                        <circle r="7.5" fill="#fef08a" opacity=".95" filter="url(#particleGlow)"/>
+                        <circle r="3.5" fill="#ffffff"/>
+                        <animateMotion dur="6.2s" begin="-4.1s" repeatCount="indefinite">
+                            <mpath href="#heroAtomTrack"/>
+                        </animateMotion>
+                    </g>
                 </g>
                 <g class="svg-nucleus" transform="scale(.7)">
                     <path d="M0-25A17 17 0 0 0-9.5 6L-17 32H17L9.5 6A17 17 0 0 0 0-25Z" fill="none" stroke="#d7d1ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(181,172,255,.46))"/>
