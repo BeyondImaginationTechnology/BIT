@@ -773,7 +773,7 @@ html[data-theme="light"] .top.site-header .currency-picker {
 }
 
 html[data-theme="light"] .top.site-header .currency-picker select {
-  color: #0f172a !important;
+  color: #ffffff !important;
   font-weight: 850 !important;
   text-shadow: none !important;
 }
