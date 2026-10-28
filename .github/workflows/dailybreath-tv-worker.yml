@@ -54,8 +54,8 @@ jobs:
             libxcomposite1 \
             libxdamage1 \
             libxrandr2 \
-            libgbm1 \
-            libasound2t64 || sudo apt-get install -y libasound2
+            libgbm1
+          sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
 
       - name: Install Blender 5.2 LTS
         run: |

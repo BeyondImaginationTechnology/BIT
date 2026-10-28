@@ -258,16 +258,59 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
     $dailyBreathTradition = ['mrbeast-tv' => 'bible', 'daily-breath-torah' => 'torah', 'daily-breath-quran' => 'quran'][$slug];
     $dailyBreathName = ['mrbeast-tv' => 'Daily Breath Bible TV', 'daily-breath-torah' => 'Daily Breath Torah TV', 'daily-breath-quran' => 'Daily Breath Quran TV'][$slug];
     $artImage = ['mrbeast-tv' => 'bible', 'daily-breath-torah' => 'tanakh', 'daily-breath-quran' => 'quran'][$slug];
-    $fallbackImage = '/dailybreath/assets/images/' . $artImage . '-forest-portrait.png';
+    $fallbackImage = $slug === 'mrbeast-tv'
+        ? '/dailybreath/assets/videos/renders/chris-v21-concept-preview.png'
+        : '/dailybreath/assets/images/' . $artImage . '-forest-portrait.png';
     $fallbackAudio = '/dailybreath/assets/audio/ambient-calm.mp3';
+
+    // Dynamically retrieve today's Verse of the Day from daily-verses.json and daily-devotionals.json
+    $vancouverTz = new DateTimeZone('America/Vancouver');
+    $todayDate = (new DateTimeImmutable('now', $vancouverTz))->format('Y-m-d');
+    $dynamicVerseRef = 'Matthew 6:33';
+    $dynamicVerseText = 'But seek first God’s Kingdom and his righteousness; and all these things will be given to you as well.';
+    $dynamicDevoTitle = 'Seek First What Matters';
+    $dynamicDevoText = 'God invites us to bring our whole self into today with courage and honesty. Take a slow breath and walk with steady faith.';
+
+    $dailyVerseFile = dirname(__DIR__, 2) . '/dailybreath/data/daily-verses.json';
+    $dailyDevoFile = dirname(__DIR__, 2) . '/dailybreath/data/daily-devotionals.json';
+    if (is_file($dailyVerseFile)) {
+        $verseDoc = json_decode((string)@file_get_contents($dailyVerseFile), true);
+        $verseEntries = (array)($verseDoc['entries'] ?? []);
+        $matchedVerse = null;
+        foreach ($verseEntries as $entry) {
+            if (($entry['schedule_date'] ?? '') === $todayDate) { $matchedVerse = $entry; break; }
+        }
+        if (!$matchedVerse && $verseEntries) {
+            $matchedVerse = $verseEntries[(int)(abs(crc32($todayDate)) % count($verseEntries))];
+        }
+        if ($matchedVerse) {
+            $dynamicVerseRef = trim((string)($matchedVerse['reference'] ?? $dynamicVerseRef));
+            $dynamicVerseText = trim((string)($matchedVerse['text'] ?? $dynamicVerseText));
+        }
+    }
+    if (is_file($dailyDevoFile)) {
+        $devoDoc = json_decode((string)@file_get_contents($dailyDevoFile), true);
+        $devoEntries = (array)($devoDoc['entries'] ?? []);
+        $matchedDevo = null;
+        foreach ($devoEntries as $entry) {
+            if (($entry['schedule_date'] ?? '') === $todayDate) { $matchedDevo = $entry; break; }
+        }
+        if (!$matchedDevo && $devoEntries) {
+            $matchedDevo = $devoEntries[(int)(abs(crc32($todayDate)) % count($devoEntries))];
+        }
+        if ($matchedDevo) {
+            $dynamicDevoTitle = trim((string)($matchedDevo['title'] ?? $dynamicDevoTitle));
+            $dynamicDevoText = trim((string)($matchedDevo['body'] ?? $matchedDevo['excerpt'] ?? $dynamicDevoText));
+        }
+    }
 
     $defaultSacredContent = [
         'bible' => [
-            'reference' => 'Proverbs 18:10',
-            'verse' => 'The LORD’s name is a strong tower: the righteous run to him, and are safe.',
-            'devotional_title' => 'A Strong Tower',
-            'devotional_text' => 'A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty. The verse invites us to turn toward God rather than face every burden alone.',
-            'badge' => 'Bible Verse of the Day',
+            'reference' => $dynamicVerseRef,
+            'verse' => $dynamicVerseText,
+            'devotional_title' => $dynamicDevoTitle,
+            'devotional_text' => $dynamicDevoText,
+            'badge' => 'Verse of the Day · Hosted by Chris',
         ],
         'torah' => [
             'reference' => 'Tehillim 46:10',
@@ -328,6 +371,35 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
                 'badge_label' => $badge,
                 'tradition' => $dailyBreathTradition,
             ];
+        }
+    }
+
+    // For Daily Breath Bible TV, ensure today's dynamic Verse of the Day with host Chris is in the live rotation
+    if ($slug === 'mrbeast-tv' && $dynamicVerseRef !== '') {
+        $hasDynamic = false;
+        foreach ($items as $it) {
+            if (($it['verse_reference'] ?? '') === $dynamicVerseRef) { $hasDynamic = true; break; }
+        }
+        if (!$hasDynamic) {
+            array_unshift($items, [
+                'url' => '/dailybreath/assets/videos/renders/chris-concept-set-preview.png',
+                'image_url' => '/dailybreath/assets/videos/renders/chris-concept-set-preview.png',
+                'audio_url' => '/dailybreath/assets/audio/ambient-christian.mp3',
+                'type' => 'image',
+                'title' => 'Verse of the Day with Chris · ' . $dynamicVerseRef,
+                'duration' => 180,
+                'creator' => $dailyBreathName,
+                'license' => 'Original production',
+                'rights_url' => '',
+                'format' => 'png_ambient',
+                'is_fallback' => true,
+                'verse_reference' => $dynamicVerseRef,
+                'verse_text' => $dynamicVerseText,
+                'devotional_title' => $dynamicDevoTitle,
+                'devotional_text' => $dynamicDevoText,
+                'badge_label' => 'Verse of the Day · Hosted by Chris',
+                'tradition' => 'bible',
+            ]);
         }
     }
 

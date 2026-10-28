@@ -53,6 +53,16 @@ $isAfterDarkCourage = $slug === 'beyond-after-dark' && ($channelHour >= 22 || in
 $courageEpisodeIndex = (($channelHour + $channelDay) % 13);
 $courageEmbedUrl = 'https://www.youtube-nocookie.com/embed/videoseries?list=PLToQtMHGzmM0TTzBSVOfxrU-pgAZm6nlK&index=' . $courageEpisodeIndex . '&autoplay=1&mute=1&playsinline=1&rel=0';
 $isClassic=($slug==='classic-cartoon-theater' && (($channel['source_type']??'')!=='placeholder')); $isScheduled=(($channel['source_type']??'')==='scheduled_youtube'); $isSpaceScheduled=(($channel['source_type']??'')==='scheduled_space_youtube'); $scheduledState=$isScheduled?beyond_cartoons_schedule_state():($isSpaceScheduled?beyond_space_schedule_state():null); $isStream=!empty($channel['stream_endpoint']); $isExternal=!empty($channel['external_url']); $isPlaylistLive=(($channel['source_type']??'')==='youtube_playlist_live'); $isYouTubePlaylist=(($channel['source_type']??'')==='youtube_playlist_embed'); $isYouTube=(($channel['source_type']??'')==='youtube_embed'); $youtubeId=preg_replace('/[^A-Za-z0-9_-]/','',(string)($channel['youtube_id']??'')); $youtubeStart=max(0,(int)($channel['youtube_start']??0)); $youtubeAutoplay=!empty($channel['youtube_autoplay']); $youtubeMuted=!empty($channel['youtube_muted']); $youtubeParams=http_build_query(['autoplay'=>$youtubeAutoplay?1:0,'mute'=>$youtubeMuted?1:0,'playsinline'=>1,'rel'=>0,'modestbranding'=>1,'start'=>$youtubeStart]); $classicGuideState=beyond_classic_schedule_state(); $cartoonGuideState=beyond_cartoons_schedule_state(); $allGuideChannels=beyond_tv_eight_channel_guide($classicGuideState,$cartoonGuideState); $channelGuide=null; foreach($allGuideChannels as $g){if($g['slug']===$slug){$channelGuide=$g;break;}}
+$channelGuideBlock = ($channelGuide && !empty($channelGuide['rows'])) ? beyond_tv_guide_block($channelGuide['rows'], $channelHour) : null;
+$channelNextGuideBlock = null;
+if ($channelGuide && !empty($channelGuide['rows'])) {
+    foreach ($channelGuide['rows'] as $rIdx => $r) {
+        if ($channelHour >= (int)($r['start'] ?? 0) && $channelHour < (int)($r['end'] ?? 24)) {
+            $channelNextGuideBlock = $channelGuide['rows'][($rIdx + 1) % count($channelGuide['rows'])] ?? null;
+            break;
+        }
+    }
+}
 $youtubePlaylistId=preg_replace('/[^A-Za-z0-9_-]/','',(string)($channel['youtube_playlist_id']??'')); $youtubePlaylistVideoId=preg_replace('/[^A-Za-z0-9_-]/','',(string)($channel['youtube_playlist_video_id']??''));
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#401532"><script>(function(){try{const t=localStorage.getItem('beyond-tv-theme');document.documentElement.dataset.tvTheme=['dark','light','sunset'].includes(t)?t:'sunset';}catch(e){document.documentElement.dataset.tvTheme='sunset';}})();</script><title><?=htmlspecialchars((string)$channel['name'])?> | Beyond TV</title><link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.0.6"><link rel="stylesheet" href="/beyond-tv/assets/css/video-ads.css?v=1.3.1"><style>.channel-page.shell{width:min(1440px,calc(100% - 28px))}.channel-page .player-shell{grid-template-columns:minmax(0,2.4fr) minmax(300px,.6fr);gap:24px}.channel-page .youtube-player-wrap,.channel-page .provider-player{min-height:0;aspect-ratio:16/9}.channel-page .youtube-player-wrap{border-radius:24px;box-shadow:0 28px 80px rgba(0,0,0,.42)}@media(max-width:980px){.channel-page .player-shell{grid-template-columns:1fr}.channel-page.shell{width:100%}.channel-page .app-back,.channel-page .channel-detail{margin-left:16px;margin-right:16px}.channel-page .youtube-player-wrap,.channel-page .provider-player{border-radius:0}}html[data-tv-theme="light"]{color-scheme:light}html[data-tv-theme="light"] body.tv-app{background:#eef2f8;color:#171a2e}html[data-tv-theme="light"] .channel-detail,html[data-tv-theme="light"] .schedule-mini>div{background:#fff!important;color:#171a2e;border-color:#dfe3ef!important}html[data-tv-theme="light"] .channel-detail p,html[data-tv-theme="light"] .schedule-mini small{color:#657087}.channel-theme-row{display:flex;justify-content:flex-end;margin:12px 16px}.channel-theme-toggle{min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #3a3f55;background:#202438;color:#fff;font-weight:850;cursor:pointer}html[data-tv-theme="light"] .channel-theme-toggle{background:#fff;color:#171a2e;border-color:#cfd5e3}
 
@@ -124,7 +134,7 @@ html[data-tv-theme="sunset"]{color-scheme:dark}html[data-tv-theme="sunset"] .btv
             ? $animeState['current']['title'] . ' · ' . $animeState['current']['lineup']
             : (($isScheduled || $isSpaceScheduled)
                 ? (($scheduledState['current']['icon']??'') . ' ' . ($scheduledState['current']['title']??''))
-                : $channel['now']))
+                : ($channelGuideBlock ? (($channelGuideBlock['icon'] ?? '') . ' ' . ($channelGuideBlock['title'] ?? '') . ' · ' . ($channelGuideBlock['lineup'] ?? '')) : $channel['now'])))
 ))?></p>
 <p><strong>Up next:</strong> <?=htmlspecialchars((string)(
     $isMoviesScheduled
@@ -133,7 +143,7 @@ html[data-tv-theme="sunset"]{color-scheme:dark}html[data-tv-theme="sunset"] .btv
             ? $animeState['next']['title'] . ' · ' . $animeState['next']['lineup']
             : (($isScheduled || $isSpaceScheduled)
                 ? ($scheduledState['next']['title']??'')
-                : ($channel['up_next']??'')))
+                : ($channelNextGuideBlock ? (($channelNextGuideBlock['icon'] ?? '') . ' ' . ($channelNextGuideBlock['title'] ?? '')) : ($channel['up_next']??''))))
 ))?></p>
 <?php endif; ?>
 <?php if($isSpaceScheduled && $scheduledState):?><h2>Daily Space TV programming · Vancouver time</h2><div class="schedule-mini" style="display:grid;gap:8px;margin:18px 0"><?php foreach($scheduledState['blocks'] as $block):?><div style="padding:10px 12px;border:1px solid #303446;border-radius:10px"><strong><?=htmlspecialchars(sprintf('%02d:00–%02d:00 %s %s',(int)$block['start'],(int)$block['end'],(string)$block['icon'],(string)$block['title']))?></strong><br><small><?=htmlspecialchars((string)$block['lineup'])?></small></div><?php endforeach;?></div><div class="schedule-mini" style="margin:18px 0;padding:12px;border:1px solid #6d5ae6;border-radius:10px"><strong>✨ 8:45 AM + 8:45 PM · Cosmic Compass: Daily Astrology</strong><br><small>Five minutes of entertainment-only zodiac reflections from Beyond Space. Astronomy and astrology stay clearly separated.</small></div><p>Reviewed silent NASA SVS archive clips play locally when available. Official NASA YouTube programming fills each block until that archive is ready. <a href="https://svs.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">Explore NASA SVS</a></p>
