@@ -13,7 +13,9 @@ else
 fi
 ACCOUNT_ROOT="$(cd -- "${REPOSITORY_ROOT}/.." && pwd)"
 DEFAULT_PUBLIC_ROOT="${ACCOUNT_ROOT}/public_html"
-if [[ "$(basename -- "${REPOSITORY_ROOT}")" == "www" ]]; then
+if [[ -d "${ACCOUNT_ROOT}/www" ]]; then
+  DEFAULT_PUBLIC_ROOT="${ACCOUNT_ROOT}/www"
+elif [[ "$(basename -- "${REPOSITORY_ROOT}")" == "www" ]]; then
   DEFAULT_PUBLIC_ROOT="${REPOSITORY_ROOT}"
 fi
 PUBLIC_ROOT="${BEYOND_PUBLIC_ROOT:-${DEFAULT_PUBLIC_ROOT}}"
