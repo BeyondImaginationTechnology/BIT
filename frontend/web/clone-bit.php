@@ -41,6 +41,35 @@ echo htmlspecialchars(implode("\n", $output));
 echo "\n\nExit Code: " . $returnCode . "\n";
 if ($returnCode === 0) {
     echo "✅ SUCCESS: BIT monorepo deployed at $targetDir\n";
+
+    $wwwDir = $accountRoot . '/www';
+    if (is_dir($wwwDir)) {
+        if (is_dir($targetDir . '/frontend/web')) {
+            echo "Copying frontend/web to $wwwDir...\n";
+            $syncOut = [];
+            exec("cp -r " . escapeshellarg($targetDir . '/frontend/web/.') . " " . escapeshellarg($wwwDir . '/') . " 2>&1", $syncOut, $syncCode);
+            echo "Frontend copy exit code: $syncCode\n";
+        }
+        if (is_dir($targetDir . '/backend/server')) {
+            echo "Copying backend/server to $wwwDir/server...\n";
+            $syncServerOut = [];
+            exec("cp -r " . escapeshellarg($targetDir . '/backend/server/.') . " " . escapeshellarg($wwwDir . '/server/') . " 2>&1", $syncServerOut, $serverCode);
+            echo "Backend copy exit code: $serverCode\n";
+        }
+        if (is_dir($wwwDir . '/.git')) {
+            echo "Updating www git repository...\n";
+            $gitWwwOut = [];
+            exec("cd " . escapeshellarg($wwwDir) . " && git remote set-url origin " . $authUrlEsc . " 2>&1 && git fetch origin main 2>&1 && git reset --hard origin/main 2>&1", $gitWwwOut, $gitWwwCode);
+            echo htmlspecialchars(implode("\n", $gitWwwOut)) . "\nGit www exit code: $gitWwwCode\n";
+        }
+    }
+
+    if (is_file($targetDir . '/tools/deploy-production.sh')) {
+        echo "Executing tools/deploy-production.sh...\n";
+        $deployOut = [];
+        exec("cd " . escapeshellarg($targetDir) . " && bash tools/deploy-production.sh 2>&1", $deployOut, $deployCode);
+        echo htmlspecialchars(implode("\n", $deployOut)) . "\nDeploy script exit code: $deployCode\n";
+    }
 } else {
     echo "❌ ERROR: Check git permissions or token.\n";
 }
