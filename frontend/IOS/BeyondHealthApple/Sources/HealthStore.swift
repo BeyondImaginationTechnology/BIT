@@ -323,6 +323,7 @@ final class HealthStore: ObservableObject {
         var members: [FamilyMember]
         var entries: [HealthLogEntry]
         var dailyPrompts: [PromptTask]?
+        var bitBalance: Double?
     }
 
     private var storageFileURL: URL {
@@ -336,7 +337,8 @@ final class HealthStore: ObservableObject {
             hasCompletedOnboarding: hasCompletedOnboarding,
             members: members,
             entries: entries,
-            dailyPrompts: dailyPrompts
+            dailyPrompts: dailyPrompts,
+            bitBalance: bitBalance
         )
         do {
             let data = try JSONEncoder().encode(container)
@@ -353,6 +355,7 @@ final class HealthStore: ObservableObject {
             members = []
             entries = []
             dailyPrompts = []
+            bitBalance = 0.0
             return
         }
         do {
@@ -361,12 +364,14 @@ final class HealthStore: ObservableObject {
             members = container.members
             entries = container.entries
             dailyPrompts = container.dailyPrompts ?? []
+            bitBalance = container.bitBalance ?? 0.0
             hasCompletedOnboarding = container.hasCompletedOnboarding ?? !members.isEmpty
         } catch {
             hasCompletedOnboarding = false
             members = []
             entries = []
             dailyPrompts = []
+            bitBalance = 0.0
         }
     }
 
@@ -375,7 +380,8 @@ final class HealthStore: ObservableObject {
             hasCompletedOnboarding: hasCompletedOnboarding,
             members: members,
             entries: entries,
-            dailyPrompts: dailyPrompts
+            dailyPrompts: dailyPrompts,
+            bitBalance: bitBalance
         )
         guard let data = try? JSONEncoder().encode(container),
               let string = String(data: data, encoding: .utf8) else {
@@ -391,6 +397,7 @@ final class HealthStore: ObservableObject {
         checkins = []
         waterByDay = [:]
         dailyPrompts = []
+        bitBalance = 0.0
         workouts = HealthWorkoutCatalog.defaults
         hasCompletedOnboarding = false
         selectedMemberID = ""

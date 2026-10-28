@@ -3,12 +3,15 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var store: HealthStore
     @State private var showingDeleteAlert = false
+    @State private var showingResetAlert = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 SettingsHeader()
                 ActiveProfileCard()
+                WalletRewardsSection()
+                ScheduleManagementSection(showingResetAlert: $showingResetAlert)
                 DataPrivacySection(showingDeleteAlert: $showingDeleteAlert)
                 AppInfoSection()
                 Spacer(minLength: 40)
@@ -28,6 +31,14 @@ struct SettingsView: View {
         } message: {
             Text("This will immediately erase all saved logs and schedule tasks from this device.")
         }
+        .alert("Reload Master Schedule?", isPresented: $showingResetAlert) {
+            Button("Reload 31 Milestones", role: .none) {
+                store.generateDailyPromptsIfNeeded(forceRegenerate: true)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This will replace today's schedule with the complete 31-milestone schedule (including Dinner at 5 PM and 32 oz Gatorade bottle hydration).")
+        }
     }
 }
 
@@ -37,7 +48,7 @@ struct SettingsHeader: View {
             Text("Settings & Profiles")
                 .font(.largeTitle.weight(.black))
                 .foregroundStyle(.black)
-            Text("Manage health profiles, preferences, and data security.")
+            Text("Manage health profiles, BIT$ rewards, and master schedule.")
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(.black)
         }
@@ -88,6 +99,104 @@ struct ActiveProfileCard: View {
                 .stroke(Color.black.opacity(0.18), lineWidth: 1)
         )
         .padding(.horizontal)
+    }
+}
+
+struct WalletRewardsSection: View {
+    @EnvironmentObject private var store: HealthStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("BIT$ WALLET REWARDS")
+                .font(.caption.weight(.black))
+                .foregroundStyle(Color.healthTeal)
+                .padding(.horizontal)
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Current Balance")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+                        HStack(spacing: 6) {
+                            Image(systemName: "diamond.fill")
+                                .foregroundStyle(Color.healthTeal)
+                            Text("\(String(format: "%.2f", store.bitBalance)) BIT$")
+                                .font(.title.weight(.black))
+                                .foregroundStyle(.black)
+                        }
+                    }
+                    Spacer()
+                    Image(systemName: "sparkles")
+                        .font(.title)
+                        .foregroundStyle(Color.healthTeal)
+                }
+
+                Divider()
+
+                HStack {
+                    Image(systemName: "drop.fill")
+                        .foregroundStyle(Color.healthTeal)
+                    Text("Earn 0.01 BIT$ per water milestone with your 32 oz Gatorade bottle.")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.black)
+                }
+            }
+            .padding(18)
+            .background(Color.white)
+            .cornerRadius(18)
+            .overlay(
+                RoundedRectangle(cornerRadius: 18)
+                    .stroke(Color.healthTeal.opacity(0.3), lineWidth: 1)
+            )
+            .padding(.horizontal)
+        }
+    }
+}
+
+struct ScheduleManagementSection: View {
+    @EnvironmentObject private var store: HealthStore
+    @Binding var showingResetAlert: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("SCHEDULE CONFIGURATION")
+                .font(.caption.weight(.black))
+                .foregroundStyle(Color.healthPurple)
+                .padding(.horizontal)
+
+            Button(action: {
+                showingResetAlert = true
+            }) {
+                HStack {
+                    Image(systemName: "calendar.badge.clock")
+                        .font(.title3)
+                        .foregroundStyle(Color.healthPurple)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Reload 31-Milestone Schedule")
+                            .font(.subheadline.weight(.black))
+                            .foregroundStyle(.black)
+                        Text("Includes Dinner at 5 PM & 32 oz Gatorade hydration check-ins")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+                    Image(systemName: "arrow.clockwise")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Color.healthPurple)
+                }
+                .padding(16)
+                .background(Color.white)
+                .cornerRadius(16)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.black.opacity(0.15), lineWidth: 1)
+                )
+            }
+            .padding(.horizontal)
+        }
     }
 }
 

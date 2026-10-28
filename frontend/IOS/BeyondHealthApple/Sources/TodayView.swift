@@ -8,7 +8,38 @@ struct TodayView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: 16) {
+                // Header Bar with BIT$ Balance
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Today")
+                            .font(.system(size: 32, weight: .black, design: .rounded))
+                            .foregroundStyle(.black)
+                        Text(Date.now.formatted(date: .complete, time: .omitted))
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    // BIT$ Balance Pill
+                    HStack(spacing: 6) {
+                        Image(systemName: "diamond.fill")
+                            .font(.caption)
+                            .foregroundStyle(Color.healthTeal)
+                        Text("\(String(format: "%.2f", store.bitBalance)) BIT$")
+                            .font(.subheadline.weight(.black))
+                            .foregroundStyle(.black)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Color.white)
+                    .clipShape(Capsule())
+                    .shadow(color: Color.black.opacity(0.06), radius: 6, x: 0, y: 3)
+                }
+                .padding(.horizontal)
+                .padding(.top, 10)
+
                 // Member Selector
                 if store.members.count > 1 {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -35,7 +66,7 @@ struct TodayView: View {
                         }
                         .padding(.horizontal)
                     }
-                    .padding(.top, 10)
+                    .padding(.top, 4)
                 }
 
                 // Current Action / Next Action Prompts
@@ -45,26 +76,29 @@ struct TodayView: View {
                 if let current = currentTasks.first {
                     CurrentPromptCard(task: current)
                         .padding(.horizontal)
-                        .padding(.top, 20)
+                        .padding(.top, 10)
                 }
 
                 if let next = pendingTasks.first {
                     NextPromptCard(task: next)
                         .padding(.horizontal)
-                        .padding(.top, 10)
+                        .padding(.top, 6)
                 }
 
                 if currentTasks.isEmpty && pendingTasks.isEmpty {
                     HealthPanel {
-                        Text("All caught up!")
-                            .font(.title2.weight(.black))
-                            .foregroundStyle(Color.healthTeal)
-                        Text("No more prompts scheduled for today.")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.black)
+                        VStack(spacing: 6) {
+                            Text("All caught up!")
+                                .font(.title2.weight(.black))
+                                .foregroundStyle(Color.healthTeal)
+                            Text("All 31 milestones completed for today. Rest well!")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.black)
+                        }
+                        .frame(maxWidth: .infinity)
                     }
                     .padding(.horizontal)
-                    .padding(.top, 20)
+                    .padding(.top, 16)
                 }
 
                 Spacer(minLength: 40)
@@ -72,7 +106,7 @@ struct TodayView: View {
             .padding(.vertical)
         }
         .background(Color.healthBackground.ignoresSafeArea())
-        .navigationTitle("Today")
+        .navigationBarHidden(true)
         .onAppear {
             store.generateDailyPromptsIfNeeded()
         }
@@ -90,22 +124,38 @@ struct CurrentPromptCard: View {
 
     @State private var inputValue: String = ""
     @State private var showCamera: Bool = false
+    @State private var showRewardedAdFlow: Bool = false
 
     var body: some View {
         HealthPanel {
             HStack {
                 VStack(alignment: .leading, spacing: 6) {
-                    HealthEyebrow(text: "CURRENT TASK")
-                        .foregroundStyle(Color.healthTeal)
-                        .font(.subheadline.weight(.heavy))
+                    HStack(spacing: 6) {
+                        HealthEyebrow(text: "CURRENT TASK")
+                            .foregroundStyle(Color.healthTeal)
+                            .font(.subheadline.weight(.heavy))
+
+                        if task.type == .water {
+                            HStack(spacing: 4) {
+                                Image(systemName: "sparkles")
+                                Text("+0.01 BIT$")
+                            }
+                            .font(.caption2.weight(.black))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.healthTeal.opacity(0.15))
+                            .foregroundStyle(Color.healthTeal)
+                            .clipShape(Capsule())
+                        }
+                    }
 
                     Text(task.title)
-                        .font(.system(size: 32, weight: .black, design: .rounded))
+                        .font(.system(size: 28, weight: .black, design: .rounded))
                         .foregroundStyle(.black)
 
                     Text(task.subtitle)
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(.black)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.black.opacity(0.75))
                 }
                 Spacer()
                 Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
@@ -119,25 +169,96 @@ struct CurrentPromptCard: View {
 
             // Task Specific Inputs
             if task.type == .water {
-                HStack {
-                    TextField("Ounces", text: $inputValue)
-                        .keyboardType(.decimalPad)
-                        .font(.title2.weight(.bold))
-                        .padding(16)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        TextField("8", text: $inputValue)
+                            .keyboardType(.decimalPad)
+                            .font(.title2.weight(.bold))
+                            .padding(14)
+                            .background(Color.healthPanelSoft)
+                            .cornerRadius(12)
+                            .foregroundStyle(.black)
+                        Text("oz")
+                            .font(.title3.weight(.black))
+                            .foregroundStyle(.black)
+                    }
+
+                    // 32 oz Gatorade Bottle Quick Chips
+                    HStack(spacing: 8) {
+                        ForEach(["8", "16", "24", "32"], id: \.self) { oz in
+                            Button(action: {
+                                inputValue = oz
+                            }) {
+                                Text("\(oz) oz" + (oz == "32" ? " (Full)" : (oz == "16" ? " (½)" : "")))
+                                    .font(.caption.weight(.bold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(inputValue == oz ? Color.healthTeal : Color.healthPanelSoft)
+                                    .foregroundStyle(inputValue == oz ? .white : .black)
+                                    .cornerRadius(8)
+                            }
+                        }
+                    }
+                }
+                .padding(.top, 8)
+            } else if task.type == .meal {
+                VStack(alignment: .leading, spacing: 8) {
+                    TextField("Meal details (e.g. Dinner, chicken, salad)", text: $inputValue)
+                        .font(.subheadline.weight(.bold))
+                        .padding(14)
                         .background(Color.healthPanelSoft)
                         .cornerRadius(12)
                         .foregroundStyle(.black)
-                    Text("oz")
-                        .font(.title3.weight(.black))
-                        .foregroundStyle(.black)
+
+                    HStack(spacing: 8) {
+                        ForEach(["Balanced Meal", "High Protein", "Home Cooked"], id: \.self) { tag in
+                            Button(action: {
+                                inputValue = tag
+                            }) {
+                                Text(tag)
+                                    .font(.caption.weight(.bold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(inputValue == tag ? Color.healthTeal : Color.healthPanelSoft)
+                                    .foregroundStyle(inputValue == tag ? .white : .black)
+                                    .cornerRadius(8)
+                            }
+                        }
+                    }
                 }
-                .padding(.top, 10)
+                .padding(.top, 8)
+            } else if task.type == .workout {
+                VStack(alignment: .leading, spacing: 8) {
+                    TextField("Workout details (e.g. Chest & triceps, 45m)", text: $inputValue)
+                        .font(.subheadline.weight(.bold))
+                        .padding(14)
+                        .background(Color.healthPanelSoft)
+                        .cornerRadius(12)
+                        .foregroundStyle(.black)
+
+                    HStack(spacing: 8) {
+                        ForEach(["Strength Training", "Cardio Sprint", "Full Body"], id: \.self) { tag in
+                            Button(action: {
+                                inputValue = tag
+                            }) {
+                                Text(tag)
+                                    .font(.caption.weight(.bold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(inputValue == tag ? Color.healthTeal : Color.healthPanelSoft)
+                                    .foregroundStyle(inputValue == tag ? .white : .black)
+                                    .cornerRadius(8)
+                            }
+                        }
+                    }
+                }
+                .padding(.top, 8)
             } else if task.type == .herb {
                 HStack {
                     TextField("Grams", text: $inputValue)
                         .keyboardType(.decimalPad)
                         .font(.title2.weight(.bold))
-                        .padding(16)
+                        .padding(14)
                         .background(Color.healthPanelSoft)
                         .cornerRadius(12)
                         .foregroundStyle(.black)
@@ -145,20 +266,57 @@ struct CurrentPromptCard: View {
                         .font(.title3.weight(.black))
                         .foregroundStyle(.black)
                 }
-                .padding(.top, 10)
+                .padding(.top, 8)
             } else if task.type == .wake {
                 HStack {
-                    TextField("Time (e.g. 6:00)", text: $inputValue)
+                    TextField("Wake time (e.g. 6:00 AM)", text: $inputValue)
                         .font(.title2.weight(.bold))
-                        .padding(16)
+                        .padding(14)
                         .background(Color.healthPanelSoft)
                         .cornerRadius(12)
                         .foregroundStyle(.black)
                 }
-                .padding(.top, 10)
+                .padding(.top, 8)
+            } else {
+                TextField("Notes (optional)", text: $inputValue)
+                    .font(.subheadline.weight(.bold))
+                    .padding(14)
+                    .background(Color.healthPanelSoft)
+                    .cornerRadius(12)
+                    .foregroundStyle(.black)
+                    .padding(.top, 8)
             }
 
-            // Actions
+            // Rewarded Ad Option for Water Tasks
+            if task.type == .water {
+                Button(action: {
+                    showRewardedAdFlow = true
+                }) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "sparkles")
+                        Text("Drink 8 oz & Watch Ad (+0.01 BIT$)")
+                            .font(.headline.weight(.black))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(
+                        LinearGradient(
+                            colors: [Color.healthTeal, Color.healthPurple],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .foregroundStyle(.white)
+                    .cornerRadius(14)
+                    .shadow(color: Color.healthTeal.opacity(0.4), radius: 8, x: 0, y: 4)
+                }
+                .padding(.top, 12)
+                .sheet(isPresented: $showRewardedAdFlow) {
+                    RewardedWaterAdFlowView(task: task)
+                }
+            }
+
+            // Standard Actions: Snooze & Log & Complete
             HStack(spacing: 12) {
                 Button(action: {
                     store.snoozePrompt(id: task.id)
@@ -166,7 +324,7 @@ struct CurrentPromptCard: View {
                     Text("Snooze 15m")
                         .font(.headline.weight(.bold))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
+                        .padding(.vertical, 14)
                         .background(Color.healthPanelSoft)
                         .foregroundStyle(.black)
                         .cornerRadius(14)
@@ -179,15 +337,16 @@ struct CurrentPromptCard: View {
                     Text("Log & Complete")
                         .font(.headline.weight(.black))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
+                        .padding(.vertical, 14)
                         .background(Color.healthTeal)
                         .foregroundStyle(.white)
                         .cornerRadius(14)
-                        .shadow(color: Color.healthTeal.opacity(0.35), radius: 8, x: 0, y: 4)
+                        .shadow(color: Color.healthTeal.opacity(0.35), radius: 6, x: 0, y: 3)
                 }
             }
-            .padding(.top, 16)
+            .padding(.top, 8)
 
+            // AI Vision Camera Scan
             Button(action: {
                 showCamera = true
             }) {
@@ -197,12 +356,12 @@ struct CurrentPromptCard: View {
                 }
                 .font(.subheadline.weight(.black))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+                .padding(.vertical, 13)
                 .background(Color.healthPanelSoft)
                 .foregroundStyle(Color.healthTeal)
                 .cornerRadius(12)
             }
-            .padding(.top, 8)
+            .padding(.top, 4)
             .sheet(isPresented: $showCamera) {
                 CameraVisionScannerView(task: task)
             }
@@ -238,13 +397,13 @@ struct NextPromptCard: View {
 
                     Text(task.subtitle)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(.black.opacity(0.7))
                 }
                 Spacer()
                 Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
                     .font(.caption.weight(.heavy))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
                     .background(Color.healthPanelSoft)
                     .foregroundStyle(.black)
                     .clipShape(Capsule())
@@ -285,7 +444,7 @@ struct TimelineRow: View {
                     .padding(.top, 6)
 
                 Rectangle()
-                    .fill(Color.black.opacity(0.15))
+                    .fill(Color.black.opacity(0.12))
                     .frame(width: 2)
             }
 
@@ -294,6 +453,10 @@ struct TimelineRow: View {
                 Text(task.title)
                     .font(.subheadline.weight(.black))
                     .foregroundStyle(.black)
+
+                Text(task.subtitle)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
 
                 if let val = task.loggedText {
                     Text(val)
@@ -311,7 +474,7 @@ struct TimelineRow: View {
                         .foregroundStyle(.orange)
                 }
             }
-            .padding(.bottom, 24)
+            .padding(.bottom, 20)
 
             Spacer()
         }

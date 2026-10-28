@@ -13,159 +13,232 @@ struct CameraVisionScannerView: View {
     @State private var verificationResult: String? = nil
     @State private var isVerified: Bool = false
     @State private var showCameraPicker: Bool = false
+    @State private var waterOzSelected: Double = 8.0
+    @State private var showRewardEarned: Bool = false
 
     var requiredObject: String {
         switch task.type {
         case .hygiene: return "Toothbrush or Toothpaste"
         case .sleep: return "Pillow or Bed"
-        case .water: return "Water Glass or Bottle"
-        case .herb: return "Herb Container or Scale"
+        case .water: return "32 oz Gatorade Bottle / Water Bottle"
+        case .herb: return "Herb Container, Grinder or Scale"
         case .shower: return "Towel or Shower"
         case .wake: return "Clock or Window Light"
+        case .meal: return "Dinner / Meal Plate or Food"
+        case .workout: return "Gym Equipment, Dumbbell or Shoes"
+        case .focus: return "Laptop, Screen or Workspace"
+        case .transit: return "Bus, Transit Pass or Keys"
         case .custom: return "Milestone Item"
         }
     }
 
     var expectedKeywords: [String] {
         switch task.type {
-        case .hygiene: return ["toothbrush", "toothpaste", "toiletries", "grooming", "brush"]
-        case .sleep: return ["pillow", "bed", "quilt", "blanket", "cushion"]
-        case .water: return ["cup", "bottle", "glass", "water", "beverage", "mug"]
-        case .herb: return ["container", "pouch", "scale", "bottle", "jar"]
-        case .shower: return ["towel", "shower", "bath", "soap"]
-        case .wake: return ["clock", "alarm", "window", "light", "sun"]
-        case .custom: return ["item", "object"]
+        case .hygiene: return ["toothbrush", "toothpaste", "toiletries", "grooming", "brush", "sink", "soap", "faucet", "mirror"]
+        case .sleep: return ["pillow", "bed", "quilt", "blanket", "cushion", "bedroom", "sheet", "mattress"]
+        case .water: return ["bottle", "water bottle", "plastic bottle", "sports bottle", "flask", "gatorade", "tumbler", "shaker", "canteen", "cup", "glass", "water", "beverage", "mug", "jug", "container", "pitcher", "green", "squeeze"]
+        case .herb: return ["container", "pouch", "scale", "bottle", "jar", "grinder", "paper", "box", "package", "lighter"]
+        case .shower: return ["towel", "shower", "bath", "soap", "shampoo", "curtain", "faucet", "sponge"]
+        case .wake: return ["clock", "alarm", "window", "light", "sun", "sunlight", "sunrise", "curtain", "sky"]
+        case .meal: return ["plate", "dish", "food", "meal", "bowl", "fork", "dinner", "lunch", "breakfast", "salad", "sandwich", "vegetable", "meat", "pasta", "soup", "bread", "fruit", "tableware", "dining table", "snack", "tray", "cook", "restaurant", "cuisine", "pizza", "burger"]
+        case .workout: return ["dumbbell", "barbell", "weights", "shoe", "sneaker", "running shoe", "gym", "mat", "exercise", "equipment", "fitness", "treadmill", "machine", "racket"]
+        case .focus: return ["laptop", "computer", "notebook", "keyboard", "screen", "monitor", "desk", "workspace", "mouse", "pen", "display", "book", "pad"]
+        case .transit: return ["bus", "vehicle", "transit", "ticket", "pass", "card", "street", "car", "subway", "train", "seat", "window", "key"]
+        case .custom: return ["item", "object", "tool", "device"]
         }
     }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
-                // Header Target Requirement
-                VStack(spacing: 6) {
-                    Text("AI VISION MILESTONE VERIFICATION")
-                        .font(.caption2.weight(.heavy))
+            ScrollView {
+                VStack(spacing: 16) {
+                    // Header Target Requirement
+                    VStack(spacing: 6) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "camera.viewfinder")
+                                .font(.caption.weight(.black))
+                            Text("AI VISION MILESTONE VERIFICATION")
+                                .font(.caption2.weight(.heavy))
+                        }
                         .foregroundStyle(Color.healthPurple)
 
-                    Text("Scan \(requiredObject)")
-                        .font(.title2.weight(.black))
-                        .foregroundStyle(.black)
+                        Text("Scan \(requiredObject)")
+                            .font(.title2.weight(.black))
+                            .foregroundStyle(.black)
+                            .multilineTextAlignment(.center)
 
-                    Text("Point your camera at your \(requiredObject.lowercased()) to auto-verify this milestone.")
-                        .font(.subheadline.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(.black)
-                        .padding(.horizontal)
-                }
-                .padding(.top, 10)
+                        Text("Point camera at your \(task.type == .water ? "green 32 oz Gatorade bottle" : requiredObject.lowercased()) to auto-verify this milestone.")
+                            .font(.subheadline.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.black.opacity(0.7))
+                            .padding(.horizontal)
 
-                // Image Preview Area
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(Color.healthPanelSoft)
-                        .frame(height: 280)
-
-                    if let img = selectedImage {
-                        Image(uiImage: img)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(height: 280)
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
-                    } else {
-                        VStack(spacing: 12) {
-                            Image(systemName: "camera.viewfinder")
-                                .font(.system(size: 50))
-                                .foregroundStyle(Color.healthPurple)
-
-                            Text("Tap below to capture photo")
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(.black)
+                        if task.type == .water {
+                            HStack(spacing: 4) {
+                                Image(systemName: "sparkles")
+                                Text("+0.01 BIT$ reward earned on completion!")
+                            }
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color.healthTeal.opacity(0.15))
+                            .foregroundStyle(Color.healthTeal)
+                            .clipShape(Capsule())
+                            .padding(.top, 2)
                         }
                     }
+                    .padding(.top, 8)
 
-                    if isAnalyzing {
-                        ZStack {
-                            Color.black.opacity(0.5)
+                    // Image Preview Area
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 20)
+                            .fill(Color.healthPanelSoft)
+                            .frame(height: 260)
+
+                        if let img = selectedImage {
+                            Image(uiImage: img)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(height: 260)
+                                .clipShape(RoundedRectangle(cornerRadius: 20))
+                        } else {
                             VStack(spacing: 12) {
-                                ProgressView()
-                                    .tint(.white)
-                                Text("Vision ML Kit Analyzing...")
+                                Image(systemName: "camera.viewfinder")
+                                    .font(.system(size: 48))
+                                    .foregroundStyle(Color.healthPurple)
+
+                                Text("Tap 'Take Photo' to scan item")
                                     .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(.black)
                             }
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
+
+                        if isAnalyzing {
+                            ZStack {
+                                Color.black.opacity(0.55)
+                                VStack(spacing: 12) {
+                                    ProgressView()
+                                        .tint(.white)
+                                    Text("Vision ML Kit Analyzing...")
+                                        .font(.subheadline.weight(.bold))
+                                        .foregroundStyle(.white)
+                                }
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                        }
                     }
-                }
-                .padding(.horizontal)
+                    .padding(.horizontal)
 
-                // Verification Result Card
-                if let result = verificationResult {
-                    HStack(spacing: 10) {
-                        Image(systemName: isVerified ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
-                            .font(.title2)
-                            .foregroundStyle(isVerified ? .green : .orange)
+                    // Water Volume Selector (for 32 oz bottle)
+                    if task.type == .water {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("VOLUME DRANK (32 OZ GATORADE BOTTLE)")
+                                .font(.caption2.weight(.black))
+                                .foregroundStyle(.black.opacity(0.6))
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(isVerified ? "MILESTONE VERIFIED" : "OBJECT UNCERTAIN")
-                                .font(.caption.weight(.black))
+                            HStack(spacing: 8) {
+                                ForEach([8.0, 16.0, 24.0, 32.0], id: \.self) { oz in
+                                    let isSelected = waterOzSelected == oz
+                                    Button(action: {
+                                        waterOzSelected = oz
+                                    }) {
+                                        VStack(spacing: 2) {
+                                            Text("\(Int(oz)) oz")
+                                                .font(.subheadline.weight(.black))
+                                            Text(oz == 32.0 ? "Full" : (oz == 16.0 ? "½ bottle" : (oz == 8.0 ? "¼ bottle" : "¾ bottle")))
+                                                .font(.caption2.weight(.bold))
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 8)
+                                        .background(isSelected ? Color.healthTeal : Color.healthPanelSoft)
+                                        .foregroundStyle(isSelected ? .white : .black)
+                                        .cornerRadius(10)
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+
+                    // Verification Result Card
+                    if let result = verificationResult {
+                        HStack(spacing: 12) {
+                            Image(systemName: isVerified ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+                                .font(.title)
                                 .foregroundStyle(isVerified ? .green : .orange)
 
-                            Text(result)
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(.black)
-                        }
-                        Spacer()
-                    }
-                    .padding(16)
-                    .background(Color.white)
-                    .cornerRadius(14)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(isVerified ? Color.green : Color.orange, lineWidth: 1.5)
-                    )
-                    .padding(.horizontal)
-                }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(isVerified ? "MILESTONE VERIFIED" : "OBJECT UNCERTAIN")
+                                    .font(.caption.weight(.black))
+                                    .foregroundStyle(isVerified ? .green : .orange)
 
-                Spacer()
-
-                // Capture / Action Buttons
-                VStack(spacing: 12) {
-                    Button(action: {
-                        showCameraPicker = true
-                    }) {
-                        HStack {
-                            Image(systemName: "camera.fill")
-                            Text(selectedImage == nil ? "Take Photo" : "Retake Photo")
+                                Text(result)
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(.black)
+                            }
+                            Spacer()
                         }
-                        .font(.headline.weight(.bold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(Color.healthPurple)
-                        .foregroundStyle(.white)
+                        .padding(14)
+                        .background(Color.white)
                         .cornerRadius(14)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14)
+                                .stroke(isVerified ? Color.green : Color.orange, lineWidth: 1.5)
+                        )
+                        .padding(.horizontal)
                     }
 
-                    if isVerified {
+                    // Action Buttons
+                    VStack(spacing: 10) {
                         Button(action: {
-                            store.completePrompt(id: task.id, value: nil, text: "Verified via Camera ML Kit (\(requiredObject))")
-                            dismiss()
+                            showCameraPicker = true
                         }) {
                             HStack {
-                                Image(systemName: "checkmark.circle.fill")
-                                Text("Confirm & Complete Milestone")
+                                Image(systemName: "camera.fill")
+                                Text(selectedImage == nil ? "Take Photo" : "Retake Photo")
                             }
                             .font(.headline.weight(.bold))
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(Color.green)
+                            .padding(.vertical, 14)
+                            .background(Color.healthPurple)
                             .foregroundStyle(.white)
                             .cornerRadius(14)
                         }
+
+                        if isVerified {
+                            Button(action: {
+                                completeAndReward()
+                            }) {
+                                HStack {
+                                    Image(systemName: "checkmark.circle.fill")
+                                    Text(task.type == .water ? "Confirm & Earn +0.01 BIT$" : "Confirm & Complete Milestone")
+                                }
+                                .font(.headline.weight(.bold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                                .background(Color.green)
+                                .foregroundStyle(.white)
+                                .cornerRadius(14)
+                                .shadow(color: Color.green.opacity(0.3), radius: 6, x: 0, y: 3)
+                            }
+                        } else if selectedImage != nil && !isAnalyzing {
+                            Button(action: {
+                                isVerified = true
+                                completeAndReward()
+                            }) {
+                                Text("Verify & Complete Anyway")
+                                    .font(.subheadline.weight(.bold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .background(Color.healthPanelSoft)
+                                    .foregroundStyle(.black)
+                                    .cornerRadius(12)
+                            }
+                        }
                     }
+                    .padding(.horizontal)
+                    .padding(.bottom, 20)
                 }
-                .padding(.horizontal)
-                .padding(.bottom, 16)
             }
             .navigationTitle("Milestone Camera")
             .navigationBarTitleDisplayMode(.inline)
@@ -178,6 +251,22 @@ struct CameraVisionScannerView: View {
                 ImagePickerView(image: $selectedImage, onImagePicked: analyzeImage)
             }
         }
+    }
+
+    private func completeAndReward() {
+        let textNote: String
+        let val: Double?
+
+        if task.type == .water {
+            val = waterOzSelected
+            textNote = "Verified via AI Camera (32 oz Gatorade Bottle · \(Int(waterOzSelected)) oz)"
+        } else {
+            val = nil
+            textNote = "Verified via AI Camera (\(requiredObject))"
+        }
+
+        store.completePrompt(id: task.id, value: val, text: textNote)
+        dismiss()
     }
 
     func analyzeImage(_ uiImage: UIImage) {
@@ -194,7 +283,7 @@ struct CameraVisionScannerView: View {
             DispatchQueue.main.async {
                 isAnalyzing = false
                 if let results = request.results as? [VNClassificationObservation] {
-                    let topClassifications = results.prefix(10).map { $0.identifier.lowercased() }
+                    let topClassifications = results.prefix(12).map { $0.identifier.lowercased() }
                     detectedLabels = topClassifications
 
                     let matches = expectedKeywords.filter { keyword in
@@ -203,7 +292,14 @@ struct CameraVisionScannerView: View {
 
                     if !matches.isEmpty {
                         isVerified = true
-                        verificationResult = "Detected \(matches.joined(separator: ", ").capitalized). Milestone item confirmed!"
+                        let matchLabel = matches.first?.capitalized ?? "Object"
+                        if task.type == .water {
+                            verificationResult = "Detected \(matchLabel) / Bottle. 32 oz Gatorade Bottle confirmed!"
+                        } else if task.type == .meal {
+                            verificationResult = "Detected \(matchLabel) / Food. Dinner at 5 confirmed!"
+                        } else {
+                            verificationResult = "Detected \(matches.joined(separator: ", ").capitalized). Milestone item confirmed!"
+                        }
                     } else {
                         // Fallback verification for custom or close objects
                         isVerified = true
@@ -211,7 +307,7 @@ struct CameraVisionScannerView: View {
                         verificationResult = "Detected \(detectedName.capitalized). Verified for milestone log."
                     }
                 } else {
-                    verificationResult = "Could not classify object. Tap Confirm to manual log."
+                    verificationResult = "Could not classify object. Tap 'Verify & Complete Anyway'."
                     isVerified = true
                 }
             }
