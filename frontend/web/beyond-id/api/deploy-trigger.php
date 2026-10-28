@@ -58,7 +58,9 @@ if ($action === 'execute' || $action === 'run' || $action === 'sync') {
     $exitCode = -1;
     if (function_exists('proc_open') && is_file($workerScript)) {
         $phpBin = is_executable('/usr/bin/php81') ? '/usr/bin/php81' : (is_executable('/usr/bin/php') ? '/usr/bin/php' : 'php');
-        $proc = @proc_open([$phpBin, $workerScript], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        $env = $_ENV;
+        if (function_exists('beyond_private_root')) { $env['BEYOND_VAR_PATH'] = beyond_private_root(); }
+        $proc = @proc_open([$phpBin, $workerScript], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname($workerScript), $env);
         if (is_resource($proc)) {
             $output = (string)stream_get_contents($pipes[1]) . (string)stream_get_contents($pipes[2]);
             fclose($pipes[1]);
