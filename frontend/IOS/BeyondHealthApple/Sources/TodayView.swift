@@ -145,7 +145,7 @@ struct TodayHeaderView: View {
 }
 
 struct MemberSelectorScrollView: View {
-    let members: [MemberProfile]
+    let members: [FamilyMember]
     @Binding var selectedID: String
 
     var body: some View {
@@ -244,34 +244,16 @@ struct CurrentPromptCard: View {
                 }
 
                 // Standard Actions: Snooze & Log & Complete
-                HStack(spacing: 12) {
-                    Button(action: {
+                PromptCardActionButtons(
+                    task: task,
+                    inputValue: inputValue,
+                    onSnooze: {
                         store.snoozePrompt(id: task.id)
-                    }) {
-                        Text("Snooze 15m")
-                            .font(.headline.weight(.bold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(Color.healthPanelSoft)
-                            .foregroundStyle(.black)
-                            .cornerRadius(14)
+                    },
+                    onComplete: { val, text in
+                        store.completePrompt(id: task.id, value: val, text: text)
                     }
-
-                    Button(action: {
-                        let val = Double(inputValue)
-                        store.completePrompt(id: task.id, value: val, text: inputValue.isEmpty ? nil : "Logged: \(inputValue)")
-                    }) {
-                        Text("Log & Complete")
-                            .font(.headline.weight(.black))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(Color.healthTeal)
-                            .foregroundStyle(.white)
-                            .cornerRadius(14)
-                            .shadow(color: Color.healthTeal.opacity(0.35), radius: 6, x: 0, y: 3)
-                    }
-                }
-                .padding(.top, 8)
+                )
 
                 // AI Vision Camera Scan
                 Button(action: {
@@ -329,6 +311,45 @@ struct CurrentPromptCard: View {
         default:
             NotesTaskInputSection(inputValue: $inputValue)
         }
+    }
+}
+
+// MARK: - Prompt Card Action Buttons
+
+struct PromptCardActionButtons: View {
+    let task: PromptTask
+    let inputValue: String
+    let onSnooze: () -> Void
+    let onComplete: (Double?, String?) -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: onSnooze) {
+                Text("Snooze 15m")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Color.healthPanelSoft)
+                    .foregroundStyle(.black)
+                    .cornerRadius(14)
+            }
+
+            Button(action: {
+                let val = Double(inputValue)
+                let text = inputValue.isEmpty ? nil : "Logged: \(inputValue)"
+                onComplete(val, text)
+            }) {
+                Text("Log & Complete")
+                    .font(.headline.weight(.black))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Color.healthTeal)
+                    .foregroundStyle(.white)
+                    .cornerRadius(14)
+                    .shadow(color: Color.healthTeal.opacity(0.35), radius: 6, x: 0, y: 3)
+            }
+        }
+        .padding(.top, 8)
     }
 }
 
