@@ -87,7 +87,8 @@ html[data-theme="fall"] {
 /* Fall Theme Component Parity Overrides (Vibrant Amber & 3D Glass Contrast) */
 html[data-theme="fall"] .top.site-header,
 html[data-theme="fall"] .topbar {
-  background: linear-gradient(135deg, rgba(214, 104, 38, 0.92) 0%, rgba(182, 75, 22, 0.96) 100%) !important;
+  background: linear-gradient(135deg, rgba(214, 104, 38, 0.7) 0%, rgba(182, 75, 22, 0.7) 100%) !important;
+  opacity: 1 !important;
   border: 1px solid rgba(255, 255, 255, 0.35) !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.75) !important;
   box-shadow:
@@ -111,10 +112,9 @@ html[data-theme="fall"] .top.site-header .brand small {
 }
 
 html[data-theme="fall"] .top.site-header .brand-atom {
-  background: rgba(0, 0, 0, 0.25) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  border-top-color: rgba(255, 255, 255, 0.75) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 @media (min-width: 1081px) {
@@ -171,8 +171,9 @@ html[data-theme="fall"] .top.site-header .nav-trigger:hover {
 html[data-theme="fall"] .top.site-header .currency-picker,
 html[data-theme="fall"] .top.site-header .currency-picker select,
 #homeCurrency {
-  background: #000000 !important;
-  background-color: #000000 !important;
+  background: rgba(0, 0, 0, 0.9) !important;
+  background-color: rgba(0, 0, 0, 0.9) !important;
+  opacity: 0.9 !important;
   border: 0 !important;
   box-shadow: none !important;
   color: #ffffff !important;
@@ -748,9 +749,9 @@ html[data-theme="light"] .top.site-header .brand small {
 }
 
 html[data-theme="light"] .top.site-header .brand-atom {
-  background: #ffffff !important;
-  border: 1px solid rgba(99, 102, 241, 0.3) !important;
-  box-shadow: inset 0 1px 1px #ffffff, 0 4px 12px rgba(99, 102, 241, 0.14) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="light"] .top.site-header .nav > a:not(.primary) {
@@ -2044,24 +2045,19 @@ html[data-theme="fall"] :is(.lesson-row, .assessment-card, .worked-example, .les
     var(--bit-glass-shadow-soft) !important;
 }
 
-.brand-atom {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.6) !important;
-  box-shadow:
-    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.35),
-    0 8px 20px rgba(110, 80, 255, 0.35) !important;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+.brand-atom,
+#beyond-os-shell .bos-logo-mark {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: transform 0.22s ease;
 }
 
-.brand-atom:hover {
-  transform: translateY(-2px) scale(1.06);
-  box-shadow:
-    inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.7),
-    inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.35),
-    0 12px 28px rgba(110, 80, 255, 0.55) !important;
+.brand-atom:hover,
+#beyond-os-shell .bos-logo-mark:hover {
+  transform: translateY(-1px) scale(1.08);
 }
 
 /* ==========================================================================

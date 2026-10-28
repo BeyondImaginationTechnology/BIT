@@ -217,9 +217,9 @@ html[data-theme="fall"] .footer a {
 }
 
 html[data-theme="fall"] .brand-atom {
-  background: radial-gradient(circle at 35% 25%, rgba(255, 203, 120, 0.44), rgba(91, 46, 32, 0.96) 68%);
-  border-color: rgba(207, 129, 59, 0.3);
-  box-shadow: 0 10px 24px rgba(162, 89, 42, 0.16), inset 0 1px rgba(255,240,214,0.18);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="fall"] .brand-atom img {

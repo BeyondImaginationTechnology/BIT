@@ -12,7 +12,7 @@ beyond_nav_bootstrap('Investor Brief');
 <meta name="theme-color" content="#f7f8fc">
 <title>Investor &amp; Partner Brief | Beyond Imagination Technology</title>
 <meta name="description" content="BIT connects 5 core pillars — Health, Education, Wallet, Entertainment, and Protection — with 7 purpose-built Cloud OS flavors, Jaguar model-neutral AI, and a shared Beyond ID ecosystem.">
-<link rel="icon" type="image/svg+xml" href="/assets/images/bos-logo-mark.svg?v=20261011-1">
+<link rel="icon" type="image/svg+xml" href="/assets/images/bos-logo-mark.svg?v=20261028-anim">
 <style>
 :root{
   --bg:#f7f8fc;
@@ -216,7 +216,7 @@ html[data-theme="dark"] .participate-tag,html[data-theme="sunset"] .participate-
 <body>
 <header class="top wrap">
     <a class="brand" href="/" aria-label="Beyond Imagination Technology home">
-      <img src="/assets/images/bos-logo-mark.svg?v=20261011-1" alt="">BIT <span>Investor Brief</span>
+      <img src="/assets/images/bos-logo-mark.svg?v=20261028-anim" alt="">BIT <span>Investor Brief</span>
     </a>
     <nav aria-label="Investor brief navigation">
       <a href="#thesis">Thesis</a>

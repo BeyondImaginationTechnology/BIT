@@ -29,7 +29,7 @@ html[data-theme="fall"] body.home-page {
 }
 
 html[data-theme="fall"] .brand span { color: #000000; background: none; -webkit-text-fill-color: #000000; }
-html[data-theme="fall"] .brand-atom { background:radial-gradient(circle at 35% 25%,rgba(255,190,83,.34),rgba(54,24,15,.96) 68%); border-color:rgba(255,196,104,.42); box-shadow:0 8px 24px rgba(205,82,31,.34),inset 0 1px rgba(255,239,190,.14); }
+html[data-theme="fall"] .brand-atom { background:transparent!important; border:none!important; box-shadow:none!important; }
 html[data-theme="fall"] .brand-atom img { filter:sepia(.7) saturate(1.5) hue-rotate(332deg) drop-shadow(0 0 8px rgba(255,166,65,.52)); }
 html[data-theme="fall"] .brand small,
 html[data-theme="fall"] .intro,
