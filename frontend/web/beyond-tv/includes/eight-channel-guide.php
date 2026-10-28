@@ -20,26 +20,74 @@ function beyond_tv_catalog_hourly_rows(string $slug): array {
                 if (!isset($preferred[$number]) || $extension === 'mp4') $preferred[$number] = $episode;
             }
             ksort($preferred);
-            foreach ($preferred as $number => $episode) $items[] = ['title'=>(string)($episode['title'] ?? $entry['title']),'lineup'=>(string)$entry['title'].' · Episode '.$number,'duration'=>max(300,(int)($episode['runtime_seconds'] ?? 1380))];
+            foreach ($preferred as $number => $episode) {
+                $items[] = [
+                    'title' => (string)($episode['title'] ?? $entry['title']),
+                    'lineup' => (string)$entry['title'] . ' · Episode ' . $number,
+                    'duration' => max(300, (int)($episode['runtime_seconds'] ?? 1380)),
+                ];
+            }
         } else {
-            $items[] = ['title'=>(string)($entry['title'] ?? 'Beyond TV'),'lineup'=>(string)($entry['genre'] ?? $entry['subtitle'] ?? 'Featured presentation'),'duration'=>max(900,(int)($entry['runtime_seconds'] ?? 5400))];
+            $items[] = [
+                'title' => (string)($entry['title'] ?? 'Beyond TV'),
+                'lineup' => (string)($entry['genre'] ?? $entry['subtitle'] ?? 'Featured presentation'),
+                'duration' => max(900, (int)($entry['runtime_seconds'] ?? 5400)),
+            ];
         }
     }
     if (!$items) return [];
-    $total = array_sum(array_column($items, 'duration')); $day = new DateTimeImmutable('today', new DateTimeZone('America/Vancouver')); $rows = [];
-    for ($hour=0; $hour<24; $hour++) {
-        $position = $day->setTime($hour,0)->getTimestamp() % $total; $selected = $items[0];
-        foreach ($items as $item) { if ($position < $item['duration']) { $selected=$item; break; } $position -= $item['duration']; }
-        $rows[]=['start'=>$hour,'end'=>$hour+1,'icon'=>'▶','title'=>$selected['title'],'lineup'=>$selected['lineup']];
+
+    $channelIcons = [
+        'beyond-comedy' => '😂',
+        'beyond-family' => '✨',
+        'bubble-guppies' => '🐾',
+        'preschool-francais' => '🇫🇷',
+        'beyond-mystery' => '🕵️',
+    ];
+    $icon = $channelIcons[$slug] ?? '▶';
+
+    $total = array_sum(array_column($items, 'duration'));
+    $day = new DateTimeImmutable('today', new DateTimeZone('America/Vancouver'));
+    $dayIndex = (int)$day->format('z');
+    $dailyOffset = ($dayIndex * 7200 * 3) % $total;
+    $rows = [];
+    for ($hour = 0; $hour < 24; $hour += 2) {
+        $position = ($dailyOffset + ($hour * 3600)) % $total;
+        $selected = $items[0];
+        foreach ($items as $item) {
+            if ($position < $item['duration']) {
+                $selected = $item;
+                break;
+            }
+            $position -= $item['duration'];
+        }
+        $rows[] = [
+            'start' => $hour,
+            'end' => $hour + 2,
+            'icon' => $icon,
+            'title' => $selected['title'],
+            'lineup' => $selected['lineup'],
+        ];
     }
     return $rows;
 }
 
 function beyond_tv_cartoon_hourly_rows(): array {
-    $day = new DateTimeImmutable('today', new DateTimeZone('America/Vancouver')); $rows=[];
-    for($hour=0;$hour<24;$hour++){
-        $state=beyond_cartoons_schedule_state($day->setTime($hour,0)); $playing=$state['playing']; $episode=(int)$playing['index']+1;
-        $rows[]=['start'=>$hour,'end'=>$hour+1,'icon'=>(string)($state['current']['icon']??'📺'),'title'=>(string)$playing['title'],'lineup'=>'Episode '.$episode.' · '.(string)$state['current']['title']];
+    $day = new DateTimeImmutable('today', new DateTimeZone('America/Vancouver'));
+    $rows = [];
+    for ($hour = 0; $hour < 24; $hour += 2) {
+        $state = beyond_cartoons_schedule_state($day->setTime($hour, 0));
+        $playing = $state['playing'];
+        $episode = (int)$playing['index'] + 1;
+        $showTitle = (string)($playing['title'] ?? 'Beyond Cartoons');
+        $blockTitle = (string)($state['current']['title'] ?? 'Cartoons');
+        $rows[] = [
+            'start' => $hour,
+            'end' => $hour + 2,
+            'icon' => (string)($state['current']['icon'] ?? '📺'),
+            'title' => $showTitle,
+            'lineup' => 'Ep ' . $episode . ' · ' . $blockTitle,
+        ];
     }
     return $rows;
 }

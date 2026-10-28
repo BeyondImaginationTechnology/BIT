@@ -250,8 +250,8 @@ if (is_file($frenchLessonsPath)) {
 }
 </script>
 <link rel="stylesheet" href="/assets/css/bit-fonts.css?v=1.2">
-<link rel="stylesheet" href="/assets/css/stylesheet-1-31.css?v=20261025-9">
-<link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261025-11">
+<link rel="stylesheet" href="/assets/css/stylesheet-1-31.css?v=20261025-15">
+<link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261025-15">
 
 
 <link rel="preload" href="/beyond-tv/assets/css/video-ads.css?v=1.0.0" as="style" onload="this.onload=null;this.rel='stylesheet'">

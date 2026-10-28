@@ -101,21 +101,13 @@ html[data-theme="fall"] .topbar {
   padding: 10px 24px !important;
 }
 
-html[data-theme="fall"] .top.site-header .brand {
-  color: #ffffff !important;
-}
-
-html[data-theme="fall"] .top.site-header .brand span {
+html[data-theme="fall"] .top.site-header .brand,
+html[data-theme="fall"] .top.site-header .brand span,
+html[data-theme="fall"] .top.site-header .brand small {
   color: #000000 !important;
   background: none !important;
   -webkit-text-fill-color: #000000 !important;
   text-shadow: none !important;
-}
-
-html[data-theme="fall"] .top.site-header .brand small {
-  color: rgba(255, 245, 230, 0.9) !important;
-  font-weight: 800 !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 html[data-theme="fall"] .top.site-header .brand-atom {
@@ -176,19 +168,16 @@ html[data-theme="fall"] .top.site-header .nav-trigger:hover {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 255, 255, 0.35) !important;
 }
 
-html[data-theme="fall"] .top.site-header .currency-picker {
-  background: transparent !important;
+html[data-theme="fall"] .top.site-header .currency-picker,
+html[data-theme="fall"] .top.site-header .currency-picker select,
+#homeCurrency {
+  background: #000000 !important;
+  background-color: #000000 !important;
   border: 0 !important;
   box-shadow: none !important;
   color: #ffffff !important;
-}
-
-html[data-theme="fall"] .top.site-header .currency-picker select,
-#homeCurrency {
-  background-color: black !important;
-  color: #ffffff !important;
   font-weight: 850 !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+  text-shadow: none !important;
 }
 
 /* Transparent Theme Switcher Parity in Fall Theme */

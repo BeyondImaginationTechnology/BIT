@@ -33,10 +33,13 @@ html[data-theme="fall"] .footer h4 {
   color: var(--sheet31-ink);
 }
 
+html[data-theme="fall"] .brand,
+html[data-theme="fall"] .brand small,
 html[data-theme="fall"] .brand span {
-  color: #000000;
-  background: none;
-  -webkit-text-fill-color: #000000;
+  color: #000000 !important;
+  background: none !important;
+  -webkit-text-fill-color: #000000 !important;
+  text-shadow: none !important;
 }
 
 html[data-theme="fall"] .nav a:not(.primary),
