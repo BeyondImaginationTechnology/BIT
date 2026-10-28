@@ -37,76 +37,85 @@ struct RecommendedWorkoutCard: View {
 
     var body: some View {
         if let recommended = store.recommendedWorkout {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("RECOMMENDED FOR YOU")
-                        .font(.caption.weight(.black))
-                        .foregroundStyle(Color.healthPurple)
-                    Spacer()
-                    Text(recommended.intensity)
-                        .font(.caption2.weight(.bold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.healthPurple.opacity(0.12))
-                        .foregroundStyle(Color.healthPurple)
-                        .clipShape(Capsule())
-                }
-
-                Text(recommended.title)
-                    .font(.title2.weight(.black))
-                    .foregroundStyle(.black)
-
-                Text(recommended.reason)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.black)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("MOVES:")
-                        .font(.caption2.weight(.heavy))
-                        .foregroundStyle(.black)
-                    ForEach(recommended.moves, id: \.self) { move in
-                        HStack(spacing: 8) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(Color.healthPurple)
-                            Text(move)
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(.black)
-                        }
-                    }
-                }
-                .padding(.top, 4)
-
-                Button(action: {
-                    store.addEntry(
-                        category: .workout,
-                        title: "Completed: \(recommended.title)",
-                        detail: "\(recommended.durationMinutes) min \(recommended.intensity) workout logged.",
-                        date: .now
-                    )
-                }) {
-                    HStack {
-                        Image(systemName: "play.circle.fill")
-                        Text("Log Completed (\(recommended.durationMinutes)m)")
-                    }
-                    .font(.headline.weight(.bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.healthPurple)
-                    .foregroundStyle(.white)
-                    .cornerRadius(12)
-                }
-                .padding(.top, 8)
-            }
-            .padding(20)
-            .background(Color.white)
-            .cornerRadius(20)
-            .overlay(
-                RoundedRectangle(cornerRadius: 20)
-                    .stroke(Color.black.opacity(0.2), lineWidth: 1.5)
-            )
-            .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 4)
-            .padding(.horizontal)
+            RecommendedWorkoutDetailCard(recommended: recommended)
         }
+    }
+}
+
+struct RecommendedWorkoutDetailCard: View {
+    @EnvironmentObject private var store: HealthStore
+    let recommended: WorkoutRecommendation
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("RECOMMENDED FOR YOU")
+                    .font(.caption.weight(.black))
+                    .foregroundStyle(Color.healthPurple)
+                Spacer()
+                Text(recommended.intensity)
+                    .font(.caption2.weight(.bold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.healthPurple.opacity(0.12))
+                    .foregroundStyle(Color.healthPurple)
+                    .clipShape(Capsule())
+            }
+
+            Text(recommended.title)
+                .font(.title2.weight(.black))
+                .foregroundStyle(.black)
+
+            Text(recommended.reason)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.black)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("MOVES:")
+                    .font(.caption2.weight(.heavy))
+                    .foregroundStyle(.black)
+                ForEach(recommended.moves, id: \.self) { move in
+                    HStack(spacing: 8) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(Color.healthPurple)
+                        Text(move)
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.black)
+                    }
+                }
+            }
+            .padding(.top, 4)
+
+            Button(action: {
+                store.addEntry(
+                    category: .workout,
+                    title: "Completed: \(recommended.title)",
+                    detail: "\(recommended.durationMinutes) min \(recommended.intensity) workout logged.",
+                    date: .now
+                )
+            }) {
+                HStack {
+                    Image(systemName: "play.circle.fill")
+                    Text("Log Completed (\(recommended.durationMinutes)m)")
+                }
+                .font(.headline.weight(.bold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(Color.healthPurple)
+                .foregroundStyle(.white)
+                .cornerRadius(12)
+            }
+            .padding(.top, 8)
+        }
+        .padding(20)
+        .background(Color.white)
+        .cornerRadius(20)
+        .overlay(
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(Color.black.opacity(0.2), lineWidth: 1.5)
+        )
+        .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 4)
+        .padding(.horizontal)
     }
 }
 

@@ -11,89 +11,18 @@ struct TodayView: View {
         ScrollView {
             VStack(spacing: 16) {
                 // Header Bar with BIT$ Balance & Dental Hub Shortcut
-                HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Today")
-                            .font(.system(size: 32, weight: .black, design: .rounded))
-                            .foregroundStyle(.black)
-                        Text(Date.now.formatted(date: .complete, time: .omitted))
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
-
-                    HStack(spacing: 8) {
-                        // Dental Health Hub Pill
-                        Button(action: {
-                            showDentalHub = true
-                        }) {
-                            HStack(spacing: 4) {
-                                Image(systemName: "mouth.fill")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.healthTeal)
-                                Text("Teeth")
-                                    .font(.caption.weight(.black))
-                                    .foregroundStyle(.black)
-                                if store.dentalBrushingStreak > 0 {
-                                    Text("\(store.dentalBrushingStreak)d")
-                                        .font(.caption2.weight(.heavy))
-                                        .foregroundStyle(.orange)
-                                }
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .background(Color.white)
-                            .clipShape(Capsule())
-                            .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
-                        }
-
-                        // BIT$ Balance Pill
-                        HStack(spacing: 5) {
-                            Image(systemName: "diamond.fill")
-                                .font(.caption)
-                                .foregroundStyle(Color.healthTeal)
-                            Text("\(String(format: "%.2f", store.bitBalance)) BIT$")
-                                .font(.caption.weight(.black))
-                                .foregroundStyle(.black)
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 7)
-                        .background(Color.white)
-                        .clipShape(Capsule())
-                        .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
-                    }
-                }
-                .padding(.horizontal)
-                .padding(.top, 10)
+                TodayHeaderView(
+                    dentalStreak: store.dentalBrushingStreak,
+                    bitBalance: store.bitBalance,
+                    onDentalTap: { showDentalHub = true }
+                )
 
                 // Member Selector
                 if store.members.count > 1 {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
-                            ForEach(store.members) { member in
-                                Button(action: {
-                                    withAnimation { store.selectedMemberID = member.id }
-                                }) {
-                                    VStack {
-                                        ZStack {
-                                            Circle()
-                                                .fill(store.selectedMemberID == member.id ? member.accent.color : Color.healthPanelSoft)
-                                                .frame(width: 50, height: 50)
-                                            Text(String(member.name.prefix(1)).uppercased())
-                                                .font(.headline)
-                                                .foregroundStyle(store.selectedMemberID == member.id ? .black : .white)
-                                        }
-                                        Text(member.name)
-                                            .font(.caption.weight(.bold))
-                                            .foregroundStyle(.black)
-                                    }
-                                }
-                            }
-                        }
-                        .padding(.horizontal)
-                    }
-                    .padding(.top, 4)
+                    MemberSelectorScrollView(
+                        members: store.members,
+                        selectedID: $store.selectedMemberID
+                    )
                 }
 
                 // Current Action / Next Action Prompts
@@ -113,35 +42,155 @@ struct TodayView: View {
                 }
 
                 if currentTasks.isEmpty && pendingTasks.isEmpty {
-                    HealthPanel {
-                        VStack(spacing: 6) {
-                            Text("All caught up!")
-                                .font(.title2.weight(.black))
-                                .foregroundStyle(Color.healthTeal)
-                            Text("All 31 milestones completed for today. Rest well!")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.black)
-                        }
-                        .frame(maxWidth: .infinity)
+                    AllCaughtUpCard()
+                        .padding(.horizontal)
+                        .padding(.top, 10)
+                }
+
+                // Today's Timeline Log
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Today's Timeline")
+                        .font(.title3.weight(.black))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal)
+                        .padding(.top, 14)
+
+                    let todayPrompts = store.dailyPrompts.filter {
+                        Calendar.current.isDate($0.scheduledTime, inSameDayAs: Date.now)
                     }
-                    .padding(.horizontal)
-                    .padding(.top, 16)
+
+                    ForEach(todayPrompts) { prompt in
+                        TimelineRow(task: prompt)
+                    }
                 }
 
                 Spacer(minLength: 40)
             }
-            .padding(.vertical)
+            .padding(.top, 8)
         }
         .background(Color.healthBackground.ignoresSafeArea())
+        .navigationTitle("Today")
         .navigationBarHidden(true)
+        .onReceive(timer) { _ in
+            store.updatePromptStates()
+        }
         .sheet(isPresented: $showDentalHub) {
             DentalHealthHubView()
         }
-        .onAppear {
-            store.generateDailyPromptsIfNeeded()
+    }
+}
+
+// MARK: - Header & Components
+
+struct TodayHeaderView: View {
+    let dentalStreak: Int
+    let bitBalance: Double
+    let onDentalTap: () -> Void
+
+    var body: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Today")
+                    .font(.system(size: 32, weight: .black, design: .rounded))
+                    .foregroundStyle(.black)
+                Text(Date.now.formatted(date: .complete, time: .omitted))
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+
+            HStack(spacing: 8) {
+                // Dental Health Hub Pill
+                Button(action: onDentalTap) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "mouth.fill")
+                            .font(.caption)
+                            .foregroundStyle(Color.healthTeal)
+                        Text("Teeth")
+                            .font(.caption.weight(.black))
+                            .foregroundStyle(.black)
+                        if dentalStreak > 0 {
+                            Text("\(dentalStreak)d")
+                                .font(.caption2.weight(.heavy))
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(Color.white)
+                    .clipShape(Capsule())
+                    .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
+                }
+
+                // BIT$ Balance Pill
+                HStack(spacing: 5) {
+                    Image(systemName: "diamond.fill")
+                        .font(.caption)
+                        .foregroundStyle(Color.healthTeal)
+                    Text("\(String(format: "%.2f", bitBalance)) BIT$")
+                        .font(.caption.weight(.black))
+                        .foregroundStyle(.black)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(Color.white)
+                .clipShape(Capsule())
+                .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
+            }
         }
-        .onReceive(timer) { _ in
-            store.updatePromptStates()
+        .padding(.horizontal)
+        .padding(.top, 10)
+    }
+}
+
+struct MemberSelectorScrollView: View {
+    let members: [MemberProfile]
+    @Binding var selectedID: String
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                ForEach(members) { member in
+                    Button(action: {
+                        withAnimation { selectedID = member.id }
+                    }) {
+                        VStack {
+                            ZStack {
+                                Circle()
+                                    .fill(selectedID == member.id ? member.accent.color : Color.healthPanelSoft)
+                                    .frame(width: 50, height: 50)
+                                Text(String(member.name.prefix(1)).uppercased())
+                                    .font(.headline)
+                                    .foregroundStyle(selectedID == member.id ? .black : .white)
+                            }
+                            Text(member.name)
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.black)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal)
+        }
+        .padding(.top, 4)
+    }
+}
+
+struct AllCaughtUpCard: View {
+    var body: some View {
+        HealthPanel {
+            VStack(spacing: 6) {
+                Text("All caught up!")
+                    .font(.title2.weight(.black))
+                    .foregroundStyle(Color.healthTeal)
+                Text("You have completed all prompts for now. Great job keeping on track!")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.black.opacity(0.7))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
         }
     }
 }
@@ -159,100 +208,20 @@ struct CurrentPromptCard: View {
 
     var body: some View {
         HealthPanel {
-            HStack {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        HealthEyebrow(text: "CURRENT TASK")
-                            .foregroundStyle(Color.healthTeal)
-                            .font(.subheadline.weight(.heavy))
+            VStack(alignment: .leading, spacing: 14) {
+                PromptTaskHeaderView(task: task)
 
-                        if task.type == .water {
-                            HStack(spacing: 4) {
-                                Image(systemName: "sparkles")
-                                Text("+0.01 BIT$")
-                            }
-                            .font(.caption2.weight(.black))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.healthTeal.opacity(0.15))
-                            .foregroundStyle(Color.healthTeal)
-                            .clipShape(Capsule())
-                        } else if task.type == .hygiene {
-                            HStack(spacing: 4) {
-                                Image(systemName: "mouth.fill")
-                                Text("Dental ML")
-                            }
-                            .font(.caption2.weight(.black))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.healthTeal.opacity(0.15))
-                            .foregroundStyle(Color.healthTeal)
-                            .clipShape(Capsule())
-                        }
-                    }
+                // Task Specific Input View
+                taskInputSection
 
-                    Text(task.title)
-                        .font(.system(size: 28, weight: .black, design: .rounded))
-                        .foregroundStyle(.black)
-
-                    Text(task.subtitle)
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(.black.opacity(0.75))
-                }
-                Spacer()
-                Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
-                    .font(.subheadline.weight(.heavy))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Color.healthTeal.opacity(0.15))
-                    .foregroundStyle(Color.healthTeal)
-                    .clipShape(Capsule())
-            }
-
-            // Task Specific Inputs
-            if task.type == .water {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        TextField("8", text: $inputValue)
-                            .keyboardType(.decimalPad)
-                            .font(.title2.weight(.bold))
-                            .padding(14)
-                            .background(Color.healthPanelSoft)
-                            .cornerRadius(12)
-                            .foregroundStyle(.black)
-                        Text("oz")
-                            .font(.title3.weight(.black))
-                            .foregroundStyle(.black)
-                    }
-
-                    // 32 oz Gatorade Bottle Quick Chips
-                    HStack(spacing: 8) {
-                        ForEach(["8", "16", "24", "32"], id: \.self) { oz in
-                            Button(action: {
-                                inputValue = oz
-                            }) {
-                                Text("\(oz) oz" + (oz == "32" ? " (Full)" : (oz == "16" ? " (½)" : "")))
-                                    .font(.caption.weight(.bold))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(inputValue == oz ? Color.healthTeal : Color.healthPanelSoft)
-                                    .foregroundStyle(inputValue == oz ? .white : .black)
-                                    .cornerRadius(8)
-                            }
-                        }
-                    }
-                }
-                .padding(.top, 8)
-            } else if task.type == .hygiene {
-                VStack(alignment: .leading, spacing: 8) {
-                    // Direct Teeth ML Kit Photo Tracking Button
+                // Rewarded Ad Option for Water Tasks
+                if task.type == .water {
                     Button(action: {
-                        showTeethScanner = true
+                        showRewardedAdFlow = true
                     }) {
                         HStack(spacing: 8) {
-                            Image(systemName: "mouth.fill")
-                                .font(.headline)
-                            Text("Track Teeth Photo with ML Kit")
+                            Image(systemName: "sparkles")
+                            Text("Drink 8 oz & Watch Ad (+0.01 BIT$)")
                                 .font(.headline.weight(.black))
                         }
                         .frame(maxWidth: .infinity)
@@ -268,232 +237,64 @@ struct CurrentPromptCard: View {
                         .cornerRadius(14)
                         .shadow(color: Color.healthTeal.opacity(0.4), radius: 8, x: 0, y: 4)
                     }
-                    .padding(.top, 4)
-                    .sheet(isPresented: $showTeethScanner) {
-                        TeethVisionScannerView(
-                            initialSessionType: task.scheduledTime < Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date.now)! ? .morning : .evening,
-                            taskIDToComplete: task.id
-                        )
-                    }
-
-                    TextField("Hygiene notes (e.g. Brushed 2m, flossed, mouthwash)", text: $inputValue)
-                        .font(.subheadline.weight(.bold))
-                        .padding(14)
-                        .background(Color.healthPanelSoft)
-                        .cornerRadius(12)
-                        .foregroundStyle(.black)
-                }
-                .padding(.top, 8)
-            } else if task.type == .meal {
-                VStack(alignment: .leading, spacing: 8) {
-                    TextField("Meal details (e.g. Dinner, chicken, salad)", text: $inputValue)
-                        .font(.subheadline.weight(.bold))
-                        .padding(14)
-                        .background(Color.healthPanelSoft)
-                        .cornerRadius(12)
-                        .foregroundStyle(.black)
-
-                    HStack(spacing: 8) {
-                        ForEach(["Balanced Meal", "High Protein", "Home Cooked"], id: \.self) { tag in
-                            Button(action: {
-                                inputValue = tag
-                            }) {
-                                Text(tag)
-                                    .font(.caption.weight(.bold))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(inputValue == tag ? Color.healthTeal : Color.healthPanelSoft)
-                                    .foregroundStyle(inputValue == tag ? .white : .black)
-                                    .cornerRadius(8)
-                            }
-                        }
+                    .padding(.top, 12)
+                    .sheet(isPresented: $showRewardedAdFlow) {
+                        RewardedWaterAdFlowView(task: task)
                     }
                 }
-                .padding(.top, 8)
-            } else if task.type == .workout {
-                VStack(alignment: .leading, spacing: 8) {
-                    TextField("Workout details (e.g. Chest & triceps, 45m)", text: $inputValue)
-                        .font(.subheadline.weight(.bold))
-                        .padding(14)
-                        .background(Color.healthPanelSoft)
-                        .cornerRadius(12)
-                        .foregroundStyle(.black)
 
-                    HStack(spacing: 8) {
-                        ForEach(["Strength Training", "Cardio Sprint", "Full Body"], id: \.self) { tag in
-                            Button(action: {
-                                inputValue = tag
-                            }) {
-                                Text(tag)
-                                    .font(.caption.weight(.bold))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(inputValue == tag ? Color.healthTeal : Color.healthPanelSoft)
-                                    .foregroundStyle(inputValue == tag ? .white : .black)
-                                    .cornerRadius(8)
-                            }
-                        }
-                    }
-                }
-                .padding(.top, 8)
-            } else if task.type == .herb {
-                HStack {
-                    TextField("Grams", text: $inputValue)
-                        .keyboardType(.decimalPad)
-                        .font(.title2.weight(.bold))
-                        .padding(14)
-                        .background(Color.healthPanelSoft)
-                        .cornerRadius(12)
-                        .foregroundStyle(.black)
-                    Text("g")
-                        .font(.title3.weight(.black))
-                        .foregroundStyle(.black)
-                }
-                .padding(.top, 8)
-            } else if task.type == .wake {
-                VStack(alignment: .leading, spacing: 10) {
-                    // Daily Breath Verse of the Day Card
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "book.closed.fill")
-                                .foregroundStyle(Color.healthPurple)
-                            Text("DAILY BREATH · VERSE OF THE DAY")
-                                .font(.caption2.weight(.black))
-                                .foregroundStyle(Color.healthPurple)
-                            Spacer()
-                            Text("5:45 AM Alarm")
-                                .font(.caption2.weight(.bold))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(Color.healthPurple.opacity(0.12))
-                                .foregroundStyle(Color.healthPurple)
-                                .clipShape(Capsule())
-                        }
-
-                        Text("“You will keep in perfect peace those whose minds are steadfast, because they trust in you.”")
-                            .font(.subheadline.weight(.bold).italic())
-                            .foregroundStyle(.black)
-                            .lineSpacing(3)
-                            .padding(.vertical, 2)
-
-                        HStack {
-                            Text("Peace & Prayer Reflection")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                            Spacer()
-                            Text("— Isaiah 26:3 (NIV)")
-                                .font(.caption.weight(.black))
-                                .foregroundStyle(Color.healthTeal)
-                        }
-                    }
-                    .padding(14)
-                    .background(Color.white)
-                    .cornerRadius(14)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(Color.healthPurple.opacity(0.35), lineWidth: 1.5)
-                    )
-
-                    HStack {
-                        TextField("Morning prayer notes or wake time", text: $inputValue)
-                            .font(.subheadline.weight(.bold))
-                            .padding(14)
+                // Standard Actions: Snooze & Log & Complete
+                HStack(spacing: 12) {
+                    Button(action: {
+                        store.snoozePrompt(id: task.id)
+                    }) {
+                        Text("Snooze 15m")
+                            .font(.headline.weight(.bold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
                             .background(Color.healthPanelSoft)
-                            .cornerRadius(12)
                             .foregroundStyle(.black)
+                            .cornerRadius(14)
+                    }
+
+                    Button(action: {
+                        let val = Double(inputValue)
+                        store.completePrompt(id: task.id, value: val, text: inputValue.isEmpty ? nil : "Logged: \(inputValue)")
+                    }) {
+                        Text("Log & Complete")
+                            .font(.headline.weight(.black))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(Color.healthTeal)
+                            .foregroundStyle(.white)
+                            .cornerRadius(14)
+                            .shadow(color: Color.healthTeal.opacity(0.35), radius: 6, x: 0, y: 3)
                     }
                 }
                 .padding(.top, 8)
-            } else {
-                TextField("Notes (optional)", text: $inputValue)
-                    .font(.subheadline.weight(.bold))
-                    .padding(14)
-                    .background(Color.healthPanelSoft)
-                    .cornerRadius(12)
-                    .foregroundStyle(.black)
-                    .padding(.top, 8)
-            }
 
-            // Rewarded Ad Option for Water Tasks
-            if task.type == .water {
+                // AI Vision Camera Scan
                 Button(action: {
-                    showRewardedAdFlow = true
+                    showCamera = true
                 }) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "sparkles")
-                        Text("Drink 8 oz & Watch Ad (+0.01 BIT$)")
-                            .font(.headline.weight(.black))
+                    HStack {
+                        Image(systemName: "camera.viewfinder")
+                        Text("AI Vision Camera Scan")
                     }
+                    .font(.subheadline.weight(.black))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-                    .background(
-                        LinearGradient(
-                            colors: [Color.healthTeal, Color.healthPurple],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .foregroundStyle(.white)
-                    .cornerRadius(14)
-                    .shadow(color: Color.healthTeal.opacity(0.4), radius: 8, x: 0, y: 4)
+                    .padding(.vertical, 13)
+                    .background(Color.healthPanelSoft)
+                    .foregroundStyle(Color.healthTeal)
+                    .cornerRadius(12)
                 }
-                .padding(.top, 12)
-                .sheet(isPresented: $showRewardedAdFlow) {
-                    RewardedWaterAdFlowView(task: task)
+                .padding(.top, 4)
+                .sheet(isPresented: $showCamera) {
+                    CameraVisionScannerView(task: task)
                 }
             }
-
-            // Standard Actions: Snooze & Log & Complete
-            HStack(spacing: 12) {
-                Button(action: {
-                    store.snoozePrompt(id: task.id)
-                }) {
-                    Text("Snooze 15m")
-                        .font(.headline.weight(.bold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.healthPanelSoft)
-                        .foregroundStyle(.black)
-                        .cornerRadius(14)
-                }
-
-                Button(action: {
-                    let val = Double(inputValue)
-                    store.completePrompt(id: task.id, value: val, text: inputValue.isEmpty ? nil : "Logged: \(inputValue)")
-                }) {
-                    Text("Log & Complete")
-                        .font(.headline.weight(.black))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.healthTeal)
-                        .foregroundStyle(.white)
-                        .cornerRadius(14)
-                        .shadow(color: Color.healthTeal.opacity(0.35), radius: 6, x: 0, y: 3)
-                }
-            }
-            .padding(.top, 8)
-
-            // AI Vision Camera Scan
-            Button(action: {
-                showCamera = true
-            }) {
-                HStack {
-                    Image(systemName: "camera.viewfinder")
-                    Text("AI Vision Camera Scan")
-                }
-                .font(.subheadline.weight(.black))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 13)
-                .background(Color.healthPanelSoft)
-                .foregroundStyle(Color.healthTeal)
-                .cornerRadius(12)
-            }
-            .padding(.top, 4)
-            .sheet(isPresented: $showCamera) {
-                CameraVisionScannerView(task: task)
-            }
+            .padding(6)
         }
-        .padding(6)
         .overlay(
             RoundedRectangle(cornerRadius: 24)
                 .stroke(Color.healthTeal.opacity(0.6), lineWidth: 2)
@@ -504,6 +305,333 @@ struct CurrentPromptCard: View {
                 inputValue = "8"
             }
         }
+    }
+
+    @ViewBuilder
+    private var taskInputSection: some View {
+        switch task.type {
+        case .water:
+            WaterTaskInputSection(inputValue: $inputValue)
+        case .hygiene:
+            HygieneTaskInputSection(
+                inputValue: $inputValue,
+                task: task,
+                showTeethScanner: $showTeethScanner
+            )
+        case .meal:
+            MealTaskInputSection(inputValue: $inputValue)
+        case .workout:
+            WorkoutTaskInputSection(inputValue: $inputValue)
+        case .herb:
+            HerbTaskInputSection(inputValue: $inputValue)
+        case .wake:
+            WakeTaskInputSection(inputValue: $inputValue)
+        default:
+            NotesTaskInputSection(inputValue: $inputValue)
+        }
+    }
+}
+
+// MARK: - Prompt Task Header
+
+struct PromptTaskHeaderView: View {
+    let task: PromptTask
+
+    var body: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    HealthEyebrow(text: "CURRENT ACTION")
+                    if task.type == .water {
+                        HStack(spacing: 4) {
+                            Image(systemName: "sparkles")
+                            Text("+0.01 BIT$")
+                        }
+                        .font(.caption2.weight(.black))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.healthTeal.opacity(0.15))
+                        .foregroundStyle(Color.healthTeal)
+                        .clipShape(Capsule())
+                    } else if task.type == .hygiene {
+                        HStack(spacing: 4) {
+                            Image(systemName: "mouth.fill")
+                            Text("Dental ML")
+                        }
+                        .font(.caption2.weight(.black))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.healthTeal.opacity(0.15))
+                        .foregroundStyle(Color.healthTeal)
+                        .clipShape(Capsule())
+                    }
+                }
+
+                Text(task.title)
+                    .font(.system(size: 28, weight: .black, design: .rounded))
+                    .foregroundStyle(.black)
+
+                Text(task.subtitle)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.black.opacity(0.75))
+            }
+            Spacer()
+            Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
+                .font(.subheadline.weight(.heavy))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.healthTeal.opacity(0.15))
+                .foregroundStyle(Color.healthTeal)
+                .clipShape(Capsule())
+        }
+    }
+}
+
+// MARK: - Task Input Sections
+
+struct WaterTaskInputSection: View {
+    @Binding var inputValue: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                TextField("8", text: $inputValue)
+                    .keyboardType(.decimalPad)
+                    .font(.title2.weight(.bold))
+                    .padding(14)
+                    .background(Color.healthPanelSoft)
+                    .cornerRadius(12)
+                    .foregroundStyle(.black)
+                Text("oz")
+                    .font(.title3.weight(.black))
+                    .foregroundStyle(.black)
+            }
+
+            // 32 oz Gatorade Bottle Quick Chips
+            HStack(spacing: 8) {
+                ForEach(["8", "16", "24", "32"], id: \.self) { oz in
+                    Button(action: {
+                        inputValue = oz
+                    }) {
+                        Text("\(oz) oz" + (oz == "32" ? " (Full)" : (oz == "16" ? " (½)" : "")))
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(inputValue == oz ? Color.healthTeal : Color.healthPanelSoft)
+                            .foregroundStyle(inputValue == oz ? .white : .black)
+                            .cornerRadius(8)
+                    }
+                }
+            }
+        }
+        .padding(.top, 8)
+    }
+}
+
+struct HygieneTaskInputSection: View {
+    @Binding var inputValue: String
+    let task: PromptTask
+    @Binding var showTeethScanner: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: {
+                showTeethScanner = true
+            }) {
+                HStack(spacing: 8) {
+                    Image(systemName: "mouth.fill")
+                        .font(.headline)
+                    Text("Track Teeth Photo with ML Kit")
+                        .font(.headline.weight(.black))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .background(
+                    LinearGradient(
+                        colors: [Color.healthTeal, Color.healthPurple],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .foregroundStyle(.white)
+                .cornerRadius(14)
+                .shadow(color: Color.healthTeal.opacity(0.4), radius: 8, x: 0, y: 4)
+            }
+            .padding(.top, 4)
+            .sheet(isPresented: $showTeethScanner) {
+                let isMorning = task.scheduledTime < Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date.now)!
+                TeethVisionScannerView(
+                    initialSessionType: isMorning ? .morning : .evening,
+                    taskIDToComplete: task.id
+                )
+            }
+
+            TextField("Hygiene notes (e.g. Brushed 2m, flossed, mouthwash)", text: $inputValue)
+                .font(.subheadline.weight(.bold))
+                .padding(14)
+                .background(Color.healthPanelSoft)
+                .cornerRadius(12)
+                .foregroundStyle(.black)
+        }
+        .padding(.top, 8)
+    }
+}
+
+struct MealTaskInputSection: View {
+    @Binding var inputValue: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("Meal details (e.g. Dinner, chicken, salad)", text: $inputValue)
+                .font(.subheadline.weight(.bold))
+                .padding(14)
+                .background(Color.healthPanelSoft)
+                .cornerRadius(12)
+                .foregroundStyle(.black)
+
+            HStack(spacing: 8) {
+                ForEach(["Balanced Meal", "High Protein", "Home Cooked"], id: \.self) { tag in
+                    Button(action: {
+                        inputValue = tag
+                    }) {
+                        Text(tag)
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(inputValue == tag ? Color.healthTeal : Color.healthPanelSoft)
+                            .foregroundStyle(inputValue == tag ? .white : .black)
+                            .cornerRadius(8)
+                    }
+                }
+            }
+        }
+        .padding(.top, 8)
+    }
+}
+
+struct WorkoutTaskInputSection: View {
+    @Binding var inputValue: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("Workout details (e.g. Chest & triceps, 45m)", text: $inputValue)
+                .font(.subheadline.weight(.bold))
+                .padding(14)
+                .background(Color.healthPanelSoft)
+                .cornerRadius(12)
+                .foregroundStyle(.black)
+
+            HStack(spacing: 8) {
+                ForEach(["Strength Training", "Cardio Sprint", "Full Body"], id: \.self) { tag in
+                    Button(action: {
+                        inputValue = tag
+                    }) {
+                        Text(tag)
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(inputValue == tag ? Color.healthTeal : Color.healthPanelSoft)
+                            .foregroundStyle(inputValue == tag ? .white : .black)
+                            .cornerRadius(8)
+                    }
+                }
+            }
+        }
+        .padding(.top, 8)
+    }
+}
+
+struct HerbTaskInputSection: View {
+    @Binding var inputValue: String
+
+    var body: some View {
+        HStack {
+            TextField("Grams", text: $inputValue)
+                .keyboardType(.decimalPad)
+                .font(.title2.weight(.bold))
+                .padding(14)
+                .background(Color.healthPanelSoft)
+                .cornerRadius(12)
+                .foregroundStyle(.black)
+            Text("g")
+                .font(.title3.weight(.black))
+                .foregroundStyle(.black)
+        }
+        .padding(.top, 8)
+    }
+}
+
+struct WakeTaskInputSection: View {
+    @Binding var inputValue: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            // Daily Breath Verse of the Day Card
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "book.closed.fill")
+                        .foregroundStyle(Color.healthPurple)
+                    Text("DAILY BREATH · VERSE OF THE DAY")
+                        .font(.caption2.weight(.black))
+                        .foregroundStyle(Color.healthPurple)
+                    Spacer()
+                    Text("5:45 AM Alarm")
+                        .font(.caption2.weight(.bold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.healthPurple.opacity(0.12))
+                        .foregroundStyle(Color.healthPurple)
+                        .clipShape(Capsule())
+                }
+
+                Text("“You will keep in perfect peace those whose minds are steadfast, because they trust in you.”")
+                    .font(.subheadline.weight(.bold).italic())
+                    .foregroundStyle(.black)
+                    .lineSpacing(3)
+                    .padding(.vertical, 2)
+
+                HStack {
+                    Text("Peace & Prayer Reflection")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Text("— Isaiah 26:3 (NIV)")
+                        .font(.caption.weight(.black))
+                        .foregroundStyle(Color.healthTeal)
+                }
+            }
+            .padding(14)
+            .background(Color.white)
+            .cornerRadius(14)
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(Color.healthPurple.opacity(0.35), lineWidth: 1.5)
+            )
+
+            HStack {
+                TextField("Morning prayer notes or wake time", text: $inputValue)
+                    .font(.subheadline.weight(.bold))
+                    .padding(14)
+                    .background(Color.healthPanelSoft)
+                    .cornerRadius(12)
+                    .foregroundStyle(.black)
+            }
+        }
+        .padding(.top, 8)
+    }
+}
+
+struct NotesTaskInputSection: View {
+    @Binding var inputValue: String
+
+    var body: some View {
+        TextField("Notes (optional)", text: $inputValue)
+            .font(.subheadline.weight(.bold))
+            .padding(14)
+            .background(Color.healthPanelSoft)
+            .cornerRadius(12)
+            .foregroundStyle(.black)
+            .padding(.top, 8)
     }
 }
 

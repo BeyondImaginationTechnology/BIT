@@ -15,7 +15,6 @@ struct CameraVisionScannerView: View {
     @State private var showCameraPicker: Bool = false
     @State private var waterOzSelected: Double = 8.0
     @State private var showRewardEarned: Bool = false
-    @State private var showTeethScanner: Bool = false
 
     var requiredObject: String {
         switch task.type {
