@@ -118,7 +118,7 @@ function beyond_queue_deployment(array $requester): array
         return ['ok' => false, 'message' => 'A deployment is already running.'];
     }
     $status = beyond_deployment_status();
-    if (is_file($paths['queue']) || is_file($paths['processing']) || in_array($status['result'] ?? '', ['queued', 'running'], true)) {
+    if (is_file($paths['queue']) || is_file($paths['processing'])) {
         flock($lock, LOCK_UN); fclose($lock);
         return ['ok' => false, 'message' => 'A deployment is already queued or running.'];
     }
