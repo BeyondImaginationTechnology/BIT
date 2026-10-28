@@ -19,34 +19,37 @@ function beyond_cartoons_schedule_state(?DateTimeImmutable $now = null): array
         'zatch-bell' => ['title'=>'Zatch Bell! Season 1','type'=>'archive','id'=>'zatch-bell-collection','duration'=>1320,'count'=>50,'template'=>'Zatch Bell/Season 1/Zatch Bell S01E%02d.mp4'],
     ];
 
-    $blocks = [
-        ['start'=>9,'end'=>12,'title'=>'Mamodo Morning','lineup'=>'Zatch Bell! Season 1','icon'=>'⚡','library'=>'zatch-bell'],
-        ['start'=>18,'end'=>21,'title'=>'After-School Anime','lineup'=>'Zatch Bell! Season 1','icon'=>'⚡','library'=>'zatch-bell'],
-        ['start'=>0,'end'=>3,'title'=>'Cartoon Comedy','lineup'=>'Mr. Bean: The Animated Series','icon'=>'🧸','library'=>'mr-bean'],
-        ['start'=>3,'end'=>6,'title'=>'Courage Overnight','lineup'=>'Courage the Cowardly Dog','icon'=>'🐶','library'=>'courage'],
-        ['start'=>6,'end'=>9,'title'=>'Morning Adventure','lineup'=>'Adventure Time','icon'=>'🗡️','library'=>'adventure-time'],
-        ['start'=>9,'end'=>12,'title'=>'Duel Monsters','lineup'=>'Yu-Gi-Oh! Season 1','icon'=>'🃏','library'=>'yugioh'],
-        ['start'=>12,'end'=>15,'title'=>'Lunch Laughs','lineup'=>'Mr. Bean: The Animated Series','icon'=>'🥪','library'=>'mr-bean'],
-        ['start'=>15,'end'=>18,'title'=>'Adventure Hour','lineup'=>'Adventure Time','icon'=>'🌈','library'=>'adventure-time'],
-        ['start'=>18,'end'=>21,'title'=>'After-School Anime','lineup'=>'Yu-Gi-Oh! Season 1','icon'=>'🎴','library'=>'yugioh'],
-        ['start'=>21,'end'=>24,'title'=>'Spooky Prime Time','lineup'=>'Courage the Cowardly Dog','icon'=>'🌙','library'=>'courage'],
+    $seriesOrder = [
+        ['library'=>'mr-bean', 'title'=>'Cartoon Comedy', 'lineup'=>'Mr. Bean: The Animated Series', 'icon'=>'🧸'],
+        ['library'=>'courage', 'title'=>'Courage Mystery', 'lineup'=>'Courage the Cowardly Dog', 'icon'=>'🐶'],
+        ['library'=>'adventure-time', 'title'=>'Land of Ooo Adventure', 'lineup'=>'Adventure Time', 'icon'=>'🌈'],
+        ['library'=>'yugioh', 'title'=>'Duel Monsters Arena', 'lineup'=>'Yu-Gi-Oh! Season 1', 'icon'=>'🃏'],
+        ['library'=>'zatch-bell', 'title'=>'Mamodo Battles', 'lineup'=>'Zatch Bell! Season 1', 'icon'=>'⚡'],
     ];
 
-    $uniqueBlocks = [];
-    foreach ($blocks as $block) { $uniqueBlocks[(int)$block['start']] ??= $block; }
-    ksort($uniqueBlocks);
-    $blocks = array_values($uniqueBlocks);
+    $blocks = [];
+    for ($s = 0; $s < 12; $s++) {
+        $seriesIndex = ($s + ($dayIndex * 2)) % count($seriesOrder);
+        $blocks[] = [
+            'start' => $s * 2,
+            'end' => ($s + 1) * 2,
+            'title' => $seriesOrder[$seriesIndex]['title'],
+            'lineup' => $seriesOrder[$seriesIndex]['lineup'],
+            'icon' => $seriesOrder[$seriesIndex]['icon'],
+            'library' => $seriesOrder[$seriesIndex]['library'],
+        ];
+    }
 
-    $index=0;
-    foreach($blocks as $i=>$block){ if($hour >= $block['start'] && $hour < $block['end']){$index=$i;break;} }
-    $current=$blocks[$index]; $next=$blocks[($index+1)%count($blocks)];
-    $source=$libraries[$current['library']];
-    $start=$now->setTime((int)$current['start'],0,0);
-    $elapsed=max(0,$now->getTimestamp()-$start->getTimestamp());
-    $dailyStart=($dayIndex + ($index * 3)) % max(1,(int)$source['count']);
-    $episodeOffset=(int)floor($elapsed/max(1,(int)$source['duration']));
-    $episodeIndex=($dailyStart+$episodeOffset)%max(1,(int)$source['count']);
-    $startOffset=$elapsed%max(1,(int)$source['duration']);
+    $slot = intdiv($hour, 2);
+    $current = $blocks[$slot];
+    $next = $blocks[($slot + 1) % count($blocks)];
+    $source = $libraries[$current['library']];
+    $slotStart = $now->setTime($slot * 2, 0, 0);
+    $elapsed = max(0, $now->getTimestamp() - $slotStart->getTimestamp());
+    $dailyStart = ($dayIndex * 3 + $slot * 2) % max(1, (int)$source['count']);
+    $episodeOffset = (int)floor($elapsed / max(1, (int)$source['duration']));
+    $episodeIndex = ($dailyStart + $episodeOffset) % max(1, (int)$source['count']);
+    $startOffset = $elapsed % max(1, (int)$source['duration']);
 
     if (($source['type'] ?? 'youtube') === 'archive') {
         $archiveFile = sprintf((string)$source['template'], $episodeIndex + 1);

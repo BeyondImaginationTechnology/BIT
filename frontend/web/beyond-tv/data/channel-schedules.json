@@ -3,172 +3,172 @@
     {
       "start": 0,
       "end": 2,
-      "icon": "🌙",
-      "title": "Are You Afraid of the Dark?",
-      "lineup": "Midnight Society campfire legends"
+      "icon": "👻",
+      "title": "Ghost Stories",
+      "lineup": "S1 E6 · Episode 6"
     },
     {
       "start": 2,
       "end": 4,
-      "icon": "👻",
-      "title": "Ghost Stories",
-      "lineup": "Cult supernatural schoolhouse investigations"
+      "icon": "🌙",
+      "title": "Are You Afraid of the Dark?",
+      "lineup": "S1 E7 · Campfire Mystery 7"
     },
     {
       "start": 4,
       "end": 6,
       "icon": "🌙",
       "title": "The Haunting Hour",
-      "lineup": "R.L. Stine twilight chills anthology"
+      "lineup": "S1 E7 · Suspense Anthology 7"
     },
     {
       "start": 6,
       "end": 8,
       "icon": "👻",
-      "title": "Goosebumps Classics",
-      "lineup": "Morning chills & strange events"
+      "title": "Goosebumps",
+      "lineup": "S1 E8 · Classic Chills 8"
     },
     {
       "start": 8,
       "end": 10,
-      "icon": "🌙",
-      "title": "Are You Afraid of the Dark?",
-      "lineup": "Tale of the Phantom Cab & twists"
+      "icon": "👻",
+      "title": "Ghost Stories",
+      "lineup": "S1 E9 · Episode 9"
     },
     {
       "start": 10,
       "end": 12,
-      "icon": "👻",
-      "title": "The Haunting Hour",
-      "lineup": "Mystery, suspense, and the unknown"
+      "icon": "🌙",
+      "title": "Are You Afraid of the Dark?",
+      "lineup": "S1 E10 · Campfire Mystery 10"
     },
     {
       "start": 12,
       "end": 14,
       "icon": "🌙",
-      "title": "Ghost Stories",
-      "lineup": "Afternoon supernatural encounters"
+      "title": "The Haunting Hour",
+      "lineup": "S1 E10 · Suspense Anthology 10"
     },
     {
       "start": 14,
       "end": 16,
       "icon": "👻",
-      "title": "Goosebumps: Night of the Living Dummy",
-      "lineup": "Haunted ventriloquist mysteries"
+      "title": "Goosebumps",
+      "lineup": "S1 E11 · Classic Chills 11"
     },
     {
       "start": 16,
       "end": 18,
-      "icon": "🌙",
-      "title": "Are You Afraid of the Dark?",
-      "lineup": "Tale of Laughing in the Dark"
+      "icon": "👻",
+      "title": "Ghost Stories",
+      "lineup": "S1 E12 · Episode 12"
     },
     {
       "start": 18,
       "end": 20,
-      "icon": "👻",
-      "title": "The Haunting Hour Prime",
-      "lineup": "Prime-time supernatural suspense"
+      "icon": "🌙",
+      "title": "Are You Afraid of the Dark?",
+      "lineup": "S1 E13 · Campfire Mystery 13"
     },
     {
       "start": 20,
       "end": 22,
       "icon": "🌙",
-      "title": "Midnight Society Prime",
-      "lineup": "Classic campfire storytelling"
+      "title": "The Haunting Hour",
+      "lineup": "S1 E13 · Suspense Anthology 13"
     },
     {
       "start": 22,
       "end": 24,
-      "icon": "👻",
-      "title": "Midnight Supernatural Feature",
-      "lineup": "Cult horror and twilight thrillers"
+      "icon": "🌙",
+      "title": "The Haunting Hour",
+      "lineup": "S1 E14 · Suspense Anthology 14"
     }
   ],
   "beyond-cartoons": [
     {
       "start": 0,
       "end": 2,
+      "icon": "🌈",
+      "title": "Adventure Time",
+      "lineup": "Land of Ooo quests with Finn & Jake"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "🃏",
+      "title": "Yu-Gi-Oh! Season 1",
+      "lineup": "Duel Monsters tournament battles"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "⚡",
+      "title": "Zatch Bell! Season 1",
+      "lineup": "Mamodo spell battles & red spell book"
+    },
+    {
+      "start": 6,
+      "end": 8,
       "icon": "🧸",
       "title": "Mr. Bean: The Animated Series",
       "lineup": "Cartoon comedy & slapstick fun"
     },
     {
-      "start": 2,
-      "end": 4,
-      "icon": "🐶",
-      "title": "Courage the Cowardly Dog",
-      "lineup": "Overnight Nowhere Kansas mysteries"
-    },
-    {
-      "start": 4,
-      "end": 6,
-      "icon": "🗡️",
-      "title": "Adventure Time",
-      "lineup": "Finn & Jake early morning quests in Ooo"
-    },
-    {
-      "start": 6,
-      "end": 8,
-      "icon": "⚡",
-      "title": "Zatch Bell! Season 1",
-      "lineup": "Mamodo morning battles & spell book power"
-    },
-    {
       "start": 8,
       "end": 10,
-      "icon": "🃏",
-      "title": "Yu-Gi-Oh! Season 1",
-      "lineup": "Duel Monsters morning tournament trials"
+      "icon": "🐶",
+      "title": "Courage the Cowardly Dog",
+      "lineup": "Nowhere Kansas strange encounters"
     },
     {
       "start": 10,
       "end": 12,
-      "icon": "🧸",
-      "title": "Mr. Bean: The Animated Series",
-      "lineup": "Lunchtime animated mischief & laughs"
+      "icon": "🌈",
+      "title": "Adventure Time",
+      "lineup": "Land of Ooo quests with Finn & Jake"
     },
     {
       "start": 12,
       "end": 14,
-      "icon": "🌈",
-      "title": "Adventure Time",
-      "lineup": "Afternoon adventures across Candy Kingdom"
+      "icon": "🃏",
+      "title": "Yu-Gi-Oh! Season 1",
+      "lineup": "Duel Monsters tournament battles"
     },
     {
       "start": 14,
       "end": 16,
-      "icon": "🐶",
-      "title": "Courage the Cowardly Dog",
-      "lineup": "Afternoon chills with Muriel and Eustace"
+      "icon": "⚡",
+      "title": "Zatch Bell! Season 1",
+      "lineup": "Mamodo spell battles & red spell book"
     },
     {
       "start": 16,
       "end": 18,
-      "icon": "⚡",
-      "title": "Zatch Bell! Season 1",
-      "lineup": "After-school battle for Mamodo King"
+      "icon": "🧸",
+      "title": "Mr. Bean: The Animated Series",
+      "lineup": "Cartoon comedy & slapstick fun"
     },
     {
       "start": 18,
       "end": 20,
-      "icon": "🎴",
-      "title": "Yu-Gi-Oh! Season 1",
-      "lineup": "Duelist Kingdom prime-time battles"
+      "icon": "🐶",
+      "title": "Courage the Cowardly Dog",
+      "lineup": "Nowhere Kansas strange encounters"
     },
     {
       "start": 20,
       "end": 22,
-      "icon": "🌙",
-      "title": "Courage the Cowardly Dog",
-      "lineup": "Spooky prime-time Nowhere adventures"
+      "icon": "🌈",
+      "title": "Adventure Time",
+      "lineup": "Land of Ooo quests with Finn & Jake"
     },
     {
       "start": 22,
       "end": 24,
-      "icon": "🧸",
-      "title": "Mr. Bean: The Animated Series",
-      "lineup": "Late night cozy comedy favorites"
+      "icon": "🃏",
+      "title": "Yu-Gi-Oh! Season 1",
+      "lineup": "Duel Monsters tournament battles"
     }
   ],
   "yugioh-tv": [

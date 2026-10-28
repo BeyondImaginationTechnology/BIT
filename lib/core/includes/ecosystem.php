@@ -128,6 +128,9 @@ function beyond_app_icon(string $appName): string {
         'beyond-imagination-technology' => 'beyond-os',
     ];
     $slug = $aliases[$key] ?? $key;
+    if ($slug === 'beyond-os' || $slug === 'beyond-imagination' || $slug === '') {
+        return beyond_url('assets/images/bos-logo-mark.svg?v=20261028-anim');
+    }
     if ($slug === 'daily-breath') {
         $dailyBreathIcon = 'dailybreath/assets/icons/dailybreath-mark-v2.png';
         return is_file($webRoot . '/' . $dailyBreathIcon)
@@ -293,9 +296,16 @@ function beyond_nav_bootstrap(string $appName, ?array $wallet = null): array {
             $wallet = $GLOBALS['beyond_wallet_override'] ?? $wallet;
             $icon = beyond_app_icon($appName) ?: beyond_app_icon('Beyond Imagination Technology');
             if ($icon && stripos($html, 'rel="icon"') === false) {
-                $iconType = preg_match('/\.jpe?g(?:\?|$)/i', $icon) ? 'image/jpeg' : 'image/webp';
+                if (preg_match('/\.svg(?:\?|$)/i', $icon)) {
+                    $iconType = 'image/svg+xml';
+                } elseif (preg_match('/\.jpe?g(?:\?|$)/i', $icon)) {
+                    $iconType = 'image/jpeg';
+                } else {
+                    $iconType = 'image/webp';
+                }
                 $tag = '<link rel="icon" type="' . $iconType . '" href="' . e($icon) . '">'
-                    . '<link rel="apple-touch-icon" href="' . e($icon) . '">';
+                    . '<link rel="alternate icon" type="image/png" href="' . e(beyond_url('assets/icons/beyond-os-transparent-192.png')) . '">'
+                    . '<link rel="apple-touch-icon" href="' . e(beyond_url('assets/icons/beyond-os-transparent-192.png')) . '">';
                 $html = preg_replace('/<\/head>/i', $tag . '</head>', $html, 1) ?? $html;
             }
             if (!str_contains($html, 'beyond-theme-default.js')) {

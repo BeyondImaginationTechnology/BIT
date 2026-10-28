@@ -473,16 +473,15 @@ foreach ((array)($config['episode_maps'] ?? []) as $episodeMap) {
     $config['items'] = array_merge((array)($config['items'] ?? []), $mappedItems);
 }
 if ($slug === 'beyond-after-dark') {
-    // Cut back Haunting Hour items to a curated 15-episode subset
-    if (!empty($config['items']) && count($config['items']) > 15) {
-        $config['items'] = array_slice($config['items'], 0, 15);
-    }
+    // Curated 15 Haunting Hour episodes
+    $hauntingList = !empty($config['items']) ? array_slice($config['items'], 0, 15) : [];
 
-    // Add Are You Afraid of the Dark? (Season 1)
+    // Are You Afraid of the Dark? (Season 1)
+    $ayaotdList = [];
     $ayaotdRows = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/are-you-afraid-of-the-dark-season-1.json'), true) ?: [];
     foreach ($ayaotdRows as $episode) {
         if (!is_array($episode) || empty($episode['archive_file'])) continue;
-        $config['items'][] = [
+        $ayaotdList[] = [
             'url' => 'https://archive.org/download/are-you-afraid-of-the-dark-season-1/' . rawurlencode((string)$episode['archive_file']),
             'title' => 'Are You Afraid of the Dark? · S1 E' . (int)($episode['episode'] ?? 1) . ' · ' . (string)($episode['title'] ?? 'Episode'),
             'duration' => 1440,
@@ -492,28 +491,12 @@ if ($slug === 'beyond-after-dark') {
         ];
     }
 
-    if ($slug !== 'beyond-after-dark') {
-        $catalog = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/catalog.json'), true) ?: [];
-        foreach (beyond_tv_catalog_entries_for_channel($catalog, $slug) as $entry) {
-            if (($entry['archive_id'] ?? '') !== 'comedy-collection' || empty($entry['video_url'])) continue;
-            $rawTitle = (string)($entry['title'] ?? '');
-            if ($rawTitle === '' || str_ends_with(strtolower($rawTitle), '.mp4')) {
-                $rawTitle = pathinfo($rawTitle !== '' ? $rawTitle : (string)($entry['archive_file'] ?? ''), PATHINFO_FILENAME);
-            }
-            $config['items'][] = [
-                'url' => (string)$entry['video_url'],
-                'title' => $rawTitle,
-                'duration' => max(60, (int)($entry['duration'] ?? 7200)),
-                'creator' => '',
-                'license' => 'Testing',
-                'rights_url' => '',
-            ];
-        }
-    }
+    // Goosebumps
+    $gooseList = [];
     $goosebumpsRows = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/goosebumps-library.json'), true) ?: [];
     foreach ($goosebumpsRows as $episode) {
         if (!is_array($episode) || empty($episode['video_url'])) continue;
-        $config['items'][] = [
+        $gooseList[] = [
             'url' => (string)$episode['video_url'],
             'title' => 'Goosebumps · S1 E' . (int)($episode['episode'] ?? 0) . ' · ' . (string)($episode['title'] ?? 'Episode'),
             'duration' => max(60, (int)($episode['runtime_seconds'] ?? 1320)),
@@ -522,13 +505,16 @@ if ($slug === 'beyond-after-dark') {
             'rights_url' => 'https://archive.org/details/goosebumps-s01',
         ];
     }
+
+    // Ghost Stories
+    $ghostList = [];
     $ghostStoriesId = '17.-ghost-stories-2000-dual-audio-dvdrip-960x-720-10bit-hevc';
     for ($episodeNumber = 1; $episodeNumber <= 20; $episodeNumber++) {
         $episodeFile = sprintf(
             '%02d. Ghost Stories (2000) (Dual Audio DVDRip 960x720 10bit HEVC).mp4',
             $episodeNumber
         );
-        $config['items'][] = [
+        $ghostList[] = [
             'url' => archive_url($ghostStoriesId, $episodeFile),
             'title' => 'Ghost Stories (2000) · Episode ' . $episodeNumber,
             'duration' => 1380,
@@ -537,6 +523,17 @@ if ($slug === 'beyond-after-dark') {
             'rights_url' => 'https://archive.org/details/' . $ghostStoriesId,
         ];
     }
+
+    // Interleave the 4 series round-robin so the channel never gets stuck on one series
+    $interleaved = [];
+    $maxCount = max(count($hauntingList), count($ayaotdList), count($gooseList), count($ghostList));
+    for ($i = 0; $i < $maxCount; $i++) {
+        if (isset($ayaotdList[$i])) $interleaved[] = $ayaotdList[$i];
+        if (isset($ghostList[$i])) $interleaved[] = $ghostList[$i];
+        if (isset($gooseList[$i])) $interleaved[] = $gooseList[$i];
+        if (isset($hauntingList[$i])) $interleaved[] = $hauntingList[$i];
+    }
+    $config['items'] = $interleaved;
 }
 $archiveIds=[];foreach($config['items'] as $item){if(empty($item['url'])&&!empty($item['archive']))$archiveIds[]=(string)$item['archive'];}
 $archiveUrls=resolve_archives($archiveIds);
@@ -581,7 +578,24 @@ if (empty($resolved)) {
     ];
 }
 
-$total=array_sum(array_column($resolved,'duration')); $position=$total>0?time()%$total:0; $current=0; $offset=0;
+$vancouverTz = new DateTimeZone('America/Vancouver');
+$nowVan = new DateTimeImmutable('now', $vancouverTz);
+$dayIndex = (int)$nowVan->format('z');
+$hour = (int)$nowVan->format('G');
+$slot = intdiv($hour, 2);
+$slotElapsed = (($hour % 2) * 3600) + ((int)$nowVan->format('i') * 60) + (int)$nowVan->format('s');
+
+if ($slug === 'beyond-after-dark' && !empty($resolved)) {
+    // Dynamic shift by day and 2-hour slot to guarantee unique non-repeating episodes across the week
+    $shift = ($dayIndex * 9 + $slot * 3) % count($resolved);
+    $resolved = array_merge(array_slice($resolved, $shift), array_slice($resolved, 0, $shift));
+    $total = array_sum(array_column($resolved, 'duration'));
+    $position = $total > 0 ? $slotElapsed % $total : 0;
+} else {
+    $total = array_sum(array_column($resolved, 'duration'));
+    $position = $total > 0 ? time() % $total : 0;
+}
+$current = 0; $offset = 0;
 foreach($resolved as $i=>$item){ if($position<$item['duration']){$current=$i;$offset=$position;break;} $position-=$item['duration']; }
 $ordered=$resolved; if($resolved){$ordered=array_merge(array_slice($resolved,$current),array_slice($resolved,0,$current));}
 $currentItem = $resolved[$current] ?? [];
