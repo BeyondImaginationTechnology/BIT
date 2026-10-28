@@ -30,7 +30,7 @@ if (!is_dir($targetDir . '/.git')) {
     $cmd = 'git clone ' . $authUrlEsc . ' ' . $targetDirEsc . ' 2>&1';
 } else {
     echo "<p>Updating existing repository at <code>$targetDir</code>…</p>";
-    $cmd = 'cd ' . $targetDirEsc . ' && git remote set-url origin ' . $authUrlEsc . ' 2>&1 && git fetch origin main 2>&1 && git reset --hard origin/main 2>&1';
+    $cmd = 'cd ' . $targetDirEsc . ' && rm -f .git/index.lock 2>&1 && git remote set-url origin ' . $authUrlEsc . ' 2>&1 && git fetch origin main 2>&1 && git reset --hard origin/main 2>&1';
 }
 
 echo '<pre>';
@@ -59,7 +59,7 @@ if ($returnCode === 0) {
         if (is_dir($wwwDir . '/.git')) {
             echo "Updating www git repository...\n";
             $gitWwwOut = [];
-            exec("cd " . escapeshellarg($wwwDir) . " && git remote set-url origin " . $authUrlEsc . " 2>&1 && git fetch origin main 2>&1 && git reset --hard origin/main 2>&1", $gitWwwOut, $gitWwwCode);
+            exec("cd " . escapeshellarg($wwwDir) . " && rm -f .git/index.lock 2>&1 && git remote set-url origin " . $authUrlEsc . " 2>&1 && git fetch origin main 2>&1 && git reset --hard origin/main 2>&1", $gitWwwOut, $gitWwwCode);
             echo htmlspecialchars(implode("\n", $gitWwwOut)) . "\nGit www exit code: $gitWwwCode\n";
         }
     }
