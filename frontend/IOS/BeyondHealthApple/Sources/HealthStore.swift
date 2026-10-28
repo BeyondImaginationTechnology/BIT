@@ -39,7 +39,7 @@ final class HealthStore: ObservableObject {
     var selectedMember: FamilyMember {
         members.first { $0.id == selectedMemberID }
             ?? members.first
-            ?? FamilyMember(id: "self", name: "Your Space", relationship: "You", ageSummary: "Adult", accent: .teal)
+            ?? FamilyMember(id: "self", name: "Greg", relationship: "Primary", ageSummary: "Adult", accent: .teal)
     }
 
     var selectedDayEntries: [HealthLogEntry] {
@@ -58,9 +58,9 @@ final class HealthStore: ObservableObject {
         if !hasTodayPrompts {
             var newTasks: [PromptTask] = []
 
-            // Generate 15-minute interval water prompts starting from 6:00 AM to 10:00 PM
+            // Generate 15-minute interval water prompts starting from 6:00 AM up to 11:45 PM
             var currentTime = calendar.date(bySettingHour: 6, minute: 0, second: 0, of: todayStart)!
-            let endTime = calendar.date(bySettingHour: 22, minute: 0, second: 0, of: todayStart)!
+            let endTime = calendar.date(bySettingHour: 23, minute: 45, second: 0, of: todayStart)!
 
             while currentTime <= endTime {
                 let hour = calendar.component(.hour, from: currentTime)
@@ -77,6 +77,11 @@ final class HealthStore: ObservableObject {
                 }
 
                 currentTime = calendar.date(byAdding: .minute, value: 15, to: currentTime)!
+            }
+
+            // Midnight Bedtime Prompt (12:00 AM / 24:00)
+            if let midnight = calendar.date(byAdding: .day, value: 1, to: todayStart) {
+                newTasks.append(PromptTask(id: UUID(), scheduledTime: midnight, title: "Bedtime & Final 8 oz Water", subtitle: "Wind down for sleep & final hydration", type: .sleep, state: .pending))
             }
 
             dailyPrompts = newTasks
@@ -184,7 +189,7 @@ final class HealthStore: ObservableObject {
         accent: HealthAccent
     ) {
         let cleanName = primaryName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalName = cleanName.isEmpty ? "Me" : cleanName
+        let finalName = cleanName.isEmpty ? "Greg" : cleanName
         let cleanAge = ageSummary.trimmingCharacters(in: .whitespacesAndNewlines)
         let primaryID = "self"
 

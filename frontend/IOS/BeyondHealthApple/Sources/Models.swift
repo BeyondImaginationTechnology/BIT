@@ -90,6 +90,7 @@ enum TaskType: String, Codable, Hashable {
     case water
     case herb
     case shower
+    case sleep
     case custom
 }
 
