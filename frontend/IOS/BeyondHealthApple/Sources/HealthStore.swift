@@ -56,26 +56,44 @@ final class HealthStore: ObservableObject {
         let calendar = Calendar.current
         let todayStart = calendar.startOfDay(for: Date.now)
 
-        // If we already have prompts for today, just update states
-        let hasTodayPrompts = dailyPrompts.contains { calendar.isDate($0.scheduledTime, inSameDayAs: todayStart) }
+        // Always regenerate prompts if dailyPrompts is empty or from a different day
+        let hasTodayPrompts = !dailyPrompts.isEmpty && dailyPrompts.contains { calendar.isDate($0.scheduledTime, inSameDayAs: todayStart) }
 
         if !hasTodayPrompts {
             var newTasks: [PromptTask] = []
 
-            // Generate 15-minute interval water prompts starting from 6:00 AM up to 11:45 PM
+            // Greg's Fixed Daily Routine Anchor Map (HH:MM -> Title, Subtitle, TaskType)
+            let fixedSchedule: [String: (title: String, subtitle: String, type: TaskType)] = [
+                "06:00": ("Wake Up & Drink 8 oz Water", "Log wake time or snooze", .wake),
+                "06:15": ("Washroom Routine & Out the Door", "Morning hygiene & prepare for bus", .hygiene),
+                "06:20": ("Catch #40 VIU Bus (19 Nicol St)", "Transit to Gym & VIU", .custom),
+                "06:45": ("Gym Workout Session", "Active strength & cardio movement", .custom),
+                "07:30": ("Gym Shower & Refresh", "Post-workout shower", .shower),
+                "08:00": ("Breakfast & Hydration Check", "Nutritious meal & 8 oz water", .water),
+                "09:00": ("Morning Smoke Break", "Track herb (grams) & unwind", .herb),
+                "09:30": ("VIU Coding Session #1", "Deep focus software engineering", .custom),
+                "11:30": ("Lunch & Midday Hydration", "Lunch break & 8 oz water", .water),
+                "13:00": ("VIU Coding Session #2", "Afternoon development & projects", .custom),
+                "16:00": ("Catch Bus Home", "Transit from VIU to 19 Nicol St", .custom),
+                "16:30": ("Afternoon Smoke Break", "Track herb (grams) & relax", .herb),
+                "17:00": ("Dinner & Hydration", "Evening meal & 8 oz water", .water),
+                "18:00": ("TV & Chill", "Beyond TV / relaxation hour", .custom),
+                "19:00": ("Evening Shower & Care (7-8 PM)", "Evening shower & night hygiene", .shower),
+                "20:00": ("Evening Coding & Creative", "Night development & focus", .custom),
+                "21:00": ("Night Smoke Break", "Track herb (grams) before sleep", .herb),
+                "23:30": ("Night Wind Down", "Prepare for sleep", .custom)
+            ]
+
             var currentTime = calendar.date(bySettingHour: 6, minute: 0, second: 0, of: todayStart)!
             let endTime = calendar.date(bySettingHour: 23, minute: 45, second: 0, of: todayStart)!
 
             while currentTime <= endTime {
                 let hour = calendar.component(.hour, from: currentTime)
                 let minute = calendar.component(.minute, from: currentTime)
+                let timeKey = String(format: "%02d:%02d", hour, minute)
 
-                if hour == 6 && minute == 0 {
-                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Wake up & Drink 8 oz Water", subtitle: "Log wake time & 8 oz hydration", type: .wake, state: .pending))
-                } else if hour == 6 && minute == 15 {
-                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Washroom & Teeth", subtitle: "Morning hygiene routine", type: .hygiene, state: .pending))
-                } else if hour == 8 && minute == 0 {
-                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Shower & Drink 8 oz Water", subtitle: "Shower & 8 oz hydration check", type: .shower, state: .pending))
+                if let fixed = fixedSchedule[timeKey] {
+                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: fixed.title, subtitle: fixed.subtitle, type: fixed.type, state: .pending))
                 } else {
                     newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Drink 8 oz Water", subtitle: "15-minute hydration check-in", type: .water, state: .pending))
                 }
@@ -83,9 +101,9 @@ final class HealthStore: ObservableObject {
                 currentTime = calendar.date(byAdding: .minute, value: 15, to: currentTime)!
             }
 
-            // Midnight Bedtime Prompt (12:00 AM / 24:00)
+            // Midnight Bedtime Prompt (12:00 AM)
             if let midnight = calendar.date(byAdding: .day, value: 1, to: todayStart) {
-                newTasks.append(PromptTask(id: UUID(), scheduledTime: midnight, title: "Bedtime & Final 8 oz Water", subtitle: "Wind down for sleep & final hydration", type: .sleep, state: .pending))
+                newTasks.append(PromptTask(id: UUID(), scheduledTime: midnight, title: "Lights Out & Bedtime", subtitle: "Midnight sleep & final 8 oz water", type: .sleep, state: .pending))
             }
 
             dailyPrompts = newTasks
