@@ -11,6 +11,12 @@ struct RootView: View {
                 TabView {
                     NavigationStack { TodayView() }
                         .tabItem { Label("Today", systemImage: "sun.max.fill") }
+                    NavigationStack { ScheduleView() }
+                        .tabItem { Label("Schedule", systemImage: "calendar.day.timeline.left") }
+                    NavigationStack { WorkoutView() }
+                        .tabItem { Label("Workout", systemImage: "figure.cross.training") }
+                    NavigationStack { SettingsView() }
+                        .tabItem { Label("Settings", systemImage: "gearshape.fill") }
                 }
                 .tint(Color.healthTeal)
             }
@@ -330,7 +336,7 @@ struct BrandHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("BEYOND HEALTH")
                     .font(.headline.weight(.black))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.black)
                 Text("Mind, body & family health companion")
                     .font(.caption)
                     .foregroundStyle(.secondary)
