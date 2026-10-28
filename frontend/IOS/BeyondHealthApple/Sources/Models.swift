@@ -91,6 +91,10 @@ enum TaskType: String, Codable, Hashable {
     case herb
     case shower
     case sleep
+    case meal
+    case workout
+    case focus
+    case transit
     case custom
 }
 

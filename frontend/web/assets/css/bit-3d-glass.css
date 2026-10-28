@@ -106,11 +106,10 @@ html[data-theme="fall"] .top.site-header .brand {
 }
 
 html[data-theme="fall"] .top.site-header .brand span {
-  background: linear-gradient(120deg, #ffffff 0%, #ffe3cc 100%) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  color: transparent !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color: #000000 !important;
+  background: none !important;
+  -webkit-text-fill-color: #000000 !important;
+  text-shadow: none !important;
 }
 
 html[data-theme="fall"] .top.site-header .brand small {
@@ -184,7 +183,9 @@ html[data-theme="fall"] .top.site-header .currency-picker {
   color: #ffffff !important;
 }
 
-html[data-theme="fall"] .top.site-header .currency-picker select {
+html[data-theme="fall"] .top.site-header .currency-picker select,
+#homeCurrency {
+  background-color: black !important;
   color: #ffffff !important;
   font-weight: 850 !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;

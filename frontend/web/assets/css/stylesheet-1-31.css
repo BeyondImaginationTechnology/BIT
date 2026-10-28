@@ -34,9 +34,9 @@ html[data-theme="fall"] .footer h4 {
 }
 
 html[data-theme="fall"] .brand span {
-  background: linear-gradient(100deg, #c86a2c 0%, #d59a4e 35%, #8a5a2d 100%);
-  background-clip: text;
-  color: transparent;
+  color: #000000;
+  background: none;
+  -webkit-text-fill-color: #000000;
 }
 
 html[data-theme="fall"] .nav a:not(.primary),
