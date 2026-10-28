@@ -215,6 +215,11 @@ struct CurrentPromptCard: View {
                 .stroke(Color.healthTeal.opacity(0.5), lineWidth: 2)
         )
         .shadow(color: Color.healthTeal.opacity(0.15), radius: 15, x: 0, y: 5)
+        .onAppear {
+            if task.type == .water {
+                inputValue = "8"
+            }
+        }
     }
 }
 

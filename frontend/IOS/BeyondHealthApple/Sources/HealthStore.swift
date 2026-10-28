@@ -1,4 +1,5 @@
 import Foundation
+import UserNotifications
 
 @MainActor
 final class HealthStore: ObservableObject {
@@ -13,7 +14,7 @@ final class HealthStore: ObservableObject {
     @Published private(set) var workouts: [WorkoutRecommendation] = []
     @Published private(set) var checkins: [DailyCheckin] = []
     @Published var waterByDay: [String: [String: WaterLogState]] = [:] // key: YYYY-MM-DD -> [memberID: WaterLogState]
-    
+
     @Published var selectedMemberID: String = ""
     @Published var selectedDate: Date = Calendar.current.startOfDay(for: .now)
 
@@ -57,40 +58,49 @@ final class HealthStore: ObservableObject {
         if !hasTodayPrompts {
             var newTasks: [PromptTask] = []
 
-            // 6:00 AM Wake up
-            if let wakeTime = calendar.date(bySettingHour: 6, minute: 0, second: 0, of: todayStart) {
-                newTasks.append(PromptTask(id: UUID(), scheduledTime: wakeTime, title: "Wake up", subtitle: "Log wake time or snooze", type: .wake, state: .pending))
-            }
-
-            // 6:15 AM Hygiene
-            if let hygieneTime = calendar.date(bySettingHour: 6, minute: 15, second: 0, of: todayStart) {
-                newTasks.append(PromptTask(id: UUID(), scheduledTime: hygieneTime, title: "Washroom & Teeth", subtitle: "Morning hygiene routine", type: .hygiene, state: .pending))
-            }
-
-            // Generate 15-minute interval generic water/herb checks starting from 6:30 AM to 10:00 PM
-            var currentTime = calendar.date(bySettingHour: 6, minute: 30, second: 0, of: todayStart)!
+            // Generate 15-minute interval water prompts starting from 6:00 AM to 10:00 PM
+            var currentTime = calendar.date(bySettingHour: 6, minute: 0, second: 0, of: todayStart)!
             let endTime = calendar.date(bySettingHour: 22, minute: 0, second: 0, of: todayStart)!
 
             while currentTime <= endTime {
                 let hour = calendar.component(.hour, from: currentTime)
+                let minute = calendar.component(.minute, from: currentTime)
 
-                // Add a water/herb prompt every hour
-                if calendar.component(.minute, from: currentTime) == 0 {
-                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Hydration & Herb Check", subtitle: "Track oz of water or grams of herb", type: .custom, state: .pending))
-                }
-
-                // Add a shower prompt at 8:00 AM
-                if hour == 8 && calendar.component(.minute, from: currentTime) == 0 {
-                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Shower", subtitle: "Track shower duration", type: .shower, state: .pending))
+                if hour == 6 && minute == 0 {
+                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Wake up & Drink 8 oz Water", subtitle: "Log wake time & 8 oz hydration", type: .wake, state: .pending))
+                } else if hour == 6 && minute == 15 {
+                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Washroom & Teeth", subtitle: "Morning hygiene routine", type: .hygiene, state: .pending))
+                } else if hour == 8 && minute == 0 {
+                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Shower & Drink 8 oz Water", subtitle: "Shower & 8 oz hydration check", type: .shower, state: .pending))
+                } else {
+                    newTasks.append(PromptTask(id: UUID(), scheduledTime: currentTime, title: "Drink 8 oz Water", subtitle: "15-minute hydration check-in", type: .water, state: .pending))
                 }
 
                 currentTime = calendar.date(byAdding: .minute, value: 15, to: currentTime)!
             }
 
             dailyPrompts = newTasks
+            schedule15MinWaterNotifications()
         }
 
         updatePromptStates()
+    }
+
+    func schedule15MinWaterNotifications() {
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            if granted {
+                center.removeAllPendingNotificationRequests()
+                let content = UNMutableNotificationContent()
+                content.title = "Hydration Alert 💧"
+                content.body = "Time to drink 8 oz of water!"
+                content.sound = .default
+
+                let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 900, repeats: true)
+                let request = UNNotificationRequest(identifier: "15min_water_notification", content: content, trigger: trigger)
+                center.add(request)
+            }
+        }
     }
 
     func updatePromptStates() {
@@ -136,6 +146,7 @@ final class HealthStore: ObservableObject {
             var cat: HealthCategory = .body
             if task.type == .hygiene || task.type == .shower { cat = .hygiene }
             if task.type == .herb { cat = .smoke }
+            if task.type == .water { cat = .body }
 
             var detail = text ?? "Completed scheduled prompt"
             if let val = value {
@@ -291,6 +302,35 @@ final class HealthStore: ObservableObject {
             members = []
             entries = []
             dailyPrompts = []
+        }
+    }
+
+    func exportJSON() -> String {
+        let container = StorageContainer(
+            hasCompletedOnboarding: hasCompletedOnboarding,
+            members: members,
+            entries: entries,
+            dailyPrompts: dailyPrompts
+        )
+        guard let data = try? JSONEncoder().encode(container),
+              let string = String(data: data, encoding: .utf8) else {
+            return "{}"
+        }
+        return string
+    }
+
+    func deleteAllHealthData() {
+        members = []
+        entries = []
+        routines = []
+        checkins = []
+        waterByDay = [:]
+        dailyPrompts = []
+        workouts = HealthWorkoutCatalog.defaults
+        hasCompletedOnboarding = false
+        selectedMemberID = ""
+        if !inMemoryOnly {
+            try? FileManager.default.removeItem(at: storageFileURL)
         }
     }
 }
