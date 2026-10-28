@@ -48,13 +48,13 @@ struct CameraVisionScannerView: View {
                         .foregroundStyle(Color.healthPurple)
 
                     Text("Scan \(requiredObject)")
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(.primary)
+                        .font(.title2.weight(.black))
+                        .foregroundStyle(.black)
 
                     Text("Point your camera at your \(requiredObject.lowercased()) to auto-verify this milestone.")
-                        .font(.subheadline)
+                        .font(.subheadline.weight(.semibold))
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.black)
                         .padding(.horizontal)
                 }
                 .padding(.top, 10)
@@ -78,8 +78,8 @@ struct CameraVisionScannerView: View {
                                 .foregroundStyle(Color.healthPurple)
 
                             Text("Tap below to capture photo")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(.black)
                         }
                     }
 
@@ -112,8 +112,8 @@ struct CameraVisionScannerView: View {
                                 .foregroundStyle(isVerified ? .green : .orange)
 
                             Text(result)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.primary)
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(.black)
                         }
                         Spacer()
                     }

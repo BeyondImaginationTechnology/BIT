@@ -27,8 +27,8 @@ struct TodayView: View {
                                                 .foregroundStyle(store.selectedMemberID == member.id ? .black : .white)
                                         }
                                         Text(member.name)
-                                            .font(.caption)
-                                            .foregroundStyle(store.selectedMemberID == member.id ? .white : .secondary)
+                                            .font(.caption.weight(.bold))
+                                            .foregroundStyle(.black)
                                     }
                                 }
                             }
@@ -57,11 +57,11 @@ struct TodayView: View {
                 if currentTasks.isEmpty && pendingTasks.isEmpty {
                     HealthPanel {
                         Text("All caught up!")
-                            .font(.title2.weight(.bold))
+                            .font(.title2.weight(.black))
                             .foregroundStyle(Color.healthTeal)
                         Text("No more prompts scheduled for today.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.black)
                     }
                     .padding(.horizontal)
                     .padding(.top, 20)
@@ -100,16 +100,16 @@ struct CurrentPromptCard: View {
                         .font(.subheadline.weight(.heavy))
 
                     Text(task.title)
-                        .font(.system(size: 32, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.primary)
+                        .font(.system(size: 32, weight: .black, design: .rounded))
+                        .foregroundStyle(.black)
 
                     Text(task.subtitle)
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(.black)
                 }
                 Spacer()
                 Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
-                    .font(.subheadline.weight(.bold))
+                    .font(.subheadline.weight(.heavy))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .background(Color.healthTeal.opacity(0.15))
@@ -122,38 +122,38 @@ struct CurrentPromptCard: View {
                 HStack {
                     TextField("Ounces", text: $inputValue)
                         .keyboardType(.decimalPad)
-                        .font(.title2.weight(.semibold))
+                        .font(.title2.weight(.bold))
                         .padding(16)
                         .background(Color.healthPanelSoft)
                         .cornerRadius(12)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.black)
                     Text("oz")
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(.secondary)
+                        .font(.title3.weight(.black))
+                        .foregroundStyle(.black)
                 }
                 .padding(.top, 10)
             } else if task.type == .herb {
                 HStack {
                     TextField("Grams", text: $inputValue)
                         .keyboardType(.decimalPad)
-                        .font(.title2.weight(.semibold))
+                        .font(.title2.weight(.bold))
                         .padding(16)
                         .background(Color.healthPanelSoft)
                         .cornerRadius(12)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.black)
                     Text("g")
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(.secondary)
+                        .font(.title3.weight(.black))
+                        .foregroundStyle(.black)
                 }
                 .padding(.top, 10)
             } else if task.type == .wake {
                 HStack {
                     TextField("Time (e.g. 6:00)", text: $inputValue)
-                        .font(.title2.weight(.semibold))
+                        .font(.title2.weight(.bold))
                         .padding(16)
                         .background(Color.healthPanelSoft)
                         .cornerRadius(12)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.black)
                 }
                 .padding(.top, 10)
             }
@@ -164,11 +164,11 @@ struct CurrentPromptCard: View {
                     store.snoozePrompt(id: task.id)
                 }) {
                     Text("Snooze 15m")
-                        .font(.headline.weight(.semibold))
+                        .font(.headline.weight(.bold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(Color.healthPanelSoft)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.black)
                         .cornerRadius(14)
                 }
 
@@ -177,13 +177,13 @@ struct CurrentPromptCard: View {
                     store.completePrompt(id: task.id, value: val, text: inputValue.isEmpty ? nil : "Logged: \(inputValue)")
                 }) {
                     Text("Log & Complete")
-                        .font(.headline.weight(.heavy))
+                        .font(.headline.weight(.black))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(Color.healthTeal)
                         .foregroundStyle(.white)
                         .cornerRadius(14)
-                        .shadow(color: Color.healthTeal.opacity(0.3), radius: 8, x: 0, y: 4)
+                        .shadow(color: Color.healthTeal.opacity(0.35), radius: 8, x: 0, y: 4)
                 }
             }
             .padding(.top, 16)
@@ -195,7 +195,7 @@ struct CurrentPromptCard: View {
                     Image(systemName: "camera.viewfinder")
                     Text("AI Vision Camera Scan")
                 }
-                .font(.subheadline.weight(.bold))
+                .font(.subheadline.weight(.black))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(Color.healthPanelSoft)
@@ -210,9 +210,9 @@ struct CurrentPromptCard: View {
         .padding(6)
         .overlay(
             RoundedRectangle(cornerRadius: 24)
-                .stroke(Color.healthTeal.opacity(0.5), lineWidth: 2)
+                .stroke(Color.healthTeal.opacity(0.6), lineWidth: 2)
         )
-        .shadow(color: Color.healthTeal.opacity(0.15), radius: 15, x: 0, y: 5)
+        .shadow(color: Color.black.opacity(0.08), radius: 15, x: 0, y: 5)
         .onAppear {
             if task.type == .water {
                 inputValue = "8"
@@ -233,24 +233,23 @@ struct NextPromptCard: View {
                     HealthEyebrow(text: "UP NEXT")
 
                     Text(task.title)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
+                        .font(.headline.weight(.black))
+                        .foregroundStyle(.black)
 
                     Text(task.subtitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.black)
                 }
                 Spacer()
                 Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
-                    .font(.caption.weight(.bold))
+                    .font(.caption.weight(.heavy))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(Color.healthPanelSoft)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.black)
                     .clipShape(Capsule())
             }
         }
-        .opacity(0.8)
     }
 }
 
@@ -273,8 +272,8 @@ struct TimelineRow: View {
         HStack(alignment: .top, spacing: 16) {
             // Time column
             Text(task.scheduledTime.formatted(date: .omitted, time: .shortened))
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.secondary)
+                .font(.caption2.weight(.black))
+                .foregroundStyle(.black)
                 .frame(width: 55, alignment: .trailing)
                 .padding(.top, 4)
 
@@ -286,29 +285,29 @@ struct TimelineRow: View {
                     .padding(.top, 6)
 
                 Rectangle()
-                    .fill(Color.healthPanelSoft)
+                    .fill(Color.black.opacity(0.15))
                     .frame(width: 2)
             }
 
             // Content
             VStack(alignment: .leading, spacing: 4) {
                 Text(task.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(task.state == .pending || task.state == .missed ? AnyShapeStyle(Color.secondary) : AnyShapeStyle(Color.black))
+                    .font(.subheadline.weight(.black))
+                    .foregroundStyle(.black)
 
                 if let val = task.loggedText {
                     Text(val)
-                        .font(.caption)
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(color)
                 }
 
                 if task.state == .missed {
                     Text("Missed")
-                        .font(.caption2.weight(.bold))
+                        .font(.caption2.weight(.black))
                         .foregroundStyle(.red)
                 } else if task.state == .snoozed {
                     Text("Snoozed")
-                        .font(.caption2.weight(.bold))
+                        .font(.caption2.weight(.black))
                         .foregroundStyle(.orange)
                 }
             }
@@ -317,48 +316,5 @@ struct TimelineRow: View {
             Spacer()
         }
         .padding(.horizontal)
-    }
-}
-
-// MARK: - Camera Placeholder
-
-struct CameraTrackingPlaceholder: View {
-    @Environment(\.dismiss) var dismiss
-
-    var body: some View {
-        NavigationView {
-            ZStack {
-                Color.black.ignoresSafeArea()
-
-                VStack(spacing: 20) {
-                    Image(systemName: "camera.viewfinder")
-                        .font(.system(size: 60))
-                        .foregroundStyle(Color.healthTeal)
-
-                    Text("Camera Assisted Tracking")
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(.white)
-
-                    Text("Computer vision models will analyze fluid levels and weights to automatically log measurements.")
-                        .font(.subheadline)
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 40)
-
-                    Text("Feature in development.")
-                        .font(.caption.weight(.bold))
-                        .padding(8)
-                        .background(Color.healthPanelSoft)
-                        .cornerRadius(8)
-                }
-            }
-            .navigationTitle("Scanner")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
-                }
-            }
-        }
     }
 }

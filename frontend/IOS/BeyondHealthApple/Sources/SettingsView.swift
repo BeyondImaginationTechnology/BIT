@@ -38,8 +38,8 @@ struct SettingsHeader: View {
                 .font(.largeTitle.weight(.black))
                 .foregroundStyle(.black)
             Text("Manage health profiles, preferences, and data security.")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Color(white: 0.3))
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.black)
         }
         .padding(.horizontal)
         .padding(.top, 16)
@@ -72,11 +72,11 @@ struct ActiveProfileCard: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(store.selectedMember.name)
-                        .font(.title3.weight(.bold))
+                        .font(.title3.weight(.black))
                         .foregroundStyle(.black)
                     Text("\(store.selectedMember.relationship) · \(store.selectedMember.ageSummary)")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(white: 0.3))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.black)
                 }
             }
         }
@@ -85,7 +85,7 @@ struct ActiveProfileCard: View {
         .cornerRadius(20)
         .overlay(
             RoundedRectangle(cornerRadius: 20)
-                .stroke(Color.black.opacity(0.12), lineWidth: 1)
+                .stroke(Color.black.opacity(0.18), lineWidth: 1)
         )
         .padding(.horizontal)
     }
@@ -110,7 +110,7 @@ struct DataPrivacySection: View {
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(.gray)
+                            .foregroundStyle(.black)
                     }
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(.black)
@@ -119,7 +119,7 @@ struct DataPrivacySection: View {
                     .cornerRadius(14)
                     .overlay(
                         RoundedRectangle(cornerRadius: 14)
-                            .stroke(Color.black.opacity(0.1), lineWidth: 1)
+                            .stroke(Color.black.opacity(0.15), lineWidth: 1)
                     )
                 }
 
@@ -151,11 +151,11 @@ struct AppInfoSection: View {
     var body: some View {
         VStack(alignment: .center, spacing: 6) {
             Text("Beyond Health Mobile 1.0.0")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Color(white: 0.4))
+                .font(.caption.weight(.black))
+                .foregroundStyle(.black)
             Text("Beyond Imagination Corp. Technology")
-                .font(.caption2)
-                .foregroundStyle(Color(white: 0.5))
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.black)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 20)

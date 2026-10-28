@@ -24,8 +24,8 @@ struct WorkoutHeader: View {
                 .font(.largeTitle.weight(.black))
                 .foregroundStyle(.black)
             Text("Daily movement routines and active recovery recommendations.")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Color(white: 0.3))
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.black)
         }
         .padding(.horizontal)
         .padding(.top, 16)
@@ -57,19 +57,19 @@ struct RecommendedWorkoutCard: View {
                     .foregroundStyle(.black)
 
                 Text(recommended.reason)
-                    .font(.subheadline)
-                    .foregroundStyle(Color(white: 0.25))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.black)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("MOVES:")
                         .font(.caption2.weight(.heavy))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.black)
                     ForEach(recommended.moves, id: \.self) { move in
                         HStack(spacing: 8) {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundStyle(Color.healthPurple)
                             Text(move)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.bold))
                                 .foregroundStyle(.black)
                         }
                     }
@@ -102,7 +102,7 @@ struct RecommendedWorkoutCard: View {
             .cornerRadius(20)
             .overlay(
                 RoundedRectangle(cornerRadius: 20)
-                    .stroke(Color.black.opacity(0.15), lineWidth: 1)
+                    .stroke(Color.black.opacity(0.2), lineWidth: 1.5)
             )
             .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 4)
             .padding(.horizontal)
@@ -116,7 +116,7 @@ struct MovementRoutinesList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("All Movement Routines")
-                .font(.title3.weight(.bold))
+                .font(.title3.weight(.black))
                 .foregroundStyle(.black)
                 .padding(.horizontal)
 
@@ -124,23 +124,23 @@ struct MovementRoutinesList: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text(workout.title)
-                            .font(.headline.weight(.bold))
+                            .font(.headline.weight(.black))
                             .foregroundStyle(.black)
                         Spacer()
                         Text("\(workout.durationMinutes) mins")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Color(white: 0.3))
+                            .font(.caption.weight(.heavy))
+                            .foregroundStyle(.black)
                     }
                     Text(workout.reason)
-                        .font(.caption)
-                        .foregroundStyle(Color(white: 0.3))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.black)
                 }
                 .padding(16)
                 .background(Color.white)
                 .cornerRadius(14)
                 .overlay(
                     RoundedRectangle(cornerRadius: 14)
-                        .stroke(Color.black.opacity(0.1), lineWidth: 1)
+                        .stroke(Color.black.opacity(0.15), lineWidth: 1)
                 )
                 .padding(.horizontal)
             }

@@ -7,8 +7,8 @@ struct ScheduleView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Today's Schedule")
-                    .font(.largeTitle.weight(.heavy))
-                    .foregroundStyle(.primary)
+                    .font(.largeTitle.weight(.black))
+                    .foregroundStyle(.black)
                     .padding(.horizontal)
                     .padding(.vertical, 20)
 
@@ -17,7 +17,8 @@ struct ScheduleView: View {
                 if todayPrompts.isEmpty {
                     HealthPanel {
                         Text("No schedule for today.")
-                            .foregroundStyle(.secondary)
+                            .font(.headline)
+                            .foregroundStyle(.black)
                     }
                     .padding(.horizontal)
                 } else {
