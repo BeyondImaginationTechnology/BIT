@@ -53,7 +53,6 @@ if (!function_exists('verify_csrf_token')) {
         return is_string($token) && isset($_SESSION['_beyond_csrf']) && hash_equals((string)$_SESSION['_beyond_csrf'], $token);
     }
 }
-}
 
 if (!function_exists('beyond_url')) {
     function beyond_url(string $path = ''): string {
