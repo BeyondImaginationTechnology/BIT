@@ -254,7 +254,7 @@ if (is_file($frenchLessonsPath)) {
 </script>
 <link rel="stylesheet" href="/assets/css/bit-fonts.css?v=1.2">
 <link rel="stylesheet" href="/assets/css/stylesheet-1-31.css?v=20261025-15">
-<link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261028-2">
+<link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261029-clean">
 
 
 <link rel="preload" href="/beyond-tv/assets/css/video-ads.css?v=1.0.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -828,7 +828,6 @@ html[data-theme="light"] .bg-particle-light {
 
           <!-- 9. Investors (Direct link, no dropdown) -->
           <a href="/investors.php">Investors</a>
-          <label class="currency-picker"><span aria-hidden="true">BIT$</span><span class="visually-hidden">Display currency</span><select id="homeCurrency" aria-label="Display currency"><option value="BITS">BIT$</option><option value="USD">USD</option><option value="CAD">CAD</option></select></label>
     </nav>
     <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="mobileNavigation" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>

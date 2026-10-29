@@ -168,6 +168,10 @@ html[data-theme="fall"] .top.site-header .nav-trigger:hover {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 255, 255, 0.35) !important;
 }
 
+.currency-picker {
+  display: none !important;
+}
+
 html[data-theme="fall"] .top.site-header .currency-picker,
 html[data-theme="fall"] .top.site-header .currency-picker select,
 #homeCurrency {
