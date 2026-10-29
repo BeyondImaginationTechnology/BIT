@@ -38,6 +38,20 @@ function beyond_csrf_token(): string
     return (string)$_SESSION['_beyond_csrf'];
 }
 
+if (!function_exists('csrf_token')) {
+    function csrf_token(): string
+    {
+        return beyond_csrf_token();
+    }
+}
+
+if (!function_exists('verify_csrf_token')) {
+    function verify_csrf_token(?string $token): bool
+    {
+        return beyond_verify_csrf($token);
+    }
+}
+
 function beyond_verify_csrf(?string $token): bool
 {
     return is_string($token) && isset($_SESSION['_beyond_csrf']) && hash_equals((string)$_SESSION['_beyond_csrf'], $token);

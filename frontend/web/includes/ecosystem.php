@@ -30,6 +30,31 @@ if (!function_exists('e')) {
     }
 }
 
+if (!function_exists('csrf_token')) {
+    function csrf_token(): string {
+        if (function_exists('beyond_csrf_token')) {
+            return beyond_csrf_token();
+        }
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            @session_start();
+        }
+        if (empty($_SESSION['_beyond_csrf'])) {
+            $_SESSION['_beyond_csrf'] = bin2hex(random_bytes(32));
+        }
+        return (string)$_SESSION['_beyond_csrf'];
+    }
+}
+
+if (!function_exists('verify_csrf_token')) {
+    function verify_csrf_token(?string $token): bool {
+        if (function_exists('beyond_verify_csrf')) {
+            return beyond_verify_csrf($token);
+        }
+        return is_string($token) && isset($_SESSION['_beyond_csrf']) && hash_equals((string)$_SESSION['_beyond_csrf'], $token);
+    }
+}
+}
+
 if (!function_exists('beyond_url')) {
     function beyond_url(string $path = ''): string {
         return '/' . ltrim($path, '/');
