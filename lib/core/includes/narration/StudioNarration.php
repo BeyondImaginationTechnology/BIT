@@ -143,7 +143,13 @@ function studio_store_mp3(string $audio,string $library,string $date,string $loc
   if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$date)) $date=date('Y-m-d');
   $year=substr($date,0,4);$month=substr($date,5,2);
   $folder=$library==='daily-breath'?'dailybreath':$library;
-  $base=dirname(__DIR__,2).'/'.$folder.'/assets/audio/'.$year.'/'.$month;
+  $repoRoot=dirname(__DIR__,4);
+  $webRoot=is_dir($repoRoot.'/frontend/web/'.$folder)
+    ? ($repoRoot.'/frontend/web')
+    : ((!empty($_SERVER['DOCUMENT_ROOT']) && is_dir(rtrim((string)$_SERVER['DOCUMENT_ROOT'],'/\\').'/'.$folder))
+        ? rtrim((string)$_SERVER['DOCUMENT_ROOT'],'/\\')
+        : dirname(__DIR__,2));
+  $base=$webRoot.'/'.$folder.'/assets/audio/'.$year.'/'.$month;
   if(!is_dir($base) && !mkdir($base,0775,true) && !is_dir($base)) throw new RuntimeException('The audio library could not be created. Check PHP write permissions for '.$folder.'/assets/audio.');
   if(!is_writable($base)) throw new RuntimeException('The audio library is not writable. Set '.$folder.'/assets/audio to 775 on the server.');
   $slug=$library==='beyond-french'?'francais-du-jour':($library==='beyond-space'?'beyond-space-horoscope':'daily-breath');
@@ -156,5 +162,13 @@ function studio_store_mp3(string $audio,string $library,string $date,string $loc
   }
   if($write && file_put_contents($file,$audio,LOCK_EX)===false) throw new RuntimeException('The MP3 could not be saved.');
   @chmod($file,0644);
+  $docRoot=rtrim((string)($_SERVER['DOCUMENT_ROOT']??''),'/\\');
+  if($docRoot!=='' && $docRoot!==$webRoot && is_dir($docRoot.'/'.$folder)){
+    $docBase=$docRoot.'/'.$folder.'/assets/audio/'.$year.'/'.$month;
+    if(is_dir($docBase) || @mkdir($docBase,0775,true)){
+      @copy($file,$docBase.'/'.$name);
+      @chmod($docBase.'/'.$name,0644);
+    }
+  }
   return ['file'=>$file,'name'=>$name,'url'=>'/'.$folder.'/assets/audio/'.$year.'/'.$month.'/'.rawurlencode($name)];
 }
