@@ -222,6 +222,10 @@ function beyond_tv_channel_resolved_rows(string $slug, array $channelMeta = []):
     if ($slug === 'yugioh-tv') {
         return beyond_tv_anime_rows();
     }
+    if (in_array($slug, ['classic-cartoon-theater', 'beyond-retro-cartoons'], true)) {
+        $state = beyond_classic_schedule_state();
+        if (!empty($state['blocks'])) return $state['blocks'];
+    }
     if (in_array($slug, ['bubble-guppies','preschool-francais','beyond-comedy','beyond-family','beyond-mystery'], true)) {
         $catalogRows = beyond_tv_catalog_hourly_rows($slug);
         if ($catalogRows) return $catalogRows;
@@ -251,7 +255,7 @@ function beyond_tv_eight_channel_guide(array $classicState, array $cartoonState)
         $slug = (string)($channel['slug'] ?? '');
         $channelMeta = array_merge($catalogueBySlug[$slug] ?? [], $channel);
         $isPreview = ($channelMeta['source_type'] ?? '') === 'placeholder';
-        if ($slug === 'classic-cartoon-theater' && ($channelMeta['source_type'] ?? '') !== 'placeholder' && !empty($classicState['blocks'])) {
+        if (in_array($slug, ['classic-cartoon-theater', 'beyond-retro-cartoons'], true) && ($channelMeta['source_type'] ?? '') !== 'placeholder' && !empty($classicState['blocks'])) {
             $rows = $classicState['blocks'];
         } else {
             $rows = $isPreview && empty($channelMeta['slate_file'])

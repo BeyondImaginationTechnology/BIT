@@ -515,6 +515,92 @@
       "lineup": "Relaxing bedtime stories"
     }
   ],
+  "beyond-retro-cartoons": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "🦇",
+      "title": "Batman: The Animated Series",
+      "lineup": "Gotham City dark knights"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "❌",
+      "title": "X-Men: The Animated Series",
+      "lineup": "Mutant heroes overnight"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "🕷️",
+      "title": "Spider-Man: The Animated Series",
+      "lineup": "Web-slinging adventures"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "4️⃣",
+      "title": "Fantastic Four",
+      "lineup": "Marvel classics morning"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "💚",
+      "title": "The Incredible Hulk",
+      "lineup": "1966 animated series"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "🦇",
+      "title": "The Batman",
+      "lineup": "2004 animated heroics"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "❌",
+      "title": "X-Men: The Animated Series",
+      "lineup": "Days of Future Past"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "🕷️",
+      "title": "Spider-Man Classics",
+      "lineup": "Venom & Green Goblin"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "🦇",
+      "title": "Batman: The Animated Series",
+      "lineup": "Joker & Harley Quinn"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "❌",
+      "title": "X-Men Prime Time",
+      "lineup": "Phoenix Saga chronicles"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "🕷️",
+      "title": "Spider-Man Prime Time",
+      "lineup": "Secret Wars animated arc"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "🦇",
+      "title": "Batman After Dark",
+      "lineup": "Midnight in Gotham City"
+    }
+  ],
   "classic-cartoon-theater": [
     {
       "start": 0,
@@ -1207,86 +1293,86 @@
     {
       "start": 0,
       "end": 2,
-      "icon": "🖋️",
-      "title": "Tattoo After Hours",
-      "lineup": "Master class line work & shading"
+      "icon": "🎨",
+      "title": "Art After Hours",
+      "lineup": "Master painters & gallery archives"
     },
     {
       "start": 2,
       "end": 4,
-      "icon": "🖋️",
-      "title": "Global Ink Culture",
-      "lineup": "Traditional tattooing styles"
+      "icon": "🎨",
+      "title": "Classical & Renaissance Heritage",
+      "lineup": "Leonardo, Michelangelo & classical form"
     },
     {
       "start": 4,
       "end": 6,
-      "icon": "🖋️",
-      "title": "The Tattoo Vault",
-      "lineup": "Flash art archives and history"
+      "icon": "🎨",
+      "title": "The Art Vault",
+      "lineup": "Historic sketches and museum retrospectives"
     },
     {
       "start": 6,
       "end": 8,
-      "icon": "🖋️",
-      "title": "Morning Studio Sessions",
-      "lineup": "Machine setup and needle crafts"
+      "icon": "🎨",
+      "title": "Morning Studio & Watercolor",
+      "lineup": "Light, washes, and paper craft"
     },
     {
       "start": 8,
       "end": 10,
-      "icon": "🖋️",
-      "title": "Japanese Irezumi Masters",
-      "lineup": "Dragons, koi, and folklore"
+      "icon": "🎨",
+      "title": "Japanese Woodblock & Calligraphy",
+      "lineup": "Ukiyo-e, ink wash, and calligraphy masters"
     },
     {
       "start": 10,
       "end": 12,
-      "icon": "🖋️",
-      "title": "Black & Grey Realism",
-      "lineup": "Portraiture and deep contrasts"
+      "icon": "🎨",
+      "title": "Impressionism & Color Theory",
+      "lineup": "Monet, Renoir, and vibrant palettes"
     },
     {
       "start": 12,
       "end": 14,
-      "icon": "🖋️",
-      "title": "Neo-Traditional Artistry",
-      "lineup": "Vibrant palettes and bold lines"
+      "icon": "🎨",
+      "title": "Sculpture & Architecture",
+      "lineup": "Form, stone, and timeless structures"
     },
     {
       "start": 14,
       "end": 16,
-      "icon": "🖋️",
-      "title": "Polynesian & Tribal Heritage",
-      "lineup": "Sacred tatau traditions"
+      "icon": "🎨",
+      "title": "Modern & Contemporary Art",
+      "lineup": "Abstract expressionism and modern movements"
     },
     {
       "start": 16,
       "end": 18,
-      "icon": "🖋️",
-      "title": "Ink Masters Spotlight",
-      "lineup": "Profiles of top global tattoo artists"
+      "icon": "🎨",
+      "title": "Digital Canvas & Concept Art",
+      "lineup": "Digital painting, world building, and 3D art"
     },
     {
       "start": 18,
       "end": 20,
-      "icon": "🖋️",
-      "title": "Prime Time Canvas Challenge",
-      "lineup": "Spectacular full sleeve showcases"
+      "icon": "🎨",
+      "title": "Prime Time Canvas Masters",
+      "lineup": "Oil painting masterclasses and portraits"
     },
     {
       "start": 20,
       "end": 22,
-      "icon": "🖋️",
-      "title": "Color Theory & Precision",
-      "lineup": "Advanced technique breakdowns"
+      "icon": "🎨",
+      "title": "Public Art & Murals",
+      "lineup": "Large-scale street art and community murals"
     },
     {
       "start": 22,
       "end": 24,
-      "icon": "🖋️",
-      "title": "Midnight Tattoo Atelier",
-      "lineup": "Custom design and body art"
+      "icon": "🎨",
+      "title": "Midnight Drawing Atelier",
+      "lineup": "Figure drawing, charcoal, and sketching"
     }
   ],
   "beyond-mystery": [

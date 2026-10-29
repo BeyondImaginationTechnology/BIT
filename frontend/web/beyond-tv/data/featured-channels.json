@@ -5,7 +5,7 @@
   {"number":4,"slug":"classic-cinema","name":"Beyond Movies","icon":"🎬","description":"Features, double bills, and weekend marathons.","category":"Movies"},
   {"number":5,"slug":"beyond-comedy","name":"Beyond Comedy","icon":"😂","description":"Sitcoms, teen comedy, and feel-good movies.","category":"Comedy"},
   {"number":6,"slug":"beyond-family","name":"Beyond Family","icon":"✨","description":"Fantasy, storybook classics, and family adventures.","category":"Family"},
-  {"number":7,"slug":"classic-cartoon-theater","name":"Beyond Sci-Fi","icon":"🛸","description":"Science-fiction stories, cosmic adventures, and futuristic worlds.","category":"Sci-Fi"},
+  {"number":7,"slug":"beyond-retro-cartoons","name":"Beyond Retro Cartoons","icon":"🦇","description":"Batman: The Animated Series, The Batman, 90s Spider-Man, X-Men, and classic superhero retro animation.","category":"Cartoons"},
   {"number":8,"slug":"bubble-guppies","name":"Preschool English","icon":"🐾","description":"Bluey, Bubble Guppies, Blue's Clues, and English preschool favorites.","category":"Preschool"},
   {"number":9,"slug":"preschool-francais","name":"Préscolaire Français","icon":"🇫🇷","description":"Caillou et des histoires éducatives dans un canal préscolaire entièrement en français.","category":"Preschool"},
   {"number":10,"slug":"space-tv","name":"Space TV","icon":"🛰️","description":"24/7 astronomy, planetary science, spacecraft, space exploration, and cosmic history.","category":"Science"},
@@ -13,7 +13,7 @@
   {"number":12,"slug":"beyond-french","name":"French","icon":"🇫🇷","description":"French-language learning and culture, with Beyond French as the flagship series.","category":"Language & Culture"},
   {"number":13,"slug":"beyond-health","name":"Beyond Health","icon":"💚","description":"Fitness, nutrition, meditation, and wellness.","category":"Wellness"},
   {"number":14,"slug":"mrbeast-tv","name":"Daily Breath Bible TV","icon":"🌿","description":"Original Bible readings, reflections, and animations of host Chris.","category":"Faith & Wellness"},
-  {"number":15,"slug":"redbull-tv","name":"Tattoo Channel","icon":"✒️","description":"Tattoo artistry, artist spotlights, and creative ink culture.","category":"Culture"},
+  {"number":15,"slug":"redbull-tv","name":"Arts Channel","icon":"🎨","description":"Fine art, creative spotlights, painting, digital art, architecture, and visual arts culture.","category":"Arts & Culture"},
   {"number":16,"slug":"beyond-mystery","name":"Beyond Technology","icon":"💻","description":"Technology, innovation, digital culture, and the ideas shaping tomorrow.","category":"Technology"},
   {"number":17,"slug":"daily-breath-torah","name":"Daily Breath Torah TV","icon":"📜","description":"Original Torah and Tanakh readings.","category":"Faith & Wellness"},
   {"number":18,"slug":"daily-breath-quran","name":"Daily Breath Quran TV","icon":"☪️","description":"Original Quran readings.","category":"Faith & Wellness"}

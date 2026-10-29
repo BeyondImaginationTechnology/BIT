@@ -6,17 +6,29 @@ require_once dirname(__DIR__) . '/includes/catalog-rotation.php';
 
 $slug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['slug'] ?? '')));
 $channels = [
-    'classic-cartoon-theater' => [
-        'name' => 'Beyond Animated Classics',
+    'beyond-retro-cartoons' => [
+        'name' => 'Beyond Retro Cartoons',
         'items' => [
+            ['archive' => 'BatmanTASFull', 'title' => 'Batman: The Animated Series', 'duration' => 1380, 'license' => 'Internet Archive collection', 'rights_url' => 'https://archive.org/details/BatmanTASFull'],
+            ['archive' => 'the-batman-03x-01', 'title' => 'The Batman (2004)', 'duration' => 1380, 'license' => 'Internet Archive collection', 'rights_url' => 'https://archive.org/details/the-batman-03x-01'],
             ['archive' => 'x-men-the-animated-series-1080p-ai-upscale_202204', 'title' => 'X-Men: The Animated Series · Remastered', 'duration' => 1380, 'license' => 'Internet Archive remastered collection', 'rights_url' => 'https://archive.org/details/x-men-the-animated-series-1080p-ai-upscale_202204'],
             ['archive' => 'spider-mantheanimatedseries', 'title' => 'Spider-Man: The Animated Series · Remastered', 'duration' => 1380, 'license' => 'Internet Archive remastered collection', 'rights_url' => 'https://archive.org/details/spider-mantheanimatedseries'],
             ['archive' => 'fantastic-four-1996-complete-series', 'title' => 'Fantastic Four (1996)', 'duration' => 1380, 'license' => 'Internet Archive collection', 'rights_url' => 'https://archive.org/details/fantastic-four-1996-complete-series'],
             ['archive' => 'the-incredble-hulk-1966-complete-series-english', 'title' => 'The Incredible Hulk (1966)', 'duration' => 1200, 'license' => 'Internet Archive collection', 'rights_url' => 'https://archive.org/details/the-incredble-hulk-1966-complete-series-english'],
-            ['archive' => 'BatmanTASFull', 'title' => 'Batman: The Animated Series', 'duration' => 1380, 'license' => 'Internet Archive collection', 'rights_url' => 'https://archive.org/details/BatmanTASFull'],
-            ['archive' => 'the-batman-03x-01', 'title' => 'The Batman', 'duration' => 1380, 'license' => 'Internet Archive collection', 'rights_url' => 'https://archive.org/details/the-batman-03x-01'],
         ],
-        'embed' => 'https://archive.org/embed/x-men-the-animated-series-1080p-ai-upscale_202204',
+        'embed' => 'https://archive.org/embed/BatmanTASFull?autoplay=1&playlist=1',
+    ],
+    'classic-cartoon-theater' => [
+        'name' => 'Beyond Retro Cartoons',
+        'items' => [
+            ['archive' => 'BatmanTASFull', 'title' => 'Batman: The Animated Series', 'duration' => 1380, 'license' => 'Internet Archive collection', 'rights_url' => 'https://archive.org/details/BatmanTASFull'],
+            ['archive' => 'the-batman-03x-01', 'title' => 'The Batman (2004)', 'duration' => 1380, 'license' => 'Internet Archive collection', 'rights_url' => 'https://archive.org/details/the-batman-03x-01'],
+            ['archive' => 'x-men-the-animated-series-1080p-ai-upscale_202204', 'title' => 'X-Men: The Animated Series · Remastered', 'duration' => 1380, 'license' => 'Internet Archive remastered collection', 'rights_url' => 'https://archive.org/details/x-men-the-animated-series-1080p-ai-upscale_202204'],
+            ['archive' => 'spider-mantheanimatedseries', 'title' => 'Spider-Man: The Animated Series · Remastered', 'duration' => 1380, 'license' => 'Internet Archive remastered collection', 'rights_url' => 'https://archive.org/details/spider-mantheanimatedseries'],
+            ['archive' => 'fantastic-four-1996-complete-series', 'title' => 'Fantastic Four (1996)', 'duration' => 1380, 'license' => 'Internet Archive collection', 'rights_url' => 'https://archive.org/details/fantastic-four-1996-complete-series'],
+            ['archive' => 'the-incredble-hulk-1966-complete-series-english', 'title' => 'The Incredible Hulk (1966)', 'duration' => 1200, 'license' => 'Internet Archive collection', 'rights_url' => 'https://archive.org/details/the-incredble-hulk-1966-complete-series-english'],
+        ],
+        'embed' => 'https://archive.org/embed/BatmanTASFull?autoplay=1&playlist=1',
     ],
     'classic-cinema' => [
         'name' => 'Beyond Movies',

@@ -9,46 +9,53 @@ declare(strict_types=1);
 function beyond_classic_libraries(): array
 {
     return [
+        'batman-tas' => [
+            'name' => 'Batman: The Animated Series', 'icon' => '🦇', 'episode_count' => 85,
+            'lineup_label' => 'The complete 1990s animated series collection',
+            'sources' => [
+                ['type'=>'archive','id'=>'BatmanTASFull','label'=>'Internet Archive · Batman: TAS Complete Collection'],
+            ],
+        ],
+        'the-batman' => [
+            'name' => 'The Batman (2004)', 'icon' => '🦇', 'episode_count' => 65,
+            'lineup_label' => 'Complete five-season animated collection',
+            'sources' => [
+                ['type'=>'archive','id'=>'the-batman-03x-01','label'=>'Internet Archive · The Batman Collection'],
+            ],
+        ],
+        'batman-beyond' => [
+            'name' => 'Batman Beyond', 'icon' => '🦇', 'episode_count' => 52,
+            'lineup_label' => 'Complete Neo-Gotham animated series',
+            'sources' => [
+                ['type'=>'archive','id'=>'BatmanBeyond_201905','label'=>'Internet Archive · Batman Beyond'],
+            ],
+        ],
         'x-men' => [
-            'name' => 'X-Men: The Animated Series', 'icon' => '❌', 'episode_count' => 1,
+            'name' => 'X-Men: The Animated Series', 'icon' => '❌', 'episode_count' => 76,
             'lineup_label' => 'Complete remastered collection',
             'sources' => [
                 ['type'=>'archive','id'=>'x-men-the-animated-series-1080p-ai-upscale_202204','label'=>'Internet Archive · remastered 1080p collection'],
             ],
         ],
         'fantastic-four' => [
-            'name' => 'Fantastic Four (1996)', 'icon' => '4️⃣', 'episode_count' => 1,
+            'name' => 'Fantastic Four (1996)', 'icon' => '4️⃣', 'episode_count' => 26,
             'lineup_label' => 'Complete series collection',
             'sources' => [
                 ['type'=>'archive','id'=>'fantastic-four-1996-complete-series','label'=>'Internet Archive · complete series upload'],
             ],
         ],
         'spider-man' => [
-            'name' => 'Spider-Man: The Animated Series', 'icon' => '🕷️', 'episode_count' => 1,
+            'name' => 'Spider-Man: The Animated Series', 'icon' => '🕷️', 'episode_count' => 65,
             'lineup_label' => 'Complete remastered collection',
             'sources' => [
                 ['type'=>'archive','id'=>'spider-mantheanimatedseries','label'=>'Internet Archive · remastered 1080p collection'],
             ],
         ],
         'hulk' => [
-            'name' => 'The Incredible Hulk (1966)', 'icon' => '💚', 'episode_count' => 1,
+            'name' => 'The Incredible Hulk (1966)', 'icon' => '💚', 'episode_count' => 39,
             'lineup_label' => 'Complete 1966 series collection',
             'sources' => [
                 ['type'=>'archive','id'=>'the-incredble-hulk-1966-complete-series-english','label'=>'Internet Archive · complete English collection'],
-            ],
-        ],
-        'batman-tas' => [
-            'name' => 'Batman: The Animated Series', 'icon' => '🦇', 'episode_count' => 1,
-            'lineup_label' => 'Animated series collection',
-            'sources' => [
-                ['type'=>'archive','id'=>'BatmanTASFull','label'=>'Internet Archive · animated series collection'],
-            ],
-        ],
-        'the-batman' => [
-            'name' => 'The Batman', 'icon' => '🦇', 'episode_count' => 1,
-            'lineup_label' => 'Complete five-season collection',
-            'sources' => [
-                ['type'=>'archive','id'=>'the-batman-03x-01','label'=>'Internet Archive · complete series upload'],
             ],
         ],
     ];
@@ -57,14 +64,14 @@ function beyond_classic_libraries(): array
 function beyond_classic_blocks(): array
 {
     return [
-        ['start'=>0,  'end'=>3,  'library'=>'batman-tas',    'title'=>'Batman After Dark'],
-        ['start'=>3,  'end'=>6,  'library'=>'x-men',         'title'=>'X-Men Overnight'],
-        ['start'=>6,  'end'=>9,  'library'=>'spider-man',    'title'=>'Spider-Man Classics'],
-        ['start'=>9,  'end'=>12, 'library'=>'fantastic-four','title'=>'Fantastic Four'],
-        ['start'=>12, 'end'=>15, 'library'=>'hulk',          'title'=>'The Incredible Hulk'],
-        ['start'=>15, 'end'=>18, 'library'=>'the-batman',    'title'=>'The Batman'],
-        ['start'=>18, 'end'=>21, 'library'=>'x-men',         'title'=>'X-Men Prime Time'],
-        ['start'=>21, 'end'=>24, 'library'=>'spider-man',    'title'=>'Spider-Man After Hours'],
+        ['start'=>0,  'end'=>3,  'library'=>'batman-tas',    'title'=>'Batman After Dark · The Animated Series'],
+        ['start'=>3,  'end'=>6,  'library'=>'x-men',         'title'=>'X-Men: The Animated Series'],
+        ['start'=>6,  'end'=>9,  'library'=>'spider-man',    'title'=>'Spider-Man Classics (1994)'],
+        ['start'=>9,  'end'=>12, 'library'=>'batman-tas',    'title'=>'Batman: The Animated Series · Gotham Morning'],
+        ['start'=>12, 'end'=>15, 'library'=>'the-batman',    'title'=>'The Batman (2004)'],
+        ['start'=>15, 'end'=>18, 'library'=>'fantastic-four','title'=>'Fantastic Four & Marvel Heroes'],
+        ['start'=>18, 'end'=>21, 'library'=>'batman-tas',    'title'=>'Batman: The Animated Series · Prime Time'],
+        ['start'=>21, 'end'=>24, 'library'=>'the-batman',    'title'=>'The Batman (2004) · Night Patrol'],
     ];
 }
 

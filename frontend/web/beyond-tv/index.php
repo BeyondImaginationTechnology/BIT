@@ -36,14 +36,15 @@ $channelPanelArt = [
     'daily-breath-quran' => ['channel-backgrounds-sprite-v2.webp', '33.333% 100%'],
     'redbull-tv' => ['channel-backgrounds-sprite-v2.webp', '66.666% 100%'],
     'beyond-mystery' => ['channel-backgrounds-sprite-v2.webp', '0% 100%'],
+    'beyond-retro-cartoons' => ['channel-backgrounds-sprite-v2.webp', '33.333% 0%'],
 ];
 $classic = null; $cartoons = null; $afterDark = null;
 foreach ($channels as $channel) {
-    if (($channel['slug'] ?? '') === 'classic-cartoon-theater') $classic = $channel;
+    if (in_array($channel['slug'] ?? '', ['beyond-retro-cartoons', 'classic-cartoon-theater'], true)) $classic = $channel;
     if (($channel['slug'] ?? '') === 'beyond-cartoons') $cartoons = $channel;
     if (($channel['slug'] ?? '') === 'beyond-after-dark') $afterDark = $channel;
 }
-$classic ??= ['slug'=>'classic-cartoon-theater','name'=>'Beyond Animated Classics','stream_endpoint'=>'/beyond-tv/api/classic-live.php','icon'=>'⚡'];
+$classic ??= ['slug'=>'beyond-retro-cartoons','name'=>'Beyond Retro Cartoons','stream_endpoint'=>'/beyond-tv/api/classic-live.php','icon'=>'🦇'];
 $cartoons ??= ['slug'=>'beyond-cartoons','name'=>'Beyond Cartoons','icon'=>'📺'];
 $classicState = beyond_classic_schedule_state();
 $cartoonState = beyond_cartoons_schedule_state();
