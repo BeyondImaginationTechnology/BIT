@@ -23,4 +23,25 @@ final class BeyondMusicTests: XCTestCase {
         XCTAssertEqual(128.compactCountText, "128")
         XCTAssertEqual(3600.compactCountText, "3.6k")
     }
+
+    @MainActor
+    func testRepeatModeCyclesCorrectly() {
+        let store = MusicStore()
+        XCTAssertEqual(store.repeatMode, .all)
+
+        store.toggleRepeatMode()
+        XCTAssertEqual(store.repeatMode, .one)
+
+        store.toggleRepeatMode()
+        XCTAssertEqual(store.repeatMode, .off)
+
+        store.toggleRepeatMode()
+        XCTAssertEqual(store.repeatMode, .all)
+    }
+
+    func testRepeatModeSystemImages() {
+        XCTAssertEqual(RepeatMode.all.systemImage, "repeat")
+        XCTAssertEqual(RepeatMode.one.systemImage, "repeat.1")
+        XCTAssertEqual(RepeatMode.off.systemImage, "repeat")
+    }
 }

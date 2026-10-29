@@ -150,9 +150,17 @@ private struct ConnectedPlaylistCard: View {
                 }
             }
 
-            HStack {
+            HStack(spacing: 8) {
+                Button {
+                    Task { await store.playExternalPlaylist(playlist) }
+                } label: {
+                    Label("Play", systemImage: "play.fill")
+                        .font(.caption.bold())
+                }
+                .buttonStyle(.borderedProminent)
+
                 Link(destination: playlist.sourceURL) {
-                    Label("Open in \(playlist.platform)", systemImage: "arrow.up.right.square")
+                    Label("Open", systemImage: "arrow.up.right.square")
                         .font(.caption.bold())
                 }
                 .buttonStyle(.bordered)
@@ -162,23 +170,24 @@ private struct ConnectedPlaylistCard: View {
                 Button {
                     withAnimation { isExpanded.toggle() }
                 } label: {
-                    Label(isExpanded ? "Hide Songs" : "Show Songs (\(playlist.tracks.count))", systemImage: isExpanded ? "chevron.up" : "chevron.down")
+                    Label(isExpanded ? "Hide" : "Tracks (\(playlist.tracks.count))", systemImage: isExpanded ? "chevron.up" : "chevron.down")
                         .font(.caption.bold())
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
             }
 
             if isExpanded {
                 Divider().background(Color.musicAqua.opacity(0.2))
                 VStack(alignment: .leading, spacing: 10) {
-                    ForEach(playlist.tracks) { track in
+                    ForEach(Array(playlist.tracks.enumerated()), id: \.element.id) { index, track in
+                        let isCurrent = store.activeExternalPlaylist?.id == playlist.id && store.activeExternalTrackIndex == index
                         HStack(spacing: 12) {
                             Button {
-                                Task { await store.matchAndPlay(track) }
+                                Task { await store.matchAndPlay(track, in: playlist) }
                             } label: {
-                                Image(systemName: "play.circle.fill")
+                                Image(systemName: isCurrent && store.isPlaying ? "speaker.wave.2.fill" : "play.circle.fill")
                                     .font(.title3)
-                                    .foregroundStyle(Color.musicAqua)
+                                    .foregroundStyle(isCurrent ? Color.musicAqua : Color.white)
                             }
                             .buttonStyle(.plain)
 
@@ -186,6 +195,7 @@ private struct ConnectedPlaylistCard: View {
                                 Text(track.title)
                                     .font(.subheadline.bold())
                                     .lineLimit(1)
+                                    .foregroundStyle(isCurrent ? Color.musicAqua : Color.primary)
                                 Text(track.artist)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)

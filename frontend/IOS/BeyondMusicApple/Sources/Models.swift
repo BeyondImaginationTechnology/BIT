@@ -241,22 +241,41 @@ struct BeyondIDSession: Codable, Hashable {
     }
 }
 
+enum RepeatMode: String, CaseIterable, Identifiable, Codable, Hashable {
+    case all = "Repeat All"
+    case one = "Repeat One"
+    case off = "Repeat Off"
+
+    var id: String { rawValue }
+
+    var systemImage: String {
+        switch self {
+        case .all: "repeat"
+        case .one: "repeat.1"
+        case .off: "repeat"
+        }
+    }
+}
+
 struct MusicPreferences: Codable, Hashable {
     var libraryFilter: LibraryFilter = .all
     var librarySort: LibrarySort = .recentlyAdded
     var beyondIDSession: BeyondIDSession = .signedOut
     var searchProviderFilter: MusicProviderFilter = .all
+    var repeatMode: RepeatMode = .all
 
     init(
         libraryFilter: LibraryFilter = .all,
         librarySort: LibrarySort = .recentlyAdded,
         beyondIDSession: BeyondIDSession = .signedOut,
-        searchProviderFilter: MusicProviderFilter = .all
+        searchProviderFilter: MusicProviderFilter = .all,
+        repeatMode: RepeatMode = .all
     ) {
         self.libraryFilter = libraryFilter
         self.librarySort = librarySort
         self.beyondIDSession = beyondIDSession
         self.searchProviderFilter = searchProviderFilter
+        self.repeatMode = repeatMode
     }
 
     init(from decoder: Decoder) throws {
@@ -265,6 +284,7 @@ struct MusicPreferences: Codable, Hashable {
         librarySort = try container.decodeIfPresent(LibrarySort.self, forKey: .librarySort) ?? .recentlyAdded
         beyondIDSession = try container.decodeIfPresent(BeyondIDSession.self, forKey: .beyondIDSession) ?? .signedOut
         searchProviderFilter = try container.decodeIfPresent(MusicProviderFilter.self, forKey: .searchProviderFilter) ?? .all
+        repeatMode = try container.decodeIfPresent(RepeatMode.self, forKey: .repeatMode) ?? .all
     }
 }
 

@@ -24,13 +24,13 @@ struct ListenView: View {
                         }
                     }
                 }
-                HStack(spacing: 12) {
+                HStack(spacing: 8) {
                     Button {
                         store.playPrevious()
                     } label: {
                         Image(systemName: "backward.fill")
                             .font(.headline)
-                            .frame(width: 48, height: 48)
+                            .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.bordered)
                     .disabled(!store.hasPreviousTrack)
@@ -42,6 +42,7 @@ struct ListenView: View {
                         Label(store.isPlaying ? "Pause" : "Play", systemImage: store.isPlaying ? "pause.fill" : "play.fill")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
+                            .frame(height: 44)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(store.currentTrack == nil)
@@ -51,11 +52,22 @@ struct ListenView: View {
                     } label: {
                         Image(systemName: "forward.fill")
                             .font(.headline)
-                            .frame(width: 48, height: 48)
+                            .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.bordered)
                     .disabled(!store.hasNextTrack)
                     .accessibilityLabel("Next song")
+
+                    Button {
+                        store.toggleRepeatMode()
+                    } label: {
+                        Image(systemName: store.repeatMode.systemImage)
+                            .font(.headline)
+                            .frame(width: 44, height: 44)
+                            .foregroundStyle(store.repeatMode == .off ? Color.secondary : Color.musicAqua)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel(store.repeatMode.rawValue)
 
                     if let track = store.currentTrack {
                         Button {
@@ -63,7 +75,7 @@ struct ListenView: View {
                         } label: {
                             Image(systemName: "arrow.down.circle.fill")
                                 .font(.title2)
-                                .frame(width: 48, height: 48)
+                                .frame(width: 44, height: 44)
                         }
                         .buttonStyle(.bordered)
                         .disabled((track.downloadURL == nil && track.providerName != "YouTube") || store.isAvailableOffline(track))

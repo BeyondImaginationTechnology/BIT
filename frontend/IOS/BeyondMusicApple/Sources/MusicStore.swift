@@ -20,6 +20,11 @@ final class MusicStore: ObservableObject {
     @Published private(set) var isAuthenticatingBeyondID = false
     @Published private(set) var connectedPlaylists: [ExternalPlaylist] = []
     @Published private(set) var isConnectingPlaylist = false
+    @Published private(set) var activeExternalPlaylist: ExternalPlaylist?
+    @Published private(set) var activeExternalTrackIndex: Int?
+    @Published var repeatMode: RepeatMode = .all {
+        didSet { savePreferences() }
+    }
     @Published var selectedMood: MusicMood?
     @Published var searchText = ""
     @Published var libraryFilter: LibraryFilter = .all {
@@ -43,6 +48,18 @@ final class MusicStore: ObservableObject {
         player.configureForBackgroundPlayback()
         player.onPlaybackFinished = { [weak self] in
             self?.playNext(automatic: true)
+        }
+        player.onRemotePlay = { [weak self] in
+            self?.togglePlayback()
+        }
+        player.onRemotePause = { [weak self] in
+            self?.togglePlayback()
+        }
+        player.onRemoteNext = { [weak self] in
+            self?.playNext()
+        }
+        player.onRemotePrevious = { [weak self] in
+            self?.playPrevious()
         }
         loadPreferences()
         loadLibrary()
@@ -175,11 +192,13 @@ final class MusicStore: ObservableObject {
     }
 
     var hasPreviousTrack: Bool {
-        queueNeighbor(offset: -1) != nil
+        if activeExternalPlaylist != nil { return true }
+        return queueNeighbor(offset: -1) != nil
     }
 
     var hasNextTrack: Bool {
-        queueNeighbor(offset: 1) != nil
+        if activeExternalPlaylist != nil { return true }
+        return queueNeighbor(offset: 1) != nil
     }
 
     var searchProviderCounts: [MusicProviderFilter: Int] {
@@ -233,7 +252,11 @@ final class MusicStore: ObservableObject {
         await searchOpenMusic(resetPage: false)
     }
 
-    func play(_ track: MusicTrack, in queue: [MusicTrack]? = nil) {
+    func play(_ track: MusicTrack, in queue: [MusicTrack]? = nil, isExternalTransition: Bool = false) {
+        if !isExternalTransition {
+            activeExternalPlaylist = nil
+            activeExternalTrackIndex = nil
+        }
         if let queue {
             setQueue(queue, keeping: track)
         } else if playQueue.isEmpty || !playQueue.contains(where: { $0.id == track.id }) {
@@ -245,13 +268,23 @@ final class MusicStore: ObservableObject {
             isPlaying = false
             return
         }
-        player.play(url: url)
+        player.play(
+            url: url,
+            title: track.title,
+            artist: track.displayArtist,
+            durationSeconds: track.durationSeconds
+        )
         isPlaying = true
         recordPlayback(for: track)
         statusMessage = localURL(for: track) == nil ? "Streaming \(track.title)" : "Playing \(track.title)"
     }
 
     func playPrevious() {
+        if let playlist = activeExternalPlaylist, !playlist.tracks.isEmpty {
+            advanceExternalPlaylist(offset: -1, automatic: false)
+            return
+        }
+
         guard let previous = queueNeighbor(offset: -1) else {
             statusMessage = "No previous song in this queue"
             return
@@ -260,6 +293,11 @@ final class MusicStore: ObservableObject {
     }
 
     func playNext(automatic: Bool = false) {
+        if let playlist = activeExternalPlaylist, !playlist.tracks.isEmpty {
+            advanceExternalPlaylist(offset: 1, automatic: automatic)
+            return
+        }
+
         guard let next = queueNeighbor(offset: 1) else {
             isPlaying = false
             if automatic {
@@ -282,7 +320,15 @@ final class MusicStore: ObservableObject {
             player.pause()
             isPlaying = false
         } else {
-            play(currentTrack)
+            play(currentTrack, isExternalTransition: activeExternalPlaylist != nil)
+        }
+    }
+
+    func toggleRepeatMode() {
+        switch repeatMode {
+        case .all: repeatMode = .one
+        case .one: repeatMode = .off
+        case .off: repeatMode = .all
         }
     }
 
@@ -600,19 +646,66 @@ final class MusicStore: ObservableObject {
         saveConnectedPlaylists()
     }
 
-    func matchAndPlay(_ externalTrack: ExternalTrack) async {
-        statusMessage = "Searching open match for \(externalTrack.title)..."
+    func playExternalPlaylist(_ playlist: ExternalPlaylist, startingAt index: Int = 0) async {
+        guard !playlist.tracks.isEmpty else { return }
+        activeExternalPlaylist = playlist
+        let validIndex = min(max(index, 0), playlist.tracks.count - 1)
+        activeExternalTrackIndex = validIndex
+        await resolveAndPlayExternalTrack(playlist.tracks[validIndex])
+    }
+
+    func matchAndPlay(_ externalTrack: ExternalTrack, in playlist: ExternalPlaylist? = nil) async {
+        if let playlist {
+            activeExternalPlaylist = playlist
+            activeExternalTrackIndex = playlist.tracks.firstIndex(where: { $0.id == externalTrack.id }) ?? 0
+        }
+        await resolveAndPlayExternalTrack(externalTrack)
+    }
+
+    private func resolveAndPlayExternalTrack(_ externalTrack: ExternalTrack, fallbackAttempt: Int = 0) async {
+        statusMessage = "Finding match for \(externalTrack.title)..."
         do {
             let query = "\(externalTrack.title) \(externalTrack.artist)"
             let page = try await searchService.search(query: query, page: 1)
             if let matched = page.tracks.first {
-                play(matched)
+                play(matched, isExternalTransition: true)
                 statusMessage = "Playing match for \(externalTrack.title)"
             } else {
-                statusMessage = "No open-license stream found for \(externalTrack.title)"
+                handleExternalPlaybackFallback(for: externalTrack, fallbackAttempt: fallbackAttempt)
             }
         } catch {
-            statusMessage = "Matching failed: \(error.localizedDescription)"
+            handleExternalPlaybackFallback(for: externalTrack, fallbackAttempt: fallbackAttempt)
+        }
+    }
+
+    private func handleExternalPlaybackFallback(for failedTrack: ExternalTrack, fallbackAttempt: Int) {
+        guard let playlist = activeExternalPlaylist, fallbackAttempt < playlist.tracks.count else {
+            statusMessage = "No open-license stream found for \(failedTrack.title)"
+            isPlaying = false
+            return
+        }
+        statusMessage = "No stream for \(failedTrack.title), trying next track..."
+        advanceExternalPlaylist(offset: 1, automatic: true, fallbackAttempt: fallbackAttempt + 1)
+    }
+
+    private func advanceExternalPlaylist(offset: Int, automatic: Bool, fallbackAttempt: Int = 0) {
+        guard let playlist = activeExternalPlaylist, !playlist.tracks.isEmpty else { return }
+        let count = playlist.tracks.count
+        let currentIndex = activeExternalTrackIndex ?? 0
+        let nextIndex: Int
+        if repeatMode == .one && automatic {
+            nextIndex = currentIndex
+        } else if repeatMode == .off && currentIndex + offset >= count {
+            isPlaying = false
+            statusMessage = "Playlist finished"
+            return
+        } else {
+            nextIndex = (currentIndex + offset % count + count) % count
+        }
+        activeExternalTrackIndex = nextIndex
+        let nextTrack = playlist.tracks[nextIndex]
+        Task {
+            await resolveAndPlayExternalTrack(nextTrack, fallbackAttempt: fallbackAttempt)
         }
     }
 
@@ -771,11 +864,13 @@ final class MusicStore: ObservableObject {
             librarySort = preferences.librarySort
             beyondIDSession = preferences.beyondIDSession
             searchProviderFilter = preferences.searchProviderFilter
+            repeatMode = preferences.repeatMode
         } catch {
             libraryFilter = .all
             librarySort = .recentlyAdded
             beyondIDSession = .signedOut
             searchProviderFilter = .all
+            repeatMode = .all
         }
     }
 
@@ -786,7 +881,8 @@ final class MusicStore: ObservableObject {
                 libraryFilter: libraryFilter,
                 librarySort: librarySort,
                 beyondIDSession: beyondIDSession,
-                searchProviderFilter: searchProviderFilter
+                searchProviderFilter: searchProviderFilter,
+                repeatMode: repeatMode
             )
             let data = try JSONEncoder().encode(preferences)
             try data.write(to: preferencesURL, options: [.atomic])
@@ -816,14 +912,25 @@ final class MusicStore: ObservableObject {
 
     private func queueNeighbor(offset: Int) -> MusicTrack? {
         let queue = playQueue.isEmpty ? playableTracks(from: tracks) : playQueue
-        guard queue.count > 1,
-              let currentTrack,
-              let index = queue.firstIndex(where: { $0.id == currentTrack.id }) else {
+        guard !queue.isEmpty, let currentTrack else {
             return nil
         }
-        let nextIndex = index + offset
-        guard queue.indices.contains(nextIndex) else { return nil }
-        return queue[nextIndex]
+        guard let index = queue.firstIndex(where: { $0.id == currentTrack.id }) else {
+            return queue.first
+        }
+
+        switch repeatMode {
+        case .one:
+            return currentTrack
+        case .all:
+            let count = queue.count
+            let nextIndex = (index + offset % count + count) % count
+            return queue[nextIndex]
+        case .off:
+            let nextIndex = index + offset
+            guard queue.indices.contains(nextIndex) else { return nil }
+            return queue[nextIndex]
+        }
     }
 
     private func uniqueStoredFileName(for proposedName: String) -> String {
