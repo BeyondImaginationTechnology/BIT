@@ -16,15 +16,19 @@ function log_activity(PDO $pdo, ?int $user_id, string $action): void {
     }
 }
 
-function csrf_token(): string {
-    if (empty($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+if (!function_exists('csrf_token')) {
+    function csrf_token(): string {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return (string)$_SESSION['csrf_token'];
     }
-    return (string)$_SESSION['csrf_token'];
 }
 
-function verify_csrf_token(?string $token): bool {
-    return is_string($token) && hash_equals(csrf_token(), $token);
+if (!function_exists('verify_csrf_token')) {
+    function verify_csrf_token(?string $token): bool {
+        return is_string($token) && hash_equals(csrf_token(), $token);
+    }
 }
 
 function beyond_rate_limit_client_ip(): string {
