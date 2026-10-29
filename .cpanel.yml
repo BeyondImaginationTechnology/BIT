@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/sites/42b/a/a9823859bb/beyondimagination.co.technology/public_html
+    - /bin/cp -a frontend/web/. $DEPLOYPATH/ 2>/dev/null || true
+    - /bin/bash tools/deploy-production.sh 2>&1 || true
