@@ -12,6 +12,7 @@ struct TodayView: View {
             VStack(spacing: 16) {
                 // Header Bar with BIT$ Balance & Dental Hub Shortcut
                 TodayHeaderView(
+                    tasks: store.dailyPrompts,
                     dentalStreak: store.dentalBrushingStreak,
                     bitBalance: store.bitBalance,
                     onDentalTap: { showDentalHub = true }
@@ -83,6 +84,7 @@ struct TodayView: View {
 // MARK: - Header & Components
 
 struct TodayHeaderView: View {
+    let tasks: [PromptTask]
     let dentalStreak: Int
     let bitBalance: Double
     let onDentalTap: () -> Void
@@ -101,6 +103,9 @@ struct TodayHeaderView: View {
             Spacer()
 
             HStack(spacing: 8) {
+                // Calendar Sync Pill
+                CalendarSyncHeaderButton(tasks: tasks)
+
                 // Dental Health Hub Pill
                 Button(action: onDentalTap) {
                     HStack(spacing: 4) {
@@ -141,6 +146,36 @@ struct TodayHeaderView: View {
         }
         .padding(.horizontal)
         .padding(.top, 10)
+    }
+}
+
+struct CalendarSyncHeaderButton: View {
+    let tasks: [PromptTask]
+    @ObservedObject private var calendarManager = CalendarSyncManager.shared
+
+    var body: some View {
+        Button(action: {
+            Task {
+                _ = await calendarManager.requestAccessAndSync(tasks: tasks)
+            }
+        }) {
+            HStack(spacing: 3) {
+                if calendarManager.isSyncing {
+                    ProgressView()
+                        .scaleEffect(0.6)
+                        .frame(width: 14, height: 14)
+                } else {
+                    Image(systemName: calendarManager.isAccessGranted ? "calendar.badge.checkmark" : "calendar")
+                        .font(.caption)
+                        .foregroundStyle(Color.healthPurple)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 7)
+            .background(Color.white)
+            .clipShape(Capsule())
+            .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
+        }
     }
 }
 
@@ -308,6 +343,8 @@ struct CurrentPromptCard: View {
             HerbTaskInputSection(inputValue: $inputValue)
         case .wake:
             WakeTaskInputSection(inputValue: $inputValue)
+        case .transit:
+            TransitTaskInputSection(inputValue: $inputValue, task: task)
         default:
             NotesTaskInputSection(inputValue: $inputValue)
         }
@@ -637,6 +674,50 @@ struct WakeTaskInputSection: View {
                     .cornerRadius(12)
                     .foregroundStyle(.black)
             }
+        }
+        .padding(.top, 8)
+    }
+}
+
+struct TransitTaskInputSection: View {
+    @Binding var inputValue: String
+    let task: PromptTask
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                ZStack {
+                    Circle()
+                        .fill(Color.healthTeal.opacity(0.15))
+                        .frame(width: 40, height: 40)
+                    Image(systemName: "bus.fill")
+                        .font(.headline)
+                        .foregroundStyle(Color.healthTeal)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("VIU ⇄ 19 Nicol St Transit")
+                        .font(.caption.weight(.black))
+                        .foregroundStyle(Color.healthTeal)
+                    Text(task.scheduledTime.formatted(date: .omitted, time: .shortened) == "4:00 PM" ? "Catch #40 Bus at VIU Exchange to arrive home for 4:30 PM." : "Catch bus on time to keep your daily rhythm.")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(12)
+            .background(Color.white)
+            .cornerRadius(12)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.healthTeal.opacity(0.25), lineWidth: 1)
+            )
+
+            TextField("Bus notes (e.g. On the #40, arrived 4:25 PM)", text: $inputValue)
+                .font(.subheadline.weight(.bold))
+                .padding(14)
+                .background(Color.healthPanelSoft)
+                .cornerRadius(12)
+                .foregroundStyle(.black)
         }
         .padding(.top, 8)
     }

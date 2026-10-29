@@ -12,6 +12,7 @@ struct SettingsView: View {
                 ActiveProfileCard()
                 WalletRewardsSection()
                 DentalHealthSection()
+                AppleCalendarSettingsSection()
                 ScheduleManagementSection(showingResetAlert: $showingResetAlert)
                 DataPrivacySection(showingDeleteAlert: $showingDeleteAlert)
                 AppInfoSection()
@@ -211,6 +212,92 @@ struct DentalHealthSection: View {
             .padding(.horizontal)
             .sheet(isPresented: $showDentalHub) {
                 DentalHealthHubView()
+            }
+        }
+    }
+}
+
+struct AppleCalendarSettingsSection: View {
+    @EnvironmentObject private var store: HealthStore
+    @ObservedObject private var calendarManager = CalendarSyncManager.shared
+    @State private var showingAlert: Bool = false
+    @State private var alertMessage: String = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("APPLE CALENDAR & ALARMS")
+                .font(.caption.weight(.black))
+                .foregroundStyle(Color.healthTeal)
+                .padding(.horizontal)
+
+            VStack(spacing: 12) {
+                Toggle("Auto-Sync Daily Schedule to Calendar", isOn: $calendarManager.autoSyncEnabled)
+                    .font(.subheadline.weight(.bold))
+
+                Divider()
+
+                Button(action: {
+                    Task {
+                        let res = await calendarManager.requestAccessAndSync(tasks: store.dailyPrompts)
+                        alertMessage = res.message
+                        showingAlert = true
+                    }
+                }) {
+                    HStack {
+                        Image(systemName: "calendar.badge.clock")
+                            .font(.title3)
+                            .foregroundStyle(Color.healthTeal)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Sync All 32 Milestones to Calendar")
+                                .font(.subheadline.weight(.black))
+                                .foregroundStyle(.black)
+                            Text("Includes 5:45 AM alarm, 3:45/4:00 PM VIU bus alerts, and 5:00 PM dinner")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer()
+
+                        if calendarManager.isSyncing {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.black)
+                        }
+                    }
+                }
+                .disabled(calendarManager.isSyncing)
+
+                Divider()
+
+                ShareLink(item: calendarManager.generateICS(tasks: store.dailyPrompts)) {
+                    HStack {
+                        Image(systemName: "square.and.arrow.up")
+                            .foregroundStyle(Color.healthPurple)
+                        Text("Export iCalendar (.ics) File")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.black)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.black)
+                    }
+                }
+            }
+            .padding(16)
+            .background(Color.white)
+            .cornerRadius(16)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color.black.opacity(0.15), lineWidth: 1)
+            )
+            .padding(.horizontal)
+            .alert("Calendar Sync", isPresented: $showingAlert) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(alertMessage)
             }
         }
     }

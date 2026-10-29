@@ -54,6 +54,12 @@
 	<string>Beyond Health uses the camera for dental health tracking, water bottle scanning, AR height tracking, and meal logging.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Beyond Health saves dental health reference photos and dentist reports to your photo library.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Beyond Health integrates with your Apple Calendar to schedule your 32 daily health milestones and sound alarms.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Beyond Health creates a dedicated 'Beyond Health' calendar with alarms for your 32 daily milestones so you never miss an alarm on iOS.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Beyond Health adds your daily schedule milestones and alarms to your Apple Calendar.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

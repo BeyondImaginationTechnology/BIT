@@ -86,9 +86,9 @@ final class HealthStore: ObservableObject {
                 ("13:00", "VIU Deep Focus Coding #2", "Afternoon software development & BIT features", .focus),
                 ("14:15", "Afternoon Hydration Boost", "Drink from 32 oz Gatorade bottle (+0.01 BIT$)", .water),
                 ("15:00", "Code Review & Focus Sprint", "Final coding session & test validation", .focus),
-                ("15:45", "Code Commit & Pack Up", "Git push commits, review logs & pack bag", .focus),
-                ("16:00", "Catch Bus Home", "Transit from VIU back to 19 Nicol St", .transit),
-                ("16:30", "Afternoon Smoke Break", "Track herb (grams) & transition home", .herb),
+                ("15:45", "Pack Up & Head to VIU Bus Loop", "Wrap up code, pack bag & walk to VIU Transit Exchange for the 4:00 bus", .focus),
+                ("16:00", "Catch #40 Bus Home (VIU → Nicol St)", "Board #40 bus at VIU Exchange; arrives ~4:20-4:25 to make it home for 4:30", .transit),
+                ("16:30", "Arrive Home & Decompress", "Back at 19 Nicol St. Hydrate with 32 oz Gatorade bottle & prep for dinner at 5", .herb),
                 ("17:00", "Dinner at 5 & Evening Fuel", "Evening dinner meal & nutrition at 5:00 PM", .meal),
                 ("17:45", "Post-Dinner Walk & Digestion", "Fresh air evening stroll & relaxation", .custom),
                 ("18:15", "Beyond TV & Chill", "Beyond TV entertainment, media & downtime", .custom),
@@ -120,9 +120,18 @@ final class HealthStore: ObservableObject {
 
             dailyPrompts = newTasks
             scheduleTaskNotifications()
+            syncCalendarIfEnabled()
         }
 
         updatePromptStates()
+    }
+
+    func syncCalendarIfEnabled() {
+        Task { @MainActor in
+            if CalendarSyncManager.shared.autoSyncEnabled && CalendarSyncManager.shared.isAccessGranted {
+                _ = await CalendarSyncManager.shared.requestAccessAndSync(tasks: self.dailyPrompts)
+            }
+        }
     }
 
     func scheduleTaskNotifications() {
@@ -136,7 +145,7 @@ final class HealthStore: ObservableObject {
                 let content = UNMutableNotificationContent()
                 content.title = task.title
                 content.body = task.subtitle
-                content.sound = task.type == .wake ? UNNotificationSound.defaultCritical : UNNotificationSound.default
+                content.sound = UNNotificationSound.default
                 content.userInfo = ["taskId": task.id.uuidString, "taskType": task.type.rawValue]
 
                 let triggerDate = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: task.scheduledTime)
