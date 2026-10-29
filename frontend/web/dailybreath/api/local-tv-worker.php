@@ -35,7 +35,9 @@ $voiceLocale=['en'=>'en-US','he'=>'he-IL','ar'=>'ar-SA'][$profile['locale']]??''
 $voice=$voiceLocale===''?'':($tradition==='bible'?studio_character_voice('chris',$voiceLocale):studio_narration_voice('elevenlabs',$voiceLocale));
 if($voice===''){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'A dedicated ElevenLabs voice is required for this stream. Configure Chris for English Bible narration and language-matched voices for Tanakh and Quran.']);exit;}
 $audio=dailybreath_audio_for_script($pdo,$date,$tradition,$profile['locale'],$script);
-if(!is_array($audio)||trim((string)($audio['voice_id']??''))!==$voice){
+$audioPath=is_array($audio)?parse_url((string)($audio['audio_url']??''),PHP_URL_PATH):'';
+$audioExists=is_string($audioPath)&&$audioPath!==''&&(is_file(dirname(__DIR__,2).rawurldecode($audioPath))||(!empty($_SERVER['DOCUMENT_ROOT'])&&is_file(rtrim((string)$_SERVER['DOCUMENT_ROOT'],'/\\').rawurldecode($audioPath))));
+if(!is_array($audio)||!$audioExists||trim((string)($audio['voice_id']??''))!==$voice){
   try{
     $generated=studio_narration_generate($script,$voiceLocale,'elevenlabs',$voice);
     $stored=studio_store_mp3((string)$generated['audio_content'],'daily-breath',$date,$voiceLocale,$script."\n".$voice);
