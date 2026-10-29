@@ -447,7 +447,7 @@ html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-w
 @media(max-width:560px){body.home-page>.top{display:none}.footer a{display:flex;align-items:center;min-height:44px;margin:0}.footer h4{margin-bottom:8px}}
 .site-header{position:relative;z-index:30;min-height:76px;width:calc(100% - 32px);max-width:none;margin:auto;box-sizing:border-box}@media(min-width:1081px){.site-header .nav{gap:8px!important;display:flex!important;align-items:center!important}}
 .nav-dropdown,.vps-dropdown{position:relative;display:inline-flex;align-items:center}
-/* Clean transparent nav links matching the header background (not buttons) */
+/* Clean transparent nav links with vibrant brand-colored underlines */
 .nav-dropdown .nav-trigger,
 .vps-dropdown .vps-nav-link,
 .site-header .nav > a:not(.primary) {
@@ -457,18 +457,18 @@ html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-w
   background: transparent !important;
   color: #ffffff !important;
   border: 0 !important;
-  border-bottom: 0 !important;
+  border-bottom: 2.5px solid transparent !important;
   outline: 0 !important;
   box-shadow: none !important;
   font-weight: 750 !important;
   font-size: 13.5px !important;
-  border-radius: 8px !important;
-  padding: 6px 10px !important;
+  border-radius: 6px 6px 2px 2px !important;
+  padding: 6px 10px 4px 10px !important;
   text-decoration: none !important;
   white-space: nowrap !important;
   cursor: pointer !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
-  transition: opacity .18s ease, transform .18s ease, color .18s ease !important;
+  transition: opacity .18s ease, transform .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease !important;
   line-height: 1.2 !important;
 }
 .nav-dropdown:hover .nav-trigger,
@@ -480,13 +480,33 @@ html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-w
 .site-header .nav > a:not(.primary):hover,
 .site-header .nav > a:not(.primary):focus-visible {
   background: transparent !important;
-  border: 0 !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
   outline: 0 !important;
-  box-shadow: none !important;
   transform: translateY(-1px) !important;
   color: #fff3e0 !important;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 255, 255, 0.35) !important;
 }
+
+/* Color underlined primary navigation links */
+:is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="/academy/"] { border-bottom-color: #ffd16b !important; }
+:is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="/beyond-tv/"] { border-bottom-color: #f2469d !important; }
+:is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="/beyond-games/"] { border-bottom-color: #a855f7 !important; }
+:is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="host.beyondimagination"] { border-bottom-color: #86e9ca !important; }
+:is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="/ai/"] { border-bottom-color: #fbbf24 !important; }
+:is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="os.beyondimagination"] { border-bottom-color: #83a7ff !important; }
+:is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="/beyond-market/"] { border-bottom-color: #448cff !important; }
+:is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="release-notes.php"] { border-bottom-color: #51db78 !important; }
+
+:is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="/academy/"]:hover { box-shadow: 0 3px 8px rgba(255, 209, 107, 0.4) !important; }
+:is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="/beyond-tv/"]:hover { box-shadow: 0 3px 8px rgba(242, 70, 157, 0.4) !important; }
+:is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="/beyond-games/"]:hover { box-shadow: 0 3px 8px rgba(168, 85, 247, 0.4) !important; }
+:is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="host.beyondimagination"]:hover { box-shadow: 0 3px 8px rgba(134, 233, 202, 0.4) !important; }
+:is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="/ai/"]:hover { box-shadow: 0 3px 8px rgba(251, 191, 36, 0.4) !important; }
+:is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="os.beyondimagination"]:hover { box-shadow: 0 3px 8px rgba(131, 167, 255, 0.4) !important; }
+:is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="/beyond-market/"]:hover { box-shadow: 0 3px 8px rgba(68, 140, 255, 0.4) !important; }
+:is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="release-notes.php"]:hover { box-shadow: 0 3px 8px rgba(81, 219, 120, 0.4) !important; }
 .nav-arrow,.vps-dropdown-arrow{font-size:9px;line-height:1;display:inline-block;transition:transform .2s ease;opacity:.9;color:#fff!important}
 .nav-dropdown:hover .nav-arrow,.nav-dropdown:focus-within .nav-arrow,.vps-dropdown:hover .vps-dropdown-arrow,.vps-dropdown:focus-within .vps-dropdown-arrow{transform:rotate(180deg)}
 html[data-theme="light"] .nav-dropdown .nav-trigger,html[data-theme="light"] .vps-dropdown .vps-nav-link,html[data-theme="light"] .site-header .nav>a:not(.primary),html[data-theme="light"] .nav-arrow,html[data-theme="light"] .vps-dropdown-arrow{color:#171a2e!important;text-shadow:none!important}
@@ -826,8 +846,6 @@ html[data-theme="light"] .bg-particle-light {
           <!-- 8. What's New (Direct link, no dropdown) -->
           <a href="/release-notes.php">What’s New</a>
 
-          <!-- 9. Investors (Direct link, no dropdown) -->
-          <a href="/investors.php">Investors</a>
     </nav>
     <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="mobileNavigation" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
@@ -868,7 +886,6 @@ html[data-theme="light"] .bg-particle-light {
       <a href="/beyond-market/sell.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">💼 Creator Seller Portal</a>
 
       <a href="/release-notes.php">What’s New</a>
-      <a href="/investors.php">Investors</a>
     </nav>
     <a class="primary" href="/beyond-apps/">Open Beyond Apps</a>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;">

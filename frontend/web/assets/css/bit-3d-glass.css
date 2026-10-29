@@ -146,27 +146,38 @@ html[data-theme="fall"] .top.site-header .nav-trigger {
   font-size: 13.5px !important;
   font-weight: 750 !important;
   letter-spacing: -0.01em !important;
-  padding: 6px 10px !important;
-  border-radius: 8px !important;
+  padding: 6px 10px 4px 10px !important;
+  border-radius: 6px 6px 2px 2px !important;
   text-decoration: none !important;
   border: 0 !important;
-  border-bottom: none !important;
+  border-bottom: 2.5px solid transparent !important;
   box-shadow: none !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
   background: transparent !important;
   line-height: 1.2 !important;
-  transition: transform 0.18s ease, color 0.18s ease, text-shadow 0.18s ease !important;
+  transition: transform 0.18s ease, color 0.18s ease, text-shadow 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
 html[data-theme="fall"] .top.site-header .nav > a:not(.primary):hover,
 html[data-theme="fall"] .top.site-header .nav-trigger:hover {
   background: transparent !important;
-  border: 0 !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
   box-shadow: none !important;
   transform: translateY(-1px) !important;
   color: #fff3e0 !important;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 255, 255, 0.35) !important;
 }
+
+html[data-theme="fall"] :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .top.site-header .nav > a)[href*="/academy/"] { border-bottom-color: #ffd16b !important; }
+html[data-theme="fall"] :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .top.site-header .nav > a)[href*="/beyond-tv/"] { border-bottom-color: #f2469d !important; }
+html[data-theme="fall"] :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .top.site-header .nav > a)[href*="/beyond-games/"] { border-bottom-color: #a855f7 !important; }
+html[data-theme="fall"] :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .top.site-header .nav > a)[href*="host.beyondimagination"] { border-bottom-color: #86e9ca !important; }
+html[data-theme="fall"] :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .top.site-header .nav > a)[href*="/ai/"] { border-bottom-color: #fbbf24 !important; }
+html[data-theme="fall"] :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .top.site-header .nav > a)[href*="os.beyondimagination"] { border-bottom-color: #83a7ff !important; }
+html[data-theme="fall"] :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .top.site-header .nav > a)[href*="/beyond-market/"] { border-bottom-color: #448cff !important; }
+html[data-theme="fall"] :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .top.site-header .nav > a)[href*="release-notes.php"] { border-bottom-color: #51db78 !important; }
 
 .currency-picker {
   display: none !important;
