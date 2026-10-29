@@ -1,0 +1,27 @@
+{
+  "title": "Bear Skull and Pine",
+  "collection": "Wildwood Relics",
+  "collection_slug": "wildwood-relics",
+  "sequence": 70,
+  "season_drop": 70,
+  "season_total": 100,
+  "release_date": "2026-10-21",
+  "display_date": "Wednesday, October 21, 2026",
+  "description": "Weathered grizzly skull entwined with ponderosa pine cones and needle clusters.",
+  "style": "Botanical blackwork realism",
+  "placement": "Shoulder cap, forearm or calf",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Bear Skull and Pine stands for primordial endurance, deep hibernation and unstoppable wilderness strength.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

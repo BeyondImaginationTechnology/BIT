@@ -1,0 +1,27 @@
+{
+  "title": "Foxglove and Luna Moth",
+  "collection": "Wildwood Relics",
+  "collection_slug": "wildwood-relics",
+  "sequence": 69,
+  "season_drop": 69,
+  "season_total": 100,
+  "release_date": "2026-10-20",
+  "display_date": "Tuesday, October 20, 2026",
+  "description": "Flowing foxglove bell blossoms flanked by an open-winged luna moth with delicate eye spots.",
+  "style": "Botanical blackwork realism",
+  "placement": "Forearm, inner bicep or ribs",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Foxglove and Luna Moth celebrates the quiet grace and potent medicine found in wild forest clearings.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

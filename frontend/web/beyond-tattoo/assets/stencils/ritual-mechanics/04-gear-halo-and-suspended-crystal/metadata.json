@@ -1,0 +1,27 @@
+{
+  "title": "Gear Halo and Suspended Crystal",
+  "collection": "Ritual Mechanics",
+  "collection_slug": "ritual-mechanics",
+  "sequence": 59,
+  "season_drop": 59,
+  "season_total": 100,
+  "release_date": "2026-10-21",
+  "display_date": "Wednesday, October 21, 2026",
+  "description": "Concentric gear halo and clockwork wheel framing a suspended geometric quartz crystal.",
+  "style": "Industrial ornamental blackwork",
+  "placement": "Upper arm cap, calf or shoulder blade",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Gear Halo and Suspended Crystal is a sacred geometry study in energy transmission, clockwork rhythm and clarity.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

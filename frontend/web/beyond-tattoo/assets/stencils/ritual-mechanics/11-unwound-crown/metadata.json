@@ -1,0 +1,27 @@
+{
+  "title": "Unwound Crown",
+  "collection": "Ritual Mechanics",
+  "collection_slug": "ritual-mechanics",
+  "sequence": 66,
+  "season_drop": 66,
+  "season_total": 100,
+  "release_date": "2026-10-28",
+  "display_date": "Wednesday, October 28, 2026",
+  "description": "Spiked iron monarch crown made of interlocking escapement teeth and broken mainspring ribbons.",
+  "style": "Industrial ornamental blackwork",
+  "placement": "Forearm, chest center or thigh",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Unwound Crown concludes Ritual Mechanics with the liberation of sovereignty from unyielding mechanical clockwork.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

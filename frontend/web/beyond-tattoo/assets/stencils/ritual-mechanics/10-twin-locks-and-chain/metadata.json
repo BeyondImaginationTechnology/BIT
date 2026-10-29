@@ -1,0 +1,27 @@
+{
+  "title": "Twin Locks and Chain",
+  "collection": "Ritual Mechanics",
+  "collection_slug": "ritual-mechanics",
+  "sequence": 65,
+  "season_drop": 65,
+  "season_total": 100,
+  "release_date": "2026-10-27",
+  "display_date": "Tuesday, October 27, 2026",
+  "description": "Interlocking ornamental heavy brass padlocks entwined with heavy forged anchor chains.",
+  "style": "Industrial ornamental blackwork",
+  "placement": "Wrist wrap, forearm or collarbone",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Twin Locks and Chain signifies mutual loyalty, unbreakable alliances and shared secrets.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

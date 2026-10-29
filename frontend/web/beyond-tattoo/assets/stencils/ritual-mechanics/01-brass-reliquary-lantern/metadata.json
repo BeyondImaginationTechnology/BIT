@@ -1,0 +1,27 @@
+{
+  "title": "Brass Reliquary Lantern",
+  "collection": "Ritual Mechanics",
+  "collection_slug": "ritual-mechanics",
+  "sequence": 56,
+  "season_drop": 56,
+  "season_total": 100,
+  "release_date": "2026-10-18",
+  "display_date": "Sunday, October 18, 2026",
+  "description": "Engraved brass reliquary lantern with filigree vents, mechanical gears, and hanging pendant chains.",
+  "style": "Industrial ornamental blackwork",
+  "placement": "Outer forearm, bicep or calf",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Brass Reliquary Lantern opens Season 2 Ritual Mechanics as an emblem of contained illumination, structural craft and mechanical devotion.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

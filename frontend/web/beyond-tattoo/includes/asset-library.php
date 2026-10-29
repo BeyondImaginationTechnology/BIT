@@ -35,19 +35,41 @@ function bt_asset_library(): array
     foreach (bt_season_one_drops() as $drop) {
         $seasonOneNumbers[$drop['collection_slug'] . ':' . $drop['collection_index']] = $drop['sequence'];
     }
+    $seasonTwoNumbers = [];
+    foreach (bt_season_two_drops() as $drop) {
+        $seasonTwoNumbers[$drop['collection_slug'] . ':' . $drop['collection_index']] = $drop['sequence'];
+    }
     $today = (new DateTimeImmutable('today', new DateTimeZone('America/Vancouver')))->format('Y-m-d');
     $styleDefaults = [
         'divine-realism' => 'Black-and-grey realism',
         'beyond-ancient' => 'Engraving realism',
         'japanese-legends' => 'Japanese-inspired flow',
-          'dark-realism' => 'Dark realism',
-         'beyond-studio-originals' => 'Gothic illustrative blackwork',
-         'beyond-studio-japanese' => 'Japanese-inspired blackwork',
-      ];
+        'dark-realism' => 'Dark realism',
+        'beyond-studio-originals' => 'Gothic illustrative blackwork',
+        'beyond-studio-japanese' => 'Japanese-inspired blackwork',
+        'ritual-mechanics' => 'Industrial ornamental blackwork',
+        'wildwood-relics' => 'Botanical blackwork realism',
+        'astral-cartography' => 'Celestial engraving and fine line',
+        'tidebound-legends' => 'Maritime illustrative blackwork',
+    ];
     foreach (bt_library_collections() as $collectionSlug => $collection) {
         foreach ($collection['stencils'] as $collectionIndex => [$title, $releaseDate]) {
             $sequence++;
-            $seasonDrop = $seasonOneNumbers[$collectionSlug . ':' . $collectionIndex] ?? null;
+            $seasonOneDrop = $seasonOneNumbers[$collectionSlug . ':' . $collectionIndex] ?? null;
+            $seasonTwoDrop = $seasonTwoNumbers[$collectionSlug . ':' . $collectionIndex] ?? null;
+            if ($seasonOneDrop !== null) {
+                $seasonDrop = $seasonOneDrop;
+                $seasonTotal = 55;
+                $program = 'season-one';
+            } elseif ($seasonTwoDrop !== null) {
+                $seasonDrop = $seasonTwoDrop;
+                $seasonTotal = 100;
+                $program = 'season-two';
+            } else {
+                $seasonDrop = null;
+                $seasonTotal = null;
+                $program = ($collectionSlug === 'season-one-opening' ? 'bonus' : 'studio');
+            }
             $folderName = sprintf('%02d-%s', $collectionIndex + 1, bt_asset_library_slug($title));
             $uploadedFolder = 'uploads/stencil-library/' . $collectionSlug . '/' . $folderName;
             $bundledFolder = 'assets/stencils/' . $collectionSlug . '/' . $folderName;
@@ -82,8 +104,8 @@ function bt_asset_library(): array
                 'title' => $title,
                 'sequence' => $sequence,
                 'season_drop' => $seasonDrop,
-                'season_total' => $seasonDrop === null ? null : 55,
-                'program' => $seasonDrop !== null ? 'season-one' : ($collectionSlug === 'season-one-opening' ? 'bonus' : 'studio'),
+                'season_total' => $seasonTotal,
+                'program' => $program,
                 'collection' => $collection['name'],
                 'collection_slug' => $collectionSlug,
                 'collection_description' => $collection['description'],

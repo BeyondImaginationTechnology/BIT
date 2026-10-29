@@ -1,0 +1,27 @@
+{
+  "title": "Iron Key and Thorned Heart",
+  "collection": "Ritual Mechanics",
+  "collection_slug": "ritual-mechanics",
+  "sequence": 58,
+  "season_drop": 58,
+  "season_total": 100,
+  "release_date": "2026-10-20",
+  "display_date": "Tuesday, October 20, 2026",
+  "description": "Heavy forged iron skeleton key piercing a mechanical heart bound with industrial thorn wire.",
+  "style": "Industrial ornamental blackwork",
+  "placement": "Upper chest, inner forearm or calf",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Iron Key and Thorned Heart symbolizes guarded resolve, inviolable inner truth and unbreakable mechanical bonds.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

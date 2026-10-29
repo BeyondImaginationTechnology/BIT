@@ -1,0 +1,27 @@
+{
+  "title": "Mushroom Shrine",
+  "collection": "Wildwood Relics",
+  "collection_slug": "wildwood-relics",
+  "sequence": 73,
+  "season_drop": 73,
+  "season_total": 100,
+  "release_date": "2026-10-24",
+  "display_date": "Saturday, October 24, 2026",
+  "description": "Tiered chanterelle and amanita fungi rising from a mossy stone altar with wild ivy.",
+  "style": "Botanical blackwork realism",
+  "placement": "Inner forearm, ribs or calf",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Mushroom Shrine pays homage to the hidden underground network that sustains all living forests.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Thorn-Wrapped Piston Rose",
+  "collection": "Ritual Mechanics",
+  "collection_slug": "ritual-mechanics",
+  "sequence": 63,
+  "season_drop": 63,
+  "season_total": 100,
+  "release_date": "2026-10-25",
+  "display_date": "Sunday, October 25, 2026",
+  "description": "Mechanical steam piston blooming into interlocking sheet-metal rose petals with barbed wire stems.",
+  "style": "Industrial ornamental blackwork",
+  "placement": "Forearm, calf or shoulder",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Thorn-Wrapped Piston Rose signifies growth nurtured through disciplined mechanical endurance.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

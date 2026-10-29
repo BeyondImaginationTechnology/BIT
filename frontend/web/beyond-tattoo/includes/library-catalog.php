@@ -87,6 +87,79 @@ function bt_library_collections(): array
                 ['Smithsonian Tattoo Flash Sheet F', '2026-09-24'],
             ],
         ],
+        'ritual-mechanics' => [
+            'name' => 'Ritual Mechanics', 'count' => 11, 'dates' => 'Oct 18–28, 2026',
+            'image' => 'assets/stencils/ritual-mechanics/01-brass-reliquary-lantern/preview-watermarked.png',
+            'description' => 'Industrial ornamental blackwork: reliquaries, gear halos, clockwork wings and alchemical mechanisms.',
+            'stencils' => [
+                ['Brass Reliquary Lantern', '2026-10-18'],
+                ['Mechanical Moth', '2026-10-19'],
+                ['Iron Key and Thorned Heart', '2026-10-20'],
+                ['Gear Halo and Suspended Crystal', '2026-10-21'],
+                ['Alchemist Flask and Smoke', '2026-10-22'],
+                ['Ornamental Bell Mechanism', '2026-10-23'],
+                ['Caged Compass', '2026-10-24'],
+                ['Thorn-Wrapped Piston Rose', '2026-10-25'],
+                ['Mask of Silence', '2026-10-26'],
+                ['Twin Locks and Chain', '2026-10-27'],
+                ['Unwound Crown', '2026-10-28'],
+            ],
+        ],
+        'wildwood-relics' => [
+            'name' => 'Wildwood Relics', 'count' => 11, 'dates' => 'Oct 18–28, 2026',
+            'image' => 'assets/stencils/wildwood-relics/01-stag-fern-and-crescent-branch/preview-watermarked.png',
+            'description' => 'Botanical blackwork realism: woodland flora, animal skulls, crescent branches and sacred natural relics.',
+            'stencils' => [
+                ['Stag, Fern and Crescent Branch', '2026-10-18'],
+                ['Owl Carrying a Moon Seed', '2026-10-19'],
+                ['Foxglove and Luna Moth', '2026-10-20'],
+                ['Bear Skull and Pine', '2026-10-21'],
+                ['Heron and Reeds', '2026-10-22'],
+                ['Snake and Acorn', '2026-10-23'],
+                ['Mushroom Shrine', '2026-10-24'],
+                ['Hare and Bramble', '2026-10-25'],
+                ['Raven on Birch', '2026-10-26'],
+                ['Beetle and Sunflower', '2026-10-27'],
+                ['Wolf, Mountain and Wild Herbs', '2026-10-28'],
+            ],
+        ],
+        'astral-cartography' => [
+            'name' => 'Astral Cartography', 'count' => 11, 'dates' => 'Oct 18–28, 2026',
+            'image' => 'assets/stencils/astral-cartography/01-eclipse-compass/preview-watermarked.png',
+            'description' => 'Celestial engraving and fine line: star maps, astrolabes, orbit geometry and cosmic navigation symbols.',
+            'stencils' => [
+                ['Eclipse Compass', '2026-10-18'],
+                ['Lunar Map and Phases', '2026-10-19'],
+                ['Hand Holding a Star Atlas', '2026-10-20'],
+                ['Comet Ceremonial Dagger', '2026-10-21'],
+                ['Orbiting Eye', '2026-10-22'],
+                ['Original Zodiac Wheel', '2026-10-23'],
+                ['Meteor Shrine', '2026-10-24'],
+                ['Ringed Planet Chart', '2026-10-25'],
+                ['Solar Flare Mask', '2026-10-26'],
+                ['Constellation Anchor', '2026-10-27'],
+                ['Astral Doorway', '2026-10-28'],
+            ],
+        ],
+        'tidebound-legends' => [
+            'name' => 'Tidebound Legends', 'count' => 12, 'dates' => 'Oct 18–29, 2026',
+            'image' => 'assets/stencils/tidebound-legends/01-lighthouse-in-a-storm/preview-watermarked.png',
+            'description' => 'Maritime illustrative blackwork: nautical relics, mythical sea leviathans, compass roses and stormy tides.',
+            'stencils' => [
+                ['Lighthouse in a Storm', '2026-10-18'],
+                ['Ship Wheel and Kelp', '2026-10-19'],
+                ['Jellyfish Lantern', '2026-10-20'],
+                ['Whale Tail and Waves', '2026-10-21'],
+                ['Octopus Compass', '2026-10-22'],
+                ['Original Siren Silhouette', '2026-10-23'],
+                ['Armored Seahorse', '2026-10-24'],
+                ['Anchor and Thorned Rope', '2026-10-25'],
+                ['Barnacled Diving Helmet', '2026-10-26'],
+                ['Moon Tide Shell', '2026-10-27'],
+                ['Original Deep-Sea Guardian', '2026-10-28'],
+                ['Abyssal Leviathan & Astrolabe', '2026-10-29'],
+            ],
+        ],
     ];
 }
 
@@ -95,7 +168,7 @@ function bt_season_one_drops(): array
 {
     $drops = [];
     foreach (bt_library_collections() as $collectionSlug => $collection) {
-        if (in_array($collectionSlug, ['beyond-studio-originals', 'beyond-studio-japanese', 'public-domain-flash-archive'], true)) break;
+        if (in_array($collectionSlug, ['beyond-studio-originals', 'beyond-studio-japanese', 'public-domain-flash-archive', 'ritual-mechanics', 'wildwood-relics', 'astral-cartography', 'tidebound-legends'], true)) break;
         foreach ($collection['stencils'] as $collectionIndex => [$title, $releaseDate]) {
             $drops[] = [
                 'sequence' => count($drops) + 1,
@@ -108,6 +181,30 @@ function bt_season_one_drops(): array
         }
     }
     if (count($drops) !== 55) throw new RuntimeException('Season One schedule must contain exactly 55 numbered drops.');
+    return $drops;
+}
+
+/** Season Two schedule covers numbered drops 56 through 100 across 4 collections. */
+function bt_season_two_drops(): array
+{
+    $drops = [];
+    $seasonTwoSlugs = ['ritual-mechanics', 'wildwood-relics', 'astral-cartography', 'tidebound-legends'];
+    $allCollections = bt_library_collections();
+    foreach ($seasonTwoSlugs as $collectionSlug) {
+        if (!isset($allCollections[$collectionSlug])) continue;
+        $collection = $allCollections[$collectionSlug];
+        foreach ($collection['stencils'] as $collectionIndex => [$title, $releaseDate]) {
+            $drops[] = [
+                'sequence' => 56 + count($drops),
+                'title' => $title,
+                'release_date' => $releaseDate,
+                'collection' => $collection['name'],
+                'collection_slug' => $collectionSlug,
+                'collection_index' => $collectionIndex,
+            ];
+        }
+    }
+    if (count($drops) !== 45) throw new RuntimeException('Season Two schedule must contain exactly 45 numbered drops (56–100).');
     return $drops;
 }
 

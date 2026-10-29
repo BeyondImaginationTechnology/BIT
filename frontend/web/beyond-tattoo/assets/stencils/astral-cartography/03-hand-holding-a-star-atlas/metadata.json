@@ -1,0 +1,27 @@
+{
+  "title": "Hand Holding a Star Atlas",
+  "collection": "Astral Cartography",
+  "collection_slug": "astral-cartography",
+  "sequence": 80,
+  "season_drop": 80,
+  "season_total": 100,
+  "release_date": "2026-10-20",
+  "display_date": "Tuesday, October 20, 2026",
+  "description": "Engraved celestial hand cradling an open astrolabe star atlas with radiant constellation lines.",
+  "style": "Celestial engraving and fine line",
+  "placement": "Forearm, bicep or ribs",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Hand Holding a Star Atlas represents our innate agency in charting our own destiny across the stars.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

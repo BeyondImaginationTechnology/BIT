@@ -1,0 +1,27 @@
+{
+  "title": "Astral Doorway",
+  "collection": "Astral Cartography",
+  "collection_slug": "astral-cartography",
+  "sequence": 88,
+  "season_drop": 88,
+  "season_total": 100,
+  "release_date": "2026-10-28",
+  "display_date": "Wednesday, October 28, 2026",
+  "description": "Classical stone arch portal opening into a deep starfield vortex with orbiting celestial bodies.",
+  "style": "Celestial engraving and fine line",
+  "placement": "Forearm, thigh or back panel",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Astral Doorway concludes Astral Cartography as the gateway into the boundless unknown.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

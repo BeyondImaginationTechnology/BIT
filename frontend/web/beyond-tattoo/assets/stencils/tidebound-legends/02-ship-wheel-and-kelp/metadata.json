@@ -1,0 +1,27 @@
+{
+  "title": "Ship Wheel and Kelp",
+  "collection": "Tidebound Legends",
+  "collection_slug": "tidebound-legends",
+  "sequence": 90,
+  "season_drop": 90,
+  "season_total": 100,
+  "release_date": "2026-10-19",
+  "display_date": "Monday, October 19, 2026",
+  "description": "Aged brass-and-teak ship helm entwined with swirling Pacific bull kelp fronds.",
+  "style": "Maritime illustrative blackwork",
+  "placement": "Forearm, shoulder cap or chest",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Ship Wheel and Kelp represents taking the helm through turbulent, unfamiliar waters.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

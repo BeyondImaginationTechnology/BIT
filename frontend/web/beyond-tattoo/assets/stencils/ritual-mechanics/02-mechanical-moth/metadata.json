@@ -1,0 +1,27 @@
+{
+  "title": "Mechanical Moth",
+  "collection": "Ritual Mechanics",
+  "collection_slug": "ritual-mechanics",
+  "sequence": 57,
+  "season_drop": 57,
+  "season_total": 100,
+  "release_date": "2026-10-19",
+  "display_date": "Monday, October 19, 2026",
+  "description": "Articulated mechanical moth with clockwork gear wings, damascene engraving, and antennae dials.",
+  "style": "Industrial ornamental blackwork",
+  "placement": "Sternum, upper back or forearm",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Mechanical Moth represents metamorphosis engineered through mechanical precision and delicate wing escapements.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}
