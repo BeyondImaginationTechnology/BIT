@@ -90,9 +90,13 @@ private struct PresetChip: View {
         } label: {
             Text(title)
                 .font(.caption.weight(.semibold))
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(Color.musicPanelSoft, in: Capsule())
+                .background(
+                    Capsule()
+                        .fill(Color.musicPanelSoft)
+                        .overlay(Capsule().stroke(Color.white.opacity(0.1), lineWidth: 1))
+                )
                 .foregroundStyle(.white)
         }
         .buttonStyle(.plain)
@@ -108,27 +112,34 @@ private struct ConnectedPlaylistCard: View {
         MusicPanel {
             HStack(spacing: 14) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(playlist.platform == "Spotify" ? Color.green.opacity(0.2) : Color.pink.opacity(0.2))
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(playlist.platform == "Spotify" ? Color.green.opacity(0.18) : Color.pink.opacity(0.18))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(playlist.platform == "Spotify" ? Color.green.opacity(0.35) : Color.pink.opacity(0.35), lineWidth: 1)
+                        )
                     if let thumb = playlist.thumbnailURL {
                         AsyncImage(url: thumb) { img in
                             img.resizable().scaledToFill()
                         } placeholder: {
                             Image(systemName: "music.note.list")
-                                .font(.title)
+                                .font(.title2)
+                                .foregroundStyle(playlist.platform == "Spotify" ? .green : .pink)
                         }
                     } else {
                         Image(systemName: "music.note.list")
-                            .font(.title)
+                            .font(.title2)
+                            .foregroundStyle(playlist.platform == "Spotify" ? .green : .pink)
                     }
                 }
                 .frame(width: 58, height: 58)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text(playlist.platform.uppercased())
                             .font(.caption2.weight(.black))
+                            .tracking(1.2)
                             .foregroundStyle(playlist.platform == "Spotify" ? .green : .pink)
                         Spacer()
                         Button {

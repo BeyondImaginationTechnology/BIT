@@ -118,12 +118,25 @@ struct ListenView: View {
 }
 
 private struct NowPlayingArtwork: View {
+    @EnvironmentObject private var store: MusicStore
     let track: MusicTrack?
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(.linearGradient(colors: [.musicPanelSoft, .musicAqua.opacity(0.28)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [Color.musicPanelSoft, Color.musicAqua.opacity(0.18)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .stroke(store.isPlaying ? Color.musicAqua.opacity(0.4) : Color.white.opacity(0.1), lineWidth: 1.5)
+                )
+                .shadow(color: store.isPlaying ? Color.musicAqua.opacity(0.2) : Color.clear, radius: 12)
+
             if let artworkURL = track?.artworkURL {
                 AsyncImage(url: artworkURL) { image in
                     image
@@ -139,9 +152,23 @@ private struct NowPlayingArtwork: View {
                     .font(.largeTitle.bold())
                     .foregroundStyle(Color.musicAqua)
             }
+
+            if store.isPlaying {
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        AnimatedEqualizer(color: Color.musicAqua)
+                            .scaleEffect(0.7)
+                            .padding(6)
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .padding(8)
+                    }
+                }
+            }
         }
         .frame(width: 112, height: 112)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 
@@ -153,6 +180,7 @@ private struct ListenMetric: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: systemImage)
+                .font(.subheadline)
                 .foregroundStyle(Color.musicAqua)
             Text(value)
                 .font(.headline.bold())
@@ -164,7 +192,14 @@ private struct ListenMetric: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.musicPanelSoft, in: RoundedRectangle(cornerRadius: 8))
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.musicPanelSoft.opacity(0.8))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                )
+        )
     }
 }
 
@@ -181,24 +216,44 @@ private struct PlaylistRow: View {
                 emptyMessage: "Imported and downloaded files will appear here automatically."
             )
         } label: {
-            MusicPanel {
-                HStack(spacing: 12) {
+            HStack(spacing: 14) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.musicAqua.opacity(0.12))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .stroke(Color.musicAqua.opacity(0.25), lineWidth: 1)
+                        )
                     Image(systemName: playlist.systemImage)
-                        .font(.title2)
+                        .font(.title3.weight(.bold))
                         .foregroundStyle(Color.musicAqua)
-                        .frame(width: 40)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(playlist.title)
-                            .font(.headline)
-                        Text(playlist.subtitle)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right")
+                }
+                .frame(width: 48, height: 48)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(playlist.title)
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                    Text(playlist.subtitle)
+                        .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.bold())
+                    .foregroundStyle(.secondary.opacity(0.6))
             }
+            .padding(14)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.musicPanel.opacity(0.9))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(Color.musicBorder, lineWidth: 1)
+                    )
+            )
         }
         .buttonStyle(.plain)
     }

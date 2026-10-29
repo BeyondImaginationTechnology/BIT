@@ -158,14 +158,22 @@ private struct MoodButton: View {
 
     var body: some View {
         Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
             store.selectedMood = mood
         } label: {
             Text(title)
                 .font(.caption.bold())
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(store.selectedMood == mood ? Color.musicAqua : Color.musicPanelSoft, in: Capsule())
-                .foregroundStyle(store.selectedMood == mood ? Color.musicBackground : .primary)
+                .background(
+                    Capsule()
+                        .fill(store.selectedMood == mood ? Color.musicAqua : Color.musicPanelSoft)
+                        .overlay(
+                            Capsule()
+                                .stroke(store.selectedMood == mood ? Color.musicAqua : Color.white.opacity(0.08), lineWidth: 1)
+                        )
+                )
+                .foregroundStyle(store.selectedMood == mood ? Color.black : Color.white)
         }
         .buttonStyle(.plain)
     }
@@ -227,79 +235,125 @@ struct TrackRow: View {
     var showsSource = false
     @State private var showingRemoveConfirmation = false
 
+    private var isCurrentTrack: Bool {
+        store.currentTrack?.id == track.id
+    }
+
     var body: some View {
-        MusicPanel {
-            HStack(spacing: 12) {
-                Button {
-                    if store.currentTrack?.id == track.id {
-                        store.togglePlayback()
+        HStack(spacing: 12) {
+            // Artwork / Play trigger
+            Button {
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                if isCurrentTrack {
+                    store.togglePlayback()
+                } else {
+                    store.play(track, in: queue)
+                }
+            } label: {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color.musicPanelSoft)
+
+                    if let artworkURL = track.artworkURL {
+                        AsyncImage(url: artworkURL) { img in
+                            img.resizable().scaledToFill()
+                        } placeholder: {
+                            Image(systemName: "music.note")
+                                .font(.subheadline.bold())
+                                .foregroundStyle(Color.musicAqua)
+                        }
                     } else {
-                        store.play(track, in: queue)
-                    }
-                } label: {
-                    Image(systemName: store.currentTrack?.id == track.id && store.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.title)
-                        .foregroundStyle(Color.musicAqua)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Play \(track.title)")
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(track.title)
-                        .font(.headline)
-                        .lineLimit(1)
-                    Text("\(track.displayArtist) · \(track.displayAlbum)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    if store.isAvailableOffline(track) {
-                        Text(store.localDetailText(for: track))
-                            .font(.caption2.bold())
+                        Image(systemName: "music.note")
+                            .font(.subheadline.bold())
                             .foregroundStyle(Color.musicAqua)
-                            .lineLimit(1)
                     }
-                    if showsSource {
-                        Text(track.provenanceText)
-                            .font(.caption2)
-                            .foregroundStyle(Color.musicGold)
-                            .lineLimit(1)
+
+                    if isCurrentTrack && store.isPlaying {
+                        Color.black.opacity(0.4)
+                        AnimatedEqualizer(color: Color.musicAqua)
+                            .scaleEffect(0.65)
+                    } else {
+                        Color.black.opacity(0.2)
+                        Image(systemName: isCurrentTrack ? "pause.fill" : "play.fill")
+                            .font(.caption.bold())
+                            .foregroundStyle(.white)
                     }
                 }
+                .frame(width: 46, height: 46)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Play \(track.title)")
 
-                Spacer()
+            VStack(alignment: .leading, spacing: 3) {
+                Text(track.title)
+                    .font(.headline)
+                    .foregroundStyle(isCurrentTrack ? Color.musicAqua : .white)
+                    .lineLimit(1)
 
-                VStack(alignment: .trailing, spacing: 8) {
-                    Text(track.durationText)
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                    HStack(spacing: 12) {
-                        Button {
-                            store.toggleFavorite(track)
+                Text("\(track.displayArtist) · \(track.displayAlbum)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+
+                if store.isAvailableOffline(track) {
+                    Text(store.localDetailText(for: track))
+                        .font(.caption2.bold())
+                        .foregroundStyle(Color.musicAqua)
+                        .lineLimit(1)
+                }
+                if showsSource {
+                    Text(track.provenanceText)
+                        .font(.caption2)
+                        .foregroundStyle(Color.musicGold)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer()
+
+            VStack(alignment: .trailing, spacing: 8) {
+                Text(track.durationText)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                HStack(spacing: 12) {
+                    Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        store.toggleFavorite(track)
+                    } label: {
+                        Image(systemName: track.isFavorite ? "heart.fill" : "heart")
+                            .font(.title3)
+                            .foregroundStyle(track.isFavorite ? Color.musicRose : .secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(track.isFavorite ? "Remove favorite" : "Save favorite")
+
+                    if store.isAvailableOffline(track) {
+                        Button(role: .destructive) {
+                            showingRemoveConfirmation = true
                         } label: {
-                            Image(systemName: track.isFavorite ? "heart.fill" : "heart")
+                            Image(systemName: "trash")
                                 .font(.title3)
-                                .foregroundStyle(track.isFavorite ? Color.musicRose : .secondary)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(track.isFavorite ? "Remove favorite" : "Save favorite")
-
-                        if store.isAvailableOffline(track) {
-                            Button(role: .destructive) {
-                                showingRemoveConfirmation = true
-                            } label: {
-                                Image(systemName: "trash")
-                                    .font(.title3)
-                            }
-                            .buttonStyle(.plain)
-                            .foregroundStyle(.red)
-                            .accessibilityLabel("Remove \(track.title) from device")
-                        }
-
-                        DownloadButton(track: track)
+                        .foregroundStyle(.red)
+                        .accessibilityLabel("Remove \(track.title) from device")
                     }
+
+                    DownloadButton(track: track)
                 }
             }
         }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.musicPanel.opacity(0.92))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(isCurrentTrack ? Color.musicAqua.opacity(0.4) : Color.musicBorder, lineWidth: 1)
+                )
+                .shadow(color: isCurrentTrack ? Color.musicAqua.opacity(0.12) : Color.black.opacity(0.2), radius: 8)
+        )
         .confirmationDialog(
             "Remove this song from your device?",
             isPresented: $showingRemoveConfirmation,

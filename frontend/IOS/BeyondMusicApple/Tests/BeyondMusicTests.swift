@@ -44,4 +44,12 @@ final class BeyondMusicTests: XCTestCase {
         XCTAssertEqual(RepeatMode.one.systemImage, "repeat.1")
         XCTAssertEqual(RepeatMode.off.systemImage, "repeat")
     }
+
+    func testPlaybackTimeTextFormatting() {
+        XCTAssertEqual((0.0).playbackTimeText, "0:00")
+        XCTAssertEqual((45.0).playbackTimeText, "0:45")
+        XCTAssertEqual((75.0).playbackTimeText, "1:15")
+        XCTAssertEqual((360.0).playbackTimeText, "6:00")
+        XCTAssertEqual((-5.0).playbackTimeText, "0:00")
+    }
 }

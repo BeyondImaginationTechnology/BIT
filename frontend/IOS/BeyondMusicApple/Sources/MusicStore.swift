@@ -22,6 +22,9 @@ final class MusicStore: ObservableObject {
     @Published private(set) var isConnectingPlaylist = false
     @Published private(set) var activeExternalPlaylist: ExternalPlaylist?
     @Published private(set) var activeExternalTrackIndex: Int?
+    @Published private(set) var playbackProgress: Double = 0.0
+    @Published private(set) var currentTimeSeconds: Double = 0.0
+    @Published private(set) var currentDurationSeconds: Double = 0.0
     @Published var repeatMode: RepeatMode = .all {
         didSet { savePreferences() }
     }
@@ -60,6 +63,17 @@ final class MusicStore: ObservableObject {
         }
         player.onRemotePrevious = { [weak self] in
             self?.playPrevious()
+        }
+        player.onTimeUpdate = { [weak self] current, duration in
+            guard let self else { return }
+            self.currentTimeSeconds = current
+            let dur = duration > 0 ? duration : Double(self.currentTrack?.durationSeconds ?? 0)
+            self.currentDurationSeconds = dur
+            if dur > 0 {
+                self.playbackProgress = min(max(current / dur, 0.0), 1.0)
+            } else {
+                self.playbackProgress = 0.0
+            }
         }
         loadPreferences()
         loadLibrary()
@@ -330,6 +344,19 @@ final class MusicStore: ObservableObject {
         case .one: repeatMode = .off
         case .off: repeatMode = .all
         }
+    }
+
+    func seek(to seconds: Double) {
+        player.seek(to: seconds)
+        currentTimeSeconds = seconds
+        if currentDurationSeconds > 0 {
+            playbackProgress = min(max(seconds / currentDurationSeconds, 0.0), 1.0)
+        }
+    }
+
+    func seekRelative(seconds: Double) {
+        let target = max(0, min(currentTimeSeconds + seconds, currentDurationSeconds > 0 ? currentDurationSeconds : 3600))
+        seek(to: target)
     }
 
     func download(_ track: MusicTrack) async {

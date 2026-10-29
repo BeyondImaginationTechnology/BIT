@@ -95,6 +95,10 @@ struct MusicTrack: Identifiable, Hashable, Codable {
         return "\(durationSeconds / 60):\(String(format: "%02d", durationSeconds % 60))"
     }
 
+    var durationDouble: Double {
+        Double(durationSeconds ?? 0)
+    }
+
     var downloadFileName: String {
         let preferredExtension = downloadURL?.pathExtension.isEmpty == false ? downloadURL?.pathExtension : "mp3"
         return "\(id).\(preferredExtension ?? "mp3")"
@@ -379,5 +383,15 @@ enum MusicProviderFilter: String, CaseIterable, Identifiable, Codable, Hashable 
         case .internetArchive:
             track.providerName == "Internet Archive"
         }
+    }
+}
+
+extension Double {
+    var playbackTimeText: String {
+        guard self.isFinite && !self.isNaN && self >= 0 else { return "0:00" }
+        let totalSeconds = Int(self.rounded())
+        let minutes = totalSeconds / 60
+        let seconds = totalSeconds % 60
+        return "\(minutes):\(String(format: "%02d", seconds))"
     }
 }

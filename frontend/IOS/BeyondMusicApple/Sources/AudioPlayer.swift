@@ -9,9 +9,11 @@ final class AudioPlayer: NSObject {
     private var currentURL: URL?
     private var endObserver: NSObjectProtocol?
     private var failureObserver: NSObjectProtocol?
+    private var timeObserverToken: Any?
     private var isConfigured = false
 
     var onPlaybackFinished: (() -> Void)?
+    var onTimeUpdate: ((_ current: Double, _ duration: Double) -> Void)?
     var onRemotePlay: (() -> Void)?
     var onRemotePause: (() -> Void)?
     var onRemoteNext: (() -> Void)?
@@ -144,8 +146,15 @@ final class AudioPlayer: NSObject {
         }
 
         player.replaceCurrentItem(with: item)
+        setupTimeObserver()
         player.play()
         updateNowPlaying(title: title, artist: artist, durationSeconds: durationSeconds, isPlaying: true)
+    }
+
+    func seek(to seconds: Double) {
+        let time = CMTime(seconds: max(0, seconds), preferredTimescale: 600)
+        player.seek(to: time)
+        updateNowPlayingPlaybackRate(player.timeControlStatus == .playing ? 1.0 : 0.0)
     }
 
     func pause() {
@@ -161,6 +170,20 @@ final class AudioPlayer: NSObject {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }
 
+    private func setupTimeObserver() {
+        if let timeObserverToken {
+            player.removeTimeObserver(timeObserverToken)
+            self.timeObserverToken = nil
+        }
+        let interval = CMTime(seconds: 0.5, preferredTimescale: 600)
+        timeObserverToken = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
+            guard let self else { return }
+            let cur = time.seconds
+            let dur = self.player.currentItem?.duration.seconds ?? 0
+            self.onTimeUpdate?(cur.isFinite && !cur.isNaN ? cur : 0, dur.isFinite && !dur.isNaN ? dur : 0)
+        }
+    }
+
     private func removeObservers() {
         if let endObserver {
             NotificationCenter.default.removeObserver(endObserver)
@@ -169,6 +192,10 @@ final class AudioPlayer: NSObject {
         if let failureObserver {
             NotificationCenter.default.removeObserver(failureObserver)
             self.failureObserver = nil
+        }
+        if let timeObserverToken {
+            player.removeTimeObserver(timeObserverToken)
+            self.timeObserverToken = nil
         }
     }
 
