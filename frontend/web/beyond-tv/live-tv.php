@@ -22,13 +22,13 @@ $currentHour = (int)(new DateTimeImmutable('now', $timezone))->format('G');
 <!doctype html>
 <html lang="en">
 <head>
-<script>(function(){try{const t=localStorage.getItem("beyond-tv-theme");document.documentElement.dataset.tvTheme=["dark","light","sunset"].includes(t)?t:"sunset"}catch(e){document.documentElement.dataset.tvTheme="sunset"}})();</script>
+<script>(function(){try{const t=localStorage.getItem("beyond-tv-theme");document.documentElement.dataset.tvTheme=["dark","light","sunset"].includes(t)?t:"dark"}catch(e){document.documentElement.dataset.tvTheme="dark"}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#401532">
+<meta name="theme-color" content="#070914">
 <title>Full <?=count($channels)?>-Channel Guide | Beyond TV</title>
 <meta name="description" content="Browse Beyond TV live schedules and upcoming channel programming previews.">
-<link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.0.6">
+<link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.0.7">
 </head>
 <body class="tv-app">
 <div class="ambient-orb ambient-orb-one"></div><div class="ambient-orb ambient-orb-two"></div>

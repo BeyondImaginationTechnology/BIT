@@ -19,7 +19,7 @@ $isSafety = str_ends_with($currentTvPath, '/source-safety.php');
       <?php if ($signedIn): ?><a href="/beyond-tv/browse.php?list=mine">My List</a><?php endif; ?>
     </nav>
     <div class="nav-actions">
-      <button class="icon-btn btv-theme-toggle" type="button" data-tv-theme-toggle aria-label="Change theme" title="Change theme">🌅</button>
+      <button class="icon-btn btv-theme-toggle" type="button" data-tv-theme-toggle aria-label="Current theme Dark. Switch to Sunset" title="Theme: Dark · Next: Sunset">🌙</button>
       <a class="icon-btn" href="/beyond-tv/browse.php" aria-label="Search channels">⌕</a>
       <?php if (!$signedIn): ?><a class="tv-signin" href="/beyond-id/auth/login.php?return=/beyond-tv/">Sign in</a><?php endif; ?>
       <button class="menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
