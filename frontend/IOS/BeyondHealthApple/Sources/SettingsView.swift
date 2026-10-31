@@ -11,6 +11,7 @@ struct SettingsView: View {
                 SettingsHeader()
                 ActiveProfileCard()
                 WalletRewardsSection()
+                StepTrackerSettingsSection()
                 DentalHealthSection()
                 AppleCalendarSettingsSection()
                 ScheduleManagementSection(showingResetAlert: $showingResetAlert)
@@ -152,6 +153,65 @@ struct WalletRewardsSection: View {
                     .stroke(Color.healthTeal.opacity(0.3), lineWidth: 1)
             )
             .padding(.horizontal)
+        }
+    }
+}
+
+struct StepTrackerSettingsSection: View {
+    @ObservedObject private var stepManager = StepTrackerManager.shared
+    @State private var showStepDetail: Bool = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("IPHONE STEP TRACKER (NO WATCH)")
+                .font(.caption.weight(.black))
+                .foregroundStyle(Color.healthTeal)
+                .padding(.horizontal)
+
+            Button(action: {
+                showStepDetail = true
+            }) {
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle()
+                            .fill(Color.healthTeal.opacity(0.15))
+                            .frame(width: 44, height: 44)
+                        Image(systemName: "figure.walk")
+                            .font(.title3)
+                            .foregroundStyle(Color.healthTeal)
+                    }
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack {
+                            Text("Daily Steps & Movement Hub")
+                                .font(.subheadline.weight(.black))
+                                .foregroundStyle(.black)
+                            Spacer()
+                            Text("\(stepManager.todaySteps) steps")
+                                .font(.caption.weight(.black))
+                                .foregroundStyle(Color.healthTeal)
+                        }
+                        Text("Goal: \(stepManager.dailyStepGoal) · iPhone CoreMotion pedometer · No Apple Watch required")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.black)
+                }
+                .padding(16)
+                .background(Color.white)
+                .cornerRadius(16)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.black.opacity(0.15), lineWidth: 1)
+                )
+            }
+            .padding(.horizontal)
+            .sheet(isPresented: $showStepDetail) {
+                StepTrackerDetailView()
+            }
         }
     }
 }

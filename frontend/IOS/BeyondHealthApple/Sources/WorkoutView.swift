@@ -7,6 +7,7 @@ struct WorkoutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 WorkoutHeader()
+                WorkoutStepBanner()
                 RecommendedWorkoutCard()
                 MovementRoutinesList()
                 Spacer(minLength: 40)
@@ -178,6 +179,64 @@ struct MovementRoutinesList: View {
                 )
                 .padding(.horizontal)
             }
+        }
+    }
+}
+
+struct WorkoutStepBanner: View {
+    @ObservedObject private var stepManager = StepTrackerManager.shared
+    @State private var showStepDetail: Bool = false
+
+    var body: some View {
+        Button(action: {
+            showStepDetail = true
+        }) {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(Color.healthTeal.opacity(0.15))
+                        .frame(width: 48, height: 48)
+                    Image(systemName: "figure.walk")
+                        .font(.title3)
+                        .foregroundStyle(Color.healthTeal)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text("\(stepManager.todaySteps) Steps Today")
+                            .font(.headline.weight(.black))
+                            .foregroundStyle(.black)
+                        Spacer()
+                        Text("\(Int(stepManager.goalProgress * 100))% of goal")
+                            .font(.caption2.weight(.black))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.healthTeal.opacity(0.15))
+                            .foregroundStyle(Color.healthTeal)
+                            .clipShape(Capsule())
+                    }
+
+                    Text("iPhone pedometer · \(String(format: "%.1f", stepManager.todayDistanceMiles)) mi · \(stepManager.todayCaloriesEstimated) kcal · No Watch Needed")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.black)
+            }
+            .padding(16)
+            .background(Color.white)
+            .cornerRadius(16)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color.black.opacity(0.12), lineWidth: 1)
+            )
+        }
+        .padding(.horizontal)
+        .buttonStyle(.plain)
+        .sheet(isPresented: $showStepDetail) {
+            StepTrackerDetailView()
         }
     }
 }

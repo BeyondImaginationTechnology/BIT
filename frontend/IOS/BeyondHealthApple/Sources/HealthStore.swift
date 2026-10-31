@@ -194,9 +194,7 @@ final class HealthStore: ObservableObject {
             }
         }
 
-        persist()
-    }
-
+        StepTrackerManager.shared.checkMilestoneRewards(healthStore: self)
         persist()
     }
 

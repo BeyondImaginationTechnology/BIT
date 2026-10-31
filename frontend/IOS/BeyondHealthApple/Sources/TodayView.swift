@@ -2,7 +2,9 @@ import SwiftUI
 
 struct TodayView: View {
     @EnvironmentObject private var store: HealthStore
+    @ObservedObject private var stepManager = StepTrackerManager.shared
     @State private var showDentalHub: Bool = false
+    @State private var showStepTracker: Bool = false
 
     // Timer to update prompt states every minute
     let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
@@ -10,11 +12,13 @@ struct TodayView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                // Header Bar with BIT$ Balance & Dental Hub Shortcut
+                // Header Bar with BIT$ Balance, Steps & Dental Hub Shortcut
                 TodayHeaderView(
                     tasks: store.dailyPrompts,
+                    steps: stepManager.todaySteps,
                     dentalStreak: store.dentalBrushingStreak,
                     bitBalance: store.bitBalance,
+                    onStepTap: { showStepTracker = true },
                     onDentalTap: { showDentalHub = true }
                 )
 
@@ -25,6 +29,18 @@ struct TodayView: View {
                         selectedID: $store.selectedMemberID
                     )
                 }
+
+                // iPhone Pedometer Step Tracker Card (No Watch Required)
+                TodayStepCounterCard(
+                    steps: stepManager.todaySteps,
+                    goal: stepManager.dailyStepGoal,
+                    progress: stepManager.goalProgress,
+                    miles: stepManager.todayDistanceMiles,
+                    calories: stepManager.todayCaloriesEstimated,
+                    isTrackingLive: stepManager.isTrackingLive,
+                    onTap: { showStepTracker = true }
+                )
+                .padding(.horizontal)
 
                 // Current Action / Next Action Prompts
                 let currentTasks = store.dailyPrompts.filter { $0.state == .current }
@@ -74,9 +90,13 @@ struct TodayView: View {
         .navigationBarHidden(true)
         .onReceive(timer) { _ in
             store.updatePromptStates()
+            stepManager.fetchTodaySteps()
         }
         .sheet(isPresented: $showDentalHub) {
             DentalHealthHubView()
+        }
+        .sheet(isPresented: $showStepTracker) {
+            StepTrackerDetailView()
         }
     }
 }
@@ -85,8 +105,10 @@ struct TodayView: View {
 
 struct TodayHeaderView: View {
     let tasks: [PromptTask]
+    let steps: Int
     let dentalStreak: Int
     let bitBalance: Double
+    let onStepTap: () -> Void
     let onDentalTap: () -> Void
 
     var body: some View {
@@ -105,6 +127,23 @@ struct TodayHeaderView: View {
             HStack(spacing: 8) {
                 // Calendar Sync Pill
                 CalendarSyncHeaderButton(tasks: tasks)
+
+                // Step Tracker Pill (iPhone Motion Sensor)
+                Button(action: onStepTap) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "figure.walk")
+                            .font(.caption)
+                            .foregroundStyle(Color.healthTeal)
+                        Text(steps >= 1000 ? String(format: "%.1fk", Double(steps) / 1000.0) : "\(steps)")
+                            .font(.caption.weight(.black))
+                            .foregroundStyle(.black)
+                    }
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 7)
+                    .background(Color.white)
+                    .clipShape(Capsule())
+                    .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
+                }
 
                 // Dental Health Hub Pill
                 Button(action: onDentalTap) {
@@ -146,6 +185,123 @@ struct TodayHeaderView: View {
         }
         .padding(.horizontal)
         .padding(.top, 10)
+    }
+}
+
+// MARK: - Today Step Counter Card (No Watch Required)
+
+struct TodayStepCounterCard: View {
+    let steps: Int
+    let goal: Int
+    let progress: Double
+    let miles: Double
+    let calories: Int
+    let isTrackingLive: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HealthPanel {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        HStack(spacing: 6) {
+                            Image(systemName: "figure.walk")
+                                .font(.caption.weight(.black))
+                                .foregroundStyle(Color.healthTeal)
+                            Text("IPHONE STEP TRACKER")
+                                .font(.caption2.weight(.black))
+                                .foregroundStyle(Color.healthTeal)
+                        }
+
+                        Spacer()
+
+                        HStack(spacing: 4) {
+                            Circle()
+                                .fill(isTrackingLive ? Color.green : Color.orange)
+                                .frame(width: 6, height: 6)
+                            Text("No Watch Needed")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.healthPanelSoft)
+                        .clipShape(Capsule())
+                    }
+
+                    HStack(alignment: .bottom) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text("\(steps)")
+                                    .font(.system(size: 32, weight: .black, design: .rounded))
+                                    .foregroundStyle(.black)
+                                Text("/ \(goal) steps")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+
+                        Spacer()
+
+                        Text("\(Int(progress * 100))%")
+                            .font(.headline.weight(.black))
+                            .foregroundStyle(Color.healthTeal)
+                    }
+
+                    // Progress Bar
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(Color.healthPanelSoft)
+                                .frame(height: 10)
+
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color.healthTeal, Color.healthPurple],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                )
+                                .frame(width: max(geo.size.width * CGFloat(min(progress, 1.0)), 6), height: 10)
+                        }
+                    }
+                    .frame(height: 10)
+
+                    // Stats summary
+                    HStack {
+                        HStack(spacing: 4) {
+                            Image(systemName: "map.fill")
+                                .font(.caption2)
+                                .foregroundStyle(Color.healthTeal)
+                            Text("\(String(format: "%.2f", miles)) mi")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.black)
+                        }
+                        Spacer()
+                        HStack(spacing: 4) {
+                            Image(systemName: "flame.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
+                            Text("\(calories) kcal")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.black)
+                        }
+                        Spacer()
+                        HStack(spacing: 3) {
+                            Text("View History")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(Color.healthTeal)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 8, weight: .heavy))
+                                .foregroundStyle(Color.healthTeal)
+                        }
+                    }
+                    .padding(.top, 2)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 }
 
