@@ -12,6 +12,7 @@ struct SettingsView: View {
                 ActiveProfileCard()
                 WalletRewardsSection()
                 StepTrackerSettingsSection()
+                ClinicalCareSettingsSection()
                 DentalHealthSection()
                 AppleCalendarSettingsSection()
                 ScheduleManagementSection(showingResetAlert: $showingResetAlert)
@@ -211,6 +212,65 @@ struct StepTrackerSettingsSection: View {
             .padding(.horizontal)
             .sheet(isPresented: $showStepDetail) {
                 StepTrackerDetailView()
+            }
+        }
+    }
+}
+
+struct ClinicalCareSettingsSection: View {
+    @EnvironmentObject private var store: HealthStore
+    @State private var showClinicalCareHub: Bool = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("CLINICAL CARE, DOCTOR & OPTOMETRY")
+                .font(.caption.weight(.black))
+                .foregroundStyle(Color.healthPurple)
+                .padding(.horizontal)
+
+            Button(action: {
+                showClinicalCareHub = true
+            }) {
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle()
+                            .fill(Color.healthPurple.opacity(0.15))
+                            .frame(width: 44, height: 44)
+                        Image(systemName: "stethoscope")
+                            .font(.title3)
+                            .foregroundStyle(Color.healthPurple)
+                    }
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack {
+                            Text("Doctor, Optometrist & Dentist Hub")
+                                .font(.subheadline.weight(.black))
+                                .foregroundStyle(.black)
+                            Spacer()
+                            Text("\(store.clinicalReadinessScore)% Ready")
+                                .font(.caption.weight(.black))
+                                .foregroundStyle(Color.healthPurple)
+                        }
+                        Text("1-page clinical dossier export · BC Health Connect · Glasses prescription · Nanaimo UPCC")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.black)
+                }
+                .padding(16)
+                .background(Color.white)
+                .cornerRadius(16)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.black.opacity(0.15), lineWidth: 1)
+                )
+            }
+            .padding(.horizontal)
+            .sheet(isPresented: $showClinicalCareHub) {
+                ClinicalCareHubView()
             }
         }
     }

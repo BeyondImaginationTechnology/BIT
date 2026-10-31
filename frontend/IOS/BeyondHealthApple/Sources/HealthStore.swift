@@ -16,6 +16,9 @@ final class HealthStore: ObservableObject {
     @Published private(set) var checkins: [DailyCheckin] = []
     @Published var waterByDay: [String: [String: WaterLogState]] = [:] // key: YYYY-MM-DD -> [memberID: WaterLogState]
     @Published var dentalRecords: [DentalRecord] = []
+    @Published var visionPrescriptions: [VisionPrescription] = []
+    @Published var clinicalAppointments: [ClinicalAppointment] = []
+    @Published var practitionerQuestions: [DoctorQuestion] = []
 
     @Published var selectedMemberID: String = ""
     @Published var selectedDate: Date = Calendar.current.startOfDay(for: .now)
@@ -406,6 +409,76 @@ final class HealthStore: ObservableObject {
         return streak
     }
 
+    // MARK: - Clinical, Optometry & Dental Care
+
+    var clinicalReadinessScore: Int {
+        var score = 0
+        if !members.isEmpty { score += 15 }
+        if StepTrackerManager.shared.todaySteps > 1000 { score += 20 }
+        if !dentalRecords.isEmpty { score += 15 }
+        let waterCount = dailyPrompts.filter { $0.type == .water && $0.state == .completed }.count
+        if waterCount > 0 { score += 15 }
+        if !visionPrescriptions.isEmpty { score += 15 }
+        if !practitionerQuestions.isEmpty { score += 10 }
+        if CalendarSyncManager.shared.isAccessGranted { score += 10 }
+        return min(score, 100)
+    }
+
+    func saveVisionPrescription(_ prescription: VisionPrescription) {
+        if let idx = visionPrescriptions.firstIndex(where: { $0.id == prescription.id }) {
+            visionPrescriptions[idx] = prescription
+        } else {
+            visionPrescriptions.insert(prescription, at: 0)
+        }
+        persist()
+    }
+
+    func deleteVisionPrescription(_ id: UUID) {
+        visionPrescriptions.removeAll { $0.id == id }
+        persist()
+    }
+
+    func saveClinicalAppointment(_ appointment: ClinicalAppointment) {
+        if let idx = clinicalAppointments.firstIndex(where: { $0.id == appointment.id }) {
+            clinicalAppointments[idx] = appointment
+        } else {
+            clinicalAppointments.insert(appointment, at: 0)
+        }
+        persist()
+    }
+
+    func toggleAppointment(_ id: UUID) {
+        if let idx = clinicalAppointments.firstIndex(where: { $0.id == id }) {
+            clinicalAppointments[idx].isCompleted.toggle()
+            persist()
+        }
+    }
+
+    func deleteAppointment(_ id: UUID) {
+        clinicalAppointments.removeAll { $0.id == id }
+        persist()
+    }
+
+    func addPractitionerQuestion(text: String, type: PractitionerType) {
+        let clean = text.trimmingCharacters(in: .whitespaces)
+        guard !clean.isEmpty else { return }
+        let q = DoctorQuestion(practitionerType: type, question: clean)
+        practitionerQuestions.append(q)
+        persist()
+    }
+
+    func togglePractitionerQuestion(_ id: UUID) {
+        if let idx = practitionerQuestions.firstIndex(where: { $0.id == id }) {
+            practitionerQuestions[idx].isDiscussed.toggle()
+            persist()
+        }
+    }
+
+    func deletePractitionerQuestion(_ id: UUID) {
+        practitionerQuestions.removeAll { $0.id == id }
+        persist()
+    }
+
     private struct StorageContainer: Codable {
         var hasCompletedOnboarding: Bool?
         var members: [FamilyMember]
@@ -413,6 +486,9 @@ final class HealthStore: ObservableObject {
         var dailyPrompts: [PromptTask]?
         var bitBalance: Double?
         var dentalRecords: [DentalRecord]?
+        var visionPrescriptions: [VisionPrescription]?
+        var clinicalAppointments: [ClinicalAppointment]?
+        var practitionerQuestions: [DoctorQuestion]?
     }
 
     private var storageFileURL: URL {
@@ -428,7 +504,10 @@ final class HealthStore: ObservableObject {
             entries: entries,
             dailyPrompts: dailyPrompts,
             bitBalance: bitBalance,
-            dentalRecords: dentalRecords
+            dentalRecords: dentalRecords,
+            visionPrescriptions: visionPrescriptions,
+            clinicalAppointments: clinicalAppointments,
+            practitionerQuestions: practitionerQuestions
         )
         do {
             let data = try JSONEncoder().encode(container)
@@ -447,6 +526,9 @@ final class HealthStore: ObservableObject {
             dailyPrompts = []
             bitBalance = 0.0
             dentalRecords = []
+            visionPrescriptions = []
+            clinicalAppointments = []
+            practitionerQuestions = []
             return
         }
         do {
@@ -457,6 +539,9 @@ final class HealthStore: ObservableObject {
             dailyPrompts = container.dailyPrompts ?? []
             bitBalance = container.bitBalance ?? 0.0
             dentalRecords = container.dentalRecords ?? []
+            visionPrescriptions = container.visionPrescriptions ?? []
+            clinicalAppointments = container.clinicalAppointments ?? []
+            practitionerQuestions = container.practitionerQuestions ?? []
             hasCompletedOnboarding = container.hasCompletedOnboarding ?? !members.isEmpty
         } catch {
             hasCompletedOnboarding = false
@@ -465,6 +550,9 @@ final class HealthStore: ObservableObject {
             dailyPrompts = []
             bitBalance = 0.0
             dentalRecords = []
+            visionPrescriptions = []
+            clinicalAppointments = []
+            practitionerQuestions = []
         }
     }
 
@@ -475,7 +563,10 @@ final class HealthStore: ObservableObject {
             entries: entries,
             dailyPrompts: dailyPrompts,
             bitBalance: bitBalance,
-            dentalRecords: dentalRecords
+            dentalRecords: dentalRecords,
+            visionPrescriptions: visionPrescriptions,
+            clinicalAppointments: clinicalAppointments,
+            practitionerQuestions: practitionerQuestions
         )
         guard let data = try? JSONEncoder().encode(container),
               let string = String(data: data, encoding: .utf8) else {
@@ -493,6 +584,9 @@ final class HealthStore: ObservableObject {
         dailyPrompts = []
         bitBalance = 0.0
         dentalRecords = []
+        visionPrescriptions = []
+        clinicalAppointments = []
+        practitionerQuestions = []
         workouts = HealthWorkoutCatalog.defaults
         hasCompletedOnboarding = false
         selectedMemberID = ""

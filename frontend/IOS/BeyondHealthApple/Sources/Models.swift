@@ -179,3 +179,54 @@ struct DentalRecord: Identifiable, Codable, Hashable {
     var mlKitConfidence: Double = 0.95
     var isVerified: Bool = true
 }
+
+// --- Clinical Care, Doctor, Optometrist & Dentist ---
+
+enum PractitionerType: String, CaseIterable, Codable, Hashable, Identifiable {
+    case familyDoctor = "Family Doctor"
+    case optometrist = "Optometrist & Glasses"
+    case dentist = "Dentist & Teeth"
+
+    var id: String { rawValue }
+
+    var systemImage: String {
+        switch self {
+        case .familyDoctor: "stethoscope"
+        case .optometrist: "eyeglasses"
+        case .dentist: "mouth.fill"
+        }
+    }
+}
+
+struct VisionPrescription: Identifiable, Codable, Hashable {
+    var id: UUID = UUID()
+    var date: Date = .now
+    var clinic: String = ""
+    var odSphere: String = "" // Right Eye Sphere
+    var odCylinder: String = "" // Right Eye Cylinder
+    var odAxis: String = "" // Right Eye Axis
+    var osSphere: String = "" // Left Eye Sphere
+    var osCylinder: String = "" // Left Eye Cylinder
+    var osAxis: String = "" // Left Eye Axis
+    var pupillaryDistance: String = "" // PD (mm)
+    var glassesType: String = "Blue-light / Screen & Daily"
+    var notes: String = ""
+}
+
+struct ClinicalAppointment: Identifiable, Codable, Hashable {
+    var id: UUID = UUID()
+    var type: PractitionerType
+    var clinicName: String
+    var practitionerName: String
+    var scheduledDate: Date
+    var notes: String
+    var isCompleted: Bool = false
+}
+
+struct DoctorQuestion: Identifiable, Codable, Hashable {
+    var id: UUID = UUID()
+    var date: Date = .now
+    var practitionerType: PractitionerType = .familyDoctor
+    var question: String
+    var isDiscussed: Bool = false
+}

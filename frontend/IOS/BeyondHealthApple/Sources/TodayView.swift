@@ -5,6 +5,7 @@ struct TodayView: View {
     @ObservedObject private var stepManager = StepTrackerManager.shared
     @State private var showDentalHub: Bool = false
     @State private var showStepTracker: Bool = false
+    @State private var showClinicalCareHub: Bool = false
 
     // Timer to update prompt states every minute
     let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
@@ -16,9 +17,11 @@ struct TodayView: View {
                 TodayHeaderView(
                     tasks: store.dailyPrompts,
                     steps: stepManager.todaySteps,
+                    readinessScore: store.clinicalReadinessScore,
                     dentalStreak: store.dentalBrushingStreak,
                     bitBalance: store.bitBalance,
                     onStepTap: { showStepTracker = true },
+                    onClinicalTap: { showClinicalCareHub = true },
                     onDentalTap: { showDentalHub = true }
                 )
 
@@ -29,6 +32,15 @@ struct TodayView: View {
                         selectedID: $store.selectedMemberID
                     )
                 }
+
+                // Doctor, Optometrist & Dentist Readiness Banner
+                DoctorReadinessTodayBanner(
+                    score: store.clinicalReadinessScore,
+                    hasVision: !store.visionPrescriptions.isEmpty,
+                    dentalStreak: store.dentalBrushingStreak,
+                    onTap: { showClinicalCareHub = true }
+                )
+                .padding(.horizontal)
 
                 // iPhone Pedometer Step Tracker Card (No Watch Required)
                 TodayStepCounterCard(
@@ -98,6 +110,9 @@ struct TodayView: View {
         .sheet(isPresented: $showStepTracker) {
             StepTrackerDetailView()
         }
+        .sheet(isPresented: $showClinicalCareHub) {
+            ClinicalCareHubView()
+        }
     }
 }
 
@@ -106,9 +121,11 @@ struct TodayView: View {
 struct TodayHeaderView: View {
     let tasks: [PromptTask]
     let steps: Int
+    let readinessScore: Int
     let dentalStreak: Int
     let bitBalance: Double
     let onStepTap: () -> Void
+    let onClinicalTap: () -> Void
     let onDentalTap: () -> Void
 
     var body: some View {
@@ -127,6 +144,23 @@ struct TodayHeaderView: View {
             HStack(spacing: 8) {
                 // Calendar Sync Pill
                 CalendarSyncHeaderButton(tasks: tasks)
+
+                // Doctor & Clinical Care Dossier Pill
+                Button(action: onClinicalTap) {
+                    HStack(spacing: 3) {
+                        Image(systemName: "stethoscope")
+                            .font(.caption)
+                            .foregroundStyle(Color.healthPurple)
+                        Text("\(readinessScore)%")
+                            .font(.caption.weight(.black))
+                            .foregroundStyle(.black)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 7)
+                    .background(Color.white)
+                    .clipShape(Capsule())
+                    .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
+                }
 
                 // Step Tracker Pill (iPhone Motion Sensor)
                 Button(action: onStepTap) {
@@ -185,6 +219,62 @@ struct TodayHeaderView: View {
         }
         .padding(.horizontal)
         .padding(.top, 10)
+    }
+}
+
+// MARK: - Doctor Readiness Banner
+
+struct DoctorReadinessTodayBanner: View {
+    let score: Int
+    let hasVision: Bool
+    let dentalStreak: Int
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle()
+                        .fill(Color.healthPurple.opacity(0.12))
+                        .frame(width: 44, height: 44)
+                    Image(systemName: "stethoscope")
+                        .font(.title3)
+                        .foregroundStyle(Color.healthPurple)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text("Clinical Dossier & Family Doctor")
+                            .font(.subheadline.weight(.black))
+                            .foregroundStyle(.black)
+                        Spacer()
+                        Text("\(score)% Ready")
+                            .font(.caption2.weight(.black))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.healthPurple.opacity(0.15))
+                            .foregroundStyle(Color.healthPurple)
+                            .clipShape(Capsule())
+                    }
+
+                    Text("Doctor Intake · Glasses / Optometry · Dentist Hub")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.black)
+            }
+            .padding(14)
+            .background(Color.white)
+            .cornerRadius(16)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color.healthPurple.opacity(0.3), lineWidth: 1.5)
+            )
+        }
+        .buttonStyle(.plain)
     }
 }
 
