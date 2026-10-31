@@ -1,6 +1,6 @@
 {
   "title": "Raven & Moon",
-  "status": "draft",
+  "status": "approved",
   "sequence": 39,
   "season_drop": 39,
   "season_total": 55,
@@ -8,6 +8,6 @@
   "collection_slug": "dark-realism",
   "rights_confirmed": false,
   "source": "User-provided September 29 asset batch",
-  "quality_note": "Stencil source is 640 × 1280 pixels. Verify physical print size before approval. Public preview is a supplied image copy; add a watermark before approval.",
+  "quality_note": "Stencil source is 640 × 1280 pixels; verify physical print size before approval. Public preview is a supplied image copy; add a watermark before approval.",
   "updated_at": "2026-09-30T02:38:16.9051402Z"
 }

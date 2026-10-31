@@ -34,7 +34,7 @@ public final class MainActivity extends Activity {
     private static final String AUDIENCE = "beyond-phone-android";
     private static final String SCHEME = "beyondphoneandroid";
     private static final String PREFS = "beyond_phone_prefs";
-    private static final String[] AREA_CODES = {"310", "613", "416", "514", "778", "403", "212", "415", "305"};
+    private static final String[] AREA_CODES = {"250", "310", "613", "416", "514", "778", "403", "212", "415", "305"};
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private SharedPreferences prefs;

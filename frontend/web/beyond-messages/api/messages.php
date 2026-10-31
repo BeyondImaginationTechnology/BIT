@@ -303,6 +303,34 @@ try {
         ]);
     }
 
+    if ($action === 'attach_telnyx_messaging') {
+        $apiKey = trim((string)telecom_config('telnyx_api_key', ''));
+        $numberId = trim((string)telecom_config('telnyx_number_id', '3079018381228115730'));
+        $profileId = trim((string)telecom_config('telnyx_messaging_profile_id', '4001a189-d4b1-4086-9845-936bdb0ec94c'));
+        if ($apiKey === '' || !function_exists('curl_init')) {
+            telecom_reply(400, ['error' => 'Telnyx API v2 key or cURL is unavailable.']);
+        }
+        $ch = curl_init('https://api.telnyx.com/v2/phone_numbers/' . rawurlencode($numberId) . '/messaging');
+        curl_setopt_array($ch, [
+            CURLOPT_CUSTOMREQUEST => 'PATCH',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'Authorization: Bearer ' . $apiKey,
+            ],
+            CURLOPT_POSTFIELDS => json_encode(['messaging_profile_id' => $profileId], JSON_UNESCAPED_SLASHES),
+        ]);
+        $resp = curl_exec($ch);
+        $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        $decoded = is_string($resp) ? json_decode($resp, true) : null;
+        if ($status >= 200 && $status < 300) {
+            telecom_reply(200, ['message' => 'Attached Telnyx Messaging Profile beyond-messages to +1-310-269-1195!']);
+        }
+        $detail = $decoded['errors'][0]['detail'] ?? 'Telnyx rejected Messaging Profile attachment (check wallet balance / verification).';
+        telecom_reply(400, ['error' => $detail]);
+    }
+
     telecom_reply(400, ['error' => 'Unknown Beyond Messages SMS action.']);
 } catch (Throwable $e) {
     error_log('Beyond Messages API error: ' . $e->getMessage());

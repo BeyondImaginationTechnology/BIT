@@ -44,6 +44,7 @@ function telecom_reply(int $status, array $body): never
 function telecom_area_codes(): array
 {
     return [
+        ['code' => '250', 'region' => 'Victoria / Vancouver Island & Interior, BC, CA', 'country' => 'CA'],
         ['code' => '310', 'region' => 'Los Angeles / Santa Monica, CA (Telnyx Core)', 'country' => 'US'],
         ['code' => '613', 'region' => 'Ottawa / Eastern Ontario, CA', 'country' => 'CA'],
         ['code' => '416', 'region' => 'Toronto Metro, ON, CA', 'country' => 'CA'],

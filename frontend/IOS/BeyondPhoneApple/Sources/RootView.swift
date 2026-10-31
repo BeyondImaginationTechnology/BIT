@@ -5,13 +5,13 @@ struct RootView: View {
     @EnvironmentObject var store: BeyondPhoneStore
 
     @State private var dialDigits: String = "0199"
-    @State private var selectedAreaCode: String = "310"
+    @State private var selectedAreaCode: String = "250"
     @State private var newLineLabel: String = "Business Line"
     @State private var customExtension: String = ""
-    @State private var selectedPlanCode: String = "mx_ca_us_5gb_30d"
-    @State private var simExternalCaller: String = "+14165558290"
+    @State private var selectedPlanCode: String = "mx_ca_10gb_30d"
+    @State private var simExternalCaller: String = "+12505558290"
 
-    private let areaCodes = ["310", "613", "416", "514", "778", "403", "212", "415", "305"]
+    private let areaCodes = ["250", "310", "613", "416", "514", "778", "403", "212", "415", "305"]
     private let keypadRows = [
         ["1", "2", "3"],
         ["4", "5", "6"],
