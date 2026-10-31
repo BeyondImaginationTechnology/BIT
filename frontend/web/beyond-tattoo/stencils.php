@@ -150,17 +150,11 @@ function bt_stencil_matches_filters(string $title, string $collection, array $me
     return true;
 }
 
-$seasonTotal = 55;
+$seasonTotal = 100;
 $availableCount = 0;
 $visibleCount = 0;
-$scheduleNumber = 0;
 foreach ($collections as $collectionSlug => $collection) {
     foreach ($collection['stencils'] as $collectionIndex => $item) {
-        $isOpeningBonus = $collectionSlug === 'season-one-opening' && $collectionIndex >= 4;
-        if (!$isOpeningBonus) {
-            if ($scheduleNumber >= $seasonTotal) break 2;
-            $scheduleNumber++;
-        }
         $releaseDate = new DateTimeImmutable($item[1], new DateTimeZone('America/Vancouver'));
         if ($releaseDate > $today) continue;
         $assets = bt_stencil_preview_assets($collectionSlug, $collectionIndex, $item[0]);
@@ -198,28 +192,21 @@ foreach ($collections as $collectionSlug => $collection) {
     </div></details>
     <label class="bt-library-sort" title="Sort library"><span aria-hidden="true">↕</span><span class="sr-only">Sort library</span><select name="sort" onchange="this.form.submit()"><option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest</option><option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>>Oldest</option><option value="title" <?= $sort === 'title' ? 'selected' : '' ?>>A–Z</option></select></label>
   </form>
-  <div class="bt-category-results"><strong><?= e((string)$seasonTotal) ?> Season One stencil designs</strong><span><?= e((string)$availableCount) ?> verified print packages · <?= e((string)$visibleCount) ?> matching this view</span></div>
+  <div class="bt-category-results"><strong><?= e((string)$seasonTotal) ?> Season 1 &amp; 2 Stencil Designs</strong><span><?= e((string)$availableCount) ?> verified print packages · <?= e((string)$visibleCount) ?> matching this view</span></div>
 
-  <?php $number=1; foreach($collections as $slug=>$collection):
+  <?php foreach($collections as $slug=>$collection):
     $matchingItems = [];
     foreach ($collection['stencils'] as $index => $item) {
-      $isOpeningBonus = $slug === 'season-one-opening' && $index >= 4;
-      if ($isOpeningBonus) {
-        $itemNumber = 0;
-      } else {
-        if ($number > $seasonTotal) break 2;
-        $itemNumber = $number++;
-      }
       $scheduledDate = new DateTimeImmutable($item[1], new DateTimeZone('America/Vancouver'));
       $scheduledAssets = bt_stencil_preview_assets($slug, $index, $item[0]);
       if ($scheduledDate <= $today
           && ($activeCategory === '' || in_array($activeCategory, bt_stencil_category_slugs($item[0], $collection['name']), true))
           && bt_stencil_matches_search($item[0], $collection['name'], $scheduledAssets['metadata'], $searchQuery)
           && bt_stencil_matches_filters($item[0], $collection['name'], $scheduledAssets['metadata'], $filterStyle, $filterPlacement, $filterDifficulty, $filterCollection, $filterFrom, $filterTo, $item[1])) {
-        $matchingItems[] = [$item, $itemNumber, $index];
+        $matchingItems[] = [$item, $index, $scheduledAssets];
       }
     }
-    if (!$matchingItems) { if ($number > $seasonTotal) break; continue; }
+    if (!$matchingItems) continue;
     usort($matchingItems, static function (array $left, array $right) use ($sort): int {
       if ($sort === 'title') return strcasecmp($left[0][0], $right[0][0]);
       return $sort === 'oldest' ? strcmp($left[0][1], $right[0][1]) : strcmp($right[0][1], $left[0][1]);
@@ -228,11 +215,10 @@ foreach ($collections as $collectionSlug => $collection) {
   <section class="bt-library-group" id="<?= e($slug) ?>"><div class="bt-library-heading"><div><p><?= e($collection['dates']) ?></p><h2><?= e($collection['name']) ?></h2></div><span><?= e((string)count($matchingItems)) ?> shown</span></div><div class="bt-stencil-schedule-grid">
   <?php foreach($matchingItems as $matching):
     $item=$matching[0];
-    $itemNumber=$matching[1];
-    $collectionIndex=$matching[2];
+    $collectionIndex=$matching[1];
+    $assets=$matching[2];
     $itemCategories=bt_stencil_category_slugs($item[0], $collection['name']);
     $releaseDate = new DateTimeImmutable($item[1], new DateTimeZone('America/Vancouver'));
-    $assets = bt_stencil_preview_assets($slug, $collectionIndex, $item[0]);
     $hasPreview = is_file(__DIR__ . '/' . $assets['preview']);
     $hasPrintable = is_file(__DIR__ . '/' . $assets['print_png']) || is_file(__DIR__ . '/' . $assets['outline_png']);
     $isUnlocked = $releaseDate <= $today && $hasPreview && $hasPrintable;
