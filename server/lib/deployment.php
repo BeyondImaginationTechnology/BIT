@@ -119,6 +119,15 @@ function beyond_queue_deployment(array $requester): array
         return ['ok' => false, 'message' => 'A deployment is already running.'];
     }
     $status = beyond_deployment_status();
+    // Auto-heal stale queue or processing files if abandoned for > 120 seconds
+    foreach (['queue', 'processing'] as $staleKey) {
+        if (is_file($paths[$staleKey])) {
+            $mtime = @filemtime($paths[$staleKey]) ?: 0;
+            if (time() - $mtime > 120) {
+                @unlink($paths[$staleKey]);
+            }
+        }
+    }
     if (is_file($paths['queue']) || is_file($paths['processing'])) {
         flock($lock, LOCK_UN); fclose($lock);
         return ['ok' => false, 'message' => 'A deployment is already queued or running.'];

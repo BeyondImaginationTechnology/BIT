@@ -30,6 +30,21 @@ require_once $deployInclude;
 
 $action = strtolower(trim((string)($_GET['action'] ?? $_POST['action'] ?? 'deploy')));
 
+if ($action === 'clean' || $action === 'reset') {
+    $paths = beyond_deployment_paths();
+    @unlink($paths['queue']);
+    @unlink($paths['processing']);
+    if (is_file($paths['lock'])) {
+        @unlink($paths['lock']);
+    }
+    echo json_encode([
+        'ok' => true,
+        'message' => 'Stale deployment queue and lock cleared.',
+        'status' => beyond_deployment_public_status(beyond_deployment_status()),
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 if ($action === 'status') {
     $status = beyond_deployment_public_status(beyond_deployment_status());
     echo json_encode([
