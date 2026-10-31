@@ -52,4 +52,13 @@ final class BeyondMusicTests: XCTestCase {
         XCTAssertEqual((360.0).playbackTimeText, "6:00")
         XCTAssertEqual((-5.0).playbackTimeText, "0:00")
     }
+
+    @MainActor
+    func testQueueOperations() {
+        let store = MusicStore()
+        XCTAssertEqual(store.playQueue.count, 0)
+        store.clearQueue()
+        XCTAssertEqual(store.playQueue.count, 0)
+        XCTAssertEqual(store.exportAllDownloadedTracks().count, 0)
+    }
 }

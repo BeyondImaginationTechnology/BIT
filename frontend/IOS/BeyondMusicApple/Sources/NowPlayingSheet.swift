@@ -5,6 +5,7 @@ struct NowPlayingSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isDraggingSlider = false
     @State private var dragSliderValue: Double = 0
+    @State private var showingQueueView = false
 
     var body: some View {
         ZStack {
@@ -41,7 +42,7 @@ struct NowPlayingSheet: View {
                     Spacer()
 
                     VStack(spacing: 2) {
-                        Text("NOW PLAYING")
+                        Text(showingQueueView ? "PLAYING QUEUE" : "NOW PLAYING")
                             .font(.caption2.weight(.black))
                             .tracking(1.4)
                             .foregroundStyle(Color.musicAqua)
@@ -50,92 +51,163 @@ struct NowPlayingSheet: View {
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
+                        } else {
+                            Text("\(store.playQueue.count) tracks in queue")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
                         }
                     }
 
                     Spacer()
 
-                    Menu {
-                        if let track = store.currentTrack {
-                            Button {
-                                store.toggleFavorite(track)
-                            } label: {
-                                Label(track.isFavorite ? "Remove from Favorites" : "Add to Favorites", systemImage: track.isFavorite ? "heart.slash" : "heart")
-                            }
-
-                            if !store.isAvailableOffline(track) && (track.downloadURL != nil || track.providerName == "YouTube") {
-                                Button {
-                                    Task { await store.download(track) }
-                                } label: {
-                                    Label("Download Track", systemImage: "arrow.down.circle")
-                                }
-                            }
+                    Button {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                            showingQueueView.toggle()
                         }
                     } label: {
-                        Image(systemName: "ellipsis")
+                        Image(systemName: showingQueueView ? "music.note" : "list.bullet")
                             .font(.headline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(showingQueueView ? Color.musicAqua : .secondary)
                             .frame(width: 44, height: 44)
-                            .background(Color.white.opacity(0.08), in: Circle())
+                            .background(showingQueueView ? Color.musicAqua.opacity(0.15) : Color.white.opacity(0.08), in: Circle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(showingQueueView ? "Show artwork" : "Show queue")
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 14)
 
-                Spacer(minLength: 10)
+                if showingQueueView {
+                    // Queue Management View (Reorder & Swipe Delete)
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text("Up Next")
+                                .font(.headline.bold())
+                                .foregroundStyle(.white)
 
-                // Large Album Artwork
-                ZStack {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [Color.musicPanelSoft, Color.musicPanel],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
+                            Spacer()
+
+                            if store.playQueue.count > 1 {
+                                Button("Clear Queue") {
+                                    store.clearQueue()
+                                }
+                                .font(.caption.bold())
+                                .foregroundStyle(Color.musicRose)
+                            }
+                        }
+                        .padding(.horizontal, 24)
+
+                        List {
+                            ForEach(store.playQueue) { track in
+                                let isCurrent = store.currentTrack?.id == track.id
+                                HStack(spacing: 12) {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                            .fill(Color.musicPanelSoft)
+
+                                        if isCurrent && store.isPlaying {
+                                            AnimatedEqualizer(color: Color.musicAqua)
+                                                .scaleEffect(0.6)
+                                        } else {
+                                            Image(systemName: isCurrent ? "speaker.wave.2.fill" : "music.note")
+                                                .font(.caption.bold())
+                                                .foregroundStyle(isCurrent ? Color.musicAqua : .secondary)
+                                        }
+                                    }
+                                    .frame(width: 36, height: 36)
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(track.title)
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(isCurrent ? Color.musicAqua : .white)
+                                            .lineLimit(1)
+                                        Text(track.displayArtist)
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+
+                                    Spacer()
+
+                                    Text(track.durationText)
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, 4)
+                                .listRowBackground(isCurrent ? Color.musicAqua.opacity(0.1) : Color.musicPanel.opacity(0.8))
+                                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    store.play(track)
+                                }
+                            }
+                            .onMove { source, destination in
+                                store.moveQueueTrack(from: source, to: destination)
+                            }
+                            .onDelete { indexSet in
+                                store.removeQueueTrack(at: indexSet)
+                            }
+                        }
+                        .listStyle(.plain)
+                        .scrollContentBackground(.hidden)
+                        .environment(\.editMode, .constant(.active))
+                    }
+                    .frame(maxHeight: .infinity)
+                } else {
+                    Spacer(minLength: 10)
+
+                    // Large Album Artwork
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.musicPanelSoft, Color.musicPanel],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
                             )
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                .stroke(Color.white.opacity(0.12), lineWidth: 1)
-                        )
-                        .shadow(color: Color.black.opacity(0.4), radius: 25, x: 0, y: 15)
-                        .shadow(color: Color.musicAqua.opacity(store.isPlaying ? 0.25 : 0.05), radius: 30, x: 0, y: 5)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                            )
+                            .shadow(color: Color.black.opacity(0.4), radius: 25, x: 0, y: 15)
+                            .shadow(color: Color.musicAqua.opacity(store.isPlaying ? 0.25 : 0.05), radius: 30, x: 0, y: 5)
 
-                    if let artworkURL = store.currentTrack?.artworkURL {
-                        AsyncImage(url: artworkURL) { img in
-                            img
-                                .resizable()
-                                .scaledToFill()
-                        } placeholder: {
+                        if let artworkURL = store.currentTrack?.artworkURL {
+                            AsyncImage(url: artworkURL) { img in
+                                img
+                                    .resizable()
+                                    .scaledToFill()
+                            } placeholder: {
+                                DefaultArtworkPlaceholder(isPlaying: store.isPlaying)
+                            }
+                        } else {
                             DefaultArtworkPlaceholder(isPlaying: store.isPlaying)
                         }
-                    } else {
-                        DefaultArtworkPlaceholder(isPlaying: store.isPlaying)
-                    }
 
-                    // Equalizer badge overlay
-                    if store.isPlaying {
-                        VStack {
-                            Spacer()
-                            HStack {
+                        // Equalizer badge overlay
+                        if store.isPlaying {
+                            VStack {
                                 Spacer()
-                                AnimatedEqualizer(color: Color.musicAqua)
-                                    .padding(8)
-                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                            .stroke(Color.white.opacity(0.15), lineWidth: 1)
-                                    )
-                                    .padding(14)
+                                HStack {
+                                    Spacer()
+                                    AnimatedEqualizer(color: Color.musicAqua)
+                                        .padding(8)
+                                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                .stroke(Color.white.opacity(0.15), lineWidth: 1)
+                                        )
+                                        .padding(14)
+                                }
                             }
                         }
                     }
-                }
-                .frame(width: 270, height: 270)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .frame(width: 270, height: 270)
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
 
-                Spacer(minLength: 10)
+                    Spacer(minLength: 10)
+                }
 
                 // Track Title & Favorite Button
                 VStack(spacing: 6) {

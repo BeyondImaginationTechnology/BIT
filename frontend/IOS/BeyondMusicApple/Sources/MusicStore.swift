@@ -64,6 +64,13 @@ final class MusicStore: ObservableObject {
         player.onRemotePrevious = { [weak self] in
             self?.playPrevious()
         }
+        player.onRemoteSeek = { [weak self] targetSeconds in
+            guard let self else { return }
+            self.currentTimeSeconds = targetSeconds
+            if self.currentDurationSeconds > 0 {
+                self.playbackProgress = min(max(targetSeconds / self.currentDurationSeconds, 0.0), 1.0)
+            }
+        }
         player.onTimeUpdate = { [weak self] current, duration in
             guard let self else { return }
             self.currentTimeSeconds = current
@@ -286,7 +293,8 @@ final class MusicStore: ObservableObject {
             url: url,
             title: track.title,
             artist: track.displayArtist,
-            durationSeconds: track.durationSeconds
+            durationSeconds: track.durationSeconds,
+            artworkURL: track.artworkURL
         )
         isPlaying = true
         recordPlayback(for: track)
@@ -357,6 +365,64 @@ final class MusicStore: ObservableObject {
     func seekRelative(seconds: Double) {
         let target = max(0, min(currentTimeSeconds + seconds, currentDurationSeconds > 0 ? currentDurationSeconds : 3600))
         seek(to: target)
+    }
+
+    func moveQueueTrack(from source: IndexSet, to destination: Int) {
+        playQueue.move(fromOffsets: source, toOffset: destination)
+    }
+
+    func removeQueueTrack(at offsets: IndexSet) {
+        for index in offsets.sorted(by: >) {
+            guard playQueue.indices.contains(index) else { continue }
+            let removedTrack = playQueue[index]
+            playQueue.remove(at: index)
+            if currentTrack?.id == removedTrack.id {
+                if !playQueue.isEmpty {
+                    let nextIndex = min(index, playQueue.count - 1)
+                    play(playQueue[nextIndex])
+                } else {
+                    player.stop()
+                    currentTrack = nil
+                    isPlaying = false
+                }
+            }
+        }
+    }
+
+    func removeQueueTrack(track: MusicTrack) {
+        guard let index = playQueue.firstIndex(where: { $0.id == track.id }) else { return }
+        removeQueueTrack(at: IndexSet(integer: index))
+    }
+
+    func clearQueue() {
+        if let current = currentTrack {
+            playQueue = [current]
+        } else {
+            playQueue.removeAll()
+        }
+    }
+
+    func exportAllDownloadedTracks() -> [URL] {
+        downloadedTracks.compactMap { localURL(for: $0) }
+    }
+
+    func clearOfflineCache() {
+        let itemsToDelete = localTracks
+        for track in itemsToDelete {
+            if let url = localURL(for: track), fileManager.fileExists(atPath: url.path) {
+                try? fileManager.removeItem(at: url)
+            }
+            downloadStates[track.id] = nil
+        }
+        tracks.removeAll { $0.isLocal }
+        playQueue.removeAll { $0.isLocal }
+        if let current = currentTrack, current.isLocal {
+            player.stop()
+            currentTrack = nil
+            isPlaying = false
+        }
+        saveLibrary()
+        statusMessage = "Cleared offline audio storage"
     }
 
     func download(_ track: MusicTrack) async {

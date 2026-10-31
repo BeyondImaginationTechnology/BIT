@@ -7,6 +7,9 @@ struct ProfileView: View {
     @State private var lastName = ""
     @State private var email = ""
     @State private var password = ""
+    @State private var showingClearCacheAlert = false
+    @State private var showingShareSheet = false
+    @State private var exportURLs: [URL] = []
 
     private let beyondIDURL = URL(string: "https://beyondimagination.co.technology/beyond-id/auth/login.php")!
     private var canSubmitBeyondID: Bool {
@@ -145,6 +148,41 @@ struct ProfileView: View {
             }
 
             MusicPanel {
+                MusicEyebrow(text: "Storage & Export")
+                Text("Offline Storage")
+                    .font(.title3.bold())
+                Text("\(store.localTracks.count) files · \(store.offlineStorageText)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                HStack(spacing: 12) {
+                    Button {
+                        let urls = store.exportAllDownloadedTracks()
+                        if !urls.isEmpty {
+                            exportURLs = urls
+                            showingShareSheet = true
+                        }
+                    } label: {
+                        Label("Export MP3s", systemImage: "square.and.arrow.up")
+                            .font(.caption.bold())
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(store.downloadedTracks.isEmpty)
+
+                    Button(role: .destructive) {
+                        showingClearCacheAlert = true
+                    } label: {
+                        Label("Clear Storage", systemImage: "trash")
+                            .font(.caption.bold())
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(store.localTracks.isEmpty)
+                }
+            }
+
+            MusicPanel {
                 SettingRow(icon: "speaker.wave.2.fill", title: "Background audio", value: "Enabled")
                 SettingRow(icon: "music.note.list", title: "Library songs", value: "\(store.tracks.count)")
                 SettingRow(icon: "arrow.down.circle.fill", title: "Downloaded", value: "\(store.downloadedTracks.count)")
@@ -153,10 +191,35 @@ struct ProfileView: View {
                 SettingRow(icon: "lock.shield.fill", title: "Source policy", value: "Terms-aware")
             }
         }
+        .confirmationDialog(
+            "Clear Offline Storage?",
+            isPresented: $showingClearCacheAlert,
+            titleVisibility: .visible
+        ) {
+            Button("Clear All Offline Files", role: .destructive) {
+                store.clearOfflineCache()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This will remove all downloaded and imported MP3 files from this device. You will need to re-download or re-import them.")
+        }
+        .sheet(isPresented: $showingShareSheet) {
+            ShareActivityView(activityItems: exportURLs)
+        }
         .onAppear {
             email = store.beyondIDSession.email
         }
     }
+}
+
+private struct ShareActivityView: UIViewControllerRepresentable {
+    let activityItems: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
 private enum BeyondIDAuthMode: String, CaseIterable, Identifiable {
