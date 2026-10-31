@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "BeyondTVLogo-atom-tv-purple-v4.png",
+      "filename" : "BeyondTVLogo.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "BeyondTVLogo-atom-tv-purple-v4.png",
+      "filename" : "BeyondTVLogo.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "BeyondTVLogo-atom-tv-purple-v4.png",
+      "filename" : "BeyondTVLogo.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
