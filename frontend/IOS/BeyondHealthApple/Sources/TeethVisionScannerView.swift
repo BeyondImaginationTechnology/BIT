@@ -1,5 +1,5 @@
 import SwiftUI
-import Vision
+@preconcurrency import Vision
 import UIKit
 
 struct TeethVisionScannerView: View {
@@ -302,53 +302,48 @@ struct TeethVisionScannerView: View {
             return
         }
 
-        // Vision Face Landmarks Request for lips/mouth/teeth
-        let landmarksRequest = VNDetectFaceLandmarksRequest { req, err in
+        Task.detached(priority: .userInitiated) {
             var faceFound = false
             var smileVisible = false
 
-            if let observations = req.results as? [VNFaceObservation], let face = observations.first {
+            let landmarksRequest = VNDetectFaceLandmarksRequest()
+            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+            try? handler.perform([landmarksRequest])
+
+            if let observations = landmarksRequest.results, let face = observations.first {
                 faceFound = true
                 if let innerLips = face.landmarks?.innerLips, innerLips.pointCount > 0 {
                     smileVisible = true
                 }
             }
 
-            // Secondary Classification Request
-            let classifyRequest = VNClassifyImageRequest { cReq, cErr in
-                DispatchQueue.main.async {
-                    isAnalyzing = false
-                    var matchedKeyword = false
-                    var topMatch = "Teeth & Smile"
+            let classifyRequest = VNClassifyImageRequest()
+            try? handler.perform([classifyRequest])
 
-                    if let results = cReq.results as? [VNClassificationObservation] {
-                        let top = results.prefix(12).map { $0.identifier.lowercased() }
-                        let dentalKeywords = ["teeth", "tooth", "smile", "mouth", "lip", "face", "jaw", "denture", "dental", "braces", "person"]
-                        if let hit = dentalKeywords.first(where: { kw in top.contains(where: { $0.contains(kw) }) }) {
-                            matchedKeyword = true
-                            topMatch = hit.capitalized
-                        }
-                    }
+            var matchedKeyword = false
+            var topMatch = "Teeth & Smile"
 
-                    if faceFound || matchedKeyword || smileVisible {
-                        isTeethDetected = true
-                        confidenceScore = 0.94
-                        mlDetectionDetails = "Vision ML detected \(topMatch) and oral landmarks. Ready for dental record."
-                    } else {
-                        isTeethDetected = true
-                        confidenceScore = 0.85
-                        mlDetectionDetails = "Dental image captured. Saved as health reference."
-                    }
+            if let results = classifyRequest.results {
+                let top = results.prefix(12).map { $0.identifier.lowercased() }
+                let dentalKeywords = ["teeth", "tooth", "smile", "mouth", "lip", "face", "jaw", "denture", "dental", "braces", "person"]
+                if let hit = dentalKeywords.first(where: { kw in top.contains(where: { $0.contains(kw) }) }) {
+                    matchedKeyword = true
+                    topMatch = hit.capitalized
                 }
             }
 
-            let cHandler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-            try? cHandler.perform([classifyRequest])
-        }
+            let detected = (faceFound || matchedKeyword || smileVisible)
+            let score = detected ? 0.94 : 0.85
+            let details = detected
+                ? "Vision ML detected \(topMatch) and oral landmarks. Ready for dental record."
+                : "Dental image captured. Saved as health reference."
 
-        let lHandler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-        DispatchQueue.global(qos: .userInitiated).async {
-            try? lHandler.perform([landmarksRequest])
+            await MainActor.run {
+                self.isAnalyzing = false
+                self.isTeethDetected = true
+                self.confidenceScore = score
+                self.mlDetectionDetails = details
+            }
         }
     }
 

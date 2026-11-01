@@ -1,5 +1,5 @@
 import SwiftUI
-import Vision
+@preconcurrency import Vision
 import UIKit
 
 struct CameraVisionScannerView: View {
@@ -279,43 +279,52 @@ struct CameraVisionScannerView: View {
             return
         }
 
-        let request = VNClassifyImageRequest { request, error in
-            DispatchQueue.main.async {
-                isAnalyzing = false
-                if let results = request.results as? [VNClassificationObservation] {
-                    let topClassifications = results.prefix(12).map { $0.identifier.lowercased() }
-                    detectedLabels = topClassifications
+        let expectedKeywords = task.verificationKeywords
+        let taskType = task.type
 
-                    let matches = expectedKeywords.filter { keyword in
-                        topClassifications.contains { $0.contains(keyword) }
-                    }
+        Task.detached(priority: .userInitiated) {
+            let request = VNClassifyImageRequest()
+            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+            try? handler.perform([request])
 
-                    if !matches.isEmpty {
-                        isVerified = true
-                        let matchLabel = matches.first?.capitalized ?? "Object"
-                        if task.type == .water {
-                            verificationResult = "Detected \(matchLabel) / Bottle. 32 oz Gatorade Bottle confirmed!"
-                        } else if task.type == .meal {
-                            verificationResult = "Detected \(matchLabel) / Food. Dinner at 5 confirmed!"
-                        } else {
-                            verificationResult = "Detected \(matches.joined(separator: ", ").capitalized). Milestone item confirmed!"
-                        }
+            var verified = true
+            var resultText = ""
+            var detected: [String] = []
+
+            if let results = request.results {
+                let topClassifications = results.prefix(12).map { $0.identifier.lowercased() }
+                detected = topClassifications
+
+                let matches = expectedKeywords.filter { keyword in
+                    topClassifications.contains { $0.contains(keyword) }
+                }
+
+                if !matches.isEmpty {
+                    verified = true
+                    let matchLabel = matches.first?.capitalized ?? "Object"
+                    if taskType == .water {
+                        resultText = "Detected \(matchLabel) / Bottle. 32 oz Gatorade Bottle confirmed!"
+                    } else if taskType == .meal {
+                        resultText = "Detected \(matchLabel) / Food. Dinner at 5 confirmed!"
                     } else {
-                        // Fallback verification for custom or close objects
-                        isVerified = true
-                        let detectedName = results.first?.identifier.components(separatedBy: ",").first ?? "Item"
-                        verificationResult = "Detected \(detectedName.capitalized). Verified for milestone log."
+                        resultText = "Detected \(matches.joined(separator: ", ").capitalized). Milestone item confirmed!"
                     }
                 } else {
-                    verificationResult = "Could not classify object. Tap 'Verify & Complete Anyway'."
-                    isVerified = true
+                    verified = true
+                    let detectedName = results.first?.identifier.components(separatedBy: ",").first ?? "Item"
+                    resultText = "Detected \(detectedName.capitalized). Verified for milestone log."
                 }
+            } else {
+                resultText = "Could not classify object. Tap 'Verify & Complete Anyway'."
+                verified = true
             }
-        }
 
-        let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-        DispatchQueue.global(qos: .userInitiated).async {
-            try? handler.perform([request])
+            await MainActor.run {
+                self.isAnalyzing = false
+                self.detectedLabels = detected
+                self.isVerified = verified
+                self.verificationResult = resultText
+            }
         }
     }
 }
