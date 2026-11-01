@@ -42,6 +42,20 @@ function bt_app_url(string $path = ''): string {
     return rtrim($basePath, '/') . '/' . ltrim($path, '/');
 }
 
+/** Return a versioned URL with ?v=filemtime to prevent stale browser and CDN caching of updated assets. */
+function bt_versioned_url(string $path): string {
+    if ($path === '') return '';
+    $cleanPath = strtok($path, '?');
+    $fullPath = APP_ROOT . '/' . ltrim((string)$cleanPath, '/');
+    $version = is_file($fullPath) ? (string)@filemtime($fullPath) : '';
+    $url = bt_app_url($path);
+    if ($version !== '') {
+        $sep = str_contains($url, '?') ? '&' : '?';
+        return $url . $sep . 'v=' . $version;
+    }
+    return $url;
+}
+
 if (!function_exists('e')) {
     function e($value): string {
         return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');

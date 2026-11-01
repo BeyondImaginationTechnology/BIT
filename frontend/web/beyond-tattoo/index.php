@@ -742,13 +742,13 @@ if (!empty($stencilDay['iso_date'])) {
         <div><strong>Beyond Tattoo</strong><small>Beyond imagination. Beyond limits.</small></div>
       </div>
       <div class="bt-footer-links">
-        <a href="../">Beyond OS</a>
+        <a href="https://beyondimagination.co.technology/">Beyond OS</a>
         <a href="ar-preview.php">AR Tattoo Camera</a>
         <a href="healing.php">Healing Companion</a>
         <a href="stencils.php">Browse release calendar</a>
         <a href="login.php">Sign in</a>
-        <a href="../legal/terms.php?app=Beyond%20Tattoo">Terms</a>
-        <a href="../legal/privacy.php?app=Beyond%20Tattoo">Privacy</a>
+        <a href="https://beyondimagination.co.technology/legal/terms.php?app=Beyond%20Tattoo">Terms</a>
+        <a href="https://beyondimagination.co.technology/legal/privacy.php?app=Beyond%20Tattoo">Privacy</a>
       </div>
     </div>
   </footer>

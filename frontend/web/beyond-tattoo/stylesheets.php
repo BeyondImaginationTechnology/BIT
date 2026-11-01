@@ -74,7 +74,7 @@ require __DIR__ . '/includes/header.php';
 
   <?php if ($availableReleases !== []): ?>
     <section class="bt-stylesheet-section" id="releases" aria-labelledby="releases-title"><div class="bt-wrap"><p class="bt-purple-kicker">PUBLISHED RELEASE ASSETS</p><h2 id="releases-title">One stylesheet per release</h2><p class="bt-stylesheet-section-lead">Each release has one dedicated stylesheet image. The same source asset is used for preview, download and print.</p><div class="bt-sheet-release-list">
-      <?php foreach ($availableReleases as $sequence => $release): $releaseAnchor = 'stylesheet-' . sprintf('%02d', $sequence); $assetUrl = bt_app_url($release['asset']); ?>
+      <?php foreach ($availableReleases as $sequence => $release): $releaseAnchor = 'stylesheet-' . sprintf('%02d', $sequence); $assetUrl = bt_versioned_url($release['asset']); ?>
         <article class="bt-sheet-feature" id="<?= e($releaseAnchor) ?>">
           <div class="bt-sheet-feature-art"><img src="<?= e($assetUrl) ?>" alt="Stylesheet <?= sprintf('%02d', $sequence) ?>/<?= (int)$totalReleases ?> — <?= e($release['title']) ?>" loading="lazy"><span class="bt-sheet-badge">STYLESHEET <?= sprintf('%02d', $sequence) ?>/<?= (int)$totalReleases ?></span></div>
           <div class="bt-sheet-feature-copy"><p class="bt-purple-kicker"><?= e($campaign['name']) ?> · <?= e($release['release_date']->format('F j')) ?></p><h3><?= e($release['title']) ?></h3><p><?= e($release['style']) ?>. Review and adapt the supplied sheet with a qualified tattoo artist.</p>
@@ -97,6 +97,6 @@ require __DIR__ . '/includes/header.php';
     <?php endfor; ?>
   </div></div></section>
 
-  <footer class="bt-store-footer"><div class="bt-wrap bt-store-footer-grid"><div class="bt-footer-brand"><span class="bt-brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="32" rx="25" ry="10"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(120 32 32)"/><circle cx="32" cy="32" r="4"/></svg></span><div><strong>Beyond Tattoo</strong><small>Beyond imagination. Beyond limits.</small></div></div><div class="bt-footer-links"><a href="stencils.php">Stencil library</a><a href="stylesheets.php">Autumn Ink stylesheets</a><a href="index.php">Beyond Tattoo home</a><a href="../">Beyond OS</a></div></div></footer>
+  <footer class="bt-store-footer"><div class="bt-wrap bt-store-footer-grid"><div class="bt-footer-brand"><span class="bt-brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="32" rx="25" ry="10"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(120 32 32)"/><circle cx="32" cy="32" r="4"/></svg></span><div><strong>Beyond Tattoo</strong><small>Beyond imagination. Beyond limits.</small></div></div><div class="bt-footer-links"><a href="stencils.php">Stencil library</a><a href="stylesheets.php">Autumn Ink stylesheets</a><a href="index.php">Beyond Tattoo home</a><a href="https://beyondimagination.co.technology/">Beyond OS</a></div></div></footer>
 </main>
 <?php require __DIR__ . '/includes/footer.php'; ?>

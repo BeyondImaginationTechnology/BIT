@@ -261,27 +261,27 @@ foreach ($collections as $collectionSlug => $collection) {
       tabindex="0"
       aria-haspopup="dialog"
       aria-label="View <?= e($item[0]) ?> stencil"
-      data-stencil-preview="<?= e($assets['preview']) ?>"
+      data-stencil-preview="<?= e(bt_versioned_url($assets['preview'])) ?>"
       data-stencil-title="<?= e($item[0]) ?>"
       data-stencil-collection="<?= e($collection['name']) ?>"
       data-stencil-date="<?= e(bt_pretty_date($item[1])) ?>"
-      data-stencil-download="<?= is_file(__DIR__ . '/' . $assets['print_png']) ? e($assets['print_png']) : '' ?>"
-      data-stencil-outline="<?= is_file(__DIR__ . '/' . $assets['outline_png']) ? e($assets['outline_png']) : '' ?>"
-      data-stencil-pdf="<?= is_file(__DIR__ . '/' . $assets['print_pdf']) ? e($assets['print_pdf']) : '' ?>"
-      data-stencil-reference="<?= is_file(__DIR__ . '/' . $assets['reference']) ? e($assets['reference']) : '' ?>"
-      data-stencil-detail="<?= is_file(__DIR__ . '/' . $assets['detail']) ? e($assets['detail']) : '' ?>"
-      data-stencil-placement="<?= is_file(__DIR__ . '/' . $assets['placement']) ? e($assets['placement']) : '' ?>"
-      data-stencil-pack="<?= is_file(__DIR__ . '/' . $assets['pack']) ? e($assets['pack']) : '' ?>"
-      data-stencil-lore="<?= is_file(__DIR__ . '/' . $assets['lore']) ? e($assets['lore']) : '' ?>"
-      data-stencil-style="<?= is_file(__DIR__ . '/' . $assets['style']) ? e($assets['style']) : '' ?>"
-      data-stencil-violet-trace="<?= is_file(__DIR__ . '/' . $assets['violet_trace']) ? e($assets['violet_trace']) : '' ?>"
+      data-stencil-download="<?= is_file(__DIR__ . '/' . $assets['print_png']) ? e(bt_versioned_url($assets['print_png'])) : '' ?>"
+      data-stencil-outline="<?= is_file(__DIR__ . '/' . $assets['outline_png']) ? e(bt_versioned_url($assets['outline_png'])) : '' ?>"
+      data-stencil-pdf="<?= is_file(__DIR__ . '/' . $assets['print_pdf']) ? e(bt_versioned_url($assets['print_pdf'])) : '' ?>"
+      data-stencil-reference="<?= is_file(__DIR__ . '/' . $assets['reference']) ? e(bt_versioned_url($assets['reference'])) : '' ?>"
+      data-stencil-detail="<?= is_file(__DIR__ . '/' . $assets['detail']) ? e(bt_versioned_url($assets['detail'])) : '' ?>"
+      data-stencil-placement="<?= is_file(__DIR__ . '/' . $assets['placement']) ? e(bt_versioned_url($assets['placement'])) : '' ?>"
+      data-stencil-pack="<?= is_file(__DIR__ . '/' . $assets['pack']) ? e(bt_versioned_url($assets['pack'])) : '' ?>"
+      data-stencil-lore="<?= is_file(__DIR__ . '/' . $assets['lore']) ? e(bt_versioned_url($assets['lore'])) : '' ?>"
+      data-stencil-style="<?= is_file(__DIR__ . '/' . $assets['style']) ? e(bt_versioned_url($assets['style'])) : '' ?>"
+      data-stencil-violet-trace="<?= is_file(__DIR__ . '/' . $assets['violet_trace']) ? e(bt_versioned_url($assets['violet_trace'])) : '' ?>"
       data-stencil-youtube="<?= e((string)($assets['metadata']['youtube_url'] ?? ($assets['metadata']['youtube_shorts_url'] ?? ''))) ?>"
       data-stencil-youtube-id="<?= e((string)($assets['metadata']['youtube_video_id'] ?? '')) ?>"
       data-stencil-video-mp4="<?= is_file(__DIR__ . '/' . ($assets['metadata']['video_mp4'] ?? '')) ? e((string)$assets['metadata']['video_mp4']) : '' ?>"
       data-stencil-zip="api/stencil-download.php?type=package&amp;id=<?= e(bt_stencil_asset_slug($item[0]) . '-' . $item[1]) ?>"
     <?php endif; ?>
   >
-    <?php $cardArt = is_file(__DIR__ . '/' . $assets['outline_png']) ? $assets['outline_png'] : (is_file(__DIR__ . '/' . $assets['print_png']) ? $assets['print_png'] : ($hasPreview ? $assets['preview'] : $collection['image'])); ?><div class="bt-stencil-card-art"><img src="<?= e($cardArt) ?>" alt="<?= e($item[0]) ?> stencil artwork" loading="lazy"></div>
+    <?php $cardArt = is_file(__DIR__ . '/' . $assets['outline_png']) ? $assets['outline_png'] : (is_file(__DIR__ . '/' . $assets['print_png']) ? $assets['print_png'] : ($hasPreview ? $assets['preview'] : $collection['image'])); ?><div class="bt-stencil-card-art"><img src="<?= e(bt_versioned_url($cardArt)) ?>" alt="<?= e($item[0]) ?> stencil artwork" loading="lazy"></div>
     <div><time datetime="<?= e($item[1]) ?>"><?= e(bt_pretty_date($item[1])) ?></time><h3><?= e($item[0]) ?></h3><p><?= e($collection['name']) ?> · <?= e((string)($assets['metadata']['style'] ?? $collection['name'])) ?> · <?= e((string)($assets['metadata']['placement'] ?? implode(' · ', array_map(static fn($cat) => $categoryOptions[$cat]['label'] ?? $cat, $itemCategories)))) ?></p><small class="bt-stencil-card-format">Pure black outline · Violet Trace ready</small></div>
     <span><?= $isUnlocked ? 'View stencil' : ($releaseDate > $today ? 'Upcoming' : 'Asset package pending') ?></span><?php if ($isUnlocked): ?><button class="bt-save-stencil" type="button" data-save-stencil="<?= e($item[0]) ?>" aria-label="Save <?= e($item[0]) ?>">☆ Save</button><?php endif; ?>
   </article><?php endforeach; ?>
@@ -297,7 +297,7 @@ foreach ($collections as $collectionSlug => $collection) {
 .bt-stencil-carousel-footer{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;color:#fff;font-size:.78rem;font-weight:800}
 .bt-stencil-carousel-count{color:#c9b9cf;font-size:.7rem;font-weight:700}.bt-stencil-carousel-dots{grid-column:1/-1;display:flex;justify-content:center;gap:7px;padding:4px}
 .bt-stencil-carousel-dots{overflow-x:auto;justify-content:flex-start;scrollbar-width:thin;scrollbar-color:#d3a452 #25102f}.bt-stencil-carousel-dot{flex:none;width:92px;min-height:92px;padding:6px;border:2px solid transparent;border-radius:8px;background:#241b29;color:#fffdfa;cursor:pointer;font-size:.68rem;font-weight:800;line-height:1.2;text-align:left}.bt-stencil-carousel-dot img{display:block;width:100%;height:52px;object-fit:contain;border-radius:4px;background:#fff;margin-bottom:4px}.bt-stencil-carousel-dot[aria-current=true]{border-color:#d3a452;background:#46304f}
-.bt-stencil-viewer-actions [hidden]{display:none!important}
+.bt-stencil-viewer-actions [hidden],.bt-stencil-carousel-stage [hidden]{display:none!important}
 @media(max-width:760px){.bt-stencil-carousel-stage img{max-height:48dvh}.bt-stencil-carousel-nav{width:38px;height:38px}.bt-stencil-viewer-art{height:54dvh!important;padding:14px!important}}
 </style>
 <div class="bt-stencil-viewer" id="bt-stencil-viewer" hidden aria-hidden="true">
@@ -331,7 +331,7 @@ foreach ($collections as $collectionSlug => $collection) {
   </section>
 </div>
 
-  <footer class="bt-store-footer"><div class="bt-wrap bt-store-footer-grid"><div class="bt-footer-brand"><span class="bt-brand-mark"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="25" ry="10"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(120 32 32)"/><circle cx="32" cy="32" r="4"/></svg></span><div><strong>Beyond Tattoo</strong><small>Beyond imagination. Beyond limits.</small></div></div><div class="bt-footer-links"><a href="../">Beyond OS</a><a href="login.php">Studio login</a><a href="../legal/terms.php">Terms</a><a href="../legal/privacy.php">Privacy</a></div></div></footer>
+  <footer class="bt-store-footer"><div class="bt-wrap bt-store-footer-grid"><div class="bt-footer-brand"><span class="bt-brand-mark"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="25" ry="10"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(120 32 32)"/><circle cx="32" cy="32" r="4"/></svg></span><div><strong>Beyond Tattoo</strong><small>Beyond imagination. Beyond limits.</small></div></div><div class="bt-footer-links"><a href="https://beyondimagination.co.technology/">Beyond OS</a><a href="login.php">Studio login</a><a href="https://beyondimagination.co.technology/legal/terms.php">Terms</a><a href="https://beyondimagination.co.technology/legal/privacy.php">Privacy</a></div></div></footer>
   <a class="bt-mobile-sticky-download" href="collections.php">Browse collections</a>
 </main>
 <script>
@@ -394,6 +394,7 @@ foreach ($collections as $collectionSlug => $collection) {
     if (slide.isVideo && slide.youtubeId) {
       stopAutoplay();
       image.hidden = true;
+      image.style.display = 'none';
       image.removeAttribute('src');
       if (videoWrap) {
         videoWrap.hidden = false;
@@ -409,6 +410,7 @@ foreach ($collections as $collectionSlug => $collection) {
         videoWrap.style.display = 'none';
       }
       image.hidden = false;
+      image.style.display = 'block';
       image.src = slide.url;
       image.alt = `${currentCard.dataset.stencilTitle || 'Stencil'} — ${slide.label}${slide.placeholder ? ' placeholder' : ''}`;
     }
@@ -418,7 +420,7 @@ foreach ($collections as $collectionSlug => $collection) {
     const titleText = card.dataset.stencilTitle || 'Stencil preview';
     const ytId = getYoutubeId(card);
     const ytUrl = ytId ? `https://www.youtube.com/watch?v=${ytId}` : (card.dataset.stencilYoutube || '');
-    const ytThumb = ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : placeholderArtwork('YouTube video');
+    const ytThumb = card.dataset.stencilPreview || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : placeholderArtwork('YouTube video'));
 
     const productionSlots = [
       { label: 'YouTube video', isVideo: Boolean(ytId), youtubeId: ytId, thumb: ytThumb, url: ytThumb, placeholder: !ytId },
@@ -482,6 +484,7 @@ foreach ($collections as $collectionSlug => $collection) {
       videoWrap.style.display = 'none';
     }
     image.hidden = false;
+    image.style.display = 'block';
     image.removeAttribute('src');
     viewer.hidden = true;
     viewer.setAttribute('aria-hidden', 'true');
