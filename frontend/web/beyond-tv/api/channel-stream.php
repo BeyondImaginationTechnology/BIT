@@ -265,7 +265,20 @@ function resolve_archives(array $ids): array {
     curl_multi_close($multi);
     return $resolved;
 }
-$config=$channels[$slug];
+if (!isset($channels[$slug])) {
+    $channelsJson = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/channels.json'), true) ?: [];
+    foreach ($channelsJson as $candidate) {
+        if (($candidate['slug'] ?? '') === $slug) {
+            $channels[$slug] = [
+                'name' => (string)($candidate['name'] ?? 'Beyond TV'),
+                'items' => [],
+                'embed' => (string)($candidate['embed_url'] ?? ''),
+            ];
+            break;
+        }
+    }
+}
+$config = $channels[$slug] ?? ['name' => 'Beyond TV', 'items' => [], 'embed' => ''];
 if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], true)) {
     $dailyBreathTradition = ['mrbeast-tv' => 'bible', 'daily-breath-torah' => 'torah', 'daily-breath-quran' => 'quran'][$slug];
     $dailyBreathName = ['mrbeast-tv' => 'Daily Breath Bible TV', 'daily-breath-torah' => 'Daily Breath Torah TV', 'daily-breath-quran' => 'Daily Breath Quran TV'][$slug];

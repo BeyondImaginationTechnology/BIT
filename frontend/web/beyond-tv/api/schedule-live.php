@@ -62,6 +62,9 @@ if ($embedUrl === null && ($channel['source_type'] ?? '') === 'youtube_embed' &&
     $embedUrl = 'https://www.youtube-nocookie.com/embed/' . rawurlencode($youtubeId)
         . '?' . http_build_query($query);
 }
+if ($embedUrl === null && !empty($channel['embed_url'])) {
+    $embedUrl = (string)$channel['embed_url'];
+}
 
 echo json_encode([
     'ok'=>true,

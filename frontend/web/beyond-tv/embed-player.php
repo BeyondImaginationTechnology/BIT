@@ -1,6 +1,51 @@
 <?php
 declare(strict_types=1);
 $slug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['slug'] ?? '')));
+
+// Handle channels that provide a direct embed URL (e.g. Global News)
+$customEmbeds = [
+    'global-news' => [
+        'name' => 'Global News',
+        'embed_url' => 'https://globalnews.ca/video/embed/12127351/',
+    ],
+];
+if (!isset($customEmbeds[$slug])) {
+    $channelsJson = json_decode((string)@file_get_contents(__DIR__ . '/data/channels.json'), true) ?: [];
+    foreach ($channelsJson as $ch) {
+        if (($ch['slug'] ?? '') === $slug && (!empty($ch['embed_url']) || ($ch['source_type'] ?? '') === 'custom_iframe_embed')) {
+            $customEmbeds[$slug] = [
+                'name' => (string)($ch['name'] ?? 'Live Channel'),
+                'embed_url' => (string)($ch['embed_url'] ?? ''),
+            ];
+            break;
+        }
+    }
+}
+
+if (!empty($customEmbeds[$slug]['embed_url'])) {
+    $embedInfo = $customEmbeds[$slug];
+    ?><!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title><?=htmlspecialchars($embedInfo['name'])?> | Beyond TV Live Player</title>
+  <style>
+    *{box-sizing:border-box}html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+    .embed-player-wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000}
+    iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  </style>
+</head>
+<body>
+  <div class="embed-player-wrap">
+    <iframe src="<?=htmlspecialchars($embedInfo['embed_url'])?>" title="<?=htmlspecialchars($embedInfo['name'])?> Live" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+</body>
+</html><?php
+    exit;
+}
+
 $streamEndpoints = [
     'classic-cinema' => 'api/movies-live.php',
     'beyond-cartoons' => 'api/beyond-cartoons-live.php',

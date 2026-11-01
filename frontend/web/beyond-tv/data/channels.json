@@ -706,6 +706,7 @@
     "rights_label": "Official Global News Video Embed",
     "source_label": "Global News · Official embed player",
     "featured": true,
-    "rating": "NR"
+    "rating": "NR",
+    "stream_endpoint": "/beyond-tv/embed-player.php?slug=global-news"
   }
 ]
