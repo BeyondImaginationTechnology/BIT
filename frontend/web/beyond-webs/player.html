@@ -342,6 +342,8 @@
       rfb.resizeSession = false;
       rfb.viewOnly = false;
       rfb.focusOnClick = true;
+      rfb.qualityLevel = 6;
+      rfb.compressionLevel = 2;
 
       setTimeout(() => {
         if (!rfb || loadingScreen.classList.contains('hidden')) return;
