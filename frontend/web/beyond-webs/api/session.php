@@ -499,12 +499,12 @@ try {
         if ((string)($_GET['action'] ?? '') === 'access-ticket') {
             $flavourVms = [
                 'Home'     => '10.188.0.3',
-                'Gaming'   => '10.188.0.4',
-                'Creator'  => '10.188.0.7',
-                'Academy'  => '10.188.0.8',
-                'Cyber'    => '10.188.0.9',
+                'Gaming'   => '10.188.0.3',
+                'Creator'  => '10.188.0.3',
+                'Academy'  => '10.188.0.3',
+                'Cyber'    => '10.188.0.3',
                 'Core'     => '10.188.0.3',
-                'Sentinel' => '10.188.0.10',
+                'Sentinel' => '10.188.0.3',
             ];
 
             $flavour = (string)($_GET['flavour'] ?? ($request['flavour'] ?? 'Home'));
@@ -513,7 +513,7 @@ try {
             $nowStr = gmdate('Y-m-d H:i:s');
             $requestId = is_array($request) && !empty($request['request_id']) ? (string)$request['request_id'] : bin2hex(random_bytes(16));
             $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-            $instanceName = ($vmIp === '10.188.0.3') ? 'bit-os-core-test-a' : ('bit-vm-' . strtolower($flavour));
+            $instanceName = 'bit-os-core-test-a';
 
             // Auto-activate session directly with the running GCP VM
             $sql = $driver === 'mysql'
@@ -530,7 +530,7 @@ try {
             $header = rtrim(strtr(base64_encode(json_encode(['alg' => 'HS256', 'typ' => 'JWT'], JSON_THROW_ON_ERROR)), '+/', '-_'), '=');
             $claims = rtrim(strtr(base64_encode(json_encode([
                 'aud' => 'beyond-webs-gateway', 'sub' => (int)$request['user_id'], 'rid' => (string)$request['request_id'],
-                'ip' => (string)$vmIp,
+                'ip' => (string)$vmIp, 'flavour' => (string)$flavour,
                 'iat' => $now, 'exp' => min($now + 45, $sessionExpiry), 'session_exp' => $sessionExpiry,
             ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)), '+/', '-_'), '=');
             $content = $header . '.' . $claims;
@@ -572,20 +572,20 @@ try {
         $now = gmdate('Y-m-d H:i:s');
         $requestId = bin2hex(random_bytes(16));
         $flavourVms = [
-            'Home'     => '10.188.0.6',
-            'Gaming'   => '10.188.0.4',
-            'Creator'  => '10.188.0.7',
-            'Academy'  => '10.188.0.8',
-            'Cyber'    => '10.188.0.9',
-            'Core'     => '10.188.0.5',
-            'Sentinel' => '10.188.0.10',
+            'Home'     => '10.188.0.3',
+            'Gaming'   => '10.188.0.3',
+            'Creator'  => '10.188.0.3',
+            'Academy'  => '10.188.0.3',
+            'Cyber'    => '10.188.0.3',
+            'Core'     => '10.188.0.3',
+            'Sentinel' => '10.188.0.3',
         ];
-        $vmIp = $flavourVms[$flavour] ?? '10.188.0.6';
+        $vmIp = '10.188.0.3';
         $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
         $sql = $driver === 'mysql'
             ? "INSERT INTO beyond_webs_requests (user_id, request_id, flavour, plan, work_mode, status, provider_instance_name, provider_zone, provider_private_ip, started_at, session_runtime_seconds, hourly_rate_amount, hourly_rate_currency, requested_at, updated_at) VALUES (?, ?, ?, 'Standard', 'developer', 'running', ?, 'northamerica-northeast2-a', ?, ?, 14400, '0.00', 'USD', ?, ?) ON DUPLICATE KEY UPDATE request_id=VALUES(request_id), flavour=VALUES(flavour), status='running', provider_instance_name=VALUES(provider_instance_name), provider_zone=VALUES(provider_zone), provider_private_ip=VALUES(provider_private_ip), started_at=VALUES(started_at), session_runtime_seconds=VALUES(session_runtime_seconds), updated_at=VALUES(updated_at)"
             : "INSERT INTO beyond_webs_requests (user_id, request_id, flavour, plan, work_mode, status, provider_instance_name, provider_zone, provider_private_ip, started_at, session_runtime_seconds, hourly_rate_amount, hourly_rate_currency, requested_at, updated_at) VALUES (?, ?, ?, 'Standard', 'developer', 'running', ?, 'northamerica-northeast2-a', ?, ?, 14400, '0.00', 'USD', ?, ?) ON CONFLICT(user_id) DO UPDATE SET request_id=excluded.request_id, flavour=excluded.flavour, status='running', provider_instance_name=excluded.provider_instance_name, provider_zone=excluded.provider_zone, provider_private_ip=excluded.provider_private_ip, started_at=excluded.started_at, session_runtime_seconds=excluded.session_runtime_seconds, updated_at=excluded.updated_at";
-        $pdo->prepare($sql)->execute([$guestId, $requestId, $flavour, 'bit-vm-' . strtolower($flavour), $vmIp, $now, $now, $now]);
+        $pdo->prepare($sql)->execute([$guestId, $requestId, $flavour, 'bit-os-core-test-a', $vmIp, $now, $now, $now]);
         webs_reply(200, ['status' => 'ok', 'user_id' => $guestId, 'message' => "Welcome! 1-Click Guest Session activated for {$flavour}."]);
     }
 

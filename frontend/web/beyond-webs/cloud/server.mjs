@@ -476,7 +476,27 @@ async function exchangeTicket(req, res) {
     sessionExpiry = Math.min(sessionExpiry, session.expiresAt);
   }
   if (sessionExpiry <= Date.now() / 1000) return json(res, 401, { error: 'The VPS session has expired.' });
-  const cookie = signJwt({ aud: 'beyond-webs-session', sub: claims.sub, rid: claims.rid, ip: targetIp, iat: Math.floor(Date.now() / 1000), exp: sessionExpiry }, cookieSecret);
+  const flavour = String(claims.flavour || '');
+  if (flavour && targetIp === '10.188.0.3') {
+    try {
+      await new Promise((resolve) => {
+        const switchReq = http.request({
+          hostname: targetIp,
+          port: 6081,
+          path: `/switch?flavour=${encodeURIComponent(flavour)}`,
+          method: 'GET',
+          timeout: 3000,
+        }, (resp) => {
+          resp.resume();
+          resolve();
+        });
+        switchReq.on('error', () => resolve());
+        switchReq.on('timeout', () => { switchReq.destroy(); resolve(); });
+        switchReq.end();
+      });
+    } catch { /* Continue regardless */ }
+  }
+  const cookie = signJwt({ aud: 'beyond-webs-session', sub: claims.sub, rid: claims.rid, ip: targetIp, flavour, iat: Math.floor(Date.now() / 1000), exp: sessionExpiry }, cookieSecret);
   const maxAge = Math.max(1, sessionExpiry - Math.floor(Date.now() / 1000));
   res.writeHead(303, {
     location: `/player.html?token=${encodeURIComponent(cookie)}&autoconnect=true&resize=scale&path=websockify`,
