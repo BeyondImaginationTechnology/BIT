@@ -90,10 +90,12 @@ struct TodayView: View {
     }
 
     private func loadDailyFact() async {
-        guard let result = try? await DailySpaceService.today(),
-              let sourceURL = result.fact.sourceURL,
-              let remoteAcademyURL = result.fact.academyURL else { return }
+        guard let result = try? await DailySpaceService.today() else { return }
         let remote = result.fact
+        let fallbackSourceURL = URL(string: "https://science.nasa.gov/")!
+        let fallbackAcademyURL = URL(string: "https://beyondimagination.co.technology/beyond-space/academy.php")!
+        let sourceURL = remote.sourceURL ?? fallbackSourceURL
+        let remoteAcademyURL = remote.academyURL ?? fallbackAcademyURL
         let updatedFact = SpaceFact(
             id: remote.number,
             title: remote.title,

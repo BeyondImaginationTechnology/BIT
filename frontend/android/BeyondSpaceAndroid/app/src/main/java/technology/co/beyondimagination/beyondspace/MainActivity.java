@@ -39,6 +39,8 @@ public class MainActivity extends Activity {
     private static final int WHITE = Color.rgb(248, 250, 255);
     private static final int MUTED = Color.rgb(192, 205, 224);
 
+    private static final String PREF_CACHED_FACT = "cached_fact_json";
+    private static final String PREF_CACHED_ASTROLOGY = "cached_astrology_json";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private TextView factNumber;
@@ -65,8 +67,24 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(INK);
         getWindow().setNavigationBarColor(INK);
         buildScreen();
+        restoreOfflineCache();
         loadToday();
         loadDailyAstrology();
+    }
+
+    private void restoreOfflineCache() {
+        String cachedFact = getPreferences(MODE_PRIVATE).getString(PREF_CACHED_FACT, "");
+        if (!cachedFact.isEmpty()) {
+            try {
+                applyFact(new JSONObject(cachedFact), true);
+            } catch (Exception ignored) { }
+        }
+        String cachedAstrology = getPreferences(MODE_PRIVATE).getString(PREF_CACHED_ASTROLOGY, "");
+        if (!cachedAstrology.isEmpty()) {
+            try {
+                applyAstrology(new JSONObject(cachedAstrology));
+            } catch (Exception ignored) { }
+        }
     }
 
     private void buildScreen() {
@@ -193,25 +211,41 @@ public class MainActivity extends Activity {
                     String line;
                     while ((line = reader.readLine()) != null) body.append(line);
                 }
-                JSONObject response = new JSONObject(body.toString());
-                JSONObject indexed = new JSONObject();
-                JSONArray items = response.optJSONArray("items");
-                if (items != null) for (int i = 0; i < items.length(); i++) {
-                    JSONObject item = items.optJSONObject(i);
-                    if (item != null) indexed.put(item.optString("sign", "").toLowerCase(), item);
-                }
-                String date = response.optString("date", "");
-                mainHandler.post(() -> {
-                    astrologyItems = indexed;
-                    astrologyDate.setText(date.isEmpty() ? "" : "Daily Astrology · " + date);
-                    renderDailyAstrology();
-                });
+                String json = body.toString();
+                getPreferences(MODE_PRIVATE).edit().putString(PREF_CACHED_ASTROLOGY, json).apply();
+                JSONObject response = new JSONObject(json);
+                mainHandler.post(() -> applyAstrology(response));
             } catch (Exception exception) {
-                mainHandler.post(() -> astrologyReading.setText("Today’s reflection is unavailable. Try again later."));
+                mainHandler.post(() -> {
+                    if (astrologyItems.length() == 0) {
+                        String cached = getPreferences(MODE_PRIVATE).getString(PREF_CACHED_ASTROLOGY, "");
+                        if (!cached.isEmpty()) {
+                            try {
+                                applyAstrology(new JSONObject(cached));
+                                return;
+                            } catch (Exception ignored) { }
+                        }
+                        astrologyReading.setText("Today’s reflection is unavailable. Try again later.");
+                    }
+                });
             } finally {
                 if (connection != null) connection.disconnect();
             }
         });
+    }
+
+    private void applyAstrology(JSONObject response) {
+        if (response == null) return;
+        JSONObject indexed = new JSONObject();
+        JSONArray items = response.optJSONArray("items");
+        if (items != null) for (int i = 0; i < items.length(); i++) {
+            JSONObject item = items.optJSONObject(i);
+            if (item != null) indexed.put(item.optString("sign", "").toLowerCase(), item);
+        }
+        String date = response.optString("date", "");
+        astrologyItems = indexed;
+        astrologyDate.setText(date.isEmpty() ? "" : "Daily Astrology · " + date);
+        renderDailyAstrology();
     }
 
     private void renderDailyAstrology() {
@@ -245,43 +279,65 @@ public class MainActivity extends Activity {
                     String line;
                     while ((line = reader.readLine()) != null) body.append(line);
                 }
-                JSONObject response = new JSONObject(body.toString());
+                String json = body.toString();
+                JSONObject response = new JSONObject(json);
                 JSONObject fact = response.optJSONObject("fact");
                 if (fact == null) throw new IllegalStateException("Today’s fact is not available yet.");
-                JSONObject distribution = fact.optJSONObject("distribution");
-                String id = String.valueOf(fact.optInt("number", 0));
-                String loadedTitle = fact.optString("title", "Daily Space Fact");
-                String loadedFact = fact.optString("fact", "");
-                String loadedLesson = fact.optString("lesson", "");
-                String loadedSource = fact.optString("source_url", "");
-                String loadedAcademy = fact.optString("academy_url", academyUrl);
-                String loadedTV = distribution == null ? spaceTVUrl : distribution.optString("space_tv_url", spaceTVUrl);
-                String loadedYouTube = distribution == null ? youtubeUrl : distribution.optString("youtube_url", youtubeUrl);
-                String date = response.optString("date", "");
+                getPreferences(MODE_PRIVATE).edit().putString(PREF_CACHED_FACT, json).apply();
                 mainHandler.post(() -> {
-                    currentFactId = id;
-                    title.setText(loadedTitle);
-                    factText.setText(loadedFact);
-                    lessonText.setText(loadedLesson);
-                    sourceUrl = loadedSource;
-                    academyUrl = loadedAcademy;
-                    spaceTVUrl = loadedTV;
-                    youtubeUrl = loadedYouTube;
-                    factNumber.setText("FACT " + id + " · DAILY SPACE");
-                    dateText.setText(date.isEmpty() ? "" : "Published " + date);
-                    statusText.setText("A short science discovery, connected to your next lesson.");
+                    applyFact(response, false);
                     retryButton.setVisibility(View.GONE);
-                    refreshSaveButton();
                 });
             } catch (Exception exception) {
                 mainHandler.post(() -> {
-                    statusText.setText("Couldn’t load today’s fact. Check your connection and try again.");
+                    if (currentFactId.isEmpty()) {
+                        String cached = getPreferences(MODE_PRIVATE).getString(PREF_CACHED_FACT, "");
+                        if (!cached.isEmpty()) {
+                            try {
+                                applyFact(new JSONObject(cached), true);
+                                retryButton.setVisibility(View.VISIBLE);
+                                return;
+                            } catch (Exception ignored) { }
+                        }
+                        statusText.setText("Couldn’t load today’s fact. Check your connection and try again.");
+                    } else {
+                        statusText.setText("Couldn’t update today’s fact. Showing saved offline fact.");
+                    }
                     retryButton.setVisibility(View.VISIBLE);
                 });
             } finally {
                 if (connection != null) connection.disconnect();
             }
         });
+    }
+
+    private void applyFact(JSONObject response, boolean isOffline) {
+        if (response == null) return;
+        JSONObject fact = response.optJSONObject("fact");
+        if (fact == null) return;
+        JSONObject distribution = fact.optJSONObject("distribution");
+        String id = String.valueOf(fact.optInt("number", 0));
+        String loadedTitle = fact.optString("title", "Daily Space Fact");
+        String loadedFact = fact.optString("fact", "");
+        String loadedLesson = fact.optString("lesson", "");
+        String loadedSource = fact.optString("source_url", "");
+        String loadedAcademy = fact.optString("academy_url", academyUrl);
+        String loadedTV = distribution == null ? spaceTVUrl : distribution.optString("space_tv_url", spaceTVUrl);
+        String loadedYouTube = distribution == null ? youtubeUrl : distribution.optString("youtube_url", youtubeUrl);
+        String date = response.optString("date", "");
+
+        currentFactId = id;
+        title.setText(loadedTitle);
+        factText.setText(loadedFact);
+        lessonText.setText(loadedLesson);
+        sourceUrl = loadedSource;
+        academyUrl = loadedAcademy;
+        spaceTVUrl = loadedTV;
+        youtubeUrl = loadedYouTube;
+        factNumber.setText("FACT " + id + " · DAILY SPACE");
+        dateText.setText(date.isEmpty() ? "" : (isOffline ? "Saved · " : "Published ") + date);
+        statusText.setText(isOffline ? "Showing offline saved fact. Connect to refresh." : "A short science discovery, connected to your next lesson.");
+        refreshSaveButton();
     }
 
     private void toggleSaved() {

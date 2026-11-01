@@ -5,7 +5,7 @@ function ancient_lesson(string $title,string $focus,string $teaching,string $pra
  return compact('title','focus','teaching','practice','concept','example','activity');
 }
 $academyConfig=[
- 'slug'=>'beyond-ancient','title'=>'Beyond Ancient Academy','icon'=>'🏺','tagline'=>'World history campus','accent'=>'#b06f2f','base'=>'/beyond-ancient/academy.php','css'=>'/beyond-ancient/academy.css?v=20260730-1','headline'=>'Read the evidence. Rebuild the past.','description'=>'Five world-history modules with 50 narrated lessons, artifact labs, source checks, saved progress, lesson assessments, and module exams. All modules are open for this investor demo.','default_path'=>'history-explorer','group_label'=>'historian paths',
+ 'slug'=>'beyond-ancient','title'=>'Beyond Ancient Academy','icon'=>'🏺','tagline'=>'World history campus','accent'=>'#b06f2f','base'=>'/beyond-ancient/academy.php','manifest'=>'/beyond-ancient/manifest.webmanifest','css'=>'/beyond-ancient/academy.css?v=20260730-1','headline'=>'Read the evidence. Rebuild the past.','description'=>'Five world-history modules with 50 narrated lessons, artifact labs, source checks, saved progress, lesson assessments, and module exams. All modules are open for this investor demo.','default_path'=>'history-explorer','group_label'=>'historian paths',
  'demo_access'=>true,
  'daily_history_facts'=>$dailyHistoryFacts,
  'daily_fact_api'=>'/beyond-ancient/api/daily-history-fact.php',
@@ -87,5 +87,5 @@ $academyConfig['rich_lessons']['*']['ancient-africa-asia-the-americas']=[
  ancient_lesson('Andean Worlds and the Inka','Andean systems','Andean societies engineered terraces, roads, storage, textiles, raised fields, and political networks across extreme environments. The Inka built on earlier traditions.','Design a resource network across coast, valley, and highland zones.','Complex administration can operate through media other than alphabetic writing.','Khipu encoded structured information using cords, knots, colour, and position.','network'),
  ancient_lesson('Capstone: Global Ancient Worlds Atlas','Global synthesis','A responsible atlas centres regional evidence, avoids ranking civilizations, shows connections and independent developments, and includes living descendant communities.','Create five regional spreads with sources, maps, timelines, uncertainties, and heritage notes.','World history becomes clearer when comparison respects both shared human problems and distinct solutions.','Trade links regions, but similar inventions can also emerge independently.','exhibit'),
 ];
-$academyConfig['scripts']='<script src="/beyond-ancient/assets/js/learning-center.js?v=20260730-1" defer></script>';
+$academyConfig['scripts'].='<script src="/beyond-ancient/assets/js/learning-center.js?v=20260730-1" defer></script>';
 require dirname(__DIR__).'/includes/learning-academy.php';

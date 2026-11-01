@@ -8,7 +8,7 @@
     "source_name": "NASA Science",
     "source_url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
     "academy": { "age": "cosmic-explorer", "module": "solar-system-planetary-science", "lesson": 6 },
-    "asset_url": "/beyond-space/beyond-space-v1/assets/img/daily-facts/imported/01-pluto-cover.jpg"
+    "asset_url": "/beyond-space/assets/img/daily-facts/imported/01-pluto-cover.jpg"
   },
   {
     "number": 2,
@@ -19,7 +19,7 @@
     "source_name": "NASA Science",
     "source_url": "https://science.nasa.gov/venus/venus-facts/",
     "academy": { "age": "cosmic-explorer", "module": "solar-system-planetary-science", "lesson": 3 },
-    "asset_url": "/beyond-space/beyond-space-v1/assets/img/daily-facts/imported/10-venus-cover.jpg"
+    "asset_url": "/beyond-space/assets/img/daily-facts/imported/10-venus-cover.jpg"
   },
   {
     "number": 3,
@@ -41,7 +41,7 @@
     "source_name": "NASA Science",
     "source_url": "https://science.nasa.gov/mars/facts/",
     "academy": { "age": "cosmic-explorer", "module": "astrobiology-exoplanets", "lesson": 3 },
-    "asset_url": "/beyond-space/beyond-space-v1/assets/img/daily-facts/imported/14-mars-cover.jpg"
+    "asset_url": "/beyond-space/assets/img/daily-facts/imported/14-mars-cover.jpg"
   },
   {
     "number": 5,
@@ -52,7 +52,7 @@
     "source_name": "NASA Science",
     "source_url": "https://science.nasa.gov/jupiter/jupiter-facts/",
     "academy": { "age": "cosmic-explorer", "module": "solar-system-planetary-science", "lesson": 4 },
-    "asset_url": "/beyond-space/beyond-space-v1/assets/img/daily-facts/imported/19-new-1.jpg"
+    "asset_url": "/beyond-space/assets/img/daily-facts/imported/19-new-1.jpg"
   },
   {
     "number": 6,
@@ -63,7 +63,7 @@
     "source_name": "NASA Science",
     "source_url": "https://science.nasa.gov/mission/cassini/faq/",
     "academy": { "age": "cosmic-explorer", "module": "solar-system-planetary-science", "lesson": 4 },
-    "asset_url": "/beyond-space/beyond-space-v1/assets/img/daily-facts/imported/29-new-1.jpg"
+    "asset_url": "/beyond-space/assets/img/daily-facts/imported/29-new-1.jpg"
   },
   {
     "number": 7,

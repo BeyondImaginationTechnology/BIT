@@ -59,9 +59,7 @@ enum DailySpaceService {
         }
         let decoder = JSONDecoder()
         let envelope = try decoder.decode(DailySpaceEnvelope.self, from: data)
-        guard let fact = envelope.fact,
-              fact.sourceURL != nil,
-              fact.academyURL != nil else {
+        guard let fact = envelope.fact else {
             throw URLError(.cannotParseResponse)
         }
         return (fact, envelope.date)

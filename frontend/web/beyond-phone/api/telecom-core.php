@@ -666,7 +666,12 @@ function telecom_match_gateway_session(PDO $pdo, string $externalE164): ?array
 function telecom_telnyx_dispatch(string $endpoint, array $payload): ?array
 {
     $apiKey = trim((string)telecom_config('telnyx_api_key', ''));
-    if ($apiKey === '' || !function_exists('curl_init')) {
+    if ($apiKey === '') {
+        error_log('Beyond Phone: telnyx_api_key missing from beyond_phone config; Telnyx command skipped: ' . $endpoint);
+        return null;
+    }
+    if (!function_exists('curl_init')) {
+        error_log('Beyond Phone: PHP cURL extension unavailable; Telnyx command skipped: ' . $endpoint);
         return null;
     }
     $url = 'https://api.telnyx.com/v2/' . ltrim($endpoint, '/');
