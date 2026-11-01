@@ -1,12 +1,12 @@
 {
-  "mainArtwork": "stencils/main-stencil.webp",
+  "mainArtwork": "stencils/main-stencil.png",
   "studioTransfer": "stencils/studio-transfer.png",
-  "collectionName": "Beyond Ancient Collection",
-  "stencilTitle": "Eye of Horus Anubis",
-  "date": "Tuesday, July 21, 2026",
-  "suggestedPlacement": "Outer forearm · 6.5–8.5 inches tall",
-  "downloadUrl": "https://beyondimagination.co.technology/beyond-tattoo/stencilday",
-  "caption": "Premium Egyptian-inspired realism with clean, transfer-ready line work.",
-  "audioFile": "",
+  "collectionName": "Divine Realism Collection",
+  "stencilTitle": "Celestial Rose",
+  "date": "Tuesday, July 14, 2026",
+  "suggestedPlacement": "Upper arm, thigh or calf · 6–8 inches tall",
+  "downloadUrl": "https://beyondimagination.co.technology/beyond-tattoo/stencils.php",
+  "caption": "A celestial rose with ornamental geometry, leaves, stars and transfer-ready linework.",
+  "audioFile": "audio/ambient-calm.mp3",
   "showQrCode": true
 }

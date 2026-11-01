@@ -925,6 +925,19 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Initial render
   render();
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const qParam = urlParams.get('q');
+  if (qParam && search) {
+    search.value = qParam;
+    render();
+    const catalogTools = document.getElementById('catalog-tools');
+    if (catalogTools) {
+      setTimeout(() => {
+        catalogTools.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+  }
 });
 </script>
 
