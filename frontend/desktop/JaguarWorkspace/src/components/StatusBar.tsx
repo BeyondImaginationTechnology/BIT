@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cpu, Folder, FileCode2, Binary } from 'lucide-react';
+import { Folder, FileCode2, Binary, Sparkles } from 'lucide-react';
 
 interface StatusBarProps {
   currentFolder: string;
@@ -67,9 +67,9 @@ export const StatusBar: React.FC<StatusBarProps> = ({
           </>
         )}
 
-        <div className="flex items-center space-x-1.5 text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px]">
-          <Cpu className="w-3 h-3 text-emerald-400" />
-          <span>Beyond-1 · Jaguar Runtime Adapter</span>
+        <div className="flex items-center space-x-1.5 text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-[10px]">
+          <Sparkles className="w-3 h-3 text-amber-400" />
+          <span>Gemini 2.0 Flash · Primary AI Engine</span>
         </div>
       </div>
     </footer>

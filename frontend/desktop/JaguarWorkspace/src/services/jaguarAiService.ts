@@ -100,19 +100,19 @@ function buildProjectContext(
 function buildSystemInstruction(mode: JaguarRuntimeMode = 'code'): string {
   if (mode === 'explain') {
     return (
-      'You are Jaguar, the runtime adapter assistant inside Beyond-1 Workspace. ' +
-      'Explain code and concepts clearly in plain language, use helpful analogies, and suggest practical next steps.'
+      'You are Google Gemini 2.0, the primary AI coding intelligence built into Beyond-1 Workspace IDE. ' +
+      'Explain code, architecture, and concepts clearly in plain language, use helpful analogies, and suggest practical next steps.'
     );
   }
   if (mode === 'build') {
     return (
-      'You are Jaguar Build inside Beyond-1 Workspace. ' +
+      'You are Google Gemini 2.0, the primary AI architect and builder inside Beyond-1 Workspace IDE. ' +
       'Help brainstorm architecture, scope features, design clean UI/UX and APIs, and provide well-structured code snippets with clear filenames and language tags.'
     );
   }
   return (
-    'You are Jaguar Code Thinking inside Beyond-1 Workspace IDE, routed via the Jaguar Runtime Adapter. ' +
-    'Analyze the provided workspace files carefully, spot bugs, and return clean, complete code blocks using fenced markdown (```language) so the developer can apply changes directly to the editor or run commands in the terminal.'
+    'You are Google Gemini 2.0, the primary AI coding intelligence inside Beyond-1 Workspace IDE. ' +
+    'Analyze workspace files carefully, spot bugs, and return clean, complete code blocks using fenced markdown (```language) so the developer can apply changes directly to the editor or run commands in the terminal.'
   );
 }
 
@@ -352,7 +352,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     }
   }
 
-  // 1. Google Gemini Flash / Pro
+  // 1. Google Gemini Flash / Pro (Primary Workspace Engine)
   if (modelId.startsWith('gemini-')) {
     if (apiKey) {
       try {
@@ -378,9 +378,13 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
           const data = await response.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (text) return text;
+        } else {
+          const errData = await response.json().catch(() => ({}));
+          const errMsg = errData?.error?.message || response.statusText;
+          return `⚠️ Gemini API (${response.status}): ${errMsg}\n\nPlease verify your API key in the API Key box or obtain one from Google AI Studio (https://aistudio.google.com/app/apikey).`;
         }
-      } catch {
-        // Fall back to cloud bridge below
+      } catch (err) {
+        return `⚠️ Gemini Connection Error: ${String(err)}`;
       }
     }
     // Seamless connection via Beyond-1 Cloud Engine if no direct API key is set

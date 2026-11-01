@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Beyond-1 Workspace — Powered by Jaguar Runtime Adapter",
+        "title": "Beyond-1 Workspace — AI IDE (Gemini 2.0 Primary)",
         "width": 1400,
         "height": 900,
         "minWidth": 900,

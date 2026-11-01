@@ -1,5 +1,5 @@
 import React from 'react';
-import { FolderOpen, Save, FilePlus, FilePlus2, Terminal, Bot, Cpu, FileCode2 } from 'lucide-react';
+import { FolderOpen, Save, FilePlus, FilePlus2, Terminal, Cpu, FileCode2, Sparkles } from 'lucide-react';
 
 interface TopBarProps {
   currentFolder: string;
@@ -41,8 +41,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           <span className="font-bold text-sm tracking-wide text-amber-400">
             BEYOND-1 <span className="text-slate-300 font-normal">WORKSPACE</span>
           </span>
-          <span className="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono">
-            Jaguar Runtime
+          <span className="text-[10px] bg-gradient-to-r from-amber-500/15 to-sky-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono font-medium flex items-center space-x-1">
+            <Sparkles className="w-2.5 h-2.5 text-amber-400" />
+            <span>Gemini 2.0 Primary</span>
           </span>
         </div>
 
@@ -134,14 +135,15 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         <button
           onClick={onToggleAiSidebar}
-          className={`p-1.5 rounded text-xs border transition-colors ${
+          className={`flex items-center space-x-1.5 px-2.5 py-1 rounded text-xs border transition-colors ${
             isAiSidebarOpen
               ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-              : 'bg-[#162032] hover:bg-[#1e2d47] text-slate-400 border-[#2d3f5e]'
+              : 'bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border-[#2d3f5e]'
           }`}
-          title="Toggle Beyond-1 AI Sidebar"
+          title="Toggle Gemini AI Sidebar"
         >
-          <Bot className="w-4 h-4" />
+          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+          <span>Gemini AI</span>
         </button>
       </div>
     </header>

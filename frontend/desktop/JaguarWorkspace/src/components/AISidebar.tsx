@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Bot,
   Send,
   Square,
   Sparkles,
   FileCode2,
-  Cpu,
   Key,
   Globe,
   Plus,
@@ -41,6 +39,42 @@ interface AISidebarProps {
 
 export const FREE_LLM_MODELS: JaguarModelMeta[] = [
   {
+    id: 'gemini-2.0-flash',
+    vendor: 'Google',
+    provider: 'Gemini Cloud API',
+    modelFamily: 'Gemini',
+    modelName: 'Google Gemini 2.0 Flash (Primary)',
+    version: '2.0.0',
+    size: 'Ultra-Fast API',
+    license: 'Google AI Terms',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
+    id: 'gemini-1.5-pro',
+    vendor: 'Google',
+    provider: 'Gemini Cloud API',
+    modelFamily: 'Gemini',
+    modelName: 'Google Gemini 1.5 Pro (Deep Thinking)',
+    version: '1.5.0',
+    size: 'Reasoning API',
+    license: 'Google AI Terms',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
+    id: 'gemini-1.5-flash',
+    vendor: 'Google',
+    provider: 'Gemini Cloud API',
+    modelFamily: 'Gemini',
+    modelName: 'Google Gemini 1.5 Flash (Fast)',
+    version: '1.5.0',
+    size: 'Fast API',
+    license: 'Google AI Terms',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
     id: 'jaguar-runtime-cloud',
     vendor: 'Beyond-1',
     provider: 'Jaguar Runtime',
@@ -63,30 +97,6 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     license: 'Beyond-1 Terms',
     capability: '100% Offline / Zero Network',
     status: 'Local',
-  },
-  {
-    id: 'gemini-2.0-flash',
-    vendor: 'Google',
-    provider: 'Gemini Cloud API',
-    modelFamily: 'Gemini',
-    modelName: 'Gemini 2.0 Flash',
-    version: '2.0.0',
-    size: 'Ultra-Fast API',
-    license: 'Google AI Terms',
-    capability: 'Cloud / API Key',
-    status: 'Ready',
-  },
-  {
-    id: 'gemini-1.5-flash',
-    vendor: 'Google',
-    provider: 'Gemini Cloud API',
-    modelFamily: 'Gemini',
-    modelName: 'Gemini 1.5 Flash',
-    version: '1.5.0',
-    size: 'Fast API',
-    license: 'Google AI Terms',
-    capability: 'Cloud / API Key',
-    status: 'Ready',
   },
   {
     id: 'openrouter-deepseek/deepseek-r1:free',
@@ -266,15 +276,15 @@ function createInitialWelcomeMessage(): ChatMessage {
     id: 'welcome-1',
     role: 'assistant',
     content:
-      '👋 Beyond-1 Assistant ready. Select a mode (`Explain`, `Build`, `Code`) or ask anything about your workspace.',
+      '✨ **Google Gemini 2.0 Flash** is active as your primary model. Ask anything about your workspace, request code implementations, or insert an HTML5 skeleton.',
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
   };
 }
 
-function createDefaultSession(modelId = 'jaguar-runtime-cloud', mode: JaguarRuntimeMode = 'code'): ChatSession {
+function createDefaultSession(modelId = 'gemini-2.0-flash', mode: JaguarRuntimeMode = 'code'): ChatSession {
   return {
     id: `session-${Date.now()}`,
-    title: 'New Jaguar Session',
+    title: 'New Gemini Session',
     updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     mode,
     modelId,
@@ -293,7 +303,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   onRunCommandInTerminal,
   isOpen,
 }) => {
-  const [selectedModelId, setSelectedModelId] = useState<string>('jaguar-runtime-cloud');
+  const [selectedModelId, setSelectedModelId] = useState<string>('gemini-2.0-flash');
   const [runtimeMode, setRuntimeMode] = useState<JaguarRuntimeMode>('code');
   const [apiKey, setApiKey] = useState<string>('');
   const [runtimeUrl, setRuntimeUrl] = useState<string>('http://127.0.0.1:8088');
@@ -329,7 +339,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   const messages = activeSession.messages;
 
   useEffect(() => {
-    const savedKey = localStorage.getItem('jaguar_ai_api_key');
+    const savedKey =
+      localStorage.getItem('gemini_api_key') || localStorage.getItem('jaguar_ai_api_key');
     if (savedKey) setApiKey(savedKey);
     const savedUrl = localStorage.getItem('jaguar_runtime_url');
     if (savedUrl) setRuntimeUrl(savedUrl);
@@ -349,6 +360,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
   const handleSaveApiKey = (key: string) => {
     setApiKey(key);
+    localStorage.setItem('gemini_api_key', key);
     localStorage.setItem('jaguar_ai_api_key', key);
   };
 
@@ -492,13 +504,13 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       {/* Header */}
       <div className="h-10 px-3 border-b border-[#1e293b] flex items-center justify-between">
         <div className="flex items-center space-x-2">
-          <Bot className="w-4 h-4 text-amber-400" />
-          <span className="text-xs font-semibold tracking-wider text-slate-200 uppercase">
-            Beyond-1 · Jaguar AI
+          <Sparkles className="w-4 h-4 text-amber-400" />
+          <span className="text-xs font-bold tracking-wider text-slate-100 uppercase">
+            Gemini AI Workspace
           </span>
         </div>
 
-        <div className="flex items-center space-x-1">
+        <div className="flex items-center space-x-1.5">
           <button
             onClick={() => setShowHistoryDropdown(!showHistoryDropdown)}
             className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border border-[#2d3f5e] text-[10px]"
@@ -516,9 +528,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             <Plus className="w-3 h-3" />
           </button>
 
-          <div className="flex items-center space-x-1 text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded font-mono">
-            <Cpu className="w-3 h-3 text-amber-400" />
-            <span>{currentModelMeta.modelFamily}</span>
+          <div className="flex items-center space-x-1 text-[10px] bg-gradient-to-r from-amber-500/15 to-sky-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded font-mono font-medium">
+            <Sparkles className="w-3 h-3 text-amber-400" />
+            <span>{currentModelMeta.modelName.includes('Gemini') ? 'Gemini 2.0' : currentModelMeta.modelFamily}</span>
           </div>
         </div>
       </div>
@@ -589,15 +601,21 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         <div className="flex items-center justify-between text-slate-400">
           <span className="flex items-center space-x-1 text-[11px]">
             <Globe className="w-3.5 h-3.5 text-sky-400" />
-            <span>Runtime / Model</span>
+            <span>Active Model</span>
           </span>
           <button
             onClick={() => setShowApiKeyInput(!showApiKeyInput)}
             className="flex items-center space-x-1 text-amber-400 text-[11px] hover:text-amber-300"
-            title="Configure Runtime Token or Cloud API Key"
+            title="Configure Gemini API Key"
           >
             <Key className="w-3 h-3" />
-            <span>{selectedModelId.startsWith('jaguar-runtime') ? 'Runtime Config' : 'API Key'}</span>
+            <span>
+              {selectedModelId.startsWith('gemini')
+                ? apiKey
+                  ? 'Gemini Connected'
+                  : 'Connect Key'
+                : 'API Key'}
+            </span>
           </button>
         </div>
 
@@ -620,18 +638,34 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             )}
             <div className="text-[10px] text-amber-300 font-semibold flex items-center justify-between">
               <span>
-                {selectedModelId === 'jaguar-runtime-local'
+                {selectedModelId.startsWith('gemini')
+                  ? 'Google Gemini API Key:'
+                  : selectedModelId === 'jaguar-runtime-local'
                   ? 'JAGUAR_RUNTIME_TOKEN:'
                   : 'Provider API Key:'}
               </span>
-              <span className="text-slate-400 text-[9px]">Saved locally</span>
+              {selectedModelId.startsWith('gemini') ? (
+                <a
+                  href="https://aistudio.google.com/app/apikey"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sky-400 hover:underline text-[9px]"
+                  title="Get free API key at Google AI Studio"
+                >
+                  Get Free Key ↗
+                </a>
+              ) : (
+                <span className="text-slate-400 text-[9px]">Saved locally</span>
+              )}
             </div>
             <input
               type="password"
               value={apiKey}
               onChange={(e) => handleSaveApiKey(e.target.value)}
               placeholder={
-                selectedModelId === 'jaguar-runtime-local'
+                selectedModelId.startsWith('gemini')
+                  ? 'Paste AIzaSy... (Gemini key)'
+                  : selectedModelId === 'jaguar-runtime-local'
                   ? 'Paste JAGUAR_RUNTIME_TOKEN...'
                   : 'Paste API Key here...'
               }
@@ -652,6 +686,18 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             </option>
           ))}
         </select>
+
+        {selectedModelId.startsWith('gemini') && !apiKey && (
+          <div className="flex items-center justify-between px-2 py-1 bg-sky-500/10 border border-sky-500/20 rounded text-[10px] text-sky-300">
+            <span>✨ Gemini active via Cloud Bridge</span>
+            <button
+              onClick={() => setShowApiKeyInput(true)}
+              className="underline hover:text-sky-100 text-sky-400 font-medium"
+            >
+              Add API Key
+            </button>
+          </div>
+        )}
 
         {/* Active File + Multi-file Context Bar */}
         <div className="space-y-1.5 pt-0.5">
