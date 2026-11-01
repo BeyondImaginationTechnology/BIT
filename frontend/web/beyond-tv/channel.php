@@ -67,6 +67,17 @@ $youtubePlaylistId=preg_replace('/[^A-Za-z0-9_-]/','',(string)($channel['youtube
 
 html[data-tv-theme="sunset"]{color-scheme:dark}html[data-tv-theme="sunset"] .btv,html[data-tv-theme="sunset"] .classic-home,html[data-tv-theme="sunset"] body.tv-app{color:#fff7f2;background:radial-gradient(circle at 50% -10%,#7b2d58 0,#32133f 34%,#151326 72%)}html[data-tv-theme="sunset"] .btv:before{background:linear-gradient(180deg,rgba(78,25,70,.38),rgba(28,15,42,.88) 45%,#111325 80%)}html[data-tv-theme="sunset"] .btv-nav,html[data-tv-theme="sunset"] .classic-nav{background:rgba(40,17,43,.90);border-color:rgba(255,198,166,.18)}html[data-tv-theme="sunset"] .btv-btn,html[data-tv-theme="sunset"] .btv-theme-toggle,html[data-tv-theme="sunset"] .classic-btn,html[data-tv-theme="sunset"] .channel-theme-toggle{background:rgba(106,43,76,.45);border-color:rgba(255,205,176,.25);color:#fff7f2}html[data-tv-theme="sunset"] .now-panel,html[data-tv-theme="sunset"] .next-panel,html[data-tv-theme="sunset"] .live-chip,html[data-tv-theme="sunset"] .channel-switch,html[data-tv-theme="sunset"] .classic-info,html[data-tv-theme="sunset"] .guide-block,html[data-tv-theme="sunset"] .channel-card,html[data-tv-theme="sunset"] .release-note,html[data-tv-theme="sunset"] .channel-detail,html[data-tv-theme="sunset"] .schedule-mini>div{background:rgba(54,23,52,.90)!important;border-color:rgba(255,195,160,.20)!important;color:#fff7f2}html[data-tv-theme="sunset"] .epg{background:#2a1733;border-color:rgba(255,194,158,.20)}html[data-tv-theme="sunset"] .epg-cell{background:#321b3e;border-color:#5d3556;color:#fff7f2}html[data-tv-theme="sunset"] .epg-time,html[data-tv-theme="sunset"] .epg-channel,html[data-tv-theme="sunset"] .epg-corner{background:#402047;color:#ffd9c6}html[data-tv-theme="sunset"] .epg-program.current{background:#6e345e;box-shadow:inset 0 0 0 3px #ffb36b}html[data-tv-theme="sunset"] .channel-detail p,html[data-tv-theme="sunset"] .schedule-mini small,html[data-tv-theme="sunset"] .provider-status,html[data-tv-theme="sunset"] .clock-line{color:#e5bdb5}
 .provider-player{position:relative}
+.global-news-station-hub{margin-bottom:14px;background:rgba(10,27,58,.88);border:1px solid rgba(59,130,246,.45);border-radius:18px;padding:14px 16px;box-shadow:0 14px 38px rgba(0,0,0,.5)}
+.station-hub-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.hub-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#93c5fd;background:rgba(30,58,138,.65);padding:3px 11px;border-radius:999px;border:1px solid rgba(96,165,250,.4)}
+.hub-caption{font-size:12px;color:#cbd5e1}
+.station-chips-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.station-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(15,23,42,.78);color:#e2e8f0;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .2s ease;text-decoration:none}
+.station-chip:hover{background:rgba(37,99,235,.35);border-color:rgba(147,197,253,.6);color:#fff}
+.station-chip.is-active{background:linear-gradient(135deg,#1d4ed8,#2563eb);border-color:#93c5fd;color:#fff;box-shadow:0 0 16px rgba(37,99,235,.6)}
+.station-active-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
+.station-active-meta strong{color:#fff;font-size:13.5px}
+.station-active-meta span{color:#94a3b8;font-size:12px}
 .fallback-slate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(12px,2.5vw,32px);z-index:3;pointer-events:none;box-sizing:border-box}
 .fallback-slate[hidden]{display:none!important}
 .fallback-slate-card{max-width:min(680px,86%);width:100%;background:rgba(7,24,16,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(226,188,99,.4);border-radius:18px;padding:clamp(14px,2.5vw,28px) clamp(16px,3.2vw,36px);text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.65),inset 0 0 20px rgba(226,188,99,.08);color:#fffdf7;pointer-events:auto;animation:fallbackSlateFadeIn .4s ease-out}
@@ -118,7 +129,99 @@ html[data-tv-theme="sunset"]{color-scheme:dark}html[data-tv-theme="sunset"] .btv
 <?php elseif(($isScheduled || $isSpaceScheduled) && $scheduledState): ?>
 <?php if($isSpaceScheduled && !empty($scheduledState['player_url'])): ?><div class="youtube-player-wrap"><iframe class="youtube-player" src="<?=htmlspecialchars((string)$scheduledState['player_url'])?>" title="Space TV scheduled programming" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="playlist-actions"><span class="source-pill"><?=htmlspecialchars((string)($scheduledState['source_label']??'NASA SVS · VANCOUVER TIME'))?></span><span><?=htmlspecialchars((string)($scheduledState['current']['lineup']??$scheduledState['current']['title']))?> · joins in progress</span></div>
 <?php else: ?><div class="youtube-player-wrap"><iframe class="youtube-player" src="<?=htmlspecialchars((string)$scheduledState['embed_url'])?>" title="<?=htmlspecialchars((string)$channel['name'])?> scheduled programming" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="playlist-actions"><span class="source-pill"><?=$isSpaceScheduled?'NASA VIDEOS · VANCOUVER TIME':'LIVE · VANCOUVER TIME'?></span><span><?=htmlspecialchars((string)($isSpaceScheduled?$scheduledState['current']['title']:($scheduledState['playing']['title']??$scheduledState['current']['title'])))?><?=$isSpaceScheduled?' · official NASA YouTube videos':' · joins in progress'?></span></div><?php endif; ?>
-<?php elseif($isCustomIframe && $customEmbedUrl): ?><div class="youtube-player-wrap" style="aspect-ratio:16/9;overflow:hidden;background:#000;"><iframe class="youtube-player" src="<?=htmlspecialchars($customEmbedUrl)?>" title="<?=htmlspecialchars((string)$channel['name'])?> live player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;height:100%;border:0;"></iframe></div><div class="playlist-actions"><span class="source-pill">GLOBAL NEWS PLAYER · EMBED</span><span><?=htmlspecialchars((string)($channel['source_label']??'Official news rotation'))?></span><?php if(!empty($channel['official_url'])): ?><a class="btn btn-secondary" href="<?=htmlspecialchars((string)$channel['official_url'])?>" target="_blank" rel="noopener">▶ Open Global News Live Hub ↗</a><?php endif; ?></div>
+<?php elseif($isCustomIframe && $customEmbedUrl): ?>
+<?php if($slug==='global-news'):
+$globalNewsStations = [
+    'bc' => ['name' => 'Global News - BC', 'short' => 'BC · Vancouver', 'flag' => '🌲', 'market' => 'Vancouver & British Columbia', 'live_url' => 'https://globalnews.ca/live/bc/', 'lineup' => 'Global News Morning BC (06:00–09:00), Global News at Noon, BC1 24/7 Coverage', 'is_default' => true],
+    'toronto' => ['name' => 'Global News - Toronto', 'short' => 'Toronto · GTA', 'flag' => '🏙️', 'market' => 'Greater Toronto Area & Ontario', 'live_url' => 'https://globalnews.ca/live/toronto/', 'lineup' => 'Global News Morning Toronto, Queen’s Park Politics, GTA Rush Hour Traffic'],
+    'calgary' => ['name' => 'Global News - Calgary', 'short' => 'Calgary', 'flag' => '🏔️', 'market' => 'Calgary & Southern Alberta', 'live_url' => 'https://globalnews.ca/live/calgary/', 'lineup' => 'Global News Morning Calgary, Stampede City Business & Weather'],
+    'edmonton' => ['name' => 'Global News - Edmonton', 'short' => 'Edmonton', 'flag' => '🌾', 'market' => 'Edmonton & Northern Alberta', 'live_url' => 'https://globalnews.ca/live/edmonton/', 'lineup' => 'Global News Morning Edmonton, Capital Region & Northern News'],
+    'national' => ['name' => 'Global News - National', 'short' => 'Canada National', 'flag' => '🇨🇦', 'market' => 'Coast-to-Coast Canada', 'live_url' => 'https://globalnews.ca/live/national/', 'lineup' => 'Global National with Dawna Friesen, Continuous Canada-wide breaking news'],
+    'montreal' => ['name' => 'Global News - Montreal', 'short' => 'Montreal', 'flag' => '⚜️', 'market' => 'Montreal & Quebec', 'live_url' => 'https://globalnews.ca/live/montreal/', 'lineup' => 'Focus Montreal, Quebec National Assembly & Local Headlines'],
+    'halifax' => ['name' => 'Global News - Halifax', 'short' => 'Halifax', 'flag' => '🌊', 'market' => 'Halifax & Maritimes / Atlantic', 'live_url' => 'https://globalnews.ca/live/halifax/', 'lineup' => 'Global News Morning Halifax, Atlantic Canada Weather & Ocean Ports'],
+    'winnipeg' => ['name' => 'Global News - Winnipeg', 'short' => 'Winnipeg', 'flag' => '🌾', 'market' => 'Winnipeg & Manitoba', 'live_url' => 'https://globalnews.ca/live/winnipeg/', 'lineup' => 'Global News Morning Winnipeg, Manitoba Legislature & Prairie Forecasts'],
+    'saskatoon' => ['name' => 'Global News - Saskatoon', 'short' => 'Saskatoon', 'flag' => '🌾', 'market' => 'Saskatoon & Central Saskatchewan', 'live_url' => 'https://globalnews.ca/live/saskatoon/', 'lineup' => 'Saskatoon Morning News, Agri-Business & Bridge City Updates'],
+    'regina' => ['name' => 'Global News - Regina', 'short' => 'Regina', 'flag' => '🏛️', 'market' => 'Regina & Southern Saskatchewan', 'live_url' => 'https://globalnews.ca/live/regina/', 'lineup' => 'Queen City Morning News, Provincial Politics & Prairie Radar'],
+    'okanagan' => ['name' => 'Global News - Okanagan', 'short' => 'Okanagan', 'flag' => '🍇', 'market' => 'Kelowna & British Columbia Interior', 'live_url' => 'https://globalnews.ca/live/okanagan/', 'lineup' => 'Okanagan Valley Morning News, Interior Highways & Wine Country'],
+    'kingston' => ['name' => 'Global News - Kingston', 'short' => 'Kingston', 'flag' => '⚓', 'market' => 'Kingston & Eastern Ontario', 'live_url' => 'https://globalnews.ca/live/kingston/', 'lineup' => 'Kingston Local News, St. Lawrence River & Limestone City Updates'],
+    'peterborough' => ['name' => 'Global News - Peterborough', 'short' => 'Peterborough', 'flag' => '🛶', 'market' => 'Peterborough & Kawarthas', 'live_url' => 'https://globalnews.ca/live/peterborough/', 'lineup' => 'Kawarthas Local News, Central Ontario Weather & Community Reports'],
+];
+$selectedStationKey = 'bc';
+if (isset($_GET['station']) && isset($globalNewsStations[$_GET['station']])) {
+    $selectedStationKey = (string)$_GET['station'];
+}
+$activeStation = $globalNewsStations[$selectedStationKey];
+$stationPlayerUrl = $activeStation['live_url'];
+?>
+<div class="global-news-station-hub">
+  <div class="station-hub-top">
+    <span class="hub-tag">🍁 FAST REGIONAL NETWORK · 12 STATIONS</span>
+    <span class="hub-caption">Continuous Local & National Live Coverage (Pluto TV Canada & Corus)</span>
+  </div>
+  <div class="station-chips-scroll" role="tablist" aria-label="Select Global News Regional Station">
+    <?php foreach($globalNewsStations as $k => $stn): ?>
+      <button type="button" class="station-chip<?= $k === $selectedStationKey ? ' is-active' : '' ?>" data-station="<?= htmlspecialchars($k) ?>" data-name="<?= htmlspecialchars($stn['name']) ?>" data-market="<?= htmlspecialchars($stn['market']) ?>" data-url="<?= htmlspecialchars($stn['live_url']) ?>" data-lineup="<?= htmlspecialchars($stn['lineup']) ?>">
+        <?= htmlspecialchars($stn['flag'] . ' ' . $stn['short']) ?>
+      </button>
+    <?php endforeach; ?>
+  </div>
+  <div class="station-active-meta">
+    <strong id="active-station-title"><?= htmlspecialchars($activeStation['flag'] . ' ' . $activeStation['name']) ?></strong>
+    <span id="active-station-market"><?= htmlspecialchars($activeStation['market']) ?> · <?= htmlspecialchars($activeStation['lineup']) ?></span>
+  </div>
+</div>
+<div class="youtube-player-wrap" style="aspect-ratio:16/9;overflow:hidden;background:#000;">
+  <iframe id="global-news-frame" class="youtube-player" src="<?=htmlspecialchars($stationPlayerUrl)?>" title="<?=htmlspecialchars($activeStation['name'])?> live player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>
+</div>
+<div class="playlist-actions">
+  <span class="source-pill" id="active-station-pill">GLOBAL NEWS · <?=strtoupper(htmlspecialchars($selectedStationKey))?></span>
+  <span id="active-station-label"><?=htmlspecialchars($activeStation['name'])?> · Official Live Feed</span>
+  <a id="active-station-link" class="btn btn-secondary" href="<?=htmlspecialchars($stationPlayerUrl)?>" target="_blank" rel="noopener">▶ Open Fullscreen Official Stream ↗</a>
+  <a class="btn btn-secondary" href="https://globalnews.ca/live/" target="_blank" rel="noopener">Explore All Corus Feeds ↗</a>
+</div>
+<script>
+(function(){
+  const chips = document.querySelectorAll('.station-chip');
+  const frame = document.getElementById('global-news-frame');
+  const title = document.getElementById('active-station-title');
+  const market = document.getElementById('active-station-market');
+  const pill = document.getElementById('active-station-pill');
+  const label = document.getElementById('active-station-label');
+  const link = document.getElementById('active-station-link');
+  if(!chips.length) return;
+  const saved = localStorage.getItem('beyond_global_news_station');
+  if(saved && !window.location.search.includes('station=')) {
+    const target = Array.from(chips).find(c => c.dataset.station === saved);
+    if(target) activate(target, false);
+  }
+  function activate(btn, updateStorage) {
+    if(typeof updateStorage === 'undefined') updateStorage = true;
+    chips.forEach(c => c.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    const stn = btn.dataset.station;
+    const url = btn.dataset.url;
+    const name = btn.dataset.name;
+    const mkt = btn.dataset.market;
+    const lin = btn.dataset.lineup;
+    if(frame && frame.src !== url) frame.src = url;
+    if(title) title.textContent = (btn.textContent.trim().split(' ')[0] || '📰') + ' ' + name;
+    if(market) market.textContent = mkt + ' · ' + lin;
+    if(pill) pill.textContent = 'GLOBAL NEWS · ' + stn.toUpperCase();
+    if(label) label.textContent = name + ' · Official Live Feed';
+    if(link) {
+      link.href = url;
+      link.textContent = '▶ Open ' + name + ' ↗';
+    }
+    if(updateStorage) {
+      try { localStorage.setItem('beyond_global_news_station', stn); } catch(_) {}
+    }
+  }
+  chips.forEach(btn => btn.addEventListener('click', () => activate(btn, true)));
+})();
+</script>
+<?php else: ?>
+<div class="youtube-player-wrap" style="aspect-ratio:16/9;overflow:hidden;background:#000;"><iframe class="youtube-player" src="<?=htmlspecialchars($customEmbedUrl)?>" title="<?=htmlspecialchars((string)$channel['name'])?> live player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;height:100%;border:0;"></iframe></div><div class="playlist-actions"><span class="source-pill">GLOBAL NEWS PLAYER · EMBED</span><span><?=htmlspecialchars((string)($channel['source_label']??'Official news rotation'))?></span><?php if(!empty($channel['official_url'])): ?><a class="btn btn-secondary" href="<?=htmlspecialchars((string)$channel['official_url'])?>" target="_blank" rel="noopener">▶ Open Global News Live Hub ↗</a><?php endif; ?></div>
+<?php endif; ?>
 <?php elseif($isMoviesScheduled && $moviesState): ?><div class="youtube-player-wrap"><iframe class="youtube-player" src="<?=htmlspecialchars((string)$moviesState['player_url'])?>" title="Beyond Movies scheduled feature" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="playlist-actions"><span class="source-pill"><?=htmlspecialchars((string)$moviesState['label'])?></span><span><?=htmlspecialchars((string)$moviesState['current']['title'])?> · <?=htmlspecialchars((string)$moviesState['current']['genre'])?></span></div>
 <?php elseif($isAnimeChannel && $animeState): ?>
 <?php if(!empty($animeState['player_url'])): ?><div class="youtube-player-wrap"><video class="youtube-player" src="<?=htmlspecialchars((string)$animeState['player_url'])?>#t=<?=intval($animeState['start_offset'])?>" controls autoplay muted playsinline></video></div>

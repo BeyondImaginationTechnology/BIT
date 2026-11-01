@@ -7,6 +7,7 @@
   "project_label": "Explore Daily Breath",
   "shows": [
     {"name":"Daily Breath","format":"Daily devotional","episode_length":"3–5 min","concept":"Scripture, reflection, prayer, and a thought for the day.","project_url":"/dailybreath/"},
+    {"name":"Le Souffle du Jour (Français · Kreyòl · Español)","format":"Multilingual Spiritual Devotional & Breathwork","episode_length":"3–5 min","concept":"Sacred daily breathwork and devotionals offered in French (Le Souffle du Jour), Haitian Kreyòl (Souf Jou A), and Spanish (El Aliento del Día), bringing peace, mindfulness, and authentic scripture.","project_url":"/dailybreath/","flagship":true},
     {"name":"Moe, Dovi & Chris","format":"Animated series","episode_length":"5–8 min","concept":"Character-driven adventures about friendship, choices, faith, and everyday life.","flagship":true},
     {"name":"Stories of Faith","format":"Animated anthology","episode_length":"8–12 min","concept":"Individual stories drawn from the Bible, Torah, Quran, and other faith and history traditions."},
     {"name":"Morning Breath","format":"Morning show","episode_length":"15–30 min","concept":"Reflection, community headlines, wellness, and inspiration to start the day."},
@@ -20,10 +21,10 @@
     {"name":"Daily Breath Stories","format":"Original shorts","episode_length":"5–10 min","concept":"Fictional stories about families and communities facing real-life situations."}
   ],
   "blocks": [
-    {"name":"Morning · Begin well","hours":"6:00 AM–12:00 PM","goal":"Reflect","shows":["Morning Breath","Daily Breath","Nature & Wonder","Little Lessons","Moe, Dovi & Chris","Stories of Faith","Breath of History","Big Questions"]},
+    {"name":"Morning · Begin well","hours":"6:00 AM–12:00 PM","goal":"Reflect","shows":["Morning Breath","Daily Breath","Le Souffle du Jour (Français · Kreyòl · Español)","Nature & Wonder","Little Lessons","Moe, Dovi & Chris","Stories of Faith","Breath of History","Big Questions"]},
     {"name":"Afternoon · Discover","hours":"12:00–6:00 PM","goal":"Learn","shows":["The World of Faith","Faith Kitchen","Breath of History","Big Questions","Daily Breath Stories"]},
-    {"name":"Evening · Stories & culture","hours":"6:00–9:00 PM","goal":"Wonder","shows":["Moe, Dovi & Chris","Stories of Faith","Daily Breath Stories","The World of Faith"]},
-    {"name":"Night · Unwind","hours":"9:00 PM–6:00 AM","goal":"Rest","shows":["Night Breath","Nature & Wonder","Daily Breath"]}
+    {"name":"Evening · Stories & culture","hours":"6:00–9:00 PM","goal":"Wonder","shows":["Moe, Dovi & Chris","Stories of Faith","Daily Breath Stories","The World of Faith","Le Souffle du Jour (Français · Kreyòl · Español)"]},
+    {"name":"Night · Unwind","hours":"9:00 PM–6:00 AM","goal":"Rest","shows":["Night Breath","Nature & Wonder","Daily Breath","Le Souffle du Jour (Français · Kreyòl · Español)"]}
   ],
   "sample_morning": [
     {"time":"6:00 AM","show":"Morning Breath"},

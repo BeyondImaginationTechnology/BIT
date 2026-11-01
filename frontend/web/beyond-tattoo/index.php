@@ -451,21 +451,24 @@ if (!empty($stencilDay['iso_date'])) {
 
 /* Sign In Header Button */
 .bt-sign-in-btn {
-  background: rgba(162, 117, 255, 0.15) !important;
-  border: 1px solid rgba(162, 117, 255, 0.45) !important;
-  color: #fff !important;
+  background: #190f2b !important;
+  border: 1.5px solid #7c3aed !important;
+  color: #ffffff !important;
   font-weight: 800 !important;
-  padding: 0 16px !important;
+  padding: 0 18px !important;
   min-height: 40px !important;
   display: inline-flex !important;
   align-items: center !important;
   border-radius: 999px !important;
+  text-decoration: none !important;
+  box-shadow: 0 4px 12px rgba(25, 15, 43, 0.2) !important;
   transition: all .2s ease !important;
 }
 .bt-sign-in-btn:hover {
-  background: #a275ff !important;
-  border-color: #a275ff !important;
-  box-shadow: 0 0 18px rgba(162, 117, 255, 0.5) !important;
+  background: #7c3aed !important;
+  border-color: #a78bfa !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(124, 58, 237, 0.6) !important;
 }
 </style>
 

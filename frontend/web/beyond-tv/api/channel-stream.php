@@ -87,6 +87,25 @@ $channels = [
                 'license' => 'U.S. public domain (VOA)',
                 'rights_url' => 'https://commons.wikimedia.org/wiki/File:VOA_Creole_Chief_Reacts_to_Kenyan_Police_Moving_to_Haiti.webm',
             ],
+            [
+                'url' => '/dailybreath/assets/images/bible-forest-landscape.png',
+                'image_url' => '/dailybreath/assets/images/bible-forest-landscape.png',
+                'audio_url' => '/dailybreath/assets/audio/ambient-calm.mp3',
+                'type' => 'image',
+                'title' => 'Souf Jou A · Jan 14:27 (Bib Kreyòl Ayisyen)',
+                'duration' => 240,
+                'creator' => 'Daily Breath TV · Kreyòl Lakay',
+                'license' => 'Original production',
+                'rights_url' => '/dailybreath/',
+                'format' => 'png_ambient',
+                'is_fallback' => true,
+                'verse_reference' => 'Jan 14:27 · Bib Kreyòl Ayisyen',
+                'verse_text' => '« M\'ap kite lapè pou nou. M\'ap ban nou kè poze pa mwen an. Kè nou pa bezwen boulvèse, pa bezwen pè. »',
+                'devotional_title' => 'Souf Jou A · Souf Lapè ak Kè Poze',
+                'devotional_text' => 'Pran yon gwo souf lapè Bondye a... kenbe... soufle tout kè sere ak tout pwa lou deyò. Kè poze Granmèt la avèk ou jodi a.',
+                'badge_label' => '🕊️ Souf Jou A · Meditasyon ak Lapriyè',
+                'tradition' => 'bible',
+            ],
         ],
         'embed' => 'https://commons.wikimedia.org/wiki/File:WIKITONGUES-_Castelline_speaking_Haitian_Creole.webm',
     ],
@@ -192,6 +211,19 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran', '
     ];
     $channels[$slug] = ['name' => $predefinedNames[$slug], 'items' => [], 'embed' => ''];
 }
+if (!isset($channels[$slug])) {
+    $channelsJson = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/channels.json'), true) ?: [];
+    foreach ($channelsJson as $candidate) {
+        if (($candidate['slug'] ?? '') === $slug) {
+            $channels[$slug] = [
+                'name' => (string)($candidate['name'] ?? 'Beyond TV'),
+                'items' => [],
+                'embed' => (string)($candidate['embed_url'] ?? ''),
+            ];
+            break;
+        }
+    }
+}
 if (!isset($channels[$slug])) { http_response_code(404); echo json_encode(['ok'=>false,'error'=>'Unknown channel']); exit; }
 
 function fetch_json(string $url): ?array {
@@ -271,20 +303,7 @@ function resolve_archives(array $ids): array {
     curl_multi_close($multi);
     return $resolved;
 }
-if (!isset($channels[$slug])) {
-    $channelsJson = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/channels.json'), true) ?: [];
-    foreach ($channelsJson as $candidate) {
-        if (($candidate['slug'] ?? '') === $slug) {
-            $channels[$slug] = [
-                'name' => (string)($candidate['name'] ?? 'Beyond TV'),
-                'items' => [],
-                'embed' => (string)($candidate['embed_url'] ?? ''),
-            ];
-            break;
-        }
-    }
-}
-$config = $channels[$slug] ?? ['name' => 'Beyond TV', 'items' => [], 'embed' => ''];
+$config = $channels[$slug];
 if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], true)) {
     $dailyBreathTradition = ['mrbeast-tv' => 'bible', 'daily-breath-torah' => 'torah', 'daily-breath-quran' => 'quran'][$slug];
     $dailyBreathName = ['mrbeast-tv' => 'Daily Breath Bible TV', 'daily-breath-torah' => 'Daily Breath Torah TV', 'daily-breath-quran' => 'Daily Breath Quran TV'][$slug];
@@ -432,6 +451,65 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
                 'tradition' => 'bible',
             ]);
         }
+
+        // Multilingual Le Souffle du Jour editions (French, Haitian Kreyòl, Spanish)
+        $items[] = [
+            'url' => '/dailybreath/assets/images/bible-forest-landscape.png',
+            'image_url' => '/dailybreath/assets/images/bible-forest-landscape.png',
+            'audio_url' => '/dailybreath/assets/audio/ambient-calm.mp3',
+            'type' => 'image',
+            'title' => 'Le Souffle du Jour · Jean 14:27 (Français)',
+            'duration' => 210,
+            'creator' => 'Daily Breath TV · Édition Française',
+            'license' => 'Original production',
+            'rights_url' => '/dailybreath/',
+            'format' => 'png_ambient',
+            'is_fallback' => true,
+            'verse_reference' => 'Jean 14:27 · Louis Segond (Français)',
+            'verse_text' => '« Je vous laisse la paix, je vous donne ma paix. Que votre cœur ne se trouble point, et ne s\'alarme point. »',
+            'devotional_title' => 'Le Souffle du Jour · Respiration Sacrée',
+            'devotional_text' => 'Inspirez profondément la paix divine... retenez... expirez toute inquiétude. Dieu vous accompagne dans chaque souffle de cette journée.',
+            'badge_label' => '🕊️ Le Souffle du Jour · Français',
+            'tradition' => 'french',
+        ];
+        $items[] = [
+            'url' => '/dailybreath/assets/images/bible-forest-landscape.png',
+            'image_url' => '/dailybreath/assets/images/bible-forest-landscape.png',
+            'audio_url' => '/dailybreath/assets/audio/ambient-calm.mp3',
+            'type' => 'image',
+            'title' => 'Souf Jou A · Jan 14:27 (Kreyòl Ayisyen)',
+            'duration' => 210,
+            'creator' => 'Daily Breath TV · Edisyon Kreyòl',
+            'license' => 'Original production',
+            'rights_url' => '/dailybreath/',
+            'format' => 'png_ambient',
+            'is_fallback' => true,
+            'verse_reference' => 'Jan 14:27 · Bib Kreyòl Ayisyen',
+            'verse_text' => '« M\'ap kite lapè pou nou. M\'ap ban nou kè poze pa mwen an. Kè nou pa bezwen boulvèse, pa bezwen pè. »',
+            'devotional_title' => 'Souf Jou A · Souf Lapè ak Kè Poze',
+            'devotional_text' => 'Pran yon gwo souf lapè Bondye a... kenbe... soufle tout kè sere ak tout pwa lou deyò. Kè poze Granmèt la avèk ou jodi a.',
+            'badge_label' => '🕊️ Souf Jou A · Kreyòl Ayisyen',
+            'tradition' => 'bible',
+        ];
+        $items[] = [
+            'url' => '/dailybreath/assets/images/bible-forest-landscape.png',
+            'image_url' => '/dailybreath/assets/images/bible-forest-landscape.png',
+            'audio_url' => '/dailybreath/assets/audio/ambient-christian.mp3',
+            'type' => 'image',
+            'title' => 'El Aliento del Día · Juan 14:27 (Español)',
+            'duration' => 210,
+            'creator' => 'Daily Breath TV · Edición en Español',
+            'license' => 'Original production',
+            'rights_url' => '/dailybreath/',
+            'format' => 'png_ambient',
+            'is_fallback' => true,
+            'verse_reference' => 'Juan 14:27 · Reina-Valera 1909 (Español)',
+            'verse_text' => '« La paz os dejo, mi paz os doy; yo no os la doy como el mundo la da. No se turbe vuestro corazón, ni tenga miedo. »',
+            'devotional_title' => 'El Aliento del Día · Respiración Sagrada',
+            'devotional_text' => 'Inhala profundamente la paz del Señor... sostén... exhala toda aflicción y carga. Camina en confianza, pues Su presencia va contigo.',
+            'badge_label' => '🕊️ El Aliento del Día · Español',
+            'tradition' => 'bible',
+        ];
     }
 
     if (!$items) {
@@ -768,6 +846,25 @@ if ($slug === 'beyond-french') {
             'devotional_title' => 'Prénoms de France · ' . $featuredBaby['origin'] . ' (' . implode(' · ', $featuredBaby['vibes']) . ')',
             'devotional_text' => $featuredBaby['story'] . ' Retrouvez la collection complète et le mode couple sur Beyond Baby Names.',
             'badge_label' => '👶 Prénoms de France · French Baby Names Spotlight',
+            'tradition' => 'french',
+        ],
+        [
+            'url' => '/dailybreath/assets/images/bible-forest-landscape.png',
+            'image_url' => '/dailybreath/assets/images/bible-forest-landscape.png',
+            'audio_url' => '/dailybreath/assets/audio/ambient-calm.mp3',
+            'type' => 'image',
+            'title' => 'Le Souffle du Jour · Jean 14:27 (Louis Segond)',
+            'duration' => 240,
+            'creator' => 'Daily Breath TV · Beyond French TV',
+            'license' => 'Original production',
+            'rights_url' => '/dailybreath/',
+            'format' => 'png_ambient',
+            'is_fallback' => true,
+            'verse_reference' => 'Jean 14:27 · Louis Segond',
+            'verse_text' => '« Je vous laisse la paix, je vous donne ma paix. Je ne vous donne pas comme le monde donne. Que votre cœur ne se trouble point, et ne s\'alarme point. »',
+            'devotional_title' => 'Le Souffle du Jour · Respiration Sacrée',
+            'devotional_text' => 'Inspirez profondément la paix de Dieu... retenez un instant... expirez lentement toute anxiété et tout fardeau. Marchez dans la sérénité divine aujourd\'hui.',
+            'badge_label' => '🕊️ Le Souffle du Jour · Méditation & Parole',
             'tradition' => 'french',
         ]
     ];

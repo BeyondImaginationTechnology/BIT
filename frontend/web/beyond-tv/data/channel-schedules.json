@@ -1049,9 +1049,9 @@
     {
       "start": 4,
       "end": 6,
-      "icon": "🇫🇷",
-      "title": "Café de Paris · Immersion Matinale",
-      "lineup": "Réveil en douceur et préparation linguistique"
+      "icon": "🕊️",
+      "title": "Le Souffle du Jour · Méditation Matinale",
+      "lineup": "Le souffle sacré du matin: verset biblique inspirant (Louis Segond) et méditation de paix"
     },
     {
       "start": 6,
@@ -1112,9 +1112,9 @@
     {
       "start": 22,
       "end": 24,
-      "icon": "🇫🇷",
-      "title": "Nuit Parisienne · Accordion & Calm",
-      "lineup": "Ambiance calme pour la nuit et révision douce"
+      "icon": "🕊️",
+      "title": "Le Souffle du Jour · Paix & Nuit Calme",
+      "lineup": "Le souffle sacré du soir: parole de paix, respiration guidée et nuit paisible"
     }
   ],
   "beyond-health": [
@@ -1263,9 +1263,9 @@
     {
       "start": 16,
       "end": 18,
-      "icon": "🌿",
-      "title": "Stories of Faith & Wonder with Chris",
-      "lineup": "Inspirational Bible history, creation wonder & faithful living"
+      "icon": "🕊️",
+      "title": "Le Souffle du Jour · French, Kreyòl & Spanish",
+      "lineup": "Sacred multilingual breathwork, peace & scriptures in French (Le Souffle du Jour), Haitian Kreyòl (Souf Jou A) & Spanish (El Aliento del Día)"
     },
     {
       "start": 18,
@@ -1717,6 +1717,64 @@
       "icon": "🌙",
       "title": "Global News at 11",
       "lineup": "Late night summary, sports & tomorrow’s forecast"
+    }
+  ],
+  "kreyol-lakay": [
+    {
+      "start": 0,
+      "end": 4,
+      "icon": "🇭🇹",
+      "title": "Nwit Lakay · Mizik & Dousè",
+      "lineup": "Chant kiltirèl, istwa ak melodi tradisyonèl Ayisyen pou nwit la"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "🕊️",
+      "title": "Souf Jou A · Le Souffle du Jour an Kreyòl",
+      "lineup": "Souf lapè maten an : vèsè Bib Kreyòl, meditasyon ak lapriyè pou kòmanse jounen an"
+    },
+    {
+      "start": 6,
+      "end": 9,
+      "icon": "☀️",
+      "title": "Bonjou Ayiti · Kilti & Lang",
+      "lineup": "Pale Kreyòl, pawòl granmoun, kout kilti ak bèl echanj kominote"
+    },
+    {
+      "start": 9,
+      "end": 12,
+      "icon": "🎙️",
+      "title": "Vwa Lakay · Haitian Voices",
+      "lineup": "Wikitongues and VOA Kreyòl : diskisyon ak kilti ayisyen vivan"
+    },
+    {
+      "start": 12,
+      "end": 15,
+      "icon": "🍲",
+      "title": "Kizin Lakay · Gou Karayib",
+      "lineup": "Resèt tradisyonèl, diri kole, soup joumou ak epis kiltirèl"
+    },
+    {
+      "start": 15,
+      "end": 18,
+      "icon": "🇭🇹",
+      "title": "Istwa & Eritaj Ayisyen",
+      "lineup": "Premye Repiblik Nwa, ewo 1804 ak eritaj fyète nasyonal"
+    },
+    {
+      "start": 18,
+      "end": 21,
+      "icon": "🕊️",
+      "title": "Souf Jou A · Edisyon Aswè a",
+      "lineup": "Pran yon gwo souf lapè : rekonesans, lekti Bib la ak benediksyon pou aswè a"
+    },
+    {
+      "start": 21,
+      "end": 24,
+      "icon": "🌙",
+      "title": "Dòmi ak Kè Poze · Kreyòl Lakay",
+      "lineup": "Kont bèl nwit, pwezi kreyòl ak son lanati pou repoze"
     }
   ]
 }

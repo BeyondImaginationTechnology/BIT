@@ -2,11 +2,29 @@
 declare(strict_types=1);
 $slug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['slug'] ?? '')));
 
-// Handle channels that provide a direct embed URL (e.g. Global News)
+// Handle channels that provide a direct embed URL or regional switcher (e.g. Global News)
+$globalNewsRegions = [
+    'bc' => 'https://globalnews.ca/live/bc/',
+    'toronto' => 'https://globalnews.ca/live/toronto/',
+    'calgary' => 'https://globalnews.ca/live/calgary/',
+    'edmonton' => 'https://globalnews.ca/live/edmonton/',
+    'national' => 'https://globalnews.ca/live/national/',
+    'montreal' => 'https://globalnews.ca/live/montreal/',
+    'halifax' => 'https://globalnews.ca/live/halifax/',
+    'winnipeg' => 'https://globalnews.ca/live/winnipeg/',
+    'saskatoon' => 'https://globalnews.ca/live/saskatoon/',
+    'regina' => 'https://globalnews.ca/live/regina/',
+    'okanagan' => 'https://globalnews.ca/live/okanagan/',
+    'kingston' => 'https://globalnews.ca/live/kingston/',
+    'peterborough' => 'https://globalnews.ca/live/peterborough/',
+];
+$requestedRegion = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['region'] ?? $_GET['station'] ?? 'bc')));
+$globalNewsEmbedUrl = $globalNewsRegions[$requestedRegion] ?? 'https://globalnews.ca/live/bc/';
+
 $customEmbeds = [
     'global-news' => [
         'name' => 'Global News',
-        'embed_url' => 'https://globalnews.ca/video/embed/12127351/',
+        'embed_url' => $globalNewsEmbedUrl,
     ],
 ];
 if (!isset($customEmbeds[$slug])) {
@@ -33,12 +51,23 @@ if (!empty($customEmbeds[$slug]['embed_url'])) {
   <title><?=htmlspecialchars($embedInfo['name'])?> | Beyond TV Live Player</title>
   <style>
     *{box-sizing:border-box}html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;font-family:Inter,system-ui,sans-serif}
-    .embed-player-wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000}
+    .embed-player-wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000}
     iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+    .embed-top-bar{position:absolute;top:10px;left:10px;right:10px;z-index:10;display:flex;align-items:center;gap:8px;overflow-x:auto;padding:6px 10px;background:rgba(5,7,21,.85);backdrop-filter:blur(10px);border-radius:10px;border:1px solid rgba(255,255,255,.14);scrollbar-width:none}
+    .embed-top-bar::-webkit-scrollbar{display:none}
+    .embed-stn-link{flex:0 0 auto;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:700;color:#cbd5e1;text-decoration:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);transition:all .15s ease}
+    .embed-stn-link:hover,.embed-stn-link.is-active{background:#2563eb;color:#fff;border-color:#60a5fa}
   </style>
 </head>
 <body>
   <div class="embed-player-wrap">
+    <?php if($slug==='global-news'): ?>
+    <nav class="embed-top-bar" aria-label="Global News Regional Feeds">
+      <?php foreach($globalNewsRegions as $rKey => $rUrl): ?>
+        <a class="embed-stn-link<?= $rKey === $requestedRegion ? ' is-active' : '' ?>" href="?slug=global-news&amp;region=<?=urlencode($rKey)?>"><?=strtoupper(htmlspecialchars($rKey))?></a>
+      <?php endforeach; ?>
+    </nav>
+    <?php endif; ?>
     <iframe src="<?=htmlspecialchars($embedInfo['embed_url'])?>" title="<?=htmlspecialchars($embedInfo['name'])?> Live" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
   </div>
 </body>

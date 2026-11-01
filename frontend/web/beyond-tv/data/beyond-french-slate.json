@@ -5,6 +5,7 @@
   "shows": [
     {"name":"Beyond French","format":"Language learning","episode_length":"10–15 min","concept":"Practical speaking and comprehension built around the Beyond French learning project.","project_url":"/beyond-french/"},
     {"name":"Prénoms de France · French Baby Names","format":"Name Spotlight / Cultural Heritage","episode_length":"10–15 min","concept":"Spotlighting classic, modern, and regional French baby names—pronunciation, poetic meanings, historical origins, and cultural charm from Beyond Baby Names.","project_url":"/beyond-baby-names/?lang=fr","flagship":true},
+    {"name":"Le Souffle du Jour · Méditation & Parole","format":"Méditation / Prière / Souffle","episode_length":"3–5 min","concept":"Le souffle sacré du matin et du soir: méditation spirituelle guidée, verset biblique inspirant (Louis Segond) et paix intérieure pour bien commencer et conclure la journée.","project_url":"/dailybreath/","flagship":true},
     {"name":"Bonjour!","format":"Daily morning","episode_length":"10–20 min","concept":"Conversational French, a phrase of the day, culture, and a short lesson."},
     {"name":"French in 5","format":"Micro-learning","episode_length":"5 min","concept":"One useful concept per episode, from greetings and numbers to verbs, questions, and pronunciation."},
     {"name":"Café Français","format":"Conversation","episode_length":"10–15 min","concept":"Natural dialogue in cafés, shops, and everyday situations."},
@@ -18,8 +19,8 @@
     {"name":"French Cinema Club","format":"Entertainment/learning","episode_length":"15–30 min","concept":"Original French-language shorts followed by discussion of dialogue and expressions."}
   ],
   "blocks": [
-    {"name":"Morning · Beginner & Discoveries","hours":"6:00 AM–12:00 PM","goal":"Learn","shows":["Bonjour!","French in 5","Beyond French","Prénoms de France · French Baby Names"]},
+    {"name":"Morning · Beginner & Discoveries","hours":"6:00 AM–12:00 PM","goal":"Learn","shows":["Le Souffle du Jour · Méditation & Parole","Bonjour!","French in 5","Beyond French","Prénoms de France · French Baby Names"]},
     {"name":"Afternoon · Practical French & Culture","hours":"12:00–6:00 PM","goal":"Practice","shows":["Café Français","Prénoms de France · French Baby Names","Speak French","Voyage en Français","French Kitchen","French Challenge"]},
-    {"name":"Evening · Immersion & Stories","hours":"6:00 PM–12:00 AM","goal":"Experience · Immerse","shows":["French Adventures","Prénoms de France · French Baby Names","French Stories","Francophone World","French Cinema Club"]}
+    {"name":"Evening · Immersion & Stories","hours":"6:00 PM–12:00 AM","goal":"Experience · Immerse","shows":["Le Souffle du Jour · Méditation & Parole","French Adventures","Prénoms de France · French Baby Names","French Stories","Francophone World","French Cinema Club"]}
   ]
 }

@@ -212,7 +212,7 @@ foreach ($collections as $collectionSlug => $collection) {
     </div></details>
     <label class="bt-library-sort" title="Sort library"><span aria-hidden="true">↕</span><span class="sr-only">Sort library</span><select name="sort" onchange="this.form.submit()"><option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>>Release order</option><option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest</option><option value="title" <?= $sort === 'title' ? 'selected' : '' ?>>A–Z</option></select></label>
   </form>
-  <div class="bt-category-results"><strong><?= e((string)$libraryTotal) ?> Library Designs</strong><span><?= e((string)$seasonOneTotal) ?> Season 1 · <?= e((string)$seasonTwoTotal) ?> Season 2 · <?= e((string)$seasonExtrasTotal) ?> studio &amp; archive additions · <?= e((string)$availableCount) ?> verified print packages · <?= e((string)$visibleCount) ?> matching this view</span></div>
+  <div class="bt-category-results"><strong><?= e((string)$libraryTotal) ?> Library Designs</strong><span><?= e((string)$seasonOneTotal) ?> Season 1 · <?= e((string)$seasonTwoTotal) ?> Season 2 · <?= e((string)$seasonExtrasTotal) ?> studio additions · <?= e((string)$availableCount) ?> verified print packages · <?= e((string)$visibleCount) ?> matching this view</span></div>
 
   <?php
     $matchingItems = [];
@@ -240,7 +240,7 @@ foreach ($collections as $collectionSlug => $collection) {
       return $left[5] <=> $right[5];
     });
   ?>
-  <section class="bt-library-group"><div class="bt-library-heading"><div><p>Season 1 &amp; 2, studio and archive · chronological release schedule</p><h2>Stencil library</h2></div><span><?= e((string)count($matchingItems)) ?> shown</span></div><div class="bt-stencil-schedule-grid">
+  <section class="bt-library-group"><div class="bt-library-heading"><div><p>Season 1 &amp; 2, and studio originals · chronological release schedule</p><h2>Stencil library</h2></div><span><?= e((string)count($matchingItems)) ?> shown</span></div><div class="bt-stencil-schedule-grid">
   <?php foreach($matchingItems as $matching):
     $item=$matching[0];
     $collectionIndex=$matching[1];

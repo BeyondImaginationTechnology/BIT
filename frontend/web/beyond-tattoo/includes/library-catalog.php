@@ -77,16 +77,6 @@ function bt_library_collections(): array
                 ['Geisha Fan', '2026-09-18'],
             ],
         ],
-        'public-domain-flash-archive' => [
-            'name' => 'Public Domain Flash Archive', 'count' => 5, 'dates' => 'Sep 20–24, 2026',
-            'image' => 'assets/stencils/public-domain-flash-archive/01-smithsonian-tattoo-flash-sheet-a/preview-watermarked.png',
-            'description' => 'Historic American tattoo flash from Smithsonian American Art Museum records released under CC0, prepared as clean black-outline flash sheets with the source record retained in each asset metadata file.',
-            'stencils' => [
-                ['Smithsonian Tattoo Flash Sheet A', '2026-09-20'], ['Smithsonian Tattoo Flash Sheet B', '2026-09-21'],
-                ['Smithsonian Tattoo Flash Sheet D', '2026-09-22'], ['Smithsonian Tattoo Flash Sheet E', '2026-09-23'],
-                ['Smithsonian Tattoo Flash Sheet F', '2026-09-24'],
-            ],
-        ],
         'ritual-mechanics' => [
             'name' => 'Ritual Mechanics', 'count' => 11, 'dates' => 'Oct 18–28, 2026',
             'image' => 'assets/stencils/ritual-mechanics/01-brass-reliquary-lantern/preview-watermarked.png',
@@ -168,7 +158,7 @@ function bt_season_one_drops(): array
 {
     $drops = [];
     foreach (bt_library_collections() as $collectionSlug => $collection) {
-        if (in_array($collectionSlug, ['beyond-studio-originals', 'beyond-studio-japanese', 'public-domain-flash-archive', 'ritual-mechanics', 'wildwood-relics', 'astral-cartography', 'tidebound-legends'], true)) break;
+        if (in_array($collectionSlug, ['beyond-studio-originals', 'beyond-studio-japanese', 'ritual-mechanics', 'wildwood-relics', 'astral-cartography', 'tidebound-legends'], true)) break;
         foreach ($collection['stencils'] as $collectionIndex => [$title, $releaseDate]) {
             $drops[] = [
                 'sequence' => count($drops) + 1,
