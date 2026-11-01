@@ -102,6 +102,14 @@ private struct JaguarWelcomeView: View {
                     .font(.footnote)
                     .foregroundStyle(JaguarTheme.secondaryText)
                     .multilineTextAlignment(.center)
+
+                HStack(spacing: 8) {
+                    Link("Privacy Policy", destination: URL(string: "https://beyondimagination.co.technology/legal/privacy.php?app=Jaguar%20AI")!)
+                    Text("•").foregroundStyle(JaguarTheme.secondaryText)
+                    Link("Terms of Service", destination: URL(string: "https://beyondimagination.co.technology/legal/terms.php?app=Jaguar%20AI")!)
+                }
+                .font(.caption2)
+                .foregroundStyle(JaguarTheme.secondaryText)
             }
             .padding(28)
             .frame(maxWidth: 620)
@@ -452,6 +460,11 @@ private struct JaguarAccountView: View {
                 Section("Beyond ID") {
                     Label("Signed in securely", systemImage: "checkmark.shield.fill").foregroundStyle(JaguarTheme.mint)
                     Button("Sign out", role: .destructive) { auth.signOut(); dismiss() }
+                }
+                Section("Legal & Privacy") {
+                    Link("Privacy Policy", destination: URL(string: "https://beyondimagination.co.technology/legal/privacy.php?app=Jaguar%20AI")!)
+                    Link("Terms of Service", destination: URL(string: "https://beyondimagination.co.technology/legal/terms.php?app=Jaguar%20AI")!)
+                    Link("Manage Beyond ID Account & Data", destination: URL(string: "https://beyondimagination.co.technology/beyond-id/dashboard/")!)
                 }
                 Section("About") {
                     LabeledContent("App", value: "Beyond-1 AI")
