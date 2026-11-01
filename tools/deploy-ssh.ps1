@@ -88,7 +88,11 @@ $endpoints = @(
     "https://beyondimagination.co.technology/beyond-market/",
     "https://beyondimagination.co.technology/release-notes.php",
     "https://beyondimagination.co.technology/academy/",
-    "https://beyondimagination.co.technology/beyond-games/"
+    "https://beyondimagination.co.technology/beyond-games/",
+    "https://beyondimagination.co.technology/beyond-tattoo/",
+    "https://beyondimagination.co.technology/beyond-tattoo/stencils.php",
+    "https://beyondimagination.co.technology/beyond-tattoo/stylesheets.php",
+    "https://beyondimagination.co.technology/beyond-tattoo/collections.php"
 )
 
 foreach ($ep in $endpoints) {

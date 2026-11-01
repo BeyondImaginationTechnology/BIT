@@ -12,7 +12,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { JaguarModelMeta } from '../types/workspace';
-import { checkJaguarRuntimeHealth, RuntimeHealthStatus } from '../services/jaguarAiService';
+import { checkJaguarRuntimeHealth, RuntimeHealthStatus, sendJaguarAiQuery } from '../services/jaguarAiService';
 
 interface RuntimeHomepageDemoProps {
   onStartCoding: () => void;
@@ -25,7 +25,7 @@ const MODEL_FAMILIES: JaguarModelMeta[] = [
     provider: 'Jaguar Runtime',
     modelFamily: 'Llama',
     modelName: 'Llama 3.1 8B + Jaguar Adapter',
-    version: '3.1 / v0.5.1',
+    version: '3.1 / v0.5.2',
     size: '8B (4-bit NF4)',
     license: 'Meta Llama 3.1 + Beyond-1',
     capability: 'Local / Cloud',
@@ -88,19 +88,22 @@ export const RuntimeHomepageDemo: React.FC<RuntimeHomepageDemoProps> = ({
     'Local' | 'Ollama' | 'LM Studio' | 'OpenAI-compatible' | 'Cloud'
   >('Local');
   const [selectedModelId, setSelectedModelId] = useState<string>('llama-8b');
-  const [promptText, setInputText] = useState('Explain this PHP function and suggest a unit test');
-  const [demoOutput, setDemoOutput] = useState<string | null>(
-    'Jaguar Runtime Adapter:\nNormalized prompt in Beyond-1 Workspace → routed to Llama 3.1 8B + Jaguar LoRA Adapter → returned grounded explanation and unit test.'
-  );
-  const [isSimulating, setIsSimulating] = useState(false);
+  const [promptText, setInputText] = useState('Explain how to optimize this routine and provide clean code');
+  const [demoOutput, setDemoOutput] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [health, setHealth] = useState<RuntimeHealthStatus | null>(null);
   const [isCheckingHealth, setIsCheckingHealth] = useState(false);
 
   const probeHealth = async () => {
     setIsCheckingHealth(true);
-    const status = await checkJaguarRuntimeHealth();
-    setHealth(status);
-    setIsCheckingHealth(false);
+    try {
+      const status = await checkJaguarRuntimeHealth();
+      setHealth(status);
+    } catch {
+      // Keep existing status
+    } finally {
+      setIsCheckingHealth(false);
+    }
   };
 
   useEffect(() => {
@@ -110,17 +113,24 @@ export const RuntimeHomepageDemo: React.FC<RuntimeHomepageDemoProps> = ({
   const activeModel =
     MODEL_FAMILIES.find((m) => m.id === selectedModelId) || MODEL_FAMILIES[0];
 
-  const handleRunDemo = () => {
-    if (!promptText.trim()) return;
-    setIsSimulating(true);
+  const handleRunQuery = async () => {
+    const text = promptText.trim();
+    if (!text || isProcessing) return;
+    setIsProcessing(true);
     setDemoOutput(null);
 
-    setTimeout(() => {
-      setDemoOutput(
-        `Jaguar Runtime Adapter [Beyond-1 Workspace → ${selectedProvider} → ${activeModel.modelName}]:\nAnalyzing "${promptText}"...\n\nResult:\n1. Request normalized by Jaguar Runtime Adapter.\n2. Dispatched to ${activeModel.modelName} (${selectedProvider}) with workspace file context.\n3. Ready to apply code changes to editor or execute verification commands in terminal.`
-      );
-      setIsSimulating(false);
-    }, 550);
+    try {
+      const response = await sendJaguarAiQuery({
+        prompt: text,
+        modelId: selectedModelId === 'llama-8b' ? 'beyond-cloud-core' : selectedModelId,
+        mode: 'explain',
+      });
+      setDemoOutput(response);
+    } catch (err) {
+      setDemoOutput(`Runtime Adapter Error: ${String(err)}`);
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   return (
@@ -149,10 +159,10 @@ export const RuntimeHomepageDemo: React.FC<RuntimeHomepageDemoProps> = ({
             className="w-full sm:w-auto px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg transition-colors shadow-lg shadow-amber-950/40 flex items-center justify-center space-x-2"
           >
             <Code2 className="w-4 h-4" />
-            <span>Open Beyond-1 Editor</span>
+            <span>Open Code Editor</span>
           </button>
           <a
-            href="#demo"
+            href="#runtime-tester"
             className="w-full sm:w-auto px-6 py-2.5 bg-[#162032] hover:bg-[#1e2d47] text-slate-200 border border-[#2d3f5e] font-semibold text-xs rounded-lg transition-colors flex items-center justify-center space-x-2"
           >
             <span>Test Runtime Adapter</span>
@@ -250,9 +260,9 @@ export const RuntimeHomepageDemo: React.FC<RuntimeHomepageDemoProps> = ({
         </div>
       </section>
 
-      {/* Interactive Runtime Adapter Demo */}
+      {/* Interactive Runtime Adapter Live Tester */}
       <section
-        id="demo"
+        id="runtime-tester"
         className="bg-[#0d1322] border border-[#1e293b] rounded-2xl p-4 sm:p-6 shadow-2xl space-y-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1e293b] pb-4">
@@ -260,20 +270,20 @@ export const RuntimeHomepageDemo: React.FC<RuntimeHomepageDemoProps> = ({
             <div className="flex items-center space-x-2">
               <Cpu className="w-5 h-5 text-amber-400" />
               <h2 className="text-base font-bold text-white uppercase tracking-wider">
-                Jaguar Runtime Adapter Router
+                Jaguar Runtime Adapter Live Tester
               </h2>
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              Select a target provider and model family to preview how the Jaguar Runtime Adapter routes workspace requests.
+              Select a target provider and model family to test queries through the live Jaguar Runtime Adapter.
             </p>
           </div>
           <div className="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full text-xs font-mono self-start sm:self-auto">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Adapter Ready</span>
+            <span>Adapter Active</span>
           </div>
         </div>
 
-        {/* Demo Controls */}
+        {/* Controls */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-300">Adapter Target Provider</label>
@@ -330,42 +340,47 @@ export const RuntimeHomepageDemo: React.FC<RuntimeHomepageDemoProps> = ({
           </span>
         </div>
 
-        {/* Demo Interactive Prompt */}
+        {/* Interactive Prompt */}
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-slate-300">Workspace Prompt</label>
+          <label className="text-xs font-semibold text-slate-300">Prompt</label>
           <div className="flex items-center space-x-2">
             <input
               type="text"
               value={promptText}
               onChange={(e) => setInputText(e.target.value)}
-              aria-label="Demo prompt input"
+              aria-label="Runtime prompt input"
+              placeholder="Ask Jaguar Runtime to explain, refactor, or generate code..."
               className="flex-1 bg-[#162032] border border-[#2d3f5e] rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-mono"
             />
             <button
-              onClick={handleRunDemo}
-              disabled={isSimulating}
+              onClick={handleRunQuery}
+              disabled={isProcessing}
               className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg transition-colors flex items-center space-x-1.5 shrink-0"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>{isSimulating ? 'Routing...' : 'Route via Adapter'}</span>
+              <span>{isProcessing ? 'Processing...' : 'Run Query'}</span>
             </button>
           </div>
         </div>
 
-        {/* Demo Response Console */}
+        {/* Response Console */}
         <div className="bg-[#080c14] border border-[#1e293b] rounded-xl p-4 font-mono text-xs text-slate-300 space-y-2 min-h-[100px]">
           <div className="text-slate-500 text-[11px] flex items-center justify-between border-b border-[#1e293b] pb-2">
-            <span>Jaguar Runtime Adapter Trace</span>
-            <span className="text-amber-400">Beyond-1 Workspace</span>
+            <span>Jaguar Runtime Adapter Response</span>
+            <span className="text-amber-400">Live</span>
           </div>
-          {isSimulating ? (
+          {isProcessing ? (
             <div className="text-amber-300 flex items-center space-x-2 animate-pulse pt-2">
               <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
-              <span>Jaguar Runtime Adapter dispatching via {selectedProvider}...</span>
+              <span>Querying {activeModel.modelName} via Jaguar Runtime Adapter...</span>
             </div>
-          ) : (
+          ) : demoOutput ? (
             <p className="whitespace-pre-wrap leading-relaxed pt-1 text-emerald-300/90">
               {demoOutput}
+            </p>
+          ) : (
+            <p className="text-slate-500 pt-1 italic">
+              Click "Run Query" to send your prompt to the Jaguar Runtime Adapter.
             </p>
           )}
         </div>
@@ -433,4 +448,3 @@ export const RuntimeHomepageDemo: React.FC<RuntimeHomepageDemoProps> = ({
     </div>
   );
 };
-

@@ -1,9 +1,13 @@
 import crypto from 'node:crypto';
+import dns from 'node:dns';
 import http from 'node:http';
+import https from 'node:https';
 import net from 'node:net';
 import { GoogleAuth } from 'google-auth-library';
 import WebSocket, { WebSocketServer } from 'ws';
 import { readFile } from 'node:fs/promises';
+
+dns.setDefaultResultOrder('ipv4first');
 
 const profiles = JSON.parse(await readFile(new URL('./machine-profiles.json', import.meta.url), 'utf8')).profiles;
 const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
@@ -365,19 +369,48 @@ async function changeInstanceState(input, action) {
   return { instance_name: name, zone, private_ip: ip, runtime_limit_seconds: maxRunSeconds };
 }
 
-async function postLookup(requestId, userId) {
-  if (!lookupUrl || !cookieSecret) throw new Error('Beyond ID lookup is not configured.');
-  const body = JSON.stringify({ request_id: requestId, user_id: userId });
-  const timestamp = String(Math.floor(Date.now() / 1000));
-  const signature = crypto.createHmac('sha256', cookieSecret).update(`${timestamp}\n${body}`).digest('hex');
-  const response = await fetch(lookupUrl, { method: 'POST', headers: {
-    'content-type': 'application/json', 'x-beyond-timestamp': timestamp, 'x-beyond-signature': signature,
-  }, body, signal: AbortSignal.timeout(8000) });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.active || !privateIpv4(data.private_ip)) throw new Error('This Beyond ID session is not active.');
-  const expiry = Number(data.session_expires_at);
-  if (!Number.isInteger(expiry) || expiry <= Date.now() / 1000) throw new Error('This VPS session has expired.');
-  return { privateIp: data.private_ip, expiresAt: expiry };
+function postLookup(requestId, userId) {
+  if (!lookupUrl || !cookieSecret) return Promise.reject(new Error('Beyond ID lookup is not configured.'));
+  return new Promise((resolve, reject) => {
+    const url = new URL(lookupUrl);
+    const body = JSON.stringify({ request_id: requestId, user_id: userId });
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = crypto.createHmac('sha256', cookieSecret).update(`${timestamp}\n${body}`).digest('hex');
+    const transport = url.protocol === 'http:' ? http : https;
+    const req = transport.request({
+      protocol: url.protocol,
+      hostname: url.hostname,
+      port: url.port || (url.protocol === 'http:' ? 80 : 443),
+      path: url.pathname + url.search,
+      method: 'POST',
+      family: 4,
+      timeout: 8000,
+      headers: {
+        'content-type': 'application/json',
+        'content-length': Buffer.byteLength(body),
+        'x-beyond-timestamp': timestamp,
+        'x-beyond-signature': signature,
+      },
+    }, (res) => {
+      let data = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => { data += chunk; });
+      res.on('end', () => {
+        let json;
+        try { json = JSON.parse(data); } catch { return reject(new Error('Invalid lookup response.')); }
+        if (res.statusCode < 200 || res.statusCode >= 300 || !json.active || !privateIpv4(json.private_ip)) {
+          return reject(new Error(json.error || 'This Beyond ID session is not active.'));
+        }
+        const expiry = Number(json.session_expires_at);
+        if (!Number.isInteger(expiry) || expiry <= Date.now() / 1000) return reject(new Error('This VPS session has expired.'));
+        resolve({ privateIp: json.private_ip, expiresAt: expiry });
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('Beyond ID lookup request timed out.')));
+    req.on('error', (err) => reject(err));
+    req.write(body);
+    req.end();
+  });
 }
 function gatewayClaims(req) {
   const url = new URL(req.url || '/', 'http://gateway.local');
@@ -470,7 +503,8 @@ const server = http.createServer(async (req, res) => {
   } catch (error) {
     console.error('Beyond Webs request error:', url.pathname, error.message);
     const isInternal = url.pathname.startsWith('/internal/');
-    const status = error.message.includes('expired') ? 401 : (error.message.includes('configured') || isInternal) ? 503 : 400;
+    const isTimeout = error.name === 'TimeoutError' || String(error.message).includes('timeout');
+    const status = isTimeout ? 504 : error.message.includes('expired') ? 401 : (error.message.includes('configured') || isInternal) ? 503 : 400;
     if (!res.headersSent) json(res, status, { error: status === 400 ? 'The desktop request could not be authorized.' : error.message });
   }
 });

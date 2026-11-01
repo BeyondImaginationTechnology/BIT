@@ -116,7 +116,7 @@
             <Component Id="Path" Guid="8f8bce38-fd2e-554d-aee1-e46a794a245c" Win64="$(var.Win64)">
                 <File Id="Path" Source="C:\Users\Greg\Documents\BIT\frontend\desktop\JaguarWorkspace\src-tauri\target\release\jaguar-workspace.exe" KeyPath="yes" Checksum="yes"/>
 </Component>
-            <Component Id="Id431b0908ef145a294d735be12167b42" Guid="5e664296-d5c1-44c3-b0e0-1cf388463b04" Win64="$(var.Win64)" KeyPath="yes"><File Id="PathFile_Id431b0908ef145a294d735be12167b42" Source="C:\Users\Greg\Documents\BIT\frontend\desktop\JaguarWorkspace\src-tauri\target\release\WebView2Loader.dll" /></Component>
+            <Component Id="I8fc449b45ed841dda378d5c92a05b4c1" Guid="e7100974-f3ff-4f9e-90f8-255c9c5bccba" Win64="$(var.Win64)" KeyPath="yes"><File Id="PathFile_I8fc449b45ed841dda378d5c92a05b4c1" Source="C:\Users\Greg\Documents\BIT\frontend\desktop\JaguarWorkspace\src-tauri\target\release\WebView2Loader.dll" /></Component>
             <Component Id="CMP_UninstallShortcut" Guid="*">
 
                 <Shortcut Id="UninstallShortcut"
@@ -164,7 +164,7 @@
 
             <ComponentRef Id="RegistryEntries"/>
 
-<ComponentRef Id="Id431b0908ef145a294d735be12167b42"/>
+<ComponentRef Id="I8fc449b45ed841dda378d5c92a05b4c1"/>
 
             <Feature Id="ShortcutsFeature"
                 Title="Shortcuts"

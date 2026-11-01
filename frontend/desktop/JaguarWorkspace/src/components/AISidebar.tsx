@@ -704,7 +704,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               </div>
               {availableFiles.length === 0 ? (
                 <div className="text-[10px] text-slate-500 py-1">
-                  Open files or load sample project to attach context.
+                  Open files in the workspace to attach context.
                 </div>
               ) : (
                 availableFiles.map((file) => {

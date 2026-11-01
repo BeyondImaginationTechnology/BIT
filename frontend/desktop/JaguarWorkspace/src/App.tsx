@@ -8,7 +8,6 @@ import { StatusBar } from './components/StatusBar';
 import { SaveAsModal } from './components/SaveAsModal';
 import { FileNode, EditorTab, ContextFile, getLanguageFromPath } from './types/workspace';
 import {
-  createSampleProject,
   pickFolderDialog,
   readDirectoryTree,
   readTextFile,
@@ -55,6 +54,17 @@ function collectTreeFiles(nodes: FileNode[]): ContextFile[] {
     }
   }
   return result;
+}
+
+function findFirstFile(nodes: FileNode[]): FileNode | null {
+  for (const node of nodes) {
+    if (!node.isFolder) return node;
+    if (node.children) {
+      const found = findFirstFile(node.children);
+      if (found) return found;
+    }
+  }
+  return null;
 }
 
 export const App: React.FC = () => {
@@ -106,26 +116,31 @@ export const App: React.FC = () => {
   const handleOpenFolder = async () => {
     const selectedFolder = await pickFolderDialog();
     if (selectedFolder) {
-      setCurrentFolder(selectedFolder);
-      localStorage.setItem('jaguar_active_workspace_folder', selectedFolder);
-      const treeNodes = await readDirectoryTree(selectedFolder);
-      setFileTree(treeNodes.length > 0 ? treeNodes : []);
+      await handleOpenFolderPath(selectedFolder);
+    }
+  };
+
+  const handleOpenFolderPath = async (folderPath: string) => {
+    const cleanPath = folderPath.trim();
+    if (!cleanPath) return;
+    setCurrentFolder(cleanPath);
+    localStorage.setItem('jaguar_active_workspace_folder', cleanPath);
+    const treeNodes = await readDirectoryTree(cleanPath);
+    setFileTree(treeNodes);
+
+    if (treeNodes.length > 0) {
+      const firstFile = findFirstFile(treeNodes);
+      if (firstFile) {
+        handleOpenFile(firstFile);
+      }
     }
   };
 
   const handleRefreshTree = async () => {
     if (currentFolder) {
       const treeNodes = await readDirectoryTree(currentFolder);
-      setFileTree(treeNodes.length > 0 ? treeNodes : []);
-    } else {
-      handleLoadSampleProject();
+      setFileTree(treeNodes);
     }
-  };
-
-  const handleLoadSampleProject = () => {
-    const sample = createSampleProject();
-    setCurrentFolder(sample.rootPath);
-    setFileTree(sample.tree);
   };
 
   const handleOpenOverview = () => {
@@ -154,19 +169,13 @@ export const App: React.FC = () => {
 
   const handleStartCoding = () => {
     if (fileTree.length > 0) {
-      const firstFile = fileTree[0]?.children?.[0] || fileTree[0];
+      const firstFile = findFirstFile(fileTree);
       if (firstFile) {
         handleOpenFile(firstFile);
         return;
       }
     }
-    const sample = createSampleProject();
-    setCurrentFolder(sample.rootPath);
-    setFileTree(sample.tree);
-    const firstSampleFile = sample.tree[0]?.children?.[0];
-    if (firstSampleFile) {
-      handleOpenFile(firstSampleFile);
-    }
+    handleOpenFolder();
   };
 
   const handleOpenFile = async (file: FileNode) => {
@@ -204,10 +213,10 @@ export const App: React.FC = () => {
   };
 
   const handleCreateNewFile = async (fileNameInput?: string) => {
-    const baseFolder = currentFolder || 'C:\\Projects\\beyond-1-workspace';
+    const baseFolder = currentFolder;
     const count = tabs.filter((t) => !t.isOverview).length + 1;
     const cleanName = (fileNameInput || `untitled-${count}.ts`).trim();
-    const fullPath = `${baseFolder}\\${cleanName}`;
+    const fullPath = baseFolder ? `${baseFolder}\\${cleanName}` : cleanName;
 
     const initialContent = `// ${cleanName} — Created in Beyond-1 Workspace\n`;
     try {
@@ -267,9 +276,9 @@ export const App: React.FC = () => {
 
   const handleCreateFileFromCode = (code: string, language?: string) => {
     const ext = (language && EXT_FOR_LANGUAGE[language.toLowerCase()]) || 'ts';
-    const baseFolder = currentFolder || 'C:\\Projects\\beyond-1-workspace';
+    const baseFolder = currentFolder;
     const snippetName = `jaguar-snippet-${tabs.length}.${ext}`;
-    const fullPath = `${baseFolder}\\${snippetName}`;
+    const fullPath = baseFolder ? `${baseFolder}\\${snippetName}` : snippetName;
 
     const newTab: EditorTab = {
       id: `tab-${Date.now()}`,
@@ -497,6 +506,7 @@ export const App: React.FC = () => {
           activeFilePath={activeTab?.path}
           onSelectFile={handleOpenFile}
           onOpenFolder={handleOpenFolder}
+          onOpenFolderPath={handleOpenFolderPath}
           onRefreshTree={handleRefreshTree}
           onCreateNewFile={(name) => handleCreateNewFile(name)}
         />

@@ -28,7 +28,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
     {
       id: '1',
       type: 'info',
-      text: `Jaguar Terminal Shell Initialized. Active Directory: ${workingDir || 'C:\\Projects\\jaguar-sample-project'}`,
+      text: `Jaguar Terminal Shell Initialized.${workingDir ? ` Active Directory: ${workingDir}` : ' Ready.'}`,
       timestamp: new Date().toLocaleTimeString(),
     },
   ]);
@@ -169,9 +169,11 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
         <div className="flex items-center space-x-2">
           <TerminalIcon className="w-3.5 h-3.5 text-amber-400" />
           <span className="font-semibold text-slate-300">Terminal</span>
-          <span className="text-[10px] text-slate-500 bg-[#0b0f19] px-2 py-0.5 rounded border border-[#1e293b] truncate max-w-xs">
-            📁 {workingDir || 'C:\\Projects\\jaguar-sample-project'}
-          </span>
+          {workingDir && (
+            <span className="text-[10px] text-slate-500 bg-[#0b0f19] px-2 py-0.5 rounded border border-[#1e293b] truncate max-w-xs">
+              📁 {workingDir}
+            </span>
+          )}
           <div className="hidden sm:flex items-center space-x-1 pl-2">
             {['git status', 'npm run build'].map((preset) => (
               <button

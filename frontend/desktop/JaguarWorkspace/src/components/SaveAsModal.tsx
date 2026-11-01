@@ -23,7 +23,11 @@ export const SaveAsModal: React.FC<SaveAsModalProps> = ({
 
   if (!isOpen) return null;
 
-  const directory = defaultPath.substring(0, defaultPath.lastIndexOf('\\')) || 'C:\\Projects\\jaguar-sample-project';
+  const directory = defaultPath.includes('\\')
+    ? defaultPath.substring(0, defaultPath.lastIndexOf('\\'))
+    : defaultPath.includes('/')
+    ? defaultPath.substring(0, defaultPath.lastIndexOf('/'))
+    : '.';
   const targetPath = `${directory}\\${fileName}`;
   const fileExists = existingFiles.includes(targetPath);
 
