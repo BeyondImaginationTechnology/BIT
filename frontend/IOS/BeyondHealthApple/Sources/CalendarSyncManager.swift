@@ -31,7 +31,7 @@ final class CalendarSyncManager: ObservableObject {
     func checkAuthorizationStatus() {
         let status = EKEventStore.authorizationStatus(for: .event)
         if #available(iOS 17.0, *) {
-            isAccessGranted = (status == .fullAccess || status == .authorized)
+            isAccessGranted = (status == .fullAccess)
         } else {
             isAccessGranted = (status == .authorized)
         }

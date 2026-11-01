@@ -107,6 +107,33 @@ struct PromptTask: Identifiable, Codable, Hashable {
     var state: TaskState
     var loggedValue: Double?
     var loggedText: String?
+
+    var verificationKeywords: [String] {
+        switch type {
+        case .water:
+            return ["bottle", "water", "drink", "flask", "gatorade", "cup", "canteen", "plastic bottle", "beverage"]
+        case .meal:
+            return ["food", "dish", "plate", "meal", "dinner", "vegetable", "meat", "soup", "bowl", "snack", "bread"]
+        case .hygiene:
+            return ["toothbrush", "toothpaste", "teeth", "tooth", "brush", "mouth", "sink", "soap", "dental"]
+        case .herb:
+            return ["tea", "herb", "cup", "mug", "leaf", "drink", "supplement", "pill", "bottle"]
+        case .shower:
+            return ["towel", "shower", "bathroom", "soap", "shampoo", "curtain"]
+        case .workout:
+            return ["shoe", "sneaker", "dumbbell", "weights", "gym", "mat", "exercise", "trainer"]
+        case .transit:
+            return ["bus", "transit", "station", "stop", "street", "road", "vehicle", "ticket"]
+        case .wake:
+            return ["clock", "alarm", "bed", "bedroom", "window", "morning", "sun"]
+        case .sleep:
+            return ["bed", "pillow", "blanket", "bedroom", "night"]
+        case .focus:
+            return ["laptop", "computer", "desk", "book", "screen", "keyboard"]
+        case .custom:
+            return ["bottle", "cup", "food", "device", "health", "screen"]
+        }
+    }
 }
 
 struct WorkoutRecommendation: Identifiable, Codable, Hashable {
