@@ -508,6 +508,223 @@ if ($slug === 'beyond-french') {
 
     $tutorImage = '/beyond-french/assets/images/tutors/louis.jpg';
 
+    $frenchBabyNames = [
+        [
+            'name' => 'Amélie',
+            'style' => 'Girl',
+            'origin' => 'French',
+            'meaning' => 'Hardworking, beloved, and sweet',
+            'meaning_fr' => 'Bien-aimée, douce et persévérante',
+            'pronunciation' => 'ah-may-LEE',
+            'vibes' => ['Romantic', 'Vintage'],
+            'story' => 'Amélie is a beloved French classic with gentle lyricism, timeless elegance, and poetic charm.'
+        ],
+        [
+            'name' => 'Gabriel',
+            'style' => 'Boy',
+            'origin' => 'French',
+            'meaning' => 'God is my steady strength',
+            'meaning_fr' => 'Force et sérénité',
+            'pronunciation' => 'gah-bree-EL',
+            'vibes' => ['Biblical', 'Classic'],
+            'story' => 'Consistently among the top French baby names for over a decade, representing quiet strength and warmth.'
+        ],
+        [
+            'name' => 'Juliette',
+            'style' => 'Girl',
+            'origin' => 'French',
+            'meaning' => 'Youthful, gentle, and radiant',
+            'meaning_fr' => 'Pleine de jeunesse et de lumière',
+            'pronunciation' => 'zhoo-lee-ET',
+            'vibes' => ['Romantic', 'Graceful'],
+            'story' => 'A lyrical French favorite celebrating youthful grace, poetic depth, and heartfelt warmth.'
+        ],
+        [
+            'name' => 'Raphaël',
+            'style' => 'Boy',
+            'origin' => 'French',
+            'meaning' => 'Healing warmth of God',
+            'meaning_fr' => 'Chaleur bienfaisante et guérison',
+            'pronunciation' => 'rah-fah-EL',
+            'vibes' => ['Artistic', 'Timeless'],
+            'story' => 'A premier classic in modern France, carrying deep artistic resonance, kindness, and refinement.'
+        ],
+        [
+            'name' => 'Camille',
+            'style' => 'Unisex',
+            'origin' => 'French',
+            'meaning' => 'Noble attendant of pure heart',
+            'meaning_fr' => 'Cœur noble et sincère',
+            'pronunciation' => 'kah-MEEY',
+            'vibes' => ['Classic', 'Graceful'],
+            'story' => 'An iconic French gender-neutral name celebrated for its effortless balance, intelligence, and Parisian chic.'
+        ],
+        [
+            'name' => 'Louis',
+            'style' => 'Boy',
+            'origin' => 'French',
+            'meaning' => 'Famous and revered protector',
+            'meaning_fr' => 'Illustre protecteur',
+            'pronunciation' => 'loo-EE',
+            'vibes' => ['Royal', 'Classic'],
+            'story' => 'A foundational pillar of French history and royal heritage that remains vibrant and contemporary.'
+        ],
+        [
+            'name' => 'Céline',
+            'style' => 'Girl',
+            'origin' => 'French',
+            'meaning' => 'Heavenly serenity and sky',
+            'meaning_fr' => 'Sérénité céleste',
+            'pronunciation' => 'say-LEEN',
+            'vibes' => ['Celestial', 'Elegant'],
+            'story' => 'Evoking the luminous blue of a clear French morning sky, melodic, calm, and undeniably elegant.'
+        ],
+        [
+            'name' => 'Antoine',
+            'style' => 'Boy',
+            'origin' => 'French',
+            'meaning' => 'Priceless and praiseworthy',
+            'meaning_fr' => 'Inestimable et digne d\'éloges',
+            'pronunciation' => 'ahn-TWAHN',
+            'vibes' => ['Classic', 'Literary'],
+            'story' => 'A distinguished name carrying the literary legacy of Antoine de Saint-Exupéry and enduring dignity.'
+        ],
+        [
+            'name' => 'Chloé',
+            'style' => 'Girl',
+            'origin' => 'French',
+            'meaning' => 'Young blooming green sprout',
+            'meaning_fr' => 'Jeune pousse en fleur',
+            'pronunciation' => 'kloh-AY',
+            'vibes' => ['Bright', 'Modern'],
+            'story' => 'Fresh, radiant, and adored across modern French nurseries for its spirited floral charm.'
+        ],
+        [
+            'name' => 'Augustin',
+            'style' => 'Boy',
+            'origin' => 'French',
+            'meaning' => 'Venerable, stately, and majestic',
+            'meaning_fr' => 'Vénérable et majestueux',
+            'pronunciation' => 'oh-goos-TAN',
+            'vibes' => ['Literary', 'Noble'],
+            'story' => 'A stately French classic experiencing a brilliant renaissance among parents seeking vintage distinction.'
+        ],
+        [
+            'name' => 'Mathilde',
+            'style' => 'Girl',
+            'origin' => 'French',
+            'meaning' => 'Mighty in gentle strength',
+            'meaning_fr' => 'Force paisible et noblesse',
+            'pronunciation' => 'mah-TEELD',
+            'vibes' => ['Strong', 'Vintage'],
+            'story' => 'An aristocratic French name balancing quiet poise with steadfast character and melodic cadence.'
+        ],
+        [
+            'name' => 'Étienne',
+            'style' => 'Boy',
+            'origin' => 'French',
+            'meaning' => 'Crown of noble achievement',
+            'meaning_fr' => 'Couronne de noblesse',
+            'pronunciation' => 'ay-tee-EN',
+            'vibes' => ['Literary', 'Classic'],
+            'story' => 'Quintessentially French with a flowing three-syllable rhythm, cultured tone, and rich history.'
+        ],
+        [
+            'name' => 'Solène',
+            'style' => 'Girl',
+            'origin' => 'French',
+            'meaning' => 'Solemn dignity and golden sun',
+            'meaning_fr' => 'Dignité et soleil d\'or',
+            'pronunciation' => 'soh-LEN',
+            'vibes' => ['Bright', 'Warm'],
+            'story' => 'Sun-kissed and melodic, rooted in southwestern French traditions and warm Mediterranean luminosity.'
+        ],
+        [
+            'name' => 'Loïc',
+            'style' => 'Boy',
+            'origin' => 'Breton',
+            'meaning' => 'Famed and courageous champion',
+            'meaning_fr' => 'Vaillant champion de Bretagne',
+            'pronunciation' => 'loh-EEK',
+            'vibes' => ['Modern', 'Regional'],
+            'story' => 'A vibrant Breton name bringing Celtic French coastal energy, courage, and crisp modern style.'
+        ],
+        [
+            'name' => 'Manon',
+            'style' => 'Girl',
+            'origin' => 'French',
+            'meaning' => 'Beloved star of the sea',
+            'meaning_fr' => 'Étoile de la mer bien-aimée',
+            'pronunciation' => 'mah-NOHN',
+            'vibes' => ['Vintage', 'Charming'],
+            'story' => 'Immortalized in Marcel Pagnol\'s classic tale, Manon is an emblem of Provence, independence, and charm.'
+        ],
+        [
+            'name' => 'Théo',
+            'style' => 'Boy',
+            'origin' => 'French',
+            'meaning' => 'Divine gift of wonder',
+            'meaning_fr' => 'Merveilleux don divin',
+            'pronunciation' => 'tay-OH',
+            'vibes' => ['Warm', 'Modern'],
+            'story' => 'Playful, modern, and widely cherished across France for its sunny, approachable warmth.'
+        ],
+        [
+            'name' => 'Mireille',
+            'style' => 'Girl',
+            'origin' => 'Provençal',
+            'meaning' => 'To admire with heartfelt wonder',
+            'meaning_fr' => 'Celle que l\'on admire avec émerveillement',
+            'pronunciation' => 'mee-RAY',
+            'vibes' => ['Musical', 'Poetic'],
+            'story' => 'Born from Frédéric Mistral\'s Nobel Prize-winning epic poem of Provence, shimmering with poetic melody.'
+        ],
+        [
+            'name' => 'Clément',
+            'style' => 'Boy',
+            'origin' => 'French',
+            'meaning' => 'Gentle, merciful, and composed',
+            'meaning_fr' => 'Clément, doux et mesuré',
+            'pronunciation' => 'klay-MAHN',
+            'vibes' => ['Gentle', 'Classic'],
+            'story' => 'A serene French classic embodying gentle kindness, balance, and thoughtful poise.'
+        ],
+        [
+            'name' => 'Margot',
+            'style' => 'Girl',
+            'origin' => 'French',
+            'meaning' => 'Precious and luminous pearl',
+            'meaning_fr' => 'Perle lumineuse et précieuse',
+            'pronunciation' => 'mar-GOH',
+            'vibes' => ['Classic', 'Vibrant'],
+            'story' => 'Spirited, stylish, and timeless, Margot blends historical French royalty with contemporary flair.'
+        ],
+        [
+            'name' => 'Lucien',
+            'style' => 'Boy',
+            'origin' => 'French',
+            'meaning' => 'Luminous bringer of dawn',
+            'meaning_fr' => 'Lumière d\'aurore',
+            'pronunciation' => 'loo-see-AN',
+            'vibes' => ['Bright', 'Vintage'],
+            'story' => 'A luminous French heritage name experiencing a stylish vintage revival in Paris and beyond.'
+        ],
+        [
+            'name' => 'Baptiste',
+            'style' => 'Boy',
+            'origin' => 'French',
+            'meaning' => 'One who brings renewal and peace',
+            'meaning_fr' => 'Porteur de renouveau et de paix',
+            'pronunciation' => 'bah-TEEST',
+            'vibes' => ['Classic', 'Peaceful'],
+            'story' => 'A distinguished French staple known for its melodic cadence and timeless heritage.'
+        ]
+    ];
+
+    $dayOfYear = (int)(new DateTimeImmutable('now', $vancouverTz))->format('z');
+    $featuredBabyIndex = $dayOfYear % count($frenchBabyNames);
+    $featuredBaby = $frenchBabyNames[$featuredBabyIndex];
+
     $items = [
         [
             'url' => $tutorImage,
@@ -526,6 +743,25 @@ if ($slug === 'beyond-french') {
             'devotional_title' => 'Culture & Context · ' . $category,
             'devotional_text' => $cultureNote,
             'badge_label' => 'Français du Jour · French of the Day',
+            'tradition' => 'french',
+        ],
+        [
+            'url' => '/beyond-baby-names/assets/brand-mark.jpg',
+            'image_url' => '/beyond-baby-names/assets/brand-mark.jpg',
+            'audio_url' => $audioUrl,
+            'type' => 'image',
+            'title' => 'Prénoms de France · ' . $featuredBaby['name'] . ' (' . ($featuredBaby['style'] === 'Girl' ? 'Fille' : ($featuredBaby['style'] === 'Boy' ? 'Garçon' : 'Mixte')) . ')',
+            'duration' => 220,
+            'creator' => 'Beyond Baby Names · Beyond French TV',
+            'license' => 'Original production',
+            'rights_url' => '/beyond-baby-names/?lang=fr',
+            'format' => 'png_ambient',
+            'is_fallback' => true,
+            'verse_reference' => $featuredBaby['name'] . ' [' . $featuredBaby['pronunciation'] . '] · ' . ($featuredBaby['style'] === 'Girl' ? 'Fille / Girl' : ($featuredBaby['style'] === 'Boy' ? 'Garçon / Boy' : 'Mixte / Unisex')),
+            'verse_text' => '« ' . $featuredBaby['meaning_fr'] . ' » · ' . $featuredBaby['meaning'],
+            'devotional_title' => 'Prénoms de France · ' . $featuredBaby['origin'] . ' (' . implode(' · ', $featuredBaby['vibes']) . ')',
+            'devotional_text' => $featuredBaby['story'] . ' Retrouvez la collection complète et le mode couple sur Beyond Baby Names.',
+            'badge_label' => '👶 Prénoms de France · French Baby Names Spotlight',
             'tradition' => 'french',
         ]
     ];
@@ -564,6 +800,29 @@ if ($slug === 'beyond-french') {
             'devotional_title' => 'Culture & Context · ' . (string)($rot['category'] ?? 'Everyday French'),
             'devotional_text' => (string)($rot['culture_note'] ?? 'Daily French phrase'),
             'badge_label' => 'Français du Jour · ' . (string)($rot['date'] ?? 'Daily French'),
+            'tradition' => 'french',
+        ];
+
+        // Interleave rotating baby names spotlight
+        $rotBabyIndex = ($featuredBabyIndex + $i + 1) % count($frenchBabyNames);
+        $rotBaby = $frenchBabyNames[$rotBabyIndex];
+        $items[] = [
+            'url' => $tPic,
+            'image_url' => $tPic,
+            'audio_url' => $rAudio,
+            'type' => 'image',
+            'title' => 'Prénoms de France · ' . $rotBaby['name'] . ' (' . ($rotBaby['style'] === 'Girl' ? 'Fille' : ($rotBaby['style'] === 'Boy' ? 'Garçon' : 'Mixte')) . ')',
+            'duration' => 200,
+            'creator' => 'Beyond Baby Names · Beyond French TV',
+            'license' => 'Original production',
+            'rights_url' => '/beyond-baby-names/?lang=fr',
+            'format' => 'png_ambient',
+            'is_fallback' => true,
+            'verse_reference' => $rotBaby['name'] . ' [' . $rotBaby['pronunciation'] . '] · ' . ($rotBaby['style'] === 'Girl' ? 'Fille / Girl' : ($rotBaby['style'] === 'Boy' ? 'Garçon / Boy' : 'Mixte / Unisex')),
+            'verse_text' => '« ' . $rotBaby['meaning_fr'] . ' » · ' . $rotBaby['meaning'],
+            'devotional_title' => 'Prénoms de France · ' . $rotBaby['origin'] . ' (' . implode(' · ', $rotBaby['vibes']) . ')',
+            'devotional_text' => $rotBaby['story'] . ' Découvrez la collection complète sur Beyond Baby Names.',
+            'badge_label' => '👶 Prénoms de France · French Baby Names Spotlight',
             'tradition' => 'french',
         ];
     }

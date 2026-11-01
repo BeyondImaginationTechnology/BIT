@@ -25,7 +25,7 @@ $animeState = $isAnimeChannel ? beyond_anime_schedule_state($channelNow) : null;
 $channelNumber = str_pad((string)($channel['display_number'] ?? $channel['number'] ?? '1'), 2, '0', STR_PAD_LEFT);
 $isPreview = ($channel['source_type'] ?? '') === 'placeholder';
 $isDailyBreathChannel = in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], true);
-$isSlatePreview = $isPreview && !empty($channel['slate_file']);
+$isSlatePreview = ($isPreview || $slug === 'beyond-french') && !empty($channel['slate_file']);
 $slateFile = basename((string)($channel['slate_file'] ?? ''));
 $channelSlate = $slateFile !== '' ? (json_decode((string)@file_get_contents(__DIR__ . '/data/' . $slateFile), true) ?: []) : [];
 $channelArt = [
@@ -168,13 +168,13 @@ html[data-tv-theme="sunset"]{color-scheme:dark}html[data-tv-theme="sunset"] .btv
 <section class="slate-section" aria-labelledby="channel-slate-title">
 <span class="kicker">CHANNEL <?=$channelNumber?> · PROGRAMMING PLAN</span>
 <h2 id="channel-slate-title"><?=$slug==='mrbeast-tv'?'A network built from recurring shows.':'French for every stage of the day.'?></h2>
-<p class="slate-preview-note">This is the proposed lineup. Episodes and broadcast times are in development.</p>
+<p class="slate-preview-note"><?=$slug==='beyond-french'?'Daily original broadcasting featuring Français du Jour and Prénoms de France spotlighting French baby names.':'This is the proposed lineup. Episodes and broadcast times are in development.'?></p>
 <div class="slate-blocks">
 <?php foreach(($channelSlate['blocks'] ?? []) as $block): ?>
 <article><h3><?=htmlspecialchars((string)$block['name'])?></h3><p><?=htmlspecialchars((string)$block['hours'])?> · <?=htmlspecialchars((string)$block['goal'])?></p><p><?=htmlspecialchars(implode(' → ', (array)($block['shows'] ?? [])))?></p></article>
 <?php endforeach; ?>
 </div>
-<h2>The 12-show slate</h2>
+<h2>The <?=count($channelSlate['shows'] ?? [])?>-show programming slate</h2>
 <div class="slate-shows">
 <?php foreach(($channelSlate['shows'] ?? []) as $show): ?>
 <article><h3><?=htmlspecialchars((string)$show['name'])?></h3><?php if(!empty($show['flagship'])): ?><strong class="kicker">FLAGSHIP SERIES</strong><?php endif; ?><small><?=htmlspecialchars((string)$show['format'])?> · <?=htmlspecialchars((string)$show['episode_length'])?></small><p><?=htmlspecialchars((string)$show['concept'])?></p><?php if(!empty($show['project_url'])): ?><a class="btn btn-secondary" href="<?=htmlspecialchars((string)$show['project_url'])?>">Explore <?=htmlspecialchars((string)$show['name'])?> ↗</a><?php endif; ?></article>
