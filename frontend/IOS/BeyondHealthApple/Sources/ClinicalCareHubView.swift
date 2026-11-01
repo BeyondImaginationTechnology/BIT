@@ -150,6 +150,7 @@ struct ClinicalCareHubView: View {
 struct ClinicalReadinessHeroCard: View {
     let score: Int
     let dossierSummary: String
+    @State private var showCopiedAlert: Bool = false
 
     var body: some View {
         VStack(spacing: 14) {
@@ -191,11 +192,13 @@ struct ClinicalReadinessHeroCard: View {
 
             Divider()
 
-            HStack {
-                ShareLink(item: dossierSummary) {
-                    HStack {
+            HStack(spacing: 10) {
+                Button(action: {
+                    ShareSheetBridge.share(text: dossierSummary)
+                }) {
+                    HStack(spacing: 6) {
                         Image(systemName: "square.and.arrow.up.fill")
-                        Text("Export Clinical Dossier (.txt)")
+                        Text("Share Dossier")
                     }
                     .font(.subheadline.weight(.bold))
                     .frame(maxWidth: .infinity)
@@ -204,6 +207,25 @@ struct ClinicalReadinessHeroCard: View {
                     .foregroundStyle(.white)
                     .cornerRadius(12)
                     .shadow(color: Color.healthTeal.opacity(0.3), radius: 5, y: 2)
+                }
+
+                Button(action: {
+                    ShareSheetBridge.copyToClipboard(text: dossierSummary)
+                    showCopiedAlert = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                        showCopiedAlert = false
+                    }
+                }) {
+                    HStack(spacing: 6) {
+                        Image(systemName: showCopiedAlert ? "checkmark.circle.fill" : "doc.on.doc.fill")
+                        Text(showCopiedAlert ? "Copied!" : "Copy Text")
+                    }
+                    .font(.subheadline.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(showCopiedAlert ? Color.green : Color.healthPurple.opacity(0.12))
+                    .foregroundStyle(showCopiedAlert ? .white : Color.healthPurple)
+                    .cornerRadius(12)
                 }
             }
         }

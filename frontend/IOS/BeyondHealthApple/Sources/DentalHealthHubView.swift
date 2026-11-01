@@ -117,7 +117,9 @@ struct DentalHealthHubView: View {
                                 .font(.caption.weight(.black))
                                 .foregroundStyle(Color.healthPurple)
                             Spacer()
-                            ShareLink(item: dentistReportSummary) {
+                            Button(action: {
+                                ShareSheetBridge.share(text: dentistReportSummary)
+                            }) {
                                 Label("Export Report", systemImage: "square.and.arrow.up")
                                     .font(.caption.weight(.bold))
                                     .padding(.horizontal, 10)

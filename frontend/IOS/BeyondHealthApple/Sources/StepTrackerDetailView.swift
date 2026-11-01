@@ -8,6 +8,22 @@ struct StepTrackerDetailView: View {
     @State private var showingManualEntrySheet: Bool = false
     @State private var manualStepsInput: String = ""
 
+    private var healthStatsSummary: String {
+        var summary = "=== BEYOND HEALTH - IPHONE MOTION STATS ===\n"
+        summary += "Date: \(Date.now.formatted(date: .long, time: .shortened))\n"
+        summary += "Device: iPhone Internal Motion Sensor (CoreMotion Pedometer)\n"
+        summary += "• Today's Steps: \(stepManager.todaySteps) / \(stepManager.dailyStepGoal) steps (\(Int(stepManager.goalProgress * 100))% of goal)\n"
+        summary += "• Active Distance: \(String(format: "%.2f", stepManager.todayDistanceMiles)) miles\n"
+        summary += "• Caloric Burn: \(stepManager.todayCaloriesEstimated) kcal\n"
+        summary += "• Floors Climbed: \(stepManager.todayFloors) flights\n\n"
+        summary += "--- 7-DAY WALKING HISTORY ---\n"
+        for rec in stepManager.pastWeekSteps {
+            summary += "• \(rec.date.formatted(date: .abbreviated, time: .omitted)): \(rec.stepCount) steps (\(String(format: "%.2f", rec.distanceMiles)) mi)\n"
+        }
+        summary += "\nTracked with Beyond Health. Zero smartwatch needed.\n"
+        return summary
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -50,6 +66,9 @@ struct StepTrackerDetailView: View {
 
                     // "No Watch Required" Information Banner
                     NoWatchInfoCard()
+
+                    // Share Pedometer Health Stats Card
+                    ShareStepStatsCard(summary: healthStatsSummary)
 
                     // Manual Adjustment Button
                     Button(action: {
@@ -482,6 +501,73 @@ struct NoWatchInfoCard: View {
         .overlay(
             RoundedRectangle(cornerRadius: 16)
                 .stroke(Color.healthPurple.opacity(0.25), lineWidth: 1)
+        )
+        .padding(.horizontal)
+    }
+}
+
+// MARK: - Share Step Stats Card
+
+struct ShareStepStatsCard: View {
+    let summary: String
+    @State private var showCopied: Bool = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("SHARE IPHONE HEALTH STATS", systemImage: "figure.walk.motion")
+                    .font(.caption2.weight(.black))
+                    .foregroundStyle(Color.healthTeal)
+                Spacer()
+            }
+
+            Text("Share your daily walking baseline, calories, and 7-day pedometer history with your doctor or friends.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 10) {
+                Button(action: {
+                    ShareSheetBridge.share(text: summary)
+                }) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "square.and.arrow.up.fill")
+                        Text("Share Stats")
+                    }
+                    .font(.subheadline.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Color.healthTeal)
+                    .foregroundStyle(.white)
+                    .cornerRadius(12)
+                    .shadow(color: Color.healthTeal.opacity(0.3), radius: 5, y: 2)
+                }
+
+                Button(action: {
+                    ShareSheetBridge.copyToClipboard(text: summary)
+                    showCopied = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                        showCopied = false
+                    }
+                }) {
+                    HStack(spacing: 6) {
+                        Image(systemName: showCopied ? "checkmark.circle.fill" : "doc.on.doc.fill")
+                        Text(showCopied ? "Copied!" : "Copy Stats")
+                    }
+                    .font(.subheadline.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(showCopied ? Color.green : Color.healthPurple.opacity(0.12))
+                    .foregroundStyle(showCopied ? .white : Color.healthPurple)
+                    .cornerRadius(12)
+                }
+            }
+        }
+        .padding(16)
+        .background(Color.white)
+        .cornerRadius(16)
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.healthTeal.opacity(0.25), lineWidth: 1)
         )
         .padding(.horizontal)
     }

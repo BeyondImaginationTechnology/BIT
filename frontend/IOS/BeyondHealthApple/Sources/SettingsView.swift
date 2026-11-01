@@ -392,7 +392,9 @@ struct AppleCalendarSettingsSection: View {
 
                 Divider()
 
-                ShareLink(item: calendarManager.generateICS(tasks: store.dailyPrompts)) {
+                Button(action: {
+                    ShareSheetBridge.share(text: calendarManager.generateICS(tasks: store.dailyPrompts))
+                }) {
                     HStack {
                         Image(systemName: "square.and.arrow.up")
                             .foregroundStyle(Color.healthPurple)
@@ -481,7 +483,9 @@ struct DataPrivacySection: View {
                 .padding(.horizontal)
 
             VStack(spacing: 12) {
-                ShareLink(item: store.exportJSON()) {
+                Button(action: {
+                    ShareSheetBridge.share(text: store.exportJSON())
+                }) {
                     HStack {
                         Image(systemName: "square.and.arrow.up.fill")
                         Text("Export Health Data Backup (JSON)")
