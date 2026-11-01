@@ -631,35 +631,11 @@ struct PractitionerQuestionsCard: View {
             } else {
                 VStack(spacing: 8) {
                     ForEach(questions) { q in
-                        HStack(alignment: .top, spacing: 10) {
-                            Button(action: { onToggle(q.id) }) {
-                                Image(systemName: q.isDiscussed ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(q.isDiscussed ? Color.green : Color.secondary)
-                            }
-                            .padding(.top, 2)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(q.question)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(q.isDiscussed ? .secondary : .black)
-                                    .strikethrough(q.isDiscussed)
-                                Text(q.practitionerType.rawValue)
-                                    .font(.caption2.weight(.bold))
-                                    .foregroundStyle(Color.healthPurple)
-                            }
-
-                            Spacer()
-
-                            Button(action: { onDelete(q.id) }) {
-                                Image(systemName: "trash")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary.opacity(0.7))
-                            }
-                            .padding(.top, 2)
-                        }
-                        .padding(10)
-                        .background(Color.healthPanelSoft.opacity(0.5))
-                        .cornerRadius(10)
+                        PractitionerQuestionRow(
+                            question: q,
+                            onToggle: onToggle,
+                            onDelete: onDelete
+                        )
                     }
                 }
             }
@@ -672,6 +648,44 @@ struct PractitionerQuestionsCard: View {
                 .stroke(Color.black.opacity(0.12), lineWidth: 1)
         )
         .padding(.horizontal)
+    }
+}
+
+struct PractitionerQuestionRow: View {
+    let question: DoctorQuestion
+    let onToggle: (UUID) -> Void
+    let onDelete: (UUID) -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Button(action: { onToggle(question.id) }) {
+                Image(systemName: question.isDiscussed ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(question.isDiscussed ? Color.green : Color.secondary)
+            }
+            .padding(.top, 2)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(question.question)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(question.isDiscussed ? Color.secondary : Color.black)
+                    .strikethrough(question.isDiscussed)
+                Text(question.practitionerType.rawValue)
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(Color.healthPurple)
+            }
+
+            Spacer()
+
+            Button(action: { onDelete(question.id) }) {
+                Image(systemName: "trash")
+                    .font(.caption2)
+                    .foregroundStyle(Color.secondary.opacity(0.7))
+            }
+            .padding(.top, 2)
+        }
+        .padding(10)
+        .background(Color.healthPanelSoft.opacity(0.5))
+        .cornerRadius(10)
     }
 }
 

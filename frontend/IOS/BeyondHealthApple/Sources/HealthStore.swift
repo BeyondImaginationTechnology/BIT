@@ -1,6 +1,6 @@
 import Foundation
 import UIKit
-import UserNotifications
+@preconcurrency import UserNotifications
 
 @MainActor
 final class HealthStore: ObservableObject {
@@ -139,8 +139,9 @@ final class HealthStore: ObservableObject {
     }
 
     func scheduleTaskNotifications() {
-        let center = UNUserNotificationCenter.current()
-        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+        Task { @MainActor in
+            let center = UNUserNotificationCenter.current()
+            let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
             guard granted else { return }
             center.removeAllPendingNotificationRequests()
 
@@ -155,7 +156,7 @@ final class HealthStore: ObservableObject {
                 let triggerDate = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: task.scheduledTime)
                 let trigger = UNCalendarNotificationTrigger(dateMatching: triggerDate, repeats: false)
                 let request = UNNotificationRequest(identifier: "task_\(task.id.uuidString)", content: content, trigger: trigger)
-                center.add(request)
+                try? await center.add(request)
             }
         }
     }
