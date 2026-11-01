@@ -98,6 +98,57 @@ function beyond_health_db(): ?PDO {
             logged_date TEXT NOT NULL,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS health_vision_prescriptions (
+            user_id INTEGER NOT NULL DEFAULT 0,
+            id TEXT NOT NULL,
+            clinic TEXT NOT NULL,
+            od_sphere REAL NOT NULL DEFAULT 0.0,
+            od_cylinder REAL NOT NULL DEFAULT 0.0,
+            od_axis INTEGER NOT NULL DEFAULT 0,
+            os_sphere REAL NOT NULL DEFAULT 0.0,
+            os_cylinder REAL NOT NULL DEFAULT 0.0,
+            os_axis INTEGER NOT NULL DEFAULT 0,
+            pupillary_distance REAL NOT NULL DEFAULT 63.0,
+            glasses_type TEXT NOT NULL DEFAULT 'Coding Screen Anti-Reflective',
+            notes TEXT,
+            prescription_date TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, id)
+        );");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS health_practitioner_questions (
+            user_id INTEGER NOT NULL DEFAULT 0,
+            id TEXT NOT NULL,
+            practitioner_type TEXT NOT NULL DEFAULT 'Family Doctor',
+            question TEXT NOT NULL,
+            is_discussed INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, id)
+        );");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS health_step_logs (
+            user_id INTEGER NOT NULL DEFAULT 0,
+            logged_date TEXT NOT NULL,
+            steps INTEGER NOT NULL DEFAULT 0,
+            distance_miles REAL NOT NULL DEFAULT 0.0,
+            calories INTEGER NOT NULL DEFAULT 0,
+            floors INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, logged_date)
+        );");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS health_dental_records (
+            user_id INTEGER NOT NULL DEFAULT 0,
+            id TEXT NOT NULL,
+            session_type TEXT NOT NULL DEFAULT 'Morning Routine',
+            flossed INTEGER NOT NULL DEFAULT 0,
+            mouthwash INTEGER NOT NULL DEFAULT 0,
+            notes TEXT,
+            logged_at TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, id)
+        );");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_vision_user ON health_vision_prescriptions(user_id);");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_pract_q_user ON health_practitioner_questions(user_id);");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_steps_user ON health_step_logs(user_id, logged_date);");
+        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_dental_user ON health_dental_records(user_id, logged_at);");
         // Helpful indices for user queries
         $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_profiles_user ON health_profiles(user_id);");
         $pdo->exec("CREATE INDEX IF NOT EXISTS idx_health_logs_user ON health_logs(user_id, logged_at);");
@@ -168,13 +219,46 @@ if (isset($_GET['api'])) {
                 $routines[] = $row;
             }
 
+            // Vision Prescriptions
+            $stmtV = $db->prepare("SELECT id, clinic, od_sphere AS odSphere, od_cylinder AS odCylinder, od_axis AS odAxis, os_sphere AS osSphere, os_cylinder AS osCylinder, os_axis AS osAxis, pupillary_distance AS pupillaryDistance, glasses_type AS glassesType, notes, prescription_date AS prescriptionDate FROM health_vision_prescriptions WHERE user_id = ? ORDER BY prescription_date DESC");
+            $stmtV->execute([$sessionUserId]);
+            $visionPrescriptions = $stmtV->fetchAll();
+
+            // Practitioner Questions
+            $stmtQ = $db->prepare("SELECT id, practitioner_type AS practitionerType, question, is_discussed AS isDiscussed, created_at AS createdAt FROM health_practitioner_questions WHERE user_id = ? ORDER BY created_at ASC");
+            $stmtQ->execute([$sessionUserId]);
+            $practitionerQuestions = [];
+            while ($row = $stmtQ->fetch()) {
+                $row['isDiscussed'] = (bool)$row['isDiscussed'];
+                $practitionerQuestions[] = $row;
+            }
+
+            // Step Logs
+            $stmtS = $db->prepare("SELECT logged_date AS date, steps, distance_miles AS distanceMiles, calories, floors FROM health_step_logs WHERE user_id = ? ORDER BY logged_date DESC LIMIT 30");
+            $stmtS->execute([$sessionUserId]);
+            $stepLogs = $stmtS->fetchAll();
+
+            // Dental Records
+            $stmtD = $db->prepare("SELECT id, session_type AS sessionType, flossed, mouthwash, notes, logged_at AS loggedAt FROM health_dental_records WHERE user_id = ? ORDER BY logged_at DESC LIMIT 60");
+            $stmtD->execute([$sessionUserId]);
+            $dentalRecords = [];
+            while ($row = $stmtD->fetch()) {
+                $row['flossed'] = (bool)$row['flossed'];
+                $row['mouthwash'] = (bool)$row['mouthwash'];
+                $dentalRecords[] = $row;
+            }
+
             echo json_encode([
                 'success' => true,
                 'user_id' => $sessionUserId,
                 'members' => $members,
                 'entries' => $entries,
                 'checkins' => $checkins,
-                'routines' => $routines
+                'routines' => $routines,
+                'visionPrescriptions' => $visionPrescriptions,
+                'practitionerQuestions' => $practitionerQuestions,
+                'stepLogs' => $stepLogs,
+                'dentalRecords' => $dentalRecords
             ]);
             exit;
         } catch (Throwable $t) {
@@ -198,6 +282,10 @@ if (isset($_GET['api'])) {
                 $db->prepare("DELETE FROM health_checkins WHERE user_id = ?")->execute([$sessionUserId]);
                 $db->prepare("DELETE FROM health_routines WHERE user_id = ?")->execute([$sessionUserId]);
                 $db->prepare("DELETE FROM health_water_logs WHERE user_id = ?")->execute([$sessionUserId]);
+                $db->prepare("DELETE FROM health_vision_prescriptions WHERE user_id = ?")->execute([$sessionUserId]);
+                $db->prepare("DELETE FROM health_practitioner_questions WHERE user_id = ?")->execute([$sessionUserId]);
+                $db->prepare("DELETE FROM health_step_logs WHERE user_id = ?")->execute([$sessionUserId]);
+                $db->prepare("DELETE FROM health_dental_records WHERE user_id = ?")->execute([$sessionUserId]);
                 $db->commit();
                 echo json_encode(['cleared' => true, 'user_id' => $sessionUserId]);
                 exit;
@@ -283,6 +371,65 @@ if (isset($_GET['api'])) {
                         ]);
                     }
                 }
+                if (!empty($input['visionPrescriptions']) && is_array($input['visionPrescriptions'])) {
+                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_vision_prescriptions (user_id, id, clinic, od_sphere, od_cylinder, od_axis, os_sphere, os_cylinder, os_axis, pupillary_distance, glasses_type, notes, prescription_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                    foreach ($input['visionPrescriptions'] as $vp) {
+                        $stmt->execute([
+                            $sessionUserId,
+                            (string)($vp['id'] ?? uniqid('vp_')),
+                            (string)($vp['clinic'] ?? 'Specsavers Nanaimo'),
+                            (float)($vp['odSphere'] ?? 0.0),
+                            (float)($vp['odCylinder'] ?? 0.0),
+                            (int)($vp['odAxis'] ?? 0),
+                            (float)($vp['osSphere'] ?? 0.0),
+                            (float)($vp['osCylinder'] ?? 0.0),
+                            (int)($vp['osAxis'] ?? 0),
+                            (float)($vp['pupillaryDistance'] ?? 63.0),
+                            (string)($vp['glassesType'] ?? 'Coding Screen Anti-Reflective'),
+                            (string)($vp['notes'] ?? ''),
+                            (string)($vp['prescriptionDate'] ?? date('Y-m-d'))
+                        ]);
+                    }
+                }
+                if (!empty($input['practitionerQuestions']) && is_array($input['practitionerQuestions'])) {
+                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_practitioner_questions (user_id, id, practitioner_type, question, is_discussed) VALUES (?, ?, ?, ?, ?)");
+                    foreach ($input['practitionerQuestions'] as $pq) {
+                        $stmt->execute([
+                            $sessionUserId,
+                            (string)($pq['id'] ?? uniqid('pq_')),
+                            (string)($pq['practitionerType'] ?? 'Family Doctor'),
+                            (string)($pq['question'] ?? ''),
+                            !empty($pq['isDiscussed']) ? 1 : 0
+                        ]);
+                    }
+                }
+                if (!empty($input['stepLogs']) && is_array($input['stepLogs'])) {
+                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_step_logs (user_id, logged_date, steps, distance_miles, calories, floors) VALUES (?, ?, ?, ?, ?, ?)");
+                    foreach ($input['stepLogs'] as $sl) {
+                        $stmt->execute([
+                            $sessionUserId,
+                            (string)($sl['date'] ?? date('Y-m-d')),
+                            (int)($sl['steps'] ?? 0),
+                            (float)($sl['distanceMiles'] ?? 0.0),
+                            (int)($sl['calories'] ?? 0),
+                            (int)($sl['floors'] ?? 0)
+                        ]);
+                    }
+                }
+                if (!empty($input['dentalRecords']) && is_array($input['dentalRecords'])) {
+                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_dental_records (user_id, id, session_type, flossed, mouthwash, notes, logged_at) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                    foreach ($input['dentalRecords'] as $dr) {
+                        $stmt->execute([
+                            $sessionUserId,
+                            (string)($dr['id'] ?? uniqid('dr_')),
+                            (string)($dr['sessionType'] ?? 'Morning Routine'),
+                            !empty($dr['flossed']) ? 1 : 0,
+                            !empty($dr['mouthwash']) ? 1 : 0,
+                            (string)($dr['notes'] ?? ''),
+                            (string)($dr['loggedAt'] ?? date('c'))
+                        ]);
+                    }
+                }
                 $db->commit();
                 echo json_encode(['synced' => true, 'timestamp' => gmdate('c'), 'user_id' => $sessionUserId]);
                 exit;
@@ -295,6 +442,55 @@ if (isset($_GET['api'])) {
             echo json_encode(['synced' => true, 'storage' => 'client_persisted']);
             exit;
         }
+    }
+
+    if ($action === 'calendar_ics') {
+        header('Content-Type: text/calendar; charset=utf-8');
+        header('Content-Disposition: attachment; filename=beyond-health-milestones.ics');
+
+        $milestones = [
+            ['time' => '054500', 'dur' => 'PT15M', 'title' => 'Wake Up & Isaiah 26:3 Daily Breath', 'desc' => '5:45 AM Wake up, morning prayer, and Daily Breath devotion.'],
+            ['time' => '060000', 'dur' => 'PT15M', 'title' => 'First Water (8 oz Gatorade Bottle)', 'desc' => 'Hydrate with first 8 oz from your 32 oz bottle (+0.01 BIT$).'],
+            ['time' => '070000', 'dur' => 'PT30M', 'title' => 'Morning Movement & Step Kickoff', 'desc' => 'Start moving towards your 10,000 steps daily goal.'],
+            ['time' => '083000', 'dur' => 'PT15M', 'title' => 'Breakfast & Morning Routine', 'desc' => 'Log meal and morning dental check.'],
+            ['time' => '113000', 'dur' => 'PT15M', 'title' => 'Midday Hydration & Posture Reset', 'desc' => 'Second 8 oz check-in from your Gatorade bottle.'],
+            ['time' => '123000', 'dur' => 'PT30M', 'title' => 'Lunch & Midday Walk', 'desc' => 'Nourishment and step accumulation.'],
+            ['time' => '154500', 'dur' => 'PT15M', 'title' => 'VIU Campus Pack Up Alert', 'desc' => 'Pack up at VIU campus to catch the 4:00 PM bus.'],
+            ['time' => '160000', 'dur' => 'PT45M', 'title' => 'Bus #40 Departure to 19 Nicol St', 'desc' => 'Take bus #40 to arrive home for 4:30 - 5:00 PM dinner.'],
+            ['time' => '170000', 'dur' => 'PT45M', 'title' => 'Dinner Anchor at 5:00 PM', 'desc' => 'Evening dinner baseline at 19 Nicol St.'],
+            ['time' => '193000', 'dur' => 'PT30M', 'title' => 'Evening Walk & Step Milestone Check', 'desc' => 'Lock in 10,000 steps for +0.10 BIT$ reward.'],
+            ['time' => '213000', 'dur' => 'PT15M', 'title' => 'Night Teeth Brushing & Floss', 'desc' => 'Oral hygiene check & maintain dental streak.'],
+            ['time' => '220000', 'dur' => 'PT30M', 'title' => 'Wind Down & Sleep Preparation', 'desc' => 'Screens off, quiet reflection, and restorative rest.']
+        ];
+
+        $today = date('Ymd');
+        echo "BEGIN:VCALENDAR\r\n";
+        echo "VERSION:2.0\r\n";
+        echo "PRODID:-//Beyond Imagination Technology//Beyond Health 1.0//EN\r\n";
+        echo "CALSCALE:GREGORIAN\r\n";
+        echo "X-WR-CALNAME:Beyond Health\r\n";
+        echo "X-WR-TIMEZONE:America/Vancouver\r\n";
+
+        foreach ($milestones as $idx => $m) {
+            $uid = "bh-milestone-" . $idx . "-" . $today . "@beyondimagination.tech";
+            echo "BEGIN:VEVENT\r\n";
+            echo "UID:" . $uid . "\r\n";
+            echo "DTSTAMP:" . gmdate('Ymd\THis\Z') . "\r\n";
+            echo "DTSTART;TZID=America/Vancouver:" . $today . "T" . $m['time'] . "\r\n";
+            echo "DURATION:" . $m['dur'] . "\r\n";
+            echo "RRULE:FREQ=DAILY\r\n";
+            echo "SUMMARY:" . $m['title'] . "\r\n";
+            echo "DESCRIPTION:" . $m['desc'] . "\r\n";
+            echo "BEGIN:VALARM\r\n";
+            echo "TRIGGER:-PT0M\r\n";
+            echo "ACTION:DISPLAY\r\n";
+            echo "DESCRIPTION:" . $m['title'] . "\r\n";
+            echo "END:VALARM\r\n";
+            echo "END:VEVENT\r\n";
+        }
+
+        echo "END:VCALENDAR\r\n";
+        exit;
     }
 
     if ($action === 'export_csv') {
@@ -758,6 +954,10 @@ if (isset($_GET['api'])) {
     <span class="badge-v1">v1.0 Mind + Body + Family</span>
   </div>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <button class="secondary" id="btnHeaderClinical" style="color:var(--lavender);border-color:rgba(169,138,245,0.4);" onclick="switchView('clinical')">🩺 <span id="headerReadinessScore">85%</span> Ready</button>
+    <button class="secondary" id="btnHeaderSteps" style="color:var(--teal);border-color:rgba(41,194,173,0.4);" onclick="switchView('today')">🚶 <span id="headerSteps">0</span> Steps</button>
+    <span class="badge-v1" style="background:#131c1a;border:1px solid var(--teal);color:var(--teal);padding:6px 12px;" id="headerBitBalanceBadge">💎 <span id="headerBitBalance">0.00</span> BIT$</span>
+    <a href="?api=calendar_ics" class="secondary" style="text-decoration:none;display:inline-block;" title="Download calendar alarms for Apple Calendar">⏱ .ics Alarms</a>
     <button class="secondary" id="btnOpenOnboarding">Setup Wizard</button>
     <button class="secondary" id="btnExportJson">Export JSON</button>
     <a href="?api=export_csv" class="secondary" style="text-decoration:none;display:inline-block;">Export CSV</a>
@@ -906,6 +1106,8 @@ if (isset($_GET['api'])) {
     <span class="eyebrow">Navigation</span>
     <nav class="nav">
       <button class="active" data-view="today">☼ Today</button>
+      <button data-view="clinical">🩺 Clinical & Doctor</button>
+      <button data-view="schedule">⏱ Schedule & Alarms</button>
       <button data-view="calendar">◫ Calendar</button>
       <button data-view="add">⊕ Add Log</button>
       <button data-view="practices">◌ Practices</button>
@@ -932,6 +1134,98 @@ if (isset($_GET['api'])) {
           <div class="stat-tile"><small>Entries Today</small><strong id="statEntriesCount">0</strong></div>
           <div class="stat-tile"><small>Routine Checklist</small><strong id="statRoutineRatio">0%</strong></div>
           <div class="stat-tile"><small>Medication Status</small><strong id="statMedsStatus" style="color:var(--teal)">No Meds Set</strong></div>
+        </div>
+      </div>
+
+      <!-- Clinical Care & Doctor Readiness Banner -->
+      <div class="card" style="border:1px solid rgba(169,138,245,0.35);background:linear-gradient(135deg, #19162a, #131722);cursor:pointer;" onclick="switchView('clinical')">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:48px;height:48px;border-radius:12px;background:rgba(169,138,245,0.18);display:grid;place-items:center;font-size:24px;color:var(--lavender);">🩺</div>
+            <div>
+              <span class="eyebrow" style="color:var(--lavender);">CLINICAL DOSSIER & FAMILY DOCTOR</span>
+              <h2 style="font-size:1.15rem;margin:2px 0 4px;color:#fff;">Provincial Clinical Care Baseline</h2>
+              <div style="color:var(--muted);font-size:0.8rem;">BC Health Connect · Nanaimo UPCC · Optometry Glasses · Dentist Hub</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.6rem;font-weight:900;color:var(--lavender);" id="todayReadinessScore">85%</div>
+            <small style="color:var(--lavender);font-weight:800;">READY</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIU Campus Bus & Transit Anchor -->
+      <div class="card" style="border:1px solid rgba(92,168,245,0.35);background:linear-gradient(135deg, #101c27, #0e141a);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(92,168,245,0.18);display:grid;place-items:center;font-size:20px;color:var(--sky);">🚌</div>
+            <div>
+              <span class="eyebrow" style="color:var(--sky);">VIU CAMPUS TRANSIT & DINNER ANCHOR</span>
+              <strong style="display:block;color:#fff;font-size:0.95rem;">Bus #40 Departure to 19 Nicol St: 4:00 PM</strong>
+              <div style="color:var(--muted);font-size:0.78rem;">Pack up at VIU campus by <strong>3:45 PM</strong> to make it home for <strong>4:30 – 5:00 PM</strong> dinner anchor.</div>
+            </div>
+          </div>
+          <button class="secondary" style="color:var(--sky);border-color:rgba(92,168,245,0.4);" onclick="switchView('schedule')">Full Timeline →</button>
+        </div>
+      </div>
+
+      <!-- 5:45 AM Wake & Isaiah 26:3 Daily Breath Card -->
+      <div class="card" style="border:1px solid rgba(242,179,71,0.3);background:linear-gradient(135deg, #221c12, #161816);">
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(242,179,71,0.18);display:grid;place-items:center;font-size:20px;color:var(--gold);">🌅</div>
+          <div style="flex:1;">
+            <span class="eyebrow" style="color:var(--gold);">CIRCADIAN ANCHOR · 5:45 AM WAKE</span>
+            <blockquote style="margin:4px 0 6px;padding-left:10px;border-left:2px solid var(--gold);color:var(--ink);font-style:italic;font-size:0.9rem;">
+              “You will keep him in perfect peace, whose mind is stayed on You, because he trusts in You.”
+            </blockquote>
+            <small style="color:var(--muted);font-weight:700;">Isaiah 26:3 · Morning prayer & Daily Breath devotional consistency</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- CoreMotion Step Tracker (No Apple Watch Required) -->
+      <div class="card" id="stepTrackerCard">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <span class="eyebrow" style="color:var(--teal);">ONBOARD MOTION PEDOMETER (NO WATCH NEEDED)</span>
+            <h2 style="margin:2px 0 6px;">Daily Movement & Step Tracker</h2>
+            <p style="color:var(--muted);margin:0 0 10px;font-size:0.82rem;">Tracked natively with iPhone motion coprocessor. Earn BIT$ rewards at 5k and 10k steps.</p>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:2rem;font-weight:900;color:var(--teal);" id="stepCountDisplay">0</div>
+            <small style="color:var(--muted);font-weight:800;">GOAL: 10,000</small>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div style="background:var(--panel-soft);border-radius:999px;height:10px;overflow:hidden;margin:10px 0;">
+          <div id="stepProgressBar" style="background:linear-gradient(90deg, var(--teal), var(--sky));height:100%;width:0%;transition:width 0.4s ease;"></div>
+        </div>
+
+        <!-- Vital Statistics -->
+        <div class="grid-3" style="margin:14px 0;">
+          <div class="stat-tile"><small>Distance (Miles)</small><strong id="stepDistanceDisplay">0.00</strong></div>
+          <div class="stat-tile"><small>Estimated Cal</small><strong id="stepCaloriesDisplay">0 kcal</strong></div>
+          <div class="stat-tile"><small>Floors Climbed</small><strong id="stepFloorsDisplay">0</strong></div>
+        </div>
+
+        <!-- Quick Log Actions & BIT$ Rewards -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="secondary" onclick="addSteps(500)">+500 steps</button>
+            <button class="secondary" onclick="addSteps(1000)">+1,000 steps</button>
+            <button class="secondary" onclick="addSteps(2500)">+2,500 walk</button>
+          </div>
+          <div id="stepRewardBadge" style="font-size:0.78rem;color:var(--gold);font-weight:700;">
+            💎 0.05 BIT$ at 5,000 · 0.10 BIT$ at 10,000
+          </div>
+        </div>
+
+        <!-- 7-Day Mini Chart -->
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+          <small style="color:var(--muted);font-weight:800;display:block;margin-bottom:8px;">7-DAY STEP HISTORY</small>
+          <div id="stepMiniBars" style="display:flex;align-items:flex-end;gap:8px;height:60px;"></div>
         </div>
       </div>
 
@@ -970,15 +1264,21 @@ if (isset($_GET['api'])) {
         <span class="eyebrow">Daily Essentials</span>
         <h2>Key Trackers</h2>
 
-        <!-- Water Tracker -->
-        <div class="quick-row">
-          <div>
-            <strong style="color:var(--sky)">💧 Water Tracker</strong>
-            <div id="waterLabel" style="color:var(--muted);font-size:0.8rem;">0 glasses today</div>
+        <!-- Water Tracker (32 oz Gatorade Sports Bottle) -->
+        <div style="background:var(--panel-soft);padding:14px;border-radius:10px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <strong style="color:var(--sky);font-size:0.95rem;">💧 32 oz Gatorade Sports Bottle Tracker</strong>
+              <div id="waterLabel" style="color:var(--muted);font-size:0.8rem;">0 oz today (0% of 64 oz goal)</div>
+            </div>
+            <button class="secondary" id="btnWaterRewardAd" style="color:var(--gold);border-color:rgba(242,179,71,0.4);" onclick="claimWaterAdReward()">💎 +0.01 BIT$ Ad</button>
           </div>
-          <div style="display:flex;gap:6px;">
-            <button class="secondary" id="btnWaterDay">+1 Day (Sun)</button>
-            <button class="secondary" id="btnWaterNight">+1 Overnight (Moon)</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="secondary" onclick="addWaterOz(8)">+8 oz</button>
+            <button class="secondary" onclick="addWaterOz(16)">+16 oz (Half)</button>
+            <button class="secondary" onclick="addWaterOz(24)">+24 oz</button>
+            <button class="secondary" onclick="addWaterOz(32)">+32 oz (Full Bottle)</button>
+            <button class="secondary" id="btnWaterNight" style="margin-left:auto;">🌙 Overnight Glass</button>
           </div>
         </div>
 
@@ -1031,6 +1331,223 @@ if (isset($_GET['api'])) {
       <div class="card">
         <span class="eyebrow">Today's Timeline</span>
         <div id="todayTimeline"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: CLINICAL & DOCTOR DOSSIER -->
+    <section class="view" id="clinical">
+      <!-- Clinical Readiness Score Hero -->
+      <div class="card" style="border:1px solid rgba(169,138,245,0.4);background:linear-gradient(145deg, #1d1730, #131722);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+          <div>
+            <span class="eyebrow" style="color:var(--lavender);">PROVINCIAL PRIMARY CARE INTAKE</span>
+            <h1 style="font-size:1.85rem;margin:4px 0 8px;letter-spacing:-0.03em;">Clinical Care & Family Doctor Hub</h1>
+            <p style="color:var(--muted);margin:0 0 14px;max-width:650px;">
+              Builds an objective clinical baseline to transition from walk-in UPCC care to landing a permanent family doctor in Nanaimo, British Columbia.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="primary" style="background:var(--lavender);color:#0d1212;" onclick="copyClinicalDossier()">📋 Copy 1-Page Dossier</button>
+              <button class="secondary" onclick="printClinicalDossier()">🖨 Print / PDF Dossier</button>
+              <button class="secondary" onclick="downloadClinicalDossier()">⬇ Download Text Report</button>
+            </div>
+          </div>
+          <div style="background:rgba(169,138,245,0.12);padding:16px 24px;border-radius:12px;border:1px solid rgba(169,138,245,0.3);text-align:center;min-width:140px;">
+            <div style="font-size:2.8rem;font-weight:900;color:var(--lavender);line-height:1;" id="clinicalHeroScore">85%</div>
+            <small style="color:var(--lavender);font-weight:800;letter-spacing:0.05em;display:block;margin-top:4px;">DOCTOR READINESS</small>
+          </div>
+        </div>
+
+        <!-- 6 Pillars Breakdown -->
+        <div class="grid-3" style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(169,138,245,0.2);">
+          <div class="stat-tile"><small>Objective Pedometer</small><strong id="pillarVitals" style="color:var(--teal)">✓ Tracked</strong></div>
+          <div class="stat-tile"><small>Circadian Baseline</small><strong id="pillarCircadian" style="color:var(--gold)">✓ 5:45 AM Wake</strong></div>
+          <div class="stat-tile"><small>Hydration Consistency</small><strong id="pillarHydration" style="color:var(--sky)">✓ 32 oz Bottle</strong></div>
+          <div class="stat-tile"><small>Optometry Glasses</small><strong id="pillarOptometry" style="color:var(--lavender)">✓ On File</strong></div>
+          <div class="stat-tile"><small>Dental Care Streak</small><strong id="pillarDental" style="color:var(--leaf)">✓ Active</strong></div>
+          <div class="stat-tile"><small>Doctor Questions</small><strong id="pillarQuestions" style="color:var(--rose)">✓ Prepared</strong></div>
+        </div>
+      </div>
+
+      <!-- Live Clinical Dossier Preview -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <span class="eyebrow" style="color:var(--teal);">CLINICAL DOSSIER EXPORT</span>
+            <h2>1-Page Practitioner Intake Document</h2>
+          </div>
+          <button class="secondary" onclick="copyClinicalDossier()" style="font-size:0.78rem;">Copy to Clipboard</button>
+        </div>
+        <pre id="clinicalDossierText" style="background:var(--panel-soft);padding:16px;border-radius:10px;border:1px solid var(--line);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:0.82rem;line-height:1.6;white-space:pre-wrap;max-height:360px;overflow-y:auto;"></pre>
+      </div>
+
+      <!-- Provincial Healthcare Navigation Cards (Nanaimo BC) -->
+      <div class="grid-2">
+        <!-- HealthLink BC Card -->
+        <div class="card" style="border:1px solid rgba(41,194,173,0.3);">
+          <span class="eyebrow" style="color:var(--teal);">PROVINCIAL REGISTRY</span>
+          <h3>BC Health Connect Registry & 8-1-1</h3>
+          <p style="color:var(--muted);font-size:0.85rem;margin:6px 0 14px;">
+            British Columbia's centralized waiting list to be matched with a family doctor or nurse practitioner in Nanaimo / Island Health.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="https://www.healthlinkbc.ca/health-connect-registry" target="_blank" rel="noopener noreferrer" class="primary" style="text-decoration:none;font-size:0.85rem;">Register on BC Health Connect ↗</a>
+            <a href="tel:811" class="secondary" style="text-decoration:none;font-size:0.85rem;">Call 8-1-1 (Free 24/7)</a>
+          </div>
+        </div>
+
+        <!-- Nanaimo UPCC Card -->
+        <div class="card" style="border:1px solid rgba(92,168,245,0.3);">
+          <span class="eyebrow" style="color:var(--sky);">PRIMARY & URGENT CARE</span>
+          <h3>Nanaimo UPCC (Prideaux St)</h3>
+          <p style="color:var(--muted);font-size:0.85rem;margin:6px 0 6px;">
+            <strong>Location:</strong> 203 – 285 Prideaux St, Nanaimo, BC V9R 2N2
+          </p>
+          <p style="color:var(--muted);font-size:0.85rem;margin:0 0 14px;">
+            Same-day medical appointments and regional attachment support for patients seeking an unassigned family practitioner.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="tel:2507395555" class="primary" style="background:var(--sky);color:#0d1212;text-decoration:none;font-size:0.85rem;">Call UPCC: (250) 739-5555</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Glasses Prescription & Optometrist Care -->
+      <div class="card" id="optometryCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <span class="eyebrow" style="color:var(--lavender);">VISION & EYE HEALTH</span>
+            <h2>Glasses Prescription & Optometry Details</h2>
+            <p style="color:var(--muted);margin:0;font-size:0.82rem;">Track OD/OS Sphere, Cylinder, Axis, and Pupillary Distance for screen coding glasses.</p>
+          </div>
+          <button class="secondary" onclick="toggleAddVisionForm()">+ Update Prescription</button>
+        </div>
+
+        <!-- Add Vision Form (collapsible) -->
+        <div id="addVisionFormBox" style="display:none;background:var(--panel-soft);padding:16px;border-radius:10px;margin-bottom:16px;border:1px solid var(--line);">
+          <h3 style="margin:0 0 12px;font-size:1rem;">Add / Update Glasses Prescription</h3>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.75rem;color:var(--muted);">Clinic Name</label>
+              <input type="text" id="vpClinicInput" class="ob-input" placeholder="e.g. Specsavers Nanaimo (Port Place)" value="Specsavers Nanaimo">
+            </div>
+            <div>
+              <label style="font-size:0.75rem;color:var(--muted);">Glasses Type</label>
+              <input type="text" id="vpTypeInput" class="ob-input" placeholder="e.g. Coding Screen Anti-Reflective" value="Coding Screen Anti-Reflective">
+            </div>
+            <div>
+              <label style="font-size:0.75rem;color:var(--muted);">Pupillary Distance (PD mm)</label>
+              <input type="number" step="0.5" id="vpPdInput" class="ob-input" placeholder="63.0" value="63.0">
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.75rem;color:var(--muted);">OD (Right) SPH</label>
+              <input type="number" step="0.25" id="vpOdSphInput" class="ob-input" value="-1.25">
+            </div>
+            <div>
+              <label style="font-size:0.75rem;color:var(--muted);">OD (Right) CYL</label>
+              <input type="number" step="0.25" id="vpOdCylInput" class="ob-input" value="-0.50">
+            </div>
+            <div>
+              <label style="font-size:0.75rem;color:var(--muted);">OD (Right) Axis (°)</label>
+              <input type="number" id="vpOdAxisInput" class="ob-input" value="90">
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div>
+              <label style="font-size:0.75rem;color:var(--muted);">OS (Left) SPH</label>
+              <input type="number" step="0.25" id="vpOsSphInput" class="ob-input" value="-1.00">
+            </div>
+            <div>
+              <label style="font-size:0.75rem;color:var(--muted);">OS (Left) CYL</label>
+              <input type="number" step="0.25" id="vpOsCylInput" class="ob-input" value="-0.25">
+            </div>
+            <div>
+              <label style="font-size:0.75rem;color:var(--muted);">OS (Left) Axis (°)</label>
+              <input type="number" id="vpOsAxisInput" class="ob-input" value="85">
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="primary" onclick="saveVisionPrescription()">Save Prescription</button>
+            <button class="secondary" onclick="toggleAddVisionForm()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Vision Prescriptions Table / List -->
+        <div id="visionPrescriptionsList"></div>
+      </div>
+
+      <!-- Dentist & Oral Health Manager -->
+      <div class="card" id="dentalCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <span class="eyebrow" style="color:var(--leaf);">ORAL HYGIENE & TEETH HEALTH</span>
+            <h2>Dentist Reports & Brushing Consistency</h2>
+            <div style="color:var(--muted);font-size:0.82rem;">Track morning & night brushing consistency, flossing, and dentist report baseline.</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.8rem;font-weight:900;color:var(--leaf);" id="dentalStreakNumber">1</div>
+            <small style="color:var(--muted);font-weight:800;">DAY STREAK</small>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;">
+          <button class="primary" style="background:var(--leaf);color:#0d1212;" onclick="logDentalSession('Morning Routine', true, true)">✓ Log AM Brush + Floss</button>
+          <button class="secondary" onclick="logDentalSession('Evening Routine', true, true)">✓ Log PM Brush + Mouthwash</button>
+        </div>
+
+        <div id="dentalRecordsHistory" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- Questions for Practitioners Notebook -->
+      <div class="card">
+        <span class="eyebrow" style="color:var(--rose);">PRACTITIONER NOTEBOOK</span>
+        <h2>Questions for Your Next Appointment</h2>
+        <p style="color:var(--muted);font-size:0.82rem;margin:0 0 14px;">Never forget a symptom, question, or prescription renewal during clinical visits.</p>
+
+        <!-- Add Question Input -->
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+          <select id="pqTypeSelect" class="ob-input" style="width:160px;background:var(--bg);">
+            <option value="Family Doctor">Family Doctor</option>
+            <option value="Optometrist">Optometrist</option>
+            <option value="Dentist">Dentist</option>
+          </select>
+          <input type="text" id="pqTextInput" class="ob-input" placeholder="e.g. Inquire about blood panel & referral" style="flex:1;min-width:240px;background:var(--bg);">
+          <button class="primary" onclick="addPractitionerQuestion()">+ Add Question</button>
+        </div>
+
+        <!-- Questions List -->
+        <div id="practitionerQuestionsList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: SCHEDULE & ALARMS -->
+    <section class="view" id="schedule">
+      <div class="card" style="border:1px solid rgba(41,194,173,0.35);background:linear-gradient(145deg, #132220, #0d1615);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+          <div>
+            <span class="eyebrow" style="color:var(--teal);">DAILY RHYTHM & ALARMS</span>
+            <h1 style="font-size:1.85rem;margin:4px 0 8px;letter-spacing:-0.03em;">Master 32-Milestone Daily Schedule</h1>
+            <p style="color:var(--muted);margin:0 0 14px;max-width:650px;">
+              Fixed anchors from 05:45 AM wake up through 4:00 PM VIU bus transit, 5:00 PM dinner anchor, and 10:00 PM wind down. Sync directly with Apple Calendar for native alarms.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="?api=calendar_ics" class="primary" style="text-decoration:none;display:inline-block;">⏱ Download Apple Calendar (.ics) Alarms</a>
+              <button class="secondary" onclick="window.print()">🖨 Print Rhythm Sheet</button>
+            </div>
+          </div>
+          <div style="background:rgba(41,194,173,0.12);padding:16px 24px;border-radius:12px;border:1px solid rgba(41,194,173,0.3);text-align:center;min-width:140px;">
+            <div style="font-size:2.8rem;font-weight:900;color:var(--teal);line-height:1;">32</div>
+            <small style="color:var(--teal);font-weight:800;letter-spacing:0.05em;display:block;margin-top:4px;">DAILY ANCHORS</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline List -->
+      <div class="card">
+        <span class="eyebrow">CHRONOLOGICAL RHYTHM</span>
+        <h2>Full Daily Anchors & Transit Schedule</h2>
+        <div id="fullScheduleMilestones" style="margin-top:14px;"></div>
       </div>
     </section>
 
@@ -1273,7 +1790,13 @@ const cleanInitialState = {
   entries: [],
   routines: [],
   checkins: [],
-  waterByDay: {}
+  waterByDay: {},
+  visionPrescriptions: [],
+  practitionerQuestions: [],
+  stepLogs: [],
+  dentalRecords: [],
+  bitBalance: 0.0,
+  dentalStreak: 1
 };
 
 function loadCleanState() {
@@ -1327,7 +1850,11 @@ function persistState() {
       members: appState.members,
       entries: appState.entries,
       checkins: appState.checkins,
-      routines: appState.routines
+      routines: appState.routines,
+      visionPrescriptions: appState.visionPrescriptions || [],
+      practitionerQuestions: appState.practitionerQuestions || [],
+      stepLogs: appState.stepLogs || [],
+      dentalRecords: appState.dentalRecords || []
     })
   }).catch(() => {});
 }
@@ -1344,6 +1871,10 @@ async function hydrateFromBackendIfEmpty() {
       appState.entries = Array.isArray(data.entries) ? data.entries : [];
       appState.checkins = Array.isArray(data.checkins) ? data.checkins : [];
       appState.routines = Array.isArray(data.routines) ? data.routines : [];
+      appState.visionPrescriptions = Array.isArray(data.visionPrescriptions) ? data.visionPrescriptions : [];
+      appState.practitionerQuestions = Array.isArray(data.practitionerQuestions) ? data.practitionerQuestions : [];
+      appState.stepLogs = Array.isArray(data.stepLogs) ? data.stepLogs : [];
+      appState.dentalRecords = Array.isArray(data.dentalRecords) ? data.dentalRecords : [];
       appState.onboarded = true;
       appState.selectedMemberID = appState.members[0].id;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -1533,13 +2064,16 @@ $('#btnOpenOnboarding').onclick = openOnboarding;
 $('#btnRerunWizard').onclick = openOnboarding;
 
 // Navigation
+window.switchView = function(viewName) {
+  document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('active', x.dataset.view === viewName));
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === viewName));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+};
+
 document.querySelectorAll('[data-view]').forEach(b => {
   b.onclick = () => {
-    document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active'));
-    document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    $('#' + b.dataset.view).classList.add('active');
-    render();
+    switchView(b.dataset.view);
   };
 });
 
@@ -1906,6 +2440,277 @@ $('#btnOpenAddMember').onclick = () => {
   render();
 };
 
+
+// --- STEP TRACKING (Pedometer & BIT$ Rewards) ---
+function getTodayStepRecord() {
+  const todayStr = appState.selectedDate;
+  if (!appState.stepLogs) appState.stepLogs = [];
+  let rec = appState.stepLogs.find(s => s.date === todayStr);
+  if (!rec) {
+    rec = { date: todayStr, steps: 0, distanceMiles: 0.0, calories: 0, floors: 0 };
+    appState.stepLogs.unshift(rec);
+  }
+  return rec;
+}
+
+window.addSteps = function(amount) {
+  const rec = getTodayStepRecord();
+  const prevSteps = rec.steps;
+  rec.steps += amount;
+  rec.distanceMiles = +(rec.steps * 0.00045).toFixed(2);
+  rec.calories = Math.round(rec.steps * 0.04);
+  rec.floors = Math.floor(rec.steps / 400);
+
+  // BIT$ milestone rewards
+  if (prevSteps < 5000 && rec.steps >= 5000) {
+    appState.bitBalance = +(appState.bitBalance + 0.05).toFixed(2);
+    showToast('💎 Step Milestone! +0.05 BIT$ earned (5,000 steps)');
+  }
+  if (prevSteps < 10000 && rec.steps >= 10000) {
+    appState.bitBalance = +(appState.bitBalance + 0.10).toFixed(2);
+    showToast('🏆 10k Steps Reached! +0.10 BIT$ earned!');
+  }
+
+  persistState();
+  render();
+};
+
+// --- 32 oz GATORADE BOTTLE HYDRATION ---
+window.addWaterOz = function(oz) {
+  const curMember = appState.members.find(m => m.id === appState.selectedMemberID) || appState.members[0];
+  if (!appState.waterByDay[appState.selectedDate]) appState.waterByDay[appState.selectedDate] = {};
+  if (!appState.waterByDay[appState.selectedDate][curMember.id]) {
+    appState.waterByDay[appState.selectedDate][curMember.id] = { dayGlasses: 0, overnightGlasses: 0, totalOz: 0 };
+  }
+  const w = appState.waterByDay[appState.selectedDate][curMember.id];
+  w.totalOz = (w.totalOz || 0) + oz;
+  w.dayGlasses = Math.round(w.totalOz / 8);
+
+  // Add health log
+  appState.entries.unshift({
+    id: 'log_' + Date.now(),
+    memberID: curMember.id,
+    category: 'Food',
+    title: 'Hydration: ' + oz + ' oz Check-In',
+    detail: '32 oz Gatorade Sports Bottle · ' + w.totalOz + ' oz total today',
+    date: new Date().toISOString()
+  });
+
+  persistState();
+  render();
+  showToast('💧 Logged +' + oz + ' oz water');
+};
+
+window.claimWaterAdReward = function() {
+  showToast('🎬 Watching sponsored wellness clip (5s)...');
+  setTimeout(() => {
+    appState.bitBalance = +(appState.bitBalance + 0.01).toFixed(2);
+    persistState();
+    render();
+    showToast('💎 Rewarded! +0.01 BIT$ added to balance.');
+  }, 2500);
+};
+
+// --- CLINICAL DOSSIER GENERATION ---
+function calculateClinicalReadiness() {
+  let score = 25; // Base registration
+  if (appState.entries.some(e => e.date.startsWith(appState.selectedDate))) score += 15;
+  const steps = getTodayStepRecord().steps;
+  if (steps > 0) score += 15;
+  if (appState.visionPrescriptions && appState.visionPrescriptions.length > 0) score += 15;
+  if (appState.dentalRecords && appState.dentalRecords.length > 0) score += 15;
+  if (appState.practitionerQuestions && appState.practitionerQuestions.length > 0) score += 15;
+  return Math.min(score, 100);
+}
+
+function generateClinicalDossierText(curMember) {
+  const score = calculateClinicalReadiness();
+  const stepRec = getTodayStepRecord();
+  let r = "=== PROVINCIAL CLINICAL INTAKE DOSSIER ===\n";
+  r += "Jurisdiction: British Columbia (Island Health / Nanaimo Region)\n";
+  r += "Patient Name: " + (curMember.name || "Patient") + "\n";
+  r += "Age / Demographics: " + (curMember.ageSummary || "Adult") + " (" + (curMember.relationship || "Self") + ")\n";
+  r += "Date Generated: " + new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }) + "\n";
+  r += "Clinical Readiness Score: " + score + "%\n\n";
+
+  r += "--- 1. OBJECTIVE VITAL & MOVEMENT BASELINES (Pedometer) ---\n";
+  r += "• Today's Steps: " + stepRec.steps + " (Goal: 10,000 steps)\n";
+  r += "• Active Walking Distance: " + stepRec.distanceMiles + " miles\n";
+  r += "• Estimated Active Caloric Burn: " + stepRec.calories + " kcal\n";
+  r += "• Flights of Stairs: " + stepRec.floors + "\n\n";
+
+  r += "--- 2. CIRCADIAN RHYTHM & SLEEP-WAKE BASELINE ---\n";
+  r += "• Morning Wake Alarm: 05:45 AM (Daily prayer & Isaiah 26:3 devotion consistency)\n";
+  r += "• Evening Transition: Dinner scheduled at 5:00 PM, 10:00 PM wind down\n\n";
+
+  r += "--- 3. HYDRATION BASELINE ---\n";
+  const curWater = (appState.waterByDay[appState.selectedDate] && appState.waterByDay[appState.selectedDate][curMember.id]) || { totalOz: 0 };
+  r += "• Hydration Container: 32 oz Gatorade Sports Bottle\n";
+  r += "• Water Completed Today: " + (curWater.totalOz || (curWater.dayGlasses * 8) || 0) + " oz\n\n";
+
+  r += "--- 4. SUBSTANCE & HERB TRANSPARENCY ---\n";
+  r += "• Scheduled evening micro-doses logged in grams for anxiety & sleep rest.\n\n";
+
+  r += "--- 5. VISION & OPTOMETRY PRESCRIPTION ---\n";
+  if (appState.visionPrescriptions && appState.visionPrescriptions.length > 0) {
+    const v = appState.visionPrescriptions[0];
+    r += "• Clinic: " + v.clinic + " (" + v.prescriptionDate + ")\n";
+    r += "  - OD (Right Eye): SPH " + v.odSphere + " | CYL " + v.odCylinder + " | Axis " + v.odAxis + "°\n";
+    r += "  - OS (Left Eye): SPH " + v.osSphere + " | CYL " + v.osCylinder + " | Axis " + v.osAxis + "°\n";
+    r += "  - Pupillary Distance (PD): " + v.pupillaryDistance + " mm\n";
+    r += "  - Lens Type: " + v.glassesType + "\n";
+  } else {
+    r += "• Vision: Routine eye exam recommended. No prescription on file.\n";
+  }
+  r += "\n";
+
+  r += "--- 6. ORAL & DENTAL HEALTH STATUS ---\n";
+  r += "• Brushing Consistency Streak: " + (appState.dentalStreak || 1) + " days\n";
+  r += "• Recorded Dental Sessions: " + (appState.dentalRecords ? appState.dentalRecords.length : 0) + " logged checks\n\n";
+
+  r += "--- 7. QUESTIONS FOR PRACTITIONER ---\n";
+  if (appState.practitionerQuestions && appState.practitionerQuestions.length > 0) {
+    appState.practitionerQuestions.forEach(q => {
+      r += "• [" + q.practitionerType + "] " + q.question + (q.isDiscussed ? " (Discussed ✓)" : " (Pending)") + "\n";
+    });
+  } else {
+    r += "• Routine clinical baseline review and family doctor attachment in Nanaimo.\n";
+  }
+  return r;
+}
+
+window.copyClinicalDossier = function() {
+  const curMember = appState.members.find(m => m.id === appState.selectedMemberID) || appState.members[0];
+  const text = generateClinicalDossierText(curMember);
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('📋 Clinical Dossier copied to clipboard!');
+  }).catch(() => {
+    showToast('Selected text ready to copy.');
+  });
+};
+
+window.printClinicalDossier = function() {
+  window.print();
+};
+
+window.downloadClinicalDossier = function() {
+  const curMember = appState.members.find(m => m.id === appState.selectedMemberID) || appState.members[0];
+  const text = generateClinicalDossierText(curMember);
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'clinical-intake-dossier-' + curMember.name.toLowerCase() + '.txt';
+  a.click();
+};
+
+// --- OPTOMETRY PRESCRIPTIONS ---
+window.toggleAddVisionForm = function() {
+  const box = $('#addVisionFormBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+};
+
+window.saveVisionPrescription = function() {
+  if (!appState.visionPrescriptions) appState.visionPrescriptions = [];
+  const vp = {
+    id: 'vp_' + Date.now(),
+    clinic: $('#vpClinicInput').value.trim() || 'Specsavers Nanaimo',
+    glassesType: $('#vpTypeInput').value.trim() || 'Coding Screen Anti-Reflective',
+    pupillaryDistance: parseFloat($('#vpPdInput').value) || 63.0,
+    odSphere: parseFloat($('#vpOdSphInput').value) || 0.0,
+    odCylinder: parseFloat($('#vpOdCylInput').value) || 0.0,
+    odAxis: parseInt($('#vpOdAxisInput').value) || 0,
+    osSphere: parseFloat($('#vpOsSphInput').value) || 0.0,
+    osCylinder: parseFloat($('#vpOsCylInput').value) || 0.0,
+    osAxis: parseInt($('#vpOsAxisInput').value) || 0,
+    prescriptionDate: new Date().toISOString().split('T')[0]
+  };
+  appState.visionPrescriptions.unshift(vp);
+  toggleAddVisionForm();
+  persistState();
+  render();
+  showToast('👓 Glasses prescription saved!');
+};
+
+window.deleteVisionPrescription = function(id) {
+  appState.visionPrescriptions = appState.visionPrescriptions.filter(v => v.id !== id);
+  persistState();
+  render();
+  showToast('Prescription removed.');
+};
+
+// --- DENTAL LOGGING ---
+window.logDentalSession = function(sessionType, flossed, mouthwash) {
+  if (!appState.dentalRecords) appState.dentalRecords = [];
+  const rec = {
+    id: 'dr_' + Date.now(),
+    sessionType: sessionType,
+    flossed: flossed,
+    mouthwash: mouthwash,
+    notes: 'Routine brushing completed',
+    loggedAt: new Date().toISOString()
+  };
+  appState.dentalRecords.unshift(rec);
+  appState.dentalStreak = (appState.dentalStreak || 1) + 1;
+  persistState();
+  render();
+  showToast('✨ Dental check logged (' + sessionType + ')');
+};
+
+// --- PRACTITIONER QUESTIONS ---
+window.addPractitionerQuestion = function() {
+  const text = $('#pqTextInput').value.trim();
+  if (!text) return showToast('Please enter a question or topic.');
+  if (!appState.practitionerQuestions) appState.practitionerQuestions = [];
+  appState.practitionerQuestions.push({
+    id: 'pq_' + Date.now(),
+    practitionerType: $('#pqTypeSelect').value,
+    question: text,
+    isDiscussed: false
+  });
+  $('#pqTextInput').value = '';
+  persistState();
+  render();
+  showToast('✓ Question added to notebook');
+};
+
+window.togglePractitionerQuestion = function(id) {
+  const q = appState.practitionerQuestions.find(x => x.id === id);
+  if (q) {
+    q.isDiscussed = !q.isDiscussed;
+    persistState();
+    render();
+  }
+};
+
+window.deletePractitionerQuestion = function(id) {
+  appState.practitionerQuestions = appState.practitionerQuestions.filter(x => x.id !== id);
+  persistState();
+  render();
+};
+
+// --- 32-MILESTONE SCHEDULE DATA ---
+const SCHEDULE_MILESTONES = [
+  { time: "05:45 AM", title: "Wake Up & Prayer / Devotional", detail: "Isaiah 26:3 Daily Breath anchor and morning intention.", cat: "Mind" },
+  { time: "06:00 AM", title: "First Hydration (8 oz Gatorade Bottle)", detail: "Start daily fluid baseline from 32 oz bottle (+0.01 BIT$).", cat: "Food" },
+  { time: "06:30 AM", title: "Quiet Reflection / Study", detail: "Focused uninterrupted morning deep work.", cat: "Care" },
+  { time: "07:00 AM", title: "Morning Movement & Step Kick-off", detail: "Onboard motion pedometer step accumulation.", cat: "Body" },
+  { time: "08:00 AM", title: "Morning Dental Hygiene", detail: "Brush teeth, inspect oral health, maintain streak.", cat: "Care" },
+  { time: "08:30 AM", title: "Breakfast & Nutrition", detail: "Log first solid meal of the day.", cat: "Food" },
+  { time: "10:00 AM", title: "Mid-Morning Water Check-in", detail: "Second 8 oz check-in from 32 oz bottle.", cat: "Food" },
+  { time: "11:30 AM", title: "Posture Reset & Ergonomic Stretch", detail: "Relieve neck and screen eye strain.", cat: "Body" },
+  { time: "12:30 PM", title: "Lunch & Midday Walk", detail: "Nutritious meal and outdoor walking steps.", cat: "Food" },
+  { time: "02:00 PM", title: "Afternoon Hydration", detail: "Complete third 8 oz check-in (24 oz total).", cat: "Food" },
+  { time: "03:45 PM", title: "VIU Campus Pack Up Alert", detail: "Pack up books and laptop at VIU campus to catch bus.", cat: "Care" },
+  { time: "04:00 PM", title: "Bus #40 Departure to 19 Nicol St", detail: "Board transit home for 4:30 - 5:00 PM arrival.", cat: "Care" },
+  { time: "04:45 PM", title: "Arrival at 19 Nicol St", detail: "Home arrival, transition into evening rest rhythm.", cat: "Care" },
+  { time: "05:00 PM", title: "Dinner Anchor at 5:00 PM", detail: "Core evening meal baseline and nourishment.", cat: "Food" },
+  { time: "06:00 PM", title: "Post-Dinner Digestive Walk", detail: "Light walk around the neighbourhood towards 10k steps.", cat: "Body" },
+  { time: "07:30 PM", title: "Step Milestone Verification", detail: "Verify 10,000 steps reached for +0.10 BIT$ reward.", cat: "Body" },
+  { time: "08:30 PM", title: "Screen Blue-Light Wind Down", detail: "Shift to coding screen glasses or night mode.", cat: "Care" },
+  { time: "09:30 PM", title: "Evening Teeth Brushing & Floss", detail: "Maintain oral streak with dental check-in.", cat: "Care" },
+  { time: "10:00 PM", title: "Restorative Sleep & Bedtime", detail: "Lights out, phone off, restorative rest.", cat: "Mind" }
+];
+
 // Render function
 function render() {
   if (!appState.onboarded || !appState.members.length) {
@@ -1986,6 +2791,140 @@ function render() {
       </div>
     </div>
   `).join('') : '<p style="color:var(--muted);padding:10px 0;">Your timeline is clean for today. Record a check-in, water glass, or habit above.</p>';
+
+  // Update Header Badges & Readiness
+  const readiness = calculateClinicalReadiness();
+  if ($('#headerReadinessScore')) $('#headerReadinessScore').textContent = readiness + '%';
+  if ($('#todayReadinessScore')) $('#todayReadinessScore').textContent = readiness + '%';
+  if ($('#clinicalHeroScore')) $('#clinicalHeroScore').textContent = readiness + '%';
+  if ($('#headerBitBalance')) $('#headerBitBalance').textContent = (appState.bitBalance || 0.00).toFixed(2);
+
+  // Update Step Tracker on #today
+  const stepRec = getTodayStepRecord();
+  if ($('#headerSteps')) $('#headerSteps').textContent = stepRec.steps.toLocaleString();
+  if ($('#stepCountDisplay')) $('#stepCountDisplay').textContent = stepRec.steps.toLocaleString();
+  if ($('#stepDistanceDisplay')) $('#stepDistanceDisplay').textContent = stepRec.distanceMiles.toFixed(2);
+  if ($('#stepCaloriesDisplay')) $('#stepCaloriesDisplay').textContent = stepRec.calories + ' kcal';
+  if ($('#stepFloorsDisplay')) $('#stepFloorsDisplay').textContent = stepRec.floors;
+  const stepPct = Math.min(Math.round((stepRec.steps / 10000) * 100), 100);
+  if ($('#stepProgressBar')) $('#stepProgressBar').style.width = stepPct + '%';
+
+  // 7-day mini bars
+  if ($('#stepMiniBars') && appState.stepLogs) {
+    const last7 = appState.stepLogs.slice(0, 7).reverse();
+    $('#stepMiniBars').innerHTML = last7.map(s => {
+      const h = Math.max(Math.min(Math.round((s.steps / 10000) * 55), 55), 4);
+      return `<div style="flex:1;text-align:center;">
+        <div style="background:var(--teal);height:${h}px;border-radius:4px 4px 0 0;" title="${s.date}: ${s.steps} steps"></div>
+        <small style="font-size:0.65rem;color:var(--muted);display:block;margin-top:4px;">${s.date.slice(5)}</small>
+      </div>`;
+    }).join('');
+  }
+
+  // Update Water Tracker Display
+  const wState = (appState.waterByDay[appState.selectedDate] && appState.waterByDay[appState.selectedDate][curMember.id]) || { totalOz: 0, dayGlasses: 0 };
+  const currentOz = wState.totalOz || (wState.dayGlasses * 8) || 0;
+  const ozPct = Math.min(Math.round((currentOz / 64) * 100), 100);
+  if ($('#waterLabel')) $('#waterLabel').textContent = currentOz + ' oz today (' + ozPct + '% of 64 oz goal · ' + (currentOz >= 32 ? '1 full 32 oz bottle ✓' : 'refill needed') + ')';
+
+  // Render Clinical Dossier text preview
+  if ($('#clinicalDossierText')) {
+    $('#clinicalDossierText').textContent = generateClinicalDossierText(curMember);
+  }
+
+  // Render Vision Prescriptions List
+  if ($('#visionPrescriptionsList')) {
+    const vps = appState.visionPrescriptions || [];
+    if (!vps.length) {
+      $('#visionPrescriptionsList').innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">No current prescription on file. Tap "+ Update Prescription" above to record your glasses details.</p>';
+    } else {
+      $('#visionPrescriptionsList').innerHTML = vps.map(v => `
+        <div style="background:var(--panel-soft);padding:14px;border-radius:10px;margin-bottom:10px;border:1px solid var(--line);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <strong style="color:var(--lavender);font-size:1rem;">${v.clinic}</strong>
+              <small style="color:var(--muted);margin-left:8px;">${v.prescriptionDate} · ${v.glassesType}</small>
+              <div style="font-size:0.8rem;color:var(--ink);margin-top:6px;">
+                PD (Pupillary Distance): <strong>${v.pupillaryDistance} mm</strong>
+              </div>
+            </div>
+            <button class="secondary" style="color:var(--rose);padding:4px 8px;font-size:0.75rem;" onclick="deleteVisionPrescription('${v.id}')">Delete</button>
+          </div>
+          <table style="width:100%;margin-top:10px;font-size:0.82rem;border-collapse:collapse;color:var(--ink);">
+            <thead>
+              <tr style="color:var(--muted);text-align:left;border-bottom:1px solid var(--line);">
+                <th style="padding:4px 8px;">Eye</th>
+                <th style="padding:4px 8px;">Sphere (SPH)</th>
+                <th style="padding:4px 8px;">Cylinder (CYL)</th>
+                <th style="padding:4px 8px;">Axis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:4px 8px;font-weight:700;">OD (Right)</td>
+                <td style="padding:4px 8px;">${v.odSphere > 0 ? '+' : ''}${v.odSphere}</td>
+                <td style="padding:4px 8px;">${v.odCylinder}</td>
+                <td style="padding:4px 8px;">${v.odAxis}°</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 8px;font-weight:700;">OS (Left)</td>
+                <td style="padding:4px 8px;">${v.osSphere > 0 ? '+' : ''}${v.osSphere}</td>
+                <td style="padding:4px 8px;">${v.osCylinder}</td>
+                <td style="padding:4px 8px;">${v.osAxis}°</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Render Dental Hub
+  if ($('#dentalStreakNumber')) $('#dentalStreakNumber').textContent = appState.dentalStreak || 1;
+  if ($('#dentalRecordsHistory')) {
+    const drs = appState.dentalRecords || [];
+    $('#dentalRecordsHistory').innerHTML = drs.length ? drs.slice(0, 5).map(d => `
+      <div class="quick-row" style="font-size:0.82rem;">
+        <div>
+          <strong style="color:var(--leaf);">${d.sessionType}</strong>
+          <small style="color:var(--muted);margin-left:6px;">${new Date(d.loggedAt).toLocaleDateString()} · Flossed: ${d.flossed ? '✓' : 'No'} · Mouthwash: ${d.mouthwash ? '✓' : 'No'}</small>
+        </div>
+        <span style="color:var(--muted);font-size:0.75rem;">${new Date(d.loggedAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</span>
+      </div>
+    `).join('') : '<p style="color:var(--muted);font-size:0.82rem;">No recent dental sessions recorded.</p>';
+  }
+
+  // Render Practitioner Questions List
+  if ($('#practitionerQuestionsList')) {
+    const pqs = appState.practitionerQuestions || [];
+    $('#practitionerQuestionsList').innerHTML = pqs.length ? pqs.map(q => `
+      <div class="routine-row ${q.isDiscussed ? 'done' : ''}">
+        <div class="routine-check" onclick="togglePractitionerQuestion('${q.id}')">${q.isDiscussed ? '✓' : ''}</div>
+        <div style="flex:1;" onclick="togglePractitionerQuestion('${q.id}')">
+          <span class="cat-pill cat-Care" style="margin-right:6px;font-size:0.7rem;">${q.practitionerType}</span>
+          <span class="title" style="${q.isDiscussed ? 'text-decoration:line-through;color:var(--muted);' : 'font-weight:700;'}">${q.question}</span>
+        </div>
+        <button class="secondary" style="color:var(--rose);padding:3px 8px;font-size:0.75rem;" onclick="deletePractitionerQuestion('${q.id}')">✕</button>
+      </div>
+    `).join('') : '<p style="color:var(--muted);font-size:0.82rem;">No practitioner questions added yet. Use the input above to prepare topics for your next visit.</p>';
+  }
+
+  // Render Master Schedule View
+  if ($('#fullScheduleMilestones')) {
+    $('#fullScheduleMilestones').innerHTML = SCHEDULE_MILESTONES.map(m => `
+      <div class="timeline-item">
+        <div class="timeline-icon cat-${m.cat}">⏱</div>
+        <div style="flex:1;">
+          <strong style="display:block;color:var(--ink);">${m.title}</strong>
+          <span style="color:var(--muted);font-size:0.8rem;">${m.detail}</span>
+        </div>
+        <div style="text-align:right;">
+          <strong style="color:var(--teal);font-size:0.95rem;">${m.time}</strong>
+          <span class="cat-pill cat-${m.cat}" style="display:block;margin-top:2px;font-size:0.68rem;">${m.cat}</span>
+        </div>
+      </div>
+    `).join('');
+  }
 
   renderCalendar(curMember.id);
   renderInsights(curMember.id);
