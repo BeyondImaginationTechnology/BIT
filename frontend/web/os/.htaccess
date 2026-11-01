@@ -3,8 +3,4 @@
 RewriteEngine On
 
 RedirectMatch 302 ^/releases/(.*)$ https://beyondimagination.co.technology/releases/$1
-
-# Redirect platform paths requested on os. subdomain back to main domain
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(academy|beyond-tv|beyond-games|beyond-math|coding-school|beyond-french|beyond-space|ai|beyond-market|release-notes\.php|legal|beyond-id)(.*)$ https://beyondimagination.co.technology/$1$2 [R=301,L]
+RedirectMatch 301 ^/(academy|beyond-tv|beyond-games|beyond-math|coding-school|beyond-french|beyond-space|ai|beyond-market|release-notes\.php|legal|beyond-id)(.*)$ https://beyondimagination.co.technology/$1$2

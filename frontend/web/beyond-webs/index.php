@@ -122,10 +122,10 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
             <article class="session-card">
               <small>WORKSTATION CONFIGURATION</small>
               <strong><span id="previewFlavour">Home</span> <i>·</i> <span id="previewPlan">Build</span></strong>
-              <div class="resource"><span>RAM</span><b id="previewRam">32 GB</b></div>
-              <div class="resource"><span>CPU</span><b id="previewCpu">8 vCPUs</b></div>
-              <div class="resource"><span>GPU</span><b id="previewGpu">GPU optional by capacity</b></div>
-              <div class="resource"><span>STORAGE</span><b id="previewStorage">512 GB SSD</b></div>
+              <div class="resource"><span>RAM</span><b id="previewRam">12 GB</b></div>
+              <div class="resource"><span>CPU</span><b id="previewCpu">6 vCPUs (KVM)</b></div>
+              <div class="resource"><span>GPU</span><b id="previewGpu">VirtIO-VGA Accelerated</b></div>
+              <div class="resource"><span>STORAGE</span><b id="previewStorage">50 GB SSD</b></div>
               <p class="session-ready-pill">✦ Connected via private encrypted mesh</p>
             </article>
           </section>
@@ -142,19 +142,20 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
           <p class="eyebrow">BIT OS Cloud Workstations</p>
           <h2>Choose your flavour. Launch in 1 click.</h2>
         </div>
-        <p>All machines are pre-configured with the exact same unified 4 GB RAM specification on Google Cloud in Montreal with low-latency Direct VPC mesh networking.</p>
+        <p>Unified high-performance Google Cloud N1 Intel Xeon runner in Montreal with hardware nested virtualization (Intel VT-x /dev/kvm), dedicated 6 vCPUs and 12 GB RAM per guest, and instant sub-second flavor switching.</p>
       </div>
 
       <div class="wizard-spec-banner">
         <div class="wizard-spec-left">
-          <span class="wizard-spec-pill"><i class="vpn-dot"></i> 7/7 CLOUD VMS ONLINE</span>
+          <span class="wizard-spec-pill"><i class="vpn-dot"></i> HIGH-PERFORMANCE KVM RUNNER</span>
           <span style="font-size:13px;color:var(--ink);font-weight:700;">Google Cloud Platform (northamerica-northeast2)</span>
         </div>
         <div class="wizard-spec-details">
-          <span>RAM: <strong>4 GB Unified</strong></span>
-          <span>vCPUs: <strong>2 Cores</strong></span>
-          <span>Storage: <strong>20 GB SSD</strong></span>
-          <span>Machine Type: <strong>e2-medium</strong></span>
+          <span>Guest RAM: <strong>12 GB High-Speed</strong></span>
+          <span>vCPUs: <strong>6 KVM Cores</strong></span>
+          <span>Graphics: <strong>VirtIO-VGA 2D/3D</strong></span>
+          <span>Audio: <strong>Intel HDA Duplex</strong></span>
+          <span>Host: <strong>n1-standard-8 (Intel VT-x)</strong></span>
         </div>
       </div>
       <div class="flavour-grid">
@@ -168,7 +169,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
       <!-- 1-Click Cloud Desktop Launch Bar -->
       <div class="vps-1click-bar">
         <div class="vps-1click-info">
-          <strong>Selected Workstation: <span id="chosenFlavour" style="color:var(--terracotta);">Home</span> <span style="font-size:14px;color:var(--muted);font-weight:normal;">(4 GB RAM · 2 vCPUs · 20 GB SSD)</span></strong>
+          <strong>Selected Workstation: <span id="chosenFlavour" style="color:var(--terracotta);">Home</span> <span style="font-size:14px;color:var(--muted);font-weight:normal;">(12 GB RAM · 6 KVM vCPUs · VirtIO-VGA · 50 GB SSD)</span></strong>
           <p id="flavourDescription">A comfortable personal desktop for everyday life.</p>
         </div>
         <div class="vps-1click-actions">
@@ -192,7 +193,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
         $ssd = (int)($profile['ssd_gb'] ?? 20);
         $storageLabel = $ssd . ' GB SSD';
       ?>
-      <button class="plan selected" data-plan="<?= htmlspecialchars($profileId, ENT_QUOTES, 'UTF-8') ?>" data-ram="<?= $ram ?> GB" data-cpu="<?= $vcpus ?> vCPUs" data-gpu="none" data-storage="<?= htmlspecialchars($storageLabel, ENT_QUOTES, 'UTF-8') ?>">
+      <button class="plan selected" data-plan="<?= htmlspecialchars($profileId, ENT_QUOTES, 'UTF-8') ?>" data-ram="<?= $ram ?> GB" data-cpu="<?= $vcpus ?> vCPUs" data-gpu="VirtIO-VGA Accelerated" data-storage="<?= htmlspecialchars($storageLabel, ENT_QUOTES, 'UTF-8') ?>">
         <span><?= sprintf('%02d', $index + 1) ?> / UNIFIED STANDARD INSTANCE</span><strong><?= htmlspecialchars($profileId, ENT_QUOTES, 'UTF-8') ?> (<?= $ram ?> GB RAM)</strong><p><?= htmlspecialchars((string)($profile['summary'] ?? ''), ENT_QUOTES, 'UTF-8') ?></p><ul><?php foreach (($profile['included'] ?? []) as $item): ?><li><?= htmlspecialchars((string)$item, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul>
       </button>
       <?php endforeach; ?>
@@ -206,7 +207,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
             <i class="vpn-dot" style="background:#10b981;box-shadow:0 0 10px #10b981;"></i> CLOUD WORKSTATION READY
           </div>
           <strong style="font-size:22px;color:#fff;">Dedicated <span id="currentFlavourTitle" style="color:var(--terracotta);">Home</span> Desktop (Montreal GCP)</strong>
-          <p style="color:#a89f91;font-size:14px;margin-top:4px;">Direct low-latency browser access via noVNC. 2 vCPUs · 4 GB RAM · 20 GB SSD · Direct VPC (10.188.0.0/20).</p>
+          <p style="color:#a89f91;font-size:14px;margin-top:4px;">Direct low-latency browser access via noVNC. 6 KVM vCPUs · 12 GB RAM · VirtIO-VGA · Intel HDA Audio · Direct VPC (10.188.0.3).</p>
         </div>
         <div class="vps-1click-actions">
           <button class="button primary" id="directLaunchDesktopBtn" type="button" style="padding:14px 26px;font-size:15px;">

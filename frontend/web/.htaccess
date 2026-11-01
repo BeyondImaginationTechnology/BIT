@@ -91,6 +91,11 @@ DirectoryIndex index.php index.html
   RewriteCond %{HTTP_HOST} ^hosting\.beyondimagination\.co\.technology$ [NC]
   RewriteRule ^(.*)$ https://host.beyondimagination.co.technology/$1 [R=301,L]
 
+  # Redirect non-OS sections requested on os. subdomain back to main domain
+  RewriteCond %{HTTP_HOST} ^os\.beyondimagination\.co\.technology$ [NC]
+  RewriteCond %{REQUEST_URI} ^/(?:academy|beyond-tv|beyond-games|beyond-math|coding-school|beyond-french|beyond-space|ai|beyond-market|release-notes\.php|legal|beyond-id|about\.php|contact\.php|blog\.php|investors\.php)(?:/|$) [NC]
+  RewriteRule ^(.*)$ https://beyondimagination.co.technology/$1 [R=301,L]
+
   # Pass the download mirror noindex marker through any internal rewrite.
   RewriteRule ^downloads(?:/|$) - [E=beyond_noindex:1]
 

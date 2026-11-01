@@ -13,11 +13,18 @@ function bt_asset_library_slug(string $value): string
 function bt_asset_library_file(string $uploadedFolder, string $bundledFolder, string $file): ?array
 {
     $root = dirname(__DIR__);
-    foreach ([$uploadedFolder, $bundledFolder] as $folder) {
+    foreach ([[$uploadedFolder, true], [$bundledFolder, false]] as [$folder, $preferUploadedOriginal]) {
         $candidates = [$file];
-        if (str_ends_with($file, '.png') || str_ends_with($file, '.webp')) {
-            $extensionPosition = strrpos($file, '.');
-            if ($extensionPosition !== false) $candidates[] = substr($file, 0, $extensionPosition) . '.jpg';
+        if (str_ends_with($file, '.webp')) {
+            $base = substr($file, 0, -5);
+            $variants = [$base . '.png', $base . '.jpg'];
+            // Uploaded raster masters outrank generated WebP; bundled exact roles outrank neighboring files.
+            $candidates = $preferUploadedOriginal
+                ? [...$variants, $file]
+                : [$file, ...$variants];
+        } elseif (str_ends_with($file, '.png')) {
+            $base = substr($file, 0, -4);
+            $candidates = [$file, $base . '.jpg'];
         }
         foreach ($candidates as $candidate) {
             $relative = $folder . '/' . $candidate;
@@ -83,13 +90,13 @@ function bt_asset_library(): array
             if (!in_array($publicationStatus, ['approved', 'published'], true)) continue;
             if ($releaseDate > $today) continue;
             $preview = bt_asset_library_file($uploadedFolder, $bundledFolder, 'preview-watermarked.png');
+            $reference = bt_asset_library_file($uploadedFolder, $bundledFolder, 'reference-artwork.webp');
             $stencil = bt_asset_library_file($uploadedFolder, $bundledFolder, 'stencil-print-ready.png');
             $outline = bt_asset_library_file($uploadedFolder, $bundledFolder, 'stencil-outline.png');
             if ($preview === null || ($stencil === null && $outline === null)) continue;
             $printMaster = $stencil ?? $outline;
             $transfer = bt_asset_library_file($uploadedFolder, $bundledFolder, 'studio-transfer-template.png');
             $pdf = bt_asset_library_file($uploadedFolder, $bundledFolder, 'stencil-print-ready.pdf');
-            $reference = bt_asset_library_file($uploadedFolder, $bundledFolder, 'reference-artwork.webp');
             $detail = bt_asset_library_file($uploadedFolder, $bundledFolder, 'detail-artwork.webp');
             $placementImage = bt_asset_library_file($uploadedFolder, $bundledFolder, 'placement-mockup.webp');
             $pack = bt_asset_library_file($uploadedFolder, $bundledFolder, 'premium-packaging.webp');

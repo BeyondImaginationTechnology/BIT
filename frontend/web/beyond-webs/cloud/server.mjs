@@ -545,21 +545,21 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024 * 1024 });
+const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 * 1024 });
 server.on('upgrade', async (req, socket, head) => {
   try {
     if (serviceMode === 'provisioner') throw new Error('Gateway is disabled.');
     if (new URL(req.url || '/', 'http://gateway.local').pathname !== '/websockify') throw new Error('Invalid desktop socket.');
     const target = await resolveTarget(req);
     if (target.claims.exp <= Date.now() / 1000) throw new Error('Desktop session expired.');
-    const upstream = new WebSocket(`ws://${target.privateIp}:6080/websockify`, { handshakeTimeout: 8000, maxPayload: 1024 * 1024 });
+    const upstream = new WebSocket(`ws://${target.privateIp}:6080/websockify`, { handshakeTimeout: 8000, maxPayload: 64 * 1024 * 1024 });
     sockets.handleUpgrade(req, socket, head, (browser) => {
       let connected = false;
       const closeBoth = (code = 1011) => { if (browser.readyState < WebSocket.CLOSING) browser.close(code); if (upstream.readyState < WebSocket.CLOSING) upstream.close(code); };
       upstream.on('open', () => { connected = true; });
       upstream.on('message', (data, binary) => { if (browser.readyState === WebSocket.OPEN) browser.send(data, { binary }); });
       browser.on('message', (data, binary) => {
-        if (upstream.readyState === WebSocket.OPEN && upstream.bufferedAmount < 8 * 1024 * 1024) upstream.send(data, { binary });
+        if (upstream.readyState === WebSocket.OPEN && upstream.bufferedAmount < 32 * 1024 * 1024) upstream.send(data, { binary });
         else closeBoth(1009);
       });
       browser.on('close', () => { if (upstream.readyState < WebSocket.CLOSING) upstream.close(); });

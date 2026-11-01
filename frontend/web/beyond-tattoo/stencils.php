@@ -28,14 +28,22 @@ function bt_stencil_preview_assets(string $collectionSlug, int $collectionIndex,
     $bundledFolder = sprintf('assets/stencils/%s/%s', $collectionSlug, $folderName);
     $uploadedFolder = sprintf('uploads/stencil-library/%s/%s', $collectionSlug, $folderName);
     $asset = static function (string $file) use ($bundledFolder, $uploadedFolder): string {
-        $candidates = [$file];
-        if (str_ends_with($file, '.png') || str_ends_with($file, '.webp')) {
-            $extensionPosition = strrpos($file, '.');
-            if ($extensionPosition !== false) $candidates[] = substr($file, 0, $extensionPosition) . '.jpg';
-        }
-        foreach ($candidates as $candidate) {
-            if (is_file(__DIR__ . '/' . $uploadedFolder . '/' . $candidate)) return $uploadedFolder . '/' . $candidate;
-            if (is_file(__DIR__ . '/' . $bundledFolder . '/' . $candidate)) return $bundledFolder . '/' . $candidate;
+        foreach ([[$uploadedFolder, true], [$bundledFolder, false]] as [$folder, $preferUploadedOriginal]) {
+            $candidates = [$file];
+            if (str_ends_with($file, '.webp')) {
+                $base = substr($file, 0, -5);
+                $variants = [$base . '.png', $base . '.jpg'];
+                // Uploaded raster masters outrank generated WebP; bundled exact roles outrank neighboring files.
+                $candidates = $preferUploadedOriginal
+                    ? [...$variants, $file]
+                    : [$file, ...$variants];
+            } elseif (str_ends_with($file, '.png')) {
+                $base = substr($file, 0, -4);
+                $candidates = [$file, $base . '.jpg'];
+            }
+            foreach ($candidates as $candidate) {
+                if (is_file(__DIR__ . '/' . $folder . '/' . $candidate)) return $folder . '/' . $candidate;
+            }
         }
         return $bundledFolder . '/' . $file;
     };
@@ -150,7 +158,19 @@ function bt_stencil_matches_filters(string $title, string $collection, array $me
     return true;
 }
 
-$seasonTotal = 100;
+$seasonOneTotal = count(bt_season_one_drops());
+$seasonTwoTotal = count(bt_season_two_drops());
+$libraryTotal = 0;
+$seasonExtrasTotal = 0;
+$seasonOneSlugs = ['divine-realism', 'beyond-ancient', 'japanese-legends', 'dark-realism'];
+$seasonTwoSlugs = ['ritual-mechanics', 'wildwood-relics', 'astral-cartography', 'tidebound-legends'];
+foreach ($collections as $collectionSlug => $collection) {
+    $collectionCount = count($collection['stencils']);
+    $libraryTotal += $collectionCount;
+    if (!in_array($collectionSlug, $seasonOneSlugs, true) && !in_array($collectionSlug, $seasonTwoSlugs, true)) {
+        $seasonExtrasTotal += $collectionCount;
+    }
+}
 $availableCount = 0;
 $visibleCount = 0;
 foreach ($collections as $collectionSlug => $collection) {
@@ -192,31 +212,41 @@ foreach ($collections as $collectionSlug => $collection) {
     </div></details>
     <label class="bt-library-sort" title="Sort library"><span aria-hidden="true">↕</span><span class="sr-only">Sort library</span><select name="sort" onchange="this.form.submit()"><option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>>Release order</option><option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest</option><option value="title" <?= $sort === 'title' ? 'selected' : '' ?>>A–Z</option></select></label>
   </form>
-  <div class="bt-category-results"><strong><?= e((string)$seasonTotal) ?> Season 1 &amp; 2 Stencil Designs</strong><span><?= e((string)$availableCount) ?> verified print packages · <?= e((string)$visibleCount) ?> matching this view</span></div>
+  <div class="bt-category-results"><strong><?= e((string)$libraryTotal) ?> Library Designs</strong><span><?= e((string)$seasonOneTotal) ?> Season 1 · <?= e((string)$seasonTwoTotal) ?> Season 2 · <?= e((string)$seasonExtrasTotal) ?> studio &amp; archive additions · <?= e((string)$availableCount) ?> verified print packages · <?= e((string)$visibleCount) ?> matching this view</span></div>
 
-  <?php foreach($collections as $slug=>$collection):
+  <?php
     $matchingItems = [];
-    foreach ($collection['stencils'] as $index => $item) {
-      $scheduledDate = new DateTimeImmutable($item[1], new DateTimeZone('America/Vancouver'));
-      $scheduledAssets = bt_stencil_preview_assets($slug, $index, $item[0]);
-      if ($scheduledDate <= $today
-          && ($activeCategory === '' || in_array($activeCategory, bt_stencil_category_slugs($item[0], $collection['name']), true))
-          && bt_stencil_matches_search($item[0], $collection['name'], $scheduledAssets['metadata'], $searchQuery)
-          && bt_stencil_matches_filters($item[0], $collection['name'], $scheduledAssets['metadata'], $filterStyle, $filterPlacement, $filterDifficulty, $filterCollection, $filterFrom, $filterTo, $item[1])) {
-        $matchingItems[] = [$item, $index, $scheduledAssets];
+    $sourceOrder = 0;
+    foreach ($collections as $slug => $collection) {
+      foreach ($collection['stencils'] as $index => $item) {
+        $itemOrder = $sourceOrder++;
+        $scheduledDate = new DateTimeImmutable($item[1], new DateTimeZone('America/Vancouver'));
+        $scheduledAssets = bt_stencil_preview_assets($slug, $index, $item[0]);
+        if ($scheduledDate <= $today
+            && ($activeCategory === '' || in_array($activeCategory, bt_stencil_category_slugs($item[0], $collection['name']), true))
+            && bt_stencil_matches_search($item[0], $collection['name'], $scheduledAssets['metadata'], $searchQuery)
+            && bt_stencil_matches_filters($item[0], $collection['name'], $scheduledAssets['metadata'], $filterStyle, $filterPlacement, $filterDifficulty, $filterCollection, $filterFrom, $filterTo, $item[1])) {
+          $matchingItems[] = [$item, $index, $scheduledAssets, $slug, $collection, $itemOrder];
+        }
       }
     }
-    if (!$matchingItems) continue;
     usort($matchingItems, static function (array $left, array $right) use ($sort): int {
-      if ($sort === 'title') return strcasecmp($left[0][0], $right[0][0]);
-      return $sort === 'oldest' ? strcmp($left[0][1], $right[0][1]) : strcmp($right[0][1], $left[0][1]);
+      if ($sort === 'title') {
+        $titleOrder = strcasecmp($left[0][0], $right[0][0]);
+        return $titleOrder !== 0 ? $titleOrder : ($left[5] <=> $right[5]);
+      }
+      $dateOrder = $sort === 'oldest' ? strcmp($left[0][1], $right[0][1]) : strcmp($right[0][1], $left[0][1]);
+      if ($dateOrder !== 0) return $dateOrder;
+      return $left[5] <=> $right[5];
     });
   ?>
-  <section class="bt-library-group" id="<?= e($slug) ?>"><div class="bt-library-heading"><div><p><?= e($collection['dates']) ?></p><h2><?= e($collection['name']) ?></h2></div><span><?= e((string)count($matchingItems)) ?> shown</span></div><div class="bt-stencil-schedule-grid">
+  <section class="bt-library-group"><div class="bt-library-heading"><div><p>Season 1 &amp; 2, studio and archive · chronological release schedule</p><h2>Stencil library</h2></div><span><?= e((string)count($matchingItems)) ?> shown</span></div><div class="bt-stencil-schedule-grid">
   <?php foreach($matchingItems as $matching):
     $item=$matching[0];
     $collectionIndex=$matching[1];
     $assets=$matching[2];
+    $slug=$matching[3];
+    $collection=$matching[4];
     $itemCategories=bt_stencil_category_slugs($item[0], $collection['name']);
     $releaseDate = new DateTimeImmutable($item[1], new DateTimeZone('America/Vancouver'));
     $hasPreview = is_file(__DIR__ . '/' . $assets['preview']);
@@ -252,10 +282,10 @@ foreach ($collections as $collectionSlug => $collection) {
     <?php endif; ?>
   >
     <?php $cardArt = is_file(__DIR__ . '/' . $assets['outline_png']) ? $assets['outline_png'] : (is_file(__DIR__ . '/' . $assets['print_png']) ? $assets['print_png'] : ($hasPreview ? $assets['preview'] : $collection['image'])); ?><div class="bt-stencil-card-art"><img src="<?= e($cardArt) ?>" alt="<?= e($item[0]) ?> stencil artwork" loading="lazy"></div>
-    <div><time datetime="<?= e($item[1]) ?>"><?= e(bt_pretty_date($item[1])) ?></time><h3><?= e($item[0]) ?></h3><p><?= e((string)($assets['metadata']['style'] ?? $collection['name'])) ?> · <?= e((string)($assets['metadata']['placement'] ?? implode(' · ', array_map(static fn($cat) => $categoryOptions[$cat]['label'] ?? $cat, $itemCategories)))) ?></p><small class="bt-stencil-card-format">Pure black outline · Violet Trace ready</small></div>
+    <div><time datetime="<?= e($item[1]) ?>"><?= e(bt_pretty_date($item[1])) ?></time><h3><?= e($item[0]) ?></h3><p><?= e($collection['name']) ?> · <?= e((string)($assets['metadata']['style'] ?? $collection['name'])) ?> · <?= e((string)($assets['metadata']['placement'] ?? implode(' · ', array_map(static fn($cat) => $categoryOptions[$cat]['label'] ?? $cat, $itemCategories)))) ?></p><small class="bt-stencil-card-format">Pure black outline · Violet Trace ready</small></div>
     <span><?= $isUnlocked ? 'View stencil' : ($releaseDate > $today ? 'Upcoming' : 'Asset package pending') ?></span><?php if ($isUnlocked): ?><button class="bt-save-stencil" type="button" data-save-stencil="<?= e($item[0]) ?>" aria-label="Save <?= e($item[0]) ?>">☆ Save</button><?php endif; ?>
   </article><?php endforeach; ?>
-  </div></section><?php endforeach; ?>
+  </div></section>
 </div></section>
 
 <style>

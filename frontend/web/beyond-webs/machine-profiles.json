@@ -3,19 +3,22 @@
   "access_method": "noVNC",
   "profiles": [
     {
-      "id": "Standard",
-      "label": "Standard Instance",
-      "vcpus": 2,
-      "ram_gb": 4,
-      "ssd_gb": 20,
-      "gpu": "none",
-      "summary": "Unified cloud specification for all 7 BIT OS flavors: 2 vCPUs, 4 GB RAM, 20 GB SSD.",
+      "id": "High-Performance",
+      "label": "High-Performance KVM Instance",
+      "vcpus": 6,
+      "ram_gb": 12,
+      "ssd_gb": 50,
+      "gpu": "VirtIO-VGA (Hardware Accelerated)",
+      "summary": "Unified high-performance KVM workstation for all 7 BIT OS flavors: 6 vCPUs, 12 GB RAM, 50 GB SSD, VirtIO VGA & Intel HDA Audio.",
       "included": [
-        "2 vCPUs (Google Compute Engine)",
-        "4 GB RAM (Unified capacity across all flavors)",
-        "20 GB High-Speed Persistent SSD",
-        "Direct VPC low-latency mesh (10.188.0.0/20)",
-        "Instant 1-Click Browser Desktop (noVNC)"
+        "6 Dedicated vCPUs (Intel Xeon with Intel VT-x KVM Hardware Virtualization)",
+        "12 GB High-Speed RAM (Allocated guest workstation memory)",
+        "50 GB High-Speed Persistent SSD Storage",
+        "VirtIO 2D/3D VGA Acceleration (1280x800 Native Resolution)",
+        "Intel HDA Duplex Audio Architecture",
+        "Direct VPC Low-Latency Mesh (10.188.0.3 internal)",
+        "Sub-Second Flavour Switching (<1s Direct Kernel Boot)",
+        "Instant 1-Click High-Performance Browser Desktop (noVNC)"
       ]
     }
   ]
