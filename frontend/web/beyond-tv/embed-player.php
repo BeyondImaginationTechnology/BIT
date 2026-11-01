@@ -75,6 +75,12 @@ $streamEndpoint = $streamEndpoints[$slug] ?? ('api/channel-stream.php?slug=' . r
     .player[data-tradition="french"] .fallback-verse{color:#92beff}
     .player[data-tradition="french"] .fallback-devotional-title{color:#ffcf40}
     .player[data-tradition="french"] .fallback-source{color:rgba(146,190,255,.8)}
+    .player[data-tradition="tech"] .fallback-slate-card, .player[data-tradition="jaguar"] .fallback-slate-card{background:rgba(6,22,34,.92);border-color:rgba(13,148,136,.65);box-shadow:0 20px 50px rgba(0,0,0,.85),inset 0 0 30px rgba(13,148,136,.18)}
+    .player[data-tradition="tech"] .fallback-badge, .player[data-tradition="jaguar"] .fallback-badge{background:rgba(13,148,136,.25);border-color:rgba(45,212,191,.7);color:#2dd4bf}
+    .player[data-tradition="tech"] .fallback-reference, .player[data-tradition="jaguar"] .fallback-reference{color:#f0fdfa;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.02em}
+    .player[data-tradition="tech"] .fallback-verse, .player[data-tradition="jaguar"] .fallback-verse{color:#99f6e4;font-family:Inter,system-ui,sans-serif;font-style:normal;font-weight:600}
+    .player[data-tradition="tech"] .fallback-devotional-title, .player[data-tradition="jaguar"] .fallback-devotional-title{color:#a78bfa}
+    .player[data-tradition="tech"] .fallback-source, .player[data-tradition="jaguar"] .fallback-source{color:rgba(94,234,212,.85)}
     @keyframes fallbackSlateFadeIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
     .fallback-badge{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(226,188,99,.18);border:1px solid rgba(226,188,99,.45);color:#f5d77f;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
     .fallback-reference{margin:0 0 8px 0;font-family:Georgia,serif;font-size:clamp(17px,2.1vw,24px);font-weight:700;color:#f5d77f;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.9)}

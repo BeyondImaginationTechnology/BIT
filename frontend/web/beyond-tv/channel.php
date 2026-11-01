@@ -25,7 +25,7 @@ $animeState = $isAnimeChannel ? beyond_anime_schedule_state($channelNow) : null;
 $channelNumber = str_pad((string)($channel['display_number'] ?? $channel['number'] ?? '1'), 2, '0', STR_PAD_LEFT);
 $isPreview = ($channel['source_type'] ?? '') === 'placeholder';
 $isDailyBreathChannel = in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], true);
-$isSlatePreview = ($isPreview || $slug === 'beyond-french') && !empty($channel['slate_file']);
+$isSlatePreview = ($isPreview || $slug === 'beyond-french' || $slug === 'beyond-mystery') && !empty($channel['slate_file']);
 $slateFile = basename((string)($channel['slate_file'] ?? ''));
 $channelSlate = $slateFile !== '' ? (json_decode((string)@file_get_contents(__DIR__ . '/data/' . $slateFile), true) ?: []) : [];
 $channelArt = [
@@ -78,6 +78,12 @@ html[data-tv-theme="sunset"]{color-scheme:dark}html[data-tv-theme="sunset"] .btv
 [data-tradition="french"] .fallback-verse{color:#92beff}
 [data-tradition="french"] .fallback-devotional-title{color:#ffcf40}
 [data-tradition="french"] .fallback-source{color:rgba(146,190,255,.8)}
+[data-tradition="tech"] .fallback-slate-card, [data-tradition="jaguar"] .fallback-slate-card{background:rgba(6,22,34,.92);border-color:rgba(13,148,136,.65);box-shadow:0 20px 50px rgba(0,0,0,.85),inset 0 0 30px rgba(13,148,136,.18)}
+[data-tradition="tech"] .fallback-badge, [data-tradition="jaguar"] .fallback-badge{background:rgba(13,148,136,.25);border-color:rgba(45,212,191,.7);color:#2dd4bf}
+[data-tradition="tech"] .fallback-reference, [data-tradition="jaguar"] .fallback-reference{color:#f0fdfa;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.02em}
+[data-tradition="tech"] .fallback-verse, [data-tradition="jaguar"] .fallback-verse{color:#99f6e4;font-family:Inter,system-ui,sans-serif;font-style:normal;font-weight:600}
+[data-tradition="tech"] .fallback-devotional-title, [data-tradition="jaguar"] .fallback-devotional-title{color:#a78bfa}
+[data-tradition="tech"] .fallback-source, [data-tradition="jaguar"] .fallback-source{color:rgba(94,234,212,.85)}
 @keyframes fallbackSlateFadeIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 .fallback-badge{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(226,188,99,.18);border:1px solid rgba(226,188,99,.45);color:#f5d77f;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
 .fallback-reference{margin:0 0 8px 0;font-family:Georgia,serif;font-size:clamp(17px,2.1vw,24px);font-weight:700;color:#f5d77f;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.9)}
@@ -167,8 +173,8 @@ html[data-tv-theme="sunset"]{color-scheme:dark}html[data-tv-theme="sunset"] .btv
 <?php if($isSlatePreview && $channelSlate): ?>
 <section class="slate-section" aria-labelledby="channel-slate-title">
 <span class="kicker">CHANNEL <?=$channelNumber?> · PROGRAMMING PLAN</span>
-<h2 id="channel-slate-title"><?=$slug==='mrbeast-tv'?'A network built from recurring shows.':'French for every stage of the day.'?></h2>
-<p class="slate-preview-note"><?=$slug==='beyond-french'?'Daily original broadcasting featuring Français du Jour and Prénoms de France spotlighting French baby names.':'This is the proposed lineup. Episodes and broadcast times are in development.'?></p>
+<h2 id="channel-slate-title"><?=$slug==='mrbeast-tv'?'A network built from recurring shows.':($slug==='beyond-mystery'?'Original technology, engineering & AI programming.':'French for every stage of the day.')?></h2>
+<p class="slate-preview-note"><?=$slug==='beyond-french'?'Daily original broadcasting featuring Français du Jour and Prénoms de France spotlighting French baby names.':($slug==='beyond-mystery'?'Featuring AI in 60 Seconds powered by Jaguar AI and Beyond-1 Workspace.':'This is the proposed lineup. Episodes and broadcast times are in development.')?></p>
 <div class="slate-blocks">
 <?php foreach(($channelSlate['blocks'] ?? []) as $block): ?>
 <article><h3><?=htmlspecialchars((string)$block['name'])?></h3><p><?=htmlspecialchars((string)$block['hours'])?> · <?=htmlspecialchars((string)$block['goal'])?></p><p><?=htmlspecialchars(implode(' → ', (array)($block['shows'] ?? [])))?></p></article>

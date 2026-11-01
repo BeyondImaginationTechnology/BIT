@@ -1400,9 +1400,9 @@
     {
       "start": 6,
       "end": 8,
-      "icon": "💻",
-      "title": "AI Revolution & Neural Nets",
-      "lineup": "LLMs, robotics, and automation"
+      "icon": "⚡",
+      "title": "AI in 60 Seconds · Jaguar AI & Neural Nets",
+      "lineup": "60-second micro-breakdowns of LLMs, transformers, and prompt engineering with Jaguar"
     },
     {
       "start": 8,
@@ -1421,9 +1421,9 @@
     {
       "start": 12,
       "end": 14,
-      "icon": "💻",
-      "title": "High-Performance GPU Computing",
-      "lineup": "Parallel processing and shaders"
+      "icon": "⚡",
+      "title": "AI in 60 Seconds · Autonomous Agents & RAG",
+      "lineup": "Vector search, tool calling, and autonomous coding loops with Jaguar Workspace"
     },
     {
       "start": 14,
@@ -1442,9 +1442,9 @@
     {
       "start": 18,
       "end": 20,
-      "icon": "💻",
-      "title": "Technology Primetime",
-      "lineup": "Breakthroughs shaping tomorrow"
+      "icon": "⚡",
+      "title": "AI in 60 Seconds · Prime Time Tech Spotlight",
+      "lineup": "High-speed AI concepts, synthetic data, and next-generation inference with Jaguar"
     },
     {
       "start": 20,

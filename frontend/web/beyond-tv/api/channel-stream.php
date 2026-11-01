@@ -182,9 +182,15 @@ if (!isset($channels[$slug])) {
 }
 // Daily Breath channels share an original-video manifest. Register each channel
 // before the shared validation, then select only its tradition below.
-if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], true)) {
-    $dailyBreathNames = ['mrbeast-tv' => 'Daily Breath Bible TV', 'daily-breath-torah' => 'Daily Breath Torah TV', 'daily-breath-quran' => 'Daily Breath Quran TV'];
-    $channels[$slug] = ['name' => $dailyBreathNames[$slug], 'items' => [], 'embed' => ''];
+if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran', 'beyond-french', 'beyond-mystery'], true)) {
+    $predefinedNames = [
+        'mrbeast-tv' => 'Daily Breath Bible TV',
+        'daily-breath-torah' => 'Daily Breath Torah TV',
+        'daily-breath-quran' => 'Daily Breath Quran TV',
+        'beyond-french' => 'French',
+        'beyond-mystery' => 'Beyond Technology',
+    ];
+    $channels[$slug] = ['name' => $predefinedNames[$slug], 'items' => [], 'embed' => ''];
 }
 if (!isset($channels[$slug])) { http_response_code(404); echo json_encode(['ok'=>false,'error'=>'Unknown channel']); exit; }
 
@@ -828,6 +834,149 @@ if ($slug === 'beyond-french') {
     }
 
     $channels[$slug] = ['name' => 'French', 'items' => $items, 'embed' => ''];
+}
+
+if ($slug === 'beyond-mystery') {
+    $jaguarHeroVideo = '/ai/assets/jaguar-hero.mp4';
+    $jaguarHeroImage = '/ai/assets/jaguar-hero.jpg';
+    $jaguarAudio = '/dailybreath/assets/audio/ambient-calm.mp3';
+
+    $episodes = [
+        [
+            'episode' => 1,
+            'topic' => 'The Anatomy of LLMs',
+            'summary' => 'Billions of transformer parameters predict tokens via self-attention in high-dimensional latent space.',
+            'breakdown' => 'Neural weights don’t look up answers in a database—they capture statistical relationships across human language. Self-attention dynamically calculates how every word relates to every other word.',
+            'takeaway' => 'Attention is all you need—until context and memory turn prediction into thought.',
+            'tag' => 'TRANSFORMERS & ATTENTION'
+        ],
+        [
+            'episode' => 2,
+            'topic' => 'Autonomous Agent Loops',
+            'summary' => 'How AI agents perceive goals, plan steps, call tool APIs, analyze compiler errors, and self-correct.',
+            'breakdown' => 'An autonomous agent wraps an LLM in an execution loop. By giving the model access to file systems, terminals, and AST analyzers, it inspects results and iterates until tests pass.',
+            'takeaway' => 'An agent is not just a model; it is a model in a feedback loop with execution sandboxes.',
+            'tag' => 'TOOL CALLING & AUTONOMY'
+        ],
+        [
+            'episode' => 3,
+            'topic' => 'Vector Embeddings & RAG',
+            'summary' => 'Retrieval-Augmented Generation: transforming text into vectors to query millions of lines in milliseconds.',
+            'breakdown' => 'Instead of fine-tuning on proprietary data, RAG embeds codebases into vector space. Similarity math retrieves exact code definitions, injecting real-time truth into the prompt.',
+            'takeaway' => 'Embeddings turn meaning into geometry; RAG brings accurate real-time truth to every prompt.',
+            'tag' => 'SEMANTIC SEARCH & RAG'
+        ],
+        [
+            'episode' => 4,
+            'topic' => 'The KV Cache & 2M Context',
+            'summary' => 'How key-value caching unlocks million-token contexts without quadratic slowdowns.',
+            'breakdown' => 'Transformer self-attention normally scales O(N²). KV caching stores intermediate attention keys and values, allowing Jaguar to ingest entire multi-repo codebases in a single breath.',
+            'takeaway' => 'Million-token context changes engineering from writing snippets to reasoning across entire architectures.',
+            'tag' => 'MEMORY & ATTENTION CACHE'
+        ],
+        [
+            'episode' => 5,
+            'topic' => 'Prompt Steering vs Fine-Tuning',
+            'summary' => 'Chain-of-thought, zero-shot, and few-shot reasoning activating targeted neural pathways.',
+            'breakdown' => 'A prompt acts like a rudder steering billions of interconnected probabilities. Chain-of-thought forces intermediate scratchpad tokens, reducing hallucinations and boosting logic.',
+            'takeaway' => 'The prompt is steering for probabilities—structure your thinking, and the model follows.',
+            'tag' => 'IN-CONTEXT LEARNING'
+        ],
+        [
+            'episode' => 6,
+            'topic' => 'Local AI & On-Device NPUs',
+            'summary' => '4-bit quantization (GGUF) and NPU acceleration running frontier intelligence on your laptop.',
+            'breakdown' => 'Quantizing 16-bit floating-point weights to 4-bit integers slashes memory by 75% with under 1% loss in accuracy. Run sovereign, private models on Mac Metal and Windows DirectML.',
+            'takeaway' => 'Total privacy and zero latency: your AI runs inside your machine, offline and unmonitored.',
+            'tag' => 'QUANTIZATION & EDGE INFERENCE'
+        ],
+        [
+            'episode' => 7,
+            'topic' => 'Gradient Descent & Loss',
+            'summary' => 'Calculus applied to error: how backpropagation guides weights across multidimensional loss landscapes.',
+            'breakdown' => 'During training, every mistake generates a loss gradient. Backpropagation calculates the partial derivative of error with respect to every weight, moving models toward precision.',
+            'takeaway' => 'Deep learning is calculus in action: navigating millions of dimensions toward minimal error.',
+            'tag' => 'BACKPROPAGATION & OPTIMIZATION'
+        ],
+        [
+            'episode' => 8,
+            'topic' => 'Multimodal Latent Space',
+            'summary' => 'Unifying vision, audio, and code tokens into one shared semantic representation.',
+            'breakdown' => 'Multimodal models project visual patches and audio spectrograms into the same vector space as text tokens. A model can look at UI mockups and emit production TypeScript.',
+            'takeaway' => 'When pixels, audio, and code share the same space, AI truly understands user context.',
+            'tag' => 'VISION & UNIFIED EMBEDDINGS'
+        ],
+        [
+            'episode' => 9,
+            'topic' => 'Synthetic Data & Distillation',
+            'summary' => 'How small 7B models rival 70B giants by training on high-quality synthetic reasoning traces.',
+            'breakdown' => 'Model distillation transfers reasoning ability from giant frontier teachers to compact student models. Clean synthetic data eliminates noise and trains faster, leaner agents.',
+            'takeaway' => 'Data quality beats quantity: curated synthetic traces create 10x faster specialized intelligence.',
+            'tag' => 'DISTILLATION & EFFICIENCY'
+        ],
+        [
+            'episode' => 10,
+            'topic' => 'AI Safety & Sandboxing',
+            'summary' => 'AST verification, capability boundaries, and isolated container execution.',
+            'breakdown' => 'Autonomy without guardrails is dangerous. The Jaguar Sandbox inspects syntax trees before execution, enforces explicit file write boundaries, and runs sidecar scripts safely.',
+            'takeaway' => 'True autonomy demands robust boundaries: sandboxes keep code fast and host systems secure.',
+            'tag' => 'SECURITY & AST GUARDRAILS'
+        ],
+        [
+            'episode' => 11,
+            'topic' => 'The Jaguar Runtime Adapter',
+            'summary' => 'Connecting Monaco Editor, terminals, and local LLMs into one seamless developer cockpit.',
+            'breakdown' => 'The Jaguar Runtime Adapter links desktop UI with local background daemons. It streams token completions, parses diagnostics in real time, and auto-applies diffs cleanly.',
+            'takeaway' => 'Bridging human engineers and autonomous agents into a synchronized single-window workflow.',
+            'tag' => 'JAGUAR RUNTIME ARCHITECTURE'
+        ],
+        [
+            'episode' => 12,
+            'topic' => 'The Future of Autonomous Software',
+            'summary' => 'From simple autocomplete to orchestrating squads of specialized AI agents.',
+            'breakdown' => 'Software engineering is shifting from manual line writing to high-level system architecture. Jaguar coordinates planner, researcher, coder, and test agents in parallel.',
+            'takeaway' => 'You don’t write every line—you architect the vision, and AI brings it to life in seconds.',
+            'tag' => 'AGENT ORCHESTRATION'
+        ]
+    ];
+
+    $items = [];
+    $items[] = [
+        'url' => $jaguarHeroVideo,
+        'image_url' => $jaguarHeroImage,
+        'type' => 'video',
+        'title' => 'AI in 60 Seconds · The Jaguar Neural Engine',
+        'duration' => 60,
+        'creator' => 'Beyond Technology · Jaguar AI',
+        'license' => 'Original production',
+        'rights_url' => '/jaguar-workspace/',
+        'badge_label' => '⚡ AI IN 60 SECONDS · JAGUAR',
+        'tradition' => 'tech',
+    ];
+
+    foreach ($episodes as $ep) {
+        $items[] = [
+            'url' => $jaguarHeroImage,
+            'image_url' => $jaguarHeroImage,
+            'audio_url' => $jaguarAudio,
+            'type' => 'image',
+            'title' => 'AI in 60 Seconds · ' . $ep['topic'],
+            'duration' => 60,
+            'creator' => 'Beyond Technology · Jaguar AI',
+            'license' => 'Original production',
+            'rights_url' => '/jaguar-workspace/',
+            'format' => 'png_ambient',
+            'is_fallback' => true,
+            'verse_reference' => 'EP. ' . str_pad((string)$ep['episode'], 2, '0', STR_PAD_LEFT) . ' : ' . strtoupper($ep['topic']),
+            'verse_text' => $ep['summary'] . ' // ' . $ep['takeaway'],
+            'devotional_title' => '⚡ ' . $ep['tag'] . ' · 60-SEC DEEP DIVE',
+            'devotional_text' => $ep['breakdown'] . ' Download Beyond-1 Workspace to experience the Jaguar Runtime Adapter.',
+            'badge_label' => '⚡ AI IN 60 SECONDS · JAGUAR',
+            'tradition' => 'tech',
+        ];
+    }
+
+    $channels[$slug] = ['name' => 'Beyond Technology', 'items' => $items, 'embed' => ''];
 }
 $config=$channels[$slug];
 if ($slug === 'classic-cinema') {
