@@ -1,0 +1,204 @@
+{
+  "last_updated": "2026-11-01T19:34:34.257Z",
+  "cooldown_reset_target": "2026-11-01T18:34:00Z",
+  "items": [
+    {
+      "id": "beyond-ancient-03-pharaoh-portrait",
+      "collection": "beyond-ancient",
+      "folder": "03-pharaoh-portrait",
+      "title": "Pharaoh Portrait",
+      "status": "completed",
+      "completed_at": "2026-11-01T08:16:30Z"
+    },
+    {
+      "id": "beyond-ancient-04-sacred-scarab",
+      "collection": "beyond-ancient",
+      "folder": "04-sacred-scarab",
+      "title": "Sacred Scarab",
+      "status": "completed",
+      "completed_at": "2026-11-01T08:17:15Z"
+    },
+    {
+      "id": "beyond-ancient-05-sekhmet",
+      "collection": "beyond-ancient",
+      "folder": "05-sekhmet",
+      "title": "Sekhmet",
+      "status": "completed",
+      "completed_at": "2026-11-01T08:17:45Z"
+    },
+    {
+      "id": "beyond-ancient-06-isis",
+      "collection": "beyond-ancient",
+      "folder": "06-isis",
+      "title": "Isis",
+      "status": "completed",
+      "prompt": "Studio-grade Beyond Ancient tattoo stencil illustration of sacred Egyptian winged goddess Isis. Outstretched feathered wings in noble protective posture, wearing horned sun disk headdress, delicate royal wesekh collar, holding the ankh of life, flanked by blooming sacred lotus blossoms. Pure stark black ink (#000000) linework and delicate dotwork stippling strictly isolated on 100% solid flat pure white background (#FFFFFF). Crisp contour linework, master engraver etching, zero background wash, zero shadows, no photo frames, no borders, no text or watermarks.",
+      "image_name": "isis_stencil",
+      "completed_at": "2026-11-01T19:34:34.258Z"
+    },
+    {
+      "id": "beyond-ancient-07-pyramid-gateway",
+      "collection": "beyond-ancient",
+      "folder": "07-pyramid-gateway",
+      "title": "Pyramid Gateway",
+      "status": "completed",
+      "prompt": "Studio-grade Beyond Ancient tattoo stencil illustration of the Sacred Pyramid Gateway. Magnificent stepped Great Pyramid aligned with radiant solar rays, flanking monumental obelisks with deep hieroglyphic inscriptions, flanked by sacred papyrus columns and an ornate starry archway above. Pure stark black ink (#000000) linework and master engraver stippling on 100% solid flat pure white background (#FFFFFF). Zero background wash, zero shadows, no frames, no borders, no text.",
+      "image_name": "pyramid_gateway_stencil",
+      "completed_at": "2026-11-01T19:34:34.258Z"
+    },
+    {
+      "id": "beyond-ancient-08-osiris",
+      "collection": "beyond-ancient",
+      "folder": "08-osiris",
+      "title": "Osiris",
+      "status": "completed",
+      "prompt": "Studio-grade Beyond Ancient tattoo stencil illustration of lord Osiris, lord of the underworld and afterlife. Mummiform royal posture holding the crook and flail crossed over ornate wesekh chest collar, wearing the tall Atef crown flanked by ostrich feathers and uraeus cobra, adorned with sacred lotus filigree. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Zero background wash, zero shadows, no frames, no borders, no text.",
+      "image_name": "osiris_stencil",
+      "completed_at": "2026-11-01T19:34:34.258Z"
+    },
+    {
+      "id": "beyond-ancient-09-bastet",
+      "collection": "beyond-ancient",
+      "folder": "09-bastet",
+      "title": "Bastet",
+      "status": "pending",
+      "prompt": "Studio-grade Beyond Ancient tattoo stencil illustration of feline goddess Bastet. Sleek, regal Egyptian cat goddess adorned with ceremonial gold hoop earring, protective wedjat Eye of Horus collar, holding a sacred sistrum rattle and lotus garland. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Zero background wash, zero shadows, no frames, no borders, no text.",
+      "image_name": "bastet_stencil"
+    },
+    {
+      "id": "beyond-ancient-10-egyptian-sacred-symbols",
+      "collection": "beyond-ancient",
+      "folder": "10-egyptian-sacred-symbols",
+      "title": "Egyptian Sacred Symbols",
+      "status": "pending",
+      "prompt": "Studio-grade Beyond Ancient tattoo stencil illustration of Egyptian Sacred Symbols. Balanced vertical totem arrangement featuring the Eye of Horus (Wedjat), the Ankh cross of eternal life, the Djed pillar of stability, flanked by protective wings of Ma'at and solar ouroboros serpent. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Zero background wash, zero shadows, no frames, no borders, no text.",
+      "image_name": "egyptian_symbols_stencil"
+    },
+    {
+      "id": "beyond-ancient-11-hieroglyphic-guardian",
+      "collection": "beyond-ancient",
+      "folder": "11-hieroglyphic-guardian",
+      "title": "Hieroglyphic Guardian",
+      "status": "pending",
+      "prompt": "Studio-grade Beyond Ancient tattoo stencil illustration of a monumental Hieroglyphic Guardian. Massive winged stone guardian colossus flanked by hieroglyphic stele tablets, ceremonial spear, and royal lion body with nemes headdress. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Zero background wash, zero shadows, no frames, no borders, no text.",
+      "image_name": "hieroglyphic_guardian_stencil"
+    },
+    {
+      "id": "beyond-ancient-12-ornamental-egyptian-frame",
+      "collection": "beyond-ancient",
+      "folder": "12-ornamental-egyptian-frame",
+      "title": "Ornamental Egyptian Frame",
+      "status": "pending",
+      "prompt": "Studio-grade Beyond Ancient tattoo stencil illustration of an Ornamental Egyptian Frame. Ornate royal cartouche border framed by carved winged sun disks, twin rearing cobras (Uraei), lotus capital columns, and geometric meander hieroglyphic border bands. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Zero background wash, zero shadows, no text.",
+      "image_name": "ornamental_egyptian_frame_stencil"
+    },
+    {
+      "id": "divine-realism-03-sacred-heart",
+      "collection": "divine-realism",
+      "folder": "03-sacred-heart",
+      "title": "Sacred Heart",
+      "status": "pending",
+      "prompt": "Studio-grade Divine Realism tattoo stencil illustration of a sacred burning heart wrapped in thorny vines, pierced by divine rays, topped with glowing holy fire and radiant cross. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Completely free of any text, letters, dates, watermarks, or branding. Zero background wash, zero shadows, no frames.",
+      "image_name": "sacred_heart_clean_stencil"
+    },
+    {
+      "id": "divine-realism-06-dove-radiant-cross",
+      "collection": "divine-realism",
+      "folder": "06-dove-radiant-cross",
+      "title": "Dove & Radiant Cross",
+      "status": "pending",
+      "prompt": "Studio-grade Divine Realism tattoo stencil illustration of the Holy Spirit dove in flight carrying an olive branch above a radiant celestial cross surrounded by glorious sunburst beams and delicate rose vines. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Zero text, no dates, no logos, zero background wash, zero shadows, no frames.",
+      "image_name": "dove_radiant_cross_clean_stencil"
+    },
+    {
+      "id": "divine-realism-09-crown-cross",
+      "collection": "divine-realism",
+      "folder": "09-crown-cross",
+      "title": "Crown & Cross",
+      "status": "pending",
+      "prompt": "Studio-grade Divine Realism tattoo stencil illustration of an ornate royal Crown and Cross. Ornate classical Latin cross wrapped in thorny acanthus filigree, surmounted by a radiant celestial crown with halo sunburst rays and olive sprigs. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Not a circular disk, not a diagram. True tattoo linework only. Zero background wash, no borders, no text.",
+      "image_name": "crown_cross_clean_stencil"
+    },
+    {
+      "id": "divine-realism-10-angel-of-light",
+      "collection": "divine-realism",
+      "folder": "10-angel-of-light",
+      "title": "Angel of Light",
+      "status": "pending",
+      "prompt": "Studio-grade Divine Realism tattoo stencil illustration of the Angel of Light. Serene guardian angel with grand feathered wings, holding a glowing celestial lantern, draped in flowing classical robes amidst soft heavenly clouds. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Zero bitcoin/atom marks, zero logos, no text, zero background wash, zero shadows, no frames.",
+      "image_name": "angel_of_light_clean_stencil"
+    },
+    {
+      "id": "japanese-legends-01-hannya-mask",
+      "collection": "japanese-legends",
+      "folder": "01-hannya-mask",
+      "title": "Hannya Mask",
+      "status": "pending",
+      "prompt": "Studio-grade Japanese Legends traditional irezumi tattoo stencil illustration of a ferocious Hannya Mask. Sharp demonic horns, fierce piercing eyes, gaping mouth with fangs, framed by wind bars, swirling cherry blossoms (sakura) and dynamic water waves. Pure stark black ink (#000000) linework and traditional Japanese line weights on 100% solid flat pure white background (#FFFFFF). Not a diagram, no labels, no text, zero background wash.",
+      "image_name": "hannya_mask_clean_stencil"
+    },
+    {
+      "id": "japanese-legends-02-oni-warrior",
+      "collection": "japanese-legends",
+      "folder": "02-oni-warrior",
+      "title": "Oni Warrior",
+      "status": "pending",
+      "prompt": "Studio-grade Japanese Legends traditional irezumi tattoo stencil illustration of a formidable Oni Demon Warrior. Horned oni visage, muscular torso with tiger pelt, holding an iron spiked kanabo club, surrounded by swirling flames and wind spirals. Pure stark black ink (#000000) linework on 100% solid flat pure white background (#FFFFFF). Not a diagram, no labels, no text, zero background wash.",
+      "image_name": "oni_warrior_clean_stencil"
+    },
+    {
+      "id": "japanese-legends-05-samurai-portrait",
+      "collection": "japanese-legends",
+      "folder": "05-samurai-portrait",
+      "title": "Samurai Portrait",
+      "status": "pending",
+      "prompt": "Studio-grade Japanese Legends tattoo stencil illustration of an honorable Samurai warrior in battle armor. Detailed kabuto helmet with crescent crest, fierce menpo face armor, gripping a katana blade, framed by chrysanthemum petals and rising mist. Pure stark black ink (#000000) linework on 100% solid flat pure white background (#FFFFFF). Not a diagram, no labels, no text, zero background wash.",
+      "image_name": "samurai_portrait_clean_stencil"
+    },
+    {
+      "id": "japanese-legends-08-snake-chrysanthemum",
+      "collection": "japanese-legends",
+      "folder": "08-snake-chrysanthemum",
+      "title": "Snake & Chrysanthemum",
+      "status": "pending",
+      "prompt": "Studio-grade Japanese Legends traditional irezumi tattoo stencil illustration of a coiled viper snake (hebi) intertwined with blooming royal chrysanthemum flowers (kiku) and traditional finger waves. Pure stark black ink (#000000) linework on 100% solid flat pure white background (#FFFFFF). Not a diagram, no labels, no text, zero background wash.",
+      "image_name": "snake_chrysanthemum_clean_stencil"
+    },
+    {
+      "id": "japanese-legends-15-nio-guardians",
+      "collection": "japanese-legends",
+      "folder": "15-nio-guardians",
+      "title": "Nio Guardians",
+      "status": "pending",
+      "prompt": "Studio-grade Japanese Legends traditional irezumi tattoo stencil illustration of the Nio Temple Guardians (Agyo and Ungyo). Muscular wrathful protector deities with billowing celestial celestial scarves, fierce expressions, framed by peonies and wind bars. Pure stark black ink (#000000) linework on 100% solid flat pure white background (#FFFFFF). Not a lantern, no labels, no text, zero background wash.",
+      "image_name": "nio_guardians_clean_stencil"
+    },
+    {
+      "id": "dark-realism-16-dark-seraph",
+      "collection": "dark-realism",
+      "folder": "16-dark-seraph",
+      "title": "Dark Seraph",
+      "status": "pending",
+      "prompt": "Studio-grade Dark Realism tattoo stencil illustration of a fallen Dark Seraph angel. Six majestic wings with torn feathers and thorned vines, veiled sorrowful gaze, holding a broken sword amidst gothic archways and dripping candle wax. Pure stark black ink (#000000) linework and micro-stippling on 100% solid flat pure white background (#FFFFFF). Stencil linework only, not a poster, no borders, no text.",
+      "image_name": "dark_seraph_clean_stencil"
+    },
+    {
+      "id": "dark-realism-17-possessed-statue",
+      "collection": "dark-realism",
+      "folder": "17-possessed-statue",
+      "title": "Possessed Statue",
+      "status": "pending",
+      "prompt": "Studio-grade Dark Realism tattoo stencil illustration of a cracked marble weeping angel statue possessed by shadow tendrils and thorned rose briars, black tears flowing from stone eyes. Pure stark black ink (#000000) linework and micro-stippling on 100% solid flat pure white background (#FFFFFF). Stencil linework only, not a poster, no borders, no text.",
+      "image_name": "possessed_statue_clean_stencil"
+    },
+    {
+      "id": "dark-realism-18-final-judgment",
+      "collection": "dark-realism",
+      "folder": "18-final-judgment",
+      "title": "Final Judgment",
+      "status": "pending",
+      "prompt": "Studio-grade Dark Realism tattoo stencil illustration of the Final Judgment angel blowing the apocalyptic horn, holding the scales of justice balanced over gothic cathedral spires and swirling soul smoke. Pure stark black ink (#000000) linework and micro-stippling on 100% solid flat pure white background (#FFFFFF). Stencil linework only, not a poster, no borders, no text.",
+      "image_name": "final_judgment_clean_stencil"
+    }
+  ]
+}
