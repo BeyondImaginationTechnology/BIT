@@ -245,7 +245,9 @@ foreach ($collections as $collectionSlug => $collection) {
       data-stencil-lore="<?= is_file(__DIR__ . '/' . $assets['lore']) ? e($assets['lore']) : '' ?>"
       data-stencil-style="<?= is_file(__DIR__ . '/' . $assets['style']) ? e($assets['style']) : '' ?>"
       data-stencil-violet-trace="<?= is_file(__DIR__ . '/' . $assets['violet_trace']) ? e($assets['violet_trace']) : '' ?>"
-      data-stencil-youtube="<?= e((string)($assets['metadata']['youtube_shorts_url'] ?? ($assets['metadata']['youtube_url'] ?? ''))) ?>"
+      data-stencil-youtube="<?= e((string)($assets['metadata']['youtube_url'] ?? ($assets['metadata']['youtube_shorts_url'] ?? ''))) ?>"
+      data-stencil-youtube-id="<?= e((string)($assets['metadata']['youtube_video_id'] ?? '')) ?>"
+      data-stencil-video-mp4="<?= is_file(__DIR__ . '/' . ($assets['metadata']['video_mp4'] ?? '')) ? e((string)$assets['metadata']['video_mp4']) : '' ?>"
       data-stencil-zip="api/stencil-download.php?type=package&amp;id=<?= e(bt_stencil_asset_slug($item[0]) . '-' . $item[1]) ?>"
     <?php endif; ?>
   >
@@ -276,6 +278,9 @@ foreach ($collections as $collectionSlug => $collection) {
       <div class="bt-stencil-carousel-stage" data-stencil-carousel-stage>
         <button class="bt-stencil-carousel-nav bt-stencil-carousel-prev" type="button" data-stencil-carousel-prev aria-label="Previous asset">‹</button>
         <img src="" alt="" data-stencil-viewer-image>
+        <div data-stencil-viewer-video hidden style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">
+          <iframe data-stencil-viewer-iframe src="" title="Stencil Video Preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%;max-width:440px;height:100%;max-height:68dvh;aspect-ratio:9/16;border-radius:12px;border:1px solid #4a3556;background:#000;"></iframe>
+        </div>
         <button class="bt-stencil-carousel-nav bt-stencil-carousel-next" type="button" data-stencil-carousel-next aria-label="Next asset">›</button>
       </div>
       <div class="bt-stencil-carousel-footer"><span data-stencil-carousel-label>Stencil preview</span><span class="bt-stencil-carousel-count" data-stencil-carousel-count aria-live="polite"></span><div class="bt-stencil-carousel-dots" data-stencil-carousel-dots aria-label="Choose a stencil asset"></div></div>
@@ -304,6 +309,8 @@ foreach ($collections as $collectionSlug => $collection) {
   const viewer = document.getElementById('bt-stencil-viewer');
   if (!viewer) return;
   const image = viewer.querySelector('[data-stencil-viewer-image]');
+  const videoWrap = viewer.querySelector('[data-stencil-viewer-video]');
+  const iframe = viewer.querySelector('[data-stencil-viewer-iframe]');
   const title = viewer.querySelector('[data-stencil-viewer-title]');
   const meta = viewer.querySelector('[data-stencil-viewer-meta]');
   const label = viewer.querySelector('[data-stencil-carousel-label]');
@@ -323,6 +330,13 @@ foreach ($collections as $collectionSlug => $collection) {
   let pointerStart = null;
   let autoplayTimer = null;
   const placeholderArtwork = (assetLabel) => `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200"><rect width="900" height="1200" fill="#171219"/><rect x="34" y="34" width="832" height="1132" rx="18" fill="none" stroke="#d3a452" stroke-width="3"/><path d="M122 230H778M122 970H778" stroke="#6d5266" stroke-width="2"/><circle cx="450" cy="510" r="132" fill="none" stroke="#d3a452" stroke-width="5"/><path d="M450 328v364M268 510h364" stroke="#d3a452" stroke-width="3"/><text x="450" y="210" text-anchor="middle" fill="#d3a452" font-family="Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="7">BEYOND TATTOO</text><text x="450" y="786" text-anchor="middle" fill="#f4eadc" font-family="Arial, sans-serif" font-size="40" font-weight="700">${assetLabel}</text><text x="450" y="836" text-anchor="middle" fill="#bbaeb6" font-family="Arial, sans-serif" font-size="22" letter-spacing="3">LOCKED PLACEHOLDER</text><text x="450" y="1030" text-anchor="middle" fill="#d3a452" font-family="Arial, sans-serif" font-size="18" letter-spacing="5">PRODUCTION SLOT</text></svg>`)}`;
+  const getYoutubeId = (card) => {
+    if (!card) return '';
+    if (card.dataset.stencilYoutubeId) return card.dataset.stencilYoutubeId;
+    const url = card.dataset.stencilYoutube || '';
+    const match = url.match(/(?:shorts\/|youtu\.be\/|v=|\/embed\/)([A-Za-z0-9_-]{11})/);
+    return match ? match[1] : '';
+  };
   const stopAutoplay = () => {
     if (autoplayTimer !== null) window.clearInterval(autoplayTimer);
     autoplayTimer = null;
@@ -340,35 +354,59 @@ foreach ($collections as $collectionSlug => $collection) {
     if (!slides.length) return;
     activeSlide = (index + slides.length) % slides.length;
     const slide = slides[activeSlide];
-    image.src = slide.url;
-    image.alt = `${currentCard.dataset.stencilTitle || 'Stencil'} — ${slide.label}${slide.placeholder ? ' placeholder' : ''}`;
     label.textContent = slide.label;
     counter.textContent = `${activeSlide + 1} / ${slides.length}`;
     previous.disabled = slides.length < 2;
     next.disabled = slides.length < 2;
     dots.querySelectorAll('button').forEach((dot, dotIndex) => dot.setAttribute('aria-current', dotIndex === activeSlide ? 'true' : 'false'));
     dots.children[activeSlide]?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+
+    if (slide.isVideo && slide.youtubeId) {
+      stopAutoplay();
+      image.hidden = true;
+      image.removeAttribute('src');
+      if (videoWrap) {
+        videoWrap.hidden = false;
+        videoWrap.style.display = 'flex';
+      }
+      if (iframe && (!iframe.src || !iframe.src.includes(slide.youtubeId))) {
+        iframe.src = `https://www.youtube-nocookie.com/embed/${slide.youtubeId}?autoplay=1&rel=0`;
+      }
+    } else {
+      if (iframe && iframe.src) iframe.src = '';
+      if (videoWrap) {
+        videoWrap.hidden = true;
+        videoWrap.style.display = 'none';
+      }
+      image.hidden = false;
+      image.src = slide.url;
+      image.alt = `${currentCard.dataset.stencilTitle || 'Stencil'} — ${slide.label}${slide.placeholder ? ' placeholder' : ''}`;
+    }
   };
   const open = (card) => {
     currentCard = card;
     const titleText = card.dataset.stencilTitle || 'Stencil preview';
+    const ytId = getYoutubeId(card);
+    const ytUrl = ytId ? `https://www.youtube.com/watch?v=${ytId}` : (card.dataset.stencilYoutube || '');
+    const ytThumb = ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : placeholderArtwork('YouTube video');
+
     const productionSlots = [
-      ['YouTube video', card.dataset.stencilYoutube || ''],
-      ['Style card', card.dataset.stencilStyle || ''],
-      ['Lore card', card.dataset.stencilLore || ''],
-      ['Packaging preview', card.dataset.stencilPack || ''],
-      ['Mockup', card.dataset.stencilPlacement || ''],
-      ['Reference', card.dataset.stencilReference || ''],
-      ['Printer-ready stencil PNG', card.dataset.stencilDownload || ''],
-      ['Violet Trace', card.dataset.stencilVioletTrace || ''],
+      { label: 'YouTube video', isVideo: Boolean(ytId), youtubeId: ytId, thumb: ytThumb, url: ytThumb, placeholder: !ytId },
+      { label: 'Style card', isVideo: false, thumb: card.dataset.stencilStyle || placeholderArtwork('Style card'), url: card.dataset.stencilStyle || placeholderArtwork('Style card'), placeholder: !card.dataset.stencilStyle },
+      { label: 'Lore card', isVideo: false, thumb: card.dataset.stencilLore || placeholderArtwork('Lore card'), url: card.dataset.stencilLore || placeholderArtwork('Lore card'), placeholder: !card.dataset.stencilLore },
+      { label: 'Packaging preview', isVideo: false, thumb: card.dataset.stencilPack || placeholderArtwork('Packaging preview'), url: card.dataset.stencilPack || placeholderArtwork('Packaging preview'), placeholder: !card.dataset.stencilPack },
+      { label: 'Mockup', isVideo: false, thumb: card.dataset.stencilPlacement || placeholderArtwork('Mockup'), url: card.dataset.stencilPlacement || placeholderArtwork('Mockup'), placeholder: !card.dataset.stencilPlacement },
+      { label: 'Reference', isVideo: false, thumb: card.dataset.stencilReference || placeholderArtwork('Reference'), url: card.dataset.stencilReference || placeholderArtwork('Reference'), placeholder: !card.dataset.stencilReference },
+      { label: 'Printer-ready stencil PNG', isVideo: false, thumb: card.dataset.stencilDownload || placeholderArtwork('Printer-ready stencil PNG'), url: card.dataset.stencilDownload || placeholderArtwork('Printer-ready stencil PNG'), placeholder: !card.dataset.stencilDownload },
+      { label: 'Violet Trace', isVideo: false, thumb: card.dataset.stencilVioletTrace || placeholderArtwork('Violet Trace'), url: card.dataset.stencilVioletTrace || placeholderArtwork('Violet Trace'), placeholder: !card.dataset.stencilVioletTrace },
     ];
-    slides = productionSlots.map(([assetLabel, url]) => ({label: assetLabel, url: url || placeholderArtwork(assetLabel), placeholder: !url}));
+    slides = productionSlots;
     title.textContent = titleText;
     meta.textContent = [card.dataset.stencilCollection, card.dataset.stencilDate, 'Unlocked'].filter(Boolean).join(' · ');
     print.dataset.stencilUrl = card.dataset.stencilOutline || card.dataset.stencilDownload || card.dataset.stencilPdf || '';
     print.hidden = !print.dataset.stencilUrl;
     setLink(zipDownload, card.dataset.stencilZip || '');
-    setLink(youtubeLink, card.dataset.stencilYoutube || '');
+    setLink(youtubeLink, ytUrl);
     const playAsset = card.dataset.stencilOutline || card.dataset.stencilDownload || card.dataset.stencilPreview || '';
     if (playAsset) {
       const masterUrl = new URL('../beyond-games/tattoo-master.php', window.location.href);
@@ -387,9 +425,12 @@ foreach ($collections as $collectionSlug => $collection) {
       dot.className = 'bt-stencil-carousel-dot';
       dot.setAttribute('aria-label', `Show ${slide.label}`);
       const thumbnail = document.createElement('img');
-      thumbnail.src = slide.url;
+      thumbnail.src = slide.thumb;
       thumbnail.alt = '';
       thumbnail.loading = 'lazy';
+      thumbnail.onerror = () => {
+        thumbnail.src = card.dataset.stencilPreview || card.dataset.stencilOutline || placeholderArtwork(slide.label);
+      };
       dot.append(thumbnail, document.createTextNode(slide.label));
       dot.addEventListener('click', () => showSlide(index));
       return dot;
@@ -399,14 +440,22 @@ foreach ($collections as $collectionSlug => $collection) {
     viewer.setAttribute('aria-hidden', 'false');
     document.body.classList.add('bt-modal-open');
     viewer.querySelector('[data-stencil-close]')?.focus();
-    startAutoplay();
+    if (!slides[0]?.isVideo) {
+      startAutoplay();
+    }
   };
   const close = () => {
     stopAutoplay();
+    if (iframe) iframe.src = '';
+    if (videoWrap) {
+      videoWrap.hidden = true;
+      videoWrap.style.display = 'none';
+    }
+    image.hidden = false;
+    image.removeAttribute('src');
     viewer.hidden = true;
     viewer.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('bt-modal-open');
-    image.removeAttribute('src');
     currentCard?.focus();
     currentCard = null;
   };
