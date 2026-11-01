@@ -118,7 +118,44 @@ function buildSystemInstruction(mode: JaguarRuntimeMode = 'code'): string {
 
 export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): string {
   const { prompt, mode = 'code', activeFileName, activeFileContent } = options;
-  const lower = prompt.toLowerCase();
+  const lower = prompt.toLowerCase().trim();
+
+  // 0. Greetings, Salutations & Assistant Identity
+  if (
+    /^(hi|hello|hey|greetings|good\s*(morning|afternoon|evening)|yo|sup|who\s*are\s*you|what\s*are\s*you)[\s!.,?]*$/i.test(
+      lower
+    )
+  ) {
+    return (
+      `👋 **Hello! I'm your Beyond-1 Gemini Workspace Assistant.**\n\n` +
+      `I am built directly into your desktop IDE to help you write, debug, test, and scaffold code across your projects.\n\n` +
+      `**Quick actions to get started:**\n` +
+      `- 📄 Click **HTML Skeleton** in the top bar to scaffold a complete, responsive dark-mode web application.\n` +
+      `- 🔍 Click **Find the bug & fix it** or **Explain this file** to analyze the currently active code.\n` +
+      `- 🧪 Ask **"Write unit tests"** or **"Refactor with clean types"** for automated code improvements.\n` +
+      `- 💻 Use the terminal below for your dev and build commands.\n\n` +
+      `⚡ *Tip: To enable live multi-turn Google Gemini 2.0 Flash cloud reasoning, click **Connect Key** above to link your free [Google AI Studio API Key](https://aistudio.google.com/app/apikey).*`
+    );
+  }
+
+  // 0B. Help / Capabilities
+  if (
+    lower === 'help' ||
+    lower.includes('what can you do') ||
+    lower.includes('features') ||
+    lower.includes('capabilities') ||
+    lower.includes('how do i use')
+  ) {
+    return (
+      `### Beyond-1 Workspace AI Capabilities\n\n` +
+      `Here is what you can do directly from this AI sidebar:\n\n` +
+      `1. **AI Code Generation**: Prompt in natural language to generate TypeScript, React, HTML, CSS, Rust, Python, or shell scripts.\n` +
+      `2. **Context-Aware Debugging**: Check **Attach active file** to automatically feed your current editor file into the model.\n` +
+      `3. **1-Click Apply**: Any code block generated has an **Apply to Editor** button to instantly overwrite or replace editor content.\n` +
+      `4. **Integrated Terminal Execution**: Generated terminal scripts can be sent directly to your integrated PowerShell terminal with **Run in Terminal**.\n` +
+      `5. **Multi-Model Intelligence**: Default is **Google Gemini 2.0 Flash**, with fast local options (Ollama, LM Studio) and high-speed cloud providers (OpenRouter, Groq).`
+    );
+  }
 
   // 1. HTML Skeleton request
   if (
@@ -252,10 +289,15 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     return generateJaguarOfflineResponse(options);
   }
 
+  const isGreetingOrMeta =
+    /^(hi|hello|hey|greetings|good\s*(morning|afternoon|evening)|yo|sup|who\s*are\s*you|what\s*are\s*you|help)[\s!.,?]*$/i.test(
+      prompt.trim()
+    );
+
   const projectContext = buildProjectContext(activeFileName, activeFileContent, contextFiles);
   const systemPrompt = buildSystemInstruction(mode);
 
-  const fullUserPrompt = projectContext
+  const fullUserPrompt = (!isGreetingOrMeta && projectContext)
     ? `${projectContext}\n\nUser Request (${mode.toUpperCase()} mode): ${prompt}`
     : prompt;
 
@@ -317,7 +359,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
   // 0B. Beyond-1 Cloud Jaguar Runtime (https://beyondimagination.co.technology/ai/api/chat.php)
   if (modelId === 'jaguar-runtime-cloud') {
     const endpoint = runtimeUrl || 'https://beyondimagination.co.technology/ai/api/chat.php';
-    const webMode = mode === 'explain' ? 'core' : 'build';
+    const webMode = isGreetingOrMeta ? 'core' : (mode === 'explain' ? 'core' : 'build');
     try {
       const chatMessages = [
         ...priorMessages,
@@ -335,20 +377,17 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
           language: 'en',
           messages: chatMessages.slice(-12),
         }),
+        signal: AbortSignal.timeout(4000),
       });
 
       const data = await response.json().catch(() => ({}));
       if (data?.message) {
         return data.message;
       }
-      if (!response.ok && data?.status !== 'challenge_required') {
-        return `⚠️ Beyond-1 Cloud Runtime (${response.status}): ${data?.message || response.statusText}`;
-      }
       return generateJaguarOfflineResponse(options);
-    } catch (e) {
-      // Graceful offline assistant fallback instead of raw fetch failure
-      const fallback = generateJaguarOfflineResponse(options);
-      return `⚡ *Beyond-1 Cloud unreachable (offline mode active)*\n\n${fallback}`;
+    } catch {
+      // Graceful offline assistant fallback instead of hanging or raw fetch failure
+      return generateJaguarOfflineResponse(options);
     }
   }
 

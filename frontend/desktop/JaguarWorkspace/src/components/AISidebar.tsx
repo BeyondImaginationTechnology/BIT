@@ -276,7 +276,9 @@ function createInitialWelcomeMessage(): ChatMessage {
     id: 'welcome-1',
     role: 'assistant',
     content:
-      '✨ **Google Gemini 2.0 Flash** is active as your primary model. Ask anything about your workspace, request code implementations, or insert an HTML5 skeleton.',
+      '👋 **Google Gemini 2.0 Flash** is active as your primary model.\n\n' +
+      'Ask anything about your workspace, request code implementations, or insert an HTML5 skeleton. ' +
+      'To enable live multi-turn reasoning via Google cloud, click **Connect Key** above to link your free [Google AI Studio](https://aistudio.google.com/app/apikey) key.',
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
   };
 }
@@ -916,7 +918,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           <div className="p-2.5 rounded-lg text-xs bg-[#162032] border border-amber-500/30 text-amber-300 flex items-center space-x-2 animate-pulse">
             <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
             <span>
-              Jaguar ({runtimeMode.toUpperCase()}) is querying {currentModelMeta.modelName}...
+              Gemini ({runtimeMode.toUpperCase()}) is querying {currentModelMeta.modelName}...
             </span>
           </div>
         )}
@@ -954,7 +956,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               handleSend();
             }
           }}
-          placeholder={`Ask Jaguar (${runtimeMode}) about your workspace...`}
+          placeholder={`Ask Gemini (${runtimeMode}) or workspace assistant...`}
           className="flex-1 bg-[#162032] border border-[#2d3f5e] rounded p-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none font-sans"
         />
 
