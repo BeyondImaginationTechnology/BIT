@@ -91,7 +91,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'Beyond-1',
     provider: 'Jaguar Offline Engine',
     modelFamily: 'Jaguar',
-    modelName: 'Beyond-1 Offline Assistant',
+    modelName: 'Jaguar Adapter (Offline Ecosystem Engine)',
     version: '0.5.2',
     size: 'Zero Latency',
     license: 'Beyond-1 Terms',
@@ -276,9 +276,9 @@ function createInitialWelcomeMessage(): ChatMessage {
     id: 'welcome-1',
     role: 'assistant',
     content:
-      '👋 **Google Gemini 2.0 Flash** is active as your primary model.\n\n' +
-      'Ask anything about your workspace, request code implementations, or insert an HTML5 skeleton. ' +
-      'To enable live multi-turn reasoning via Google cloud, click **Connect Key** above to link your free [Google AI Studio](https://aistudio.google.com/app/apikey) key.',
+      '👋 **Jaguar Adapter & Gemini 2.0 Workspace Engine** ready.\n\n' +
+      '• **Offline Ecosystem Ready**: Ask about the **BIT Ecosystem**, **Jaguar Adapter**, **Beyond ID**, **BIT$ Wallet**, or generate code.\n' +
+      '• **Live Google Cloud AI**: Click **Connect Key** above to link your free [Google AI Studio API Key](https://aistudio.google.com/app/apikey) for live Google Gemini 2.0 Flash reasoning.',
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
   };
 }
@@ -493,6 +493,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
   const quickPrompts = [
     'HTML5 Skeleton',
+    'BIT Ecosystem',
+    'Jaguar Adapter',
     'Fix Bugs',
     'Explain File',
   ];
@@ -690,14 +692,21 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         </select>
 
         {selectedModelId.startsWith('gemini') && !apiKey && (
-          <div className="flex items-center justify-between px-2 py-1 bg-sky-500/10 border border-sky-500/20 rounded text-[10px] text-sky-300">
-            <span>✨ Gemini active via Cloud Bridge</span>
+          <div className="flex items-center justify-between px-2 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded text-[10px] text-amber-300">
+            <span className="truncate pr-1">⚡ Jaguar Adapter: Offline & Ecosystem Ready</span>
             <button
               onClick={() => setShowApiKeyInput(true)}
-              className="underline hover:text-sky-100 text-sky-400 font-medium"
+              className="px-2 py-0.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[9px] transition-colors shrink-0"
+              title="Connect free Google Gemini API Key"
             >
-              Add API Key
+              Connect Gemini Key
             </button>
+          </div>
+        )}
+        {selectedModelId.startsWith('gemini') && apiKey && (
+          <div className="flex items-center justify-between px-2 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded text-[10px] text-emerald-300">
+            <span>✨ Gemini 2.0 Flash Connected</span>
+            <span className="text-[9px] text-emerald-400 font-mono">Live Google Cloud API</span>
           </div>
         )}
 

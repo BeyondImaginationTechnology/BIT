@@ -98,27 +98,198 @@ function buildProjectContext(
 }
 
 function buildSystemInstruction(mode: JaguarRuntimeMode = 'code'): string {
+  const ecosystemFacts =
+    'Ecosystem Context: You are running inside Beyond-1 Workspace, built by Beyond Imagination Technology (BIT). ' +
+    'BIT ecosystem pillars: ' +
+    '1) Beyond-1 Workspace: Native desktop IDE (Tauri v2 + Monaco + Gemini 2.0 primary AI). ' +
+    '2) Jaguar Runtime Adapter: Model-neutral offline execution layer for Llama 3.1, Qwen 2.5, Gemma 2, DeepSeek R1 with LoRA domain tuning. ' +
+    '3) Beyond ID: Cryptographic SSO authentication. ' +
+    '4) BIT$ Wallet: Compute ledger & GPU token system. ' +
+    '5) Beyond Tattoo: Stencil vectorizer & Needle Bot companion. ' +
+    '6) DailyBreath: Vagus nerve mindfulness audio & DailyBreath TV. ' +
+    '7) Beyond Webs / OS: High-performance KVM cloud micro-VM runner. ';
+
   if (mode === 'explain') {
     return (
+      ecosystemFacts +
       'You are Google Gemini 2.0, the primary AI coding intelligence built into Beyond-1 Workspace IDE. ' +
       'Explain code, architecture, and concepts clearly in plain language, use helpful analogies, and suggest practical next steps.'
     );
   }
   if (mode === 'build') {
     return (
+      ecosystemFacts +
       'You are Google Gemini 2.0, the primary AI architect and builder inside Beyond-1 Workspace IDE. ' +
       'Help brainstorm architecture, scope features, design clean UI/UX and APIs, and provide well-structured code snippets with clear filenames and language tags.'
     );
   }
   return (
+    ecosystemFacts +
     'You are Google Gemini 2.0, the primary AI coding intelligence inside Beyond-1 Workspace IDE. ' +
     'Analyze workspace files carefully, spot bugs, and return clean, complete code blocks using fenced markdown (```language) so the developer can apply changes directly to the editor or run commands in the terminal.'
   );
 }
 
+export function resolveBeyondEcosystemResponse(
+  query: string,
+  _mode: JaguarRuntimeMode = 'code'
+): string | null {
+  const lower = query.toLowerCase().trim();
+
+  // 1. Jaguar Adapter & Runtime Specifics (Llama vs Qwen vs Gemma, LoRA, local execution)
+  if (
+    lower.includes('jaguar adapter') ||
+    lower.includes('adapter') ||
+    lower.includes('jaguar runtime') ||
+    lower.includes('what is jaguar') ||
+    lower.includes('how does jaguar') ||
+    lower.includes('lora') ||
+    lower.includes('llama')
+  ) {
+    return (
+      `### Jaguar Runtime & Adapter Architecture\n\n` +
+      `**Jaguar Adapter** is the model-neutral execution and adaptation layer created by Beyond Imagination Technology (BIT) for high-performance offline and cloud AI.\n\n` +
+      `#### Key Principles:\n` +
+      `- **Model Neutrality**: While early benchmarks used Meta Llama 3.1 8B, the Jaguar Adapter is **not locked to Llama**. It natively supports **Qwen 2.5 Coder, Google Gemma 2, DeepSeek R1/Coder, and Microsoft Phi-4**.\n` +
+      `- **100% Offline Capability**: Runs entirely on local hardware (NVIDIA CUDA, Apple Metal, or CPU) with zero external network calls and zero telemetry.\n` +
+      `- **LoRA Domain Adapters**: Easily attaches specialized weights (e.g. Beyond-1 code conventions, stencil generation, or TypeScript schemas) on top of base open-weight models.\n` +
+      `- **Local Host**: Run local Jaguar runtime with:\n` +
+      `  \`\`\`bash\n` +
+      `  cd frontend/web/ai/runtime\n` +
+      `  uvicorn app:app --host 127.0.0.1 --port 8088\n` +
+      `  \`\`\`\n` +
+      `- **Gemini Bridge**: When an API key is connected, the workspace connects to **Google Gemini 2.0 Flash** for unlimited cloud multi-turn reasoning and coding.\n\n` +
+      `💡 *To connect your Gemini key, click **Connect Key** in the top right drawer.*`
+    );
+  }
+
+  // 2. Beyond-1 / BIT Ecosystem Overview
+  if (
+    lower.includes('ecosystem') ||
+    lower.includes('beyond-1') ||
+    lower.includes('beyond 1') ||
+    lower.includes('bit') ||
+    lower.includes('beyond imagination') ||
+    lower.includes('products') ||
+    lower.includes('platform') ||
+    lower.includes('architecture')
+  ) {
+    return (
+      `### Beyond Imagination Technology (BIT) Ecosystem\n\n` +
+      `The BIT ecosystem is an integrated suite of developer, creative, and decentralized applications:\n\n` +
+      `1. **Beyond-1 Workspace**: This desktop IDE (Tauri v2 + Monaco Editor + PowerShell/Bash) with integrated multi-model AI routing, Monaco diffing, and one-click code generation.\n` +
+      `2. **Jaguar Runtime Adapter**: Hardware-direct, offline-first execution layer for open-weight models (Llama, Gemma, Qwen, DeepSeek) with domain LoRA adapters.\n` +
+      `3. **Beyond ID**: Unified Single Sign-On (SSO) identity and cryptographic bearer authentication across Web, Desktop, iOS, and Android.\n` +
+      `4. **BIT$ & Beyond Wallet**: Digital transaction ledger supporting AI compute reservations (GPU worker pools), image generation, and creator rewards.\n` +
+      `5. **Beyond Tattoo**: Professional vector tattoo stencil editor, thermal printer-ready rasterizer, Apple Pencil workflow, and Needle Bot assistant.\n` +
+      `6. **DailyBreath**: Mindfulness training, vagus nerve stimulation audio, customizable breathing tempos, and DailyBreath TV.\n` +
+      `7. **Beyond Webs / Beyond OS**: High-performance KVM cloud micro-VM runner for containerized, secure execution.\n\n` +
+      `💡 *Connect your Google AI Studio key above to link live **Gemini 2.0 Flash** reasoning to this workspace.*`
+    );
+  }
+
+  // 3. Beyond ID & Auth
+  if (
+    lower.includes('beyond id') ||
+    lower.includes('beyond-id') ||
+    lower.includes('sso') ||
+    lower.includes('auth') ||
+    lower.includes('token') ||
+    lower.includes('claims')
+  ) {
+    return (
+      `### Beyond ID Authentication Architecture\n\n` +
+      `**Beyond ID** is the unified identity provider across the entire BIT ecosystem:\n\n` +
+      `- **Cryptographic Tokens**: Uses mobile and desktop bearer tokens validated against SQLite/MySQL backend.\n` +
+      `- **Audience Segregation**: Enforces audience checks: \`desktop\`, \`jaguar-ios\`, \`jaguar-android\`, and \`daily-breath-ios\`.\n` +
+      `- **Scoped Permissions**: Verifies granular scopes like \`profile:read\` and \`wallet:read\` before granting access to protected routes.\n` +
+      `- **Zero Friction**: Desktop requests use local trusted sessions without annoying cookie banners or tracking.`
+    );
+  }
+
+  // 4. BIT$ & Wallet
+  if (
+    lower.includes('bit$') ||
+    lower.includes('wallet') ||
+    lower.includes('currency') ||
+    lower.includes('tokens') ||
+    lower.includes('balance')
+  ) {
+    return (
+      `### BIT$ & Beyond Wallet Architecture\n\n` +
+      `**BIT$** is the utility and transaction token of Beyond Imagination Technology:\n\n` +
+      `- **GPU Compute Holds**: Atomic reserve -> hold -> settle -> release lifecycle prevents double-spending during long GPU inference jobs.\n` +
+      `- **Generative Art**: Used for Beyond-1 Draw (SDXL-Turbo / FLUX) and vector stencil rendering.\n` +
+      `- **Safe Receipts**: Every transaction generates a cryptographic \`draw_receipt\` verifiable in the user profile.`
+    );
+  }
+
+  // 5. Beyond Tattoo & Needle Bot
+  if (
+    lower.includes('tattoo') ||
+    lower.includes('needle bot') ||
+    lower.includes('stencil')
+  ) {
+    return (
+      `### Beyond Tattoo & Needle Bot\n\n` +
+      `**Beyond Tattoo** is the tattoo industry's modern digital workstation:\n\n` +
+      `- **Vector Stencil Processing**: High-contrast outline extraction optimized for thermal stencil printers.\n` +
+      `- **Needle Bot Companion**: Specialized AI trained on needle groupings, skin depth, hygiene standards, and ink dispersion.\n` +
+      `- **Multi-Platform**: Web canvas editor, iPad app with Apple Pencil support, and local desktop exporting.`
+    );
+  }
+
+  // 6. DailyBreath
+  if (lower.includes('dailybreath') || lower.includes('breathing') || lower.includes('vagus')) {
+    return (
+      `### DailyBreath Wellness Platform\n\n` +
+      `**DailyBreath** is BIT's neuroscience-backed mindfulness application:\n\n` +
+      `- **Vagus Nerve Stimulation**: Audio frequencies tuned to calm sympathetic nervous system overdrive.\n` +
+      `- **Custom Rhythms**: Box breathing (4-4-4-4), 4-7-8 relaxing breath, and energizing breath cadences.\n` +
+      `- **DailyBreath TV**: 24/7 ambient visuals for focus and relaxation.`
+    );
+  }
+
+  // 7. Beyond Webs & Beyond OS
+  if (lower.includes('beyond webs') || lower.includes('beyond os') || lower.includes('kvm')) {
+    return (
+      `### Beyond Webs & Beyond OS\n\n` +
+      `**Beyond Webs** is the container and virtualization infrastructure for BIT:\n\n` +
+      `- **Unified KVM Runner**: Single high-performance runner capable of executing all OS flavors and micro-VMs.\n` +
+      `- **Instant Web Runtimes**: Zero-cold-start hosting for decentralized applications and Python/Node APIs.\n` +
+      `- **Zero Trust Isolation**: Sandboxed process namespaces and hardware virtualization.`
+    );
+  }
+
+  // 8. Connecting Gemini API Key
+  if (
+    lower.includes('connect gemini') ||
+    lower.includes('gemini key') ||
+    lower.includes('api key') ||
+    lower.includes('google ai studio')
+  ) {
+    return (
+      `### How to Connect Google Gemini 2.0 (Free)\n\n` +
+      `Beyond-1 Workspace defaults to **Google Gemini 2.0 Flash** for live cloud code generation and thinking:\n\n` +
+      `1. **Get Free Key**: Visit [Google AI Studio](https://aistudio.google.com/app/apikey) and click **Create API Key**.\n` +
+      `2. **Open Key Drawer**: Click the **API Key** or **Connect Key** button in the top right of this AI sidebar.\n` +
+      `3. **Paste & Save**: Paste your \`AIzaSy...\` key into the input. It is saved directly to your local computer.\n` +
+      `4. **Enjoy**: Unlimited live multi-turn Gemini 2.0 Flash intelligence is now active!`
+    );
+  }
+
+  return null;
+}
+
 export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): string {
   const { prompt, mode = 'code', activeFileName, activeFileContent } = options;
   const lower = prompt.toLowerCase().trim();
+
+  // 1. Beyond-1 / BIT Ecosystem Knowledge
+  const ecosystemAnswer = resolveBeyondEcosystemResponse(lower, mode);
+  if (ecosystemAnswer) {
+    return ecosystemAnswer;
+  }
 
   // 0. Greetings, Salutations & Assistant Identity
   if (
