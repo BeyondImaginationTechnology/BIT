@@ -364,7 +364,7 @@ struct TeethVisionScannerView: View {
             isVerified: isTeethDetected
         )
 
-        store.saveDentalRecord(record, image: capturedImage)
+        _ = store.saveDentalRecord(record, image: capturedImage)
 
         // If invoked from a scheduled task, mark that task complete
         if let tid = taskIDToComplete {

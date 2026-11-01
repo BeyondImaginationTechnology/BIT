@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import UserNotifications
 
 @MainActor
@@ -342,7 +343,7 @@ final class HealthStore: ObservableObject {
     }
 
     @discardableResult
-    func saveDentalRecord(_ record: DentalRecord, image: UIImage?) -> DentalRecord {
+    func saveDentalRecord(_ record: DentalRecord, image: UIImage? = nil) -> DentalRecord {
         var updated = record
         if let img = image {
             let fileName = "teeth_\(record.id.uuidString).jpg"

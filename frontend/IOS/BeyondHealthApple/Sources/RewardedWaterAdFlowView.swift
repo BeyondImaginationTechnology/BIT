@@ -15,7 +15,7 @@ struct RewardedWaterAdFlowView: View {
 
     @State private var currentStep: FlowStep = .adPlaying
     @State private var secondsRemaining: Int = 12
-    @State private var adTimer: Timer? = nil
+    @State private var adTimerTask: Task<Void, Never>? = nil
     @State private var capturedImage: UIImage? = nil
     @State private var showCameraPicker: Bool = false
     @State private var isAnalyzing: Bool = false
@@ -45,7 +45,7 @@ struct RewardedWaterAdFlowView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     if currentStep != .rewardClaimed {
                         Button("Cancel") {
-                            adTimer?.invalidate()
+                            adTimerTask?.cancel()
                             dismiss()
                         }
                     }
@@ -55,7 +55,7 @@ struct RewardedWaterAdFlowView: View {
                 startAdTimer()
             }
             .onDisappear {
-                adTimer?.invalidate()
+                adTimerTask?.cancel()
             }
             .sheet(isPresented: $showCameraPicker) {
                 ImagePickerView(image: $capturedImage, onImagePicked: analyzeCapturedImage)
@@ -370,11 +370,13 @@ struct RewardedWaterAdFlowView: View {
 
     private func startAdTimer() {
         secondsRemaining = 12
-        adTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
-            if secondsRemaining > 0 {
-                secondsRemaining -= 1
-            } else {
-                adTimer?.invalidate()
+        adTimerTask?.cancel()
+        adTimerTask = Task { @MainActor in
+            while secondsRemaining > 0 && !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if !Task.isCancelled {
+                    secondsRemaining -= 1
+                }
             }
         }
     }
