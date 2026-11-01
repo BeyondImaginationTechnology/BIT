@@ -424,8 +424,14 @@ function gatewayClaims(req) {
 }
 async function resolveTarget(req) {
   const claims = gatewayClaims(req);
-  const target = await postLookup(claims.rid, claims.sub);
-  return { claims, ...target };
+  let targetIp = claims.ip;
+  let expiresAt = Number(claims.exp);
+  if (!privateIpv4(targetIp)) {
+    const session = await postLookup(claims.rid, claims.sub);
+    targetIp = session.privateIp;
+    expiresAt = session.expiresAt;
+  }
+  return { claims, privateIp: targetIp, expiresAt };
 }
 function proxyHttp(req, res, target, path) {
   const upstream = http.request({ hostname: target.privateIp, port: 6080, path, method: req.method, headers: {
@@ -462,10 +468,15 @@ async function exchangeTicket(req, res) {
   let claims;
   try { claims = verifyJwt(ticket, ticketSecret, 'beyond-webs-gateway'); }
   catch { return json(res, 401, { error: 'The desktop ticket is invalid or expired.' }); }
-  const session = await postLookup(claims.rid, claims.sub);
-  const sessionExpiry = Math.min(Number(claims.session_exp) || 0, session.expiresAt);
+  let targetIp = claims.ip;
+  let sessionExpiry = Number(claims.session_exp) || (claims.exp + 14400);
+  if (!privateIpv4(targetIp)) {
+    const session = await postLookup(claims.rid, claims.sub);
+    targetIp = session.privateIp;
+    sessionExpiry = Math.min(sessionExpiry, session.expiresAt);
+  }
   if (sessionExpiry <= Date.now() / 1000) return json(res, 401, { error: 'The VPS session has expired.' });
-  const cookie = signJwt({ aud: 'beyond-webs-session', sub: claims.sub, rid: claims.rid, iat: Math.floor(Date.now() / 1000), exp: sessionExpiry }, cookieSecret);
+  const cookie = signJwt({ aud: 'beyond-webs-session', sub: claims.sub, rid: claims.rid, ip: targetIp, iat: Math.floor(Date.now() / 1000), exp: sessionExpiry }, cookieSecret);
   const maxAge = Math.max(1, sessionExpiry - Math.floor(Date.now() / 1000));
   res.writeHead(303, {
     location: `/player.html?token=${encodeURIComponent(cookie)}&autoconnect=true&resize=scale&path=websockify`,

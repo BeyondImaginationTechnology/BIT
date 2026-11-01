@@ -530,6 +530,7 @@ try {
             $header = rtrim(strtr(base64_encode(json_encode(['alg' => 'HS256', 'typ' => 'JWT'], JSON_THROW_ON_ERROR)), '+/', '-_'), '=');
             $claims = rtrim(strtr(base64_encode(json_encode([
                 'aud' => 'beyond-webs-gateway', 'sub' => (int)$request['user_id'], 'rid' => (string)$request['request_id'],
+                'ip' => (string)$vmIp,
                 'iat' => $now, 'exp' => min($now + 45, $sessionExpiry), 'session_exp' => $sessionExpiry,
             ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)), '+/', '-_'), '=');
             $content = $header . '.' . $claims;
