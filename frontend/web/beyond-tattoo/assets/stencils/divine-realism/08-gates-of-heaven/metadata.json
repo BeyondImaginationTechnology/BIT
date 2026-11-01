@@ -1,22 +1,19 @@
 {
-  "sequence": 8,
-  "title": "Gates of Heaven",
-  "collection": "Divine Realism",
-  "collection_slug": "divine-realism",
-  "release_date": "2026-07-24",
-  "display_date": "Friday, July 24, 2026",
-  "season_total": 55,
-  "status": "published",
-  "description": "Pearly celestial gates with wrought-iron arches, radiating heaven rays, and billowing clouds.",
-  "style": "Black-and-grey realism",
-  "placement": "Artist-selected placement",
-  "difficulty": "Advanced",
-  "rights_confirmed": true,
-  "tags": [
-    "divine-realism",
-    "gates-of-heaven",
-    "stencil",
-    "realism",
-    "tattoo-art"
-  ]
+    "placement":  "Upper arm, forearm, chest or back",
+    "difficulty":  "Advanced",
+    "collection":  "Divine Realism",
+    "style":  "Black-and-grey realism",
+    "release_date":  "2026-07-24",
+    "description":  "Open celestial gates of heaven amidst parted clouds with divine sunburst light rays and classical architectural detail.",
+    "status":  "approved",
+    "files":  {
+                  "outline_png":  "stencil-outline.png",
+                  "watermarked_preview":  "preview-watermarked.png",
+                  "violet_trace_png":  "stencil-violet-trace.png",
+                  "print_ready_png":  "stencil-print-ready.png"
+              },
+    "sequence":  8,
+    "display_date":  "Friday, July 24, 2026",
+    "title":  "Gates of Heaven",
+    "rights_confirmed":  true
 }

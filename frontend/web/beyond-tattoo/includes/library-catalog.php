@@ -12,10 +12,10 @@ function bt_library_collections(): array
             'description' => 'Biblical portraiture, angels and sacred iconography composed for black-and-grey realism.',
             'stencils' => [
                 ['Celestial Rose', '2026-07-14'],
-                ['Eye of Horus Anubis', '2026-07-16'],
+                ['Christ Portrait', '2026-07-16'],
                 ['Sacred Heart', '2026-07-18'],
                 ['Archangel Michael', '2026-07-19'],
-                ['Biblical Realism', '2026-07-17'],
+                ['Praying Hands & Rosary', '2026-07-20'],
                 ['Dove & Radiant Cross', '2026-07-22'],
                 ['Cherub & Clouds', '2026-07-23'],
                 ['Gates of Heaven', '2026-07-24'],
