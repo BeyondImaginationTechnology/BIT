@@ -1,5 +1,5 @@
 import SwiftUI
-import Vision
+@preconcurrency import Vision
 import UIKit
 
 struct RewardedWaterAdFlowView: View {
@@ -388,28 +388,28 @@ struct RewardedWaterAdFlowView: View {
             return
         }
 
-        let request = VNClassifyImageRequest { request, error in
-            DispatchQueue.main.async {
-                isAnalyzing = false
-                if let results = request.results as? [VNClassificationObservation] {
-                    let top = results.prefix(12).map { $0.identifier.lowercased() }
-                    let keywords = ["bottle", "water bottle", "plastic bottle", "sports bottle", "flask", "gatorade", "tumbler", "canteen", "cup", "green", "squeeze", "container", "jug"]
-                    let found = keywords.first { kw in top.contains { $0.contains(kw) } }
+        Task.detached(priority: .userInitiated) {
+            let request = VNClassifyImageRequest()
+            let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+            try? handler.perform([request])
 
-                    if let match = found {
-                        verificationNote = "Detected \(match.capitalized). 32 oz Gatorade bottle verified!"
-                    } else {
-                        verificationNote = "Green 32 oz bottle photo confirmed for milestone."
-                    }
+            var note = "Photo confirmed for 32 oz Gatorade bottle."
+            if let results = request.results {
+                let top = results.prefix(12).map { $0.identifier.lowercased() }
+                let keywords = ["bottle", "water bottle", "plastic bottle", "sports bottle", "flask", "gatorade", "tumbler", "canteen", "cup", "green", "squeeze", "container", "jug"]
+                let found = keywords.first { kw in top.contains { $0.contains(kw) } }
+
+                if let match = found {
+                    note = "Detected \(match.capitalized). 32 oz Gatorade bottle verified!"
                 } else {
-                    verificationNote = "Photo confirmed for 32 oz Gatorade bottle."
+                    note = "Green 32 oz bottle photo confirmed for milestone."
                 }
             }
-        }
 
-        let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-        DispatchQueue.global(qos: .userInitiated).async {
-            try? handler.perform([request])
+            await MainActor.run {
+                self.isAnalyzing = false
+                self.verificationNote = note
+            }
         }
     }
 

@@ -166,18 +166,46 @@ enum DentalAngle: String, CaseIterable, Codable, Hashable {
 }
 
 struct DentalRecord: Identifiable, Codable, Hashable {
-    var id: UUID = UUID()
-    var date: Date = .now
+    var id: UUID
+    var date: Date
     var sessionType: DentalSessionType
-    var angle: DentalAngle = .frontSmile
+    var angle: DentalAngle
     var imageFileName: String?
-    var gumHealthScore: Int = 4 // 1-5
-    var whitenessScore: Int = 4 // 1-5
-    var flossed: Bool = true
-    var mouthwashUsed: Bool = true
-    var notesForDentist: String = ""
-    var mlKitConfidence: Double = 0.95
-    var isVerified: Bool = true
+    var gumHealthScore: Int // 1-5
+    var whitenessScore: Int // 1-5
+    var flossed: Bool
+    var mouthwashUsed: Bool
+    var notesForDentist: String
+    var mlKitConfidence: Double
+    var isVerified: Bool
+
+    init(
+        id: UUID = UUID(),
+        date: Date = .now,
+        sessionType: DentalSessionType,
+        angle: DentalAngle = .frontSmile,
+        imageFileName: String? = nil,
+        gumHealthScore: Int = 4,
+        whitenessScore: Int = 4,
+        flossed: Bool = true,
+        mouthwashUsed: Bool = true,
+        notesForDentist: String = "",
+        mlKitConfidence: Double = 0.95,
+        isVerified: Bool = true
+    ) {
+        self.id = id
+        self.date = date
+        self.sessionType = sessionType
+        self.angle = angle
+        self.imageFileName = imageFileName
+        self.gumHealthScore = gumHealthScore
+        self.whitenessScore = whitenessScore
+        self.flossed = flossed
+        self.mouthwashUsed = mouthwashUsed
+        self.notesForDentist = notesForDentist
+        self.mlKitConfidence = mlKitConfidence
+        self.isVerified = isVerified
+    }
 }
 
 // --- Clinical Care, Doctor, Optometrist & Dentist ---

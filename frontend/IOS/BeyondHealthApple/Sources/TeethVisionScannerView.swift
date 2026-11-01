@@ -347,8 +347,10 @@ struct TeethVisionScannerView: View {
         }
     }
 
+    @MainActor
     private func saveAndComplete() {
         let record = DentalRecord(
+            id: UUID(),
             date: Date.now,
             sessionType: sessionType,
             angle: selectedAngle,
