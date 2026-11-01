@@ -65,6 +65,8 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
   <header class="site-header wrap">
     <a class="brand" href="<?= $websOrigin !== '' ? '/' : '/beyond-webs/' ?>" aria-label="Beyond Webs home"><span class="brand-mark">B</span><span>BEYOND <b>WEBS</b><small>VPS SESSION CONTROL</small></span></a>
     <nav aria-label="Primary navigation">
+      <a href="https://beyondimagination.co.technology/" class="nav-home-link" title="Back to Beyond Imagination Home"><span>🏠</span> Home</a>
+      <a href="https://os.beyondimagination.co.technology/" title="Explore All BIT OS Editions">OS</a>
       <a href="#flavours">Flavours</a>
       <a href="#plans">Session sizes</a>
       <div class="vps-dropdown">

@@ -306,8 +306,8 @@
       loadingScreen.classList.remove('hidden');
       statusText.textContent = 'Session Disconnected';
       statusDetail.innerHTML = e.detail && e.detail.clean
-        ? 'Your cloud session was disconnected cleanly.<br><button class="btn" style="margin-top:14px;" onclick="location.reload()">Reconnect</button>'
-        : 'The cloud connection closed unexpectedly.<br><button class="btn" style="margin-top:14px;" onclick="location.reload()">Reconnect</button>';
+        ? 'Your cloud session was disconnected cleanly.<br><button class="btn" style="margin-top:14px;" onclick="location.reload()">Reconnect</button><a class="btn" style="margin-top:14px;margin-left:8px;text-decoration:none;" href="https://beyondimagination.co.technology/">Return Home</a>'
+        : 'The cloud connection closed unexpectedly.<br><button class="btn" style="margin-top:14px;" onclick="location.reload()">Reconnect</button><a class="btn" style="margin-top:14px;margin-left:8px;text-decoration:none;" href="https://beyondimagination.co.technology/">Return Home</a>';
     }
 
     function onCredentialsRequired() {
@@ -346,7 +346,7 @@
       setTimeout(() => {
         if (!rfb || loadingScreen.classList.contains('hidden')) return;
         statusText.textContent = 'Connection Taking Longer Than Expected';
-        statusDetail.innerHTML = 'Connecting to Google Cloud VM (Direct VPC)...<br><button class="btn" style="margin-top:14px;" onclick="location.reload()">Retry Connection</button>';
+        statusDetail.innerHTML = 'Connecting to Google Cloud VM (Direct VPC)...<br><button class="btn" style="margin-top:14px;" onclick="location.reload()">Retry Connection</button><a class="btn" style="margin-top:14px;margin-left:8px;text-decoration:none;" href="https://beyondimagination.co.technology/">Return Home</a>';
       }, 12000);
     } catch (err) {
       statusText.textContent = 'Connection Error';
@@ -423,10 +423,12 @@
 
   <!-- Sleek Auto-Hiding Game HUD -->
   <header class="hud-bar" id="hudBar">
-    <div class="brand">
+    <a href="https://beyondimagination.co.technology/" class="brand" style="text-decoration:none;cursor:pointer;" title="Return to Beyond Imagination Home">
       <div class="brand-icon">B</div>
       <span>BIT OS <em id="brandEdition">Cloud</em></span>
-    </div>
+    </a>
+    <a href="https://beyondimagination.co.technology/" class="btn" style="text-decoration:none;" title="Back to Beyond Imagination Home">🏠 Home</a>
+    <a href="https://host.beyondimagination.co.technology/" class="btn" style="text-decoration:none;" title="Back to VPS Sessions">☁️ Workstations</a>
     <div class="badge badge-live" id="liveBadge"><i></i> CONNECTING</div>
     <div class="badge badge-gamepad" id="gamepadBadge">⌨️ Keyboard Ready</div>
 
@@ -434,7 +436,7 @@
     <button class="btn" id="pointerBtn" title="Lock Mouse Pointer to Game">🎯 Lock Mouse</button>
     <button class="btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Fullscreen</button>
     <button class="btn" id="cadBtn" title="Send Ctrl+Alt+Del">Ctrl+Alt+Del</button>
-    <button class="btn btn-danger" onclick="window.close() || (location.href='/')" title="Disconnect Session">Exit</button>
+    <button class="btn btn-danger" onclick="window.close() || (location.href='https://host.beyondimagination.co.technology/')" title="Disconnect Session">Exit</button>
   </header>
 
   <!-- Fullscreen Remote Display -->

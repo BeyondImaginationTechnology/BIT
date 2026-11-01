@@ -131,6 +131,245 @@
       .links a:hover {
         color: var(--blue);
       }
+      /* Unified Platform Navbar Styles */
+      .nav-links-wrap {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .nav-dropdown {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+      .nav-trigger, .nav-item-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: transparent;
+        color: #ffffff;
+        border: 0;
+        border-bottom: 2.5px solid transparent;
+        outline: 0;
+        font-weight: 750;
+        font-size: 13.5px;
+        border-radius: 6px 6px 2px 2px;
+        padding: 6px 10px 4px 10px;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        transition: all .18s ease;
+        line-height: 1.2;
+      }
+      .nav-trigger:hover, .nav-item-link:hover, .nav-dropdown:hover .nav-trigger {
+        transform: translateY(-1px);
+        color: #fff3e0;
+      }
+      .nav-home {
+        color: #45e7ff !important;
+        border-bottom-color: #45e7ff !important;
+      }
+      .nav-home:hover {
+        box-shadow: 0 3px 8px rgba(69, 231, 255, 0.4);
+      }
+      .nav-trigger[data-channel="academy"] { border-bottom-color: #ffd16b; }
+      .nav-trigger[data-channel="tv"] { border-bottom-color: #f2469d; }
+      .nav-trigger[data-channel="games"] { border-bottom-color: #a855f7; }
+      .nav-trigger[data-channel="vps"] { border-bottom-color: #86e9ca; }
+      .nav-trigger[data-channel="ai"] { border-bottom-color: #fbbf24; }
+      .nav-trigger[data-channel="os"] { border-bottom-color: #45e7ff; color: #45e7ff; }
+      .nav-trigger[data-channel="market"] { border-bottom-color: #448cff; }
+      .nav-item-link[data-channel="new"] { border-bottom-color: #51db78; }
+
+      .nav-arrow {
+        font-size: 9px;
+        line-height: 1;
+        display: inline-block;
+        transition: transform .2s ease;
+        opacity: .9;
+      }
+      .nav-dropdown:hover .nav-arrow {
+        transform: rotate(180deg);
+      }
+      .nav-dropdown-menu {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 50%;
+        transform: translateX(-50%) translateY(6px);
+        min-width: 270px;
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+        background: #14102c;
+        border: 1px solid rgba(224, 211, 255, 0.2);
+        border-radius: 14px;
+        box-shadow: 0 18px 45px rgba(0,0,0,.65), 0 2px 10px rgba(0,0,0,.3);
+        padding: 7px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+        z-index: 1000;
+      }
+      .nav-dropdown.align-left .nav-dropdown-menu { left: 0; transform: translateY(6px); }
+      .nav-dropdown.align-right .nav-dropdown-menu { left: auto; right: 0; transform: translateY(6px); }
+      .nav-dropdown:hover .nav-dropdown-menu, .nav-dropdown:focus-within .nav-dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateX(-50%) translateY(0);
+      }
+      .nav-dropdown.align-left:hover .nav-dropdown-menu { transform: translateY(0); }
+      .nav-dropdown.align-right:hover .nav-dropdown-menu { transform: translateY(0); }
+      .nav-dropdown-item {
+        display: flex !important;
+        align-items: center;
+        gap: 11px;
+        padding: 8px 10px !important;
+        border-radius: 9px;
+        text-decoration: none;
+        border: 1px solid transparent !important;
+        transition: all .15s ease;
+        color: #fbf8ff;
+      }
+      .nav-dropdown-item:hover {
+        background: rgba(168, 129, 255, 0.15) !important;
+        border-color: rgba(69, 231, 255, 0.35) !important;
+        transform: translateX(2px);
+      }
+      .nav-item-icon {
+        font-size: 16px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        flex-shrink: 0;
+      }
+      .nav-item-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        text-align: left;
+      }
+      .nav-item-text strong {
+        font-size: 12.5px;
+        color: #ffffff !important;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .nav-item-text small {
+        font-size: 11px;
+        color: #b8aecb !important;
+        line-height: 1.2;
+      }
+      .nav-right-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .menu-toggle {
+        display: none;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 12px;
+        background: rgba(255,255,255,.06);
+        color: #fff;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+      }
+      .menu-toggle svg {
+        width: 22px;
+        height: 22px;
+      }
+      .mobile-drawer-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        background: rgba(2,4,13,.7);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+      .mobile-drawer {
+        display: none;
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 1000;
+        width: min(360px, calc(100% - 24px));
+        height: 100dvh;
+        padding: 22px;
+        overflow: auto;
+        flex-direction: column;
+        background: linear-gradient(160deg,#171334,#070b1b 58%);
+        border-left: 1px solid rgba(255,255,255,.16);
+        box-shadow: -24px 0 70px rgba(0,0,0,.6);
+        color: #fff;
+      }
+      .mobile-drawer.is-open, .mobile-drawer-backdrop.is-open {
+        display: flex;
+      }
+      .mobile-drawer-backdrop.is-open {
+        display: block;
+      }
+      .mobile-drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(255,255,255,.13);
+      }
+      .drawer-close {
+        width: 38px;
+        height: 38px;
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 10px;
+        background: rgba(255,255,255,.08);
+        color: #fff;
+        font-size: 20px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+      .mobile-drawer nav {
+        display: grid;
+        gap: 6px;
+        padding: 18px 0;
+      }
+      .mobile-drawer nav a {
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+        border-radius: 11px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 15px;
+        color: #fff;
+        background: rgba(255,255,255,.06);
+        border: 1px solid rgba(255,255,255,.1);
+      }
+      .mobile-drawer nav a:hover {
+        background: rgba(255,255,255,.14);
+        border-color: rgba(69,231,255,.3);
+        color: #45e7ff;
+      }
+      @media (max-width: 1140px) {
+        .nav-links-wrap { display: none !important; }
+        .menu-toggle { display: inline-flex !important; }
+      }
       .button {
         display: inline-flex;
         align-items: center;
@@ -732,20 +971,126 @@
     </style>
   </head>
   <body>
-    <nav class="wrap nav">
-      <a class="brand" href="#top"
-        ><span class="mark"
-          ><img
-            src="assets/bit-os-logo.jpg?v=20260910"
-            alt="BIT OS logo" /></span
-        ><span>BIT OS<small>BEYOND IMAGINATION TECHNOLOGY</small></span></a
-      >
-      <div class="links">
-        <a href="#editions">Editions</a><a href="#cyber">Cyber</a
-        ><a href="#install">Install</a
-        ><a class="button" href="#downloads">Downloads ↓</a>
+    <nav class="wrap nav" aria-label="Primary navigation">
+      <a class="brand" href="https://beyondimagination.co.technology/" title="Back to Beyond Imagination Home">
+        <span class="mark"><img src="assets/bit-os-logo.jpg?v=20260910" alt="BIT OS logo" /></span>
+        <span>BIT OS<small>BEYOND IMAGINATION TECHNOLOGY</small></span>
+      </a>
+
+      <div class="nav-links-wrap">
+        <!-- 0. Home -->
+        <a href="https://beyondimagination.co.technology/" class="nav-trigger nav-home" title="Return to Home">
+          <span>🏠</span> Home
+        </a>
+
+        <!-- 1. Academy -->
+        <div class="nav-dropdown align-left">
+          <a href="/academy/" class="nav-trigger" data-channel="academy" aria-haspopup="true">Academy <span class="nav-arrow" aria-hidden="true">▾</span></a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="/academy/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🎓</span><span class="nav-item-text"><strong>Beyond Academy</strong><small>Overview & accredited pathways</small></span></a>
+            <a href="/academy/verify.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📜</span><span class="nav-item-text"><strong>Verify Certificate</strong><small>Validate cryptographic credentials</small></span></a>
+            <a href="/academy/dashboard.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📊</span><span class="nav-item-text"><strong>Learner Dashboard</strong><small>Enrolled tracks, courses & badges</small></span></a>
+            <a href="/beyond-math/academy.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📐</span><span class="nav-item-text"><strong>Beyond Math Academy</strong><small>Calculus, Linear Algebra & MPT</small></span></a>
+            <a href="/coding-school/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💻</span><span class="nav-item-text"><strong>Beyond Coding School</strong><small>Web, Rust, game engines & AI</small></span></a>
+          </div>
+        </div>
+
+        <!-- 2. TV -->
+        <div class="nav-dropdown align-left">
+          <a href="/beyond-tv/" class="nav-trigger" data-channel="tv" aria-haspopup="true">TV <span class="nav-arrow" aria-hidden="true">▾</span></a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="/beyond-tv/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📺</span><span class="nav-item-text"><strong>Beyond TV Home</strong><small>Continuous stream & program guide</small></span></a>
+            <a href="/beyond-tv/live-tv.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🔴</span><span class="nav-item-text"><strong>Live TV Channels</strong><small>Streaming channels & live feeds</small></span></a>
+            <a href="/beyond-tv/browse.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🎬</span><span class="nav-item-text"><strong>Browse Shows & Originals</strong><small>Documentaries, series & films</small></span></a>
+            <a href="/beyond-tv/movie-player.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🍿</span><span class="nav-item-text"><strong>Movie Player</strong><small>Cinema stream & on-demand</small></span></a>
+          </div>
+        </div>
+
+        <!-- 3. Games -->
+        <div class="nav-dropdown">
+          <a href="/beyond-games/" class="nav-trigger" data-channel="games" aria-haspopup="true">Games <span class="nav-arrow" aria-hidden="true">▾</span></a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="/beyond-games/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🕹️</span><span class="nav-item-text"><strong>All Games Catalogue</strong><small>Connected gaming universe</small></span></a>
+            <a href="/beyond-games/bit-runner.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🏃</span><span class="nav-item-text"><strong>Bit Runner</strong><small>High-speed cyberpunk runner</small></span></a>
+            <a href="/beyond-games/beyond-hoop.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🏀</span><span class="nav-item-text"><strong>Beyond Hoop</strong><small>Physics arcade basketball</small></span></a>
+            <a href="/beyond-games/french-quest.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">⚔️</span><span class="nav-item-text"><strong>French Quest RPG</strong><small>Language adventure RPG</small></span></a>
+          </div>
+        </div>
+
+        <!-- 4. VPS Cloud Desktop -->
+        <div class="nav-dropdown">
+          <a href="https://host.beyondimagination.co.technology/" class="nav-trigger" data-channel="vps" aria-haspopup="true">VPS <span class="nav-arrow" aria-hidden="true">▾</span></a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="https://host.beyondimagination.co.technology/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">☁️</span><span class="nav-item-text"><strong>VPS Cloud Desktop</strong><small>1-Click BIT OS Workstations</small></span></a>
+            <a href="https://host.beyondimagination.co.technology/vpn.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🛡️</span><span class="nav-item-text"><strong>Beyond VPN (1-Click SaaS)</strong><small>In-browser surfer & mesh tunnel</small></span></a>
+            <a href="https://host.beyondimagination.co.technology/#bot-agent" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">⚡</span><span class="nav-item-text"><strong>AI Agents</strong><small>Jaguar Automate tax setup</small></span></a>
+          </div>
+        </div>
+
+        <!-- 5. AI -->
+        <div class="nav-dropdown">
+          <a href="/ai/" class="nav-trigger" data-channel="ai" aria-haspopup="true">AI <span class="nav-arrow" aria-hidden="true">▾</span></a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="/ai/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">⚡</span><span class="nav-item-text"><strong>Jaguar AI Platform</strong><small>Runtime adapter & LLM engine</small></span></a>
+            <a href="/ai/chat.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💬</span><span class="nav-item-text"><strong>Jaguar Chat</strong><small>Multi-turn thinking models</small></span></a>
+            <a href="/ai/code.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💻</span><span class="nav-item-text"><strong>Jaguar Code Studio</strong><small>Interactive coding & tests</small></span></a>
+          </div>
+        </div>
+
+        <!-- 6. OS (Active) -->
+        <div class="nav-dropdown">
+          <a href="#top" class="nav-trigger" data-channel="os" aria-haspopup="true">OS <span class="nav-arrow" aria-hidden="true">▾</span></a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="#editions" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💿</span><span class="nav-item-text"><strong>All OS Editions</strong><small>Explore 7 purpose-built profiles</small></span></a>
+            <a href="#downloads" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📥</span><span class="nav-item-text"><strong>Downloads & Manifests</strong><small>ISOs, USB installers & checksums</small></span></a>
+            <a href="#install" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">⚙️</span><span class="nav-item-text"><strong>Installation Guide</strong><small>UEFI bare-metal & VM instructions</small></span></a>
+            <a href="#cyber" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🛡️</span><span class="nav-item-text"><strong>Cyber Edition</strong><small>Defensive assessment workflows</small></span></a>
+          </div>
+        </div>
+
+        <!-- 7. Market -->
+        <div class="nav-dropdown align-right">
+          <a href="/beyond-market/" class="nav-trigger" data-channel="market" aria-haspopup="true">Market <span class="nav-arrow" aria-hidden="true">▾</span></a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="/beyond-market/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🛍️</span><span class="nav-item-text"><strong>Marketplace Home</strong><small>Apps, extensions & gear</small></span></a>
+            <a href="/beyond-market/#wallpapers" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🎨</span><span class="nav-item-text"><strong>Wallpapers</strong><small>Ultra-HD 4K gallery</small></span></a>
+          </div>
+        </div>
+
+        <!-- 8. What's New -->
+        <a href="/release-notes.php" class="nav-item-link" data-channel="new">What's New</a>
+      </div>
+
+      <div class="nav-right-actions">
+        <a class="button primary" href="https://host.beyondimagination.co.technology/" style="padding: 8px 14px; font-size: 13px; font-weight: 750;">🚀 Launch Cloud VPS</a>
+        <a class="button" href="#downloads" style="padding: 8px 14px; font-size: 13px;">Downloads ↓</a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
       </div>
     </nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer-backdrop" aria-hidden="true"></div>
+    <div class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+      <div class="mobile-drawer-head">
+        <strong style="letter-spacing: 0.05em; font-size: 14px;">BEYOND IMAGINATION</strong>
+        <button class="drawer-close" type="button" aria-label="Close navigation menu">✕</button>
+      </div>
+      <nav>
+        <a href="https://beyondimagination.co.technology/"><span class="nav-item-icon">🏠</span> Home</a>
+        <a href="https://host.beyondimagination.co.technology/"><span class="nav-item-icon">☁️</span> VPS Cloud Workstations</a>
+        <a href="/academy/"><span class="nav-item-icon">🎓</span> Beyond Academy</a>
+        <a href="/beyond-tv/"><span class="nav-item-icon">📺</span> Beyond TV</a>
+        <a href="/beyond-games/"><span class="nav-item-icon">🕹️</span> Beyond Games</a>
+        <a href="/ai/"><span class="nav-item-icon">⚡</span> Jaguar AI Platform</a>
+        <a href="#editions"><span class="nav-item-icon">💿</span> BIT OS Editions</a>
+        <a href="#downloads"><span class="nav-item-icon">📥</span> ISO & USB Downloads</a>
+        <a href="/beyond-market/"><span class="nav-item-icon">🛍️</span> Marketplace</a>
+        <a href="/release-notes.php"><span class="nav-item-icon">📰</span> What's New</a>
+      </nav>
+      <a class="button primary" href="https://host.beyondimagination.co.technology/" style="margin-top:auto;width:100%;text-align:center;">🚀 1-Click Launch Desktop</a>
+    </div>
     <main id="top">
       <section class="wrap hero">
         <div class="hero-copy">
@@ -1433,6 +1778,26 @@
         { threshold: 0.15 },
       );
       document.querySelectorAll(".reveal").forEach((x) => o.observe(x));
+
+      // Mobile Drawer Navigation
+      const menuToggle = document.querySelector(".menu-toggle");
+      const drawer = document.querySelector(".mobile-drawer");
+      const backdrop = document.querySelector(".mobile-drawer-backdrop");
+      const closeBtn = document.querySelector(".drawer-close");
+
+      function toggleDrawer(open) {
+        if (drawer && backdrop) {
+          drawer.classList.toggle("is-open", open);
+          backdrop.classList.toggle("is-open", open);
+          document.body.style.overflow = open ? "hidden" : "";
+        }
+      }
+      if (menuToggle) menuToggle.addEventListener("click", () => toggleDrawer(true));
+      if (closeBtn) closeBtn.addEventListener("click", () => toggleDrawer(false));
+      if (backdrop) backdrop.addEventListener("click", () => toggleDrawer(false));
+      document.querySelectorAll(".mobile-drawer a").forEach((a) => {
+        a.addEventListener("click", () => toggleDrawer(false));
+      });
     </script>
   </body>
 </html>
