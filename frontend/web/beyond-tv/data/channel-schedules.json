@@ -1036,85 +1036,85 @@
       "start": 0,
       "end": 2,
       "icon": "🇫🇷",
-      "title": "Cinéma Français Nocturne",
-      "lineup": "Classiques du cinéma francophone"
+      "title": "Français du Jour · Overnight Review",
+      "lineup": "Daily French of the day replay and pronunciation review"
     },
     {
       "start": 2,
       "end": 4,
       "icon": "🇫🇷",
-      "title": "Chansons et Poésie",
-      "lineup": "Grands poètes et musique française"
+      "title": "Poésie et Chansons de Paris",
+      "lineup": "Grands poètes, mélodies classiques et écoute douce"
     },
     {
       "start": 4,
       "end": 6,
       "icon": "🇫🇷",
-      "title": "Café de Paris Matinal",
-      "lineup": "Nouvelles culturelles et découvertes"
+      "title": "Café de Paris · Immersion Matinale",
+      "lineup": "Réveil en douceur et préparation linguistique"
     },
     {
       "start": 6,
       "end": 8,
       "icon": "🇫🇷",
-      "title": "Voyage en Francophonie",
-      "lineup": "Québec, Caraïbes, et Afrique"
+      "title": "Français du Jour · Morning Edition",
+      "lineup": "Today's French phrase of the day with audio pronunciation"
     },
     {
       "start": 8,
       "end": 10,
       "icon": "🇫🇷",
-      "title": "Leçons de Français Débutant",
-      "lineup": "Vocabulaire, expressions, et écoute"
+      "title": "Pronunciation Lab & Daily Vocabulary",
+      "lineup": "Phonétique, liaisons, et répétition guidée"
     },
     {
       "start": 10,
       "end": 12,
       "icon": "🇫🇷",
-      "title": "Gastronomie et Terroirs",
-      "lineup": "Secrets des grands chefs français"
+      "title": "Français du Jour · Midday Spotlight",
+      "lineup": "Everyday phrase, meaning, and cultural context"
     },
     {
       "start": 12,
       "end": 14,
       "icon": "🇫🇷",
-      "title": "Documentaires Découverte",
-      "lineup": "Châteaux de la Loire et patrimoine"
+      "title": "Voyage en Francophonie",
+      "lineup": "Caraïbes, Québec, Sénégal, et Polynésie"
     },
     {
       "start": 14,
       "end": 16,
       "icon": "🇫🇷",
-      "title": "Conversation et Grammaire",
-      "lineup": "Pratique immersive de la langue"
+      "title": "Beyond French · Conversation Lab",
+      "lineup": "Pratique immersive et dialogue du quotidien"
     },
     {
       "start": 16,
       "end": 18,
       "icon": "🇫🇷",
-      "title": "Arts et Musées de France",
-      "lineup": "Le Louvre et chefs-d'œuvre mondiaux"
+      "title": "Multilingual Bridge · Kreyòl & Patois",
+      "lineup": "Bridging French, Haitian Kreyòl, and Jamaican Patois"
     },
     {
       "start": 18,
       "end": 20,
       "icon": "🇫🇷",
-      "title": "Soirée Culturelle",
-      "lineup": "Grands débats littéraires et histoire"
+      "title": "Français du Jour · Evening Recap",
+      "lineup": "Today's phrase review and cultural context"
     },
     {
       "start": 20,
       "end": 22,
       "icon": "🇫🇷",
-      "title": "Concerts et Scènes Françaises",
-      "lineup": "Musique classique et moderne"
+      "title": "Soirée Culturelle & Francophone Music",
+      "lineup": "Musique, découvertes et atmosphère parisienne"
     },
     {
       "start": 22,
       "end": 24,
       "icon": "🇫🇷",
-      "title": "Nuit Parisienne",
-      "lineup": "Jazz et atmosphère des grands boulevards"
+      "title": "Nuit Parisienne · Accordion & Calm",
+      "lineup": "Ambiance calme pour la nuit et révision douce"
     }
   ],
   "beyond-health": [

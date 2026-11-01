@@ -452,6 +452,124 @@ if (in_array($slug, ['mrbeast-tv', 'daily-breath-torah', 'daily-breath-quran'], 
     }
     $channels[$slug] = ['name' => $dailyBreathName, 'items' => $items, 'embed' => ''];
 }
+
+if ($slug === 'beyond-french') {
+    $vancouverTz = new DateTimeZone('America/Vancouver');
+    $todayDate = (new DateTimeImmutable('now', $vancouverTz))->format('Y-m-d');
+
+    $lessonsFile = dirname(__DIR__, 2) . '/beyond-french/data/lessons.json';
+    $lessons = is_file($lessonsFile) ? json_decode((string)@file_get_contents($lessonsFile), true) : [];
+    if (!is_array($lessons)) {
+        $lessons = [];
+    }
+
+    $matchedLesson = null;
+    foreach ($lessons as $entry) {
+        if (($entry['date'] ?? '') === $todayDate) {
+            $matchedLesson = $entry;
+            break;
+        }
+    }
+    if (!$matchedLesson) {
+        foreach ($lessons as $entry) {
+            $d = (string)($entry['date'] ?? '');
+            if ($d !== '' && $d <= $todayDate) {
+                $matchedLesson = $entry;
+            }
+        }
+    }
+    if (!$matchedLesson && !empty($lessons)) {
+        $matchedLesson = $lessons[0];
+    }
+
+    $frenchPhrase = (string)($matchedLesson['french'] ?? 'Bonjour !');
+    $pronunciation = (string)($matchedLesson['french_pronunciation'] ?? '');
+    $englishMeaning = (string)($matchedLesson['english'] ?? 'Hello / Good morning.');
+    $cultureNote = (string)($matchedLesson['culture_note'] ?? 'Practice speaking and comprehension with Beyond French.');
+    $category = (string)($matchedLesson['category'] ?? 'Everyday French');
+
+    $bridges = [];
+    if (!empty($matchedLesson['patois'])) {
+        $bridges[] = $matchedLesson['patois'] . ' (JM)';
+    }
+    if (!empty($matchedLesson['kreyol'])) {
+        $bridges[] = $matchedLesson['kreyol'] . ' (HT)';
+    }
+    if (!empty($matchedLesson['spanish'])) {
+        $bridges[] = $matchedLesson['spanish'] . ' (ES)';
+    }
+    $bridgeText = $bridges ? ' · Bridge: ' . implode(' | ', $bridges) : '';
+
+    $audioUrl = (string)($matchedLesson['audio_url'] ?? '/beyond-french/assets/audio/music/french-accordion.mp3');
+    $localAudioPath = dirname(__DIR__, 2) . str_replace('/', DIRECTORY_SEPARATOR, $audioUrl);
+    if (!is_file($localAudioPath)) {
+        $audioUrl = '/beyond-french/assets/audio/music/french-accordion.mp3';
+    }
+
+    $tutorImage = '/beyond-french/assets/images/tutors/louis.jpg';
+
+    $items = [
+        [
+            'url' => $tutorImage,
+            'image_url' => $tutorImage,
+            'audio_url' => $audioUrl,
+            'type' => 'image',
+            'title' => 'Français du Jour · ' . $frenchPhrase,
+            'duration' => 240,
+            'creator' => 'Beyond French',
+            'license' => 'Original production',
+            'rights_url' => '/beyond-french/',
+            'format' => 'png_ambient',
+            'is_fallback' => true,
+            'verse_reference' => $frenchPhrase . ($pronunciation ? '  [' . $pronunciation . ']' : ''),
+            'verse_text' => $englishMeaning . $bridgeText,
+            'devotional_title' => 'Culture & Context · ' . $category,
+            'devotional_text' => $cultureNote,
+            'badge_label' => 'Français du Jour · French of the Day',
+            'tradition' => 'french',
+        ]
+    ];
+
+    $dated = array_filter($lessons, static fn($l) => !empty($l['date']) && $l['date'] <= $todayDate);
+    usort($dated, static fn($a, $b) => strcmp((string)($b['date'] ?? ''), (string)($a['date'] ?? '')));
+    $rotating = array_slice($dated, 1, 8);
+    $tutors = ['irie.jpg', 'jazzy.jpg', 'pablo.jpg', 'louis.jpg'];
+    foreach ($rotating as $i => $rot) {
+        $tPic = '/beyond-french/assets/images/tutors/' . $tutors[$i % count($tutors)];
+        $rAudio = (string)($rot['audio_url'] ?? '/beyond-french/assets/audio/music/french-accordion.mp3');
+        $localRAudio = dirname(__DIR__, 2) . str_replace('/', DIRECTORY_SEPARATOR, $rAudio);
+        if (!is_file($localRAudio)) {
+            $rAudio = '/beyond-french/assets/audio/music/french-accordion.mp3';
+        }
+        $rBridges = [];
+        if (!empty($rot['patois'])) $rBridges[] = $rot['patois'] . ' (JM)';
+        if (!empty($rot['kreyol'])) $rBridges[] = $rot['kreyol'] . ' (HT)';
+        if (!empty($rot['spanish'])) $rBridges[] = $rot['spanish'] . ' (ES)';
+        $rBridgeText = $rBridges ? ' · Bridge: ' . implode(' | ', $rBridges) : '';
+
+        $items[] = [
+            'url' => $tPic,
+            'image_url' => $tPic,
+            'audio_url' => $rAudio,
+            'type' => 'image',
+            'title' => 'Français du Jour · ' . (string)($rot['french'] ?? ''),
+            'duration' => 200,
+            'creator' => 'Beyond French',
+            'license' => 'Original production',
+            'rights_url' => '/beyond-french/',
+            'format' => 'png_ambient',
+            'is_fallback' => true,
+            'verse_reference' => (string)($rot['french'] ?? '') . (!empty($rot['french_pronunciation']) ? '  [' . $rot['french_pronunciation'] . ']' : ''),
+            'verse_text' => (string)($rot['english'] ?? '') . $rBridgeText,
+            'devotional_title' => 'Culture & Context · ' . (string)($rot['category'] ?? 'Everyday French'),
+            'devotional_text' => (string)($rot['culture_note'] ?? 'Daily French phrase'),
+            'badge_label' => 'Français du Jour · ' . (string)($rot['date'] ?? 'Daily French'),
+            'tradition' => 'french',
+        ];
+    }
+
+    $channels[$slug] = ['name' => 'French', 'items' => $items, 'embed' => ''];
+}
 $config=$channels[$slug];
 if ($slug === 'classic-cinema') {
     require_once dirname(__DIR__) . '/includes/movies-schedule.php';
