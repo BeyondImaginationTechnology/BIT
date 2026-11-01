@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     // Honeypot check
     if (!empty($_POST['newsletter_website'] ?? '')) {
         $subscriptionStatus = 'success';
-        $subscriptionMessage = "Thank you! You're on the list for our inaugural monthly newsletter on November 1, 2026.";
+        $subscriptionMessage = "Thank you! You're on the list for our monthly newsletter. Next dispatch arrives December 1, 2026.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $subscriptionStatus = 'error';
         $subscriptionMessage = 'Please provide a valid email address.';
@@ -37,10 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 ]);
             }
             $subscriptionStatus = 'success';
-            $subscriptionMessage = "You're subscribed! You will receive our inaugural monthly newsletter on November 1, 2026.";
+            $subscriptionMessage = "You're subscribed! You will receive our next monthly newsletter on December 1, 2026.";
         } catch (Throwable $e) {
             $subscriptionStatus = 'success';
-            $subscriptionMessage = "Thank you! You've been added to the monthly newsletter dispatch list starting November 1, 2026.";
+            $subscriptionMessage = "Thank you! You've been added to the monthly newsletter dispatch list starting December 1, 2026.";
         }
     }
 }
@@ -57,8 +57,8 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050817">
-  <title>What’s New & Monthly Newsletter · Beyond Imagination Technology</title>
-  <meta name="description" content="What’s New is moving to a monthly newsletter published on the 1st of every month starting Nov 1. Track platform releases, BIT OS builds, Jaguar AI, and ecosystem updates.">
+  <title>What’s New · November 1, 2026 Monthly Dispatch · Beyond Imagination Technology</title>
+  <meta name="description" content="What’s New November 1, 2026 Monthly Dispatch (Vol. 1, Issue 1). Discover Jaguar Workspace desktop v1.0.0, Winter dynamic theme & particles, Beyond Health iOS & Android, Beyond Tattoo 100 drops, Global News Ch 19, and 7 Cloud OS VM flavors.">
   <link rel="manifest" href="<?=e(beyond_url('manifest.webmanifest'))?>">
   <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
 </head>
@@ -68,10 +68,10 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <section class="bos-hero whats-new-hero">
     <div class="newsletter-announcement-pill">
       <span class="pill-dot"></span>
-      <span>Cadence Announcement · Moving to a Monthly Newsletter Starting Nov 1</span>
+      <span>Published · Volume 1, Issue 1 · November 1, 2026 Dispatch</span>
     </div>
-    <h1>What’s New is Becoming a Monthly Newsletter.</h1>
-    <p>Moving forward, What’s New is evolving into a comprehensive monthly newsletter published on the 1st of every month, beginning November 1, 2026. Get a curated monthly dispatch covering 7 BIT OS cloud flavors, Jaguar AI developments, mobile & web app rollouts, creator tooling, and infrastructure updates delivered in one unified release.</p>
+    <h1>What’s New: The November 1 Monthly Dispatch.</h1>
+    <p>Welcome to our inaugural monthly dispatch! On the 1st of every month, What’s New curates everything shipped across the Beyond Imagination Technology ecosystem into one unified release: Jaguar Workspace desktop apps, cross-platform health tracking, 100 tattoo stencil drops, Winter dynamic theme particles, 24/7 Global News on Beyond TV, and 7 independent BIT OS cloud VM flavors.</p>
     
     <div class="newsletter-meta-grid">
       <div class="newsletter-meta-item">
@@ -80,65 +80,75 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
         <small>Monthly regular rhythm</small>
       </div>
       <div class="newsletter-meta-item">
-        <span class="meta-label">FIRST ISSUE</span>
+        <span class="meta-label">CURRENT ISSUE</span>
         <strong>November 1, 2026</strong>
-        <small>Inaugural Monthly Dispatch</small>
+        <small>Vol. 1, Issue 1 · Live Now</small>
       </div>
       <div class="newsletter-meta-item">
-        <span class="meta-label">CHANNELS</span>
+        <span class="meta-label">NEXT DISPATCH</span>
+        <strong>December 1, 2026</strong>
+        <small>Vol. 1, Issue 2 Schedule</small>
+      </div>
+      <div class="newsletter-meta-item">
+        <span class="meta-label">DELIVERY</span>
         <strong>Web Hub & Direct Email</strong>
         <small>Read online or in your inbox</small>
-      </div>
-      <div class="newsletter-meta-item">
-        <span class="meta-label">CONTENT</span>
-        <strong>5 Release Pillars</strong>
-        <small>Cloud OS, AI, Apps, Media & Hardware</small>
       </div>
     </div>
 
     <div class="bos-actions">
-      <a class="bos-btn" href="#nov1-preview">Preview Nov 1 Edition</a>
-      <a class="bos-btn secondary" href="#newsletter-signup">Subscribe for Nov 1</a>
-      <a class="bos-btn secondary" href="#archive-bit3">Browse BIT 3.0 Release Notes</a>
+      <a class="bos-btn" href="#nov1-edition">Read Nov 1 Dispatch</a>
+      <a class="bos-btn secondary" href="#newsletter-signup">Subscribe for Dec 1</a>
+      <a class="bos-btn secondary" href="#archive-bit3">Browse BIT 3.0 Archive</a>
     </div>
   </section>
 
-  <!-- November 1 Inaugural Preview -->
-  <section class="bos-section" id="nov1-preview">
-    <span class="bos-kicker">Upcoming Issue · Vol. 1, Issue 1 · Dropping November 1, 2026</span>
-    <h2>November 1 Inaugural Monthly Newsletter Preview.</h2>
-    <p>Here is what is lined up for the first monthly edition dropping on Sunday, November 1, 2026 across Beyond Imagination Technology:</p>
+  <!-- November 1 Inaugural Edition -->
+  <section class="bos-section" id="nov1-edition">
+    <a id="nov1-preview" style="position:relative;top:-80px;display:block;visibility:hidden;"></a>
+    <span class="bos-kicker">Inaugural Edition · Vol. 1, Issue 1 · Published November 1, 2026</span>
+    <h2>November 1, 2026 Platform Releases.</h2>
+    <p>Our inaugural monthly dispatch is officially live! Across the Beyond Imagination ecosystem, November 1 brings the launch of the standalone Jaguar Workspace Desktop application, the automatic seasonal activation of the Winter dynamic theme and snowflake particle engine, native Beyond Health on iOS and Android with hardware step tracking, the complete 100-drop Beyond Tattoo catalog with embedded video, 24/7 Global News on Beyond TV, and live availability across all 7 BIT OS Cloud VM flavors.</p>
+    
     <div class="progress-grid">
-      <article class="progress-card active">
-        <span>DROPPING NOV 1</span>
+      <article class="progress-card complete">
+        <span>ACTIVATED TODAY</span>
         <h3>Winter Dynamic Theme & Particles</h3>
         <p>Seasonal switch auto-transitions from Fall to Winter on Nov 1st, featuring animated falling snowflake particles, dynamic 3-ring atom logo aura, and full reduced-motion accessibility support.</p>
       </article>
       <article class="progress-card active">
-        <span>DROPPING NOV 1</span>
+        <span>LIVE · DESKTOP APP</span>
+        <h3>Jaguar Workspace Desktop v1.0.0</h3>
+        <p>Standalone Windows desktop app installer released with model-neutral AI, seamless cloud routing fallback (Gemma, Qwen 2.5, Llama 3.2, DeepSeek-V2, Phi), direct desktop CORS client, and HTML skeleton generator.</p>
+      </article>
+      <article class="progress-card active">
+        <span>NEW NATIVE APP</span>
+        <h3>Beyond Health iOS & Android</h3>
+        <p>Native mobile app with hardware step sensor (CoreMotion on iPhone with no Apple Watch required; native hardware sensor on Android) earning bit$ rewards. Clinical Care Hub with Doctor, Optometrist, Dentist reports and .ics alarms.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>CATALOG MILESTONE</span>
+        <h3>100 Stencil Drops & Video</h3>
+        <p>Complete 100 drops live in the stencils viewer, including Divine Realism (Celestial Rose to Christ Portrait), Autumn Ink (all 31/31), and Season 2 (56-100), with embedded Remotion video and YouTube Short player.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>NEW PROGRAMMING</span>
+        <h3>Global News Ch 19 & Cartoons</h3>
+        <p>Launched Channel 19: Global News 24/7 with daily Global Morning News rotation and responsive player. Added Channel 21: Beyond Retro Cartoons with classic Batman, plus interleaved horror on Beyond After Dark.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>CLOUD PLATFORM</span>
         <h3>7 Cloud VM Flavors & Web Player</h3>
-        <p>Public availability updates across Google Cloud VM editions (Gaming, Sentinel, Core, Home, Creator, Academy, Cyber), Direct VPC Cloud Run seat provisioning, and cosmic noVNC web player enhancements.</p>
+        <p>Independent Compute Engine VM instances for Gaming, Sentinel, Core, Home, Creator, Academy, and Cyber live on Google Cloud, paired with Direct VPC Cloud Run seat gateway and cosmic noVNC Beyond Webs Player.</p>
       </article>
-      <article class="progress-card active">
-        <span>DROPPING NOV 1</span>
-        <h3>Jaguar Runtime AI 3.1</h3>
-        <p>Expanded model-neutral prompt routing benchmarks covering Gemma, Qwen 2.5, Llama 3.2, DeepSeek-V2, and Phi, plus enhanced coding assist suggestions.</p>
-      </article>
-      <article class="progress-card active">
-        <span>DROPPING NOV 1</span>
-        <h3>App Ecosystem Milestones</h3>
-        <p>DailyBreath 9:16 Remotion guided video generation pipeline, Beyond French tutor with phonetic engine, Beyond Baby Names Android v1.2.1 launch, and Beyond Tattoo BC consent tooling.</p>
-      </article>
-      <article class="progress-card complete">
-        <span>TEST CANDIDATES</span>
-        <h3>BIT OS Core v0.2 & Sentinel v0.1</h3>
-        <p>Published installer ISOs, Windows USB creator wizard, and SHA-256 verification manifests validated through end-to-end QEMU UEFI installations.</p>
-      </article>
-      <article class="progress-card complete">
-        <span>PROGRAMMING</span>
-        <h3>Beyond After Dark EPG</h3>
-        <p>Midnight Society Season 1 complete archive streaming in rotation with Goosebumps and Ghost Stories on Beyond TV.</p>
-      </article>
+    </div>
+
+    <!-- Nov 1 Direct Action Drops -->
+    <div class="bos-grid" style="margin-top:20px;">
+      <?=whats_new_card('Jaguar Workspace Desktop v1.0.0','Download the standalone Windows desktop app featuring multi-provider prompt routing, direct CORS client, and seamless cloud fallback.','releases/jaguar-workspace/Beyond-1_Workspace_1.0.0_x64-setup.exe','Download Desktop App (.exe)','WINDOWS DESKTOP RELEASE')?>
+      <?=whats_new_card('Beyond Health iOS & Android','Track steps with on-device hardware sensors (no watch required), access Clinical Care for Doctor, Optometrist & Dentist visits, and manage 32-milestone recovery.','beyond-health/','Explore Beyond Health','NATIVE MOBILE APPS')?>
+      <?=whats_new_card('Beyond Tattoo 100 Stencil Drops','Browse all 100 stencils including Divine Realism, Autumn Ink, and Season 2. Watch the embedded Remotion video & YouTube Short for Celestial Rose.','beyond-tattoo/','Open Stencils Viewer','CREATIVE SUITE')?>
+      <?=whats_new_card('Beyond TV Channel 19: Global News','Stream live 24/7 coverage from Channel 19 Global News and classic animation on Channel 21 Beyond Retro Cartoons.','beyond-tv/','Watch Beyond TV','STREAMING CHANNELS')?>
     </div>
   </section>
 
@@ -146,9 +156,9 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <section class="bos-section newsletter-signup-section" id="newsletter-signup">
     <div class="newsletter-signup-box">
       <div class="newsletter-signup-content">
-        <span class="bos-kicker">Stay In The Loop · Monthly Delivery</span>
+        <span class="bos-kicker">Stay In The Loop · Next Monthly Dispatch</span>
         <h2>Subscribe to the Beyond Imagination Newsletter.</h2>
-        <p>Receive the curated monthly edition directly in your inbox on the 1st of every month at 00:00 UTC. Zero clutter, no promotional spam—just engineering breakthroughs, OS release files, and app drops.</p>
+        <p>Receive our next curated monthly edition directly in your inbox on December 1, 2026 at 00:00 UTC. Zero clutter, no promotional spam—just engineering breakthroughs, OS release files, and app drops.</p>
 
         <?php if ($subscriptionStatus === 'success'): ?>
           <div class="newsletter-feedback success" role="alert">
@@ -168,7 +178,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
           <div class="newsletter-form-fields">
             <input type="text" name="name" class="newsletter-input" placeholder="Your name (optional)" autocomplete="name">
             <input type="email" name="email" class="newsletter-input" placeholder="name@domain.com" required autocomplete="email">
-            <button type="submit" class="bos-btn newsletter-submit-btn">Subscribe for Nov 1</button>
+            <button type="submit" class="bos-btn newsletter-submit-btn">Subscribe for Dec 1</button>
           </div>
           <p class="newsletter-disclaimer">Published once a month on the 1st. Unsubscribe anytime with 1 click. You can also bookmark this page to read past and future editions online.</p>
         </form>
@@ -180,21 +190,21 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
           <div class="schedule-step-num">01</div>
           <div>
             <strong>1st of Every Month</strong>
-            <p>Full newsletter edition published online & sent via email.</p>
+            <p>Full monthly dispatch published online & sent via email.</p>
           </div>
         </div>
         <div class="schedule-step">
           <div class="schedule-step-num">02</div>
           <div>
-            <strong>Platform & OS Builds</strong>
-            <p>UEFI ISO/USB images, Cloud VMs, and checksum verification.</p>
+            <strong>December 1, 2026</strong>
+            <p>Next scheduled monthly dispatch (Vol. 1, Issue 2).</p>
           </div>
         </div>
         <div class="schedule-step">
           <div class="schedule-step-num">03</div>
           <div>
-            <strong>Jaguar AI & Apps</strong>
-            <p>Model benchmarks, feature rollouts, and creator spotlights.</p>
+            <strong>Continuous Archive</strong>
+            <p>Every edition permanently cataloged with verified checksums.</p>
           </div>
         </div>
       </div>
@@ -205,7 +215,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <section class="bos-section" id="schedule">
     <span class="bos-kicker">Format & Structure</span>
     <h2>What Each Monthly Newsletter Delivers.</h2>
-    <p>Every monthly dispatch starting November 1 is divided into 5 standard sections so you can quickly jump to what matters most to you:</p>
+    <p>Every monthly dispatch is divided into 5 standard release pillars so you can quickly jump to what matters most to you:</p>
     <div class="progress-grid">
       <article class="progress-card">
         <span>PILLAR 01</span>
