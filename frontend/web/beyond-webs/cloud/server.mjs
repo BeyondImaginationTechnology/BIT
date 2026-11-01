@@ -490,7 +490,12 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://gateway.local');
   try {
     if (req.method === 'GET' && url.pathname === '/_health') return json(res, 200, { ok: true });
-    if (req.method === 'POST' && url.pathname === '/auth/exchange') return await exchangeTicket(req, res);
+    if (url.pathname === '/auth/exchange') {
+      if (req.method === 'POST') return await exchangeTicket(req, res);
+      res.writeHead(302, { location: appOrigin || 'https://host.beyondimagination.co.technology' });
+      res.end();
+      return;
+    }
     if (serviceMode === 'gateway' && url.pathname.startsWith('/internal/')) return json(res, 404, { error: 'Not found.' });
     if (serviceMode !== 'gateway' && ['/internal/provision', '/internal/resume', '/internal/stop', '/internal/delete'].includes(url.pathname) && req.method === 'POST') {
       const body = await readBody(req);
