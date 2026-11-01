@@ -37,6 +37,7 @@ $channelPanelArt = [
     'redbull-tv' => ['channel-backgrounds-sprite-v2.webp', '66.666% 100%'],
     'beyond-mystery' => ['channel-backgrounds-sprite-v2.webp', '0% 100%'],
     'beyond-retro-cartoons' => ['channel-backgrounds-sprite-v2.webp', '33.333% 0%'],
+    'global-news' => ['channel-backgrounds-sprite-v2.webp', '0% 0%'],
 ];
 $classic = null; $cartoons = null; $afterDark = null;
 foreach ($channels as $channel) {

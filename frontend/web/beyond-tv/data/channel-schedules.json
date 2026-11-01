@@ -1632,5 +1632,91 @@
       "title": "Ayat al-Kursi & Night Protection",
       "lineup": "Surah Al-Baqarah tranquil conclusion"
     }
+  ],
+  "global-news": [
+    {
+      "start": 0,
+      "end": 2,
+      "icon": "📰",
+      "title": "Global National Late Edition",
+      "lineup": "Top Canadian & international stories"
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "icon": "📰",
+      "title": "Global News Overnight",
+      "lineup": "Continuous breaking news wheel"
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "icon": "🌅",
+      "title": "Global News Early Edition",
+      "lineup": "First look at morning headlines & markets"
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "icon": "☕",
+      "title": "Global News Morning",
+      "lineup": "Live morning broadcast, local news & traffic"
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "icon": "☕",
+      "title": "Global News Morning (Extended)",
+      "lineup": "Regional weather, deep dives & culture"
+    },
+    {
+      "start": 10,
+      "end": 12,
+      "icon": "📰",
+      "title": "Global News Midday",
+      "lineup": "National updates, interviews & features"
+    },
+    {
+      "start": 12,
+      "end": 14,
+      "icon": "📰",
+      "title": "Global News at Noon",
+      "lineup": "Live midday broadcast across Canada"
+    },
+    {
+      "start": 14,
+      "end": 16,
+      "icon": "🔍",
+      "title": "The New Reality & Focus",
+      "lineup": "Investigative reports & special investigations"
+    },
+    {
+      "start": 16,
+      "end": 18,
+      "icon": "🌆",
+      "title": "Global News Early Evening",
+      "lineup": "First evening edition & rush hour recap"
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "icon": "📺",
+      "title": "Global National with Dawna Friesen",
+      "lineup": "Canada’s flagship national evening newscast"
+    },
+    {
+      "start": 20,
+      "end": 22,
+      "icon": "🏙️",
+      "title": "Global News at 10",
+      "lineup": "Local & regional evening wrap-up"
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "icon": "🌙",
+      "title": "Global News at 11",
+      "lineup": "Late night summary, sports & tomorrow’s forecast"
+    }
   ]
 }
