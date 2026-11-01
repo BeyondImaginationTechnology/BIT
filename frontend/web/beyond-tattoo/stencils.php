@@ -82,8 +82,8 @@ $filterDifficulty = mb_substr(strtolower(trim((string)($_GET['difficulty'] ?? ''
 $filterCollection = mb_substr(strtolower(trim((string)($_GET['collection'] ?? ''))), 0, 80);
 $filterFrom = trim((string)($_GET['from'] ?? ''));
 $filterTo = trim((string)($_GET['to'] ?? ''));
-$sort = strtolower(trim((string)($_GET['sort'] ?? 'newest')));
-if (!in_array($sort, ['newest', 'oldest', 'title'], true)) $sort = 'newest';
+$sort = strtolower(trim((string)($_GET['sort'] ?? 'oldest')));
+if (!in_array($sort, ['newest', 'oldest', 'title'], true)) $sort = 'oldest';
 if (!isset($categoryOptions[$activeCategory])) {
     $activeCategory = '';
 }
@@ -190,7 +190,7 @@ foreach ($collections as $collectionSlug => $collection) {
       <label>Collection<select name="collection"><option value="">All collections</option><?php foreach ($collections as $collectionOption): ?><option value="<?= e(strtolower($collectionOption['name'])) ?>" <?= $filterCollection === strtolower($collectionOption['name']) ? 'selected' : '' ?>><?= e($collectionOption['name']) ?></option><?php endforeach; ?></select></label>
       <button class="bt-outline-button" type="submit">Apply filters</button><a href="stencils.php">Clear</a>
     </div></details>
-    <label class="bt-library-sort" title="Sort library"><span aria-hidden="true">↕</span><span class="sr-only">Sort library</span><select name="sort" onchange="this.form.submit()"><option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest</option><option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>>Oldest</option><option value="title" <?= $sort === 'title' ? 'selected' : '' ?>>A–Z</option></select></label>
+    <label class="bt-library-sort" title="Sort library"><span aria-hidden="true">↕</span><span class="sr-only">Sort library</span><select name="sort" onchange="this.form.submit()"><option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>>Release order</option><option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest</option><option value="title" <?= $sort === 'title' ? 'selected' : '' ?>>A–Z</option></select></label>
   </form>
   <div class="bt-category-results"><strong><?= e((string)$seasonTotal) ?> Season 1 &amp; 2 Stencil Designs</strong><span><?= e((string)$availableCount) ?> verified print packages · <?= e((string)$visibleCount) ?> matching this view</span></div>
 
@@ -245,6 +245,7 @@ foreach ($collections as $collectionSlug => $collection) {
       data-stencil-lore="<?= is_file(__DIR__ . '/' . $assets['lore']) ? e($assets['lore']) : '' ?>"
       data-stencil-style="<?= is_file(__DIR__ . '/' . $assets['style']) ? e($assets['style']) : '' ?>"
       data-stencil-violet-trace="<?= is_file(__DIR__ . '/' . $assets['violet_trace']) ? e($assets['violet_trace']) : '' ?>"
+      data-stencil-youtube="<?= e((string)($assets['metadata']['youtube_shorts_url'] ?? ($assets['metadata']['youtube_url'] ?? ''))) ?>"
       data-stencil-zip="api/stencil-download.php?type=package&amp;id=<?= e(bt_stencil_asset_slug($item[0]) . '-' . $item[1]) ?>"
     <?php endif; ?>
   >
@@ -286,6 +287,7 @@ foreach ($collections as $collectionSlug => $collection) {
       <div class="bt-stencil-viewer-actions">
         <button class="bt-glow-button" type="button" data-stencil-viewer-print hidden>⌘ Print stencil</button>
         <a class="bt-glow-button" href="#" download data-stencil-viewer-zip hidden>↓ Download all assets .ZIP</a>
+        <a class="bt-glow-button" href="#" target="_blank" rel="noopener" data-stencil-viewer-youtube hidden>▶ Watch on YouTube</a>
         <a class="bt-glow-button" href="#" target="_blank" rel="noopener" data-stencil-viewer-play hidden>▶ Play in Tattoo Master</a>
         <a class="bt-outline-button" href="stencil-editor.php" data-stencil-viewer-edit>✎ Edit</a>
         <button class="bt-outline-button" type="button" data-stencil-viewer-share>↗ Share</button>
@@ -311,6 +313,7 @@ foreach ($collections as $collectionSlug => $collection) {
   const next = viewer.querySelector('[data-stencil-carousel-next]');
   const print = viewer.querySelector('[data-stencil-viewer-print]');
   const zipDownload = viewer.querySelector('[data-stencil-viewer-zip]');
+  const youtubeLink = viewer.querySelector('[data-stencil-viewer-youtube]');
   const play = viewer.querySelector('[data-stencil-viewer-play]');
   const edit = viewer.querySelector('[data-stencil-viewer-edit]');
   const share = viewer.querySelector('[data-stencil-viewer-share]');
@@ -365,6 +368,7 @@ foreach ($collections as $collectionSlug => $collection) {
     print.dataset.stencilUrl = card.dataset.stencilOutline || card.dataset.stencilDownload || card.dataset.stencilPdf || '';
     print.hidden = !print.dataset.stencilUrl;
     setLink(zipDownload, card.dataset.stencilZip || '');
+    setLink(youtubeLink, card.dataset.stencilYoutube || '');
     const playAsset = card.dataset.stencilOutline || card.dataset.stencilDownload || card.dataset.stencilPreview || '';
     if (playAsset) {
       const masterUrl = new URL('../beyond-games/tattoo-master.php', window.location.href);
