@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="beyond_background">#0d1212</color>
+    <color name="beyond_panel">#1a2221</color>
+    <color name="beyond_panel_soft">#253130</color>
+    <color name="beyond_teal">#29c2ad</color>
+    <color name="beyond_lavender">#a98af5</color>
+    <color name="beyond_gold">#f2b347</color>
+    <color name="beyond_sky">#5ca8f5</color>
+    <color name="beyond_rose">#f05c7a</color>
+    <color name="beyond_ink">#f0f7f5</color>
+    <color name="beyond_muted">#8ba29d</color>
+    <color name="white">#ffffff</color>
+</resources>

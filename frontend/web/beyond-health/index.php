@@ -2582,6 +2582,10 @@ function generateClinicalDossierText(curMember) {
 window.copyClinicalDossier = function() {
   const curMember = appState.members.find(m => m.id === appState.selectedMemberID) || appState.members[0];
   const text = generateClinicalDossierText(curMember);
+  if (window.BeyondHealthAndroid && typeof window.BeyondHealthAndroid.copyToClipboard === 'function') {
+    window.BeyondHealthAndroid.copyToClipboard(text);
+    return;
+  }
   navigator.clipboard.writeText(text).then(() => {
     showToast('📋 Clinical Dossier copied to clipboard!');
   }).catch(() => {
@@ -2596,6 +2600,10 @@ window.printClinicalDossier = function() {
 window.downloadClinicalDossier = function() {
   const curMember = appState.members.find(m => m.id === appState.selectedMemberID) || appState.members[0];
   const text = generateClinicalDossierText(curMember);
+  if (window.BeyondHealthAndroid && typeof window.BeyondHealthAndroid.shareClinicalDossier === 'function') {
+    window.BeyondHealthAndroid.shareClinicalDossier(text);
+    return;
+  }
   const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

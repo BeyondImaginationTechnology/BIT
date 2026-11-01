@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Beyond Health</string>
+    <string name="error_title">Connection Required</string>
+    <string name="error_message">Unable to connect to Beyond Health. Check your internet connection and try again.</string>
+    <string name="retry">Retry</string>
+</resources>
