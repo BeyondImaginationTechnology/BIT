@@ -6,7 +6,7 @@ import { AISidebar } from './components/AISidebar';
 import { TerminalPanel } from './components/TerminalPanel';
 import { StatusBar } from './components/StatusBar';
 import { SaveAsModal } from './components/SaveAsModal';
-import { FileNode, EditorTab, ContextFile, getLanguageFromPath } from './types/workspace';
+import { FileNode, EditorTab, ContextFile, getLanguageFromPath, HTML5_SKELETON } from './types/workspace';
 import {
   pickFolderDialog,
   readDirectoryTree,
@@ -72,7 +72,7 @@ export const App: React.FC = () => {
   const [fileTree, setFileTree] = useState<FileNode[]>([]);
   const [tabs, setTabs] = useState<EditorTab[]>([]);
   const [activeTabId, setActiveTabId] = useState<string | undefined>(undefined);
-  const [isTerminalOpen, setIsTerminalOpen] = useState<boolean>(true);
+  const [isTerminalOpen, setIsTerminalOpen] = useState<boolean>(false);
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState<boolean>(true);
   const [cursorPos, setCursorPos] = useState({ line: 1, column: 1 });
   const [isSaveAsOpen, setIsSaveAsOpen] = useState<boolean>(false);
@@ -88,26 +88,18 @@ export const App: React.FC = () => {
         setCurrentFolder(savedFolder);
         const realTree = await readDirectoryTree(savedFolder);
         setFileTree(realTree && realTree.length > 0 ? realTree : []);
+        if (realTree && realTree.length > 0) {
+          const firstFile = findFirstFile(realTree);
+          if (firstFile) {
+            handleOpenFile(firstFile);
+          }
+        }
       } else {
         setCurrentFolder('');
         setFileTree([]);
+        setTabs([]);
+        setActiveTabId(undefined);
       }
-
-      const overviewTab: EditorTab = {
-        id: 'overview-tab',
-        path: 'overview://runtime',
-        name: 'Jaguar Adapter ⚡',
-        content: '',
-        savedContent: '',
-        language: 'plaintext',
-        isDirty: false,
-        cursorLine: 1,
-        cursorColumn: 1,
-        isOverview: true,
-      };
-
-      setTabs([overviewTab]);
-      setActiveTabId(overviewTab.id);
     }
 
     initWorkspace();
@@ -143,39 +135,44 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleOpenOverview = () => {
-    const existingOverview = tabs.find((t) => t.isOverview);
-    if (existingOverview) {
-      setActiveTabId(existingOverview.id);
-      return;
+  const handleNewHtmlSkeleton = async () => {
+    const baseFolder = currentFolder;
+    const existingHtml = tabs.filter((t) => t.name.toLowerCase().endsWith('.html')).length;
+    const fileName = existingHtml === 0 ? 'index.html' : `page-${existingHtml + 1}.html`;
+    const fullPath = baseFolder ? `${baseFolder}\\${fileName}` : fileName;
+
+    try {
+      if (currentFolder) {
+        await writeTextFile(fullPath, HTML5_SKELETON);
+      }
+    } catch {
+      // In-memory tab allowed
     }
 
-    const overviewTab: EditorTab = {
-      id: 'overview-tab',
-      path: 'overview://runtime',
-      name: 'Jaguar Adapter ⚡',
-      content: '',
-      savedContent: '',
-      language: 'plaintext',
-      isDirty: false,
-      cursorLine: 1,
-      cursorColumn: 1,
-      isOverview: true,
+    const newNode: FileNode = {
+      id: `file-${Date.now()}`,
+      name: fileName,
+      path: fullPath,
+      isFolder: false,
+      extension: '.html',
+      content: HTML5_SKELETON,
     };
 
-    setTabs((prev) => [overviewTab, ...prev]);
-    setActiveTabId(overviewTab.id);
-  };
+    setFileTree((prev) => [...prev, newNode]);
+    const newTab: EditorTab = {
+      id: Date.now().toString(),
+      path: fullPath,
+      name: fileName,
+      content: HTML5_SKELETON,
+      savedContent: currentFolder ? HTML5_SKELETON : '',
+      language: 'html',
+      isDirty: !currentFolder,
+      cursorLine: 1,
+      cursorColumn: 1,
+    };
 
-  const handleStartCoding = () => {
-    if (fileTree.length > 0) {
-      const firstFile = findFirstFile(fileTree);
-      if (firstFile) {
-        handleOpenFile(firstFile);
-        return;
-      }
-    }
-    handleOpenFolder();
+    setTabs((prev) => [...prev, newTab]);
+    setActiveTabId(newTab.id);
   };
 
   const handleOpenFile = async (file: FileNode) => {
@@ -212,13 +209,20 @@ export const App: React.FC = () => {
     setActiveTabId(newTab.id);
   };
 
-  const handleCreateNewFile = async (fileNameInput?: string) => {
+  const handleCreateNewFile = async (fileNameInput?: string, initialTemplate?: string) => {
     const baseFolder = currentFolder;
-    const count = tabs.filter((t) => !t.isOverview).length + 1;
+    const count = tabs.length + 1;
     const cleanName = (fileNameInput || `untitled-${count}.ts`).trim();
     const fullPath = baseFolder ? `${baseFolder}\\${cleanName}` : cleanName;
 
-    const initialContent = `// ${cleanName} — Created in Beyond-1 Workspace\n`;
+    const isHtml = cleanName.toLowerCase().endsWith('.html') || cleanName.toLowerCase().endsWith('.htm');
+    const initialContent =
+      initialTemplate !== undefined
+        ? initialTemplate
+        : isHtml
+        ? HTML5_SKELETON
+        : `// ${cleanName} — Created in Beyond-1 Workspace\n`;
+
     try {
       if (currentFolder) {
         await writeTextFile(fullPath, initialContent);
@@ -242,9 +246,9 @@ export const App: React.FC = () => {
       path: fullPath,
       name: cleanName,
       content: initialContent,
-      savedContent: initialContent,
+      savedContent: currentFolder ? initialContent : '',
       language: getLanguageFromPath(fullPath),
-      isDirty: false,
+      isDirty: !currentFolder,
       cursorLine: 1,
       cursorColumn: 1,
     };
@@ -488,10 +492,10 @@ export const App: React.FC = () => {
         currentFolder={currentFolder}
         onOpenFolder={handleOpenFolder}
         onNewFile={() => handleCreateNewFile()}
+        onNewHtmlSkeleton={handleNewHtmlSkeleton}
         onSaveCurrentFile={handleSaveCurrentFile}
         onSaveAsCurrentFile={handleSaveAsCurrentFile}
-        onOpenOverview={handleOpenOverview}
-        hasActiveFile={!!activeTab && !activeTab.isOverview}
+        hasActiveFile={!!activeTab}
         isDirty={!!activeTab?.isDirty}
         isTerminalOpen={isTerminalOpen}
         onToggleTerminal={() => setIsTerminalOpen(!isTerminalOpen)}
@@ -519,7 +523,9 @@ export const App: React.FC = () => {
             onCloseTab={handleCloseTab}
             onChangeContent={handleChangeContent}
             onCursorChange={(line, col) => setCursorPos({ line, column: col })}
-            onStartCoding={handleStartCoding}
+            onOpenFolder={handleOpenFolder}
+            onNewFile={() => handleCreateNewFile()}
+            onNewHtmlSkeleton={handleNewHtmlSkeleton}
           />
 
           <TerminalPanel

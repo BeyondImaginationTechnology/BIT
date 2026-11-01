@@ -6,7 +6,6 @@ import {
   Sparkles,
   FileCode2,
   Cpu,
-  ShieldCheck,
   Key,
   Globe,
   Plus,
@@ -42,27 +41,39 @@ interface AISidebarProps {
 
 export const FREE_LLM_MODELS: JaguarModelMeta[] = [
   {
-    id: 'jaguar-runtime-local',
-    vendor: 'Beyond-1 / GGOG',
+    id: 'jaguar-runtime-cloud',
+    vendor: 'Beyond-1',
     provider: 'Jaguar Runtime',
     modelFamily: 'Jaguar',
-    modelName: 'Beyond-1: Jaguar Local Runtime (:8088)',
-    version: '0.5.1',
-    size: 'Llama 3.1 8B + LoRA',
-    license: 'Beyond-1 Runtime',
-    capability: '100% Local GPU (:8088)',
+    modelName: 'Beyond-1 Cloud Runtime',
+    version: '0.5.2',
+    size: 'Cloud Direct',
+    license: 'Beyond-1 Terms',
+    capability: 'Beyond-1 Cloud / Instant',
+    status: 'Ready',
+  },
+  {
+    id: 'jaguar-offline-assistant',
+    vendor: 'Beyond-1',
+    provider: 'Jaguar Offline Engine',
+    modelFamily: 'Jaguar',
+    modelName: 'Beyond-1 Offline Assistant',
+    version: '0.5.2',
+    size: 'Zero Latency',
+    license: 'Beyond-1 Terms',
+    capability: '100% Offline / Zero Network',
     status: 'Local',
   },
   {
-    id: 'jaguar-runtime-cloud',
-    vendor: 'Beyond-1 / GGOG',
-    provider: 'Jaguar Runtime',
-    modelFamily: 'Jaguar',
-    modelName: 'Beyond-1: Jaguar Cloud Runtime',
-    version: '0.5.1',
-    size: 'Managed Runtime',
-    license: 'Beyond-1 Terms',
-    capability: 'Beyond-1 Cloud / Local',
+    id: 'gemini-2.0-flash',
+    vendor: 'Google',
+    provider: 'Gemini Cloud API',
+    modelFamily: 'Gemini',
+    modelName: 'Gemini 2.0 Flash',
+    version: '2.0.0',
+    size: 'Ultra-Fast API',
+    license: 'Google AI Terms',
+    capability: 'Cloud / API Key',
     status: 'Ready',
   },
   {
@@ -70,7 +81,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'Google',
     provider: 'Gemini Cloud API',
     modelFamily: 'Gemini',
-    modelName: 'Google Gemini 1.5 Flash (Free Tier)',
+    modelName: 'Gemini 1.5 Flash',
     version: '1.5.0',
     size: 'Fast API',
     license: 'Google AI Terms',
@@ -82,7 +93,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'DeepSeek',
     provider: 'Cloud',
     modelFamily: 'DeepSeek',
-    modelName: 'OpenRouter: DeepSeek R1 (:free)',
+    modelName: 'DeepSeek R1',
     version: '1.0.0',
     size: 'Reasoning',
     license: 'MIT',
@@ -94,7 +105,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'Meta',
     provider: 'Cloud',
     modelFamily: 'Llama',
-    modelName: 'OpenRouter: Llama 3.3 70B (:free)',
+    modelName: 'Meta Llama 3.3 70B',
     version: '3.3.0',
     size: '70B',
     license: 'Meta Llama 3.3',
@@ -106,7 +117,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'Alibaba',
     provider: 'Cloud',
     modelFamily: 'Qwen',
-    modelName: 'OpenRouter: Qwen 2.5 Coder 32B (:free)',
+    modelName: 'Qwen 2.5 Coder 32B',
     version: '2.5.0',
     size: '32B',
     license: 'Apache 2.0',
@@ -118,7 +129,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'GroqCloud',
     provider: 'Cloud',
     modelFamily: 'Llama',
-    modelName: 'GroqCloud: Llama 3.3 70B (High-Speed)',
+    modelName: 'Groq Llama 3.3',
     version: '3.3.0',
     size: '70B Ultra-Fast',
     license: 'Meta Llama 3.3',
@@ -130,7 +141,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'GroqCloud',
     provider: 'Cloud',
     modelFamily: 'DeepSeek',
-    modelName: 'GroqCloud: DeepSeek R1 Distill 70B',
+    modelName: 'Groq DeepSeek R1',
     version: '1.0.0',
     size: '70B Reasoning',
     license: 'MIT',
@@ -142,7 +153,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'Mistral AI',
     provider: 'Cloud',
     modelFamily: 'Phi',
-    modelName: 'Mistral AI: Mistral Small 3 (Free Tier)',
+    modelName: 'Mistral Small 3',
     version: '3.0.0',
     size: '24B',
     license: 'Apache 2.0',
@@ -154,7 +165,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'Nvidia NIM',
     provider: 'Cloud',
     modelFamily: 'Llama',
-    modelName: 'Nvidia NIM: Llama 3.1 70B (Accelerated)',
+    modelName: 'Nvidia Llama 3.1 70B',
     version: '3.1.0',
     size: '70B GPU',
     license: 'Nvidia License',
@@ -166,9 +177,9 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'Meta',
     provider: 'Ollama Local',
     modelFamily: 'Llama',
-    modelName: 'Ollama Local: Llama 3.1 8B (On-Device)',
+    modelName: 'Ollama Local (Llama 3.1)',
     version: '3.1.0',
-    size: '8B (4.7 GB)',
+    size: '8B',
     license: 'Meta Llama 3.1',
     capability: '100% Local On-Device',
     status: 'Local',
@@ -178,9 +189,9 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'Google',
     provider: 'Ollama Local',
     modelFamily: 'Gemma',
-    modelName: 'Ollama Local: Gemma 2 2B (On-Device)',
+    modelName: 'Ollama Local (Gemma 2)',
     version: '2.0.0',
-    size: '2B (1.6 GB)',
+    size: '2B',
     license: 'Gemma Terms of Use',
     capability: '100% Local On-Device',
     status: 'Local',
@@ -190,12 +201,24 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'LM Studio',
     provider: 'LM Studio Server',
     modelFamily: 'OpenAI Format',
-    modelName: 'LM Studio Local Server (http://localhost:1234)',
+    modelName: 'LM Studio Local Server',
     version: '1.0.0',
     size: 'Custom Local',
     license: 'Local',
     capability: 'Local Server',
     status: 'Ready',
+  },
+  {
+    id: 'jaguar-runtime-local',
+    vendor: 'Beyond-1',
+    provider: 'Jaguar Runtime',
+    modelFamily: 'Jaguar',
+    modelName: 'Jaguar Local (:8088)',
+    version: '0.5.2',
+    size: 'Llama 3.1 8B + LoRA',
+    license: 'Beyond-1 Runtime',
+    capability: '100% Local GPU (:8088)',
+    status: 'Local',
   },
 ];
 
@@ -243,12 +266,12 @@ function createInitialWelcomeMessage(): ChatMessage {
     id: 'welcome-1',
     role: 'assistant',
     content:
-      '👋 Welcome to **Beyond-1 Jaguar Runtime**. Select a mode (`Explain`, `Build`, or `Code`), attach one or more workspace files, and apply generated code directly into the editor or run commands in the terminal.',
+      '👋 Beyond-1 Assistant ready. Select a mode (`Explain`, `Build`, `Code`) or ask anything about your workspace.',
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
   };
 }
 
-function createDefaultSession(modelId = 'jaguar-runtime-local', mode: JaguarRuntimeMode = 'code'): ChatSession {
+function createDefaultSession(modelId = 'jaguar-runtime-cloud', mode: JaguarRuntimeMode = 'code'): ChatSession {
   return {
     id: `session-${Date.now()}`,
     title: 'New Jaguar Session',
@@ -270,7 +293,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   onRunCommandInTerminal,
   isOpen,
 }) => {
-  const [selectedModelId, setSelectedModelId] = useState<string>('jaguar-runtime-local');
+  const [selectedModelId, setSelectedModelId] = useState<string>('jaguar-runtime-cloud');
   const [runtimeMode, setRuntimeMode] = useState<JaguarRuntimeMode>('code');
   const [apiKey, setApiKey] = useState<string>('');
   const [runtimeUrl, setRuntimeUrl] = useState<string>('http://127.0.0.1:8088');
@@ -455,12 +478,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   };
 
   const quickPrompts = [
-    'Explain this file',
-    'Find the bug & fix it',
-    'Refactor with clean types',
-    'Write unit tests',
-    'Optimize performance',
-    'Suggest CLI build commands',
+    'HTML5 Skeleton',
+    'Fix Bugs',
+    'Explain File',
   ];
 
   const totalContextChars =
@@ -632,15 +652,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             </option>
           ))}
         </select>
-
-        {/* Model License / Provider Badge */}
-        <div className="p-1.5 bg-[#121b2d] border border-[#23334d] rounded flex items-center justify-between text-[10px] font-mono">
-          <span className="text-amber-300 truncate">{currentModelMeta.vendor}</span>
-          <span className="text-slate-400 flex items-center space-x-1">
-            <ShieldCheck className="w-3 h-3 text-teal-400 shrink-0" />
-            <span className="truncate">{currentModelMeta.capability}</span>
-          </span>
-        </div>
 
         {/* Active File + Multi-file Context Bar */}
         <div className="space-y-1.5 pt-0.5">

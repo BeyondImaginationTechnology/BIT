@@ -16,21 +16,32 @@ export const StatusBar: React.FC<StatusBarProps> = ({
   cursorLine,
   cursorColumn,
 }) => {
+  const folderName = currentFolder
+    ? currentFolder.replace(/\\+$/, '').split(/[\\/]/).pop() || currentFolder
+    : '';
+  const fileName = activeFilePath
+    ? activeFilePath.replace(/\\+$/, '').split(/[\\/]/).pop() || activeFilePath
+    : '';
+
   return (
     <footer className="h-6 bg-[#0a0d16] border-t border-[#1e293b] flex items-center justify-between px-3 text-[11px] text-slate-400 select-none z-10 shrink-0 font-mono">
       {/* Left: Active Folder & File */}
-      <div className="flex items-center space-x-3 truncate">
-        <div className="flex items-center space-x-1.5 text-slate-300">
-          <Folder className="w-3 h-3 text-amber-400 shrink-0" />
-          <span className="truncate max-w-xs">{currentFolder || 'No workspace open'}</span>
-        </div>
+      <div className="flex items-center space-x-2 truncate">
+        {folderName ? (
+          <div className="flex items-center space-x-1.5 text-slate-300" title={currentFolder}>
+            <Folder className="w-3 h-3 text-amber-400 shrink-0" />
+            <span className="truncate">{folderName}</span>
+          </div>
+        ) : (
+          <span className="text-slate-500">No workspace</span>
+        )}
 
-        {activeFilePath && (
+        {fileName && (
           <>
-            <span className="text-slate-600">•</span>
-            <div className="flex items-center space-x-1.5 text-amber-300 truncate">
+            <span className="text-slate-600">/</span>
+            <div className="flex items-center space-x-1.5 text-amber-300 truncate" title={activeFilePath}>
               <FileCode2 className="w-3 h-3 text-amber-400 shrink-0" />
-              <span className="truncate max-w-sm">{activeFilePath}</span>
+              <span className="truncate">{fileName}</span>
             </div>
           </>
         )}

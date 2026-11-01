@@ -1,13 +1,13 @@
 import React from 'react';
-import { FolderOpen, Save, FilePlus, FilePlus2, Terminal, Bot, Cpu, Sparkles } from 'lucide-react';
+import { FolderOpen, Save, FilePlus, FilePlus2, Terminal, Bot, Cpu, FileCode2 } from 'lucide-react';
 
 interface TopBarProps {
   currentFolder: string;
   onOpenFolder: () => void;
   onNewFile: () => void;
+  onNewHtmlSkeleton: () => void;
   onSaveCurrentFile: () => void;
   onSaveAsCurrentFile: () => void;
-  onOpenOverview: () => void;
   hasActiveFile: boolean;
   isDirty: boolean;
   isTerminalOpen: boolean;
@@ -20,9 +20,9 @@ export const TopBar: React.FC<TopBarProps> = ({
   currentFolder,
   onOpenFolder,
   onNewFile,
+  onNewHtmlSkeleton,
   onSaveCurrentFile,
   onSaveAsCurrentFile,
-  onOpenOverview,
   hasActiveFile,
   isDirty,
   isTerminalOpen,
@@ -67,17 +67,20 @@ export const TopBar: React.FC<TopBarProps> = ({
         </button>
 
         <button
-          onClick={onOpenOverview}
+          onClick={onNewHtmlSkeleton}
           className="flex items-center space-x-1.5 px-2.5 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs rounded border border-amber-500/30 transition-colors"
-          title="Inspect Jaguar Runtime Adapter & Models"
+          title="Create New HTML5 Skeleton"
         >
-          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-          <span>Jaguar Runtime Adapter</span>
+          <FileCode2 className="w-3.5 h-3.5 text-amber-400" />
+          <span>HTML Skeleton</span>
         </button>
 
         {currentFolder && (
-          <span className="text-xs text-slate-400 truncate max-w-xs font-mono bg-[#0b0f19] px-2 py-0.5 rounded border border-[#1e293b] hidden xl:inline-block">
-            📁 {currentFolder}
+          <span
+            className="text-xs text-slate-400 truncate max-w-xs font-mono bg-[#0b0f19] px-2 py-0.5 rounded border border-[#1e293b] hidden lg:inline-block"
+            title={currentFolder}
+          >
+            📁 {currentFolder.replace(/\\+$/, '').split(/[\\/]/).pop()}
           </span>
         )}
       </div>

@@ -96,14 +96,30 @@ function jaguar_weather_label(int $code, string $language): string
     return $labels[$language][$code] ?? $labels[$language][3];
 }
 header('Content-Type: application/json; charset=utf-8');
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['error' => 'Method not allowed']); exit; }
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Jaguar-Client, X-DailyBreath-Chat, X-CSRF-Token');
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['error' => 'Method not allowed']);
+    exit;
+}
+
 $isDailyBreathChat = ($_SERVER['HTTP_X_DAILYBREATH_CHAT'] ?? '') === '1';
+$jaguarClient = strtolower(trim((string)($_SERVER['HTTP_X_JAGUAR_CLIENT'] ?? '')));
+$isDesktopClient = $jaguarClient === 'desktop' || $jaguarClient === 'workspace';
+
 $mobileClaims = null;
 $authorization = beyond_mobile_authorization_header();
 if ($authorization !== '') {
     try {
         $token = beyond_mobile_bearer_token();
-        $jaguarClient = strtolower(trim((string)($_SERVER['HTTP_X_JAGUAR_CLIENT'] ?? '')));
         $mobileAudience = $isDailyBreathChat ? 'daily-breath-ios' : ($jaguarClient === 'android' ? 'jaguar-android' : 'jaguar-ios');
         $mobileClaims = beyond_mobile_verify_token($token, $mobileAudience, beyond_db());
         beyond_mobile_require_scope($mobileClaims, 'profile:read');
@@ -114,8 +130,10 @@ if ($authorization !== '') {
         echo json_encode(['error' => 'Beyond ID sign-in is invalid or expired.']);
         exit;
     }
-} elseif (!$isDailyBreathChat && !verify_csrf_token($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
-    http_response_code(403); echo json_encode(['error' => 'Your secure session expired. Refresh Jaguar and try again.']); exit;
+} elseif (!$isDailyBreathChat && !$isDesktopClient && !verify_csrf_token($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
+    http_response_code(403);
+    echo json_encode(['error' => 'Your secure session expired. Refresh Jaguar and try again.']);
+    exit;
 }
 $signedIn = $mobileClaims !== null || !empty($_SESSION['user_id']);
 $payload = json_decode((string) file_get_contents('php://input'), true);
@@ -212,14 +230,14 @@ if (in_array($mode, ['draw', 'video'], true)) {
     exit;
 }
 try {
-    $limit = $signedIn
-        ? beyond_rate_limit_consume(beyond_db(), 'jaguar-chat', (string) $_SESSION['user_id'], 20, 60, 60)
+    $limit = ($signedIn || $isDesktopClient)
+        ? beyond_rate_limit_consume(beyond_db(), 'jaguar-chat', (string)($_SESSION['user_id'] ?? 'desktop'), 60, 60, 60)
         : beyond_rate_limit_consume(beyond_db(), 'jaguar-guest-chat', '', 6, 300, 600);
     if (!$limit['allowed']) { http_response_code(429); header('Retry-After: ' . $limit['retry_after']); echo json_encode(['error' => 'Jaguar is resting for a moment. Please try again shortly.']); exit; }
 } catch (Throwable $exception) {
     error_log('Jaguar rate limiter unavailable: ' . $exception->getMessage());
 }
-if (!$signedIn) {
+if (!$signedIn && !$isDesktopClient) {
     $proof = is_array($payload['proof'] ?? null) ? $payload['proof'] : [];
     if (!empty($proof['challenge']) && isset($_SESSION['jaguar_guest_challenge'])) {
         $_SESSION['jaguar_guest_challenge']['used'] = true;
