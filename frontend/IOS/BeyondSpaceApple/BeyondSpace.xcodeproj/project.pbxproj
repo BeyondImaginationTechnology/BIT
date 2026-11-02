@@ -17,6 +17,8 @@
 		A009 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F009; };
 		A010 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F010; };
 		A011 /* BeyondSpaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F011; };
+		A012 /* DailySpaceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F014; };
+		A013 /* TVSeriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F015; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,6 +39,8 @@
 		F011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeyondSpaceTests.swift; sourceTree = "<group>"; };
 		F012 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BeyondSpace.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F013 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BeyondSpaceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F014 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailySpaceService.swift; sourceTree = "<group>"; };
+		F015 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVSeriesView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -46,7 +50,7 @@
 
 /* Begin PBXGroup section */
 		G001 = {isa = PBXGroup; children = (G002, G003, G004, G005); sourceTree = "<group>"; };
-		G002 /* Sources */ = {isa = PBXGroup; children = (F001, F002, F003, F004, F005, F006, F007, F008); path = Sources; sourceTree = "<group>"; };
+		G002 /* Sources */ = {isa = PBXGroup; children = (F001, F002, F003, F004, F005, F006, F007, F008, F014, F015); path = Sources; sourceTree = "<group>"; };
 		G003 /* Resources */ = {isa = PBXGroup; children = (F009, F010); path = Resources; sourceTree = "<group>"; };
 		G004 /* Tests */ = {isa = PBXGroup; children = (F011); path = Tests; sourceTree = "<group>"; };
 		G005 /* Products */ = {isa = PBXGroup; children = (F012, F013); name = Products; sourceTree = "<group>"; };
@@ -108,7 +112,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		S001 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A001, A002, A003, A004, A005, A006, A007, A008); runOnlyForDeploymentPostprocessing = 0; };
+		S001 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A001, A002, A003, A004, A005, A006, A007, A008, A012, A013); runOnlyForDeploymentPostprocessing = 0; };
 		S002 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A011); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 

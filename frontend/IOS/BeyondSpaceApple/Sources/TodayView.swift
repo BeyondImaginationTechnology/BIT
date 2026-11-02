@@ -79,6 +79,31 @@ struct TodayView: View {
                         }
                         .buttonStyle(.bordered)
                     }
+
+                    NavigationLink {
+                        TVSeriesView()
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "play.tv.fill")
+                                .font(.title2)
+                                .foregroundStyle(SpaceTheme.cyan)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Daily Space Facts TV Series")
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+                                Text("Watch Season 1 · Chibi Explorers on Channel 10")
+                                    .font(.caption)
+                                    .foregroundStyle(SpaceTheme.secondaryText)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.bold())
+                                .foregroundStyle(SpaceTheme.secondaryText)
+                        }
+                        .padding()
+                        .background(Color.white.opacity(0.06))
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
                 }
                 .padding()
             }

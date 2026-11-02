@@ -5,6 +5,8 @@ struct RootView: View {
         TabView {
             NavigationStack { TodayView() }
                 .tabItem { Label("Today", systemImage: "sparkles") }
+            NavigationStack { TVSeriesView() }
+                .tabItem { Label("TV Series", systemImage: "tv.fill") }
             NavigationStack { ExploreView() }
                 .tabItem { Label("Explore", systemImage: "safari.fill") }
             NavigationStack { HoroscopeView() }

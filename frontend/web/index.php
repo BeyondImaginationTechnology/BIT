@@ -258,27 +258,11 @@ if (is_file($frenchLessonsPath)) {
 
 
 <link rel="preload" href="/beyond-tv/assets/css/video-ads.css?v=1.0.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
-<link rel="preload" href="/beyond-tv/assets/css/home-primetime.css?v=2" as="style" onload="this.onload=null;this.rel='stylesheet'">
+
 <noscript>
   <link rel="stylesheet" href="/beyond-tv/assets/css/video-ads.css?v=1.0.0">
-  <link rel="stylesheet" href="/beyond-tv/assets/css/home-primetime.css?v=2">
+
 </noscript>
-<style>
-html[data-theme="light"] .home-primetime{color:#0f172a}
-html[data-theme="light"] .home-primetime__head h2{color:#0f172a!important}
-html[data-theme="light"] .home-primetime .home-live-kicker{color:#4338ca!important}
-html[data-theme="light"] .home-primetime__arrow{background:rgba(15,23,42,.07)!important;color:#0f172a!important;border-color:rgba(15,23,42,.18)!important}
-html[data-theme="light"] .home-primetime__card{background:#ffffff!important;border-color:rgba(30,40,75,.15)!important}
-html[data-theme="light"] .home-primetime__card h3{color:#0f172a!important}
-html[data-theme="light"] .home-primetime__source{color:#b91c1c!important}
-html[data-theme="light"] .home-primetime__meta{color:#475569!important}
-html[data-theme="light"] .home-primetime__actions a:not(.home-primetime__signin),
-html[data-theme="light"] .home-primetime__actions button:not(.home-primetime__signin){background:#f1f5f9!important;color:#0f172a!important;border:1px solid #cbd5e1!important}
-html[data-theme="light"] .home-primetime__head p{color:#4f5870}
-html[data-theme="light"] .home-primetime__head a{color:#4a37b3}
-html[data-theme="light"] .home-primetime__rail{scrollbar-color:#7062bd #e1e5f1}
-html[data-theme="light"] .home-primetime__actions .home-primetime__signin{background:#6246d7}
-</style>
 <style>
 :root{--bg:#030611;--panel:#09101f;--line:rgba(255,255,255,.13);--text:#f7f8ff;--muted:#b8bed2;--pink:#f2469d;--violet:#7057ff;--green:#51db78;--gold:#ffbf32;--blue:#448cff}
 *{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}body{margin:0;color:var(--text);font:17px/1.62 var(--font-ui);background:radial-gradient(circle at 75% 10%,rgba(73,54,204,.18),transparent 28%),linear-gradient(180deg,#050817,#02040d 72%);overflow-x:hidden}p{font-size:17px;line-height:1.62}a{color:inherit}.wrap{width:min(1180px,calc(100% - 32px));margin-inline:auto}.top{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{text-decoration:none;font-weight:1000;font-size:23px;letter-spacing:-.045em;font-family:var(--font-heading)}.brand span{background:linear-gradient(100deg,#7667ff,#ec4caa);background-clip:text;color:transparent}.brand small{display:block;margin-top:5px;font-size:9px;letter-spacing:.13em;color:#c7c9d5;font-weight:700}.nav{display:flex;align-items:center;gap:29px}.nav>a:not(.primary){text-decoration:none;font-size:13px;color:#f6f7ff;padding:12px 0;border-bottom:2px solid transparent}.nav a[href="#health"]{border-color:var(--green)}.nav a[href="#education"]{border-color:var(--gold)}.nav a[href="#finance"]{border-color:var(--blue)}.primary{display:inline-flex;align-items:center;justify-content:center;min-height:47px;padding:0 23px;border-radius:9px;text-decoration:none;font-weight:850;font-size:13px;background:linear-gradient(100deg,#586cff,#ef4897);box-shadow:0 12px 34px rgba(106,74,255,.28)}.menu{display:none;background:none;border:0;color:#fff;font-size:29px}.hero{min-height:600px;display:grid;grid-template-columns:.88fr 1.12fr;align-items:center;gap:45px;padding:46px 0 55px}.hero h1{font-family:var(--font-heading);font-size:clamp(58px,7.3vw,102px);line-height:.83;letter-spacing:-.075em;margin:0 0 26px}.hero h1 span{display:block}.hero .h{color:var(--green)}.hero .e{color:var(--gold)}.hero .f{color:var(--blue)}.hero .x{color:var(--pink)}.tagline{font-size:25px;font-weight:850;margin:0 0 20px;font-family:var(--font-heading)}.intro{max-width:430px;color:var(--muted);line-height:1.65;font-size:16px}.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}.ghost{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 23px;border:1px solid rgba(255,255,255,.24);border-radius:12px;text-decoration:none;font-weight:800;background:rgba(255,255,255,.025)}.benefits{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px;color:#c9cedd;font-size:12px}.benefits span{display:flex;align-items:center;gap:8px}.benefits b{font-size:16px;color:#fff}.orbit{position:relative;aspect-ratio:1.18/1;display:grid;place-items:center;isolation:isolate}.orbit:before{content:"";position:absolute;inset:5%;background:radial-gradient(circle,rgba(99,78,255,.22),transparent 50%);filter:blur(15px);z-index:-1}.ring{position:absolute;border:1px solid rgba(117,158,255,.42);border-radius:50%;width:70%;aspect-ratio:1}.ring.r2{width:91%;border-color:rgba(255,188,86,.34)}.core{width:170px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:74px;font-weight:1000;background:radial-gradient(circle at 40% 35%,#251b55,#090919 58%);border:2px solid #9a52ff;box-shadow:0 0 0 12px rgba(92,88,255,.09),0 0 55px #6c51ff88,inset 0 0 45px #2f225f}.core span{background:linear-gradient(145deg,#516fff,#e745a3);background-clip:text;color:transparent}.planet{position:absolute;width:112px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;font-size:12px;border:1px solid currentColor;background:rgba(6,11,25,.9);box-shadow:0 0 33px currentColor}.planet i{font-style:normal;font-size:38px;display:block;line-height:1.1}.ph{left:13%;top:14%;color:var(--green)}.pe{right:8%;top:18%;color:var(--gold)}.pf{bottom:3%;left:24%;color:var(--blue)}.px{bottom:3%;right:8%;color:var(--pink)}.ps{right:0;top:43%;color:#a78bfa}.welcome{margin-bottom:18px;padding:20px 26px;border:1px solid rgba(255,255,255,.12);border-radius:17px;background:linear-gradient(100deg,rgba(82,52,217,.9),rgba(201,36,125,.86));display:flex;align-items:center;justify-content:space-between;gap:18px}.welcome-copy{display:flex;align-items:center;gap:17px}.gift{font-size:38px}.welcome strong{display:block;font-size:16px}.welcome p{margin:5px 0 0;color:#e6def4;font-size:13px}.welcome .primary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);box-shadow:none}.world{--accent:var(--green);position:relative;margin:0 auto 18px;min-height:380px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:20px;overflow:hidden;background:#08121b}.world:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 72% 40%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 38%),linear-gradient(90deg,rgba(2,7,14,.97) 0%,rgba(3,8,17,.78) 38%,rgba(3,8,17,.18) 75%,rgba(3,8,17,.65) 100%)}.world.health{--accent:var(--green);background:radial-gradient(ellipse at 72% 26%,#2bb6a055 0,transparent 28%),linear-gradient(130deg,#06170f,#052b30 55%,#06141d)}.world.education{--accent:var(--gold);background:radial-gradient(circle at 62% 32%,#7f3ad466 0,transparent 30%),linear-gradient(130deg,#1b0f08,#1d1030 56%,#2c1608)}.world.finance{--accent:var(--blue);background:radial-gradient(ellipse at 75% 30%,#2f62c555 0,transparent 34%),linear-gradient(130deg,#061328,#081d45 58%,#190c37)}.world-inner{position:relative;z-index:1;min-height:380px;padding:31px 31px 26px;display:grid;grid-template-columns:320px 1fr;align-items:end;gap:26px}.world-copy{align-self:start}.world-title{display:flex;align-items:center;gap:15px;color:var(--accent)}.world-icon{width:56px;height:56px;border-radius:15px;display:grid;place-items:center;font-size:28px;background:color-mix(in srgb,var(--accent) 18%,rgba(255,255,255,.04));border:1px solid color-mix(in srgb,var(--accent) 48%,transparent)}.world h2{font-size:32px;margin:0;letter-spacing:-.035em;font-family:var(--font-heading)}.world h3{font-size:17px;margin:22px 0 9px;font-family:var(--font-heading)}.world p{max-width:290px;color:#c0c6d4;line-height:1.5;font-size:14px}.explore{display:inline-flex;margin-top:8px;min-height:42px;padding:0 16px;border:1px solid color-mix(in srgb,var(--accent) 72%,transparent);border-radius:12px;align-items:center;text-decoration:none;color:var(--accent);font-weight:850;font-size:13px}.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;align-self:end}.app{position:relative;min-height:104px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(5,10,22,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;text-decoration:none;font-size:11px;font-weight:780;padding:8px;backdrop-filter:blur(10px);transition:.2s}.app:hover{transform:translateY(-4px);border-color:var(--accent)}.app b{font-size:25px;color:var(--accent)}.app-icon{width:48px;height:48px;border-radius:13px;object-fit:cover;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 22px rgba(0,0,0,.34)}.soon{position:absolute;right:6px;top:-8px;padding:3px 6px;border-radius:8px;background:#dedfe8;color:#202333;font-size:8px}.all{border-style:dashed}.identity{margin:18px auto 0;padding:24px 30px;border:1px solid rgba(207,107,255,.32);border-radius:18px;background:linear-gradient(100deg,rgba(61,30,151,.76),rgba(192,35,123,.72));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px}.shield{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;font-size:38px;overflow:hidden;background:linear-gradient(145deg,#6a57ff,#ed47a2);box-shadow:0 0 35px #8a50ff66}.shield img{width:100%;height:100%;object-fit:cover}.identity h2{font-size:24px;line-height:1.05;margin:0 0 8px;font-family:var(--font-heading)}.identity p{margin:0;color:#d7d2e6;font-size:13px;line-height:1.5}.id-action{text-align:center}.id-action small{display:block;margin-top:10px;color:#ece8f4}.footer{margin-top:25px;padding:36px 0 50px;border-top:1px solid rgba(255,255,255,.09);display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:28px;color:#8f96aa;font-size:12px}.footer h4{margin:0 0 12px;color:#d7dbe8;font-size:11px;letter-spacing:.08em;font-family:var(--font-heading)}.footer a{display:block;text-decoration:none;margin:7px 0}.footer .brand{color:#fff;font-size:18px}.copyright{margin-top:15px}.mobile-links{display:none}
@@ -315,6 +299,366 @@ html[data-theme="light"]{background:#f4f6fc}html[data-theme="light"] body{color:
 .nav a[href="#entertainment"]{border-color:var(--pink)}.nav-tools{display:flex;align-items:center;gap:8px}.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}.locale-picker{position:relative;width:43px;height:43px;flex:0 0 43px;color:#c4b5fd;display:inline-grid;place-items:center}.locale-picker:before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;pointer-events:none;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18'/%3E%3C/svg%3E") no-repeat center/contain;z-index:2;transition:background-color .2s ease}.locale-picker select{position:absolute;inset:0;width:100%;height:100%;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(255,255,255,.05);color:transparent!important;text-indent:-9999px!important;font-size:0!important;line-height:0!important;cursor:pointer;appearance:none;z-index:1}.locale-picker select:focus-visible{outline:2px solid #a99cff;outline-offset:2px}.locale-picker option{color:#111!important;background:#fff!important;font-size:14px!important;line-height:1.5!important;text-indent:0!important}.world.entertainment{--accent:var(--pink);background:radial-gradient(circle at 72% 28%,#f2469d55 0,transparent 31%),linear-gradient(130deg,#19071b,#2a0b2f 54%,#101438)}.daily-demos{display:grid;gap:14px;margin:0 auto 24px}.daily-demo{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:24px 26px;border:1px solid rgba(255,255,255,.14);border-radius:21px;text-decoration:none;background:linear-gradient(135deg,rgba(18,22,48,.94),rgba(54,28,79,.86));box-shadow:0 16px 44px rgba(0,0,0,.25)}.daily-demo.french{border-color:rgba(78,137,255,.42);background:linear-gradient(135deg,rgba(8,35,75,.95),rgba(52,24,91,.9))}.daily-demo.verse{border-color:rgba(81,219,120,.36);background:linear-gradient(135deg,rgba(10,50,35,.96),rgba(26,68,49,.88))}.daily-demo-icon{font-size:34px}.daily-demo-kicker{display:block;margin-bottom:6px;color:#aaa0ff;font-size:10px;font-weight:950;letter-spacing:.15em;text-transform:uppercase}.daily-demo.verse .daily-demo-kicker{color:#8ce5a8}.daily-demo h2{margin:0 0 5px;font-size:clamp(21px,3vw,29px)}.daily-demo p{margin:0;color:#c5cada;line-height:1.5}.daily-demo-action{font-size:13px;font-weight:900;white-space:nowrap}.demo-badge{position:absolute;right:13px;top:10px;color:#b8bed2;font-size:8px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}html[data-theme="light"] .locale-picker{color:#3b28b6!important}html[data-theme="light"] .locale-picker:before{background-color:#3b28b6!important}html[data-theme="light"] .locale-picker select{border-color:rgba(59,40,182,.32)!important;background:rgba(255,255,255,.94)!important;box-shadow:inset 0 1px 1px #ffffff,0 2px 8px rgba(59,40,182,.12)!important}html[data-theme="light"] .locale-picker:hover select,html[data-theme="light"] .locale-picker select:focus-visible{border-color:#3b28b6!important;box-shadow:inset 0 1px 1px #ffffff,0 0 0 3px rgba(59,40,182,.25)!important}html[data-theme="light"] .locale-picker:hover:before{background-color:#1e1b4b!important}html[data-theme="light"] .daily-demo{color:#0f172a!important;background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(246,243,255,.94))!important;border-color:rgba(110,80,220,.26)!important;box-shadow:0 12px 32px rgba(50,40,120,.08)!important}html[data-theme="light"] .daily-demo h2{color:#0f172a!important}html[data-theme="light"] .daily-demo p{color:#475569!important}html[data-theme="light"] .daily-demo-kicker{color:#4338ca!important}html[data-theme="light"] .daily-demo.verse .daily-demo-kicker{color:#15803d!important}html[data-theme="light"] .daily-demo-action{color:#4338ca!important}html[data-theme="light"] .demo-badge{color:#475569!important;background:rgba(15,23,42,.06)!important}@media(max-width:650px){.daily-demo{grid-template-columns:auto 1fr;padding:21px 18px}.daily-demo-action{grid-column:2}.nav-tools{gap:5px}.locale-picker,.theme-toggle{width:40px;height:40px;flex-basis:40px}}
 </style>
 <style>
+/* ==========================================================================
+   FEATURED BANNER CAROUSEL, ORBIT PLANETS & THEME ATOM SYNC
+   ========================================================================== */
+
+/* Orbit Planet High-End 3D Spheres & Underline Removal */
+.orbit .planet,
+.orbit .planet:hover,
+.orbit .planet:focus,
+.orbit .planet:focus-visible,
+.orbit .planet:active,
+.orbit .planet:visited,
+.orbit .planet *,
+.orbit .planet span,
+.orbit .planet .label,
+.orbit .planet em {
+  text-decoration: none !important;
+}
+
+.orbit .planet {
+  user-select: none;
+  -webkit-user-select: none;
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.16), rgba(13, 20, 38, 0.92) 55%, rgba(6, 10, 24, 0.98) 95%) !important;
+  border: 1.5px solid color-mix(in srgb, currentColor 65%, rgba(255, 255, 255, 0.22)) !important;
+  border-top: 2px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow:
+    inset 0 2px 3px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -4px 6px 0 rgba(0, 0, 0, 0.65),
+    inset 0 0 16px 0 color-mix(in srgb, currentColor 25%, transparent),
+    0 16px 36px -6px rgba(0, 0, 0, 0.7),
+    0 0 28px -3px currentColor !important;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.28s ease,
+              background 0.28s ease,
+              border-color 0.28s ease !important;
+}
+
+.orbit .planet.ph { color: #51db78 !important; }
+.orbit .planet.pe { color: #ffbe38 !important; }
+.orbit .planet.pf { color: #4da2ff !important; }
+.orbit .planet.px { color: #ff5c98 !important; }
+.orbit .planet.ps { color: #b89eff !important; }
+
+.orbit .planet:hover,
+.orbit .planet:focus-visible {
+  transform: translate(-50%, -50%) translateY(-7px) scale(1.1) !important;
+  background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.24), rgba(20, 30, 56, 0.94) 55%, rgba(10, 16, 36, 0.98) 95%) !important;
+  box-shadow:
+    inset 0 3px 4px 0 #ffffff,
+    inset 0 -4px 6px 0 rgba(0, 0, 0, 0.5),
+    inset 0 0 22px 0 color-mix(in srgb, currentColor 40%, transparent),
+    0 24px 54px -8px rgba(0, 0, 0, 0.8),
+    0 0 46px 2px currentColor !important;
+  z-index: 10;
+}
+
+.orbit .planet:active {
+  transform: translate(-50%, -50%) translateY(-2px) scale(1.04) !important;
+}
+
+.orbit .planet span,
+.orbit .planet .label {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+  color: #ffffff !important;
+  font-family: var(--font-heading, "Space Grotesk", Inter, sans-serif) !important;
+  font-weight: 850 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 10px currentColor !important;
+}
+
+.orbit .planet .division-icon {
+  display: block !important;
+  width: 36px !important;
+  height: 36px !important;
+  margin: 0 auto 4px !important;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 8px currentColor) !important;
+  transition: transform 0.28s ease;
+}
+
+.orbit .planet:hover .division-icon {
+  transform: scale(1.1);
+}
+
+.orbit .planet em {
+  display: inline-block !important;
+  max-height: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  font-style: normal !important;
+  font-size: 8.5px !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: #ffffff !important;
+  background: color-mix(in srgb, currentColor 28%, rgba(255, 255, 255, 0.12)) !important;
+  border: 1px solid color-mix(in srgb, currentColor 55%, rgba(255, 255, 255, 0.3)) !important;
+  border-radius: 999px !important;
+  padding: 0 7px !important;
+  text-decoration: none !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8) !important;
+  transition: max-height 0.28s ease, opacity 0.28s ease, margin 0.28s ease, padding 0.28s ease !important;
+}
+
+.orbit .planet:hover em,
+.orbit .planet:focus-visible em {
+  max-height: 20px !important;
+  opacity: 1 !important;
+  margin-top: 5px !important;
+  padding: 1.5px 8px !important;
+}
+
+/* Theme Brand Atom Sync (Top Shell & Page Header) */
+html[data-theme="winter"] .brand-atom img,
+html[data-theme="winter"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.45) hue-rotate(-65deg) drop-shadow(0 0 8px rgba(56,189,248,.7)) !important; }
+
+html[data-theme="forest"] .brand-atom img,
+html[data-theme="forest"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.5) hue-rotate(-125deg) drop-shadow(0 0 8px rgba(52,211,153,.65)) !important; }
+
+html[data-theme="ocean"] .brand-atom img,
+html[data-theme="ocean"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.5) hue-rotate(-85deg) drop-shadow(0 0 8px rgba(35,181,211,.65)) !important; }
+
+html[data-theme="sunset"] .brand-atom img,
+html[data-theme="sunset"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.6) hue-rotate(65deg) drop-shadow(0 0 8px rgba(255,111,97,.65)) !important; }
+
+html[data-theme="dark"] .brand-atom img,
+html[data-theme="dark"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.35) hue-rotate(0deg) drop-shadow(0 0 8px rgba(139,92,246,.65)) !important; }
+
+html[data-theme="light"] .brand-atom img,
+html[data-theme="light"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.3) hue-rotate(-15deg) drop-shadow(0 0 6px rgba(99,78,255,.45)) !important; }
+
+html[data-theme="fall"] .brand-atom img,
+html[data-theme="fall"] #beyond-os-shell .bos-logo-mark img { filter: sepia(.65) saturate(1.7) hue-rotate(330deg) drop-shadow(0 0 8px rgba(255,150,50,.6)) !important; }
+
+/* Featured Banner Carousel */
+.home-featured-carousel {
+  width: min(1180px, calc(100% - 32px));
+  margin: 18px auto 32px;
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.featured-carousel-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 140px;
+  overflow: hidden;
+  border-radius: 24px;
+}
+.featured-carousel-track {
+  display: flex;
+  transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  width: 100%;
+}
+.featured-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 34px;
+  position: relative;
+  text-decoration: none;
+  color: #fff;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-sizing: border-box;
+}
+.featured-slide-dailybreath {
+  background: radial-gradient(circle at 85% 20%, rgba(52, 211, 153, 0.28), transparent 45%),
+              linear-gradient(135deg, rgba(12, 34, 25, 0.95) 0%, rgba(6, 20, 15, 0.98) 100%);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+.featured-slide-french {
+  background: radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.28), transparent 45%),
+              linear-gradient(135deg, rgba(14, 28, 54, 0.95) 0%, rgba(8, 16, 36, 0.98) 100%);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+.featured-slide-babynames {
+  background: radial-gradient(circle at 85% 20%, rgba(244, 114, 182, 0.28), transparent 45%),
+              linear-gradient(135deg, rgba(46, 18, 38, 0.95) 0%, rgba(24, 10, 22, 0.98) 100%);
+  border-color: rgba(244, 114, 182, 0.35);
+}
+.featured-slide-tryos {
+  background: radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.32), transparent 45%),
+              linear-gradient(135deg, rgba(32, 16, 56, 0.95) 0%, rgba(14, 8, 30, 0.98) 100%);
+  border-color: rgba(192, 132, 252, 0.38);
+}
+.featured-slide-vpn {
+  background: radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.3), transparent 45%),
+              linear-gradient(135deg, rgba(10, 26, 48, 0.95) 0%, rgba(6, 14, 30, 0.98) 100%);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+.featured-slide__content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 2;
+}
+.featured-slide__icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 8px 20px rgba(0,0,0,0.4);
+}
+.featured-slide-dailybreath .featured-slide__icon { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+.featured-slide-french .featured-slide__icon { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
+.featured-slide-babynames .featured-slide__icon { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; }
+.featured-slide-tryos .featured-slide__icon { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
+.featured-slide-vpn .featured-slide__icon { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+.featured-slide__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.featured-slide__badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.featured-badge {
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.featured-badge-accent {
+  background: rgba(255, 255, 255, 0.22);
+  font-weight: 900;
+}
+.featured-slide__title {
+  margin: 0;
+  font-family: var(--font-heading, "Space Grotesk", Inter, sans-serif);
+  font-size: clamp(19px, 2.2vw, 25px);
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.featured-slide__desc {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: clamp(12.5px, 1.4vw, 14px);
+  max-width: 620px;
+  line-height: 1.45;
+}
+.featured-slide__action {
+  z-index: 2;
+  white-space: nowrap;
+}
+.featured-slide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 14px;
+  font-family: var(--font-heading, "Space Grotesk", Inter, sans-serif);
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 8px 24px rgba(0,0,0,0.35);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.featured-slide-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14));
+  box-shadow: inset 0 1px 3px rgba(255,255,255,0.6), 0 12px 30px rgba(0,0,0,0.45);
+}
+.featured-carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(10, 16, 32, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 5;
+  transition: background 0.2s, transform 0.2s, border-color 0.2s;
+}
+.featured-carousel-nav:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: #fff;
+  transform: translateY(-50%) scale(1.1);
+}
+.featured-carousel-prev { left: 10px; }
+.featured-carousel-next { right: 10px; }
+.featured-carousel-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+  z-index: 5;
+}
+.featured-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.featured-dot.active {
+  width: 22px;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+@media (max-width: 768px) {
+  .featured-slide {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 20px 24px;
+    gap: 14px;
+  }
+  .featured-slide__action {
+    width: 100%;
+  }
+  .featured-slide-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .featured-carousel-nav {
+    display: none;
+  }
+}
+
 .nav a[href="#wallet"]{border-color:var(--blue)}
 .world.wallet{--accent:var(--blue);background:radial-gradient(ellipse at 75% 30%,#2f62c555 0,transparent 34%),linear-gradient(130deg,#061328,#081d45 58%,#190c37)}
 html[data-theme="light"] .world.wallet{background:linear-gradient(130deg,#eef5ff,#e2ecff 58%,#f2e9ff)}
@@ -1054,8 +1398,124 @@ $homeChannelIcons = [
     'pen-tool' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg>',
     'cpu' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>',
 ];
-$homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/data/home-primetime.json'), true) ?: [];
+
 ?>
+
+<section class="home-featured-carousel" id="homeFeaturedCarousel" aria-label="Featured Beyond Ecosystem Highlights">
+  <div class="featured-carousel-viewport">
+    <div class="featured-carousel-track" id="featuredCarouselTrack">
+      <!-- 1. Daily Breath -->
+      <a class="featured-slide featured-slide-dailybreath" href="/dailybreath/">
+        <div class="featured-slide__content">
+          <div class="featured-slide__icon" aria-hidden="true">🌿</div>
+          <div class="featured-slide__info">
+            <div class="featured-slide__badges">
+              <span class="featured-badge featured-badge-accent">Health &amp; Wellness</span>
+              <span class="featured-badge">Android</span>
+              <span class="featured-badge">iOS</span>
+              <span class="featured-badge">Web</span>
+            </div>
+            <h3 class="featured-slide__title">Daily Breath · Available on Android, iOS &amp; Web</h3>
+            <p class="featured-slide__desc">Faith-rooted wellness, multi-faith scripture reflections, guided breathing timers, and daily tranquility.</p>
+          </div>
+        </div>
+        <div class="featured-slide__action">
+          <span class="featured-slide-btn">Open Daily Breath &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 2. Beyond French -->
+      <a class="featured-slide featured-slide-french" href="/beyond-french/">
+        <div class="featured-slide__content">
+          <div class="featured-slide__icon" aria-hidden="true">🇫🇷</div>
+          <div class="featured-slide__info">
+            <div class="featured-slide__badges">
+              <span class="featured-badge featured-badge-accent">Language Academy</span>
+              <span class="featured-badge">Android</span>
+              <span class="featured-badge">Web</span>
+            </div>
+            <h3 class="featured-slide__title">Beyond French · Available on Android &amp; Web</h3>
+            <p class="featured-slide__desc">Interactive pronunciation labs, cultural immersion audio, daily vocabulary exercises, and 24/7 TV streaming.</p>
+          </div>
+        </div>
+        <div class="featured-slide__action">
+          <span class="featured-slide-btn">Start Learning &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 3. Beyond Baby Names -->
+      <a class="featured-slide featured-slide-babynames" href="/beyond-baby-names/">
+        <div class="featured-slide__content">
+          <div class="featured-slide__icon" aria-hidden="true">👶</div>
+          <div class="featured-slide__info">
+            <div class="featured-slide__badges">
+              <span class="featured-badge featured-badge-accent">Coming Soon</span>
+              <span class="featured-badge">Couple Mode</span>
+              <span class="featured-badge">Global Origins</span>
+            </div>
+            <h3 class="featured-slide__title">Beyond Baby Names · Coming Soon</h3>
+            <p class="featured-slide__desc">Discover thousands of meaningful names, origins, historical context, and real-time private partner shortlist matching.</p>
+          </div>
+        </div>
+        <div class="featured-slide__action">
+          <span class="featured-slide-btn">Preview Baby Names &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 4. Try Beyond OS -->
+      <a class="featured-slide featured-slide-tryos" href="https://host.beyondimagination.co.technology/" target="_blank" rel="noopener noreferrer">
+        <div class="featured-slide__content">
+          <div class="featured-slide__icon" aria-hidden="true">⚡</div>
+          <div class="featured-slide__info">
+            <div class="featured-slide__badges">
+              <span class="featured-badge featured-badge-accent">Cloud Desktop</span>
+              <span class="featured-badge">1-Click Launch</span>
+              <span class="featured-badge">Zero Install</span>
+            </div>
+            <h3 class="featured-slide__title">Try Beyond OS · Spatial Cloud Workstation</h3>
+            <p class="featured-slide__desc">Full desktop multitasking in your web browser with Jaguar AI studio, integrated creator apps, and private cloud storage.</p>
+          </div>
+        </div>
+        <div class="featured-slide__action">
+          <span class="featured-slide-btn">Launch Cloud Desktop &nearr;</span>
+        </div>
+      </a>
+
+      <!-- 5. Protect Yourself with Beyond VPN -->
+      <a class="featured-slide featured-slide-vpn" href="https://host.beyondimagination.co.technology/" target="_blank" rel="noopener noreferrer">
+        <div class="featured-slide__content">
+          <div class="featured-slide__icon" aria-hidden="true">🛡️</div>
+          <div class="featured-slide__info">
+            <div class="featured-slide__badges">
+              <span class="featured-badge featured-badge-accent">Cyber Defense</span>
+              <span class="featured-badge">WireGuard Mesh</span>
+              <span class="featured-badge">Zero Logs</span>
+            </div>
+            <h3 class="featured-slide__title">Protect Yourself with Beyond VPN</h3>
+            <p class="featured-slide__desc">Hardware-accelerated military-grade encrypted mesh network, private decentralized DNS, and leak-proof digital shielding.</p>
+          </div>
+        </div>
+        <div class="featured-slide__action">
+          <span class="featured-slide-btn">Get Protected &rarr;</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Navigation Chevrons -->
+    <button type="button" class="featured-carousel-nav featured-carousel-prev" id="featuredCarouselPrev" aria-label="Previous slide">&#8249;</button>
+    <button type="button" class="featured-carousel-nav featured-carousel-next" id="featuredCarouselNext" aria-label="Next slide">&#8250;</button>
+
+    <!-- Pagination Dots -->
+    <div class="featured-carousel-dots" id="featuredCarouselDots" role="tablist" aria-label="Featured slides">
+      <button type="button" class="featured-dot active" data-index="0" role="tab" aria-selected="true" aria-label="Slide 1"></button>
+      <button type="button" class="featured-dot" data-index="1" role="tab" aria-selected="false" aria-label="Slide 2"></button>
+      <button type="button" class="featured-dot" data-index="2" role="tab" aria-selected="false" aria-label="Slide 3"></button>
+      <button type="button" class="featured-dot" data-index="3" role="tab" aria-selected="false" aria-label="Slide 4"></button>
+      <button type="button" class="featured-dot" data-index="4" role="tab" aria-selected="false" aria-label="Slide 5"></button>
+    </div>
+  </div>
+</section>
+
 <section class="home-live-stage" data-channel-theme="after-dark" data-sync-owner="page" data-tv-version="<?=htmlspecialchars($homeTvVersion)?>" data-tv-build="<?=$homeTvBuild?>" aria-labelledby="homeLiveHeading">
   <div class="home-live-stage__background" aria-hidden="true"></div>
   <div class="home-live-stage__inner">
@@ -1111,30 +1571,6 @@ $homePrimetime = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/da
       <button type="button"<?=$homeLiveIndex === 0 ? ' class="active"' : ''?> data-home-channel="<?=htmlspecialchars((string)$homeLiveControl['theme'])?>" data-channel-slug="<?=htmlspecialchars($homeLiveSlug)?>" data-channel-number="<?=htmlspecialchars((string)($homeLiveChannel['display_number'] ?? ($homeLiveIndex + 1)))?>" data-channel-name="<?=htmlspecialchars((string)($homeLiveChannel['name'] ?? 'Beyond TV'))?>" data-endpoint="<?=htmlspecialchars((string)$homeLiveControl['endpoint'])?>"<?php if (!empty($homeLiveControl['embed'])): ?> data-embed="<?=htmlspecialchars((string)$homeLiveControl['embed'])?>"<?php endif; ?><?php if (!empty($homeLiveControl['sync'])): ?> data-sync-ms="<?=htmlspecialchars((string)$homeLiveControl['sync'])?>"<?php endif; ?> data-now="<?=htmlspecialchars((string)($homeLiveControl['now'] ?? $homeLiveChannel['now'] ?? 'Loading the live program...'))?>" data-next="<?=htmlspecialchars((string)($homeLiveControl['next'] ?? $homeLiveChannel['up_next'] ?? 'Live schedule connecting'))?>" data-icon-name="<?=htmlspecialchars($homeIconSlug)?>" data-open="/beyond-tv/channel.php?slug=<?=urlencode($homeLiveSlug)?>"><span class="home-live-switch__icon" aria-hidden="true"><?=$homeChannelIcons[$homeIconSlug] ?? '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2"/></svg>'?></span><span class="home-live-switch__number"><?=str_pad((string)($homeLiveChannel['display_number'] ?? ($homeLiveIndex + 1)), 2, '0', STR_PAD_LEFT)?></span><span class="home-live-switch__label"><?=htmlspecialchars($homeLiveLabel)?></span></button>
       <?php endforeach; ?>
     </div>
-  </div>
-</section>
-
-<section class="home-primetime" aria-labelledby="homePrimetimeHeading">
-  <div class="home-primetime__head">
-    <div>
-      <span class="home-live-kicker">Movies &amp; TV · YouTube</span>
-      <h2 id="homePrimetimeHeading">Free Primetime movies</h2>
-      <p>Selected from YouTube Movies · Free with ads where available</p>
-    </div>
-    <div class="home-primetime__controls">
-      <button type="button" class="home-primetime__arrow prev" id="homePrimetimePrev" aria-label="Scroll movies left" title="Scroll left">‹</button>
-      <button type="button" class="home-primetime__arrow next" id="homePrimetimeNext" aria-label="Scroll movies right" title="Scroll right">›</button>
-      <a href="https://www.youtube.com/movies" target="_blank" rel="noopener noreferrer">Browse YouTube Movies ↗</a>
-    </div>
-  </div>
-  <div class="home-primetime__rail" id="homePrimetimeRail" aria-label="Free Primetime movie posters">
-  <?php foreach ($homePrimetime as $homeMovie):
-    $homeMovieId = (string)($homeMovie['youtube_id'] ?? '');
-    if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $homeMovieId)) continue;
-    $homeMovieTitle = (string)($homeMovie['title'] ?? 'Movie');
-  ?>
-    <article class="home-primetime__card"><img class="home-primetime__art" src="https://i.ytimg.com/vi/<?=htmlspecialchars($homeMovieId)?>/hqdefault.jpg" alt="<?=htmlspecialchars($homeMovieTitle)?> on YouTube" loading="lazy" width="480" height="360" decoding="async"><div class="home-primetime__body"><span class="home-primetime__source">YouTube Movies · Free with ads</span><h3><?=htmlspecialchars($homeMovieTitle)?></h3><p class="home-primetime__meta"><?=htmlspecialchars((string)($homeMovie['genre'] ?? 'Movie'))?> · <?=htmlspecialchars((string)($homeMovie['year'] ?? ''))?> · <?=htmlspecialchars((string)($homeMovie['duration'] ?? ''))?></p><div class="home-primetime__actions"><a class="home-primetime__signin" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;continue=<?=htmlspecialchars(urlencode('https://www.youtube.com/watch?v=' . $homeMovieId))?>" target="_blank" rel="noopener noreferrer" title="Sign in with Google to watch with ads">Sign in</a><a href="https://www.youtube.com/watch?v=<?=htmlspecialchars($homeMovieId)?>" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div></div></article>
-  <?php endforeach; ?>
   </div>
 </section>
 
@@ -1252,13 +1688,7 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
 
 <script>
 (() => {
- const primetimeRail=document.getElementById('homePrimetimeRail');
- const primetimePrev=document.getElementById('homePrimetimePrev');
- const primetimeNext=document.getElementById('homePrimetimeNext');
- if(primetimeRail && primetimePrev && primetimeNext){
-   primetimePrev.addEventListener('click',()=>primetimeRail.scrollBy({left:-340,behavior:'smooth'}));
-   primetimeNext.addEventListener('click',()=>primetimeRail.scrollBy({left:340,behavior:'smooth'}));
- }
+
 
  const form=document.getElementById('homeJaguarForm');
  if(!form)return;
@@ -1691,6 +2121,88 @@ const planet=document.querySelector(planetClasses[id]);
 if(planet)planet.innerHTML='<span><i class="division-icon">'+icons[id]+'</i>'+names[id]+'<em>'+actions[id]+'</em></span>';
 const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.innerHTML=icons[id];
 });
+
+// Featured Banner Carousel Auto-Slide (2 second interval)
+(function initFeaturedCarousel() {
+  const carousel = document.getElementById('homeFeaturedCarousel');
+  const track = document.getElementById('featuredCarouselTrack');
+  const prevBtn = document.getElementById('featuredCarouselPrev');
+  const nextBtn = document.getElementById('featuredCarouselNext');
+  const dots = document.querySelectorAll('#featuredCarouselDots .featured-dot');
+  if (!carousel || !track || !dots.length) return;
+
+  const totalSlides = dots.length;
+  let currentIndex = 0;
+  let autoSlideTimer = null;
+  const slideIntervalMs = 2000; // 2 seconds auto slide
+
+  function goToSlide(index) {
+    currentIndex = (index + totalSlides) % totalSlides;
+    track.style.transform = 'translateX(-' + (currentIndex * 100) + '%)';
+    dots.forEach((dot, i) => {
+      const isActive = i === currentIndex;
+      dot.classList.toggle('active', isActive);
+      dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+  }
+
+  function nextSlide() {
+    goToSlide(currentIndex + 1);
+  }
+
+  function prevSlide() {
+    goToSlide(currentIndex - 1);
+  }
+
+  function startAutoSlide() {
+    stopAutoSlide();
+    autoSlideTimer = setInterval(nextSlide, slideIntervalMs);
+  }
+
+  function stopAutoSlide() {
+    if (autoSlideTimer) {
+      clearInterval(autoSlideTimer);
+      autoSlideTimer = null;
+    }
+  }
+
+  if (nextBtn) nextBtn.addEventListener('click', (e) => { e.preventDefault(); nextSlide(); startAutoSlide(); });
+  if (prevBtn) prevBtn.addEventListener('click', (e) => { e.preventDefault(); prevSlide(); startAutoSlide(); });
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', (e) => {
+      e.preventDefault();
+      const idx = parseInt(dot.getAttribute('data-index'), 10);
+      goToSlide(idx);
+      startAutoSlide();
+    });
+  });
+
+  carousel.addEventListener('mouseenter', stopAutoSlide);
+  carousel.addEventListener('mouseleave', startAutoSlide);
+  carousel.addEventListener('focusin', stopAutoSlide);
+  carousel.addEventListener('focusout', startAutoSlide);
+
+  // Touch swipe support
+  let touchStartX = 0;
+  let touchEndX = 0;
+  carousel.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+    stopAutoSlide();
+  }, { passive: true });
+  carousel.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    if (touchStartX - touchEndX > 45) {
+      nextSlide();
+    } else if (touchEndX - touchStartX > 45) {
+      prevSlide();
+    }
+    startAutoSlide();
+  }, { passive: true });
+
+  startAutoSlide();
+})();
+
 const orbit=document.querySelector('.orbit');if(orbit){const copy=document.createElement('div');copy.className='orbit-copy';copy.innerHTML='<strong>Live &bull; Learn &bull; Earn &bull; Explore &bull; Protect</strong><span>Five pillars · one BIT ecosystem</span>';orbit.appendChild(copy);}
 })();
 </script>

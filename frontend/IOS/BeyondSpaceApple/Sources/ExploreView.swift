@@ -13,6 +13,38 @@ struct ExploreView: View {
             SpaceBackground()
             ScrollView {
                 LazyVStack(spacing: 14) {
+                    NavigationLink {
+                        TVSeriesView()
+                    } label: {
+                        SpaceCard {
+                            HStack(alignment: .top, spacing: 16) {
+                                Image(systemName: "tv.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(SpaceTheme.cyan)
+                                    .frame(width: 44, height: 44)
+                                    .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 6) {
+                                    HStack {
+                                        Text("Daily Space Facts TV")
+                                            .font(.title3.bold())
+                                            .foregroundStyle(.white)
+                                        Spacer()
+                                        Text("SERIES")
+                                            .font(.caption2.bold())
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background(SpaceTheme.cyan)
+                                            .foregroundStyle(.black)
+                                            .clipShape(Capsule())
+                                    }
+                                    Text("Watch 7 micro-episodes translated from Chibi slides with verified NASA science.")
+                                        .font(.subheadline)
+                                        .foregroundStyle(SpaceTheme.secondaryText)
+                                }
+                            }
+                        }
+                    }
+
                     ForEach(topics, id: \.0) { topic in
                         SpaceCard {
                             HStack(alignment: .top, spacing: 16) {
