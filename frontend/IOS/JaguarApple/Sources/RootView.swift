@@ -196,12 +196,24 @@ private struct JaguarChatView: View {
                 Text("Beyond-1 AI").font(.headline)
                 HStack(spacing: 5) {
                     Circle().fill(JaguarTheme.mint).frame(width: 7, height: 7)
-                    Text("Jaguar Runtime · v0.5.2")
+                    Text("Gemini 2.0 · Jaguar Runtime")
                 }
                 .font(.caption)
                 .foregroundStyle(JaguarTheme.secondaryText)
             }
             Spacer()
+            if let conversation {
+                Picker("Mode", selection: Binding(
+                    get: { conversation.mode },
+                    set: { store.setMode($0) }
+                )) {
+                    ForEach(JaguarMode.allCases) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 150)
+            }
             Button { showingDrawStudio = true } label: {
                 Image(systemName: "pencil.and.scribble")
                     .font(.headline)
@@ -376,6 +388,7 @@ private struct JaguarChatView: View {
 private enum JaguarStarter: String, CaseIterable, Identifiable {
     case explain
     case plan
+    case ecosystem
     case learn
 
     var id: String { rawValue }
@@ -384,6 +397,7 @@ private enum JaguarStarter: String, CaseIterable, Identifiable {
         switch self {
         case .explain: "Explain an idea"
         case .plan: "Shape a plan"
+        case .ecosystem: "BIT Ecosystem"
         case .learn: "Learn it simply"
         }
     }
@@ -392,6 +406,7 @@ private enum JaguarStarter: String, CaseIterable, Identifiable {
         switch self {
         case .explain: "Use a memorable analogy and plain language."
         case .plan: "Turn a rough thought into clear next steps."
+        case .ecosystem: "Explore Jaguar Adapter, Beyond ID, and BIT$."
         case .learn: "Break a difficult topic into manageable pieces."
         }
     }
@@ -399,7 +414,8 @@ private enum JaguarStarter: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .explain: "sparkles"
-        case .plan: "point.3.connected.trianglepath.dotted"
+        case .plan: "hammer.fill"
+        case .ecosystem: "network"
         case .learn: "graduationcap.fill"
         }
     }
@@ -408,6 +424,7 @@ private enum JaguarStarter: String, CaseIterable, Identifiable {
         switch self {
         case .explain: "Explain AI tokens with a memorable analogy."
         case .plan: "Help me turn a rough idea into a clear project plan."
+        case .ecosystem: "What is the Beyond Imagination Technology (BIT) ecosystem and how does Jaguar Adapter work?"
         case .learn: "Teach me something difficult in plain language."
         }
     }
@@ -468,9 +485,10 @@ private struct JaguarAccountView: View {
                 }
                 Section("About") {
                     LabeledContent("App", value: "Beyond-1 AI")
-                    LabeledContent("Version", value: "0.5.2 (Build 1)")
-                    LabeledContent("Runtime", value: "Jaguar Runtime Adapter v0.5.2")
-                    Text("Conversation history stays on this device. Messages are routed through Jaguar Runtime Adapter.")
+                    LabeledContent("Version", value: "0.5.3 (Build 2)")
+                    LabeledContent("Primary Model", value: "Google Gemini 2.0 Flash")
+                    LabeledContent("Runtime", value: "Jaguar Runtime Adapter v0.5.3")
+                    Text("Conversation history stays on this device. Messages are routed through Jaguar Runtime Adapter and Beyond ID.")
                 }
             }
             .navigationTitle("Account")

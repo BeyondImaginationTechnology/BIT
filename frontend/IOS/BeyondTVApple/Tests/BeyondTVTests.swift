@@ -124,4 +124,44 @@ final class BeyondTVTests: XCTestCase {
         XCTAssertEqual(status.next, "More on Beyond Movies")
         XCTAssertEqual(status.label, "LIVE · UPDATING")
     }
+
+    func testGlobalNewsChannelUsesWebPlaybackAndLiveEndpoint() {
+        let channel = Channel(
+            number: 19,
+            slug: "global-news",
+            name: "Global News",
+            icon: "📰",
+            description: "24/7 Canadian regional coverage.",
+            category: "News"
+        )
+
+        XCTAssertTrue(channel.isWebPlaybackChannel)
+        XCTAssertEqual(channel.endpoint, "/beyond-tv/api/schedule-live.php?slug=global-news")
+        XCTAssertEqual(channel.embedPath, "/beyond-tv/embed-player.php?slug=global-news")
+        XCTAssertEqual(channel.symbolName, "newspaper.fill")
+    }
+
+    func testDailyBreathFaithChannelsConfigured() {
+        let torah = Channel(
+            number: 17,
+            slug: "daily-breath-torah",
+            name: "Daily Breath Torah TV",
+            icon: "📜",
+            description: "Original Torah readings.",
+            category: "Faith & Wellness"
+        )
+        let quran = Channel(
+            number: 18,
+            slug: "daily-breath-quran",
+            name: "Daily Breath Quran TV",
+            icon: "☪️",
+            description: "Original Quran readings.",
+            category: "Faith & Wellness"
+        )
+
+        XCTAssertTrue(torah.isWebPlaybackChannel)
+        XCTAssertTrue(quran.isWebPlaybackChannel)
+        XCTAssertEqual(torah.symbolName, "book.closed.fill")
+        XCTAssertEqual(quran.symbolName, "book.closed.fill")
+    }
 }

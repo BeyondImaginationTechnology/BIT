@@ -22,9 +22,9 @@ struct JaguarAPIClient: Sendable {
     static let live = JaguarAPIClient(endpoint: URL(string: "https://beyondimagination.co.technology/ai/api/chat.php")!)
     let endpoint: URL
 
-    func send(messages: [JaguarMessage], language: JaguarLanguage, accessToken: String) async throws -> JaguarChatResponse {
+    func send(messages: [JaguarMessage], mode: JaguarMode = .explain, language: JaguarLanguage, accessToken: String) async throws -> JaguarChatResponse {
         let payload = JaguarChatRequest(
-            mode: "core",
+            mode: mode.rawValue,
             language: language.rawValue,
             messages: messages.suffix(24).map { JaguarWireMessage(role: $0.role.rawValue, content: $0.content) }
         )

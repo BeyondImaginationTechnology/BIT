@@ -27,6 +27,23 @@ final class JaguarTests: XCTestCase {
         let original = JaguarConversation(messages: [JaguarMessage(role: .user, content: "Plan a lesson")])
         let decoded = try JSONDecoder().decode(JaguarConversation.self, from: JSONEncoder().encode(original))
         XCTAssertEqual(decoded, original)
+        XCTAssertEqual(decoded.mode, .explain)
+    }
+
+    func testModeValuesMatchServerContract() {
+        XCTAssertEqual(JaguarMode.explain.rawValue, "core")
+        XCTAssertEqual(JaguarMode.build.rawValue, "build")
+    }
+
+    func testBuildModeRequestEncodes() throws {
+        let request = JaguarChatRequest(
+            mode: JaguarMode.build.rawValue,
+            language: JaguarLanguage.english.rawValue,
+            messages: [JaguarWireMessage(role: "user", content: "Build a feature")]
+        )
+        let data = try JSONEncoder().encode(request)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(json["mode"] as? String, "build")
     }
 
     func testNullAdapterResponseDecodes() throws {

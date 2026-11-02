@@ -21,7 +21,10 @@ struct Channel: Codable, Identifiable, Hashable, Sendable {
             "beyond-french",
             "beyond-health",
             "mrbeast-tv",
-            "redbull-tv"
+            "redbull-tv",
+            "daily-breath-torah",
+            "daily-breath-quran",
+            "global-news"
         ].contains(slug)
     }
 
@@ -37,7 +40,7 @@ struct Channel: Codable, Identifiable, Hashable, Sendable {
             "/beyond-tv/api/classic-live.php"
         case "space-tv":
             "/beyond-tv/api/space-live.php"
-        case "beyond-ancient", "beyond-french", "beyond-health", "mrbeast-tv", "redbull-tv":
+        case "beyond-ancient", "beyond-french", "beyond-health", "mrbeast-tv", "redbull-tv", "beyond-mystery", "daily-breath-torah", "daily-breath-quran", "global-news":
             "/beyond-tv/api/schedule-live.php?slug=\(slug)"
         default:
             "/beyond-tv/api/channel-stream.php?slug=\(slug)"
@@ -88,6 +91,10 @@ struct Channel: Codable, Identifiable, Hashable, Sendable {
             "pencil.and.scribble"
         case "beyond-mystery":
             "cpu"
+        case "daily-breath-torah", "daily-breath-quran":
+            "book.closed.fill"
+        case "global-news":
+            "newspaper.fill"
         default:
             "play.tv.fill"
         }
@@ -127,6 +134,12 @@ struct Channel: Codable, Identifiable, Hashable, Sendable {
             [Color(red: 0.13, green: 0.08, blue: 0.18), Color(red: 0.55, green: 0.24, blue: 0.41)]
         case "beyond-mystery":
             [Color(red: 0.02, green: 0.16, blue: 0.21), Color(red: 0.05, green: 0.58, blue: 0.53)]
+        case "daily-breath-torah":
+            [Color(red: 0.10, green: 0.16, blue: 0.32), Color(red: 0.72, green: 0.58, blue: 0.22)]
+        case "daily-breath-quran":
+            [Color(red: 0.05, green: 0.22, blue: 0.16), Color(red: 0.18, green: 0.60, blue: 0.40)]
+        case "global-news":
+            [Color(red: 0.04, green: 0.11, blue: 0.23), Color(red: 0.88, green: 0.11, blue: 0.28)]
         default:
             [Color(red: 0.46, green: 0.35, blue: 0.94), Color(red: 0.70, green: 0.27, blue: 0.85)]
         }
