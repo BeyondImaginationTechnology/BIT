@@ -1,6 +1,6 @@
 {
-  "last_updated": "2026-11-01T19:34:34.257Z",
-  "cooldown_reset_target": "2026-11-01T18:34:00Z",
+  "last_updated": "2026-11-02T04:26:40Z",
+  "cooldown_reset_target": "2026-11-02T09:26:00Z",
   "items": [
     {
       "id": "beyond-ancient-03-pharaoh-portrait",
@@ -61,27 +61,30 @@
       "collection": "beyond-ancient",
       "folder": "09-bastet",
       "title": "Bastet",
-      "status": "pending",
+      "status": "completed",
       "prompt": "Studio-grade Beyond Ancient tattoo stencil illustration of feline goddess Bastet. Sleek, regal Egyptian cat goddess adorned with ceremonial gold hoop earring, protective wedjat Eye of Horus collar, holding a sacred sistrum rattle and lotus garland. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Zero background wash, zero shadows, no frames, no borders, no text.",
-      "image_name": "bastet_stencil"
+      "image_name": "bastet_stencil",
+      "completed_at": "2026-11-02T04:26:40Z"
     },
     {
       "id": "beyond-ancient-10-egyptian-sacred-symbols",
       "collection": "beyond-ancient",
       "folder": "10-egyptian-sacred-symbols",
       "title": "Egyptian Sacred Symbols",
-      "status": "pending",
+      "status": "completed",
       "prompt": "Studio-grade Beyond Ancient tattoo stencil illustration of Egyptian Sacred Symbols. Balanced vertical totem arrangement featuring the Eye of Horus (Wedjat), the Ankh cross of eternal life, the Djed pillar of stability, flanked by protective wings of Ma'at and solar ouroboros serpent. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Zero background wash, zero shadows, no frames, no borders, no text.",
-      "image_name": "egyptian_symbols_stencil"
+      "image_name": "egyptian_symbols_stencil",
+      "completed_at": "2026-11-02T04:26:40Z"
     },
     {
       "id": "beyond-ancient-11-hieroglyphic-guardian",
       "collection": "beyond-ancient",
       "folder": "11-hieroglyphic-guardian",
       "title": "Hieroglyphic Guardian",
-      "status": "pending",
+      "status": "completed",
       "prompt": "Studio-grade Beyond Ancient tattoo stencil illustration of a monumental Hieroglyphic Guardian. Massive winged stone guardian colossus flanked by hieroglyphic stele tablets, ceremonial spear, and royal lion body with nemes headdress. Pure stark black ink (#000000) linework and master stippling on 100% solid flat pure white background (#FFFFFF). Zero background wash, zero shadows, no frames, no borders, no text.",
-      "image_name": "hieroglyphic_guardian_stencil"
+      "image_name": "hieroglyphic_guardian_stencil",
+      "completed_at": "2026-11-02T04:26:40Z"
     },
     {
       "id": "beyond-ancient-12-ornamental-egyptian-frame",
