@@ -130,7 +130,6 @@
     if (!response.ok) throw new Error(data.error || 'Could not update your VPS session.');
     if (data.request) showRequest(data.request);
     if (data.vpn) renderVpn(data.vpn);
-    if (data.bot_agent) renderBot(data.bot_agent);
     return data;
   }
 
@@ -155,33 +154,6 @@
     const proto = vpn.protocol || 'wireguard';
     document.querySelectorAll('.vpn-proto-btn').forEach((btn) => {
       btn.classList.toggle('selected', btn.dataset.protocol === proto);
-    });
-  };
-
-  const renderBot = (bot) => {
-    if (!bot) return;
-    const fluid = $('#batteryFluid');
-    const percent = Math.max(5, Math.min(100, Number(bot.battery_percent || 85)));
-    const color = bot.battery_color || (percent > 60 ? 'green' : percent >= 25 ? 'amber' : 'red');
-    const expression = bot.battery_expression || (color === 'green' ? '^ ‿ ^' : color === 'amber' ? '• ‿ •' : '> ﹏ <');
-
-    if (fluid) {
-      fluid.style.height = `${percent}%`;
-      fluid.className = `battery-fluid battery-${color}`;
-    }
-
-    setText('#mascotEyes', expression);
-    setText('#mascotPercent', `${percent}%`);
-    if (bot.name) setText('#mascotBotName', bot.name);
-    setText('#mascotMood', `Status: ${color === 'green' ? 'Energetic & Ready for Tax Setup' : color === 'amber' ? 'Processing Tax Accounts & Filings' : 'Battery Depleted - Needs Recharge!'}`);
-
-    if (bot.battery_hours_remaining !== undefined) {
-      setText('#mascotHours', Number(bot.battery_hours_remaining).toFixed(1));
-    }
-
-    const mode = bot.power_mode || 'balanced';
-    document.querySelectorAll('.power-btn').forEach((btn) => {
-      btn.classList.toggle('selected', btn.dataset.mode === mode);
     });
   };
 
@@ -218,7 +190,6 @@
       if (!response.ok) return;
       if (data.request) showRequest(data.request);
       if (data.vpn) renderVpn(data.vpn);
-      if (data.bot_agent) renderBot(data.bot_agent);
     })
     .catch((error) => {
       setText('#accountStatus', 'Request status unavailable');
@@ -255,66 +226,6 @@
     });
   });
 
-  // Jaguar Bot Agent & Visual Battery Mascot event handlers
-  $('#drainTestBtn')?.addEventListener('click', async (event) => {
-    const btn = event.currentTarget;
-    btn.disabled = true;
-    const msg = $('#botMessage');
-    if (msg) msg.textContent = 'Simulating model inference execution…';
-    try {
-      const res = await postAction('bot-drain', { percent: 15 });
-      if (msg) msg.textContent = res.message || 'Battery drained by 15%.';
-    } catch (err) {
-      if (msg) msg.textContent = err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  $('#rechargeBatteryBtn')?.addEventListener('click', async (event) => {
-    const btn = event.currentTarget;
-    btn.disabled = true;
-    const msg = $('#botMessage');
-    if (msg) msg.textContent = 'Recharging bot battery pack…';
-    try {
-      const res = await postAction('bot-recharge', { hours: 100 });
-      if (msg) msg.textContent = res.message || '⚡ Bot battery recharged!';
-    } catch (err) {
-      if (msg) msg.textContent = err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  document.querySelectorAll('.power-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const mode = btn.dataset.mode;
-      const msg = $('#botMessage');
-      if (msg) msg.textContent = `Setting power mode to ${mode}…`;
-      try {
-        const res = await postAction('bot-mode', { mode });
-        if (msg) msg.textContent = res.message || 'Power mode set.';
-      } catch (err) {
-        if (msg) msg.textContent = err.message;
-      }
-    });
-  });
-
-  document.querySelectorAll('.deploy-bot-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      btn.disabled = true;
-      const msg = $('#botMessage');
-      if (msg) msg.textContent = 'Deploying Jaguar Automate meta app…';
-      try {
-        const res = await postAction('bot-deploy', { tier: 'automate' });
-        if (msg) msg.textContent = res.message || 'Successfully deployed Jaguar Automate!';
-      } catch (err) {
-        if (msg) msg.textContent = err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-  });
 
   requestButton?.addEventListener('click', async () => {
     requestButton.disabled = true;
