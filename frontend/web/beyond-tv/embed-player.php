@@ -19,12 +19,12 @@ $globalNewsRegions = [
     'peterborough' => 'https://globalnews.ca/live/peterborough/',
 ];
 $requestedRegion = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['region'] ?? $_GET['station'] ?? 'bc')));
-$globalNewsEmbedUrl = $globalNewsRegions[$requestedRegion] ?? 'https://globalnews.ca/live/bc/';
+$globalNewsLiveStream = 'https://www.youtube-nocookie.com/embed/live_stream?channel=UChLtXXpo4Ge1ReTEboVvTDg&autoplay=1&mute=1&playsinline=1';
 
 $customEmbeds = [
     'global-news' => [
         'name' => 'Global News',
-        'embed_url' => $globalNewsEmbedUrl,
+        'embed_url' => $globalNewsLiveStream,
     ],
 ];
 if (!isset($customEmbeds[$slug])) {

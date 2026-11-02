@@ -129,8 +129,8 @@ html[data-tv-theme="sunset"]{color-scheme:dark}html[data-tv-theme="sunset"] .btv
 <?php elseif(($isScheduled || $isSpaceScheduled) && $scheduledState): ?>
 <?php if($isSpaceScheduled && !empty($scheduledState['player_url'])): ?><div class="youtube-player-wrap"><iframe class="youtube-player" src="<?=htmlspecialchars((string)$scheduledState['player_url'])?>" title="Space TV scheduled programming" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="playlist-actions"><span class="source-pill"><?=htmlspecialchars((string)($scheduledState['source_label']??'NASA SVS · VANCOUVER TIME'))?></span><span><?=htmlspecialchars((string)($scheduledState['current']['lineup']??$scheduledState['current']['title']))?> · joins in progress</span></div>
 <?php else: ?><div class="youtube-player-wrap"><iframe class="youtube-player" src="<?=htmlspecialchars((string)$scheduledState['embed_url'])?>" title="<?=htmlspecialchars((string)$channel['name'])?> scheduled programming" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="playlist-actions"><span class="source-pill"><?=$isSpaceScheduled?'NASA VIDEOS · VANCOUVER TIME':'LIVE · VANCOUVER TIME'?></span><span><?=htmlspecialchars((string)($isSpaceScheduled?$scheduledState['current']['title']:($scheduledState['playing']['title']??$scheduledState['current']['title'])))?><?=$isSpaceScheduled?' · official NASA YouTube videos':' · joins in progress'?></span></div><?php endif; ?>
-<?php elseif($isCustomIframe && $customEmbedUrl): ?>
-<?php if($slug==='global-news'):
+<?php elseif($slug==='global-news'): ?>
+<?php
 $globalNewsStations = [
     'bc' => ['name' => 'Global News - BC', 'short' => 'BC · Vancouver', 'flag' => '🌲', 'market' => 'Vancouver & British Columbia', 'live_url' => 'https://globalnews.ca/live/bc/', 'lineup' => 'Global News Morning BC (06:00–09:00), Global News at Noon, BC1 24/7 Coverage', 'is_default' => true],
     'toronto' => ['name' => 'Global News - Toronto', 'short' => 'Toronto · GTA', 'flag' => '🏙️', 'market' => 'Greater Toronto Area & Ontario', 'live_url' => 'https://globalnews.ca/live/toronto/', 'lineup' => 'Global News Morning Toronto, Queen’s Park Politics, GTA Rush Hour Traffic'],
@@ -151,7 +151,7 @@ if (isset($_GET['station']) && isset($globalNewsStations[$_GET['station']])) {
     $selectedStationKey = (string)$_GET['station'];
 }
 $activeStation = $globalNewsStations[$selectedStationKey];
-$stationPlayerUrl = $activeStation['live_url'];
+$stationPlayerUrl = 'https://www.youtube-nocookie.com/embed/live_stream?channel=UChLtXXpo4Ge1ReTEboVvTDg&autoplay=1&mute=1&playsinline=1';
 ?>
 <div class="global-news-station-hub">
   <div class="station-hub-top">
@@ -171,18 +171,17 @@ $stationPlayerUrl = $activeStation['live_url'];
   </div>
 </div>
 <div class="youtube-player-wrap" style="aspect-ratio:16/9;overflow:hidden;background:#000;">
-  <iframe id="global-news-frame" class="youtube-player" src="<?=htmlspecialchars($stationPlayerUrl)?>" title="<?=htmlspecialchars($activeStation['name'])?> live player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>
+  <iframe id="global-news-frame" class="youtube-player" src="<?=htmlspecialchars($stationPlayerUrl)?>" title="Global News 24/7 live player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>
 </div>
 <div class="playlist-actions">
   <span class="source-pill" id="active-station-pill">GLOBAL NEWS · <?=strtoupper(htmlspecialchars($selectedStationKey))?></span>
   <span id="active-station-label"><?=htmlspecialchars($activeStation['name'])?> · Official Live Feed</span>
-  <a id="active-station-link" class="btn btn-secondary" href="<?=htmlspecialchars($stationPlayerUrl)?>" target="_blank" rel="noopener">▶ Open Fullscreen Official Stream ↗</a>
+  <a id="active-station-link" class="btn btn-secondary" href="<?=htmlspecialchars($activeStation['live_url'])?>" target="_blank" rel="noopener">▶ Open <?=htmlspecialchars($activeStation['name'])?> on GlobalNews.ca ↗</a>
   <a class="btn btn-secondary" href="https://globalnews.ca/live/" target="_blank" rel="noopener">Explore All Corus Feeds ↗</a>
 </div>
 <script>
 (function(){
   const chips = document.querySelectorAll('.station-chip');
-  const frame = document.getElementById('global-news-frame');
   const title = document.getElementById('active-station-title');
   const market = document.getElementById('active-station-market');
   const pill = document.getElementById('active-station-pill');
@@ -203,14 +202,13 @@ $stationPlayerUrl = $activeStation['live_url'];
     const name = btn.dataset.name;
     const mkt = btn.dataset.market;
     const lin = btn.dataset.lineup;
-    if(frame && frame.src !== url) frame.src = url;
     if(title) title.textContent = (btn.textContent.trim().split(' ')[0] || '📰') + ' ' + name;
     if(market) market.textContent = mkt + ' · ' + lin;
     if(pill) pill.textContent = 'GLOBAL NEWS · ' + stn.toUpperCase();
     if(label) label.textContent = name + ' · Official Live Feed';
     if(link) {
       link.href = url;
-      link.textContent = '▶ Open ' + name + ' ↗';
+      link.textContent = '▶ Open ' + name + ' on GlobalNews.ca ↗';
     }
     if(updateStorage) {
       try { localStorage.setItem('beyond_global_news_station', stn); } catch(_) {}
@@ -219,9 +217,8 @@ $stationPlayerUrl = $activeStation['live_url'];
   chips.forEach(btn => btn.addEventListener('click', () => activate(btn, true)));
 })();
 </script>
-<?php else: ?>
-<div class="youtube-player-wrap" style="aspect-ratio:16/9;overflow:hidden;background:#000;"><iframe class="youtube-player" src="<?=htmlspecialchars($customEmbedUrl)?>" title="<?=htmlspecialchars((string)$channel['name'])?> live player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;height:100%;border:0;"></iframe></div><div class="playlist-actions"><span class="source-pill">GLOBAL NEWS PLAYER · EMBED</span><span><?=htmlspecialchars((string)($channel['source_label']??'Official news rotation'))?></span><?php if(!empty($channel['official_url'])): ?><a class="btn btn-secondary" href="<?=htmlspecialchars((string)$channel['official_url'])?>" target="_blank" rel="noopener">▶ Open Global News Live Hub ↗</a><?php endif; ?></div>
-<?php endif; ?>
+<?php elseif($isCustomIframe && $customEmbedUrl): ?>
+<div class="youtube-player-wrap" style="aspect-ratio:16/9;overflow:hidden;background:#000;"><iframe class="youtube-player" src="<?=htmlspecialchars($customEmbedUrl)?>" title="<?=htmlspecialchars((string)$channel['name'])?> live player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;height:100%;border:0;"></iframe></div><div class="playlist-actions"><span class="source-pill">EMBED PLAYER</span><span><?=htmlspecialchars((string)($channel['source_label']??'Official live rotation'))?></span><?php if(!empty($channel['official_url'])): ?><a class="btn btn-secondary" href="<?=htmlspecialchars((string)$channel['official_url'])?>" target="_blank" rel="noopener">▶ Open Live Hub ↗</a><?php endif; ?></div>
 <?php elseif($isMoviesScheduled && $moviesState): ?><div class="youtube-player-wrap"><iframe class="youtube-player" src="<?=htmlspecialchars((string)$moviesState['player_url'])?>" title="Beyond Movies scheduled feature" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="playlist-actions"><span class="source-pill"><?=htmlspecialchars((string)$moviesState['label'])?></span><span><?=htmlspecialchars((string)$moviesState['current']['title'])?> · <?=htmlspecialchars((string)$moviesState['current']['genre'])?></span></div>
 <?php elseif($isAnimeChannel && $animeState): ?>
 <?php if(!empty($animeState['player_url'])): ?><div class="youtube-player-wrap"><video class="youtube-player" src="<?=htmlspecialchars((string)$animeState['player_url'])?>#t=<?=intval($animeState['start_offset'])?>" controls autoplay muted playsinline></video></div>
@@ -260,7 +257,7 @@ $stationPlayerUrl = $activeStation['live_url'];
                 : ($channelNextGuideBlock ? (($channelNextGuideBlock['icon'] ?? '') . ' ' . ($channelNextGuideBlock['title'] ?? '')) : ($channel['up_next']??''))))
 ))?></p>
 <?php endif; ?>
-<?php if($isSpaceScheduled && $scheduledState):?><h2>Daily Space TV programming · Vancouver time</h2><div class="schedule-mini" style="display:grid;gap:8px;margin:18px 0"><?php foreach($scheduledState['blocks'] as $block):?><div style="padding:10px 12px;border:1px solid #303446;border-radius:10px"><strong><?=htmlspecialchars(sprintf('%02d:00–%02d:00 %s %s',(int)$block['start'],(int)$block['end'],(string)$block['icon'],(string)$block['title']))?></strong><br><small><?=htmlspecialchars((string)$block['lineup'])?></small></div><?php endforeach;?></div><div class="schedule-mini" style="margin:18px 0;padding:12px;border:1px solid #6d5ae6;border-radius:10px"><strong>✨ 8:45 AM + 8:45 PM · Cosmic Compass: Daily Astrology</strong><br><small>Five minutes of entertainment-only zodiac reflections from Beyond Space. Astronomy and astrology stay clearly separated.</small></div><p>Reviewed silent NASA SVS archive clips play locally when available. Official NASA YouTube programming fills each block until that archive is ready. <a href="https://svs.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">Explore NASA SVS</a></p>
+<?php if($isSpaceScheduled && $scheduledState):?><h2>Daily Space TV programming · Vancouver time</h2><div class="schedule-mini" style="display:grid;gap:8px;margin:18px 0"><?php foreach($scheduledState['blocks'] as $block):?><div style="padding:10px 12px;border:1px solid #303446;border-radius:10px"><strong><?=htmlspecialchars(sprintf('%02d:00–%02d:00 %s %s',(int)$block['start'],(int)$block['end'],(string)$block['icon'],(string)$block['title']))?></strong><br><small><?=htmlspecialchars((string)$block['lineup'])?></small></div><?php endforeach;?></div><div class="schedule-mini" style="margin:18px 0;padding:12px;border:1px solid #28a8ff;border-radius:10px"><strong>🚀 8:40 AM + 8:40 PM · Daily Space Facts · Chibi Explorers</strong><br><small>Flagship 60-second animated television micro-series based on the illustrated Chibi slides. Verified planetary science, NASA imagery, and wonder.</small></div><div class="schedule-mini" style="margin:18px 0;padding:12px;border:1px solid #6d5ae6;border-radius:10px"><strong>✨ 8:45 AM + 8:45 PM · Cosmic Compass: Daily Astrology</strong><br><small>Five minutes of entertainment-only zodiac reflections from Beyond Space. Astronomy and astrology stay clearly separated.</small></div><p>Reviewed silent NASA SVS archive clips play locally when available. Official NASA YouTube programming fills each block until that archive is ready. <a href="https://svs.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">Explore NASA SVS</a></p>
 <?php elseif($channelGuide && !$isPreview):?><div class="schedule-mini" style="display:grid;gap:8px;margin:18px 0"><?php foreach($channelGuide['rows'] as $block):?><div style="padding:10px 12px;border:1px solid #303446;border-radius:10px"><strong><?=htmlspecialchars(sprintf('%02d:00–%02d:00 %s %s', (int)$block['start'], (int)$block['end'], (string)($block['icon'] ?? ''), (string)$block['title']))?></strong><br><small><?=htmlspecialchars((string)$block['lineup'])?></small></div><?php endforeach;?></div><?php endif;?>
 <?php if($isAnimeChannel):?><p class="source-note"><span class="source-pill"><?=htmlspecialchars((string)($channel['source_label']??'DAILY ANIME ROTATION'))?></span></p>
 <?php elseif($isPlaylistLive):?><p class="source-note"><span class="source-pill"><?=htmlspecialchars((string)($channel['source_label']??'YOUTUBE EMBED'))?></span></p>

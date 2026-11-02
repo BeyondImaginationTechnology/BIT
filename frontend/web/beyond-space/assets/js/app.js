@@ -31,8 +31,83 @@
     if(Array.isArray(fact.assets)&&fact.assets.length){window.BS_CHIBI_CARDS=fact.assets.map((item,index)=>({group:'Published card · '+(fact.world||'Space'),title:item.title||('Card '+(index+1)),copy:item.copy||'Published from Daily Studio.',image:item.url||item.asset_url||item}));initChibi();}
   }).catch(()=>{});
 
-  let chibiIndex=0;
-  const initChibi=()=>{const cards=window.BS_CHIBI_CARDS||[],image=one('#chibiImage');if(!cards.length||!image)return;const render=()=>{const card=cards[chibiIndex];image.src=card.image;image.alt=card.title||'Chibi space lesson';one('#chibiGroup').textContent=card.group||'Imported lesson';one('#chibiTitle').textContent=card.title||'';one('#chibiCopy').textContent=card.copy||'';one('#chibiCount').textContent=`${chibiIndex+1} / ${cards.length}`;one('#chibiDots').replaceChildren(...cards.map((_,index)=>{const dot=document.createElement('button');dot.type='button';dot.className=index===chibiIndex?'active':'';dot.ariaLabel=`Go to card ${index+1}`;dot.addEventListener('click',()=>{chibiIndex=index;render();});return dot;}));};one('#chibiPrev')?.addEventListener('click',()=>{chibiIndex=(chibiIndex+cards.length-1)%cards.length;render();});one('#chibiNext')?.addEventListener('click',()=>{chibiIndex=(chibiIndex+1)%cards.length;render();});render();};
+  let chibiIndex=0,activeEpisodeIndex=0,activeCards=[];
+  const initTVSeriesAndChibi=()=>{
+    const allCards=window.BS_CHIBI_CARDS||[],episodes=window.BS_TV_EPISODES||[],image=one('#chibiImage');
+    if(!allCards.length||!image)return;
+    const pills=all('.episode-pill'),video=one('#tvBroadcastVideo'),videoBadge=one('#tvEpisodeBadge'),sourceLink=one('#tvSourceLink');
+    const renderCard=()=>{
+      if(!activeCards.length)return;
+      const card=activeCards[chibiIndex];
+      image.src=card.image;image.alt=card.title||'Chibi space lesson';
+      one('#chibiGroup').textContent=card.group||'Chibi lesson';
+      one('#chibiTitle').textContent=card.title||'';
+      one('#chibiCopy').textContent=card.copy||'';
+      const science=one('#chibiScience');if(science)science.textContent=card.copy||'Verified NASA planetary science.';
+      one('#chibiCount').textContent=`${chibiIndex+1} / ${activeCards.length}`;
+      const dotsContainer=one('#chibiDots');
+      if(dotsContainer){
+        dotsContainer.replaceChildren(...activeCards.map((_,index)=>{
+          const dot=document.createElement('button');
+          dot.type='button';dot.className=index===chibiIndex?'active':'';dot.ariaLabel=`Go to card ${index+1}`;
+          dot.addEventListener('click',()=>{chibiIndex=index;renderCard();});
+          return dot;
+        }));
+      }
+    };
+    const selectEpisode=epIdx=>{
+      activeEpisodeIndex=epIdx;
+      pills.forEach((p,idx)=>{
+        const isCurrent=idx===epIdx;
+        p.classList.toggle('active',isCurrent);
+        p.setAttribute('aria-selected',isCurrent?'true':'false');
+      });
+      const ep=episodes[epIdx];
+      if(ep){
+        if(ep.slides&&ep.slides.length){
+          const slideUrls=new Set(ep.slides.map(s=>s.image));
+          activeCards=allCards.filter(c=>slideUrls.has(c.image));
+          if(!activeCards.length){
+            activeCards=ep.slides.map(s=>({
+              group:`Episode ${ep.episode} · ${ep.world}`,
+              title:s.title,
+              copy:ep.narration_script,
+              image:s.image
+            }));
+          }
+        }else{
+          activeCards=allCards;
+        }
+        if(video){
+          if(ep.video_square){
+            if(video.getAttribute('src')!==ep.video_square){
+              video.src=ep.video_square;
+              video.load();
+            }
+            if(videoBadge)videoBadge.textContent=`EPISODE ${ep.episode} · 60-SEC BROADCAST MASTER`;
+          }else{
+            if(videoBadge)videoBadge.textContent=`EPISODE ${ep.episode} · CHIBI ANIMATIC PREVIEW`;
+          }
+        }
+        if(sourceLink&&ep.sources&&ep.sources.length){
+          sourceLink.href=ep.sources[0].url;
+          sourceLink.textContent=`${ep.sources[0].title} ↗`;
+        }
+      }else{
+        activeCards=allCards;
+      }
+      chibiIndex=0;
+      renderCard();
+    };
+    pills.forEach(pill=>{
+      pill.onclick=()=>selectEpisode(Number(pill.dataset.episode||0));
+    });
+    const prevBtn=one('#chibiPrev'),nextBtn=one('#chibiNext');
+    if(prevBtn)prevBtn.onclick=()=>{chibiIndex=(chibiIndex+activeCards.length-1)%activeCards.length;renderCard();};
+    if(nextBtn)nextBtn.onclick=()=>{chibiIndex=(chibiIndex+1)%activeCards.length;renderCard();};
+    selectEpisode(0);
+  };
+  const initChibi=initTVSeriesAndChibi;
   initChibi();
 
   const signs=window.BS_SIGNS||[],today=new Date(),todayKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');

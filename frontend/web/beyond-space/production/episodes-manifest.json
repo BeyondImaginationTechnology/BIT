@@ -1,0 +1,155 @@
+{
+  "series": "Daily Space Facts · Chibi Explorers",
+  "total_episodes": 7,
+  "opener": {
+    "title": "Beyond Space TV Daily Space Facts 10-Second Opener",
+    "video": "/beyond-space/production/BeyondSpaceTV_DailySpaceFacts_Intro_10sec.mp4",
+    "duration_seconds": 10,
+    "spoken_tag": "Beyond Space TV! Daily Space Facts! Look up — let wonder begin!",
+    "voice": "Oliver (ElevenLabs 48kHz stereo)",
+    "audio": "/beyond-space/production/daily-space-facts-theme-mix.wav"
+  },
+  "credits_template": "/beyond-space/production/daily-space-facts-credits-template.json",
+  "episodes": [
+    {
+      "episode": 1,
+      "title": "Pluto: The Heart of the Kuiper Belt",
+      "slug": "pluto",
+      "world": "Pluto",
+      "duration_seconds": 60,
+      "video_square": "/beyond-space/production/BeyondSpaceTV_Pluto_Episode_01_60sec_square.mp4",
+      "video_vertical": "/beyond-space/production/BeyondSpaceTV_Pluto_Episode_01_60sec_vertical.mp4",
+      "narration_script": "Pluto is still a dwarf planet orbiting the Sun every 248 Earth years. Smaller than Earth's Moon, it features five moon companions orbiting a shared barycenter, and a massive bright heart called Tombaugh Regio formed of nitrogen, methane, and carbon monoxide ice.",
+      "slides": [
+        {"num": 1, "image": "/beyond-space/assets/img/daily-facts/imported/01-pluto-cover.jpg", "title": "Pluto is still there!"},
+        {"num": 2, "image": "/beyond-space/assets/img/daily-facts/imported/02-pluto-heart.jpg", "title": "Pluto has a big heart"},
+        {"num": 3, "image": "/beyond-space/assets/img/daily-facts/imported/03-pluto-size.jpg", "title": "Smaller than the Moon"},
+        {"num": 4, "image": "/beyond-space/assets/img/daily-facts/imported/04-pluto-orbit.jpg", "title": "The slowest orbit"},
+        {"num": 5, "image": "/beyond-space/assets/img/daily-facts/imported/05-pluto-moons.jpg", "title": "Five moon friends"}
+      ],
+      "sources": [
+        {"title": "Pluto Facts — NASA Science", "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/"},
+        {"title": "Pluto Moons — NASA Science", "url": "https://science.nasa.gov/dwarf-planets/pluto/moons/"},
+        {"title": "Pluto and Charon: Barycentric View — NASA", "url": "https://science.nasa.gov/photojournal/pluto-and-charon-in-color-barycentric-view-animation/"}
+      ]
+    },
+    {
+      "episode": 2,
+      "title": "55 Cancri e: The Diamond World Hypothesis",
+      "slug": "55-cancri-e",
+      "world": "55 Cancri e",
+      "duration_seconds": 60,
+      "narration_script": "55 Cancri e is a scorching super-Earth exoplanet orbiting its star in only 18 hours. While pop-culture calls it the diamond planet due to hypothesized carbon-rich mantle pressures, NASA's James Webb Space Telescope continues to inspect its true atmosphere and fiery lava surface.",
+      "slides": [
+        {"num": 6, "image": "/beyond-space/assets/img/daily-facts/imported/06-diamond-rain.jpg", "title": "A diamond-rain world?"},
+        {"num": 7, "image": "/beyond-space/assets/img/daily-facts/imported/07-diamond-planet.jpg", "title": "There's a planet made of diamonds?"},
+        {"num": 8, "image": "/beyond-space/assets/img/daily-facts/imported/08-diamond-value.jpg", "title": "Space wealth story"},
+        {"num": 9, "image": "/beyond-space/assets/img/daily-facts/imported/09-diamond-core.jpg", "title": "Inside 55 Cancri e"}
+      ],
+      "sources": [
+        {"title": "55 Cancri e Overview — NASA Exoplanet Exploration", "url": "https://exoplanets.nasa.gov/eyes-on-exoplanets/#/planet/55_Cnc_e/"},
+        {"title": "Webb Finds Evidence of Atmosphere on Super-Earth — NASA", "url": "https://science.nasa.gov/missions/webb/webb-finds-evidence-of-atmospheric-gases-on-super-earth-55-cancri-e/"}
+      ]
+    },
+    {
+      "episode": 3,
+      "title": "Venus: Hellish Twin of Earth",
+      "slug": "venus",
+      "world": "Venus",
+      "duration_seconds": 60,
+      "narration_script": "Venus is Earth's planetary twin in size, but a runaway greenhouse effect has turned it into the hottest planet in the Solar System at 465 degrees Celsius. Its surface pressure is 92 times Earth's, and it rotates backward so slowly that its day is longer than its year.",
+      "slides": [
+        {"num": 10, "image": "/beyond-space/assets/img/daily-facts/imported/10-venus-cover.jpg", "title": "Venus is hell"},
+        {"num": 11, "image": "/beyond-space/assets/img/daily-facts/imported/11-venus-pressure.jpg", "title": "You would be crushed instantly"},
+        {"num": 12, "image": "/beyond-space/assets/img/daily-facts/imported/12-venus-earth-twin.jpg", "title": "Earth’s twin?"},
+        {"num": 13, "image": "/beyond-space/assets/img/daily-facts/imported/13-venus-day-year.jpg", "title": "A day longer than its year"}
+      ],
+      "sources": [
+        {"title": "Venus Facts — NASA Science", "url": "https://science.nasa.gov/venus/facts/"},
+        {"title": "Venus Atmosphere — NASA Solar System", "url": "https://science.nasa.gov/venus/atmosphere/"}
+      ]
+    },
+    {
+      "episode": 4,
+      "title": "Mars: The Rusty Desert & Giant Volcano",
+      "slug": "mars",
+      "world": "Mars",
+      "duration_seconds": 60,
+      "narration_script": "Mars is famous as the Red Planet because iron minerals in its rocks oxidized into rust dust blown across its freezing desert. It is home to Olympus Mons, the largest volcano in the Solar System, towering 21 kilometers high, and two tiny potato-shaped captured moons.",
+      "slides": [
+        {"num": 14, "image": "/beyond-space/assets/img/daily-facts/imported/14-mars-cover.jpg", "title": "Mars is the Red Planet"},
+        {"num": 15, "image": "/beyond-space/assets/img/daily-facts/imported/15-mars-rust.jpg", "title": "It is red because of rust"},
+        {"num": 16, "image": "/beyond-space/assets/img/daily-facts/imported/16-mars-volcano.jpg", "title": "Home to the biggest volcano"},
+        {"num": 17, "image": "/beyond-space/assets/img/daily-facts/imported/17-mars-freezing.jpg", "title": "You can’t breathe there"},
+        {"num": 18, "image": "/beyond-space/assets/img/daily-facts/imported/18-earth-mars-moons.jpg", "title": "Two tiny moons"}
+      ],
+      "sources": [
+        {"title": "Mars Exploration — NASA Science", "url": "https://science.nasa.gov/mars/"},
+        {"title": "Olympus Mons Atlas — NASA Mars Exploration", "url": "https://mars.nasa.gov/gallery/atlas/olympus-mons.html"}
+      ]
+    },
+    {
+      "episode": 5,
+      "title": "Uranus: The Sideways Ice Giant",
+      "slug": "uranus",
+      "world": "Uranus",
+      "duration_seconds": 60,
+      "narration_script": "Uranus spins on its side with an axial tilt of nearly 98 degrees, rolling through space following a cataclysmic protoplanetary collision long ago. It holds the record for the coldest recorded atmosphere in the Solar System at minus 224 degrees Celsius, surrounded by 13 faint rings.",
+      "slides": [
+        {"num": 19, "image": "/beyond-space/assets/img/daily-facts/imported/19-new-1.jpg", "title": "Uranus spins sideways"},
+        {"num": 20, "image": "/beyond-space/assets/img/daily-facts/imported/20-new-2.jpg", "title": "Why is it tilted?"},
+        {"num": 21, "image": "/beyond-space/assets/img/daily-facts/imported/21-new-3.jpg", "title": "The coldest planet"},
+        {"num": 22, "image": "/beyond-space/assets/img/daily-facts/imported/22-new-4.jpg", "title": "A hostile frozen world"},
+        {"num": 23, "image": "/beyond-space/assets/img/daily-facts/imported/23-new-5.jpg", "title": "Faint rings and many moons"}
+      ],
+      "sources": [
+        {"title": "Uranus Facts — NASA Science", "url": "https://science.nasa.gov/uranus/facts/"},
+        {"title": "Uranus Moons & Rings — NASA", "url": "https://science.nasa.gov/uranus/moons/"}
+      ]
+    },
+    {
+      "episode": 6,
+      "title": "Jupiter: King of the Solar System",
+      "slug": "jupiter",
+      "world": "Jupiter",
+      "duration_seconds": 60,
+      "narration_script": "Jupiter is a gas giant with more than double the mass of every other planet combined. Spinning once every 10 hours, it features the Great Red Spot storm, crushing liquid metallic hydrogen depths, and 95 moons including volcanic Io and icy ocean Europa.",
+      "slides": [
+        {"num": 24, "image": "/beyond-space/assets/img/daily-facts/imported/24-new-6.jpg", "title": "Jupiter is the king"},
+        {"num": 25, "image": "/beyond-space/assets/img/daily-facts/imported/25-new-7.jpg", "title": "Bigger than the other planets"},
+        {"num": 26, "image": "/beyond-space/assets/img/daily-facts/imported/26-new-8.jpg", "title": "A storm bigger than Earth"},
+        {"num": 27, "image": "/beyond-space/assets/img/daily-facts/imported/27-new-9.jpg", "title": "You can’t land on Jupiter"},
+        {"num": 28, "image": "/beyond-space/assets/img/daily-facts/imported/28-new-10.jpg", "title": "A huge moon family"}
+      ],
+      "sources": [
+        {"title": "Jupiter Science Overview — NASA", "url": "https://science.nasa.gov/jupiter/"},
+        {"title": "Galilean Moons — NASA Science", "url": "https://science.nasa.gov/jupiter/moons/"}
+      ]
+    },
+    {
+      "episode": 7,
+      "title": "Saturn: Cosmic Jewel & Disappearing Rings",
+      "slug": "saturn",
+      "world": "Saturn",
+      "duration_seconds": 60,
+      "narration_script": "Saturn’s rings are made of pure water ice, spanning thousands of kilometers but averaging only 10 meters thick. Cassini confirmed that ring rain is draining them into the planet, and that Saturn's moons Titan and Enceladus harbor thick atmospheres and global subsurface oceans.",
+      "slides": [
+        {"num": 29, "image": "/beyond-space/assets/img/daily-facts/imported/29-new-1.jpg", "title": "Ice and rock rings"},
+        {"num": 30, "image": "/beyond-space/assets/img/daily-facts/imported/30-new-2.jpg", "title": "Ring rain"},
+        {"num": 31, "image": "/beyond-space/assets/img/daily-facts/imported/31-new-3.jpg", "title": "A lucky time to see them"},
+        {"num": 32, "image": "/beyond-space/assets/img/daily-facts/imported/32-new-4.jpg", "title": "You can see them now"},
+        {"num": 33, "image": "/beyond-space/assets/img/daily-facts/imported/33-new-5.jpg", "title": "Saturn is losing its rings"},
+        {"num": 34, "image": "/beyond-space/assets/img/daily-facts/imported/34-new-6.jpg", "title": "The most beautiful rings"},
+        {"num": 35, "image": "/beyond-space/assets/img/daily-facts/imported/35-new-7.jpg", "title": "Rings made of ice and rock"},
+        {"num": 36, "image": "/beyond-space/assets/img/daily-facts/imported/36-new-8.jpg", "title": "Could Saturn float?"},
+        {"num": 37, "image": "/beyond-space/assets/img/daily-facts/imported/37-new-9.jpg", "title": "A ringed world to explore"},
+        {"num": 38, "image": "/beyond-space/assets/img/daily-facts/imported/38-new-10.jpg", "title": "Moons with hidden oceans"}
+      ],
+      "sources": [
+        {"title": "Saturn Planetary Overview — NASA Science", "url": "https://science.nasa.gov/saturn/facts/"},
+        {"title": "Cassini Mission Legacy — NASA", "url": "https://science.nasa.gov/mission/cassini/"},
+        {"title": "Saturn's Ring Rain in Detail — NASA", "url": "https://science.nasa.gov/missions/cassini/ring-rain-in-detail/"}
+      ]
+    }
+  ]
+}

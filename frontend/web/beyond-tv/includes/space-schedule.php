@@ -56,6 +56,45 @@ function beyond_space_schedule_state(?DateTimeImmutable $now = null): array
     $current = $blocks[$index];
     $next = $blocks[($index + 1) % count($blocks)];
     $minuteOfDay = $hour * 60 + (int)$now->format('i');
+    // Flagship animated micro-series: Daily Space Facts · Chibi Explorers airs at 8:40 AM and 8:40 PM.
+    foreach ([8 * 60 + 40, 20 * 60 + 40] as $airtime) {
+        if ($minuteOfDay < $airtime || $minuteOfDay >= $airtime + 5) {
+            continue;
+        }
+        $start = $now->setTime(intdiv($airtime, 60), $airtime % 60, 0);
+        $episode = [
+            'id' => 'daily-space-facts-pluto',
+            'title' => 'Daily Space Facts · Pluto: The Heart of the Kuiper Belt',
+            'program' => 'Daily Space Facts',
+            'url' => '/beyond-tv/space-tv-media.php?episode=daily-space-facts-pluto',
+            'duration' => 60,
+            'type' => 'video/mp4',
+        ];
+        $episodeCurrent = [
+            'key' => 'daily-space-facts',
+            'start' => intdiv($airtime, 60),
+            'end' => intdiv($airtime, 60),
+            'title' => 'Daily Space Facts · Chibi Explorers',
+            'lineup' => 'Animated daily planetary science series based on original Chibi slides',
+            'icon' => '🚀',
+        ];
+        return [
+            'timezone' => 'America/Vancouver',
+            'timezone_label' => $now->format('T'),
+            'time_label' => $now->format('g:i A'),
+            'date_label' => $now->format('l, F j'),
+            'current' => $episodeCurrent,
+            'next' => $current,
+            'blocks' => $blocks,
+            'playing' => $episode,
+            'sources' => [$episode],
+            'source_key' => 'daily-space-facts-' . $now->format('Y-m-d') . '-' . $airtime,
+            'start_offset' => max(0, ($now->getTimestamp() - $start->getTimestamp()) % 60),
+            'player_url' => '/beyond-tv/embed-player.php?slug=space-tv',
+            'server_time' => $now->getTimestamp(),
+            'source_label' => 'Beyond Space TV · Flagship Animated Series',
+        ];
+    }
     foreach ([8 * 60 + 45, 20 * 60 + 45] as $airtime) {
         if ($minuteOfDay < $airtime || $minuteOfDay >= $airtime + 5) {
             continue;

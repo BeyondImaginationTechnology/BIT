@@ -1,0 +1,162 @@
+{
+  "show": "Daily Space Facts · Chibi Explorers",
+  "series_title": "Daily Space Facts",
+  "channel": "Space TV",
+  "channel_number": 10,
+  "status": "active",
+  "format": "Animated micro-series / Planetary science",
+  "episode_length": "60 sec",
+  "airtimes": ["8:40 AM", "8:40 PM"],
+  "timezone": "America/Vancouver",
+  "duration_seconds": 60,
+  "tagline": "Look up — let wonder begin!",
+  "description": "A daily 60-second animated television series translating playful Chibi slide artwork into verified NASA planetary science discoveries. Each episode features a reusable 10-second fanfare opener, 40 seconds of animated slide storytelling with fact-checking narration, and 10 seconds of verified NASA source credits.",
+  "project_url": "/beyond-space/#chibiLesson",
+  "host_voice": "Oliver - Playful, Vibrant and Optimistic (ElevenLabs 48kHz)",
+  "opener_duration_seconds": 10,
+  "credits_duration_seconds": 10,
+  "season": 1,
+  "total_episodes": 7,
+  "episodes": [
+    {
+      "episode_number": 1,
+      "title": "Pluto: The Heart of the Kuiper Belt",
+      "slug": "pluto",
+      "world": "Pluto",
+      "card_range": "01–05",
+      "video_url": "/beyond-space/production/BeyondSpaceTV_Pluto_Episode_01_60sec_square.mp4",
+      "vertical_video_url": "/beyond-space/production/BeyondSpaceTV_Pluto_Episode_01_60sec_vertical.mp4",
+      "caption": "Pluto is still a dwarf planet, has five known moons, and features a nitrogen-ice heart called Tombaugh Regio!",
+      "cards": [
+        {"num": 1, "image": "/beyond-space/assets/img/daily-facts/imported/01-pluto-cover.jpg", "title": "Pluto is still there!", "science": "A dwarf planet smaller than Earth's Moon, orbiting the Sun every 248 Earth years."},
+        {"num": 2, "image": "/beyond-space/assets/img/daily-facts/imported/02-pluto-heart.jpg", "title": "Pluto has a big heart", "science": "Tombaugh Regio and Sputnik Planitia: vast glaciers of nitrogen, methane, and carbon monoxide ice."},
+        {"num": 3, "image": "/beyond-space/assets/img/daily-facts/imported/03-pluto-size.jpg", "title": "Smaller than the Moon", "science": "Pluto's diameter is ~2,377 km, roughly two-thirds the diameter of Earth's Moon."},
+        {"num": 4, "image": "/beyond-space/assets/img/daily-facts/imported/04-pluto-orbit.jpg", "title": "The slowest orbit", "science": "Takes 248 Earth years to complete one orbit, tilted 17 degrees out of the planetary plane."},
+        {"num": 5, "image": "/beyond-space/assets/img/daily-facts/imported/05-pluto-moons.jpg", "title": "Five moon friends", "science": "Pluto and Charon orbit a mutual center of mass outside Pluto, alongside Nix, Hydra, Kerberos, and Styx."}
+      ],
+      "sources": [
+        {"title": "Pluto Facts — NASA Science", "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/"},
+        {"title": "Pluto Moons — NASA Science", "url": "https://science.nasa.gov/dwarf-planets/pluto/moons/"},
+        {"title": "Pluto & Charon Barycentric View — NASA", "url": "https://science.nasa.gov/photojournal/pluto-and-charon-in-color-barycentric-view-animation/"}
+      ]
+    },
+    {
+      "episode_number": 2,
+      "title": "55 Cancri e: The Diamond World Hypothesis",
+      "slug": "55-cancri-e",
+      "world": "55 Cancri e",
+      "card_range": "06–09",
+      "caption": "Is there a planet made of diamonds? Meet the exotic carbon super-Earth 55 Cancri e and the science behind the hypothesis.",
+      "cards": [
+        {"num": 6, "image": "/beyond-space/assets/img/daily-facts/imported/06-diamond-rain.jpg", "title": "A diamond-rain world?", "science": "A hot super-Earth exoplanet orbiting its star in just 18 hours at searing temperatures."},
+        {"num": 7, "image": "/beyond-space/assets/img/daily-facts/imported/07-diamond-planet.jpg", "title": "There’s a planet made of diamonds?", "science": "Hypothesized carbon-rich interior where extreme mantle pressures could crystallize carbon into graphite and diamond."},
+        {"num": 8, "image": "/beyond-space/assets/img/daily-facts/imported/08-diamond-value.jpg", "title": "Space wealth story", "science": "Pop-science valuations reach octillions of dollars, but the real scientific wealth is decoding exoplanet atmospheric physics."},
+        {"num": 9, "image": "/beyond-space/assets/img/daily-facts/imported/09-diamond-core.jpg", "title": "Inside 55 Cancri e", "science": "Surface temperatures reach over 2,000°C with dynamic lava seas and high-pressure supercritical carbon."}
+      ],
+      "sources": [
+        {"title": "55 Cancri e Overview — NASA Exoplanet Exploration", "url": "https://exoplanets.nasa.gov/eyes-on-exoplanets/#/planet/55_Cnc_e/"},
+        {"title": "Webb Finds Evidence of Atmosphere on 55 Cancri e — NASA", "url": "https://science.nasa.gov/missions/webb/webb-finds-evidence-of-atmospheric-gases-on-super-earth-55-cancri-e/"}
+      ]
+    },
+    {
+      "episode_number": 3,
+      "title": "Venus: Hellish Twin of Earth",
+      "slug": "venus",
+      "world": "Venus",
+      "card_range": "10–13",
+      "caption": "Venus matches Earth in size, but a runaway greenhouse effect creates 465°C heat, crushing pressure, and sulfuric acid rains.",
+      "cards": [
+        {"num": 10, "image": "/beyond-space/assets/img/daily-facts/imported/10-venus-cover.jpg", "title": "Venus is hell", "science": "Surface temperatures reach 465°C (870°F), hot enough to melt lead and zinc."},
+        {"num": 11, "image": "/beyond-space/assets/img/daily-facts/imported/11-venus-pressure.jpg", "title": "You would be crushed instantly", "science": "Surface atmospheric pressure is 92 times Earth’s, matching the crushing pressure found 900 meters underwater."},
+        {"num": 12, "image": "/beyond-space/assets/img/daily-facts/imported/12-venus-earth-twin.jpg", "title": "Earth’s twin?", "science": "Nearly identical in diameter and composition, yet water vapor loss sparked runaway greenhouse trapping."},
+        {"num": 13, "image": "/beyond-space/assets/img/daily-facts/imported/13-venus-day-year.jpg", "title": "A day longer than its year", "science": "Spins backward in retrograde; one rotation takes 243 Earth days, while its orbit takes 225 Earth days."}
+      ],
+      "sources": [
+        {"title": "Venus Planet Facts — NASA Science", "url": "https://science.nasa.gov/venus/facts/"},
+        {"title": "Venus Atmospheric Pressure — NASA Solar System", "url": "https://science.nasa.gov/venus/atmosphere/"}
+      ]
+    },
+    {
+      "episode_number": 4,
+      "title": "Mars: The Rusty Desert & Giant Volcano",
+      "slug": "mars",
+      "world": "Mars",
+      "card_range": "14–18",
+      "caption": "Why is Mars red? Discover iron oxide dust storms, Olympus Mons, and the ancient water mysteries of the Red Planet.",
+      "cards": [
+        {"num": 14, "image": "/beyond-space/assets/img/daily-facts/imported/14-mars-cover.jpg", "title": "Mars is the Red Planet", "science": "A frigid desert world with thin CO2 air, giant canyons, and ancient river delta mineral signatures."},
+        {"num": 15, "image": "/beyond-space/assets/img/daily-facts/imported/15-mars-rust.jpg", "title": "It is red because of rust", "science": "Iron minerals in Martian surface rocks oxidized into iron oxides (rust) suspended in global dust storms."},
+        {"num": 16, "image": "/beyond-space/assets/img/daily-facts/imported/16-mars-volcano.jpg", "title": "Home to the biggest volcano", "science": "Olympus Mons towers 21 km (13 miles) high, two and a half times taller than Mount Everest."},
+        {"num": 17, "image": "/beyond-space/assets/img/daily-facts/imported/17-mars-freezing.jpg", "title": "You can’t breathe there", "science": "Atmospheric pressure is less than 1% of Earth’s, composed 95% of carbon dioxide with an average temp of -60°C."},
+        {"num": 18, "image": "/beyond-space/assets/img/daily-facts/imported/18-earth-mars-moons.jpg", "title": "Two tiny moons", "science": "Phobos and Deimos are captured irregular asteroids; Phobos orbits just 6,000 km from the Martian surface."}
+      ],
+      "sources": [
+        {"title": "Mars Exploration — NASA Science", "url": "https://science.nasa.gov/mars/"},
+        {"title": "Olympus Mons Geological Overview — NASA", "url": "https://mars.nasa.gov/gallery/atlas/olympus-mons.html"}
+      ]
+    },
+    {
+      "episode_number": 5,
+      "title": "Uranus: The Sideways Ice Giant",
+      "slug": "uranus",
+      "world": "Uranus",
+      "card_range": "19–23",
+      "caption": "Uranus rolls on its side at an extreme 98° tilt, boasts 13 faint rings, 28 moons, and the coldest atmosphere in our Solar System.",
+      "cards": [
+        {"num": 19, "image": "/beyond-space/assets/img/daily-facts/imported/19-new-1.jpg", "title": "Uranus spins sideways", "science": "Rotates at an extreme 97.8-degree axial tilt, causing 21-year-long polar winters and summers."},
+        {"num": 20, "image": "/beyond-space/assets/img/daily-facts/imported/20-new-2.jpg", "title": "Why is it tilted?", "science": "Leading astrophysics models suggest a colossal collision with an Earth-mass protoplanet billions of years ago."},
+        {"num": 21, "image": "/beyond-space/assets/img/daily-facts/imported/21-new-3.jpg", "title": "The coldest planet", "science": "Drops to -224°C (-371°F) in its tropopause, emitting negligible core heat compared with its sibling Neptune."},
+        {"num": 22, "image": "/beyond-space/assets/img/daily-facts/imported/22-new-4.jpg", "title": "A hostile frozen world", "science": "Dense slushy mantle of water, methane, and ammonia ices surrounding a compact rocky core."},
+        {"num": 23, "image": "/beyond-space/assets/img/daily-facts/imported/23-new-5.jpg", "title": "Faint rings and many moons", "science": "Features 13 known ring arcs and 28 moons named after literary characters from Shakespeare and Pope."}
+      ],
+      "sources": [
+        {"title": "Uranus Facts & Orbit — NASA Science", "url": "https://science.nasa.gov/uranus/facts/"},
+        {"title": "Uranus Rings & Moons — NASA Solar System", "url": "https://science.nasa.gov/uranus/moons/"}
+      ]
+    },
+    {
+      "episode_number": 6,
+      "title": "Jupiter: King of the Solar System",
+      "slug": "jupiter",
+      "world": "Jupiter",
+      "card_range": "24–28",
+      "caption": "The largest planet holds 95 moons, a storm larger than Earth, and a mass greater than all other planets combined.",
+      "cards": [
+        {"num": 24, "image": "/beyond-space/assets/img/daily-facts/imported/24-new-6.jpg", "title": "Jupiter is the king", "science": "Contains 2.5 times the mass of all other planets combined and completes one day in under 10 hours."},
+        {"num": 25, "image": "/beyond-space/assets/img/daily-facts/imported/25-new-7.jpg", "title": "Bigger than the other planets", "science": "Its vast diameter spans 142,984 km; more than 1,300 Earth spheres could fit within its volume."},
+        {"num": 26, "image": "/beyond-space/assets/img/daily-facts/imported/26-new-8.jpg", "title": "A storm bigger than Earth", "science": "The Great Red Spot is an anticyclonic storm wider than Earth, observed continuously for centuries."},
+        {"num": 27, "image": "/beyond-space/assets/img/daily-facts/imported/27-new-9.jpg", "title": "You can’t land on Jupiter", "science": "Transition from gaseous hydrogen to liquid metallic hydrogen under millions of bars of interior pressure."},
+        {"num": 28, "image": "/beyond-space/assets/img/daily-facts/imported/28-new-10.jpg", "title": "A huge moon family", "science": "95 moons led by the Galilean four: volcanic Io, ocean world Europa, giant Ganymede, and Callisto."}
+      ],
+      "sources": [
+        {"title": "Jupiter Planetary Science — NASA", "url": "https://science.nasa.gov/jupiter/"},
+        {"title": "Galilean Moons — NASA Solar System Exploration", "url": "https://science.nasa.gov/jupiter/moons/"}
+      ]
+    },
+    {
+      "episode_number": 7,
+      "title": "Saturn: Cosmic Jewel & Disappearing Rings",
+      "slug": "saturn",
+      "world": "Saturn",
+      "card_range": "29–38",
+      "caption": "Saturn’s rings are 99% pure water ice, draining into the planet through ring rain, surrounded by ocean moons Titan & Enceladus.",
+      "cards": [
+        {"num": 29, "image": "/beyond-space/assets/img/daily-facts/imported/29-new-1.jpg", "title": "Ice and rock rings", "science": "The main rings span 282,000 km across but are razor thin, averaging just 10 meters in thickness."},
+        {"num": 30, "image": "/beyond-space/assets/img/daily-facts/imported/30-new-2.jpg", "title": "Ring rain", "science": "Water ice particles drain into Saturn's atmosphere along magnetic field lines at an Olympic-pool rate."},
+        {"num": 31, "image": "/beyond-space/assets/img/daily-facts/imported/31-new-3.jpg", "title": "A lucky time to see them", "science": "The rings are likely only 100 to 400 million years old and may vanish within 100 to 300 million years."},
+        {"num": 32, "image": "/beyond-space/assets/img/daily-facts/imported/32-new-4.jpg", "title": "You can see them now", "science": "Easily resolved in small backyard telescopes, showing differential Keplerian orbital velocities."},
+        {"num": 33, "image": "/beyond-space/assets/img/daily-facts/imported/33-new-5.jpg", "title": "Saturn is losing its rings", "science": "Cassini confirmed ultraviolet ionization and gravity are steadily depleting the ring system."},
+        {"num": 34, "image": "/beyond-space/assets/img/daily-facts/imported/34-new-6.jpg", "title": "The most beautiful rings", "science": "Divided into seven main groups sculpted by shepherd moons like Prometheus and Pandora."},
+        {"num": 35, "image": "/beyond-space/assets/img/daily-facts/imported/35-new-7.jpg", "title": "Rings made of ice and rock", "science": "Particles range from microscopic snowflakes to mountain-sized chunks of water ice."},
+        {"num": 36, "image": "/beyond-space/assets/img/daily-facts/imported/36-new-8.jpg", "title": "Could Saturn float?", "science": "Its average density (0.687 g/cm³) is lower than liquid water—the lowest density in the Solar System."},
+        {"num": 37, "image": "/beyond-space/assets/img/daily-facts/imported/37-new-9.jpg", "title": "A ringed world to explore", "science": "Thirteen years of exploration by the international Cassini-Huygens mission unlocked ring physics."},
+        {"num": 38, "image": "/beyond-space/assets/img/daily-facts/imported/38-new-10.jpg", "title": "Moons with hidden oceans", "science": "Titan has liquid methane lakes; Enceladus vents subsurface salty ocean plumes into space."}
+      ],
+      "sources": [
+        {"title": "Saturn Planetary Overview — NASA Science", "url": "https://science.nasa.gov/saturn/facts/"},
+        {"title": "Cassini Mission Legacy — NASA", "url": "https://science.nasa.gov/mission/cassini/"},
+        {"title": "Saturn Ring Rain Research — NASA", "url": "https://science.nasa.gov/missions/cassini/ring-rain-in-detail/"}
+      ]
+    }
+  ]
+}

@@ -19,6 +19,9 @@ $dailyFact['academy_url'] = '/beyond-space/academy.php?' . http_build_query([
   'module'=>$dailyFactAcademy['module'] ?? 'solar-system-planetary-science',
   'lesson'=>(int)($dailyFactAcademy['lesson'] ?? 1),
 ]);
+$episodesManifestFile = __DIR__ . '/production/episodes-manifest.json';
+$tvEpisodesManifest = is_file($episodesManifestFile) ? (json_decode((string)file_get_contents($episodesManifestFile), true) ?: []) : [];
+$tvEpisodes = $tvEpisodesManifest['episodes'] ?? [];
 $chibiCards = [
   ['group'=>'Pluto · Chibi lesson','title'=>'Pluto is still there!','copy'=>'A five-card illustrated lesson about Pluto, its heart, size, orbit, and moons.','image'=>'/beyond-space/assets/img/daily-facts/imported/01-pluto-cover.jpg'],
   ['group'=>'Pluto · Chibi lesson','title'=>'Pluto has a big heart','copy'=>'Tombaugh Regio is a bright region shaped by frozen nitrogen and methane ice.','image'=>'/beyond-space/assets/img/daily-facts/imported/02-pluto-heart.jpg'],
@@ -106,7 +109,7 @@ $signs = [
   </a>
   <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
   <nav id="nav">
-    <a href="#daily-fact">Daily Fact</a><a href="#explore">Explore</a><a href="/beyond-space/academy.php">Academy</a><a href="#system">Solar System</a><a href="#horoscope">Daily Astrology</a><a href="#quiz">Quiz</a>
+    <a href="#daily-fact">Daily Fact</a><a href="#tv-series">TV Series</a><a href="#explore">Explore</a><a href="/beyond-space/academy.php">Academy</a><a href="#system">Solar System</a><a href="#horoscope">Daily Astrology</a><a href="#quiz">Quiz</a>
   </nav>
 </header>
 
@@ -130,10 +133,66 @@ $signs = [
     <div class="daily-fact-top"><span class="kicker" id="dailyFactKicker">Daily Space Fact · <?= (int)$dailyFact['number'] ?></span><span class="daily-fact-date" id="dailyFactDate"><?=htmlspecialchars($dailyFactToday->format('l · M j, Y'))?></span></div>
     <div class="daily-fact-grid"><div><span class="daily-fact-world" id="dailyFactWorld">🪐 <?=htmlspecialchars($dailyFact['world'])?></span><h2 id="dailyFactTitle"><?=htmlspecialchars($dailyFact['title'])?></h2><p id="dailyFactCopy"><?=htmlspecialchars($dailyFact['fact'])?></p><?php if(!empty($dailyFact['source_url'])):?><a class="daily-fact-source" id="dailyFactSource" href="<?=htmlspecialchars($dailyFact['source_url'])?>" target="_blank" rel="noopener">Read the science source ↗</a><?php else:?><a class="daily-fact-source" id="dailyFactSource" hidden target="_blank" rel="noopener"></a><?php endif;?><img class="daily-fact-art" id="dailyFactAsset" hidden alt=""></div><aside><strong>Today’s lesson</strong><p id="dailyFactLesson"><?=htmlspecialchars($dailyFact['lesson'])?></p><a class="btn ghost" id="dailyFactAcademyLink" href="<?=htmlspecialchars($dailyFact['academy_url'])?>">Continue learning →</a><p class="daily-fact-watch"><a id="dailyFactTVLink" href="https://beyondimagination.co.technology/beyond-tv/channel.php?slug=space-tv">Explore Beyond Space TV ↗</a><br><a id="dailyFactYouTubeLink" href="https://www.youtube.com/playlist?list=PLXBcsPKqNstB10447aKbDnkPEJdTV9sj-">Explore on YouTube ↗</a></p></aside></div>
   </div>
-  <div class="chibi-library reveal" id="chibiLesson">
-    <div class="section-head compact"><span>Imported Meta AI card library</span><h2>Chibi Space Lessons</h2><p>Your uploaded cards are ready to publish as swipeable lessons. The science notes keep the playful art grounded in what is known.</p></div>
-    <div class="chibi-viewer"><button class="carousel-button" id="chibiPrev" type="button" aria-label="Previous chibi lesson">‹</button><figure><img id="chibiImage" src="<?=htmlspecialchars($chibiCards[0]['image'])?>" alt="<?=htmlspecialchars($chibiCards[0]['title'])?>"><figcaption><span id="chibiGroup"><?=htmlspecialchars($chibiCards[0]['group'])?></span><strong id="chibiTitle"><?=htmlspecialchars($chibiCards[0]['title'])?></strong><small id="chibiCopy"><?=htmlspecialchars($chibiCards[0]['copy'])?></small></figcaption></figure><button class="carousel-button" id="chibiNext" type="button" aria-label="Next chibi lesson">›</button></div>
-    <div class="chibi-footer"><span id="chibiCount">1 / <?=count($chibiCards)?></span><div class="chibi-dots" id="chibiDots" aria-label="Chibi lesson slides"></div><span class="asset-note">Upload new cards from Daily Studio</span></div>
+  <div class="chibi-library reveal" id="tv-series">
+    <span id="chibiLesson"></span>
+    <div class="section-head compact">
+      <div class="tv-series-badge">
+        <span class="live-pill">BEYOND SPACE TV · CHANNEL 10</span>
+        <span class="broadcast-time">Daily Micro-Series · 8:40 AM &amp; 8:40 PM</span>
+      </div>
+      <h2>Daily Space Facts · Animated TV Series</h2>
+      <p>A flagship 60-second micro-learning television series translating our original Chibi slides into verified NASA planetary science discoveries. Broadcast daily on Space TV with Oliver narration, real scientific fact-checks, and official NASA source credits.</p>
+    </div>
+
+    <!-- Episode Selector Pills for Season 1 -->
+    <div class="tv-episode-pills" id="tvEpisodePills" role="tablist" aria-label="Daily Space Facts Season 1 Episodes">
+      <?php foreach($tvEpisodes as $epIdx => $ep): ?>
+      <button type="button" class="episode-pill<?= $epIdx === 0 ? ' active' : '' ?>" data-episode="<?= $epIdx ?>" role="tab" aria-selected="<?= $epIdx === 0 ? 'true' : 'false' ?>">
+        <strong>Episode <?= $ep['episode'] ?></strong>
+        <span><?= htmlspecialchars($ep['world']) ?></span>
+      </button>
+      <?php endforeach; ?>
+    </div>
+
+    <!-- Broadcast Video & Chibi Slide Theater -->
+    <div class="tv-broadcast-theater">
+      <div class="tv-video-wrap" id="tvVideoWrap">
+        <video id="tvBroadcastVideo" controls poster="/beyond-space/production/BeyondSpaceTV_intro_preview.png" preload="metadata">
+          <source src="/beyond-space/production/BeyondSpaceTV_Pluto_Episode_01_60sec_square.mp4" type="video/mp4">
+          Your browser does not support HTML5 video.
+        </video>
+        <div class="tv-video-meta">
+          <span class="tv-badge" id="tvEpisodeBadge">EPISODE 1 · 60-SEC BROADCAST MASTER</span>
+          <a class="tv-channel-link" href="/beyond-tv/channel.php?slug=space-tv">Watch Live on Space TV Channel 10 ↗</a>
+        </div>
+      </div>
+
+      <div class="chibi-viewer">
+        <button class="carousel-button" id="chibiPrev" type="button" aria-label="Previous chibi lesson">‹</button>
+        <figure>
+          <img id="chibiImage" src="<?=htmlspecialchars($chibiCards[0]['image'])?>" alt="<?=htmlspecialchars($chibiCards[0]['title'])?>">
+          <figcaption>
+            <span id="chibiGroup"><?=htmlspecialchars($chibiCards[0]['group'])?></span>
+            <strong id="chibiTitle"><?=htmlspecialchars($chibiCards[0]['title'])?></strong>
+            <small id="chibiCopy"><?=htmlspecialchars($chibiCards[0]['copy'])?></small>
+            <div class="chibi-science-badge">
+              <span>Verified NASA Science Fact</span>
+              <p id="chibiScience">A dwarf planet smaller than Earth's Moon, orbiting the Sun every 248 Earth years.</p>
+            </div>
+          </figcaption>
+        </figure>
+        <button class="carousel-button" id="chibiNext" type="button" aria-label="Next chibi lesson">›</button>
+      </div>
+    </div>
+
+    <div class="chibi-footer">
+      <span id="chibiCount">1 / <?=count($chibiCards)?></span>
+      <div class="chibi-dots" id="chibiDots" aria-label="Chibi lesson slides"></div>
+      <div class="tv-source-credits" id="tvSourceCredits">
+        <strong>NASA Fact Check:</strong>
+        <a id="tvSourceLink" href="https://science.nasa.gov/dwarf-planets/pluto/facts/" target="_blank" rel="noopener">Pluto Facts — NASA Science ↗</a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -225,6 +284,6 @@ $signs = [
 
 <div class="modal" id="modal" aria-hidden="true"><div class="modal-card"><button class="close" aria-label="Close">×</button><span id="modalIcon">🪐</span><small id="modalEyebrow"></small><h2 id="modalTitle"></h2><p id="modalCopy"></p><a class="btn primary" href="/beyond-space/academy.php">Study this in Space Academy</a></div></div>
 <div class="modal" id="videoModal" aria-hidden="true"><div class="modal-card video-card"><button class="close" aria-label="Close">×</button><div class="cinema"><div class="cinema-earth"></div><div class="cinema-moon"></div><div class="cinema-rocket">🚀</div></div><h2>Welcome to Beyond Space</h2><p>A lightweight animated launch sequence ready to be replaced by an MP4 or WebM cinematic.</p></div></div>
-<script>window.BS_STORIES = <?= json_encode($featured, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) ?>; window.BS_SIGNS = <?= json_encode($signs, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) ?>; window.BS_CHIBI_CARDS = <?= json_encode($chibiCards, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) ?>;</script>
+<script>window.BS_STORIES = <?= json_encode($featured, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) ?>; window.BS_SIGNS = <?= json_encode($signs, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) ?>; window.BS_CHIBI_CARDS = <?= json_encode($chibiCards, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) ?>; window.BS_TV_EPISODES = <?= json_encode($tvEpisodes, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) ?>;</script>
 <script src="/beyond-space/assets/js/app.js?v=1.0.0"></script>
 <script src="/assets/js/visitor-analytics.js" defer></script></body></html>
