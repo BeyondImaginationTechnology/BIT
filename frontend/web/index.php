@@ -838,6 +838,8 @@ html[data-theme="light"] .bg-particle-light {
             <a href="/beyond-market/" class="nav-trigger" aria-haspopup="true">Market <span class="nav-arrow" aria-hidden="true">▾</span></a>
             <div class="nav-dropdown-menu" role="menu">
               <a href="/beyond-market/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🛍️</span><span class="nav-item-text"><strong>Marketplace Home</strong><small>Apps, extensions & tech gear</small></span></a>
+              <a href="/beyond-tattoo/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">✒️</span><span class="nav-item-text"><strong>Beyond Tattoo</strong><small>AR camera, 125+ stencils & healing</small></span></a>
+              <a href="https://design.beyondimagination.co.technology/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🎨</span><span class="nav-item-text"><strong>Beyond Design</strong><small>3D, Illustrator, stencils & fonts</small></span></a>
               <a href="/beyond-market/#wallpapers" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🎨</span><span class="nav-item-text"><strong>Digital Art & Wallpapers</strong><small>Ultra-HD 4K wallpaper gallery</small></span></a>
               <a href="/beyond-market/sell.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💼</span><span class="nav-item-text"><strong>Creator Seller Portal</strong><small>Publish products & earn BIT$</small></span></a>
             </div>
@@ -880,6 +882,11 @@ html[data-theme="light"] .bg-particle-light {
       <a href="https://os.beyondimagination.co.technology/#home" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🏠 Home Edition</a>
       <a href="https://os.beyondimagination.co.technology/#creator" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🎨 Creator Edition</a>
       <a href="https://os.beyondimagination.co.technology/#gaming" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🎮 Gaming Edition</a>
+
+      <a href="/beyond-tattoo/">Beyond Tattoo</a>
+      <a href="/beyond-tattoo/stencils.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">📐 125+ Stencils</a>
+      <a href="/beyond-tattoo/ar-preview.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">📷 AR Camera</a>
+      <a href="https://design.beyondimagination.co.technology/" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🎨 Beyond Design Portfolio</a>
 
       <a href="/beyond-market/">Market</a>
       <a href="/beyond-market/#wallpapers" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🎨 Digital Wallpapers</a>

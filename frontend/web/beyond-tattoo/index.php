@@ -5,6 +5,12 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');
 
+$httpHost = strtolower($_SERVER['HTTP_HOST'] ?? '');
+if (str_starts_with($httpHost, 'design.') || (isset($_GET['view']) && $_GET['view'] === 'design') || isset($_GET['design'])) {
+    require __DIR__ . '/design-portfolio.php';
+    exit;
+}
+
 require_once __DIR__ . '/../includes/ecosystem.php';
 require_once __DIR__ . '/../ai/includes/bootstrap.php';
 require_once __DIR__ . '/includes/stencil-content.php';
@@ -498,6 +504,7 @@ if (!empty($stencilDay['iso_date'])) {
         <a href="healing.php">Healing Companion</a>
         <a href="tattoo-generator.php">Idea generator</a>
         <a href="stencils.php">Stencils</a>
+        <a href="https://design.beyondimagination.co.technology/">Design Portfolio</a>
         <a href="stylesheets.php">Stylesheets</a>
         <a href="collections.php">Collections</a>
         <a href="tools.php">Tools</a>
