@@ -59,6 +59,18 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <meta name="theme-color" content="#050817">
   <title>What’s New · November 1, 2026 Monthly Dispatch · Beyond Imagination Technology</title>
   <meta name="description" content="What’s New November 1, 2026 Monthly Dispatch (Vol. 1, Issue 1). Discover Jaguar Workspace desktop v1.0.0, Winter dynamic theme & particles, Beyond Health iOS & Android, Beyond Tattoo 100 drops, Global News Ch 19, and 7 Cloud OS VM flavors.">
+  <link rel="canonical" href="https://beyondimagination.co.technology/release-notes.php">
+  <meta property="og:site_name" content="Beyond Imagination Technology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What’s New · November 1, 2026 Monthly Dispatch · Beyond Imagination Technology">
+  <meta property="og:description" content="What’s New November 1, 2026 Monthly Dispatch (Vol. 1, Issue 1). Discover Jaguar Workspace desktop v1.0.0, Winter dynamic theme & particles, Beyond Health iOS & Android, Beyond Tattoo 100 drops, Global News Ch 19, and 7 Cloud OS VM flavors.">
+  <meta property="og:url" content="https://beyondimagination.co.technology/release-notes.php">
+  <meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@beyondimaginationtech">
+  <meta name="twitter:title" content="What’s New · November 1, 2026 Monthly Dispatch · Beyond Imagination Technology">
+  <meta name="twitter:description" content="What’s New November 1, 2026 Monthly Dispatch (Vol. 1, Issue 1). Discover Jaguar Workspace desktop v1.0.0, Winter dynamic theme & particles, Beyond Health iOS & Android, Beyond Tattoo 100 drops, Global News Ch 19, and 7 Cloud OS VM flavors.">
+  <meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
   <link rel="manifest" href="<?=e(beyond_url('manifest.webmanifest'))?>">
   <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
 </head>

@@ -12,6 +12,33 @@ beyond_nav_bootstrap('Investor Brief');
 <meta name="theme-color" content="#f7f8fc">
 <title>Investor &amp; Partner Brief | Beyond Imagination Technology</title>
 <meta name="description" content="BIT connects 5 core pillars — Health, Education, Wallet, Entertainment, and Protection — with 7 purpose-built Cloud OS flavors, Jaguar model-neutral AI, and a shared Beyond ID ecosystem.">
+<link rel="canonical" href="https://beyondimagination.co.technology/investors.php">
+<meta property="og:site_name" content="Beyond Imagination Technology">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Investor &amp; Partner Brief | Beyond Imagination Technology">
+<meta property="og:description" content="BIT connects 5 core pillars — Health, Education, Wallet, Entertainment, and Protection — with 7 purpose-built Cloud OS flavors, Jaguar model-neutral AI, and a shared Beyond ID ecosystem.">
+<meta property="og:url" content="https://beyondimagination.co.technology/investors.php">
+<meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@beyondimaginationtech">
+<meta name="twitter:title" content="Investor &amp; Partner Brief | Beyond Imagination Technology">
+<meta name="twitter:description" content="BIT connects 5 core pillars — Health, Education, Wallet, Entertainment, and Protection — with 7 purpose-built Cloud OS flavors, Jaguar model-neutral AI, and a shared Beyond ID ecosystem.">
+<meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Investor & Partner Brief | Beyond Imagination Technology",
+  "url": "https://beyondimagination.co.technology/investors.php",
+  "description": "BIT connects 5 core pillars — Health, Education, Wallet, Entertainment, and Protection — with 7 purpose-built Cloud OS flavors, Jaguar model-neutral AI, and a shared Beyond ID ecosystem.",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Beyond Imagination Technology",
+    "url": "https://beyondimagination.co.technology/",
+    "logo": "https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg"
+  }
+}
+</script>
 <link rel="icon" type="image/svg+xml" href="/assets/images/bos-logo-mark.svg?v=20261028-anim">
 <style>
 :root{

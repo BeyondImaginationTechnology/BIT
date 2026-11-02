@@ -14,6 +14,32 @@ $academyCssVersion = (string)(@filemtime(__DIR__ . '/../assets/css/academy.css')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($pageTitle) ?></title>
     <meta name="description" content="French first. 12 language bridges. Every day.">
+    <link rel="canonical" href="https://beyondimagination.co.technology<?= h(strtok((string)($_SERVER['REQUEST_URI'] ?? '/beyond-french/'), '?')) ?>">
+    <meta property="og:site_name" content="Beyond French">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<?= h($pageTitle) ?>">
+    <meta property="og:description" content="French first. 12 language bridges. Every day.">
+    <meta property="og:url" content="https://beyondimagination.co.technology<?= h(strtok((string)($_SERVER['REQUEST_URI'] ?? '/beyond-french/'), '?')) ?>">
+    <meta property="og:image" content="https://beyondimagination.co.technology<?= h($frenchBase) ?>assets/images/beyond-french-logo.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@beyondimaginationtech">
+    <meta name="twitter:title" content="<?= h($pageTitle) ?>">
+    <meta name="twitter:description" content="French first. 12 language bridges. Every day.">
+    <meta name="twitter:image" content="https://beyondimagination.co.technology<?= h($frenchBase) ?>assets/images/beyond-french-logo.webp">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalApplication",
+      "name": "Beyond French",
+      "url": "https://beyondimagination.co.technology/beyond-french/",
+      "description": "Daily French language learning with multi-dialect support and pronunciation guidance.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Beyond Imagination Technology",
+        "url": "https://beyondimagination.co.technology/"
+      }
+    }
+    </script>
     <meta name="theme-color" content="#1768ff">
     <meta name="application-name" content="Beyond French">
     <meta name="apple-mobile-web-app-capable" content="yes">

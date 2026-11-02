@@ -35,16 +35,31 @@ function dailybreath_web_date(?string $date = null): string
 function dailybreath_web_head(string $title = 'The Day Breath'): string
 {
     $safeTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+    $reqPath = strtok((string)($_SERVER['REQUEST_URI'] ?? '/dailybreath/'), '?') ?: '/dailybreath/';
+    $canonicalUrl = 'https://beyondimagination.co.technology' . $reqPath;
+    $ogImage = 'https://beyondimagination.co.technology/dailybreath/assets/icons/dailybreath-mark-v2.png?v=20260901-2';
+    $desc = 'Daily Bible, Tanakh, and Quran readings with complete local readers, prayer, recovery, and reflection.';
     return '<meta name="theme-color" content="#173f2c">'
         . '<meta name="application-name" content="The Day Breath">'
         . '<meta name="apple-mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
         . '<meta name="apple-mobile-web-app-title" content="The Day Breath">'
+        . '<link rel="canonical" href="' . htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . '">'
         . '<link rel="manifest" href="/dailybreath/manifest.webmanifest">'
         . '<link rel="apple-touch-icon" href="/dailybreath/assets/icons/dailybreath-mark-v2.png?v=20260901-2">'
         . '<link rel="icon" type="image/png" href="/dailybreath/assets/icons/dailybreath-mark-v2.png?v=20260901-2">'
         . '<link rel="stylesheet" href="/dailybreath/assets/css/web-app.css?v=' . DAILYBREATH_WEB_VERSION . '">'
-        . '<meta property="og:title" content="' . $safeTitle . '">';
+        . '<meta property="og:site_name" content="Daily Breath">'
+        . '<meta property="og:type" content="website">'
+        . '<meta property="og:title" content="' . $safeTitle . '">'
+        . '<meta property="og:description" content="' . htmlspecialchars($desc, ENT_QUOTES, 'UTF-8') . '">'
+        . '<meta property="og:url" content="' . htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . '">'
+        . '<meta property="og:image" content="' . $ogImage . '">'
+        . '<meta name="twitter:card" content="summary_large_image">'
+        . '<meta name="twitter:site" content="@beyondimaginationtech">'
+        . '<meta name="twitter:title" content="' . $safeTitle . '">'
+        . '<meta name="twitter:description" content="' . htmlspecialchars($desc, ENT_QUOTES, 'UTF-8') . '">'
+        . '<meta name="twitter:image" content="' . $ogImage . '">';
 }
 
 function dailybreath_web_scripts(): string

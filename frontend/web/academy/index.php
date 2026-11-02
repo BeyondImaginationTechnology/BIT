@@ -39,7 +39,35 @@ if ($isLoggedIn && function_exists('academy_progress')) {
   <meta name="theme-color" content="#11152b">
   <title>Beyond Academy | Beyond OS</title>
   <meta name="description" content="Verified certificate pathways, university entrance prep, and interactive learning across Beyond OS.">
+  <link rel="canonical" href="https://beyondimagination.co.technology/academy/">
+  <meta property="og:site_name" content="Beyond Academy">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Beyond Academy | Beyond OS">
+  <meta property="og:description" content="Verified certificate pathways, university entrance prep, and interactive learning across Beyond OS.">
+  <meta property="og:url" content="https://beyondimagination.co.technology/academy/">
+  <meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@beyondimaginationtech">
+  <meta name="twitter:title" content="Beyond Academy | Beyond OS">
+  <meta name="twitter:description" content="Verified certificate pathways, university entrance prep, and interactive learning across Beyond OS.">
+  <meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "name": "Beyond Academy",
+    "url": "https://beyondimagination.co.technology/academy/",
+    "description": "Verified certificate pathways, university entrance prep, and interactive learning across Beyond OS.",
+    "parentOrganization": {
+      "@type": "Organization",
+      "name": "Beyond Imagination Technology",
+      "url": "https://beyondimagination.co.technology/"
+    }
+  }
+  </script>
   <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css?v=20261022-5'))?>">
+  <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bit-3d-glass.css?v=20261102-1'))?>">
+  <link rel="stylesheet" href="<?=e(beyond_url('assets/css/academy-certificates.css?v=20261102-1'))?>">
 </head>
 <body class="bos-page">
 <main class="bos-main academy-main">
@@ -61,6 +89,24 @@ if ($isLoggedIn && function_exists('academy_progress')) {
     </div>
     <h1>Learn with purpose.<br>Prove real skills.</h1>
     <p>Beyond Academy brings together verified skill certification pathways, university entrance mathematics, language immersion, space exploration, and developer education — backed by public Beyond ID cryptographic certificates.</p>
+    <div class="academy-hero-metrics">
+      <div class="academy-metric-chip">
+        <strong>3</strong>
+        <span>Verified Pathways</span>
+      </div>
+      <div class="academy-metric-chip">
+        <strong>6</strong>
+        <span>Subject Campuses</span>
+      </div>
+      <div class="academy-metric-chip">
+        <strong>80%+</strong>
+        <span>Assessment Pass Rate</span>
+      </div>
+      <div class="academy-metric-chip">
+        <strong>BVC</strong>
+        <span>Beyond ID Verification</span>
+      </div>
+    </div>
     <div class="bos-actions">
       <a class="bos-btn" href="#certificates">Explore Certificate Pathways ↓</a>
       <a class="bos-btn secondary" href="<?=e(beyond_url('academy/dashboard.php'))?>">Learner Dashboard</a>
@@ -144,7 +190,7 @@ if ($isLoggedIn && function_exists('academy_progress')) {
       <?=bos_app_card('Beyond French Academy','Daily audio lessons, four-language tutor guides (French, Patois, Kreyòl, Spanish), and conversation challenges.','beyond-french/academy.php','BF','Open French Academy','assets/icons/app-store/beyond-french.jpg')?>
       <?=bos_app_card('Beyond Space Academy','50 narrated astronomy lessons, interactive orbital mission labs, saved progress, and module exams.','beyond-space/academy.php','BS','Open Space Academy','assets/icons/app-store/beyond-space.jpg')?>
       <?=bos_app_card('Beyond Ancient Academy','World archaeology, primary source analysis, ancient Nile and Mediterranean civilizations, and artifact labs.','beyond-ancient/academy.php','BA','Open Ancient Academy','assets/icons/app-store/beyond-ancient.jpg')?>
-      <?=bos_app_card('DailyBreath Scripture Academy','Multi-tradition wisdom pathways (Bible, Tanakh, Quran) featuring narrated lessons and reflective checks.','dailybreath/academy.php','DB','Open Academy','@atom')?>
+      <?=bos_app_card('DailyBreath Scripture Academy','Multi-tradition wisdom pathways (Bible, Tanakh, Quran) featuring narrated lessons and reflective checks.','dailybreath/academy.php','DB','Open Academy','assets/icons/app-store/daily-breath.jpg')?>
     </div>
   </section>
 
@@ -219,6 +265,18 @@ if ($isLoggedIn && function_exists('academy_progress')) {
 .pill-dot{width:7px;height:7px;border-radius:50%;background:#83efa8;box-shadow:0 0 10px #83efa8}
 .academy-hero-lead h1{max-width:800px;margin:14px 0;font-size:clamp(48px,7.5vw,88px);line-height:.92;letter-spacing:-.06em}
 .academy-hero-lead p{max-width:760px;color:var(--muted);font-size:16px;line-height:1.6}
+
+/* Hero Metrics Grid */
+.academy-hero-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0 28px}
+.academy-metric-chip{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-top:1.5px solid rgba(255,255,255,.32);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:3px;transition:transform .22s ease,border-color .22s ease}
+.academy-metric-chip:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.28)}
+.academy-metric-chip strong{font-size:22px;font-weight:900;letter-spacing:-.03em;color:#ffffff}
+.academy-metric-chip span{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.35}
+html[data-theme="light"] .academy-metric-chip{background:rgba(255,255,255,.85);border-color:rgba(30,40,75,.14);box-shadow:0 4px 16px rgba(30,41,59,.06)}
+html[data-theme="light"] .academy-metric-chip strong{color:#0f172a}
+html[data-theme="light"] .academy-metric-chip span{color:#475569}
+@media(max-width:768px){.academy-hero-metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.academy-hero-metrics{grid-template-columns:1fr}}
 
 /* Pathway Showcase Cards */
 .pathway-showcase-card{--card-accent:#8b5cf6;position:relative;display:flex;flex-direction:column;min-height:350px;padding:28px;border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle at 90% 10%,color-mix(in srgb,var(--card-accent) 18%,transparent),transparent 40%),linear-gradient(160deg,var(--surface-strong),var(--surface-deep) 65%);box-shadow:0 14px 38px rgba(0,0,0,.2);transition:transform .22s ease,border-color .22s ease}

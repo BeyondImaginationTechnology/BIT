@@ -516,7 +516,35 @@ if (isset($_GET['api'])) {
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0d1212">
   <meta name="description" content="Beyond Health 1.0 — Mind, Body & Family daily health companion.">
-  <title>Beyond Health 1.0</title>
+  <title>Beyond Health | Beyond Imagination Technology</title>
+  <link rel="canonical" href="https://beyondimagination.co.technology/beyond-health/">
+  <meta property="og:site_name" content="Beyond Health">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Beyond Health | Beyond Imagination Technology">
+  <meta property="og:description" content="Beyond Health 1.0 — Mind, Body & Family daily health companion.">
+  <meta property="og:url" content="https://beyondimagination.co.technology/beyond-health/">
+  <meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@beyondimaginationtech">
+  <meta name="twitter:title" content="Beyond Health | Beyond Imagination Technology">
+  <meta name="twitter:description" content="Beyond Health 1.0 — Mind, Body & Family daily health companion.">
+  <meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Beyond Health",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "Web, iOS, Android",
+    "url": "https://beyondimagination.co.technology/beyond-health/",
+    "description": "Mind, Body & Family daily health companion within the Beyond Imagination Technology ecosystem.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Beyond Imagination Technology",
+      "url": "https://beyondimagination.co.technology/"
+    }
+  }
+  </script>
   <style>
     :root {
       --bg: #0d1212;
