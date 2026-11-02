@@ -19,6 +19,7 @@
 		300000000000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000010 /* Assets.xcassets */; };
 		300000000000000000000021 /* BeyondTattooTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000011 /* BeyondTattooTests.swift */; };
 		300000000000000000000022 /* tattoo-library-v1.2.json in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000015 /* tattoo-library-v1.2.json */; };
+		300000000000000000000099 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000099 /* PrivacyInfo.xcprivacy */; };
 		300000000000000000000023 /* tattoo-library-v1.2.json in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000015 /* tattoo-library-v1.2.json */; };
 		300000000000000000000024 /* CreateStencilView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000016 /* CreateStencilView.swift */; };
 		300000000000000000000025 /* NeedleBotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000017 /* NeedleBotView.swift */; };
@@ -68,6 +69,7 @@
 		100000000000000000000012 /* BeyondTattoo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BeyondTattoo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		100000000000000000000014 /* BeyondTattooTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BeyondTattooTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		100000000000000000000015 /* tattoo-library-v1.2.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "tattoo-library-v1.2.json"; sourceTree = "<group>"; };
+		100000000000000000000099 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		100000000000000000000016 /* CreateStencilView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateStencilView.swift; sourceTree = "<group>"; };
 		100000000000000000000017 /* NeedleBotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeedleBotView.swift; sourceTree = "<group>"; };
 		100000000000000000000018 /* WebFeatureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebFeatureView.swift; sourceTree = "<group>"; };
@@ -161,6 +163,7 @@
 			children = (
 				100000000000000000000010 /* Assets.xcassets */,
 				100000000000000000000015 /* tattoo-library-v1.2.json */,
+				100000000000000000000099 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -265,6 +268,7 @@
 			files = (
 				300000000000000000000010 /* Assets.xcassets in Resources */,
 				300000000000000000000022 /* tattoo-library-v1.2.json in Resources */,
+				300000000000000000000099 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -468,7 +472,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = FK9QM3VUNH;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -491,7 +495,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -536,7 +540,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = FK9QM3VUNH;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -553,7 +557,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

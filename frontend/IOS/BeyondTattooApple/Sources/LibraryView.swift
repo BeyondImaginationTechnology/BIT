@@ -27,12 +27,26 @@ struct LibraryView: View {
                 MetricPill(value: "\(store.collections.count)", label: "Series")
             }
 
-            Picker("Collection", selection: $selectedCollectionID) {
-                ForEach(store.collections) { collection in
-                    Text(collection.name).tag(collection.id)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(store.collections) { collection in
+                        Button {
+                            selectedCollectionID = collection.id
+                        } label: {
+                            Text(collection.name)
+                                .font(.subheadline.weight(selectedCollectionID == collection.id ? .bold : .medium))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .background(
+                                    selectedCollectionID == collection.id ? Color.tattooViolet : Color.tattooPanel,
+                                    in: Capsule()
+                                )
+                                .foregroundStyle(selectedCollectionID == collection.id ? .white : Color.tattooInk)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
-            .pickerStyle(.segmented)
 
             HStack {
                 Image(systemName: "magnifyingglass")
@@ -132,10 +146,10 @@ private struct ScheduleCard: View {
             HStack(spacing: 8) {
                 Tag(text: stencil.difficulty)
                 if stencil.hasTransferAsset {
-                    Tag(text: "Transfer")
+                    Tag(text: "Violet Trace")
                 }
                 if stencil.hasEditableAsset {
-                    Tag(text: "Editable")
+                    Tag(text: "Vector Outline")
                 }
             }
         }

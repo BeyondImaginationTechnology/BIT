@@ -5,28 +5,35 @@ import UIKit
 @testable import BeyondTattoo
 
 final class BeyondTattooTests: XCTestCase {
-    func testBundledDailyStencilUsesActualNioAssets() {
+    func testBundledDailyStencilUsesActualAssets() {
         let daily = TattooLibraryManifest.bundled().dailyAsset.dailyDrop
-        XCTAssertEqual(daily.title, "Nio Guardians")
+        XCTAssertEqual(daily.title, "Abyssal Leviathan & Astrolabe")
         XCTAssertEqual(daily.rewardBits, 25)
-        XCTAssertTrue(daily.previewURL.absoluteString.contains("15-nio-guardians"))
-        XCTAssertNotNil(daily.transferURL)
+        XCTAssertTrue(daily.previewURL.absoluteString.contains("abyssal-leviathan-astrolabe"))
+        XCTAssertNotNil(daily.stencilURL)
     }
 
     func testVersion12LibraryOnlyExposesAssetBackedDrops() {
         let manifest = TattooLibraryManifest.bundled()
         let collections = manifest.tattooCollections
-        XCTAssertEqual(manifest.version, "1.2")
+        XCTAssertTrue(manifest.version.hasPrefix("1.2"))
         XCTAssertEqual(manifest.seasonTotal, 55)
-        XCTAssertEqual(manifest.assetCount, 2)
-        XCTAssertEqual(collections.reduce(0) { $0 + $1.stencils.count }, 2)
+        XCTAssertEqual(manifest.assetCount, 120)
+        XCTAssertEqual(collections.reduce(0) { $0 + $1.stencils.count }, 120)
         XCTAssertTrue(collections.allSatisfy { !$0.stencils.isEmpty })
         XCTAssertEqual(collections.map(\.dropCount), collections.map { $0.stencils.count })
     }
 
-    func testStencilLibraryIncludesOnlyBundledActualAssets() {
+    func testStencilLibraryIncludesAuthenticSeasonMasters() {
         let stencilNames = TattooLibraryManifest.bundled().assets.map(\.title)
-        XCTAssertEqual(Set(stencilNames), Set(["Biblical Realism", "Nio Guardians"]))
+        XCTAssertTrue(stencilNames.contains("Pharaoh Portrait"))
+        XCTAssertTrue(stencilNames.contains("Sacred Scarab"))
+        XCTAssertTrue(stencilNames.contains("Sekhmet"))
+        XCTAssertTrue(stencilNames.contains("Winged Isis"))
+        XCTAssertTrue(stencilNames.contains("Great Pyramid Gateway"))
+        XCTAssertTrue(stencilNames.contains("Osiris"))
+        XCTAssertTrue(stencilNames.contains("Bastet"))
+        XCTAssertTrue(stencilNames.contains("Hieroglyphic Guardian"))
     }
 
     func testStudioDirectoryHasNearestTenCapacity() {
