@@ -45,12 +45,12 @@ if ($isLoggedIn && function_exists('academy_progress')) {
   <meta property="og:title" content="Beyond Academy | Beyond OS">
   <meta property="og:description" content="Verified certificate pathways, university entrance prep, and interactive learning across Beyond OS.">
   <meta property="og:url" content="https://beyondimagination.co.technology/academy/">
-  <meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+  <meta property="og:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@beyondimaginationtech">
   <meta name="twitter:title" content="Beyond Academy | Beyond OS">
   <meta name="twitter:description" content="Verified certificate pathways, university entrance prep, and interactive learning across Beyond OS.">
-  <meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+  <meta name="twitter:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",

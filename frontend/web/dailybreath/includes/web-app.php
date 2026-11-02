@@ -36,30 +36,60 @@ function dailybreath_web_head(string $title = 'The Day Breath'): string
 {
     $safeTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
     $reqPath = strtok((string)($_SERVER['REQUEST_URI'] ?? '/dailybreath/'), '?') ?: '/dailybreath/';
-    $canonicalUrl = 'https://beyondimagination.co.technology' . $reqPath;
+    $reqPath = preg_replace('#/index\.php$#i', '/', $reqPath) ?: '/dailybreath/';
     $ogImage = 'https://beyondimagination.co.technology/dailybreath/assets/icons/dailybreath-mark-v2.png?v=20260901-2';
     $desc = 'Daily Bible, Tanakh, and Quran readings with complete local readers, prayer, recovery, and reflection.';
+    $isPrivate = (bool)preg_match('#(?:/admin/|/(?:history|settings)\.php$)#i', $reqPath);
+    $isSearch = isset($_GET['q']) && is_scalar($_GET['q']) && trim((string)$_GET['q']) !== '';
+
+    $seoTags = '';
+    if ($isPrivate) {
+        $seoTags = '<meta name="robots" content="noindex, nofollow">';
+    } elseif ($isSearch) {
+        $seoTags = '<meta name="robots" content="noindex, follow">';
+    } else {
+        $canonParams = [];
+        foreach (['tradition', 'faith', 'book', 'chapter', 'section'] as $paramKey) {
+            if (!isset($_GET[$paramKey]) || !is_scalar($_GET[$paramKey])) {
+                continue;
+            }
+            $val = trim((string)$_GET[$paramKey]);
+            if ($val === '') {
+                continue;
+            }
+            if ($paramKey === 'faith' && strtolower($val) === 'bible' && $reqPath === '/dailybreath/') {
+                continue;
+            }
+            $canonParams[$paramKey] = $val;
+        }
+        $canonQuery = $canonParams ? http_build_query($canonParams, '', '&', PHP_QUERY_RFC3986) : '';
+        $canonicalUrl = 'https://beyondimagination.co.technology' . $reqPath . ($canonQuery !== '' ? '?' . $canonQuery : '');
+        $safeCanonical = htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8');
+        $safeDesc = htmlspecialchars($desc, ENT_QUOTES, 'UTF-8');
+        $seoTags = '<link rel="canonical" href="' . $safeCanonical . '">'
+            . '<meta property="og:site_name" content="Daily Breath">'
+            . '<meta property="og:type" content="website">'
+            . '<meta property="og:title" content="' . $safeTitle . '">'
+            . '<meta property="og:description" content="' . $safeDesc . '">'
+            . '<meta property="og:url" content="' . $safeCanonical . '">'
+            . '<meta property="og:image" content="' . $ogImage . '">'
+            . '<meta name="twitter:card" content="summary_large_image">'
+            . '<meta name="twitter:site" content="@beyondimaginationtech">'
+            . '<meta name="twitter:title" content="' . $safeTitle . '">'
+            . '<meta name="twitter:description" content="' . $safeDesc . '">'
+            . '<meta name="twitter:image" content="' . $ogImage . '">';
+    }
+
     return '<meta name="theme-color" content="#173f2c">'
         . '<meta name="application-name" content="The Day Breath">'
         . '<meta name="apple-mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
         . '<meta name="apple-mobile-web-app-title" content="The Day Breath">'
-        . '<link rel="canonical" href="' . htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . '">'
         . '<link rel="manifest" href="/dailybreath/manifest.webmanifest">'
         . '<link rel="apple-touch-icon" href="/dailybreath/assets/icons/dailybreath-mark-v2.png?v=20260901-2">'
         . '<link rel="icon" type="image/png" href="/dailybreath/assets/icons/dailybreath-mark-v2.png?v=20260901-2">'
         . '<link rel="stylesheet" href="/dailybreath/assets/css/web-app.css?v=' . DAILYBREATH_WEB_VERSION . '">'
-        . '<meta property="og:site_name" content="Daily Breath">'
-        . '<meta property="og:type" content="website">'
-        . '<meta property="og:title" content="' . $safeTitle . '">'
-        . '<meta property="og:description" content="' . htmlspecialchars($desc, ENT_QUOTES, 'UTF-8') . '">'
-        . '<meta property="og:url" content="' . htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . '">'
-        . '<meta property="og:image" content="' . $ogImage . '">'
-        . '<meta name="twitter:card" content="summary_large_image">'
-        . '<meta name="twitter:site" content="@beyondimaginationtech">'
-        . '<meta name="twitter:title" content="' . $safeTitle . '">'
-        . '<meta name="twitter:description" content="' . htmlspecialchars($desc, ENT_QUOTES, 'UTF-8') . '">'
-        . '<meta name="twitter:image" content="' . $ogImage . '">';
+        . $seoTags;
 }
 
 function dailybreath_web_scripts(): string

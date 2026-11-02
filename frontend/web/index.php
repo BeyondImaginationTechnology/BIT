@@ -146,12 +146,12 @@ if (is_file($frenchLessonsPath)) {
 <meta property="og:title" content="Beyond Imagination Technology | Live. Learn. Earn. Explore. Protect.">
 <meta property="og:description" content="Beyond Imagination Technology (BIT) connects health, education, creator commerce, entertainment, AI and digital protection through Beyond ID and BIT OS.">
 <meta property="og:url" content="https://beyondimagination.co.technology/">
-<meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<meta property="og:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@beyondimaginationtech">
 <meta name="twitter:title" content="Beyond Imagination Technology | Live. Learn. Earn. Explore. Protect.">
 <meta name="twitter:description" content="Beyond Imagination Technology (BIT) connects health, education, creator commerce, entertainment, AI and digital protection through Beyond ID and BIT OS.">
-<meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<meta name="twitter:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -182,9 +182,7 @@ if (is_file($frenchLessonsPath)) {
         "https://beyondimaginationtechnology.com/",
         "https://beyondimaginationtechnology.ca/",
         "https://beyondimaginationtechnology.info/",
-        "https://beyondimaginationtechnology.icu/",
-        "https://beyondimaginationcotechnology.com/",
-        "https://beyondimagination.technology/"
+        "https://beyondimaginationcotechnology.com/"
       ]
     },
     {
@@ -1158,7 +1156,7 @@ html[data-theme="light"] .bg-particle-light {
 <body class="home-page">
 <div id="theme-animated-bg" class="theme-animated-bg" aria-hidden="true"></div>
 <header class="top wrap site-header">
-    <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20261102-orbit-2" alt="Beyond Imagination Logo" width="34" height="34" fetchpriority="high"></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
+    <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20261102-orbit-2" alt="" width="34" height="34"></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
     <nav class="nav" aria-label="Primary navigation">
           <!-- 1. Academy -->
           <div class="nav-dropdown align-left">

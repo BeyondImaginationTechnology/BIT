@@ -10,12 +10,12 @@ beyond_nav_bootstrap('Contact Beyond');
 <meta property="og:title" content="Contact Us | Beyond Imagination Technology">
 <meta property="og:description" content="Contact Beyond Imagination in Nanaimo, British Columbia. Support is available 24/7.">
 <meta property="og:url" content="https://beyondimagination.co.technology/contact.php">
-<meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<meta property="og:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@beyondimaginationtech">
 <meta name="twitter:title" content="Contact Us | Beyond Imagination Technology">
 <meta name="twitter:description" content="Contact Beyond Imagination in Nanaimo, British Columbia. Support is available 24/7.">
-<meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<meta name="twitter:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",

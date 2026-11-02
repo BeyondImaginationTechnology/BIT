@@ -18,12 +18,12 @@ beyond_nav_bootstrap('About Beyond');
 <meta property="og:title" content="About Us | Beyond Imagination Technology">
 <meta property="og:description" content="From Ottawa to Nanaimo and beyond, discover Beyond Imagination's forever-evolving headquarters expansion plan.">
 <meta property="og:url" content="https://beyondimagination.co.technology/about.php">
-<meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<meta property="og:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@beyondimaginationtech">
 <meta name="twitter:title" content="About Us | Beyond Imagination Technology">
 <meta name="twitter:description" content="From Ottawa to Nanaimo and beyond, discover Beyond Imagination's forever-evolving headquarters expansion plan.">
-<meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<meta name="twitter:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -55,7 +55,7 @@ html[data-theme="light"]{background:#f4f6fc}html[data-theme="light"] body{color:
 </head>
 <body>
 <header class="top wrap">
-    <a class="brand" href="./"><img src="assets/icons/beyond-os-192.webp" alt="Beyond OS Logo" width="34" height="34" fetchpriority="high" style="width:34px;height:34px;border-radius:10px;vertical-align:middle;margin-right:9px">BEYOND <span>OS</span><small>THE CONNECTED IMAGINATION ECOSYSTEM</small></a>
+    <a class="brand" href="./"><img src="assets/icons/beyond-os-192.webp" alt="" width="34" height="34" style="width:34px;height:34px;border-radius:10px;vertical-align:middle;margin-right:9px">BEYOND <span>OS</span><small>THE CONNECTED IMAGINATION ECOSYSTEM</small></a>
     <a class="back" href="./">Back to Beyond OS</a>
 </header>
 <main class="wrap">

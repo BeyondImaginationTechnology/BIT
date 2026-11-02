@@ -523,12 +523,12 @@ if (isset($_GET['api'])) {
   <meta property="og:title" content="Beyond Health | Beyond Imagination Technology">
   <meta property="og:description" content="Beyond Health 1.0 — Mind, Body & Family daily health companion.">
   <meta property="og:url" content="https://beyondimagination.co.technology/beyond-health/">
-  <meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+  <meta property="og:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-health.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@beyondimaginationtech">
   <meta name="twitter:title" content="Beyond Health | Beyond Imagination Technology">
   <meta name="twitter:description" content="Beyond Health 1.0 — Mind, Body & Family daily health companion.">
-  <meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+  <meta name="twitter:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-health.jpg">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",

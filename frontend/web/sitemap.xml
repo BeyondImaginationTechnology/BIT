@@ -3,15 +3,12 @@
   <url><loc>https://beyondimagination.co.technology/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
   <url><loc>https://beyondimagination.co.technology/academy/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://beyondimagination.co.technology/academy/verify.php</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://beyondimagination.co.technology/academy/dashboard.php</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-tv/</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-tv/live-tv.php</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-tv/browse.php</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-games/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://beyondimagination.co.technology/ai/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://beyondimagination.co.technology/ai/chat.php</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://beyondimagination.co.technology/ai/code.php</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://beyondimagination.co.technology/beyond-market/</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-apps/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://beyondimagination.co.technology/about.php</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://beyondimagination.co.technology/investors.php</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -19,7 +16,6 @@
   <url><loc>https://beyondimagination.co.technology/blog.php</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://beyondimagination.co.technology/contact.php</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://beyondimagination.co.technology/help-center.php</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://beyondimagination.co.technology/beyond-sell/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-jobs/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-ancient/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-baby-names/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
@@ -27,10 +23,7 @@
   <url><loc>https://beyondimagination.co.technology/beyond-french/</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-health/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-math/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://beyondimagination.co.technology/beyond-preschool/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-music/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://beyondimagination.co.technology/beyond-radio/</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://beyondimagination.co.technology/beyond-skate/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-space/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-tattoo/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://beyondimagination.co.technology/beyond-tattoo/stencils.php</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
@@ -39,7 +32,6 @@
   <url><loc>https://beyondimagination.co.technology/beyond-tattoo/studio-profile.php?slug=adrenaline-montreal</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://beyondimagination.co.technology/dailybreath/</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://beyondimagination.co.technology/coding-school/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://beyondimagination.co.technology/recipe/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://beyondimagination.co.technology/legal/privacy.php</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://beyondimagination.co.technology/legal/terms.php</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://beyondimagination.co.technology/beyond-id/auth/privacy.php</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://beyondimagination.co.technology/beyond-id/auth/terms.php</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
 </urlset>

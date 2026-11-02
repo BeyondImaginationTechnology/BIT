@@ -6,9 +6,35 @@ function bos_page_start(string $app,string $title,string $description=''): array
     $wallet=beyond_app_bootstrap($app);
     $isAdmin = strpos((string)($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/') !== false;
     $reqPath = strtok((string)($_SERVER['REQUEST_URI'] ?? '/'), '?') ?: '/';
-    $canonicalUrl = 'https://beyondimagination.co.technology' . $reqPath;
-    $ogImage = 'https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg';
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="'.($isAdmin ? '#f4f6fb' : '#050817').'"><title>'.e($title).' | Beyond Imagination Technology</title><meta name="description" content="'.e($description).'"><link rel="canonical" href="' . e($canonicalUrl) . '"><meta property="og:site_name" content="Beyond Imagination Technology"><meta property="og:type" content="website"><meta property="og:title" content="' . e($title) . ' | Beyond Imagination Technology"><meta property="og:description" content="' . e($description) . '"><meta property="og:url" content="' . e($canonicalUrl) . '"><meta property="og:image" content="' . e($ogImage) . '"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@beyondimaginationtech"><meta name="twitter:title" content="' . e($title) . ' | Beyond Imagination Technology"><meta name="twitter:description" content="' . e($description) . '"><meta name="twitter:image" content="' . e($ogImage) . '"><link rel="manifest" href="'.e(beyond_url('manifest.webmanifest')).'"><link rel="stylesheet" href="'.e(beyond_url('assets/css/bos-21.css?v=20261022-5')).'"><link rel="stylesheet" href="'.e(beyond_url('assets/css/beyond-splash.css?v=20260828-1')).'"><script src="'.e(beyond_url('assets/js/beyond-splash.js?v=20260904-1')).'" defer></script>';
+    $reqPath = preg_replace('#/index\.php$#i', '/', $reqPath) ?: '/';
+    $isNoindex = $isAdmin || (bool)preg_match('#(?:/admin-[^/]+\.php$|/(?:checkout(?:-success)?|download|orders|create|redeem-bits|dashboard|assessment|certificate)\.php$)#i', $reqPath);
+    $seoMeta = '';
+    if ($isNoindex) {
+        $seoMeta = '<meta name="robots" content="noindex, nofollow">';
+    } else {
+        $canonParams = [];
+        foreach (['id', 'slug', 'course', 'lesson', 'book', 'chapter'] as $paramKey) {
+            if (isset($_GET[$paramKey]) && is_scalar($_GET[$paramKey]) && trim((string)$_GET[$paramKey]) !== '') {
+                $canonParams[$paramKey] = trim((string)$_GET[$paramKey]);
+            }
+        }
+        $canonQuery = $canonParams ? http_build_query($canonParams, '', '&', PHP_QUERY_RFC3986) : '';
+        $canonicalUrl = 'https://beyondimagination.co.technology' . $reqPath . ($canonQuery !== '' ? '?' . $canonQuery : '');
+        $ogImage = 'https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg';
+        $seoMeta = '<link rel="canonical" href="' . e($canonicalUrl) . '">'
+            . '<meta property="og:site_name" content="Beyond Imagination Technology">'
+            . '<meta property="og:type" content="website">'
+            . '<meta property="og:title" content="' . e($title) . ' | Beyond Imagination Technology">'
+            . '<meta property="og:description" content="' . e($description) . '">'
+            . '<meta property="og:url" content="' . e($canonicalUrl) . '">'
+            . '<meta property="og:image" content="' . e($ogImage) . '">'
+            . '<meta name="twitter:card" content="summary_large_image">'
+            . '<meta name="twitter:site" content="@beyondimaginationtech">'
+            . '<meta name="twitter:title" content="' . e($title) . ' | Beyond Imagination Technology">'
+            . '<meta name="twitter:description" content="' . e($description) . '">'
+            . '<meta name="twitter:image" content="' . e($ogImage) . '">';
+    }
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="'.($isAdmin ? '#f4f6fb' : '#050817').'"><title>'.e($title).' | Beyond Imagination Technology</title><meta name="description" content="'.e($description).'">' . $seoMeta . '<link rel="manifest" href="'.e(beyond_url('manifest.webmanifest')).'"><link rel="stylesheet" href="'.e(beyond_url('assets/css/bos-21.css?v=20261022-5')).'"><link rel="stylesheet" href="'.e(beyond_url('assets/css/beyond-splash.css?v=20260828-1')).'"><script src="'.e(beyond_url('assets/js/beyond-splash.js?v=20260904-1')).'" defer></script>';
     if ($isAdmin) {
         echo '<link rel="stylesheet" href="'.e(beyond_url('assets/css/admin-light.css')).'">';
     }

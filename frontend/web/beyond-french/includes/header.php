@@ -6,6 +6,21 @@ $pageTitle = $pageTitle ?? APP_NAME;
 $frenchBase = rtrim(beyond_url('beyond-french/'), '/') . '/';
 $frenchCssVersion = substr((string)(@hash_file('sha256', __DIR__ . '/../assets/css/style.css') ?: time()), 0, 12);
 $academyCssVersion = (string)(@filemtime(__DIR__ . '/../assets/css/academy.css') ?: time());
+$frenchReqPath = strtok((string)($_SERVER['REQUEST_URI'] ?? '/beyond-french/'), '?') ?: '/beyond-french/';
+$frenchReqPath = preg_replace('#/index\.php$#i', '/', $frenchReqPath) ?: '/beyond-french/';
+$frenchIsPrivate = (bool)preg_match('#/(?:thank-you|settings|academy-test|academy-exam)\.php$#i', $frenchReqPath);
+$frenchIsSearch = isset($_GET['q']) && is_scalar($_GET['q']) && trim((string)$_GET['q']) !== '';
+$frenchCanonicalUrl = '';
+if (!$frenchIsPrivate && !$frenchIsSearch) {
+    $frenchCanonParams = [];
+    foreach (['id', 'age', 'difficulty', 'module', 'lesson'] as $paramKey) {
+        if (isset($_GET[$paramKey]) && is_scalar($_GET[$paramKey]) && trim((string)$_GET[$paramKey]) !== '') {
+            $frenchCanonParams[$paramKey] = trim((string)$_GET[$paramKey]);
+        }
+    }
+    $frenchCanonQuery = $frenchCanonParams ? http_build_query($frenchCanonParams, '', '&', PHP_QUERY_RFC3986) : '';
+    $frenchCanonicalUrl = 'https://beyondimagination.co.technology' . $frenchReqPath . ($frenchCanonQuery !== '' ? '?' . $frenchCanonQuery : '');
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -14,23 +29,31 @@ $academyCssVersion = (string)(@filemtime(__DIR__ . '/../assets/css/academy.css')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($pageTitle) ?></title>
     <meta name="description" content="French first. 12 language bridges. Every day.">
-    <link rel="canonical" href="https://beyondimagination.co.technology<?= h(strtok((string)($_SERVER['REQUEST_URI'] ?? '/beyond-french/'), '?')) ?>">
+    <?php if ($frenchIsPrivate): ?>
+    <meta name="robots" content="noindex, nofollow">
+    <?php elseif ($frenchIsSearch): ?>
+    <meta name="robots" content="noindex, follow">
+    <?php else: ?>
+    <link rel="canonical" href="<?= h($frenchCanonicalUrl) ?>">
     <meta property="og:site_name" content="Beyond French">
     <meta property="og:type" content="website">
     <meta property="og:title" content="<?= h($pageTitle) ?>">
     <meta property="og:description" content="French first. 12 language bridges. Every day.">
-    <meta property="og:url" content="https://beyondimagination.co.technology<?= h(strtok((string)($_SERVER['REQUEST_URI'] ?? '/beyond-french/'), '?')) ?>">
+    <meta property="og:url" content="<?= h($frenchCanonicalUrl) ?>">
     <meta property="og:image" content="https://beyondimagination.co.technology<?= h($frenchBase) ?>assets/images/beyond-french-logo.webp">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@beyondimaginationtech">
     <meta name="twitter:title" content="<?= h($pageTitle) ?>">
     <meta name="twitter:description" content="French first. 12 language bridges. Every day.">
     <meta name="twitter:image" content="https://beyondimagination.co.technology<?= h($frenchBase) ?>assets/images/beyond-french-logo.webp">
+    <?php if ($frenchReqPath === '/beyond-french/'): ?>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "EducationalApplication",
+      "@type": "SoftwareApplication",
       "name": "Beyond French",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web, iOS",
       "url": "https://beyondimagination.co.technology/beyond-french/",
       "description": "Daily French language learning with multi-dialect support and pronunciation guidance.",
       "publisher": {
@@ -40,6 +63,8 @@ $academyCssVersion = (string)(@filemtime(__DIR__ . '/../assets/css/academy.css')
       }
     }
     </script>
+    <?php endif; ?>
+    <?php endif; ?>
     <meta name="theme-color" content="#1768ff">
     <meta name="application-name" content="Beyond French">
     <meta name="apple-mobile-web-app-capable" content="yes">

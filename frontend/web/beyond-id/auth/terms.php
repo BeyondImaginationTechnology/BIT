@@ -6,7 +6,9 @@ $updated = 'August 2, 2026';
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= $title ?> | Beyond OS</title>
+<title><?= $title ?> | Beyond Imagination Technology</title>
+<meta name="description" content="Terms of Service for Beyond OS, Beyond ID, Beyond Wallet, and connected Beyond Imagination Technology apps.">
+<link rel="canonical" href="https://beyondimagination.co.technology/beyond-id/auth/terms.php">
 <style>body{margin:0;background:#090912;color:#eee;font:16px/1.75 system-ui}.page{max-width:860px;margin:auto;padding:50px 24px}a{color:#a78bfa}h1{font-size:44px;line-height:1.05}h2{margin-top:34px}.muted{color:#9999ab}.app-back{display:inline-flex;align-items:center;min-height:42px;padding:9px 15px;border:1px solid rgba(167,139,250,.4);border-radius:999px;background:rgba(167,139,250,.1);color:inherit!important;font-weight:800;text-decoration:none}.app-back:hover{background:rgba(167,139,250,.2)}</style>
 </head>
 <body>

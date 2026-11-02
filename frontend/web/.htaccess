@@ -134,10 +134,14 @@ DirectoryIndex index.php index.html
   RewriteRule ^beyond-catering/(?:.*/)?(?:contact\.php)$ https://beyondimagination.co.technology/contact.php [R=301,END,NE]
   RewriteRule ^beyond-catering/(?:.*/)?(?:blog\.php)$ https://beyondimagination.co.technology/blog.php [R=301,END,NE]
   RewriteRule ^beyond-catering/(?:.*/)?(?:release-notes\.php)$ https://beyondimagination.co.technology/release-notes.php [R=301,END,NE]
-  RewriteRule ^beyond-catering/(?:.*/)?(?:legal/)?privacy\.php$ https://beyondimagination.co.technology/legal/privacy.php [R=301,END,NE]
-  RewriteRule ^beyond-catering/(?:.*/)?(?:legal/)?terms\.php$ https://beyondimagination.co.technology/legal/terms.php [R=301,END,NE]
+  RewriteRule ^beyond-catering/(?:.*/)?(?:legal/)?privacy\.php$ https://beyondimagination.co.technology/beyond-id/auth/privacy.php [R=301,END,NE]
+  RewriteRule ^beyond-catering/(?:.*/)?(?:legal/)?terms\.php$ https://beyondimagination.co.technology/beyond-id/auth/terms.php [R=301,END,NE]
   RewriteRule ^beyond-catering/(?:.*/)?beyond-tv/?$ https://beyondimagination.co.technology/beyond-tv/ [R=301,END,NE]
   RewriteRule ^beyond-catering/?$ https://beyondimagination.co.technology/ [R=301,END,NE]
+
+  # Redirect legacy /legal/ paths to canonical Beyond ID legal pages (prevents soft-404s)
+  RewriteRule ^legal/privacy\.php$ https://beyondimagination.co.technology/beyond-id/auth/privacy.php [R=301,END,NE]
+  RewriteRule ^legal/terms\.php$ https://beyondimagination.co.technology/beyond-id/auth/terms.php [R=301,END,NE]
 
   # Redirect legacy App Store URL to Beyond Apps
   RewriteRule ^app-store(?:/(.*))?$ /beyond-apps/$1 [R=301,L,NE]

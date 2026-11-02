@@ -11,12 +11,12 @@ $signedIn = !empty($_SESSION['user_id']);
 <meta property="og:title" content="Blog &amp; Community | Beyond Imagination Technology">
 <meta property="og:description" content="News, ideas and community conversations from Beyond Imagination.">
 <meta property="og:url" content="https://beyondimagination.co.technology/blog.php">
-<meta property="og:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<meta property="og:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@beyondimaginationtech">
 <meta name="twitter:title" content="Blog &amp; Community | Beyond Imagination Technology">
 <meta name="twitter:description" content="News, ideas and community conversations from Beyond Imagination.">
-<meta name="twitter:image" content="https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg">
+<meta name="twitter:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
