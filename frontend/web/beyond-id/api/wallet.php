@@ -19,10 +19,31 @@ if (is_file($cashInclude)) require_once $cashInclude;
 $marqetaInclude = __DIR__ . '/../includes/marqeta.php';
 if (is_file($marqetaInclude)) require_once $marqetaInclude;
 
+$bankSyncInclude = __DIR__ . '/../includes/bank-sync.php';
+if (is_file($bankSyncInclude)) require_once $bankSyncInclude;
+
+$requestOrigin = trim((string)($_SERVER['HTTP_ORIGIN'] ?? ''));
+if ($requestOrigin !== '') {
+    $originParts = parse_url($requestOrigin);
+    $originScheme = strtolower((string)($originParts['scheme'] ?? ''));
+    $originHost = strtolower((string)($originParts['host'] ?? ''));
+    if ($originScheme === 'https' && ($originHost === 'beyondimagination.co.technology' || str_ends_with($originHost, '.beyondimagination.co.technology'))) {
+        header('Access-Control-Allow-Origin: ' . $requestOrigin);
+        header('Access-Control-Allow-Credentials: true');
+        header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+        header('Access-Control-Allow-Headers: Authorization, Content-Type, X-Beyond-App');
+        header('Vary: Origin');
+    }
+}
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+if ($method === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
 if (!in_array($method, ['GET', 'POST'], true)) {
     http_response_code(405);
     header('Allow: GET, POST');
@@ -271,6 +292,19 @@ if ($method === 'GET') {
         error_log('Beyond Wallet API crypto watch: ' . $e->getMessage());
     }
 
+    $bankAccounts = [];
+    $groceryBudget = null;
+    if (function_exists('beyond_bank_accounts_state')) {
+        try {
+            $bankAccounts = beyond_bank_accounts_state($pdo, $userId);
+            if (function_exists('beyond_grocery_budget_state')) {
+                $groceryBudget = beyond_grocery_budget_state($pdo, $userId, $bankAccounts, false);
+            }
+        } catch (Throwable $e) {
+            error_log('Beyond Wallet API bank sync: ' . $e->getMessage());
+        }
+    }
+
     echo json_encode([
         'ok' => true,
         'authenticated' => true,
@@ -279,6 +313,8 @@ if ($method === 'GET') {
         'usd_cad_rate' => $usdCadRate,
         'rewards' => $wallet,
         'cash_accounts' => $cashAccounts,
+        'bank_accounts' => $bankAccounts,
+        'grocery_budget' => $groceryBudget,
         'card_program' => $cardProgram,
         'crypto_accounts' => $cryptoAccounts,
         'transactions' => $transactions,
@@ -293,6 +329,15 @@ if ($userId <= 0) {
     http_response_code(401);
     echo json_encode(['ok' => false, 'authenticated' => false, 'error' => 'Authentication required.']);
     exit;
+}
+if ($claims !== null) {
+    try {
+        beyond_mobile_require_scope($claims, 'wallet:write');
+    } catch (Throwable $e) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'Token lacks wallet:write scope.']);
+        exit;
+    }
 }
 
 $rawInput = (string)file_get_contents('php://input');
@@ -379,6 +424,65 @@ try {
         }
         beyond_card_sync($pdo, $userId);
         echo json_encode(['ok' => true, 'message' => 'Card synchronized.'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'connect_bank' || $action === 'update_bank_balance') {
+        if (!function_exists('beyond_bank_connect_or_update')) {
+            throw new RuntimeException('Bank sync service is not available.');
+        }
+        $result = beyond_bank_connect_or_update($pdo, $userId, $body);
+        echo json_encode([
+            'ok' => true,
+            'message' => 'Bank balance synced.',
+            'bank_accounts' => $result['bank_accounts'],
+            'grocery_budget' => $result['grocery_budget'],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sync_banks') {
+        if (!function_exists('beyond_bank_sync_all')) {
+            throw new RuntimeException('Bank sync service is not available.');
+        }
+        $result = beyond_bank_sync_all($pdo, $userId);
+        echo json_encode([
+            'ok' => true,
+            'message' => 'Connected Scotiabank and TD balances synchronized.',
+            'bank_accounts' => $result['bank_accounts'],
+            'grocery_budget' => $result['grocery_budget'],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'disconnect_bank') {
+        if (!function_exists('beyond_bank_disconnect')) {
+            throw new RuntimeException('Bank sync service is not available.');
+        }
+        $target = (string)($body['institution'] ?? $body['account_id'] ?? '');
+        if (trim($target) === '') {
+            throw new InvalidArgumentException('Specify an institution or account ID to disconnect.');
+        }
+        $result = beyond_bank_disconnect($pdo, $userId, $target);
+        echo json_encode([
+            'ok' => true,
+            'message' => 'Bank account disconnected.',
+            'bank_accounts' => $result['bank_accounts'],
+            'grocery_budget' => $result['grocery_budget'],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'save_grocery_budget') {
+        if (!function_exists('beyond_grocery_budget_save')) {
+            throw new RuntimeException('Grocery budget service is not available.');
+        }
+        $budget = beyond_grocery_budget_save($pdo, $userId, $body);
+        echo json_encode([
+            'ok' => true,
+            'message' => 'Kitchen grocery budget updated.',
+            'grocery_budget' => $budget,
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         exit;
     }
 

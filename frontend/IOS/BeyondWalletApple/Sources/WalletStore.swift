@@ -4,6 +4,8 @@ import Foundation
 final class WalletStore: ObservableObject {
     @Published private(set) var rewards = RewardWallet.seed
     @Published private(set) var cashAccounts = CashAccount.seed
+    @Published private(set) var bankAccounts = BankAccount.seed
+    @Published private(set) var groceryBudget = GroceryBudget.seed
     @Published private(set) var transactions = WalletTransaction.seed
     @Published private(set) var cryptoAccounts = CryptoWatchAccount.seed
     @Published private(set) var marketAssets = MarketAsset.seed
@@ -11,6 +13,7 @@ final class WalletStore: ObservableObject {
     @Published private(set) var cardProgram = CardProgram.seed
     @Published private(set) var isRefreshing = false
     @Published private(set) var isPerformingCardAction = false
+    @Published private(set) var isSyncingBanks = false
     @Published private(set) var statusMessage = "Offline wallet preview"
     @Published var usdCadRate: Decimal = 1.37
     @Published var selectedNetwork: CryptoNetwork = .ethereum
@@ -125,6 +128,8 @@ final class WalletStore: ObservableObject {
 
             if let newRewards = payload.rewards { rewards = newRewards }
             if let newCash = payload.cashAccounts, !newCash.isEmpty { cashAccounts = newCash }
+            if let newBanks = payload.bankAccounts, !newBanks.isEmpty { bankAccounts = newBanks }
+            if let newBudget = payload.groceryBudget { groceryBudget = newBudget }
             if let newCard = payload.cardProgram { cardProgram = newCard }
             if let newCrypto = payload.cryptoAccounts { cryptoAccounts = newCrypto }
             if let newTx = payload.transactions, !newTx.isEmpty { transactions = newTx }
@@ -280,6 +285,185 @@ final class WalletStore: ObservableObject {
             await refresh()
         } catch {
             // Keep current card program state
+        }
+    }
+
+    var scotiabankAccount: BankAccount {
+        bankAccounts.first { $0.institution == .scotiabank } ?? BankAccount(id: "scotiabank", institution: .scotiabank)
+    }
+
+    var tdAccount: BankAccount {
+        bankAccounts.first { $0.institution == .td } ?? BankAccount(id: "td", institution: .td)
+    }
+
+    var totalSyncedBankBalanceCAD: Decimal {
+        bankAccounts.filter(\.connected).reduce(Decimal(0)) { sum, acct in
+            let cad = acct.currency.uppercased() == "USD" ? (acct.availableBalance * usdCadRate) : acct.availableBalance
+            return sum + cad
+        }
+    }
+
+    private func recalculateLocalGroceryBudget() {
+        let scotia = bankAccounts.filter { $0.connected && $0.institution == .scotiabank }.reduce(Decimal(0)) { sum, a in
+            sum + (a.currency.uppercased() == "USD" ? a.availableBalance * usdCadRate : a.availableBalance)
+        }
+        let td = bankAccounts.filter { $0.connected && $0.institution == .td }.reduce(Decimal(0)) { sum, a in
+            sum + (a.currency.uppercased() == "USD" ? a.availableBalance * usdCadRate : a.availableBalance)
+        }
+        let combined = scotia + td
+        let connectedCount = bankAccounts.filter(\.connected).count
+
+        groceryBudget.scotiabankBalance = scotia
+        groceryBudget.tdBalance = td
+        groceryBudget.combinedBankBalance = combined
+        groceryBudget.connectedBankCount = connectedCount
+
+        let sourceBal: Decimal
+        switch groceryBudget.sourceMode {
+        case "scotiabank": sourceBal = scotia
+        case "td": sourceBal = td
+        default: sourceBal = combined
+        }
+        groceryBudget.sourceBalance = sourceBal
+
+        if groceryBudget.autoSyncFromBanks && groceryBudget.sourceMode != "fixed" && sourceBal > 0 {
+            let rawCap = (sourceBal * groceryBudget.allocationPercent) / 100
+            let clamped = min(max(rawCap, 20), 1500)
+            groceryBudget.payPeriodBudget = clamped
+            let divisor: Decimal = groceryBudget.payCycle == "biweekly" ? 8 : (groceryBudget.payCycle == "weekly" ? 4 : 1)
+            groceryBudget.mealBudget = min(max(clamped / divisor, 6), 80)
+        }
+        groceryBudget.remainingBudget = groceryBudget.payPeriodBudget - groceryBudget.spentAmount
+        groceryBudget.balanceAfterGroceries = max(0, sourceBal - groceryBudget.payPeriodBudget)
+    }
+
+    func connectOrUpdateBank(institution: BankInstitution, balance: Decimal, lastFour: String = "", accountName: String = "", currency: String = "CAD") async {
+        guard hasPremiumAccess else { return }
+        let safeBalance = max(0, balance)
+        let digits = lastFour.filter(\.isNumber)
+        let masked = digits.count >= 4 ? "•••• \(digits.suffix(4))" : institution.defaultMasked
+        let resolvedName = accountName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? institution.defaultAccountName : accountName
+        let nowIso = ISO8601DateFormatter().string(from: Date())
+
+        if let idx = bankAccounts.firstIndex(where: { $0.institution == institution }) {
+            bankAccounts[idx].availableBalance = safeBalance
+            bankAccounts[idx].currentBalance = safeBalance
+            bankAccounts[idx].maskedNumber = masked
+            bankAccounts[idx].accountName = resolvedName
+            bankAccounts[idx].currency = currency
+            bankAccounts[idx].connected = true
+            bankAccounts[idx].lastSyncedAt = nowIso
+        } else {
+            bankAccounts.append(BankAccount(
+                id: institution.rawValue,
+                institution: institution,
+                accountName: resolvedName,
+                currency: currency,
+                maskedNumber: masked,
+                availableBalance: safeBalance,
+                connected: true,
+                lastSyncedAt: nowIso
+            ))
+        }
+        recalculateLocalGroceryBudget()
+
+        guard let token = await auth?.usableAccessToken() else {
+            statusMessage = "\(institution.displayName) synced locally"
+            return
+        }
+        await sendBankMutation(token: token, payload: [
+            "action": "connect_bank",
+            "institution": institution.rawValue,
+            "available_balance": (safeBalance as NSDecimalNumber).doubleValue,
+            "last_four": String(digits.suffix(4)),
+            "account_name": resolvedName,
+            "currency": currency
+        ])
+    }
+
+    func syncAllBanks() async {
+        guard hasPremiumAccess else { return }
+        let nowIso = ISO8601DateFormatter().string(from: Date())
+        for idx in bankAccounts.indices where bankAccounts[idx].connected {
+            bankAccounts[idx].lastSyncedAt = nowIso
+        }
+        recalculateLocalGroceryBudget()
+
+        guard let token = await auth?.usableAccessToken() else {
+            statusMessage = "Scotiabank & TD balances refreshed"
+            return
+        }
+        await sendBankMutation(token: token, payload: ["action": "sync_banks"])
+    }
+
+    func disconnectBank(institution: BankInstitution) async {
+        guard hasPremiumAccess else { return }
+        if let idx = bankAccounts.firstIndex(where: { $0.institution == institution }) {
+            bankAccounts[idx].connected = false
+            bankAccounts[idx].availableBalance = 0
+            bankAccounts[idx].currentBalance = 0
+            bankAccounts[idx].lastSyncedAt = nil
+        }
+        recalculateLocalGroceryBudget()
+
+        guard let token = await auth?.usableAccessToken() else { return }
+        await sendBankMutation(token: token, payload: [
+            "action": "disconnect_bank",
+            "institution": institution.rawValue
+        ])
+    }
+
+    func saveGroceryBudget(sourceMode: String, allocationPercent: Decimal, autoSync: Bool, payCycle: String, payPeriodBudget: Decimal) async {
+        guard hasPremiumAccess else { return }
+        groceryBudget.sourceMode = sourceMode
+        groceryBudget.allocationPercent = allocationPercent
+        groceryBudget.autoSyncFromBanks = autoSync
+        groceryBudget.payCycle = payCycle
+        groceryBudget.payPeriodBudget = max(10, payPeriodBudget)
+        recalculateLocalGroceryBudget()
+
+        guard let token = await auth?.usableAccessToken() else {
+            statusMessage = "Kitchen grocery budget updated"
+            return
+        }
+        await sendBankMutation(token: token, payload: [
+            "action": "save_grocery_budget",
+            "source_mode": sourceMode,
+            "allocation_percent": (allocationPercent as NSDecimalNumber).doubleValue,
+            "auto_sync_from_banks": autoSync,
+            "pay_cycle": payCycle,
+            "pay_period_budget": (groceryBudget.payPeriodBudget as NSDecimalNumber).doubleValue,
+            "meal_budget": (groceryBudget.mealBudget as NSDecimalNumber).doubleValue,
+            "currency": groceryBudget.currency
+        ])
+    }
+
+    private func sendBankMutation(token: String, payload: [String: Any]) async {
+        isSyncingBanks = true
+        defer { isSyncingBanks = false }
+
+        var request = URLRequest(url: walletEndpoint)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("beyond-pay-ios", forHTTPHeaderField: "X-Beyond-App")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return }
+            let decoded = try JSONDecoder().decode(BankMutationResponse.self, from: data)
+            if let updatedBanks = decoded.bankAccounts, !updatedBanks.isEmpty {
+                bankAccounts = updatedBanks
+            }
+            if let updatedBudget = decoded.groceryBudget {
+                groceryBudget = updatedBudget
+            }
+            if let msg = decoded.message, !msg.isEmpty {
+                statusMessage = msg
+            }
+        } catch {
+            // Local state already updated optimistically
         }
     }
 

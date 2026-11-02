@@ -24,7 +24,7 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
   <link rel="canonical" href="https://recipe.beyondimagination.co.technology/">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/kitchen-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/css/app.css?v=0.1.0">
+  <link rel="stylesheet" href="./assets/css/app.css?v=0.2.0">
 </head>
 <body>
   <div class="app-shell">
@@ -66,7 +66,9 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
             <h2 id="budgetHeading">How much money do you have, and what do you want to eat?</h2>
           </div>
         </div>
-        <p class="budget-intro">Set your pay schedule and available food money first. We'll match and adjust recipes to accommodate your budget, schedule them for tonight, tomorrow, or recurring paydays, and compare in-store pickup vs. grocery delivery.</p>
+        <p class="budget-intro">Set your pay schedule and available food money first—or sync your <strong>Scotiabank</strong> and <strong>TD Canada Trust</strong> balances from Beyond Pay Wallet to automatically size your grocery budget and generate a complete cart.</p>
+
+        <div class="bank-sync-banner" id="bankSyncBanner" aria-live="polite"></div>
 
         <div class="planner-grid">
           <div class="planner-step-card">
@@ -274,6 +276,7 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
     <footer class="site-footer">
       <a href="https://beyondimagination.co.technology/">← Beyond Imagination Technology</a>
       <span>Beyond Kitchen · 0.0.3</span>
+      <nav class="app-legal-links" aria-label="Beyond Kitchen legal information"><a href="/legal/privacy.php?app=Beyond%20Kitchen">Privacy</a><a href="/legal/terms.php?app=Beyond%20Kitchen">Terms</a></nav>
     </footer>
   </div>
 
@@ -283,8 +286,8 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
   </dialog>
   <p class="sr-status" id="statusMessage" role="status" aria-live="polite"></p>
 
-  <script src="./assets/js/recipe-library.js?v=0.1.0" defer></script>
-  <script src="./assets/js/app.js?v=0.1.0" defer></script>
+  <script src="./assets/js/recipe-library.js?v=0.2.0" defer></script>
+  <script src="./assets/js/app.js?v=0.2.0" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));

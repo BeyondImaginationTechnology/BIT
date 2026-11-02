@@ -48,6 +48,21 @@
 	</dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>technology.co.beyondimagination.beyondkitchen.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>beyondkitchen</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>beyondpay</string>
+	</array>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.food-and-drink</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

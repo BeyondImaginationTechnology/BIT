@@ -88,6 +88,229 @@ enum CashAccountStatus: String, Hashable, Codable {
     }
 }
 
+enum BankInstitution: String, CaseIterable, Identifiable, Hashable, Codable {
+    case scotiabank = "scotiabank"
+    case td = "td"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .scotiabank: "Scotiabank"
+        case .td: "TD Canada Trust"
+        }
+    }
+
+    var shortName: String {
+        switch self {
+        case .scotiabank: "Scotiabank"
+        case .td: "TD"
+        }
+    }
+
+    var institutionNumber: String {
+        switch self {
+        case .scotiabank: "002"
+        case .td: "004"
+        }
+    }
+
+    var defaultAccountName: String {
+        switch self {
+        case .scotiabank: "Momentum Plus Chequing"
+        case .td: "TD All-Inclusive Banking"
+        }
+    }
+
+    var defaultMasked: String {
+        switch self {
+        case .scotiabank: "•••• 4802"
+        case .td: "•••• 7104"
+        }
+    }
+}
+
+struct BankAccount: Identifiable, Hashable, Codable {
+    let id: String
+    let institution: BankInstitution
+    let institutionName: String
+    let institutionNumber: String
+    var accountName: String
+    var accountType: String
+    var currency: String
+    var maskedNumber: String
+    var availableBalance: Decimal
+    var currentBalance: Decimal
+    var connected: Bool
+    var lastSyncedAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case institution
+        case institutionName = "institution_name"
+        case institutionNumber = "institution_number"
+        case accountName = "account_name"
+        case accountType = "account_type"
+        case currency
+        case maskedNumber = "masked_number"
+        case availableBalance = "available_balance"
+        case currentBalance = "current_balance"
+        case connected
+        case lastSyncedAt = "last_synced_at"
+    }
+
+    init(
+        id: String,
+        institution: BankInstitution,
+        institutionName: String? = nil,
+        institutionNumber: String? = nil,
+        accountName: String? = nil,
+        accountType: String = "chequing",
+        currency: String = "CAD",
+        maskedNumber: String? = nil,
+        availableBalance: Decimal = 0,
+        currentBalance: Decimal? = nil,
+        connected: Bool = false,
+        lastSyncedAt: String? = nil
+    ) {
+        self.id = id
+        self.institution = institution
+        self.institutionName = institutionName ?? institution.displayName
+        self.institutionNumber = institutionNumber ?? institution.institutionNumber
+        self.accountName = accountName ?? institution.defaultAccountName
+        self.accountType = accountType
+        self.currency = currency
+        self.maskedNumber = maskedNumber ?? institution.defaultMasked
+        self.availableBalance = availableBalance
+        self.currentBalance = currentBalance ?? availableBalance
+        self.connected = connected
+        self.lastSyncedAt = lastSyncedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        if let intId = try? container.decode(Int.self, forKey: .id) {
+            id = String(intId)
+        } else {
+            id = (try? container.decode(String.self, forKey: .id)) ?? UUID().uuidString
+        }
+        let rawInst = (try? container.decode(String.self, forKey: .institution))?.lowercased() ?? "scotiabank"
+        let parsedInst: BankInstitution = rawInst == "td" ? .td : .scotiabank
+        institution = parsedInst
+        institutionName = try container.decodeIfPresent(String.self, forKey: .institutionName) ?? parsedInst.displayName
+        institutionNumber = try container.decodeIfPresent(String.self, forKey: .institutionNumber) ?? parsedInst.institutionNumber
+        accountName = try container.decodeIfPresent(String.self, forKey: .accountName) ?? parsedInst.defaultAccountName
+        accountType = try container.decodeIfPresent(String.self, forKey: .accountType) ?? "chequing"
+        currency = try container.decodeIfPresent(String.self, forKey: .currency) ?? "CAD"
+        maskedNumber = try container.decodeIfPresent(String.self, forKey: .maskedNumber) ?? parsedInst.defaultMasked
+        availableBalance = try container.decodeIfPresent(Decimal.self, forKey: .availableBalance) ?? 0
+        currentBalance = try container.decodeIfPresent(Decimal.self, forKey: .currentBalance) ?? availableBalance
+        connected = try container.decodeIfPresent(Bool.self, forKey: .connected) ?? false
+        lastSyncedAt = try container.decodeIfPresent(String.self, forKey: .lastSyncedAt)
+    }
+
+    static let seed: [BankAccount] = [
+        BankAccount(id: "scotiabank", institution: .scotiabank, connected: false),
+        BankAccount(id: "td", institution: .td, connected: false)
+    ]
+}
+
+struct GroceryBudget: Hashable, Codable {
+    var sourceMode: String
+    var allocationPercent: Decimal
+    var autoSyncFromBanks: Bool
+    var payCycle: String
+    var payPeriodBudget: Decimal
+    var mealBudget: Decimal
+    var spentAmount: Decimal
+    var remainingBudget: Decimal
+    var currency: String
+    var scotiabankBalance: Decimal
+    var tdBalance: Decimal
+    var combinedBankBalance: Decimal
+    var sourceBalance: Decimal
+    var balanceAfterGroceries: Decimal
+    var connectedBankCount: Int
+    var updatedAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case sourceMode = "source_mode"
+        case allocationPercent = "allocation_percent"
+        case autoSyncFromBanks = "auto_sync_from_banks"
+        case payCycle = "pay_cycle"
+        case payPeriodBudget = "pay_period_budget"
+        case mealBudget = "meal_budget"
+        case spentAmount = "spent_amount"
+        case remainingBudget = "remaining_budget"
+        case currency
+        case scotiabankBalance = "scotiabank_balance"
+        case tdBalance = "td_balance"
+        case combinedBankBalance = "combined_bank_balance"
+        case sourceBalance = "source_balance"
+        case balanceAfterGroceries = "balance_after_groceries"
+        case connectedBankCount = "connected_bank_count"
+        case updatedAt = "updated_at"
+    }
+
+    init(
+        sourceMode: String = "combined",
+        allocationPercent: Decimal = 15,
+        autoSyncFromBanks: Bool = true,
+        payCycle: String = "biweekly",
+        payPeriodBudget: Decimal = 140,
+        mealBudget: Decimal = 18,
+        spentAmount: Decimal = 0,
+        remainingBudget: Decimal = 140,
+        currency: String = "CAD",
+        scotiabankBalance: Decimal = 0,
+        tdBalance: Decimal = 0,
+        combinedBankBalance: Decimal = 0,
+        sourceBalance: Decimal = 0,
+        balanceAfterGroceries: Decimal = 0,
+        connectedBankCount: Int = 0,
+        updatedAt: String? = nil
+    ) {
+        self.sourceMode = sourceMode
+        self.allocationPercent = allocationPercent
+        self.autoSyncFromBanks = autoSyncFromBanks
+        self.payCycle = payCycle
+        self.payPeriodBudget = payPeriodBudget
+        self.mealBudget = mealBudget
+        self.spentAmount = spentAmount
+        self.remainingBudget = remainingBudget
+        self.currency = currency
+        self.scotiabankBalance = scotiabankBalance
+        self.tdBalance = tdBalance
+        self.combinedBankBalance = combinedBankBalance
+        self.sourceBalance = sourceBalance
+        self.balanceAfterGroceries = balanceAfterGroceries
+        self.connectedBankCount = connectedBankCount
+        self.updatedAt = updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        sourceMode = try container.decodeIfPresent(String.self, forKey: .sourceMode) ?? "combined"
+        allocationPercent = try container.decodeIfPresent(Decimal.self, forKey: .allocationPercent) ?? 15
+        autoSyncFromBanks = try container.decodeIfPresent(Bool.self, forKey: .autoSyncFromBanks) ?? true
+        payCycle = try container.decodeIfPresent(String.self, forKey: .payCycle) ?? "biweekly"
+        payPeriodBudget = try container.decodeIfPresent(Decimal.self, forKey: .payPeriodBudget) ?? 140
+        mealBudget = try container.decodeIfPresent(Decimal.self, forKey: .mealBudget) ?? 18
+        spentAmount = try container.decodeIfPresent(Decimal.self, forKey: .spentAmount) ?? 0
+        remainingBudget = try container.decodeIfPresent(Decimal.self, forKey: .remainingBudget) ?? payPeriodBudget
+        currency = try container.decodeIfPresent(String.self, forKey: .currency) ?? "CAD"
+        scotiabankBalance = try container.decodeIfPresent(Decimal.self, forKey: .scotiabankBalance) ?? 0
+        tdBalance = try container.decodeIfPresent(Decimal.self, forKey: .tdBalance) ?? 0
+        combinedBankBalance = try container.decodeIfPresent(Decimal.self, forKey: .combinedBankBalance) ?? (scotiabankBalance + tdBalance)
+        sourceBalance = try container.decodeIfPresent(Decimal.self, forKey: .sourceBalance) ?? combinedBankBalance
+        balanceAfterGroceries = try container.decodeIfPresent(Decimal.self, forKey: .balanceAfterGroceries) ?? max(0, sourceBalance - payPeriodBudget)
+        connectedBankCount = try container.decodeIfPresent(Int.self, forKey: .connectedBankCount) ?? 0
+        updatedAt = try container.decodeIfPresent(String.self, forKey: .updatedAt)
+    }
+
+    static let seed = GroceryBudget()
+}
+
 struct WalletTransaction: Identifiable, Hashable, Codable {
     let id: String
     let appName: String
@@ -402,6 +625,8 @@ struct WalletApiResponse: Decodable {
     let usdCadRate: Decimal?
     let rewards: RewardWallet?
     let cashAccounts: [CashAccount]?
+    let bankAccounts: [BankAccount]?
+    let groceryBudget: GroceryBudget?
     let cardProgram: CardProgram?
     let cryptoAccounts: [CryptoWatchAccount]?
     let transactions: [WalletTransaction]?
@@ -416,10 +641,28 @@ struct WalletApiResponse: Decodable {
         case usdCadRate = "usd_cad_rate"
         case rewards
         case cashAccounts = "cash_accounts"
+        case bankAccounts = "bank_accounts"
+        case groceryBudget = "grocery_budget"
         case cardProgram = "card_program"
         case cryptoAccounts = "crypto_accounts"
         case transactions
         case marketAssets = "market_assets"
         case weeklyMicroIdeas = "weekly_micro_ideas"
+    }
+}
+
+struct BankMutationResponse: Decodable {
+    let ok: Bool
+    let message: String?
+    let error: String?
+    let bankAccounts: [BankAccount]?
+    let groceryBudget: GroceryBudget?
+
+    enum CodingKeys: String, CodingKey {
+        case ok
+        case message
+        case error
+        case bankAccounts = "bank_accounts"
+        case groceryBudget = "grocery_budget"
     }
 }

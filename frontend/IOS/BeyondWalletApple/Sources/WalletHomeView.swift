@@ -50,6 +50,43 @@ struct WalletHomeView: View {
             }
 
             WalletPanel {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Eyebrow(text: "Canadian Bank Sync")
+                        Text("Scotiabank & TD · Kitchen Groceries")
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(.white)
+                    }
+                    Spacer()
+                    Image(systemName: "building.columns.fill")
+                        .font(.title2)
+                        .foregroundStyle(Color.walletMint)
+                }
+
+                HStack(spacing: 10) {
+                    MetricTile(
+                        title: "Scotiabank",
+                        value: store.scotiabankAccount.availableBalance.moneyText(currency: store.scotiabankAccount.currency)
+                    )
+                    MetricTile(
+                        title: "TD Canada Trust",
+                        value: store.tdAccount.availableBalance.moneyText(currency: store.tdAccount.currency)
+                    )
+                }
+
+                MetricTile(
+                    title: "Kitchen \(store.groceryBudget.payCycle.capitalized) Grocery Budget",
+                    value: "\(store.groceryBudget.payPeriodBudget.moneyText(currency: store.groceryBudget.currency)) · \(store.groceryBudget.mealBudget.moneyText(currency: store.groceryBudget.currency))/meal"
+                )
+
+                Text(store.hasPremiumAccess
+                     ? "Manage your Scotiabank and TD balances in the Banks & Cards tab to sync paycheck-smart grocery budgets with Beyond Kitchen."
+                     : "Connect Beyond ID to sync Scotiabank and TD balances and power budget groceries in Beyond Kitchen.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            WalletPanel {
                 Eyebrow(text: "Free market tools")
                 Text("Watchlist, movers, crypto prices, and wallet balance viewing")
                     .font(.title3.weight(.bold))

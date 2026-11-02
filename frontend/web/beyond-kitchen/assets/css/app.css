@@ -378,6 +378,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .welcome { min-height: 310px; padding: 43px; }
   .welcome-stamp { flex-basis: 115px; width: 115px; height: 115px; }
   .daily-card { grid-template-columns: 1fr 1fr; }
+  .bank-cards-row { grid-template-columns: 1fr; }
   .daily-copy { padding: 30px; }
   .carousel-section { grid-template-columns: .8fr 1fr; gap: 25px; padding: 25px; }
   .carousel-copy h2 { font-size: 31px; }
@@ -454,3 +455,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Connected Scotiabank & TD Bank Balance Bridge */
+.bank-sync-banner { margin: 0 0 22px; padding: 20px; border-radius: 20px; background: #fff; border: 1px solid rgba(40, 56, 39, 0.14); box-shadow: 0 10px 28px rgba(40, 56, 39, 0.06); display: grid; gap: 16px; }
+.bank-banner-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.bank-banner-top h3 { margin: 4px 0; font-size: 23px; font-weight: 500; letter-spacing: -0.02em; }
+.bank-banner-top p { margin: 0; font-size: 13px; color: #5f6659; max-width: 640px; }
+.bank-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.bank-cards-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.kitchen-bank-card { border-radius: 16px; padding: 18px; color: #fff; display: grid; gap: 10px; position: relative; overflow: hidden; }
+.kitchen-bank-card.scotia { background: linear-gradient(135deg, #7f0a12, #c8102e 58%, #ec111a); }
+.kitchen-bank-card.td { background: linear-gradient(135deg, #003e15, #006c24 58%, #008a00); }
+.kitchen-bank-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.92; }
+.kitchen-bank-card .bank-acct-sub { font-size: 12px; opacity: 0.9; font-weight: 600; }
+.kitchen-bank-card .bank-bal-figure { font-size: clamp(26px, 3.6vw, 34px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+.kitchen-bank-inline-form { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+.kitchen-bank-inline-form input { padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.45); background: rgba(0,0,0,0.28); color: #fff; width: 126px; font-size: 13px; font-weight: 700; }
+.kitchen-bank-inline-form input::placeholder { color: rgba(255,255,255,0.75); }
+.kitchen-bank-btn { padding: 8px 13px; border-radius: 999px; border: 0; background: #fff; color: #192217; font-size: 12px; font-weight: 700; cursor: pointer; }
+.kitchen-bank-btn.ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+.bank-budget-bridge-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; background: #edf1e8; }
+.bank-bridge-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12px; font-weight: 600; color: #283827; }
+.bank-bridge-controls select { padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(40,56,39,0.2); background: #fff; font-weight: 600; color: #283827; }
+.bank-pct-chip { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(40,56,39,0.2); background: #fff; color: #283827; font-size: 11px; font-weight: 700; cursor: pointer; }
+.bank-pct-chip.active { background: #405b42; color: #fff; border-color: #405b42; }
+@media (max-width: 680px) { .bank-cards-row { grid-template-columns: 1fr; } }

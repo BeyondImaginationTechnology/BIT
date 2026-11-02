@@ -27,6 +27,7 @@ struct KitchenRootView: View {
     @AppStorage("beyond.kitchen.deliveryId") private var deliveryId = "in-store"
     @AppStorage("beyond.kitchen.whenSlot") private var whenSlot = "asap"
 
+    @StateObject private var bankStore = KitchenBankSyncStore()
     @State private var tab: KitchenTab = .discover
     private let recipes = Recipe.load()
     private let budgetCatalog = BudgetCatalog.load()
@@ -90,6 +91,38 @@ struct KitchenRootView: View {
             .tag(KitchenTab.saved)
         }
         .tint(KitchenStyle.green)
+        .environmentObject(bankStore)
+        .task {
+            bankStore.onBudgetSynced = { syncedPay, syncedMeal, syncedCycle in
+                if let syncedCycle, ["biweekly", "weekly", "single"].contains(syncedCycle) {
+                    payCycle = syncedCycle
+                }
+                payBudget = syncedPay
+                mealBudget = syncedMeal
+            }
+            if let local = bankStore.computedGroceryBudget(for: payCycle) {
+                payBudget = local.payBudget
+                mealBudget = local.mealBudget
+            }
+            await bankStore.restoreAndSync(currentPayCycle: payCycle)
+        }
+        .onOpenURL { url in
+            guard url.scheme == "beyondkitchen" else { return }
+            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            if let cyc = items.first(where: { $0.name == "pay_cycle" })?.value,
+               ["biweekly", "weekly", "single"].contains(cyc) {
+                payCycle = cyc
+            }
+            if let pb = items.first(where: { $0.name == "pay_budget" })?.value,
+               let parsed = Double(pb), parsed > 0 {
+                payBudget = parsed
+            }
+            if let mb = items.first(where: { $0.name == "meal_budget" })?.value,
+               let parsed = Double(mb), parsed > 0 {
+                mealBudget = parsed
+            }
+            tab = .discover
+        }
     }
 }
 
@@ -187,7 +220,23 @@ private struct RecipeLibraryView: View {
                     if savedOnly {
                         heading("Your saved recipes", subtitle: "Little favourites, ready when you are.")
                     } else {
-                        heading("Eat well on\nyour paycheck.", subtitle: "Set how much money you have and what you want to eat. We accommodate recipes to fit your budget and schedule.")
+                        heading("Eat well on\nyour paycheck.", subtitle: "Sync your Scotiabank and TD balances or set how much money you have. We accommodate recipes to fit your budget and schedule.")
+                        KitchenBankBridgeCard(
+                            recipes: recipes,
+                            budgetCatalog: budgetCatalog,
+                            region: activeRegion,
+                            store: activeStore,
+                            delivery: activeDelivery,
+                            scheduledEntriesRaw: $scheduledEntriesRaw,
+                            payCycle: $payCycle,
+                            payBudget: $payBudget,
+                            mealBudget: $mealBudget,
+                            thrifty: $thrifty,
+                            storeId: $storeId,
+                            cravingQuery: cravingQuery,
+                            pantryOwned: pantryOwned,
+                            openCartTab: openCartTab
+                        )
                         BudgetFirstFinderCard(
                             recipes: recipes,
                             budgetCatalog: budgetCatalog,
@@ -562,7 +611,295 @@ private struct BudgetFirstFinderCard: View {
     }
 }
 
+private struct KitchenBankBridgeCard: View {
+    @EnvironmentObject private var bankStore: KitchenBankSyncStore
+
+    let recipes: [Recipe]
+    let budgetCatalog: BudgetCatalog
+    let region: BudgetCatalog.Region
+    let store: BudgetCatalog.Store
+    let delivery: DeliveryServiceOption
+    @Binding var scheduledEntriesRaw: String
+    @Binding var payCycle: String
+    @Binding var payBudget: Double
+    @Binding var mealBudget: Double
+    @Binding var thrifty: Bool
+    @Binding var storeId: String
+    let cravingQuery: String
+    let pantryOwned: Set<String>
+    let openCartTab: () -> Void
+
+    @State private var editingInst: String?
+    @State private var balanceField = ""
+    @State private var lastFourField = ""
+
+    private let shareOptions: [Double] = [10, 15, 20, 25]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("CONNECTED BEYOND PAY · CANADIAN BANKS")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .tracking(1.2)
+                        .foregroundStyle(KitchenStyle.green)
+                    Text("Scotiabank & TD → Groceries")
+                        .font(.system(size: 24, weight: .medium, design: .serif))
+                        .foregroundStyle(KitchenStyle.ink)
+                    Text(bankStore.isSignedIn
+                         ? "Synced with your Beyond ID & Beyond Pay Wallet."
+                         : "Sync Scotiabank & TD below or sign in with Beyond ID to pull from Beyond Pay Wallet.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(KitchenStyle.muted)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 6) {
+                    Button {
+                        Task { await bankStore.syncAllBanks(payCycle: payCycle) }
+                    } label: {
+                        Label(bankStore.isSyncing ? "Syncing…" : "Sync", systemImage: "arrow.clockwise")
+                            .font(.system(size: 11, weight: .bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .foregroundStyle(KitchenStyle.green)
+                            .background(KitchenStyle.sage, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(bankStore.isSyncing)
+
+                    Button {
+                        if bankStore.isSignedIn {
+                            bankStore.signOut()
+                        } else {
+                            bankStore.signInWithBeyondID(currentPayCycle: payCycle)
+                        }
+                    } label: {
+                        Text(bankStore.isSignedIn ? "Beyond ID ✓" : "Connect Beyond ID")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(KitchenStyle.green)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            ForEach([bankStore.scotiaAccount, bankStore.tdAccount], id: \.institution) { acct in
+                let isTd = acct.institution == "td"
+                let bgColors: [Color] = isTd
+                    ? [Color(red: 0.01, green: 0.25, blue: 0.09), Color(red: 0.00, green: 0.54, blue: 0.08)]
+                    : [Color(red: 0.49, green: 0.04, blue: 0.08), Color(red: 0.88, green: 0.07, blue: 0.12)]
+
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("\(acct.institutionName.uppercased()) · INST #\(acct.institutionNumber)")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.88))
+                        Spacer()
+                        Text(acct.connected ? "Synced · \(acct.maskedNumber)" : "Ready to sync")
+                            .font(.system(size: 9, weight: .bold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(.black.opacity(0.24), in: Capsule())
+                            .foregroundStyle(.white)
+                    }
+
+                    HStack(alignment: .lastTextBaseline) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(acct.accountName)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.white.opacity(0.9))
+                            Text(String(format: "$%.2f %@", acct.availableBalance, acct.currency))
+                                .font(.system(size: 26, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                        }
+                        Spacer()
+                        if editingInst != acct.institution {
+                            Button(acct.connected ? "Update & Sync" : "Connect & Sync") {
+                                editingInst = acct.institution
+                                balanceField = acct.connected ? String(format: "%.2f", acct.availableBalance) : ""
+                                lastFourField = ""
+                            }
+                            .font(.system(size: 11, weight: .bold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .foregroundStyle(Color.black)
+                            .background(.white, in: Capsule())
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    if editingInst == acct.institution {
+                        HStack(spacing: 8) {
+                            TextField("Balance (CAD)", text: $balanceField)
+                                .keyboardType(.decimalPad)
+                                .font(.system(size: 12, weight: .bold))
+                                .padding(8)
+                                .background(.white, in: RoundedRectangle(cornerRadius: 8))
+                                .foregroundStyle(.black)
+
+                            TextField("Last 4", text: $lastFourField)
+                                .keyboardType(.numberPad)
+                                .font(.system(size: 12, weight: .bold))
+                                .frame(width: 68)
+                                .padding(8)
+                                .background(.white, in: RoundedRectangle(cornerRadius: 8))
+                                .foregroundStyle(.black)
+
+                            Button("Save") {
+                                let val = Double(balanceField.replacingOccurrences(of: ",", with: "")) ?? 0
+                                Task {
+                                    await bankStore.connectOrUpdateBank(institution: acct.institution, balance: val, lastFour: lastFourField, payCycle: payCycle)
+                                    editingInst = nil
+                                }
+                            }
+                            .font(.system(size: 11, weight: .bold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .foregroundStyle(Color.black)
+                            .background(.white, in: Capsule())
+                            .buttonStyle(.plain)
+
+                            Button("✕") { editingInst = nil }
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(.white)
+                                .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(14)
+                .background(
+                    LinearGradient(colors: bgColors, startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: 15, style: .continuous)
+                )
+            }
+
+            VStack(alignment: .leading, spacing: 9) {
+                HStack {
+                    Menu {
+                        Button(String(format: "Scotiabank + TD ($%.2f)", bankStore.combinedBalance)) {
+                            Task { await bankStore.updateAllocationSettings(source: "combined", percent: bankStore.allocationPercent, payCycle: payCycle, currentPayBudget: payBudget, currentMealBudget: mealBudget) }
+                        }
+                        Button(String(format: "Scotiabank Only ($%.2f)", bankStore.scotiaAccount.availableBalance)) {
+                            Task { await bankStore.updateAllocationSettings(source: "scotiabank", percent: bankStore.allocationPercent, payCycle: payCycle, currentPayBudget: payBudget, currentMealBudget: mealBudget) }
+                        }
+                        Button(String(format: "TD Canada Trust Only ($%.2f)", bankStore.tdAccount.availableBalance)) {
+                            Task { await bankStore.updateAllocationSettings(source: "td", percent: bankStore.allocationPercent, payCycle: payCycle, currentPayBudget: payBudget, currentMealBudget: mealBudget) }
+                        }
+                        Button("Manual Budget Cap") {
+                            Task { await bankStore.updateAllocationSettings(source: "fixed", percent: bankStore.allocationPercent, payCycle: payCycle, currentPayBudget: payBudget, currentMealBudget: mealBudget) }
+                        }
+                    } label: {
+                        let srcLabel = bankStore.sourceMode == "scotiabank" ? "Scotiabank" : (bankStore.sourceMode == "td" ? "TD Bank" : (bankStore.sourceMode == "fixed" ? "Manual Cap" : "Scotia + TD"))
+                        Label("Source: \(srcLabel)", systemImage: "building.columns.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .foregroundStyle(KitchenStyle.ink)
+                            .background(KitchenStyle.sage, in: Capsule())
+                    }
+
+                    Spacer()
+
+                    if bankStore.sourceMode != "fixed" {
+                        HStack(spacing: 4) {
+                            ForEach(shareOptions, id: \.self) { pct in
+                                Button("\(Int(pct))%") {
+                                    Task {
+                                        await bankStore.updateAllocationSettings(source: bankStore.sourceMode, percent: pct, payCycle: payCycle, currentPayBudget: payBudget, currentMealBudget: mealBudget)
+                                    }
+                                }
+                                .font(.system(size: 10, weight: .bold))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
+                                .foregroundStyle(bankStore.allocationPercent == pct ? .white : KitchenStyle.green)
+                                .background(bankStore.allocationPercent == pct ? KitchenStyle.green : KitchenStyle.sage, in: Capsule())
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+
+                Button {
+                    autoBuildGroceryCartFromBankBudget()
+                } label: {
+                    Label("Make Budget Groceries ($\(Int(payCycle == "single" ? mealBudget : payBudget)) \(region.currency)) →", systemImage: "wand.and.stars")
+                        .font(.system(size: 13, weight: .bold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .foregroundStyle(.white)
+                        .background(KitchenStyle.green, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(18)
+        .background(.white, in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(KitchenStyle.green.opacity(0.14)))
+    }
+
+    private func autoBuildGroceryCartFromBankBudget() {
+        if let synced = bankStore.computedGroceryBudget(for: payCycle) {
+            payBudget = synced.payBudget
+            mealBudget = synced.mealBudget
+        }
+        if let cheapest = region.stores.min(by: { $0.factor < $1.factor }) {
+            storeId = cheapest.id
+        }
+        let targetStore = region.stores.first(where: { $0.id == storeId }) ?? store
+        let cap = max(8, (payCycle == "single" ? mealBudget : payBudget) - delivery.fee)
+
+        let filtered = recipes.filter { r in
+            guard !cravingQuery.isEmpty else { return true }
+            let hay = ([r.name, r.description, r.category] + r.tags + r.ingredients.map(\.name)).joined(separator: " ")
+            return hay.localizedCaseInsensitiveContains(cravingQuery)
+        }
+        let pool = (filtered.isEmpty ? recipes : filtered).sorted { a, b in
+            let ca = budgetCatalog.cost(for: a, region: region, store: targetStore, delivery: delivery, servings: a.servings, thrifty: true, ownedIngredients: pantryOwned)
+            let cb = budgetCatalog.cost(for: b, region: region, store: targetStore, delivery: delivery, servings: b.servings, thrifty: true, ownedIngredients: pantryOwned)
+            return ca < cb
+        }
+
+        let slots = payCycle == "single"
+            ? ["asap"]
+            : (payCycle == "weekly" ? ["asap", "tomorrow", "weekend", "weekly"] : ["weekly", "biweekly", "weekend", "asap", "tomorrow"])
+
+        var newMap: [String: String] = [:]
+        var spend = 0.0
+        var usedThrifty = thrifty
+        var idx = 0
+
+        for recipe in pool {
+            if idx >= slots.count { break }
+            let slotId = slots[idx]
+            let slot = ScheduleSlotOption.all.first(where: { $0.id == slotId }) ?? ScheduleSlotOption.all[0]
+            let occ = Double(slot.occurrences(for: payCycle))
+            let stdCost = budgetCatalog.cost(for: recipe, region: region, store: targetStore, delivery: delivery, servings: recipe.servings, thrifty: false, ownedIngredients: pantryOwned) * occ
+            let thriftyCost = budgetCatalog.cost(for: recipe, region: region, store: targetStore, delivery: delivery, servings: recipe.servings, thrifty: true, ownedIngredients: pantryOwned) * occ
+
+            if spend + stdCost <= cap {
+                newMap[recipe.id] = slotId
+                spend += stdCost
+                idx += 1
+            } else if spend + thriftyCost <= cap {
+                newMap[recipe.id] = slotId
+                spend += thriftyCost
+                usedThrifty = true
+                idx += 1
+            }
+        }
+
+        if newMap.isEmpty, let first = pool.first {
+            newMap[first.id] = "asap"
+            usedThrifty = true
+        }
+
+        thrifty = usedThrifty
+        scheduledEntriesRaw = ScheduleStorage.encode(newMap)
+        openCartTab()
+    }
+}
+
 private struct ScheduleAndCartView: View {
+    @EnvironmentObject private var bankStore: KitchenBankSyncStore
     let recipes: [Recipe]
     let budgetCatalog: BudgetCatalog
     @Binding var savedIDs: String
@@ -629,6 +966,12 @@ private struct ScheduleAndCartView: View {
                         Text(String(format: "Total: ≈ $%.2f of $%.0f %@ (%@)", grandTotal, payCycle == "single" ? mealBudget : payBudget, activeRegion.currency, activeDelivery.name))
                             .font(.system(size: 12))
                             .foregroundStyle(KitchenStyle.muted)
+                        if bankStore.hasConnectedBanks {
+                            Text(String(format: "Scotiabank & TD left after cart: $%.2f %@", max(0, bankStore.activeSourceBalance - grandTotal), activeRegion.currency))
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(KitchenStyle.green)
+                                .padding(.top, 2)
+                        }
                     }
                     .padding(18)
                     .frame(maxWidth: .infinity, alignment: .leading)

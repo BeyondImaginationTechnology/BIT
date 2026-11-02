@@ -151,5 +151,22 @@ final class BeyondPayMobileTests: XCTestCase {
         XCTAssertEqual(response.cryptoAccounts?.first?.network, .bitcoin)
         XCTAssertEqual(response.transactions?.first?.amountBits, 10)
     }
+
+    @MainActor
+    func testScotiabankAndTdSyncUpdatesGroceryBudget() async {
+        let store = WalletStore()
+        store.connectBeyondIDPreview()
+
+        await store.connectOrUpdateBank(institution: .scotiabank, balance: 1200, lastFour: "8812")
+        await store.connectOrUpdateBank(institution: .td, balance: 800, lastFour: "3390")
+
+        XCTAssertTrue(store.scotiabankAccount.connected)
+        XCTAssertTrue(store.tdAccount.connected)
+        XCTAssertEqual(store.totalSyncedBankBalanceCAD, 2000)
+        // Default 15% of $2,000 combined = $300 biweekly grocery budget ($37.50/meal across 8 cooks)
+        XCTAssertEqual(store.groceryBudget.payPeriodBudget, 300)
+        XCTAssertEqual(store.groceryBudget.mealBudget, 37.5)
+        XCTAssertEqual(store.groceryBudget.balanceAfterGroceries, 1700)
+    }
 }
 

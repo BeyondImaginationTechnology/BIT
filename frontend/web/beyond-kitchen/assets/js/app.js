@@ -24,7 +24,20 @@
     budgetRecipeId: '',
     shoppingRecipeIds: new Set(),
     scheduledPlan: new Map(), // recipeId -> { slotId, servings, thrifty }
-    pantryOwned: new Set()
+    pantryOwned: new Set(),
+    walletSync: {
+      loaded: false,
+      authenticated: false,
+      syncing: false,
+      editingInst: null,
+      sourceMode: 'combined',
+      allocationPercent: 15,
+      autoSync: true,
+      bankAccounts: [
+        { institution: 'scotiabank', institution_name: 'Scotiabank', institution_number: '002', account_name: 'Momentum Plus Chequing', masked_number: '•••• 4802', currency: 'CAD', available_balance: 0, connected: false, last_synced_at: null },
+        { institution: 'td', institution_name: 'TD Canada Trust', institution_number: '004', account_name: 'TD All-Inclusive Banking', masked_number: '•••• 7104', currency: 'CAD', available_balance: 0, connected: false, last_synced_at: null }
+      ]
+    }
   };
 
   const favoritesKey = 'beyond-kitchen-favorites-v1';
@@ -32,6 +45,7 @@
   const shoppingListKey = 'beyond-kitchen-shopping-v1';
   const schedulePlanKey = 'beyond-kitchen-schedule-plan-v1';
   const pantryOwnedKey = 'beyond-kitchen-pantry-v1';
+  const localBanksKey = 'beyond-kitchen-local-banks-v1';
 
   const grid = $('#recipeGrid');
   const daily = $('#dailyRecipe');
@@ -54,6 +68,7 @@
   const mealBudgetInput = $('#mealBudgetInput');
   const thriftyToggle = $('#thriftyToggle');
   const cravingInput = $('#cravingInput');
+  const bankSyncBanner = $('#bankSyncBanner');
 
   let carouselSlides = [];
   let carouselDots = [];
@@ -667,6 +682,7 @@
   }
 
   function refreshBudgetViews() {
+    renderBankSyncBanner();
     renderBudgetControls();
     renderPayBudgetMeter();
     renderAccommodatedRecipes();
@@ -678,6 +694,345 @@
       if (dialog.open && state.activeRecipe) renderDetails();
     }
     saveBudgetPreferences();
+  }
+
+  function walletApiEndpoint() {
+    if (window.location.hostname === 'beyondimagination.co.technology') {
+      return '/beyond-id/api/wallet.php';
+    }
+    return 'https://beyondimagination.co.technology/beyond-id/api/wallet.php';
+  }
+
+  function walletLoginHref() {
+    const ret = encodeURIComponent(window.location.href);
+    if (window.location.hostname === 'beyondimagination.co.technology') {
+      return `/beyond-id/auth/login.php?return=${ret}`;
+    }
+    return `https://beyondimagination.co.technology/beyond-id/auth/login.php?return=${ret}`;
+  }
+
+  function getBankSourceTotals() {
+    let scotia = 0;
+    let td = 0;
+    let connectedCount = 0;
+    for (const acct of state.walletSync.bankAccounts) {
+      if (!acct.connected) continue;
+      connectedCount += 1;
+      const bal = Number(acct.available_balance) || 0;
+      if (acct.institution === 'scotiabank') scotia += bal;
+      else if (acct.institution === 'td') td += bal;
+    }
+    const combined = scotia + td;
+    const sourceBalance = state.walletSync.sourceMode === 'scotiabank'
+      ? scotia
+      : state.walletSync.sourceMode === 'td'
+        ? td
+        : combined;
+    return { scotia, td, combined, sourceBalance, connectedCount };
+  }
+
+  function applyBankAllocationIfEnabled(persistServer = false) {
+    const { sourceBalance } = getBankSourceTotals();
+    if (state.walletSync.autoSync && state.walletSync.sourceMode !== 'fixed' && sourceBalance > 0) {
+      const computed = Math.max(20, Math.min(1500, Math.round(sourceBalance * (state.walletSync.allocationPercent / 100))));
+      state.payPeriodBudget = computed;
+      const divisor = state.payCycle === 'biweekly' ? 8 : (state.payCycle === 'weekly' ? 4 : 1);
+      state.mealBudget = Math.max(6, Math.min(80, Math.round(computed / divisor)));
+    }
+    try {
+      localStorage.setItem(localBanksKey, JSON.stringify({
+        sourceMode: state.walletSync.sourceMode,
+        allocationPercent: state.walletSync.allocationPercent,
+        autoSync: state.walletSync.autoSync,
+        bankAccounts: state.walletSync.bankAccounts
+      }));
+    } catch (e) {}
+
+    if (persistServer && state.walletSync.authenticated) {
+      fetch(walletApiEndpoint(), {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save_grocery_budget',
+          source_mode: state.walletSync.sourceMode,
+          allocation_percent: state.walletSync.allocationPercent,
+          auto_sync_from_banks: state.walletSync.autoSync,
+          pay_cycle: state.payCycle,
+          pay_period_budget: state.payPeriodBudget,
+          meal_budget: state.mealBudget,
+          currency: selectedRegion()?.currency || 'CAD'
+        })
+      }).catch(() => {});
+    }
+  }
+
+  async function loadWalletBankSync() {
+    try {
+      const savedLocal = JSON.parse(localStorage.getItem(localBanksKey) || 'null');
+      if (savedLocal && Array.isArray(savedLocal.bankAccounts)) {
+        state.walletSync.bankAccounts = savedLocal.bankAccounts;
+        if (savedLocal.sourceMode) state.walletSync.sourceMode = savedLocal.sourceMode;
+        if (Number.isFinite(savedLocal.allocationPercent)) state.walletSync.allocationPercent = savedLocal.allocationPercent;
+        if (typeof savedLocal.autoSync === 'boolean') state.walletSync.autoSync = savedLocal.autoSync;
+      }
+    } catch (e) {}
+
+    try {
+      const res = await fetch(walletApiEndpoint(), { credentials: 'include', cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok && data.authenticated) {
+          state.walletSync.authenticated = true;
+          if (Array.isArray(data.bank_accounts) && data.bank_accounts.length) {
+            state.walletSync.bankAccounts = data.bank_accounts;
+          }
+          if (data.grocery_budget) {
+            const gb = data.grocery_budget;
+            state.walletSync.sourceMode = gb.source_mode || 'combined';
+            state.walletSync.allocationPercent = Number(gb.allocation_percent) || 15;
+            state.walletSync.autoSync = Boolean(gb.auto_sync_from_banks);
+            if (['biweekly', 'weekly', 'single'].includes(gb.pay_cycle)) state.payCycle = gb.pay_cycle;
+            if (Number(gb.pay_period_budget) > 0) state.payPeriodBudget = Math.round(Number(gb.pay_period_budget));
+            if (Number(gb.meal_budget) > 0) state.mealBudget = Math.round(Number(gb.meal_budget));
+          }
+        }
+      }
+    } catch (e) {
+      // Offline or unauthenticated; local bank sync remains fully interactive
+    } finally {
+      state.walletSync.loaded = true;
+      refreshBudgetViews();
+    }
+  }
+
+  async function saveBankBalanceFromKitchen(institution, balanceValue, lastFourValue) {
+    const cleanBal = Math.max(0, Number(balanceValue) || 0);
+    const digits = String(lastFourValue || '').replace(/\D+/g, '').slice(-4);
+    const nowLabel = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+
+    state.walletSync.bankAccounts = state.walletSync.bankAccounts.map((acct) => {
+      if (acct.institution !== institution) return acct;
+      return {
+        ...acct,
+        available_balance: cleanBal,
+        connected: true,
+        masked_number: digits.length === 4 ? `•••• ${digits}` : acct.masked_number,
+        last_synced_at: nowLabel
+      };
+    });
+    state.walletSync.editingInst = null;
+    applyBankAllocationIfEnabled(false);
+
+    if (state.walletSync.authenticated) {
+      state.walletSync.syncing = true;
+      renderBankSyncBanner();
+      try {
+        const res = await fetch(walletApiEndpoint(), {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'connect_bank',
+            institution,
+            available_balance: cleanBal,
+            last_four: digits,
+            currency: selectedRegion()?.currency || 'CAD'
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          if (Array.isArray(data.bank_accounts)) state.walletSync.bankAccounts = data.bank_accounts;
+          if (data.grocery_budget) {
+            state.payPeriodBudget = Math.round(Number(data.grocery_budget.pay_period_budget) || state.payPeriodBudget);
+            state.mealBudget = Math.round(Number(data.grocery_budget.meal_budget) || state.mealBudget);
+          }
+        }
+      } catch (e) {}
+      state.walletSync.syncing = false;
+    }
+
+    refreshBudgetViews();
+    announce(`${institution === 'td' ? 'TD Canada Trust' : 'Scotiabank'} balance synced and grocery budget updated.`);
+  }
+
+  async function syncAllBanksFromKitchen() {
+    state.walletSync.syncing = true;
+    renderBankSyncBanner();
+    if (state.walletSync.authenticated) {
+      try {
+        const res = await fetch(walletApiEndpoint(), {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'sync_banks' })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok && Array.isArray(data.bank_accounts)) {
+          state.walletSync.bankAccounts = data.bank_accounts;
+          if (data.grocery_budget && Number(data.grocery_budget.pay_period_budget) > 0) {
+            state.payPeriodBudget = Math.round(Number(data.grocery_budget.pay_period_budget));
+            state.mealBudget = Math.round(Number(data.grocery_budget.meal_budget) || state.mealBudget);
+          }
+        }
+      } catch (e) {}
+    } else {
+      applyBankAllocationIfEnabled(false);
+    }
+    state.walletSync.syncing = false;
+    refreshBudgetViews();
+    announce('Scotiabank and TD balances synchronized with Beyond Kitchen.');
+  }
+
+  function autoBuildBudgetGroceries() {
+    if (!state.recipes.length || !state.budget) return;
+    applyBankAllocationIfEnabled(true);
+
+    const cheapest = cheapestRegionStore();
+    if (cheapest) state.storeId = cheapest.id;
+
+    const targetCap = state.payCycle === 'single' ? state.mealBudget : state.payPeriodBudget;
+    const delivery = selectedDelivery();
+    const usableFoodCap = Math.max(8, targetCap - delivery.fee);
+
+    const ranked = recipesApi.rankRecipesByBudget(state.recipes, {
+      query: state.cravingQuery,
+      filter: 'All',
+      budgetData: state.budget,
+      regionId: state.regionId,
+      storeId: state.storeId,
+      mealBudget: state.mealBudget,
+      thrifty: true,
+      deliveryServiceId: state.deliveryServiceId,
+      pantryOwned: state.pantryOwned
+    });
+
+    state.shoppingRecipeIds.clear();
+    state.scheduledPlan.clear();
+
+    const slotSequence = state.payCycle === 'single'
+      ? ['asap']
+      : state.payCycle === 'weekly'
+        ? ['asap', 'tomorrow', 'weekend', 'weekly']
+        : ['weekly', 'biweekly', 'weekend', 'asap', 'tomorrow'];
+
+    let runningSpend = 0;
+    let slotIdx = 0;
+
+    for (const item of ranked) {
+      if (slotIdx >= slotSequence.length) break;
+      const recipe = item.recipe;
+      const slotId = slotSequence[slotIdx];
+      const occ = recipesApi.occurrencesInCycle(slotId, state.payCycle);
+
+      const stdCalc = calcRecipeCost(recipe, recipe.servings, selectedStore(), false, state.deliveryServiceId);
+      const thriftyCalc = calcRecipeCost(recipe, recipe.servings, selectedStore(), true, state.deliveryServiceId);
+      const stdCycle = (stdCalc ? stdCalc.ingredientsSubtotal : 0) * occ;
+      const thriftyCycle = (thriftyCalc ? thriftyCalc.ingredientsSubtotal : 0) * occ;
+
+      if (runningSpend + stdCycle <= usableFoodCap) {
+        state.shoppingRecipeIds.add(recipe.id);
+        state.scheduledPlan.set(recipe.id, { slotId, servings: recipe.servings, thrifty: false });
+        runningSpend += stdCycle;
+        slotIdx += 1;
+      } else if (runningSpend + thriftyCycle <= usableFoodCap) {
+        state.shoppingRecipeIds.add(recipe.id);
+        state.scheduledPlan.set(recipe.id, { slotId, servings: recipe.servings, thrifty: true });
+        state.thrifty = true;
+        runningSpend += thriftyCycle;
+        slotIdx += 1;
+      }
+    }
+
+    if (state.shoppingRecipeIds.size === 0 && ranked[0]) {
+      const cheapestRecipe = ranked[0].recipe;
+      state.thrifty = true;
+      state.shoppingRecipeIds.add(cheapestRecipe.id);
+      state.scheduledPlan.set(cheapestRecipe.id, { slotId: 'asap', servings: cheapestRecipe.servings, thrifty: true });
+    }
+
+    saveShoppingList();
+    refreshBudgetViews();
+    const totals = computePayScheduleTotals();
+    if (shoppingList) {
+      shoppingList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    announce(`Generated ${totals.totalCookEvents} budget cooks (≈ ${money(totals.grandTotal, 2)}) fitted to your connected Scotiabank & TD grocery budget.`);
+  }
+
+  function renderBankSyncBanner() {
+    if (!bankSyncBanner) return;
+    const { scotia, td, combined, sourceBalance, connectedCount } = getBankSourceTotals();
+    const totals = state.budget ? computePayScheduleTotals() : { grandTotal: 0 };
+    const remainingBankAfterCart = Math.max(0, sourceBalance - totals.grandTotal);
+    const currency = selectedRegion()?.currency || 'CAD';
+
+    bankSyncBanner.innerHTML = `
+      <div class="bank-banner-top">
+        <div>
+          <span class="eyebrow">Connected Beyond Pay Wallet · Canadian Bank Sync</span>
+          <h3>Scotiabank &amp; TD Balance → Budget Groceries</h3>
+          <p>${state.walletSync.authenticated
+            ? 'Synced live with your Beyond ID &amp; Beyond Pay Wallet. Update Scotiabank or TD below or generate a full grocery cart inside your bank budget.'
+            : 'Sync your Scotiabank and TD balances below to auto-size your grocery budget—or connect Beyond ID to sync across Beyond Pay Wallet.'}</p>
+        </div>
+        <div class="bank-banner-actions">
+          <button type="button" class="secondary-button" data-bank-sync-all>${state.walletSync.syncing ? 'Syncing…' : '↻ Sync Balances'}</button>
+          ${state.walletSync.authenticated
+            ? '<a class="secondary-button" href="https://beyondimagination.co.technology/beyond-id/dashboard/wallet.php#banks">Open Pay Wallet ↗</a>'
+            : `<a class="secondary-button" href="${escapeHtml(walletLoginHref())}">Connect Beyond ID →</a>`}
+        </div>
+      </div>
+
+      <div class="bank-cards-row">
+        ${state.walletSync.bankAccounts.map((acct) => {
+          const isTd = acct.institution === 'td';
+          const isEditing = state.walletSync.editingInst === acct.institution;
+          const bal = Number(acct.available_balance) || 0;
+          return `<article class="kitchen-bank-card ${isTd ? 'td' : 'scotia'}">
+            <header>
+              <span>${escapeHtml(acct.institution_name)} · Inst #${escapeHtml(acct.institution_number || (isTd ? '004' : '002'))}</span>
+              <span>${acct.connected ? `Synced · ${escapeHtml(acct.masked_number)}` : 'Ready to sync'}</span>
+            </header>
+            <div class="bank-acct-sub">${escapeHtml(acct.account_name)}</div>
+            <div class="bank-bal-figure">${money(bal, 2)} ${escapeHtml(currency)}</div>
+            ${isEditing ? `
+              <div class="kitchen-bank-inline-form">
+                <input type="number" min="0" step="0.01" inputmode="decimal" data-bank-bal-input="${escapeHtml(acct.institution)}" value="${acct.connected ? escapeHtml(bal) : ''}" placeholder="Balance (${escapeHtml(currency)})">
+                <input type="text" maxlength="4" style="width:76px" data-bank-mask-input="${escapeHtml(acct.institution)}" placeholder="Last 4">
+                <button type="button" class="kitchen-bank-btn" data-bank-save="${escapeHtml(acct.institution)}">Save &amp; Sync</button>
+                <button type="button" class="kitchen-bank-btn ghost" data-bank-cancel>Cancel</button>
+              </div>
+            ` : `
+              <div class="kitchen-bank-inline-form">
+                <button type="button" class="kitchen-bank-btn" data-bank-edit="${escapeHtml(acct.institution)}">${acct.connected ? 'Update &amp; Sync Balance' : `Connect &amp; Sync ${isTd ? 'TD' : 'Scotiabank'}`}</button>
+              </div>
+            `}
+          </article>`;
+        }).join('')}
+      </div>
+
+      <div class="bank-budget-bridge-bar">
+        <div class="bank-bridge-controls">
+          <label>Use balance from:
+            <select data-bank-source aria-label="Bank funding source for groceries">
+              <option value="combined"${state.walletSync.sourceMode === 'combined' ? ' selected' : ''}>Scotiabank + TD (${money(combined, 2)})</option>
+              <option value="scotiabank"${state.walletSync.sourceMode === 'scotiabank' ? ' selected' : ''}>Scotiabank Only (${money(scotia, 2)})</option>
+              <option value="td"${state.walletSync.sourceMode === 'td' ? ' selected' : ''}>TD Canada Trust Only (${money(td, 2)})</option>
+              <option value="fixed"${state.walletSync.sourceMode === 'fixed' ? ' selected' : ''}>Manual Budget Cap</option>
+            </select>
+          </label>
+          ${state.walletSync.sourceMode !== 'fixed' ? `
+            <span>Grocery share:</span>
+            ${[10, 15, 20, 25].map((pct) => `<button type="button" class="bank-pct-chip${Number(state.walletSync.allocationPercent) === pct ? ' active' : ''}" data-bank-pct="${pct}">${pct}%</button>`).join('')}
+          ` : ''}
+          ${connectedCount > 0 ? `<span>· Bank left after cart: <strong>${money(remainingBankAfterCart, 2)} ${escapeHtml(currency)}</strong></span>` : ''}
+        </div>
+        <button type="button" class="primary-button" data-autobuild-groceries>
+          ✦ Make Budget Groceries (${money(state.payCycle === 'single' ? state.mealBudget : state.payPeriodBudget, 0)}) →
+        </button>
+      </div>
+    `;
   }
 
   function announce(message) {
@@ -1049,9 +1404,46 @@
       '[data-open], [data-favorite], [data-filter], [data-servings], [data-budget-store], [data-delivery-service], ' +
       '[data-shopping-toggle], [data-shopping-remove], [data-shopping-clear], [data-pay-cycle], [data-meal-budget], ' +
       '[data-craving], [data-when-slot], [data-schedule-recipe], [data-accommodate-apply], [data-autofit-plan], ' +
-      '[data-plan-servings], [data-plan-thrifty], [data-copy-cart], #autoCheapestStoreBtn, #favoritesToggle, #dialogClose'
+      '[data-plan-servings], [data-plan-thrifty], [data-copy-cart], [data-bank-edit], [data-bank-cancel], [data-bank-save], ' +
+      '[data-bank-sync-all], [data-bank-pct], [data-autobuild-groceries], #autoCheapestStoreBtn, #favoritesToggle, #dialogClose'
     );
     if (!target) return;
+
+    if (target.matches('[data-bank-edit]')) {
+      state.walletSync.editingInst = target.dataset.bankEdit;
+      renderBankSyncBanner();
+      const inputEl = $(`[data-bank-bal-input="${target.dataset.bankEdit}"]`);
+      if (inputEl) inputEl.focus();
+      return;
+    }
+    if (target.matches('[data-bank-cancel]')) {
+      state.walletSync.editingInst = null;
+      renderBankSyncBanner();
+      return;
+    }
+    if (target.matches('[data-bank-save]')) {
+      const inst = target.dataset.bankSave;
+      const balInput = $(`[data-bank-bal-input="${inst}"]`);
+      const maskInput = $(`[data-bank-mask-input="${inst}"]`);
+      saveBankBalanceFromKitchen(inst, balInput ? balInput.value : 0, maskInput ? maskInput.value : '');
+      return;
+    }
+    if (target.matches('[data-bank-sync-all]')) {
+      syncAllBanksFromKitchen();
+      return;
+    }
+    if (target.matches('[data-bank-pct]')) {
+      state.walletSync.allocationPercent = Number(target.dataset.bankPct) || 15;
+      state.walletSync.autoSync = true;
+      applyBankAllocationIfEnabled(true);
+      refreshBudgetViews();
+      announce(`Grocery allocation set to ${state.walletSync.allocationPercent}% of synced bank balance.`);
+      return;
+    }
+    if (target.matches('[data-autobuild-groceries]')) {
+      autoBuildBudgetGroceries();
+      return;
+    }
 
     if (target.matches('[data-open]')) openRecipe(target.dataset.open);
     if (target.matches('[data-favorite]')) {
@@ -1190,6 +1582,14 @@
 
   document.addEventListener('change', (event) => {
     const target = event.target;
+    if (target.matches('[data-bank-source]')) {
+      state.walletSync.sourceMode = target.value;
+      state.walletSync.autoSync = target.value !== 'fixed';
+      applyBankAllocationIfEnabled(true);
+      refreshBudgetViews();
+      announce(`Grocery funding source switched to ${target.options[target.selectedIndex]?.text || target.value}.`);
+      return;
+    }
     if (target.matches('[data-pantry-toggle]')) {
       const ingredientName = target.dataset.pantryToggle;
       if (target.checked) state.pantryOwned.add(ingredientName);
@@ -1355,6 +1755,19 @@
         // Start with an empty list when saved data cannot be read.
       }
       syncPlanWithShoppingSet();
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('pay_budget') && Number(params.get('pay_budget')) > 0) {
+          state.payPeriodBudget = Number(params.get('pay_budget'));
+        }
+        if (params.has('meal_budget') && Number(params.get('meal_budget')) > 0) {
+          state.mealBudget = Number(params.get('meal_budget'));
+        }
+        if (params.has('pay_cycle') && ['biweekly', 'weekly', 'single'].includes(params.get('pay_cycle'))) {
+          state.payCycle = params.get('pay_cycle');
+        }
+      } catch (e) {}
+      renderBankSyncBanner();
       renderBudgetControls();
       renderPayBudgetMeter();
       renderAccommodatedRecipes();
@@ -1363,6 +1776,7 @@
       renderDaily();
       loadCarousel(dailyRecipe());
       renderRecipes();
+      loadWalletBankSync();
     })
     .catch((error) => {
       console.error('Beyond Kitchen could not start:', error);

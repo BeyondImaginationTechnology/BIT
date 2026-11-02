@@ -10,7 +10,7 @@ struct RootView: View {
             NavigationStack { CryptoWatchView() }
                 .tabItem { Label("Crypto", systemImage: "bitcoinsign.circle.fill") }
             NavigationStack { AccountsView() }
-                .tabItem { Label("Cards & Cash", systemImage: "creditcard.and.123") }
+                .tabItem { Label("Banks & Cards", systemImage: "building.columns.fill") }
             NavigationStack { ActivityView() }
                 .tabItem { Label("Activity", systemImage: "list.bullet.rectangle.fill") }
         }
@@ -54,7 +54,7 @@ struct WalletHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("BEYOND WALLET")
                     .font(.headline.weight(.black))
-                Text("Rewards, markets, cash, card, and crypto")
+                Text("Scotiabank & TD, Kitchen budget, card, and bit$")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

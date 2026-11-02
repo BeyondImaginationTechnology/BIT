@@ -60,6 +60,12 @@ return [
         'scheme' => 'beyondpay',
         'scopes' => ['profile:read', 'email:read', 'wallet:read', 'wallet:write', 'account:delete'],
     ],
+    'beyond-kitchen-ios' => [
+        'name' => 'Beyond Kitchen for Apple',
+        'app_slug' => 'beyond-kitchen',
+        'scheme' => 'beyondkitchen',
+        'scopes' => ['profile:read', 'email:read', 'wallet:read', 'wallet:write', 'account:delete'],
+    ],
     'beyond-webs-ios' => [
         'name' => 'Beyond Webs VPS for Apple',
         'app_slug' => 'beyond-webs',
