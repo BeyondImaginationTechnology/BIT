@@ -490,19 +490,19 @@ html[data-theme="fall"] .ecosystem-svg .svg-nucleus path { stroke: #ffe0a0 !impo
 
 /* Featured Banner Carousel */
 .home-featured-carousel {
-  width: min(1180px, calc(100% - 32px));
-  margin: 18px auto 32px;
+  width: min(1200px, calc(100% - 32px));
+  margin: 32px auto 44px;
   position: relative;
-  border-radius: 24px;
+  border-radius: 26px;
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
 }
 .featured-carousel-viewport {
   position: relative;
   width: 100%;
-  min-height: 140px;
+  min-height: 165px;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 26px;
 }
 .featured-carousel-track {
   display: flex;
@@ -515,63 +515,64 @@ html[data-theme="fall"] .ecosystem-svg .svg-nucleus path { stroke: #ffe0a0 !impo
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 24px 34px;
+  gap: 28px;
+  padding: 30px 42px;
+  min-height: 165px;
   position: relative;
   text-decoration: none;
   color: #fff;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
   box-sizing: border-box;
 }
 .featured-slide-dailybreath {
-  background: radial-gradient(circle at 85% 20%, rgba(52, 211, 153, 0.28), transparent 45%),
+  background: radial-gradient(circle at 85% 20%, rgba(52, 211, 153, 0.32), transparent 45%),
               linear-gradient(135deg, rgba(12, 34, 25, 0.95) 0%, rgba(6, 20, 15, 0.98) 100%);
-  border-color: rgba(52, 211, 153, 0.35);
+  border-color: rgba(52, 211, 153, 0.38);
 }
 .featured-slide-french {
-  background: radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.28), transparent 45%),
+  background: radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.32), transparent 45%),
               linear-gradient(135deg, rgba(14, 28, 54, 0.95) 0%, rgba(8, 16, 36, 0.98) 100%);
-  border-color: rgba(96, 165, 250, 0.35);
+  border-color: rgba(96, 165, 250, 0.38);
 }
 .featured-slide-babynames {
-  background: radial-gradient(circle at 85% 20%, rgba(244, 114, 182, 0.28), transparent 45%),
+  background: radial-gradient(circle at 85% 20%, rgba(244, 114, 182, 0.32), transparent 45%),
               linear-gradient(135deg, rgba(46, 18, 38, 0.95) 0%, rgba(24, 10, 22, 0.98) 100%);
-  border-color: rgba(244, 114, 182, 0.35);
+  border-color: rgba(244, 114, 182, 0.38);
 }
 .featured-slide-tryos {
-  background: radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.32), transparent 45%),
+  background: radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.34), transparent 45%),
               linear-gradient(135deg, rgba(32, 16, 56, 0.95) 0%, rgba(14, 8, 30, 0.98) 100%);
-  border-color: rgba(192, 132, 252, 0.38);
+  border-color: rgba(192, 132, 252, 0.42);
 }
 .featured-slide-vpn {
-  background: radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.3), transparent 45%),
+  background: radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.32), transparent 45%),
               linear-gradient(135deg, rgba(10, 26, 48, 0.95) 0%, rgba(6, 14, 30, 0.98) 100%);
-  border-color: rgba(56, 189, 248, 0.35);
+  border-color: rgba(56, 189, 248, 0.38);
 }
 .featured-slide-academy {
-  background: radial-gradient(circle at 85% 20%, rgba(255, 191, 50, 0.32), transparent 45%),
+  background: radial-gradient(circle at 85% 20%, rgba(255, 191, 50, 0.34), transparent 45%),
               linear-gradient(135deg, rgba(38, 26, 10, 0.95) 0%, rgba(18, 12, 4, 0.98) 100%);
-  border-color: rgba(255, 191, 50, 0.38);
+  border-color: rgba(255, 191, 50, 0.42);
 }
 .featured-slide__content {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
   z-index: 2;
 }
 .featured-slide__icon {
-  width: 58px;
-  height: 58px;
-  flex: 0 0 58px;
-  border-radius: 16px;
+  width: 66px;
+  height: 66px;
+  flex: 0 0 66px;
+  border-radius: 18px;
   display: grid;
   place-items: center;
-  font-size: 26px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 8px 20px rgba(0,0,0,0.4);
+  font-size: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.45), 0 10px 24px rgba(0,0,0,0.45);
 }
 .featured-slide-dailybreath .featured-slide__icon { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
 .featured-slide-french .featured-slide__icon { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
@@ -582,43 +583,43 @@ html[data-theme="fall"] .ecosystem-svg .svg-nucleus path { stroke: #ffe0a0 !impo
 .featured-slide__info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 .featured-slide__badges {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 .featured-badge {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
 }
 .featured-badge-accent {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.24);
   font-weight: 900;
 }
 .featured-slide__title {
   margin: 0;
   font-family: var(--font-heading, "Space Grotesk", Inter, sans-serif);
-  font-size: clamp(19px, 2.2vw, 25px);
+  font-size: clamp(20px, 2.3vw, 27px);
   font-weight: 850;
   letter-spacing: -0.02em;
   color: #fff;
 }
 .featured-slide__desc {
   margin: 0;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: clamp(12.5px, 1.4vw, 14px);
-  max-width: 620px;
-  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: clamp(13.5px, 1.45vw, 15px);
+  max-width: 680px;
+  line-height: 1.48;
 }
 .featured-slide__action {
   z-index: 2;
@@ -628,36 +629,36 @@ html[data-theme="fall"] .ecosystem-svg .svg-nucleus path { stroke: #ffe0a0 !impo
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 22px;
+  padding: 13px 26px;
   border-radius: 14px;
   font-family: var(--font-heading, "Space Grotesk", Inter, sans-serif);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 850;
   letter-spacing: 0.02em;
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
-  box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 8px 24px rgba(0,0,0,0.35);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.10));
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.45), 0 10px 26px rgba(0,0,0,0.4);
   transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 .featured-slide-btn:hover {
   transform: translateY(-2px) scale(1.03);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14));
-  box-shadow: inset 0 1px 3px rgba(255,255,255,0.6), 0 12px 30px rgba(0,0,0,0.45);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.16));
+  box-shadow: inset 0 1px 3px rgba(255,255,255,0.6), 0 14px 34px rgba(0,0,0,0.5);
 }
 .featured-carousel-nav {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(10, 16, 32, 0.75);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: #fff;
-  font-size: 18px;
+  font-size: 20px;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -668,6 +669,7 @@ html[data-theme="fall"] .ecosystem-svg .svg-nucleus path { stroke: #ffe0a0 !impo
   background: rgba(255, 255, 255, 0.25);
   border-color: #fff;
   transform: translateY(-50%) scale(1.1);
+}
 }
 .featured-carousel-prev { left: 10px; }
 .featured-carousel-next { right: 10px; }
@@ -1480,6 +1482,64 @@ $homeChannelIcons = [
 
 ?>
 
+<section class="home-live-stage" data-channel-theme="after-dark" data-sync-owner="page" data-tv-version="<?=htmlspecialchars($homeTvVersion)?>" data-tv-build="<?=$homeTvBuild?>" aria-labelledby="homeLiveHeading">
+  <div class="home-live-stage__background" aria-hidden="true"></div>
+  <div class="home-live-stage__inner">
+    <header class="home-live-stage__top">
+      <div>
+        <span class="home-live-kicker" id="homeLiveKicker"><i></i> Beyond TV <?=htmlspecialchars($homeTvVersion)?> Demo · Channel 1 live</span>
+        <h2 id="homeLiveHeading">Beyond After Dark is playing now.</h2>
+        <p id="homeLiveDescription"><strong>🌙 Connecting to the live program…</strong> · Synchronized premium channel preview · Vancouver time</p>
+      </div>
+      <div class="home-live-actions">
+        <a class="home-live-button secondary" href="/beyond-tv/#guide">TV Guide</a>
+        <a class="home-live-button" href="/beyond-tv/channel.php?slug=beyond-after-dark" id="homeLiveOpen">Watch full channel →</a>
+      </div>
+    </header>
+
+    <div class="home-live-player">
+      <iframe id="homeBeyondTvPlayer" src="/beyond-tv/embed-player.php?slug=beyond-after-dark" title="Beyond After Dark live on Beyond TV" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+      <img id="homeBeyondTvImage" style="display:none;width:100%;height:100%;object-fit:cover;" alt="Daily Breath TV artwork">
+      <div id="homeBeyondTvFallbackSlate" class="home-fallback-slate" hidden aria-live="polite">
+        <div class="fallback-slate-card">
+          <span class="fallback-badge" id="fallbackBadge">Verse of the Day</span>
+          <h3 class="fallback-reference" id="fallbackReference">Proverbs 18:10</h3>
+          <blockquote class="fallback-verse" id="fallbackVerse">“The LORD’s name is a strong tower: the righteous run to him, and are safe.”</blockquote>
+          <div class="fallback-divider" aria-hidden="true"></div>
+          <h4 class="fallback-devotional-title" id="fallbackDevotionalTitle">A Strong Tower</h4>
+          <p class="fallback-devotional-text" id="fallbackDevotionalText">A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty.</p>
+          <div class="fallback-source" id="fallbackSource">Daily Breath TV · Original broadcast fallback</div>
+        </div>
+      </div>
+      <video id="homeBeyondTvVideo" controls autoplay muted playsinline preload="metadata" hidden></video>
+      <div id="homeLivePlayerStatus" role="status" hidden style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#090b16;color:#fff;font-weight:700">Connecting to the live program…</div>
+    </div>
+
+    <div class="home-live-meta">
+      <div><span class="live-dot"></span><b id="homeLiveChannelName">Beyond After Dark</b><span id="homeLiveNow">Loading live schedule…</span></div>
+      <span class="home-live-clock">Live schedule · America/Vancouver</span>
+    </div>
+
+    <div class="home-live-switch" role="group" aria-label="Choose a Beyond TV channel">
+      <?php foreach ($homeLiveChannels as $homeLiveIndex => $homeLiveChannel):
+        $homeLiveSlug = (string)($homeLiveChannel['slug'] ?? '');
+        $homeLiveControl = $homeLiveControls[$homeLiveSlug] ?? [
+            'theme' => $homeLiveSlug,
+            'endpoint' => '/beyond-tv/api/schedule-live.php?slug=' . rawurlencode($homeLiveSlug),
+            // Replace the current player even when a newly listed channel has
+            // no active source yet; never leave the previous channel playing.
+            'embed' => '/beyond-tv/embed-player.php?slug=' . rawurlencode($homeLiveSlug),
+            'icon' => 'tv',
+        ];
+        $homeLiveLabel = (string)($homeLiveChannel['short_name'] ?? $homeLiveChannel['name'] ?? 'Channel');
+        $homeIconSlug = (string)($homeLiveControl['icon'] ?? 'tv');
+      ?>
+      <button type="button"<?=$homeLiveIndex === 0 ? ' class="active"' : ''?> data-home-channel="<?=htmlspecialchars((string)$homeLiveControl['theme'])?>" data-channel-slug="<?=htmlspecialchars($homeLiveSlug)?>" data-channel-number="<?=htmlspecialchars((string)($homeLiveChannel['display_number'] ?? ($homeLiveIndex + 1)))?>" data-channel-name="<?=htmlspecialchars((string)($homeLiveChannel['name'] ?? 'Beyond TV'))?>" data-endpoint="<?=htmlspecialchars((string)$homeLiveControl['endpoint'])?>"<?php if (!empty($homeLiveControl['embed'])): ?> data-embed="<?=htmlspecialchars((string)$homeLiveControl['embed'])?>"<?php endif; ?><?php if (!empty($homeLiveControl['sync'])): ?> data-sync-ms="<?=htmlspecialchars((string)$homeLiveControl['sync'])?>"<?php endif; ?> data-now="<?=htmlspecialchars((string)($homeLiveControl['now'] ?? $homeLiveChannel['now'] ?? 'Loading the live program...'))?>" data-next="<?=htmlspecialchars((string)($homeLiveControl['next'] ?? $homeLiveChannel['up_next'] ?? 'Live schedule connecting'))?>" data-icon-name="<?=htmlspecialchars($homeIconSlug)?>" data-open="/beyond-tv/channel.php?slug=<?=urlencode($homeLiveSlug)?>"><span class="home-live-switch__icon" aria-hidden="true"><?=$homeChannelIcons[$homeIconSlug] ?? '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2"/></svg>'?></span><span class="home-live-switch__number"><?=str_pad((string)($homeLiveChannel['display_number'] ?? ($homeLiveIndex + 1)), 2, '0', STR_PAD_LEFT)?></span><span class="home-live-switch__label"><?=htmlspecialchars($homeLiveLabel)?></span></button>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
 <section class="home-featured-carousel" id="homeFeaturedCarousel" aria-label="Featured Beyond Ecosystem Highlights">
   <div class="featured-carousel-viewport">
     <div class="featured-carousel-track" id="featuredCarouselTrack">
@@ -1610,64 +1670,6 @@ $homeChannelIcons = [
       <button type="button" class="featured-dot" data-index="3" role="tab" aria-selected="false" aria-label="Slide 4"></button>
       <button type="button" class="featured-dot" data-index="4" role="tab" aria-selected="false" aria-label="Slide 5"></button>
       <button type="button" class="featured-dot" data-index="5" role="tab" aria-selected="false" aria-label="Slide 6"></button>
-    </div>
-  </div>
-</section>
-
-<section class="home-live-stage" data-channel-theme="after-dark" data-sync-owner="page" data-tv-version="<?=htmlspecialchars($homeTvVersion)?>" data-tv-build="<?=$homeTvBuild?>" aria-labelledby="homeLiveHeading">
-  <div class="home-live-stage__background" aria-hidden="true"></div>
-  <div class="home-live-stage__inner">
-    <header class="home-live-stage__top">
-      <div>
-        <span class="home-live-kicker" id="homeLiveKicker"><i></i> Beyond TV <?=htmlspecialchars($homeTvVersion)?> Demo · Channel 1 live</span>
-        <h2 id="homeLiveHeading">Beyond After Dark is playing now.</h2>
-        <p id="homeLiveDescription"><strong>🌙 Connecting to the live program…</strong> · Synchronized premium channel preview · Vancouver time</p>
-      </div>
-      <div class="home-live-actions">
-        <a class="home-live-button secondary" href="/beyond-tv/#guide">TV Guide</a>
-        <a class="home-live-button" href="/beyond-tv/channel.php?slug=beyond-after-dark" id="homeLiveOpen">Watch full channel →</a>
-      </div>
-    </header>
-
-    <div class="home-live-player">
-      <iframe id="homeBeyondTvPlayer" src="/beyond-tv/embed-player.php?slug=beyond-after-dark" title="Beyond After Dark live on Beyond TV" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
-      <img id="homeBeyondTvImage" style="display:none;width:100%;height:100%;object-fit:cover;" alt="Daily Breath TV artwork">
-      <div id="homeBeyondTvFallbackSlate" class="home-fallback-slate" hidden aria-live="polite">
-        <div class="fallback-slate-card">
-          <span class="fallback-badge" id="fallbackBadge">Verse of the Day</span>
-          <h3 class="fallback-reference" id="fallbackReference">Proverbs 18:10</h3>
-          <blockquote class="fallback-verse" id="fallbackVerse">“The LORD’s name is a strong tower: the righteous run to him, and are safe.”</blockquote>
-          <div class="fallback-divider" aria-hidden="true"></div>
-          <h4 class="fallback-devotional-title" id="fallbackDevotionalTitle">A Strong Tower</h4>
-          <p class="fallback-devotional-text" id="fallbackDevotionalText">A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty.</p>
-          <div class="fallback-source" id="fallbackSource">Daily Breath TV · Original broadcast fallback</div>
-        </div>
-      </div>
-      <video id="homeBeyondTvVideo" controls autoplay muted playsinline preload="metadata" hidden></video>
-      <div id="homeLivePlayerStatus" role="status" hidden style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#090b16;color:#fff;font-weight:700">Connecting to the live program…</div>
-    </div>
-
-    <div class="home-live-meta">
-      <div><span class="live-dot"></span><b id="homeLiveChannelName">Beyond After Dark</b><span id="homeLiveNow">Loading live schedule…</span></div>
-      <span class="home-live-clock">Live schedule · America/Vancouver</span>
-    </div>
-
-    <div class="home-live-switch" role="group" aria-label="Choose a Beyond TV channel">
-      <?php foreach ($homeLiveChannels as $homeLiveIndex => $homeLiveChannel):
-        $homeLiveSlug = (string)($homeLiveChannel['slug'] ?? '');
-        $homeLiveControl = $homeLiveControls[$homeLiveSlug] ?? [
-            'theme' => $homeLiveSlug,
-            'endpoint' => '/beyond-tv/api/schedule-live.php?slug=' . rawurlencode($homeLiveSlug),
-            // Replace the current player even when a newly listed channel has
-            // no active source yet; never leave the previous channel playing.
-            'embed' => '/beyond-tv/embed-player.php?slug=' . rawurlencode($homeLiveSlug),
-            'icon' => 'tv',
-        ];
-        $homeLiveLabel = (string)($homeLiveChannel['short_name'] ?? $homeLiveChannel['name'] ?? 'Channel');
-        $homeIconSlug = (string)($homeLiveControl['icon'] ?? 'tv');
-      ?>
-      <button type="button"<?=$homeLiveIndex === 0 ? ' class="active"' : ''?> data-home-channel="<?=htmlspecialchars((string)$homeLiveControl['theme'])?>" data-channel-slug="<?=htmlspecialchars($homeLiveSlug)?>" data-channel-number="<?=htmlspecialchars((string)($homeLiveChannel['display_number'] ?? ($homeLiveIndex + 1)))?>" data-channel-name="<?=htmlspecialchars((string)($homeLiveChannel['name'] ?? 'Beyond TV'))?>" data-endpoint="<?=htmlspecialchars((string)$homeLiveControl['endpoint'])?>"<?php if (!empty($homeLiveControl['embed'])): ?> data-embed="<?=htmlspecialchars((string)$homeLiveControl['embed'])?>"<?php endif; ?><?php if (!empty($homeLiveControl['sync'])): ?> data-sync-ms="<?=htmlspecialchars((string)$homeLiveControl['sync'])?>"<?php endif; ?> data-now="<?=htmlspecialchars((string)($homeLiveControl['now'] ?? $homeLiveChannel['now'] ?? 'Loading the live program...'))?>" data-next="<?=htmlspecialchars((string)($homeLiveControl['next'] ?? $homeLiveChannel['up_next'] ?? 'Live schedule connecting'))?>" data-icon-name="<?=htmlspecialchars($homeIconSlug)?>" data-open="/beyond-tv/channel.php?slug=<?=urlencode($homeLiveSlug)?>"><span class="home-live-switch__icon" aria-hidden="true"><?=$homeChannelIcons[$homeIconSlug] ?? '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2"/></svg>'?></span><span class="home-live-switch__number"><?=str_pad((string)($homeLiveChannel['display_number'] ?? ($homeLiveIndex + 1)), 2, '0', STR_PAD_LEFT)?></span><span class="home-live-switch__label"><?=htmlspecialchars($homeLiveLabel)?></span></button>
-      <?php endforeach; ?>
     </div>
   </div>
 </section>
@@ -2220,7 +2222,7 @@ if(planet)planet.innerHTML='<span><i class="division-icon">'+icons[id]+'</i>'+na
 const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.innerHTML=icons[id];
 });
 
-// Featured Banner Carousel Auto-Slide (2 second interval)
+// Featured Banner Carousel Auto-Slide (2.4 second interval)
 (function initFeaturedCarousel() {
   const carousel = document.getElementById('homeFeaturedCarousel');
   const track = document.getElementById('featuredCarouselTrack');
@@ -2232,7 +2234,7 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
   const totalSlides = dots.length;
   let currentIndex = 0;
   let autoSlideTimer = null;
-  const slideIntervalMs = 2000; // 2 seconds auto slide
+  const slideIntervalMs = 2400; // 2.4 seconds auto slide
 
   function goToSlide(index) {
     currentIndex = (index + totalSlides) % totalSlides;
