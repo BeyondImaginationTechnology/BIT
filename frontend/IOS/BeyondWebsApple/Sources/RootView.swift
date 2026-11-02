@@ -6,6 +6,10 @@ struct RootView: View {
     @State private var selectedTab = 0
     @State private var showStartConfirmation = false
     @State private var showStopConfirmation = false
+    @State private var showVPNQRSheet = false
+    @State private var showWebVPNSurfer = false
+    @State private var wireguardConfigText: String? = nil
+    @State private var surferURLString = "https://www.playnow.com"
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -21,26 +25,26 @@ struct RootView: View {
                 }
                 .tag(1)
 
-            jaguarBotTab
-                .tabItem {
-                    Label("Jaguar Bot", systemImage: "bolt.batteryblock.fill")
-                }
-                .tag(2)
-
             configureTab
                 .tabItem {
-                    Label("Configure", systemImage: "slider.horizontal.3")
+                    Label("Workstations", systemImage: "slider.horizontal.3")
                 }
-                .tag(3)
+                .tag(2)
 
             accountTab
                 .tabItem {
                     Label("Beyond ID", systemImage: "person.badge.key.fill")
                 }
-                .tag(4)
+                .tag(3)
         }
         .tint(.cyan)
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $showVPNQRSheet) {
+            WireguardQRSheet(configText: wireguardConfigText)
+        }
+        .sheet(isPresented: $showWebVPNSurfer) {
+            WebVPNSurferSheet(initialURL: surferURLString)
+        }
         .onAppear {
             auth.onSignInSuccess = { token in
                 await store.refresh(token: token)
@@ -308,7 +312,7 @@ struct RootView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Button {
-                    selectedTab = 3
+                    selectedTab = 2
                 } label: {
                     HStack {
                         Text("Configure Your BIT OS Session")
@@ -337,7 +341,7 @@ struct RootView: View {
                     .foregroundStyle(.cyan)
                 Spacer()
                 Button("Full Config →") {
-                    selectedTab = 3
+                    selectedTab = 2
                 }
                 .font(.caption.weight(.bold))
             }
@@ -349,7 +353,7 @@ struct RootView: View {
                             isSelected: store.selectedFlavour == flavour.id,
                             onSelect: {
                                 store.selectedFlavour = flavour.id
-                                selectedTab = 3
+                                selectedTab = 2
                             }
                         )
                     }
@@ -545,140 +549,44 @@ struct RootView: View {
             }
             .font(.footnote)
             .foregroundStyle(Color.white.opacity(0.75))
-        }
-        .padding(20)
-        .background(Color(red: 0.06, green: 0.09, blue: 0.16))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.08), lineWidth: 1))
-    }
 
-    private var jaguarBotTab: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    botHeaderBanner
-
-                    if !auth.isSignedIn {
-                        signInPromptCard
-                    } else {
-                        let bot = store.botAgent
-                        let percent = bot?.batteryPercent ?? 85
-                        let hours = bot?.batteryHoursRemaining ?? 72.4
-                        let name = bot?.name ?? "Jaguar Automate"
-                        let expr = bot?.batteryExpression ?? (percent > 60 ? "^ ‿ ^" : percent >= 25 ? "• ‿ •" : "> ﹏ <")
-
-                        BatteryMascotView(
-                            percent: percent,
-                            hoursRemaining: hours,
-                            botName: name,
-                            expression: expr
-                        )
-
-                        botPowerControlsCard
-                        botCatalogSection
-                    }
-                }
-                .padding(20)
-            }
-            .background(Color(red: 0.031, green: 0.043, blue: 0.094).ignoresSafeArea())
-            .navigationTitle("Buy a Bot: Jaguar Automate")
-        }
-    }
-
-    private var botHeaderBanner: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Circle().fill(Color.purple).frame(width: 8, height: 8)
-                Text("JAGUAR AUTOMATE · META APP")
-                    .font(.caption.weight(.heavy))
-                    .foregroundStyle(Color.purple)
-                    .tracking(1.2)
-            }
-            Text("Jaguar Automate")
-                .font(.title2.weight(.bold))
-                .foregroundStyle(.white)
-            Text("Autonomous AI meta app for user tax account setup, business tax registration (CRA, IRS, GST/HST), document OCR intake, bookkeeping ledger categorization, and compliance filings. Metered visually by real-time battery life.")
-                .font(.footnote)
-                .foregroundStyle(Color.white.opacity(0.7))
-        }
-    }
-
-    private var botPowerControlsCard: some View {
-        let currentMode = store.botAgent?.powerMode ?? "balanced"
-
-        return VStack(alignment: .leading, spacing: 16) {
-            Text("TAX AUTOMATION & USAGE CONTROLS")
-                .font(.caption.weight(.heavy))
-                .foregroundStyle(Color.purple)
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Power Mode")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color.white)
-
-                HStack(spacing: 8) {
-                    ForEach(["eco", "balanced", "turbo"], id: \.self) { mode in
-                        Button {
-                            Task {
-                                if let token = await auth.usableAccessToken() {
-                                    await store.setBotMode(token: token, mode: mode)
-                                }
-                            }
-                        } label: {
-                            Text(mode == "eco" ? "Eco (0.5x)" : mode == "balanced" ? "Balanced (1.0x)" : "Turbo (2.5x)")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(currentMode == mode ? Color.purple : Color.white.opacity(0.7))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(currentMode == mode ? Color.purple.opacity(0.2) : Color.white.opacity(0.05))
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(currentMode == mode ? Color.purple : Color.white.opacity(0.1), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-
-            Divider().overlay(Color.white.opacity(0.1))
+            Divider().overlay(Color.white.opacity(0.1)).padding(.vertical, 4)
 
             HStack(spacing: 12) {
                 Button {
                     Task {
-                        if let token = await auth.usableAccessToken() {
-                            await store.drainBot(token: token, percent: 15)
-                        }
+                        wireguardConfigText = await store.fetchWireguardConfig()
+                        showVPNQRSheet = true
                     }
                 } label: {
                     HStack {
-                        Image(systemName: "arrow.down.forward.and.arrow.up.backward")
-                        Text("Run Tax Setup (-15%)")
+                        Image(systemName: "qrcode")
+                        Text("Show QR Code")
                     }
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.white)
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.cyan)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(Color.white.opacity(0.1))
+                    .background(Color.cyan.opacity(0.12))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.cyan.opacity(0.3), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
 
                 Button {
-                    Task {
-                        if let token = await auth.usableAccessToken() {
-                            await store.rechargeBot(token: token, hours: 100)
-                        }
-                    }
+                    showWebVPNSurfer = true
                 } label: {
                     HStack {
-                        Image(systemName: "bolt.fill")
-                        Text("Recharge +100h")
+                        Image(systemName: "globe")
+                        Text("Web VPN Surfer")
                     }
                     .font(.footnote.weight(.bold))
-                    .foregroundStyle(Color.black)
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(Color(red: 0.133, green: 0.773, blue: 0.369))
+                    .background(Color.white.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.15), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -689,107 +597,6 @@ struct RootView: View {
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.08), lineWidth: 1))
     }
 
-    private var botCatalogSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("BOT CATALOGUE: EXCLUSIVE META APP")
-                .font(.caption.weight(.heavy))
-                .foregroundStyle(Color.purple)
-
-            jaguarAutomateMetaAppCard
-        }
-    }
-
-    private var jaguarAutomateMetaAppCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
-                        Text("Jaguar Automate")
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(.white)
-                        Text("META APP")
-                            .font(.system(size: 9, weight: .black))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Color.purple)
-                            .clipShape(Capsule())
-                    }
-                    Text("$29/month or $0.12/hr · included with BIT OS Pro")
-                        .font(.caption)
-                        .foregroundStyle(Color.secondary)
-                }
-                Spacer()
-                Text("350h Battery")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color(red: 0.133, green: 0.773, blue: 0.369))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Color(red: 0.133, green: 0.773, blue: 0.369).opacity(0.15))
-                    .clipShape(Capsule())
-            }
-
-            Text("End-to-end user tax account setup and compliance automation running as a native meta app inside your remote BIT OS desktop.")
-                .font(.subheadline)
-                .foregroundStyle(Color.white.opacity(0.85))
-
-            VStack(alignment: .leading, spacing: 10) {
-                taxFeatureBullet(icon: "building.columns.fill", title: "User Tax Account Setup", desc: "Automated registration and verification of CRA Business Numbers, GST/HST, IRS EINs, and sales tax IDs.")
-                taxFeatureBullet(icon: "doc.text.viewfinder", title: "Automated Document OCR", desc: "Watches BIT OS folders for invoices, bank statements, T4/W-2/1099 slips, extracting itemized entries.")
-                taxFeatureBullet(icon: "chart.bar.doc.horizontal.fill", title: "Intelligent Bookkeeping", desc: "Auto-categorizes deductible expenses, amortizes capital assets, and maintains double-entry ledgers.")
-                taxFeatureBullet(icon: "lock.shield.fill", title: "Cryptographic Filing Prep", desc: "Pre-fills quarterly & annual tax returns, calculates liabilities, and outputs verified filing packages.")
-            }
-            .padding(.vertical, 4)
-
-            Button {
-                Task {
-                    if let token = await auth.usableAccessToken() {
-                        await store.deployBot(token: token, tier: "automate")
-                    }
-                }
-            } label: {
-                HStack {
-                    Image(systemName: "sparkles")
-                    Text("Deploy Jaguar Automate Meta App")
-                }
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(
-                    LinearGradient(
-                        colors: [Color.purple, Color.blue],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-            }
-            .buttonStyle(.plain)
-            .disabled(store.isBusy)
-        }
-        .padding(20)
-        .background(Color(red: 0.06, green: 0.09, blue: 0.16))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.purple, lineWidth: 1.5))
-    }
-
-    private func taxFeatureBullet(icon: String, title: String, desc: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .font(.subheadline)
-                .foregroundStyle(Color.cyan)
-                .frame(width: 22)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(.white)
-                Text(desc)
-                    .font(.caption)
-                    .foregroundStyle(Color.secondary)
-            }
-        }
-    }
 
     private var configureTab: some View {
         NavigationStack {
@@ -1195,133 +1002,131 @@ extension Color {
     static let emeraldGreen = Color(red: 0.063, green: 0.725, blue: 0.506)
 }
 
-struct BatteryMascotView: View {
-    let percent: Int
-    let hoursRemaining: Double
-    let botName: String
-    let expression: String
 
-    private var batteryColor: Color {
-        if percent > 60 {
-            return Color(red: 0.133, green: 0.773, blue: 0.369) // Emerald Green
-        } else if percent >= 25 {
-            return Color(red: 0.961, green: 0.620, blue: 0.043) // Amber Gold
-        } else {
-            return Color(red: 0.937, green: 0.267, blue: 0.267) // Crimson Red
-        }
-    }
-
-    private var moodStatus: String {
-        if percent > 60 {
-            return "Status: Energetic & Ready"
-        } else if percent >= 25 {
-            return "Status: Active Processing"
-        } else {
-            return "Status: Battery Depleted - Needs Recharge!"
-        }
-    }
+struct WireguardQRSheet: View {
+    let configText: String?
+    @Environment(\.dismiss) private var dismiss
+    @State private var copied = false
 
     var body: some View {
-        VStack(spacing: 16) {
-            // Battery Mascot Character
-            VStack(spacing: 0) {
-                // Battery Anode Cap
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(white: 0.7), Color(white: 0.9), Color(white: 0.7)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(width: 40, height: 12)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(Color(white: 0.4), lineWidth: 1.5)
-                    )
+        NavigationStack {
+            VStack(spacing: 20) {
+                Text("Scan with WireGuard Mobile")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                Text("Open WireGuard on iOS, tap + ➔ Scan from QR code.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
 
-                // Battery Body Casing
-                ZStack(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: 18)
-                        .fill(Color(red: 0.05, green: 0.08, blue: 0.15))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 18)
-                                .stroke(Color(white: 0.25), lineWidth: 3)
-                        )
-
-                    // Fluid Fill (Draining visually with batteryColor transition)
-                    let fillRatio = CGFloat(max(5, min(100, percent))) / 100.0
-                    GeometryReader { geo in
-                        VStack {
-                            Spacer()
-                            RoundedRectangle(cornerRadius: 15)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [batteryColor.opacity(0.85), batteryColor],
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                                .frame(height: geo.size.height * fillRatio)
-                                .shadow(color: batteryColor.opacity(0.7), radius: 12)
-                        }
+                if let cfg = configText, let qrURL = URL(string: "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=\(cfg.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")") {
+                    AsyncImage(url: qrURL) { image in
+                        image.resizable().scaledToFit()
+                    } placeholder: {
+                        ProgressView().tint(.cyan)
                     }
-
-                    // Mascot Face overlay
-                    VStack(spacing: 6) {
-                        Text(expression)
-                            .font(.system(size: 26, weight: .black, design: .rounded))
-                            .foregroundColor(.white)
-                            .shadow(color: .black.opacity(0.8), radius: 4, x: 0, y: 2)
-
-                        Image(systemName: "bolt.fill")
-                            .font(.system(size: 26))
-                            .foregroundColor(Color(red: 1.0, green: 0.9, blue: 0.2))
-                            .shadow(color: Color.yellow.opacity(0.8), radius: 8)
-
-                        Text("\(percent)%")
-                            .font(.system(size: 16, weight: .bold, design: .monospaced))
-                            .foregroundColor(.white)
-                            .shadow(color: .black.opacity(0.8), radius: 4, x: 0, y: 2)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(width: 220, height: 220)
+                    .padding(14)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                } else {
+                    ProgressView()
+                        .tint(.cyan)
+                        .frame(width: 220, height: 220)
                 }
-                .frame(width: 130, height: 180)
+
+                if let cfg = configText {
+                    Button {
+                        UIPasteboard.general.string = cfg
+                        copied = true
+                    } label: {
+                        HStack {
+                            Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                            Text(copied ? "Copied to Clipboard!" : "Copy Configuration")
+                        }
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(copied ? .green : .cyan)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Color.white.opacity(0.08))
+                        .clipShape(Capsule())
+                    }
+                }
+
+                Spacer()
             }
-
-            // Mascot Name & Mood Info
-            VStack(spacing: 6) {
-                Text(botName)
-                    .font(.title3.bold())
-                    .foregroundColor(.white)
-
-                Text(moodStatus)
-                    .font(.caption.weight(.medium))
-                    .foregroundColor(batteryColor)
-
-                Text(String(format: "%.1f hours remaining", hoursRemaining))
-                    .font(.caption2.bold())
-                    .foregroundColor(Color(white: 0.8))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 4)
-                    .background(Color(white: 0.15))
-                    .clipShape(Capsule())
+            .padding(24)
+            .background(Color(red: 0.04, green: 0.06, blue: 0.12).ignoresSafeArea())
+            .navigationTitle("WireGuard Setup")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
             }
         }
-        .padding(20)
-        .frame(maxWidth: .infinity)
-        .background(
-            LinearGradient(
-                colors: [Color(red: 0.04, green: 0.07, blue: 0.13), Color(red: 0.08, green: 0.12, blue: 0.22)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        )
-        .cornerRadius(18)
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(batteryColor.opacity(0.3), lineWidth: 1.5)
-        )
+        .preferredColorScheme(.dark)
     }
 }
 
+struct WebVPNSurferSheet: View {
+    let initialURL: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var urlText: String
+
+    init(initialURL: String) {
+        self.initialURL = initialURL
+        _urlText = State(initialValue: initialURL)
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    Image(systemName: "lock.shield.fill")
+                        .foregroundStyle(.green)
+                    TextField("Enter URL", text: $urlText)
+                        .textFieldStyle(.plain)
+                        .font(.footnote)
+                        .padding(8)
+                        .background(Color.white.opacity(0.06))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color(red: 0.08, green: 0.11, blue: 0.18))
+
+                let encodedTarget = urlText.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+                let proxyURL = URL(string: "https://host.beyondimagination.co.technology/api/vpn-proxy.php?url=\(encodedTarget)") ?? URL(string: "https://host.beyondimagination.co.technology/vpn.php")!
+
+                VPNWebView(url: proxyURL)
+            }
+            .background(Color.black.ignoresSafeArea())
+            .navigationTitle("Beyond Web VPN Surfer")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+private struct VPNWebView: UIViewRepresentable {
+    let url: URL
+
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        let webView = WKWebView(frame: .zero, configuration: config)
+        webView.load(URLRequest(url: url))
+        return webView
+    }
+
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        if uiView.url != url {
+            uiView.load(URLRequest(url: url))
+        }
+    }
+}

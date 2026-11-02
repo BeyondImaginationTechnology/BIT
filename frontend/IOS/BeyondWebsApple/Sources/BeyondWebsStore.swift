@@ -5,7 +5,6 @@ import Foundation
 final class BeyondWebsStore: ObservableObject {
     @Published var currentRequest: BeyondWebsSessionRequest?
     @Published var vpn: BeyondWebsVPN?
-    @Published var botAgent: BeyondWebsBotAgent?
     @Published var selectedFlavour = "Home"
     @Published var selectedPlan = "Build"
     @Published var selectedWorkMode = "developer"
@@ -79,43 +78,24 @@ final class BeyondWebsStore: ObservableObject {
         await performPost(token: token, payload: payload, successMessage: "VPN protocol switched to \(proto).")
     }
 
-    func deployBot(token: String, tier: String = "automate") async {
-        isBusy = true
-        errorMessage = nil
-        statusMessage = "Deploying Jaguar Automate meta app…"
-        defer { isBusy = false }
-
-        let payload: [String: Any] = ["action": "bot-deploy", "tier": "automate"]
-        await performPost(token: token, payload: payload, successMessage: "Successfully deployed Jaguar Automate! Meta app ready for user tax account setup automation.")
-    }
-
-    func rechargeBot(token: String, hours: Double = 100.0) async {
-        isBusy = true
-        errorMessage = nil
-        statusMessage = "Recharging bot battery pack…"
-        defer { isBusy = false }
-
-        let payload: [String: Any] = ["action": "bot-recharge", "hours": hours]
-        await performPost(token: token, payload: payload, successMessage: "⚡ Battery recharged! Energy restored.")
-    }
-
-    func setBotMode(token: String, mode: String) async {
-        isBusy = true
-        errorMessage = nil
-        defer { isBusy = false }
-
-        let payload: [String: Any] = ["action": "bot-mode", "mode": mode]
-        await performPost(token: token, payload: payload, successMessage: "Power mode set to \(mode).")
-    }
-
-    func drainBot(token: String, percent: Int = 15) async {
-        isBusy = true
-        errorMessage = nil
-        statusMessage = "Executing tax account setup automation step…"
-        defer { isBusy = false }
-
-        let payload: [String: Any] = ["action": "bot-drain", "percent": percent]
-        await performPost(token: token, payload: payload, successMessage: "Tax account automation step executed. Battery drained by \(percent)%.")
+    func fetchWireguardConfig() async -> String? {
+        var components = URLComponents(url: sessionEndpoint, resolvingAgainstBaseURL: false)!
+        components.queryItems = [
+            URLQueryItem(name: "action", value: "vpn-config"),
+            URLQueryItem(name: "format", value: "raw")
+        ]
+        guard let url = components.url else { return nil }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return nil }
+            if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let cfg = obj["config"] as? String {
+                return cfg
+            }
+        } catch {}
+        return nil
     }
 
     func saveConfiguration(token: String) async {
@@ -229,9 +209,6 @@ final class BeyondWebsStore: ObservableObject {
         }
         if let vpn = decoded.vpn {
             self.vpn = vpn
-        }
-        if let bot = decoded.botAgent {
-            self.botAgent = bot
         }
     }
 
