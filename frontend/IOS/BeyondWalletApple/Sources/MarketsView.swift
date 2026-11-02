@@ -101,11 +101,20 @@ struct MarketsView: View {
                             Text(asset.changeText)
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(asset.changePercent >= 0 ? Color.walletMint : Color.walletGold)
-                            if asset.isWatchlisted {
-                                Label("Watchlist", systemImage: "star.fill")
-                                    .font(.caption2.weight(.bold))
-                                    .foregroundStyle(Color.walletGold)
+                            Button {
+                                store.toggleWatchlist(for: asset)
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Image(systemName: asset.isWatchlisted ? "star.fill" : "star")
+                                    Text(asset.isWatchlisted ? "Watchlist" : "Add")
+                                }
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(asset.isWatchlisted ? Color.walletGold : Color.secondary)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(asset.isWatchlisted ? Color.walletGold.opacity(0.14) : Color.walletPanelSoft, in: Capsule())
                             }
+                            .buttonStyle(.borderless)
                         }
                     }
                 }

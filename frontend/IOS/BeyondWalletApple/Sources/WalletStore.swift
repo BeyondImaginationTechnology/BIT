@@ -10,11 +10,14 @@ final class WalletStore: ObservableObject {
     @Published private(set) var weeklyMicroIdeas = MicroInvestmentIdea.seed
     @Published private(set) var cardProgram = CardProgram.seed
     @Published private(set) var isRefreshing = false
+    @Published private(set) var isPerformingCardAction = false
     @Published private(set) var statusMessage = "Offline wallet preview"
     @Published var usdCadRate: Decimal = 1.37
     @Published var selectedNetwork: CryptoNetwork = .ethereum
     @Published var walletLabel = ""
     @Published var publicAddress = ""
+
+    private let watchlistKey = "beyond_pay_watchlist_symbols"
 
     private weak var auth: BeyondPayAuth?
     private var previewHasBeyondID = false
@@ -52,8 +55,42 @@ final class WalletStore: ObservableObject {
         5...10
     }
 
+    private func savedWatchlistSymbols() -> Set<String> {
+        if let stored = UserDefaults.standard.stringArray(forKey: watchlistKey) {
+            return Set(stored)
+        }
+        return Set(MarketAsset.seed.filter(\.isWatchlisted).map(\.symbol))
+    }
+
+    private func applyWatchlistPreferences(to assets: [MarketAsset]) -> [MarketAsset] {
+        let saved = savedWatchlistSymbols()
+        return assets.map { asset in
+            var copy = asset
+            copy.isWatchlisted = saved.contains(asset.symbol)
+            return copy
+        }
+    }
+
+    func toggleWatchlist(for asset: MarketAsset) {
+        guard let index = marketAssets.firstIndex(where: { $0.id == asset.id }) else { return }
+        marketAssets[index].isWatchlisted.toggle()
+        var symbols = savedWatchlistSymbols()
+        if marketAssets[index].isWatchlisted {
+            symbols.insert(asset.symbol)
+        } else {
+            symbols.remove(asset.symbol)
+        }
+        UserDefaults.standard.set(Array(symbols), forKey: watchlistKey)
+    }
+
     func configureAuth(_ auth: BeyondPayAuth) {
         self.auth = auth
+        auth.onStateChange = { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.objectWillChange.send()
+                await self?.refresh()
+            }
+        }
     }
 
     func load() async {
@@ -92,7 +129,7 @@ final class WalletStore: ObservableObject {
             if let newCrypto = payload.cryptoAccounts { cryptoAccounts = newCrypto }
             if let newTx = payload.transactions, !newTx.isEmpty { transactions = newTx }
             if let newRate = payload.usdCadRate, newRate > 0 { usdCadRate = newRate }
-            if let newAssets = payload.marketAssets, !newAssets.isEmpty { marketAssets = newAssets }
+            if let newAssets = payload.marketAssets, !newAssets.isEmpty { marketAssets = applyWatchlistPreferences(to: newAssets) }
             if let newIdeas = payload.weeklyMicroIdeas, !newIdeas.isEmpty { weeklyMicroIdeas = newIdeas }
             statusMessage = "Synced with Beyond ID"
         } catch {
@@ -112,7 +149,7 @@ final class WalletStore: ObservableObject {
             }
             let payload = try JSONDecoder().decode(WalletApiResponse.self, from: data)
             if let newRate = payload.usdCadRate, newRate > 0 { usdCadRate = newRate }
-            if let newAssets = payload.marketAssets, !newAssets.isEmpty { marketAssets = newAssets }
+            if let newAssets = payload.marketAssets, !newAssets.isEmpty { marketAssets = applyWatchlistPreferences(to: newAssets) }
             if let newIdeas = payload.weeklyMicroIdeas, !newIdeas.isEmpty { weeklyMicroIdeas = newIdeas }
             statusMessage = "Live market rates active (connect Beyond ID for wallet)"
         } catch {
@@ -226,6 +263,9 @@ final class WalletStore: ObservableObject {
     }
 
     private func sendCardAction(action: String, token: String) async {
+        isPerformingCardAction = true
+        defer { isPerformingCardAction = false }
+
         var request = URLRequest(url: walletEndpoint)
         request.httpMethod = "POST"
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

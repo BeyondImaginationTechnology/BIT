@@ -217,7 +217,7 @@ struct MarketAsset: Identifiable, Hashable, Codable {
     let kind: MarketAssetKind
     let price: Decimal
     let changePercent: Decimal
-    let isWatchlisted: Bool
+    var isWatchlisted: Bool
     let note: String
 
     var id: String { symbol }

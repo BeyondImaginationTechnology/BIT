@@ -15,6 +15,13 @@ struct BeyondPayMobileApp: App {
                     await auth.restoreSession()
                     await store.load()
                 }
+                .onChange(of: auth.isSignedIn) { _, signedIn in
+                    Task {
+                        if signedIn {
+                            await store.refresh()
+                        }
+                    }
+                }
         }
     }
 }

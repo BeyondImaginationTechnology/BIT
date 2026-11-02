@@ -10,6 +10,7 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
     @Published private(set) var isSignedIn = false
     @Published private(set) var userID: Int?
     @Published private(set) var message: String?
+    var onStateChange: (() -> Void)?
 
     private var session: ASWebAuthenticationSession?
     private var verifier = ""
@@ -36,6 +37,7 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
             userID = try await accountID(for: token)
             isSignedIn = true
             message = "Beyond ID connected."
+            onStateChange?()
         } catch {
             if (error as? AuthError) == .unauthorized {
                 handleExpiredToken()
@@ -114,6 +116,7 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
         isSignedIn = false
         userID = nil
         message = "Signed out. Free market tools and offline preview remain active."
+        onStateChange?()
 
         if let oldToken {
             Task {
@@ -134,6 +137,7 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
         isSignedIn = false
         userID = nil
         message = "Your Beyond ID session expired. Connect again to access premium wallet features."
+        onStateChange?()
     }
 
     func usableAccessToken() async -> String? {
@@ -222,6 +226,7 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
             userID = accountID
             isSignedIn = true
             message = "Connected to Beyond ID. Syncing wallet accounts..."
+            onStateChange?()
         } catch {
             message = "Beyond ID connection failed. Try again."
         }

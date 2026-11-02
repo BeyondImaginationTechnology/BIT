@@ -78,6 +78,19 @@ final class BeyondPayMobileTests: XCTestCase {
         XCTAssertFalse(store.hasBeyondID)
     }
 
+    @MainActor
+    func testToggleWatchlist() {
+        let store = WalletStore()
+        guard let firstAsset = store.marketAssets.first else {
+            XCTFail("Missing market assets")
+            return
+        }
+        let initialStatus = firstAsset.isWatchlisted
+        store.toggleWatchlist(for: firstAsset)
+        let updatedStatus = store.marketAssets.first { $0.id == firstAsset.id }?.isWatchlisted
+        XCTAssertEqual(updatedStatus, !initialStatus)
+    }
+
     func testWalletApiResponseDecoding() throws {
         let json = """
         {

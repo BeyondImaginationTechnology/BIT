@@ -7,12 +7,10 @@ struct RootView: View {
                 .tabItem { Label("Wallet", systemImage: "wallet.pass.fill") }
             NavigationStack { MarketsView() }
                 .tabItem { Label("Markets", systemImage: "chart.line.uptrend.xyaxis") }
-            NavigationStack { CashView() }
-                .tabItem { Label("Cash", systemImage: "banknote.fill") }
-            NavigationStack { CardView() }
-                .tabItem { Label("Card", systemImage: "creditcard.fill") }
             NavigationStack { CryptoWatchView() }
                 .tabItem { Label("Crypto", systemImage: "bitcoinsign.circle.fill") }
+            NavigationStack { AccountsView() }
+                .tabItem { Label("Cards & Cash", systemImage: "creditcard.and.123") }
             NavigationStack { ActivityView() }
                 .tabItem { Label("Activity", systemImage: "list.bullet.rectangle.fill") }
         }
@@ -21,6 +19,7 @@ struct RootView: View {
 }
 
 struct WalletScreen<Content: View>: View {
+    @EnvironmentObject private var store: WalletStore
     let title: String
     @ViewBuilder var content: Content
 
@@ -31,6 +30,9 @@ struct WalletScreen<Content: View>: View {
                 content
             }
             .padding()
+        }
+        .refreshable {
+            await store.refresh()
         }
         .background(Color.walletBackground.ignoresSafeArea())
         .navigationTitle(title)
@@ -83,12 +85,13 @@ struct WalletPanel<Content: View>: View {
 
 struct BeyondIDGate<Content: View>: View {
     @EnvironmentObject private var store: WalletStore
+    @EnvironmentObject private var auth: BeyondPayAuth
     let featureName: String
     let lockedMessage: String
     @ViewBuilder var content: Content
 
     var body: some View {
-        if store.hasPremiumAccess {
+        if store.hasPremiumAccess || auth.isSignedIn {
             content
         } else {
             WalletScreen(title: featureName) {
