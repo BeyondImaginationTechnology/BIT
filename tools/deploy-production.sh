@@ -49,18 +49,25 @@ PREV_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo "000000000000")"
 git fetch --prune origin main
 git reset --hard origin/main
 
-# Ensure frontend/web contents are copied to public web root
-if [[ -d "${REPOSITORY_ROOT}/frontend/web" && -d "${PUBLIC_ROOT}" ]]; then
-  cp -r "${REPOSITORY_ROOT}/frontend/web/." "${PUBLIC_ROOT}/" 2>/dev/null || true
-  chmod -R a+rX "${PUBLIC_ROOT}" 2>/dev/null || true
-fi
+# Target directories for public web files:
+# Supports hosting setups where public_html is in the account root (~/public_html) or domain subfolder.
+CANDIDATE_ROOTS=(
+  "${ACCOUNT_ROOT}/public_html"
+  "${ACCOUNT_ROOT}/../public_html"
+  "${ACCOUNT_ROOT}/www"
+)
 
-# Ensure backend/server is copied to public server/ directory
-if [[ -d "${REPOSITORY_ROOT}/backend/server" && -d "${PUBLIC_ROOT}" ]]; then
-  rm -rf "${PUBLIC_ROOT}/server"
-  cp -r "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server" 2>/dev/null || true
-  chmod -R a+rX "${PUBLIC_ROOT}/server" 2>/dev/null || true
-fi
+for TARGET in "${CANDIDATE_ROOTS[@]}"; do
+  if [[ -d "${TARGET}" && -d "${REPOSITORY_ROOT}/frontend/web" ]]; then
+    cp -r "${REPOSITORY_ROOT}/frontend/web/." "${TARGET}/" 2>/dev/null || true
+    chmod -R a+rX "${TARGET}" 2>/dev/null || true
+  fi
+  if [[ -d "${TARGET}" && -d "${REPOSITORY_ROOT}/backend/server" ]]; then
+    rm -rf "${TARGET}/server"
+    cp -r "${REPOSITORY_ROOT}/backend/server" "${TARGET}/server" 2>/dev/null || true
+    chmod -R a+rX "${TARGET}/server" 2>/dev/null || true
+  fi
+done
 
 NEW_COMMIT="$(git rev-parse HEAD)"
 DEPLOYED_AT="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
