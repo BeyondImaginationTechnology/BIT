@@ -47,7 +47,7 @@ $keyFile = "$HOME\.ssh\id_ed25519"
 
 Write-Host "`nTesting SSH connection to $sshUser@$sshHost..." -ForegroundColor Cyan
 
-$remoteCmd = "bash -c 'ROOT=~/beyondimagination.co.technology; if [ -f `$ROOT/www/tools/deploy-production.sh ]; then cd `$ROOT/www && bash tools/deploy-production.sh; elif [ -f `$ROOT/BIT/tools/deploy-production.sh ]; then cd `$ROOT/BIT && bash tools/deploy-production.sh; fi; for DEST in ~/public_html `$ROOT/public_html; do if [ -d `$DEST ] && [ -d `$ROOT/www/frontend/web ]; then cp -r `$ROOT/www/frontend/web/. `$DEST/ 2>/dev/null || true; chmod -R a+rX `$DEST 2>/dev/null || true; fi; done; mkdir -p `$ROOT/var/sessions && chmod 700 `$ROOT/var/sessions 2>/dev/null || true'"
+$remoteCmd = "bash -c 'ROOT=~/beyondimagination.co.technology; if [ -f `$ROOT/www/tools/deploy-production.sh ]; then cd `$ROOT/www && bash tools/deploy-production.sh; elif [ -f `$ROOT/BIT/tools/deploy-production.sh ]; then cd `$ROOT/BIT && bash tools/deploy-production.sh; fi; for DEST in ~/public_html `$ROOT/public_html ~/domains/www /home/sites/42b/a/a9823859bb/domains/www; do if [ -d `$DEST ] && [ -d `$ROOT/www/frontend/web ]; then cp -r `$ROOT/www/frontend/web/. `$DEST/ 2>/dev/null || true; chmod -R a+rX `$DEST 2>/dev/null || true; fi; done; mkdir -p `$ROOT/var/sessions && chmod 700 `$ROOT/var/sessions 2>/dev/null || true'"
 
 $sshTest = ssh -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new -i $keyFile "$sshUser@$sshHost" "echo SSH_OK" 2>&1
 

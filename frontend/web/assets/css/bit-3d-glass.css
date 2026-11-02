@@ -2070,6 +2070,161 @@ html[data-theme="fall"] :is(.lesson-row, .assessment-card, .worked-example, .les
   color: rgba(255, 228, 208, 0.75) !important;
 }
 
+/* Academy 3D Glass (Winter) */
+html[data-theme="winter"] :is(.academy-hero-lead, .bos-hero, .academy-banner) {
+  background: radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.28), transparent 38%), linear-gradient(135deg, rgba(14, 29, 51, 0.94) 0%, rgba(8, 18, 34, 0.97) 100%) !important;
+  border: 1px solid rgba(186, 230, 253, 0.25) !important;
+  border-top: 1.5px solid rgba(224, 242, 254, 0.6) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow: inset 0 1.5px 1.5px rgba(224, 242, 254, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 24px 70px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="winter"] :is(.pathway-showcase-card, .path-card, .bos-card, .academy-stat, .badge-card) {
+  background: radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--card-accent, #38bdf8) 18%, transparent), transparent 42%), linear-gradient(160deg, rgba(14, 29, 51, 0.94) 0%, rgba(8, 18, 34, 0.96) 65%) !important;
+  border: 1px solid rgba(186, 230, 253, 0.22) !important;
+  border-top: 1.5px solid rgba(224, 242, 254, 0.45) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  box-shadow: inset 0 1.5px 1px rgba(224, 242, 254, 0.25), inset 0 -2px 3px rgba(0, 0, 0, 0.4), 0 14px 38px rgba(0, 0, 0, 0.4) !important;
+  color: #ffffff !important;
+}
+html[data-theme="winter"] .academy-workspace-feature {
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  border-top-color: rgba(224, 242, 254, 0.6) !important;
+  background: radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.2), transparent 38%), linear-gradient(130deg, rgba(14, 29, 51, 0.95), rgba(8, 18, 34, 0.97)) !important;
+  color: #ffffff !important;
+}
+html[data-theme="winter"] .academy-closing-banner {
+  background: radial-gradient(circle at 75% 15%, rgba(56, 189, 248, 0.22), transparent 32%), linear-gradient(135deg, rgba(14, 29, 51, 0.94), rgba(8, 18, 34, 0.97)) !important;
+  border: 1px solid rgba(186, 230, 253, 0.25) !important;
+  border-top-color: rgba(224, 242, 254, 0.55) !important;
+  color: #ffffff !important;
+}
+
+/* Academy 3D Glass (Forest) */
+html[data-theme="forest"] :is(.academy-hero-lead, .bos-hero, .academy-banner) {
+  background: radial-gradient(circle at 85% 15%, rgba(52, 211, 153, 0.28), transparent 38%), linear-gradient(135deg, rgba(16, 36, 26, 0.94) 0%, rgba(10, 22, 16, 0.97) 100%) !important;
+  border: 1px solid rgba(114, 198, 140, 0.25) !important;
+  border-top: 1.5px solid rgba(220, 245, 225, 0.6) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow: inset 0 1.5px 1.5px rgba(220, 245, 225, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 24px 70px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="forest"] :is(.pathway-showcase-card, .path-card, .bos-card, .academy-stat, .badge-card) {
+  background: radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--card-accent, #34d399) 18%, transparent), transparent 42%), linear-gradient(160deg, rgba(16, 36, 26, 0.94) 0%, rgba(10, 22, 16, 0.96) 65%) !important;
+  border: 1px solid rgba(114, 198, 140, 0.22) !important;
+  border-top: 1.5px solid rgba(220, 245, 225, 0.45) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  box-shadow: inset 0 1.5px 1px rgba(220, 245, 225, 0.25), inset 0 -2px 3px rgba(0, 0, 0, 0.4), 0 14px 38px rgba(0, 0, 0, 0.4) !important;
+  color: #ffffff !important;
+}
+html[data-theme="forest"] .academy-workspace-feature {
+  border-color: rgba(52, 211, 153, 0.35) !important;
+  border-top-color: rgba(220, 245, 225, 0.6) !important;
+  background: radial-gradient(circle at 80% 20%, rgba(52, 211, 153, 0.2), transparent 38%), linear-gradient(130deg, rgba(16, 36, 26, 0.95), rgba(10, 22, 16, 0.97)) !important;
+  color: #ffffff !important;
+}
+html[data-theme="forest"] .academy-closing-banner {
+  background: radial-gradient(circle at 75% 15%, rgba(52, 211, 153, 0.22), transparent 32%), linear-gradient(135deg, rgba(16, 36, 26, 0.94), rgba(10, 22, 16, 0.97)) !important;
+  border: 1px solid rgba(114, 198, 140, 0.25) !important;
+  border-top-color: rgba(220, 245, 225, 0.55) !important;
+  color: #ffffff !important;
+}
+
+/* Academy 3D Glass (Ocean) */
+html[data-theme="ocean"] :is(.academy-hero-lead, .bos-hero, .academy-banner) {
+  background: radial-gradient(circle at 85% 15%, rgba(35, 181, 211, 0.28), transparent 38%), linear-gradient(135deg, rgba(8, 32, 50, 0.94) 0%, rgba(4, 20, 36, 0.97) 100%) !important;
+  border: 1px solid rgba(96, 225, 194, 0.25) !important;
+  border-top: 1.5px solid rgba(220, 255, 248, 0.6) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow: inset 0 1.5px 1.5px rgba(220, 255, 248, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 24px 70px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="ocean"] :is(.pathway-showcase-card, .path-card, .bos-card, .academy-stat, .badge-card) {
+  background: radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--card-accent, #23b5d3) 18%, transparent), transparent 42%), linear-gradient(160deg, rgba(8, 32, 50, 0.94) 0%, rgba(4, 20, 36, 0.96) 65%) !important;
+  border: 1px solid rgba(96, 225, 194, 0.22) !important;
+  border-top: 1.5px solid rgba(220, 255, 248, 0.45) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  box-shadow: inset 0 1.5px 1px rgba(220, 255, 248, 0.25), inset 0 -2px 3px rgba(0, 0, 0, 0.4), 0 14px 38px rgba(0, 0, 0, 0.4) !important;
+  color: #ffffff !important;
+}
+html[data-theme="ocean"] .academy-workspace-feature {
+  border-color: rgba(35, 181, 211, 0.35) !important;
+  border-top-color: rgba(220, 255, 248, 0.6) !important;
+  background: radial-gradient(circle at 80% 20%, rgba(35, 181, 211, 0.2), transparent 38%), linear-gradient(130deg, rgba(8, 32, 50, 0.95), rgba(4, 20, 36, 0.97)) !important;
+  color: #ffffff !important;
+}
+html[data-theme="ocean"] .academy-closing-banner {
+  background: radial-gradient(circle at 75% 15%, rgba(35, 181, 211, 0.22), transparent 32%), linear-gradient(135deg, rgba(8, 32, 50, 0.94), rgba(4, 20, 36, 0.97)) !important;
+  border: 1px solid rgba(96, 225, 194, 0.25) !important;
+  border-top-color: rgba(220, 255, 248, 0.55) !important;
+  color: #ffffff !important;
+}
+
+/* Academy 3D Glass (Sunset) */
+html[data-theme="sunset"] :is(.academy-hero-lead, .bos-hero, .academy-banner) {
+  background: radial-gradient(circle at 85% 15%, rgba(244, 114, 182, 0.28), transparent 38%), linear-gradient(135deg, rgba(43, 17, 38, 0.94) 0%, rgba(26, 10, 24, 0.97) 100%) !important;
+  border: 1px solid rgba(255, 190, 160, 0.25) !important;
+  border-top: 1.5px solid rgba(255, 222, 170, 0.6) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow: inset 0 1.5px 1.5px rgba(255, 222, 170, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 24px 70px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="sunset"] :is(.pathway-showcase-card, .path-card, .bos-card, .academy-stat, .badge-card) {
+  background: radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--card-accent, #ff6f61) 18%, transparent), transparent 42%), linear-gradient(160deg, rgba(43, 17, 38, 0.94) 0%, rgba(26, 10, 24, 0.96) 65%) !important;
+  border: 1px solid rgba(255, 190, 160, 0.22) !important;
+  border-top: 1.5px solid rgba(255, 222, 170, 0.45) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  box-shadow: inset 0 1.5px 1px rgba(255, 222, 170, 0.25), inset 0 -2px 3px rgba(0, 0, 0, 0.4), 0 14px 38px rgba(0, 0, 0, 0.4) !important;
+  color: #ffffff !important;
+}
+html[data-theme="sunset"] .academy-workspace-feature {
+  border-color: rgba(255, 111, 97, 0.35) !important;
+  border-top-color: rgba(255, 222, 170, 0.6) !important;
+  background: radial-gradient(circle at 80% 20%, rgba(244, 114, 182, 0.2), transparent 38%), linear-gradient(130deg, rgba(43, 17, 38, 0.95), rgba(26, 10, 24, 0.97)) !important;
+  color: #ffffff !important;
+}
+html[data-theme="sunset"] .academy-closing-banner {
+  background: radial-gradient(circle at 75% 15%, rgba(244, 114, 182, 0.22), transparent 32%), linear-gradient(135deg, rgba(43, 17, 38, 0.94), rgba(26, 10, 24, 0.97)) !important;
+  border: 1px solid rgba(255, 190, 160, 0.25) !important;
+  border-top-color: rgba(255, 222, 170, 0.55) !important;
+  color: #ffffff !important;
+}
+
+/* Academy 3D Glass (Dark Default) */
+html[data-theme="dark"] :is(.academy-hero-lead, .bos-hero, .academy-banner) {
+  background: radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.28), transparent 38%), linear-gradient(135deg, rgba(17, 24, 55, 0.94) 0%, rgba(10, 13, 30, 0.97) 100%) !important;
+  border: 1px solid rgba(139, 92, 246, 0.25) !important;
+  border-top: 1.5px solid rgba(196, 181, 253, 0.6) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  box-shadow: inset 0 1.5px 1.5px rgba(196, 181, 253, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 24px 70px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="dark"] :is(.pathway-showcase-card, .path-card, .bos-card, .academy-stat, .badge-card) {
+  background: radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--card-accent, #8b5cf6) 18%, transparent), transparent 42%), linear-gradient(160deg, rgba(17, 24, 55, 0.94) 0%, rgba(10, 13, 30, 0.96) 65%) !important;
+  border: 1px solid rgba(139, 92, 246, 0.22) !important;
+  border-top: 1.5px solid rgba(196, 181, 253, 0.45) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  box-shadow: inset 0 1.5px 1px rgba(196, 181, 253, 0.25), inset 0 -2px 3px rgba(0, 0, 0, 0.4), 0 14px 38px rgba(0, 0, 0, 0.4) !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .academy-workspace-feature {
+  border-color: rgba(139, 92, 246, 0.35) !important;
+  border-top-color: rgba(196, 181, 253, 0.6) !important;
+  background: radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.2), transparent 38%), linear-gradient(130deg, rgba(17, 24, 55, 0.95), rgba(10, 13, 30, 0.97)) !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .academy-closing-banner {
+  background: radial-gradient(circle at 75% 15%, rgba(139, 92, 246, 0.22), transparent 32%), linear-gradient(135deg, rgba(17, 24, 55, 0.94), rgba(10, 13, 30, 0.97)) !important;
+  border: 1px solid rgba(139, 92, 246, 0.25) !important;
+  border-top-color: rgba(196, 181, 253, 0.55) !important;
+  color: #ffffff !important;
+}
+
 /* ==========================================================================
    9. STORE & COMMERCE 3D GLASS (Beyond Market)
    ========================================================================== */
@@ -2184,25 +2339,59 @@ html[data-theme="fall"] :is(.lesson-row, .assessment-card, .worked-example, .les
 
 /* Theme Brand Atom Sync (Top Shell & Page Header) */
 html[data-theme="winter"] .brand-atom img,
-html[data-theme="winter"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.45) hue-rotate(-65deg) drop-shadow(0 0 8px rgba(56,189,248,.7)) !important; }
+html[data-theme="winter"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.5) hue-rotate(-65deg) brightness(1.1) drop-shadow(0 0 8px rgba(56,189,248,.75)) !important; }
 
 html[data-theme="forest"] .brand-atom img,
-html[data-theme="forest"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.5) hue-rotate(-125deg) drop-shadow(0 0 8px rgba(52,211,153,.65)) !important; }
+html[data-theme="forest"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.6) hue-rotate(-130deg) brightness(1.05) drop-shadow(0 0 8px rgba(52,211,153,.7)) !important; }
 
 html[data-theme="ocean"] .brand-atom img,
-html[data-theme="ocean"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.5) hue-rotate(-85deg) drop-shadow(0 0 8px rgba(35,181,211,.65)) !important; }
+html[data-theme="ocean"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.55) hue-rotate(-85deg) brightness(1.05) drop-shadow(0 0 8px rgba(35,181,211,.7)) !important; }
 
 html[data-theme="sunset"] .brand-atom img,
-html[data-theme="sunset"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.6) hue-rotate(65deg) drop-shadow(0 0 8px rgba(255,111,97,.65)) !important; }
+html[data-theme="sunset"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.65) hue-rotate(65deg) brightness(1.05) drop-shadow(0 0 8px rgba(255,111,97,.7)) !important; }
 
 html[data-theme="dark"] .brand-atom img,
-html[data-theme="dark"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.35) hue-rotate(0deg) drop-shadow(0 0 8px rgba(139,92,246,.65)) !important; }
+html[data-theme="dark"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.35) hue-rotate(0deg) drop-shadow(0 0 8px rgba(139,92,246,.7)) !important; }
 
 html[data-theme="light"] .brand-atom img,
-html[data-theme="light"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.3) hue-rotate(-15deg) drop-shadow(0 0 6px rgba(99,78,255,.45)) !important; }
+html[data-theme="light"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.35) hue-rotate(-15deg) drop-shadow(0 0 6px rgba(99,78,255,.5)) !important; }
 
 html[data-theme="fall"] .brand-atom img,
-html[data-theme="fall"] #beyond-os-shell .bos-logo-mark img { filter: sepia(.65) saturate(1.7) hue-rotate(330deg) drop-shadow(0 0 8px rgba(255,150,50,.6)) !important; }
+html[data-theme="fall"] #beyond-os-shell .bos-logo-mark img { filter: sepia(.7) saturate(1.8) hue-rotate(330deg) brightness(1.1) drop-shadow(0 0 8px rgba(255,150,50,.7)) !important; }
+
+/* Center Hero SVG Atom & Nucleus for All 7 Themes */
+html[data-theme="winter"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeWinter) !important; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.75)) !important; }
+html[data-theme="winter"] .ecosystem-svg .svg-nucleus path { stroke: #bae6fd !important; filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.6)) !important; }
+html[data-theme="winter"] .ecosystem-svg .svg-ambient circle:first-child { fill: #38bdf8 !important; opacity: .14 !important; }
+html[data-theme="winter"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #bae6fd !important; opacity: .10 !important; }
+
+html[data-theme="forest"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeForest) !important; filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.75)) !important; }
+html[data-theme="forest"] .ecosystem-svg .svg-nucleus path { stroke: #86efac !important; filter: drop-shadow(0 0 8px rgba(134, 239, 172, 0.6)) !important; }
+html[data-theme="forest"] .ecosystem-svg .svg-ambient circle:first-child { fill: #22c55e !important; opacity: .14 !important; }
+html[data-theme="forest"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #e3b764 !important; opacity: .09 !important; }
+
+html[data-theme="ocean"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeOcean) !important; filter: drop-shadow(0 0 10px rgba(35, 181, 211, 0.75)) !important; }
+html[data-theme="ocean"] .ecosystem-svg .svg-nucleus path { stroke: #7be7d0 !important; filter: drop-shadow(0 0 8px rgba(123, 231, 208, 0.6)) !important; }
+html[data-theme="ocean"] .ecosystem-svg .svg-ambient circle:first-child { fill: #23b5d3 !important; opacity: .14 !important; }
+html[data-theme="ocean"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #7be7d0 !important; opacity: .10 !important; }
+
+html[data-theme="sunset"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeSunset) !important; filter: drop-shadow(0 0 10px rgba(251, 113, 133, 0.75)) !important; }
+html[data-theme="sunset"] .ecosystem-svg .svg-nucleus path { stroke: #fde047 !important; filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.6)) !important; }
+html[data-theme="sunset"] .ecosystem-svg .svg-ambient circle:first-child { fill: #fb7185 !important; opacity: .14 !important; }
+html[data-theme="sunset"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #fde047 !important; opacity: .10 !important; }
+
+html[data-theme="dark"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeDark) !important; filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.75)) !important; }
+html[data-theme="dark"] .ecosystem-svg .svg-nucleus path { stroke: #e0e7ff !important; filter: drop-shadow(0 0 8px rgba(224, 231, 255, 0.6)) !important; }
+html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:first-child { fill: #8b5cf6 !important; opacity: .12 !important; }
+html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #ec4899 !important; opacity: .08 !important; }
+
+html[data-theme="light"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeLight) !important; filter: drop-shadow(0 0 8px rgba(79, 70, 229, 0.55)) !important; }
+html[data-theme="light"] .ecosystem-svg .svg-nucleus path { stroke: #4338ca !important; filter: drop-shadow(0 0 8px rgba(67, 56, 202, 0.45)) !important; }
+html[data-theme="light"] .ecosystem-svg .svg-ambient circle:first-child { fill: #6366f1 !important; opacity: .10 !important; }
+html[data-theme="light"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #db2777 !important; opacity: .06 !important; }
+
+html[data-theme="fall"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeFall) !important; filter: drop-shadow(0 0 9px rgba(233, 120, 36, 0.78)) !important; }
+html[data-theme="fall"] .ecosystem-svg .svg-nucleus path { stroke: #ffe0a0 !important; filter: drop-shadow(0 0 8px rgba(255, 224, 160, 0.6)) !important; }
 
 /* ==========================================================================
    11. MOTION SAFETY ACCESSIBILITY

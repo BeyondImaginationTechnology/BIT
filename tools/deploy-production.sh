@@ -55,6 +55,10 @@ CANDIDATE_ROOTS=(
   "${ACCOUNT_ROOT}/public_html"
   "${ACCOUNT_ROOT}/../public_html"
   "${ACCOUNT_ROOT}/www"
+  "${ACCOUNT_ROOT}/domains/www"
+  "${ACCOUNT_ROOT}/../domains/www"
+  "/home/sites/42b/a/a9823859bb/domains/www"
+  "/home/sites/42b/a/a9823859bb/public_html"
 )
 
 for TARGET in "${CANDIDATE_ROOTS[@]}"; do

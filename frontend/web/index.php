@@ -135,7 +135,7 @@ if (is_file($frenchLessonsPath)) {
 })();
 </script>
 <meta name="theme-color" content="#24140d">
-<link rel="icon" type="image/svg+xml" href="/assets/images/bos-logo-mark.svg?v=20261028-anim">
+<link rel="icon" type="image/svg+xml" href="/assets/images/bos-logo-mark.svg?v=20261102-orbit-2">
 <link rel="alternate icon" type="image/png" href="/assets/icons/beyond-os-transparent-192.png">
 <link rel="apple-touch-icon" href="/assets/icons/beyond-os-transparent-192.png">
 <title>Beyond Imagination Technology | Live. Learn. Earn. Explore. Protect.</title>
@@ -256,8 +256,8 @@ if (is_file($frenchLessonsPath)) {
 }
 </script>
 <link rel="stylesheet" href="/assets/css/bit-fonts.css?v=1.2">
-<link rel="stylesheet" href="/assets/css/stylesheet-1-31.css?v=20261025-15">
-<link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261029-clean">
+<link rel="stylesheet" href="/assets/css/stylesheet-1-31.css?v=20261102-orbit-2">
+<link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261102-orbit-2">
 
 
 <link rel="preload" href="/beyond-tv/assets/css/video-ads.css?v=1.0.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -307,6 +307,14 @@ html[data-theme="light"]{background:#f4f6fc}html[data-theme="light"] body{color:
    ========================================================================== */
 
 /* Orbit Planet High-End 3D Spheres & Underline Removal */
+.orbit a,
+.orbit a:hover,
+.orbit a:focus,
+.orbit a:visited,
+a.planet,
+a.planet:hover,
+a.planet:focus,
+a.planet:visited,
 .orbit .planet,
 .orbit .planet:hover,
 .orbit .planet:focus,
@@ -316,8 +324,14 @@ html[data-theme="light"]{background:#f4f6fc}html[data-theme="light"] body{color:
 .orbit .planet *,
 .orbit .planet span,
 .orbit .planet .label,
-.orbit .planet em {
+.orbit .planet em,
+.orbit .planet i,
+.orbit .planet .division-icon,
+.orbit .planet svg {
   text-decoration: none !important;
+  text-decoration-line: none !important;
+  text-decoration-style: none !important;
+  border-bottom: none !important;
 }
 
 .orbit .planet {
@@ -422,25 +436,59 @@ html[data-theme="light"]{background:#f4f6fc}html[data-theme="light"] body{color:
 
 /* Theme Brand Atom Sync (Top Shell & Page Header) */
 html[data-theme="winter"] .brand-atom img,
-html[data-theme="winter"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.45) hue-rotate(-65deg) drop-shadow(0 0 8px rgba(56,189,248,.7)) !important; }
+html[data-theme="winter"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.5) hue-rotate(-65deg) brightness(1.1) drop-shadow(0 0 8px rgba(56,189,248,.75)) !important; }
 
 html[data-theme="forest"] .brand-atom img,
-html[data-theme="forest"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.5) hue-rotate(-125deg) drop-shadow(0 0 8px rgba(52,211,153,.65)) !important; }
+html[data-theme="forest"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.6) hue-rotate(-130deg) brightness(1.05) drop-shadow(0 0 8px rgba(52,211,153,.7)) !important; }
 
 html[data-theme="ocean"] .brand-atom img,
-html[data-theme="ocean"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.5) hue-rotate(-85deg) drop-shadow(0 0 8px rgba(35,181,211,.65)) !important; }
+html[data-theme="ocean"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.55) hue-rotate(-85deg) brightness(1.05) drop-shadow(0 0 8px rgba(35,181,211,.7)) !important; }
 
 html[data-theme="sunset"] .brand-atom img,
-html[data-theme="sunset"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.6) hue-rotate(65deg) drop-shadow(0 0 8px rgba(255,111,97,.65)) !important; }
+html[data-theme="sunset"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.65) hue-rotate(65deg) brightness(1.05) drop-shadow(0 0 8px rgba(255,111,97,.7)) !important; }
 
 html[data-theme="dark"] .brand-atom img,
-html[data-theme="dark"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.35) hue-rotate(0deg) drop-shadow(0 0 8px rgba(139,92,246,.65)) !important; }
+html[data-theme="dark"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.35) hue-rotate(0deg) drop-shadow(0 0 8px rgba(139,92,246,.7)) !important; }
 
 html[data-theme="light"] .brand-atom img,
-html[data-theme="light"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.3) hue-rotate(-15deg) drop-shadow(0 0 6px rgba(99,78,255,.45)) !important; }
+html[data-theme="light"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.35) hue-rotate(-15deg) drop-shadow(0 0 6px rgba(99,78,255,.5)) !important; }
 
 html[data-theme="fall"] .brand-atom img,
-html[data-theme="fall"] #beyond-os-shell .bos-logo-mark img { filter: sepia(.65) saturate(1.7) hue-rotate(330deg) drop-shadow(0 0 8px rgba(255,150,50,.6)) !important; }
+html[data-theme="fall"] #beyond-os-shell .bos-logo-mark img { filter: sepia(.7) saturate(1.8) hue-rotate(330deg) brightness(1.1) drop-shadow(0 0 8px rgba(255,150,50,.7)) !important; }
+
+/* Center Hero SVG Atom & Nucleus for All 7 Themes */
+html[data-theme="winter"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeWinter) !important; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.75)) !important; }
+html[data-theme="winter"] .ecosystem-svg .svg-nucleus path { stroke: #bae6fd !important; filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.6)) !important; }
+html[data-theme="winter"] .ecosystem-svg .svg-ambient circle:first-child { fill: #38bdf8 !important; opacity: .14 !important; }
+html[data-theme="winter"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #bae6fd !important; opacity: .10 !important; }
+
+html[data-theme="forest"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeForest) !important; filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.75)) !important; }
+html[data-theme="forest"] .ecosystem-svg .svg-nucleus path { stroke: #86efac !important; filter: drop-shadow(0 0 8px rgba(134, 239, 172, 0.6)) !important; }
+html[data-theme="forest"] .ecosystem-svg .svg-ambient circle:first-child { fill: #22c55e !important; opacity: .14 !important; }
+html[data-theme="forest"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #e3b764 !important; opacity: .09 !important; }
+
+html[data-theme="ocean"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeOcean) !important; filter: drop-shadow(0 0 10px rgba(35, 181, 211, 0.75)) !important; }
+html[data-theme="ocean"] .ecosystem-svg .svg-nucleus path { stroke: #7be7d0 !important; filter: drop-shadow(0 0 8px rgba(123, 231, 208, 0.6)) !important; }
+html[data-theme="ocean"] .ecosystem-svg .svg-ambient circle:first-child { fill: #23b5d3 !important; opacity: .14 !important; }
+html[data-theme="ocean"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #7be7d0 !important; opacity: .10 !important; }
+
+html[data-theme="sunset"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeSunset) !important; filter: drop-shadow(0 0 10px rgba(251, 113, 133, 0.75)) !important; }
+html[data-theme="sunset"] .ecosystem-svg .svg-nucleus path { stroke: #fde047 !important; filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.6)) !important; }
+html[data-theme="sunset"] .ecosystem-svg .svg-ambient circle:first-child { fill: #fb7185 !important; opacity: .14 !important; }
+html[data-theme="sunset"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #fde047 !important; opacity: .10 !important; }
+
+html[data-theme="dark"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeDark) !important; filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.75)) !important; }
+html[data-theme="dark"] .ecosystem-svg .svg-nucleus path { stroke: #e0e7ff !important; filter: drop-shadow(0 0 8px rgba(224, 231, 255, 0.6)) !important; }
+html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:first-child { fill: #8b5cf6 !important; opacity: .12 !important; }
+html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #ec4899 !important; opacity: .08 !important; }
+
+html[data-theme="light"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeLight) !important; filter: drop-shadow(0 0 8px rgba(79, 70, 229, 0.55)) !important; }
+html[data-theme="light"] .ecosystem-svg .svg-nucleus path { stroke: #4338ca !important; filter: drop-shadow(0 0 8px rgba(67, 56, 202, 0.45)) !important; }
+html[data-theme="light"] .ecosystem-svg .svg-ambient circle:first-child { fill: #6366f1 !important; opacity: .10 !important; }
+html[data-theme="light"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #db2777 !important; opacity: .06 !important; }
+
+html[data-theme="fall"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeFall) !important; filter: drop-shadow(0 0 9px rgba(233, 120, 36, 0.78)) !important; }
+html[data-theme="fall"] .ecosystem-svg .svg-nucleus path { stroke: #ffe0a0 !important; filter: drop-shadow(0 0 8px rgba(255, 224, 160, 0.6)) !important; }
 
 /* Featured Banner Carousel */
 .home-featured-carousel {
@@ -1110,7 +1158,7 @@ html[data-theme="light"] .bg-particle-light {
 <body class="home-page">
 <div id="theme-animated-bg" class="theme-animated-bg" aria-hidden="true"></div>
 <header class="top wrap site-header">
-    <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20261028-anim" alt="Beyond Imagination Logo" width="34" height="34" fetchpriority="high"></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
+    <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20261102-orbit-2" alt="Beyond Imagination Logo" width="34" height="34" fetchpriority="high"></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
     <nav class="nav" aria-label="Primary navigation">
           <!-- 1. Academy -->
           <div class="nav-dropdown align-left">
@@ -1283,11 +1331,30 @@ html[data-theme="light"] .bg-particle-light {
                 <radialGradient id="gatewaySurfaceFall" cx="38%" cy="30%" r="76%">
                     <stop offset="0" stop-color="#8f4926"/><stop offset=".58" stop-color="#351b13"/><stop offset="1" stop-color="#160d09"/>
                 </radialGradient>
+                <!-- Center Hero Atom Gradients for All 7 Themes -->
                 <linearGradient id="atomStroke" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0" stop-color="#4f8cff"/><stop offset=".5" stop-color="#8d58ff"/><stop offset="1" stop-color="#4ee097"/>
                 </linearGradient>
                 <linearGradient id="atomStrokeFall" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0" stop-color="#ffd166"/><stop offset=".52" stop-color="#e97824"/><stop offset="1" stop-color="#b94e35"/>
+                </linearGradient>
+                <linearGradient id="atomStrokeWinter" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#e0f2fe"/><stop offset=".48" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/>
+                </linearGradient>
+                <linearGradient id="atomStrokeForest" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#86efac"/><stop offset=".5" stop-color="#22c55e"/><stop offset="1" stop-color="#e3b764"/>
+                </linearGradient>
+                <linearGradient id="atomStrokeOcean" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#7be7d0"/><stop offset=".5" stop-color="#23b5d3"/><stop offset="1" stop-color="#0284c7"/>
+                </linearGradient>
+                <linearGradient id="atomStrokeSunset" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#fde047"/><stop offset=".5" stop-color="#fb7185"/><stop offset="1" stop-color="#f43f5e"/>
+                </linearGradient>
+                <linearGradient id="atomStrokeDark" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#c084fc"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#f472b6"/>
+                </linearGradient>
+                <linearGradient id="atomStrokeLight" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#4f46e5"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/>
                 </linearGradient>
                 <filter id="gatewayGlow" x="-80%" y="-80%" width="260%" height="260%">
                     <feGaussianBlur stdDeviation="13" result="blur"/><feFlood flood-color="#7657ff" flood-opacity=".78"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
