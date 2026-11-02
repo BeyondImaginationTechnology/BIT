@@ -71,15 +71,23 @@ DirectoryIndex index.php index.html
   # https://beyondimagination.co.technology (excluding ACME SSL challenges and deploy webhook)
   RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
   RewriteCond %{REQUEST_URI} !^/clone-bit\.php$ [NC]
-  RewriteCond %{HTTP_HOST} ^(?:www\.)?(?:beyondimaginationcotechnology\.com|beyondimaginationtechnology\.(?:com|ca|info|icu))$ [NC,OR]
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?(?:beyondimaginationcotechnology\.com|beyondimaginationtechnology\.(?:com|ca|info|icu)|beyondimagination\.technology)$ [NC,OR]
   RewriteCond %{HTTP_HOST} ^www\.beyondimagination\.co\.technology$ [NC]
   RewriteRule ^(.*)$ https://beyondimagination.co.technology/$1 [R=301,L,NE]
 
   # Redirect subdomains on promotional/alias domains to matching *.beyondimagination.co.technology
   RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
   RewriteCond %{REQUEST_URI} !^/clone-bit\.php$ [NC]
-  RewriteCond %{HTTP_HOST} ^(?!www\.)([a-z0-9-]+)\.(?:beyondimaginationcotechnology\.com|beyondimaginationtechnology\.(?:com|ca|info|icu))$ [NC]
+  RewriteCond %{HTTP_HOST} ^(?!www\.)([a-z0-9-]+)\.(?:beyondimaginationcotechnology\.com|beyondimaginationtechnology\.(?:com|ca|info|icu)|beyondimagination\.technology)$ [NC]
   RewriteRule ^(.*)$ https://%1.beyondimagination.co.technology/$1 [R=301,L,NE]
+
+  # Enforce HTTPS on the primary lifetime domain
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+  RewriteCond %{REQUEST_URI} !^/clone-bit\.php$ [NC]
+  RewriteCond %{HTTP_HOST} ^beyondimagination\.co\.technology$ [NC]
+  RewriteRule ^(.*)$ https://beyondimagination.co.technology/$1 [R=301,L,NE]
 
   # Keep the Breathe subdomain on the complete Daily Breath app. Its document
   # root is this shared www directory so existing /dailybreath assets and APIs

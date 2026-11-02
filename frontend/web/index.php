@@ -14,6 +14,8 @@ if (
         'www.beyondimaginationtechnology.info',
         'beyondimaginationtechnology.icu',
         'www.beyondimaginationtechnology.icu',
+        'beyondimagination.technology',
+        'www.beyondimagination.technology',
         'www.beyondimagination.co.technology',
     ], true)
     && strpos($reqUri, '/.well-known/') !== 0
@@ -181,7 +183,8 @@ if (is_file($frenchLessonsPath)) {
         "https://beyondimaginationtechnology.ca/",
         "https://beyondimaginationtechnology.info/",
         "https://beyondimaginationtechnology.icu/",
-        "https://beyondimaginationcotechnology.com/"
+        "https://beyondimaginationcotechnology.com/",
+        "https://beyondimagination.technology/"
       ]
     },
     {
