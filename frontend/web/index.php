@@ -505,6 +505,11 @@ html[data-theme="fall"] #beyond-os-shell .bos-logo-mark img { filter: sepia(.65)
               linear-gradient(135deg, rgba(10, 26, 48, 0.95) 0%, rgba(6, 14, 30, 0.98) 100%);
   border-color: rgba(56, 189, 248, 0.35);
 }
+.featured-slide-academy {
+  background: radial-gradient(circle at 85% 20%, rgba(255, 191, 50, 0.32), transparent 45%),
+              linear-gradient(135deg, rgba(38, 26, 10, 0.95) 0%, rgba(18, 12, 4, 0.98) 100%);
+  border-color: rgba(255, 191, 50, 0.38);
+}
 .featured-slide__content {
   display: flex;
   align-items: center;
@@ -527,6 +532,7 @@ html[data-theme="fall"] #beyond-os-shell .bos-logo-mark img { filter: sepia(.65)
 .featured-slide-babynames .featured-slide__icon { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; }
 .featured-slide-tryos .featured-slide__icon { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
 .featured-slide-vpn .featured-slide__icon { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+.featured-slide-academy .featured-slide__icon { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
 .featured-slide__info {
   display: flex;
   flex-direction: column;
@@ -1104,7 +1110,7 @@ html[data-theme="light"] .bg-particle-light {
 <body class="home-page">
 <div id="theme-animated-bg" class="theme-animated-bg" aria-hidden="true"></div>
 <header class="top wrap site-header">
-    <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20261028-anim" alt=""></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
+    <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20261028-anim" alt="Beyond Imagination Logo" width="34" height="34" fetchpriority="high"></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
     <nav class="nav" aria-label="Primary navigation">
           <!-- 1. Academy -->
           <div class="nav-dropdown align-left">
@@ -1117,6 +1123,8 @@ html[data-theme="light"] .bg-particle-light {
               <a href="/coding-school/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💻</span><span class="nav-item-text"><strong>Beyond Coding School</strong><small>Web, Rust, game engines & AI</small></span></a>
               <a href="/beyond-french/academy.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🇫🇷</span><span class="nav-item-text"><strong>Beyond French Academy</strong><small>Audio lessons & 4-language guides</small></span></a>
               <a href="/beyond-space/academy.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🌌</span><span class="nav-item-text"><strong>Beyond Space Academy</strong><small>50 astronomy modules & missions</small></span></a>
+              <a href="/beyond-ancient/academy.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🏛️</span><span class="nav-item-text"><strong>Beyond Ancient Academy</strong><small>Archaeology, Nile & antiquity</small></span></a>
+              <a href="/dailybreath/academy.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📖</span><span class="nav-item-text"><strong>DailyBreath Scripture Academy</strong><small>Tanakh, Bible & Quran tracks</small></span></a>
             </div>
           </div>
 
@@ -1207,6 +1215,9 @@ html[data-theme="light"] .bg-particle-light {
       <a href="/beyond-math/academy.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">📐 Beyond Math Academy</a>
       <a href="/coding-school/" style="padding-left:26px;font-size:13.5px;opacity:0.9;">💻 Beyond Coding School</a>
       <a href="/beyond-french/academy.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🇫🇷 Beyond French Academy</a>
+      <a href="/beyond-space/academy.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🌌 Beyond Space Academy</a>
+      <a href="/beyond-ancient/academy.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🏛️ Beyond Ancient Academy</a>
+      <a href="/dailybreath/academy.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">📖 DailyBreath Scripture Academy</a>
 
       <a href="/beyond-tv/">TV</a>
       <a href="/beyond-tv/live-tv.php" style="padding-left:26px;font-size:13.5px;opacity:0.9;">🔴 Live TV Channels</a>
@@ -1502,6 +1513,24 @@ $homeChannelIcons = [
           <span class="featured-slide-btn">Get Protected &rarr;</span>
         </div>
       </a>
+      <!-- 6. Beyond Academy -->
+      <a class="featured-slide featured-slide-academy" href="/academy/">
+        <div class="featured-slide__content">
+          <div class="featured-slide__icon" aria-hidden="true">🎓</div>
+          <div class="featured-slide__info">
+            <div class="featured-slide__badges">
+              <span class="featured-badge featured-badge-accent">Verified Certification</span>
+              <span class="featured-badge">STEM &amp; Code</span>
+              <span class="featured-badge">Cryptographic Proof</span>
+            </div>
+            <h3 class="featured-slide__title">Beyond Academy · Knowledge Campus &amp; Skills</h3>
+            <p class="featured-slide__desc">Earn verifiable Beyond ID cryptographic certificates in Essential Math, Web Development, and Personal Finance, across 6 dedicated subject campuses.</p>
+          </div>
+        </div>
+        <div class="featured-slide__action">
+          <span class="featured-slide-btn">Explore Academy &rarr;</span>
+        </div>
+      </a>
     </div>
 
     <!-- Navigation Chevrons -->
@@ -1515,6 +1544,7 @@ $homeChannelIcons = [
       <button type="button" class="featured-dot" data-index="2" role="tab" aria-selected="false" aria-label="Slide 3"></button>
       <button type="button" class="featured-dot" data-index="3" role="tab" aria-selected="false" aria-label="Slide 4"></button>
       <button type="button" class="featured-dot" data-index="4" role="tab" aria-selected="false" aria-label="Slide 5"></button>
+      <button type="button" class="featured-dot" data-index="5" role="tab" aria-selected="false" aria-label="Slide 6"></button>
     </div>
   </div>
 </section>

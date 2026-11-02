@@ -55,7 +55,7 @@ html[data-theme="light"]{background:#f4f6fc}html[data-theme="light"] body{color:
 </head>
 <body>
 <header class="top wrap">
-    <a class="brand" href="./"><img src="assets/icons/beyond-os-192.webp" alt="" style="width:34px;height:34px;border-radius:10px;vertical-align:middle;margin-right:9px">BEYOND <span>OS</span><small>THE CONNECTED IMAGINATION ECOSYSTEM</small></a>
+    <a class="brand" href="./"><img src="assets/icons/beyond-os-192.webp" alt="Beyond OS Logo" width="34" height="34" fetchpriority="high" style="width:34px;height:34px;border-radius:10px;vertical-align:middle;margin-right:9px">BEYOND <span>OS</span><small>THE CONNECTED IMAGINATION ECOSYSTEM</small></a>
     <a class="back" href="./">Back to Beyond OS</a>
 </header>
 <main class="wrap">
