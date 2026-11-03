@@ -18,6 +18,10 @@ const ticketSecret = process.env.BEYOND_WEBS_GATEWAY_TICKET_SECRET || '';
 const cookieSecret = process.env.BEYOND_WEBS_GATEWAY_COOKIE_SECRET || '';
 const project = process.env.GCP_PROJECT_ID || '';
 const zone = process.env.GCP_ZONE || '';
+const sharedProject = process.env.GCP_SHARED_PROJECT_ID || project || 'project-79ff0164-14f2-4be2-ba5';
+const sharedZone = process.env.GCP_SHARED_ZONE || zone || 'northamerica-northeast2-a';
+const sharedInstance = process.env.GCP_SHARED_INSTANCE || 'bit-os-core-test-a';
+const sharedIp = process.env.GCP_SHARED_IP || '10.188.0.3';
 const flavourImages = parseJsonEnv('GCP_FLAVOUR_IMAGES_JSON');
 const legacyImage = process.env.BIT_OS_IMAGE || '';
 const network = process.env.GCP_NETWORK || 'global/networks/default';
@@ -150,6 +154,51 @@ async function waitForNoVnc(ip, maxMs = 180000) {
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
   throw new Error('The VM started, but its private noVNC service did not become ready.');
+}
+let sharedWakePromise = null;
+async function googleProjectRequest(targetProject, path, options = {}) {
+  const client = await computeAuth.getClient();
+  const access = await client.getAccessToken();
+  const token = typeof access === 'string' ? access : access?.token;
+  if (!token) throw new Error('Google Cloud credentials are unavailable.');
+  const response = await fetch(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProject)}${path}`, {
+    ...options, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...(options.headers || {}) },
+    signal: AbortSignal.timeout(30000),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(`Compute Engine API returned ${response.status}: ${data.error?.message || 'request failed'}`);
+  return data;
+}
+async function ensureSharedHostRunning() {
+  try {
+    const probe = await fetch(`http://${sharedIp}:6080/`, { method: 'HEAD', signal: AbortSignal.timeout(1500), redirect: 'manual' });
+    if (probe.status > 0 && probe.status < 500) return;
+  } catch { /* Host appears asleep; wake via Compute Engine API. */ }
+  if (sharedWakePromise) return sharedWakePromise;
+  sharedWakePromise = (async () => {
+    const instancePath = `/zones/${encodeURIComponent(sharedZone)}/instances/${encodeURIComponent(sharedInstance)}`;
+    let inst = await googleProjectRequest(sharedProject, instancePath);
+    const stopDeadline = Date.now() + 60000;
+    while (['STOPPING', 'SUSPENDING'].includes(inst.status) && Date.now() < stopDeadline) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      inst = await googleProjectRequest(sharedProject, instancePath);
+    }
+    if (inst.status === 'TERMINATED' || inst.status === 'SUSPENDED') {
+      const action = inst.status === 'SUSPENDED' ? 'resume' : 'start';
+      const op = await googleProjectRequest(sharedProject, `${instancePath}/${action}`, { method: 'POST', body: '{}' });
+      const opDeadline = Date.now() + 120000;
+      while (Date.now() < opDeadline) {
+        const cur = await googleProjectRequest(sharedProject, `/zones/${encodeURIComponent(sharedZone)}/operations/${encodeURIComponent(op.name)}`);
+        if (cur.status === 'DONE') {
+          if (cur.error?.errors?.length) throw new Error(cur.error.errors.map((item) => item.message).join('; '));
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1800));
+      }
+    }
+    await waitForNoVnc(sharedIp, 90000);
+  })().finally(() => { sharedWakePromise = null; });
+  return sharedWakePromise;
 }
 function ownerLabel(userId) { return crypto.createHash('sha256').update(`${provisionerSecret}:${userId}`).digest('hex').slice(0, 24); }
 function instanceName(requestId) { return `bw-${requestId.slice(0, 28)}`; }
@@ -525,7 +574,11 @@ async function exchangeTicket(req, res) {
   }
   if (sessionExpiry <= Date.now() / 1000) return json(res, 401, { error: 'The VPS session has expired.' });
   const flavour = String(claims.flavour || '');
-  if (flavour && targetIp === '10.188.0.3') {
+  if (targetIp === sharedIp) {
+    try { await ensureSharedHostRunning(); }
+    catch (wakeErr) { console.error('Shared BIT OS host auto-wake failed:', wakeErr.message); }
+  }
+  if (flavour && targetIp === sharedIp) {
     try {
       await new Promise((resolve) => {
         const switchReq = http.request({
@@ -533,7 +586,7 @@ async function exchangeTicket(req, res) {
           port: 6081,
           path: `/switch?flavour=${encodeURIComponent(flavour)}`,
           method: 'GET',
-          timeout: 3000,
+          timeout: 5000,
         }, (resp) => {
           resp.resume();
           resolve();
@@ -604,6 +657,9 @@ server.on('upgrade', async (req, socket, head) => {
     if (new URL(req.url || '/', 'http://gateway.local').pathname !== '/websockify') throw new Error('Invalid desktop socket.');
     const target = await resolveTarget(req);
     if (target.claims.exp <= Date.now() / 1000) throw new Error('Desktop session expired.');
+    if (target.privateIp === sharedIp) {
+      await ensureSharedHostRunning();
+    }
     const upstream = new WebSocket(`ws://${target.privateIp}:6080/websockify`, { handshakeTimeout: 8000, maxPayload: 64 * 1024 * 1024 });
     sockets.handleUpgrade(req, socket, head, (browser) => {
       let connected = false;
