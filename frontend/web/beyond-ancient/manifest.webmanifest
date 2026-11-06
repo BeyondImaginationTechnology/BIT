@@ -1,0 +1,44 @@
+{
+  "id": "/beyond-ancient/",
+  "name": "Beyond Ancient Academy",
+  "short_name": "Beyond Ancient",
+  "description": "Evidence-first world history academy: 50 narrated lessons, artifact labs, source checks, and exams.",
+  "lang": "en",
+  "start_url": "/beyond-ancient/academy.php",
+  "scope": "/beyond-ancient/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#100b09",
+  "theme_color": "#b06f2f",
+  "categories": ["education", "history", "books"],
+  "icons": [
+    {
+      "src": "/assets/icons/app-store/beyond-ancient.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Academy Campus",
+      "url": "/beyond-ancient/academy.php",
+      "icons": [
+        {
+          "src": "/assets/icons/app-store/beyond-ancient.jpg",
+          "sizes": "512x512"
+        }
+      ]
+    },
+    {
+      "name": "Daily History Fact",
+      "url": "/beyond-ancient/academy.php#daily-fact",
+      "icons": [
+        {
+          "src": "/assets/icons/app-store/beyond-ancient.jpg",
+          "sizes": "512x512"
+        }
+      ]
+    }
+  ]
+}
