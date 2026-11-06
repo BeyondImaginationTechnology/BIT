@@ -1,0 +1,1 @@
+-keep class technology.co.beyondimagination.phone.** { *; }
