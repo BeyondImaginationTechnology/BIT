@@ -1,0 +1,56 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Beyond-1 Workspace",
+  "version": "1.0.0",
+  "identifier": "co.technology.beyondimagination.jaguarworkspace",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Beyond-1 Workspace — AI IDE (Gemini 2.0 Primary)",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 900,
+        "minHeight": 600,
+        "decorations": true,
+        "transparent": false,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "publisher": "Beyond Imagination Technology",
+    "shortDescription": "Beyond-1 AI Workspace with Jaguar Runtime Adapter",
+    "longDescription": "Beyond-1 Workspace is a native AI IDE featuring Monaco Editor, integrated terminal, and the Jaguar Runtime Adapter for Llama 3.1, Qwen, Gemma, DeepSeek, and Phi.",
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "",
+      "nsis": {
+        "installMode": "currentUser",
+        "headerImage": "icons/128x128.png",
+        "sidebarImage": "icons/128x128.png",
+        "installerIcon": "icons/icon.ico",
+        "languages": ["English"],
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}
