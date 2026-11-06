@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#080518" />
+  <title>BIT OS Gaming Cloud</title>
+  <style>
+    :root {
+      --bg: #080518;
+      --panel: rgba(18, 14, 40, 0.85);
+      --panel-border: rgba(168, 129, 255, 0.22);
+      --ink: #fbf8ff;
+      --muted: #9faecb;
+      --cyan: #45e7ff;
+      --violet: #a881ff;
+      --green: #8ff2b2;
+      --amber: #fbb05b;
+      --red: #ff6b7b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Fullscreen Screen Canvas Container */
+    #screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      overflow: hidden;
+      cursor: default;
+    }
+    #screen canvas {
+      display: block;
+      margin: auto;
+      outline: none;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Top Floating HUD */
+    .hud-bar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 18px;
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(69, 231, 255, 0.12);
+      z-index: 100;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .hud-bar.hidden {
+      opacity: 0;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+    }
+
+    .hud-trigger-zone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 30px;
+      z-index: 99;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding-right: 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #080518;
+      font-size: 13px;
+      box-shadow: 0 0 10px rgba(69, 231, 255, 0.5);
+    }
+    .brand span { color: var(--ink); }
+    .brand span em { font-style: normal; color: var(--cyan); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+    }
+    .badge-live {
+      color: var(--green);
+      background: rgba(143, 242, 178, 0.12);
+      border-color: rgba(143, 242, 178, 0.3);
+    }
+    .badge-live i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+    .badge-gamepad.active {
+      color: var(--cyan);
+      background: rgba(69, 231, 255, 0.12);
+      border-color: rgba(69, 231, 255, 0.3);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--cyan);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .btn.active {
+      background: var(--cyan);
+      color: #080518;
+      border-color: var(--cyan);
+      font-weight: 700;
+    }
+    .btn-danger:hover {
+      border-color: var(--red);
+      background: rgba(255, 107, 123, 0.18);
+      color: var(--red);
+    }
+
+    /* Animated Loader / Connecting Screen */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 40%, #20134a 0%, #080518 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      transition: opacity 0.5s ease, visibility 0.5s;
+    }
+    .overlay-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-box {
+      text-align: center;
+      max-width: 420px;
+      padding: 36px;
+      border-radius: 20px;
+      background: rgba(18, 14, 40, 0.65);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(25px);
+    }
+    .loader-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      font-weight: 900;
+      color: #080518;
+      box-shadow: 0 0 35px rgba(69, 231, 255, 0.5);
+      animation: float 4s ease-in-out infinite;
+    }
+    .loader-box h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .loader-box p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  </style>
+
+  <script type="module" crossorigin="anonymous">
+    import RFB from './core/rfb.js';
+
+    let rfb = null;
+    let desktopName = 'BIT OS Gaming';
+    let hudTimeout = null;
+    const hud = document.getElementById('hudBar');
+    const loadingScreen = document.getElementById('loadingScreen');
+    const statusText = document.getElementById('loadingStatus');
+    const statusDetail = document.getElementById('loadingDetail');
+    const liveBadge = document.getElementById('liveBadge');
+    const gamepadBadge = document.getElementById('gamepadBadge');
+    const pointerBtn = document.getElementById('pointerBtn');
+    const scaleBtn = document.getElementById('scaleBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    // Auto-hide HUD logic
+    function resetHudTimer() {
+      hud.classList.remove('hidden');
+      clearTimeout(hudTimeout);
+      hudTimeout = setTimeout(() => {
+        hud.classList.add('hidden');
+      }, 3500);
+    }
+    window.addEventListener('mousemove', (e) => {
+      if (e.clientY < 80 || !hud.classList.contains('hidden')) {
+        resetHudTimer();
+      }
+    });
+
+    // Query parameters
+    function getQuery(name, fallback = '') {
+      const match = location.href.match(new RegExp('[?&]' + name + '=([^&#]*)'));
+      return match ? decodeURIComponent(match[1]) : fallback;
+    }
+
+    const host = getQuery('host', window.location.hostname);
+    const port = getQuery('port', window.location.port);
+    const path = getQuery('path', 'websockify');
+    const password = getQuery('password', '');
+    const autoscale = getQuery('scale', 'true') === 'true';
+
+    // WebSocket URL resolution
+    const proto = (window.location.protocol === 'https:') ? 'wss' : 'ws';
+    const wsUrl = `${proto}://${host}${port ? ':' + port : ''}/${path}`;
+
+    function onConnected() {
+      liveBadge.innerHTML = '<i></i> LIVE';
+      liveBadge.classList.add('badge-live');
+      loadingScreen.classList.add('hidden');
+      resetHudTimer();
+    }
+
+    function onDisconnected(e) {
+      liveBadge.innerHTML = '● OFFLINE';
+      liveBadge.classList.remove('badge-live');
+      loadingScreen.classList.remove('hidden');
+      statusText.textContent = 'Session Disconnected';
+      statusDetail.innerHTML = e.detail && e.detail.clean
+        ? 'Your cloud session was disconnected cleanly.<br><button class="btn" style="margin-top:14px;" onclick="location.reload()">Reconnect</button>'
+        : 'The cloud connection closed unexpectedly.<br><button class="btn" style="margin-top:14px;" onclick="location.reload()">Reconnect</button>';
+    }
+
+    function onCredentialsRequired() {
+      const input = prompt('Password required for BIT OS session:');
+      if (rfb && input) rfb.sendCredentials({ password: input });
+    }
+
+    function onDesktopName(e) {
+      if (e.detail && e.detail.name) {
+        desktopName = e.detail.name;
+        document.title = `${desktopName} — BIT Cloud`;
+      }
+    }
+
+    // Connect RFB
+    try {
+      statusDetail.textContent = 'Connecting to ' + wsUrl + '...';
+      rfb = new RFB(document.getElementById('screen'), wsUrl, {
+        credentials: { password: password }
+      });
+
+      rfb.addEventListener('connect', onConnected);
+      rfb.addEventListener('disconnect', onDisconnected);
+      rfb.addEventListener('credentialsrequired', onCredentialsRequired);
+      rfb.addEventListener('desktopname', onDesktopName);
+
+      rfb.scaleViewport = autoscale;
+      rfb.resizeSession = false;
+      rfb.viewOnly = false;
+      rfb.focusOnClick = true;
+    } catch (err) {
+      statusText.textContent = 'Connection Error';
+      statusDetail.textContent = err.message || 'Failed to initialize RFB client.';
+    }
+
+    // Scale toggle
+    scaleBtn.addEventListener('click', () => {
+      if (!rfb) return;
+      rfb.scaleViewport = !rfb.scaleViewport;
+      scaleBtn.classList.toggle('active', rfb.scaleViewport);
+      scaleBtn.textContent = rfb.scaleViewport ? 'Scale: Fit' : 'Scale: 1:1';
+    });
+
+    // Pointer Lock for Game Controls
+    const screenEl = document.getElementById('screen');
+    pointerBtn.addEventListener('click', () => {
+      if (!document.pointerLockElement) {
+        screenEl.requestPointerLock();
+      } else {
+        document.exitPointerLock();
+      }
+    });
+    document.addEventListener('pointerlockchange', () => {
+      const locked = (document.pointerLockElement === screenEl);
+      pointerBtn.classList.toggle('active', locked);
+      pointerBtn.textContent = locked ? '🎯 Mouse Locked' : '🎯 Lock Mouse';
+    });
+
+    // Fullscreen toggle
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const fs = !!document.fullscreenElement;
+      fullscreenBtn.textContent = fs ? '⛶ Exit Full' : '⛶ Fullscreen';
+      fullscreenBtn.classList.toggle('active', fs);
+    });
+
+    // Keys
+    document.getElementById('cadBtn').addEventListener('click', () => {
+      if (rfb) rfb.sendCtrlAltDel();
+    });
+
+    // Gamepad detection
+    function pollGamepads() {
+      const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+      let active = false;
+      for (const gp of gamepads) {
+        if (gp && gp.connected) {
+          active = true;
+          gamepadBadge.textContent = '🎮 ' + (gp.id.length > 20 ? gp.id.substring(0, 20) + '…' : gp.id);
+          gamepadBadge.classList.add('active');
+          break;
+        }
+      }
+      if (!active) {
+        gamepadBadge.textContent = '⌨️ Keyboard Ready';
+        gamepadBadge.classList.remove('active');
+      }
+      requestAnimationFrame(pollGamepads);
+    }
+    window.addEventListener('gamepadconnected', () => resetHudTimer());
+    window.addEventListener('gamepaddisconnected', () => resetHudTimer());
+    requestAnimationFrame(pollGamepads);
+  </script>
+</head>
+<body>
+  <div class="hud-trigger-zone"></div>
+
+  <!-- Sleek Auto-Hiding Game HUD -->
+  <header class="hud-bar" id="hudBar">
+    <div class="brand">
+      <div class="brand-icon">B</div>
+      <span>BIT OS <em>Gaming</em></span>
+    </div>
+    <div class="badge badge-live" id="liveBadge"><i></i> CONNECTING</div>
+    <div class="badge badge-gamepad" id="gamepadBadge">⌨️ Keyboard Ready</div>
+
+    <button class="btn active" id="scaleBtn" title="Toggle Display Scaling">Scale: Fit</button>
+    <button class="btn" id="pointerBtn" title="Lock Mouse Pointer to Game">🎯 Lock Mouse</button>
+    <button class="btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶ Fullscreen</button>
+    <button class="btn" id="cadBtn" title="Send Ctrl+Alt+Del">Ctrl+Alt+Del</button>
+    <button class="btn btn-danger" onclick="window.close() || (location.href='/')" title="Disconnect Session">Exit</button>
+  </header>
+
+  <!-- Fullscreen Remote Display -->
+  <main id="screen"></main>
+
+  <!-- Branded Startup & Reconnection Modal -->
+  <div class="overlay-screen" id="loadingScreen">
+    <div class="loader-box">
+      <div class="loader-icon">B</div>
+      <h2 id="loadingStatus">Connecting to BIT OS Gaming Cloud</h2>
+      <p id="loadingDetail">Establishing secure low-latency session...</p>
+      <div class="spinner"></div>
+    </div>
+  </div>
+</body>
+</html>
