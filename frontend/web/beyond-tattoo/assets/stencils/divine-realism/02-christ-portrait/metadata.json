@@ -1,0 +1,19 @@
+{
+    "placement":  "Upper arm, forearm, chest or back",
+    "difficulty":  "Master",
+    "collection":  "Divine Realism",
+    "style":  "Black-and-grey realism",
+    "release_date":  "2026-07-16",
+    "description":  "Classical Divine Realism portrait of Christ with crown of thorns, divine halo rays and sacred linework.",
+    "status":  "approved",
+    "files":  {
+                  "outline_png":  "stencil-outline.png",
+                  "watermarked_preview":  "preview-watermarked.png",
+                  "violet_trace_png":  "stencil-violet-trace.png",
+                  "print_ready_png":  "stencil-print-ready.png"
+              },
+    "sequence":  2,
+    "display_date":  "Thursday, July 16, 2026",
+    "title":  "Christ Portrait",
+    "rights_confirmed":  true
+}

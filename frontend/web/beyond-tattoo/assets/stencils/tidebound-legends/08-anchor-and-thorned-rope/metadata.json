@@ -1,0 +1,27 @@
+{
+  "title": "Anchor and Thorned Rope",
+  "collection": "Tidebound Legends",
+  "collection_slug": "tidebound-legends",
+  "sequence": 96,
+  "season_drop": 96,
+  "season_total": 100,
+  "release_date": "2026-10-25",
+  "display_date": "Sunday, October 25, 2026",
+  "description": "Heavy fouled stockless anchor wrapped in barbed nautical hawser rope and barnacles.",
+  "style": "Maritime illustrative blackwork",
+  "placement": "Forearm, calf or chest",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Anchor and Thorned Rope anchors the spirit in unshakeable conviction and hard-won resilience.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

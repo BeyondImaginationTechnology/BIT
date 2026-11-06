@@ -1,0 +1,27 @@
+{
+  "title": "Wolf, Mountain and Wild Herbs",
+  "collection": "Wildwood Relics",
+  "collection_slug": "wildwood-relics",
+  "sequence": 77,
+  "season_drop": 77,
+  "season_total": 100,
+  "release_date": "2026-10-28",
+  "display_date": "Wednesday, October 28, 2026",
+  "description": "Timber wolf profile set against rugged mountain ridgelines and sagebrush botanical sprigs.",
+  "style": "Botanical blackwork realism",
+  "placement": "Forearm sleeve, chest or calf",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Wolf, Mountain and Wild Herbs concludes Wildwood Relics with the untamed spirit of the alpine ridge.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

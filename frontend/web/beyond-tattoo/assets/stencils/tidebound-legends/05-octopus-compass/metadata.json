@@ -1,0 +1,27 @@
+{
+  "title": "Octopus Compass",
+  "collection": "Tidebound Legends",
+  "collection_slug": "tidebound-legends",
+  "sequence": 93,
+  "season_drop": 93,
+  "season_total": 100,
+  "release_date": "2026-10-22",
+  "display_date": "Thursday, October 22, 2026",
+  "description": "Giant Pacific octopus tentacles curling around an antique navigational compass rose.",
+  "style": "Maritime illustrative blackwork",
+  "placement": "Forearm, hand, calf or shoulder",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Octopus Compass is a creature of high intelligence navigating fluid, shifting tides.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

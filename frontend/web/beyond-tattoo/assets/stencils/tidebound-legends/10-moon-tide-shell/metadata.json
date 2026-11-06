@@ -1,0 +1,27 @@
+{
+  "title": "Moon Tide Shell",
+  "collection": "Tidebound Legends",
+  "collection_slug": "tidebound-legends",
+  "sequence": 98,
+  "season_drop": 98,
+  "season_total": 100,
+  "release_date": "2026-10-27",
+  "display_date": "Tuesday, October 27, 2026",
+  "description": "Nautilus shell displaying its logarithmic spiral chamber geometry with tidal wave motifs.",
+  "style": "Maritime illustrative blackwork",
+  "placement": "Inner forearm, hand or ribs",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Moon Tide Shell embodies perfection in continuous organic growth and sacred natural proportions.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

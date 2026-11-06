@@ -1,0 +1,27 @@
+{
+  "title": "Barnacled Diving Helmet",
+  "collection": "Tidebound Legends",
+  "collection_slug": "tidebound-legends",
+  "sequence": 97,
+  "season_drop": 97,
+  "season_total": 100,
+  "release_date": "2026-10-26",
+  "display_date": "Monday, October 26, 2026",
+  "description": "Deep-sea copper Mark V diving helmet encrusted with sea anemones, oysters, and tube worms.",
+  "style": "Maritime illustrative blackwork",
+  "placement": "Forearm, calf or upper arm",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Barnacled Diving Helmet honors daring explorers who venture into the crushing abyss.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

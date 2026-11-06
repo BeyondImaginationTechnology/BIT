@@ -1,0 +1,27 @@
+{
+  "title": "Lunar Map and Phases",
+  "collection": "Astral Cartography",
+  "collection_slug": "astral-cartography",
+  "sequence": 79,
+  "season_drop": 79,
+  "season_total": 100,
+  "release_date": "2026-10-19",
+  "display_date": "Monday, October 19, 2026",
+  "description": "Detailed lunar cartography chart surrounded by the eight sequential moon phases and starry gridlines.",
+  "style": "Celestial engraving and fine line",
+  "placement": "Spine, forearm vertical or calf",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Lunar Map and Phases tracks the rhythm of waxing purpose and waning surrender.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

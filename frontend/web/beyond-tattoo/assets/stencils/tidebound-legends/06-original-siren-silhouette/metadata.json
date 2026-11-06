@@ -1,0 +1,27 @@
+{
+  "title": "Original Siren Silhouette",
+  "collection": "Tidebound Legends",
+  "collection_slug": "tidebound-legends",
+  "sequence": 94,
+  "season_drop": 94,
+  "season_total": 100,
+  "release_date": "2026-10-23",
+  "display_date": "Friday, October 23, 2026",
+  "description": "Mythic sea siren perched on tidal rocks with flowing hair merging into curling foam waves.",
+  "style": "Maritime illustrative blackwork",
+  "placement": "Forearm, ribs or thigh",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Original Siren Silhouette evokes the irresistible, enchanting call of the deep blue sea.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

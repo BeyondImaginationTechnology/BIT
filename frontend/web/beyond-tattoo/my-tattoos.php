@@ -1,0 +1,8 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/includes/config.php'; require_login();
+$tattoos=bt_list_tattoos(bt_current_user_id()); $pageTitle='My Tattoos — Beyond Tattoo'; require __DIR__.'/includes/header.php'; $success=flash('success');
+?>
+<div class="app-shell"><header class="app-header"><div class="container app-header-inner"><a class="brand" href="dashboard.php"><span class="brand-badge">B</span><span>My Tattoos</span></a><a class="btn btn-primary" href="add-tattoo.php">+ Add</a></div></header><main class="container dashboard"><?php if($success):?><div class="notice"><?=e($success)?></div><?php endif;?><div class="tattoo-grid"><?php foreach($tattoos as $tattoo): ?><article class="tattoo-mini"><span class="status"><?=($tattoo['status']==='active'?'● Active healing':'✓ Healed')?></span><h3><?=e($tattoo['name'])?></h3><p class="meta"><?=e($tattoo['artist_name'])?><?=($tattoo['artist_name']&&$tattoo['studio_name'])?' • ':''?><?=e($tattoo['studio_name'])?></p><p>Day <?= (int)$tattoo['healing_day'] ?> of <?= (int)$tattoo['healing_days'] ?> • <?= (int)$tattoo['healing_entry_count'] ?> journal entries</p><div class="progress"><span style="width:<?=(int)$tattoo['progress']?>%"></span></div><a class="btn btn-secondary" style="margin-top:12px" href="healing.php?tattoo_id=<?=(int)$tattoo['id']?>">Open healing journal</a></article><?php endforeach; ?><?php if(!$tattoos):?><div class="panel"><h2>No tattoos yet.</h2><p class="meta">Add a tattoo to begin a private healing journal.</p><a class="btn btn-primary" href="add-tattoo.php">Add your first tattoo</a></div><?php endif;?></div></main></div>
+<?php require __DIR__.'/includes/footer.php'; ?>
+

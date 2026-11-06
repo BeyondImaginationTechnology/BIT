@@ -1,0 +1,27 @@
+{
+  "title": "Mask of Silence",
+  "collection": "Ritual Mechanics",
+  "collection_slug": "ritual-mechanics",
+  "sequence": 64,
+  "season_drop": 64,
+  "season_total": 100,
+  "release_date": "2026-10-26",
+  "display_date": "Monday, October 26, 2026",
+  "description": "Cast bronze anatomical face mask with padlocked riveted lips and clockwork temple gears.",
+  "style": "Industrial ornamental blackwork",
+  "placement": "Full forearm, calf or upper arm",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Mask of Silence honors solemn oaths, deliberate restraint and inner fortitude.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

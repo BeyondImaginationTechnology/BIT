@@ -1,0 +1,27 @@
+{
+  "title": "Armored Seahorse",
+  "collection": "Tidebound Legends",
+  "collection_slug": "tidebound-legends",
+  "sequence": 95,
+  "season_drop": 95,
+  "season_total": 100,
+  "release_date": "2026-10-24",
+  "display_date": "Saturday, October 24, 2026",
+  "description": "Spined Pacific seahorse detailed with segmented plating and curling prehensile tail.",
+  "style": "Maritime illustrative blackwork",
+  "placement": "Forearm, ankle, behind ear or wrist",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Armored Seahorse teaches that quiet patience and gentle armor conquer turbulent waters.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

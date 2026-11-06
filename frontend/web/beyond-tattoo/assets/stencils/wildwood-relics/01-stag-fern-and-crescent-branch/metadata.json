@@ -1,0 +1,27 @@
+{
+  "title": "Stag, Fern and Crescent Branch",
+  "collection": "Wildwood Relics",
+  "collection_slug": "wildwood-relics",
+  "sequence": 67,
+  "season_drop": 67,
+  "season_total": 100,
+  "release_date": "2026-10-18",
+  "display_date": "Sunday, October 18, 2026",
+  "description": "Majestic antlered stag skull crowned by wild fiddlehead ferns and an arched crescent bough.",
+  "style": "Botanical blackwork realism",
+  "placement": "Forearm, thigh or upper back",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Stag, Fern and Crescent Branch honors ancient forest sovereignty, cyclical renewal and primal guardianship.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

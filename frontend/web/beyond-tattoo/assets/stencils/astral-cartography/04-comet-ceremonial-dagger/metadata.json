@@ -1,0 +1,27 @@
+{
+  "title": "Comet Ceremonial Dagger",
+  "collection": "Astral Cartography",
+  "collection_slug": "astral-cartography",
+  "sequence": 81,
+  "season_drop": 81,
+  "season_total": 100,
+  "release_date": "2026-10-21",
+  "display_date": "Wednesday, October 21, 2026",
+  "description": "Ceremonial obsidian blade trailing an engraved comet tail and celestial coordinate arcs.",
+  "style": "Celestial engraving and fine line",
+  "placement": "Forearm vertical sweep, sternum or calf",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Comet Ceremonial Dagger cuts through illusion with the brilliant, fleeting certainty of a shooting star.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

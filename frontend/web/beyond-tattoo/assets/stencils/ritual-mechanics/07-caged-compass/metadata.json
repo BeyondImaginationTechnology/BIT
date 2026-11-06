@@ -1,0 +1,27 @@
+{
+  "title": "Caged Compass",
+  "collection": "Ritual Mechanics",
+  "collection_slug": "ritual-mechanics",
+  "sequence": 62,
+  "season_drop": 62,
+  "season_total": 100,
+  "release_date": "2026-10-24",
+  "display_date": "Saturday, October 24, 2026",
+  "description": "Nautical brass azimuth compass held inside a ribbed ornamental iron birdcage.",
+  "style": "Industrial ornamental blackwork",
+  "placement": "Inner forearm, hand or ankle",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Caged Compass is an instrument of grounded direction held safe against chaotic outer storms.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

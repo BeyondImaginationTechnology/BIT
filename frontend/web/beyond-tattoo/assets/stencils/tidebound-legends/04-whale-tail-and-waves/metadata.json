@@ -1,0 +1,27 @@
+{
+  "title": "Whale Tail and Waves",
+  "collection": "Tidebound Legends",
+  "collection_slug": "tidebound-legends",
+  "sequence": 92,
+  "season_drop": 92,
+  "season_total": 100,
+  "release_date": "2026-10-21",
+  "display_date": "Wednesday, October 21, 2026",
+  "description": "Humpback whale fluke breaching over stylized Japanese-style woodcut ocean foam rollers.",
+  "style": "Maritime illustrative blackwork",
+  "placement": "Forearm, calf or upper back",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Whale Tail and Waves evokes deep oceanic majesty, monumental power and peaceful solitude.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}

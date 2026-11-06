@@ -1,0 +1,27 @@
+{
+  "title": "Snake and Acorn",
+  "collection": "Wildwood Relics",
+  "collection_slug": "wildwood-relics",
+  "sequence": 72,
+  "season_drop": 72,
+  "season_total": 100,
+  "release_date": "2026-10-23",
+  "display_date": "Friday, October 23, 2026",
+  "description": "Coiled timber rattlesnake wound around an ancient oak branch with ripe acorn clusters.",
+  "style": "Botanical blackwork realism",
+  "placement": "Forearm wrap, ankle or wrist",
+  "difficulty": "Advanced",
+  "status": "published",
+  "rights_confirmed": true,
+  "lore": "Snake and Acorn embodies regeneration, earth wisdom and the ancient covenant of oak forests.",
+  "files": {
+    "print_ready_png": "stencil-print-ready.png",
+    "stencil_outline": "stencil-outline.png",
+    "watermarked_preview": "preview-watermarked.png",
+    "reference_artwork": "reference-artwork.webp",
+    "placement_mockup": "placement-mockup.webp",
+    "lore_card": "lore-card.webp",
+    "style_card": "style-card.webp",
+    "premium_packaging": "premium-packaging.webp"
+  }
+}
