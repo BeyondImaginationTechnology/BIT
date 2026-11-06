@@ -92,7 +92,7 @@
       z-index: 99;
     }
 
-    /* Floating Mobile Keyboard Access Pill (always reachable on touch / Home OS) */
+    /* Floating Mobile Keyboard Access Pill (always reachable on touch / mobile / Home OS) */
     .mobile-kbd-fab-group {
       position: fixed;
       right: max(14px, env(safe-area-inset-right));
@@ -100,11 +100,16 @@
       display: none;
       align-items: center;
       gap: 8px;
-      z-index: 145;
+      z-index: 999999;
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
     .mobile-kbd-fab-group.visible {
-      display: flex;
+      display: flex !important;
+    }
+    @media (pointer: coarse), (max-width: 1024px) {
+      .mobile-kbd-fab-group {
+        display: flex !important;
+      }
     }
     .mobile-kbd-fab-group.dock-open {
       opacity: 0;
@@ -505,13 +510,27 @@
     function updateMobileUiVisibility() {
       if (isTouchDevice()) {
         mobileFabGroup.classList.add('visible');
-        openUrlFab.style.display = isHomeOsSession() ? 'inline-flex' : 'none';
+        openUrlFab.style.display = 'inline-flex';
       } else {
         mobileFabGroup.classList.remove('visible');
       }
     }
     updateMobileUiVisibility();
     window.addEventListener('resize', updateMobileUiVisibility);
+
+    // Double-tap anywhere on screen to toggle mobile keyboard
+    let lastScreenTapTime = 0;
+    screenEl.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastScreenTapTime < 320 && now - lastScreenTapTime > 60) {
+        if (kbdDock.classList.contains('open')) {
+          closeKeyboardDock();
+        } else {
+          openKeyboardDock({ mode: 'live', focusNative: true });
+        }
+      }
+      lastScreenTapTime = now;
+    }, { passive: true });
 
     // WebSocket URL resolution
     const proto = (window.location.protocol === 'https:') ? 'wss' : 'ws';

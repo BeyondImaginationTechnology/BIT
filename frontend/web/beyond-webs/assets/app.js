@@ -292,7 +292,13 @@
 
       if (feedback) feedback.textContent = `✅ Connected! Opening ${targetFlavour} desktop...`;
 
-      // POST ticket to Gateway exchange
+      // If server-side exchange generated a direct player_url with mobile keyboard, load it directly
+      if (data.player_url) {
+        desktopWindow.location.replace(data.player_url);
+        return;
+      }
+
+      // Fallback: POST ticket to Gateway exchange
       const form = document.createElement('form');
       form.method = 'post';
       form.action = `${data.gateway_origin}/auth/exchange`;

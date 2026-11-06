@@ -498,8 +498,10 @@ async function exchangeTicket(req, res) {
   }
   const cookie = signJwt({ aud: 'beyond-webs-session', sub: claims.sub, rid: claims.rid, ip: targetIp, flavour, iat: Math.floor(Date.now() / 1000), exp: sessionExpiry }, cookieSecret);
   const maxAge = Math.max(1, sessionExpiry - Math.floor(Date.now() / 1000));
+  const gatewayHost = req.headers.host || 'beyond-webs-gateway-214111770670.northamerica-northeast2.run.app';
+  const playerRedirect = `${appOrigin || 'https://host.beyondimagination.co.technology'}/player.html?host=${encodeURIComponent(gatewayHost)}&token=${encodeURIComponent(cookie)}&autoconnect=true&resize=scale&path=websockify&flavour=${encodeURIComponent(flavour || '')}`;
   res.writeHead(303, {
-    location: `/player.html?token=${encodeURIComponent(cookie)}&autoconnect=true&resize=scale&path=websockify`,
+    location: playerRedirect,
     'set-cookie': `BW_GATEWAY=${cookie}; Path=/; Max-Age=${maxAge}; Secure; HttpOnly; SameSite=Lax`,
     'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
   });
@@ -529,9 +531,11 @@ const server = http.createServer(async (req, res) => {
     if (!['GET', 'HEAD'].includes(req.method || '')) return json(res, 405, { error: 'Method not allowed.' });
     const target = await resolveTarget(req);
     if (target.claims.exp <= Date.now() / 1000) return json(res, 401, { error: 'Desktop session expired.' });
-    if (playerHtml && (url.pathname === '/' || url.pathname === '/player.html')) {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
-      res.end(req.method === 'HEAD' ? undefined : playerHtml);
+    if (url.pathname === '/' || url.pathname === '/player.html') {
+      const gatewayHost = req.headers.host || 'beyond-webs-gateway-214111770670.northamerica-northeast2.run.app';
+      const playerRedirect = `${appOrigin || 'https://host.beyondimagination.co.technology'}/player.html?host=${encodeURIComponent(gatewayHost)}&token=${encodeURIComponent(url.searchParams.get('token') || '')}&autoconnect=true&resize=scale&path=websockify`;
+      res.writeHead(302, { location: playerRedirect, 'cache-control': 'no-store' });
+      res.end();
       return;
     }
     const path = requestPath(req);

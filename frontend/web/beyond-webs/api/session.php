@@ -481,7 +481,55 @@ try {
             ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)), '+/', '-_'), '=');
             $content = $header . '.' . $claims;
             $ticket = $content . '.' . rtrim(strtr(base64_encode(hash_hmac('sha256', $content, $gatewaySecret, true)), '+/', '-_'), '=');
-            webs_reply(200, ['ticket' => $ticket, 'gateway_origin' => $gatewayOrigin, 'private_ip' => $vmIp, 'flavour' => $flavour]);
+
+            // Perform server-side exchange with Cloud Run gateway to obtain live session token
+            $sessionToken = '';
+            $playerUrl = '';
+            $gatewayHost = parse_url($gatewayOrigin, PHP_URL_HOST) ?: 'beyond-webs-gateway-214111770670.northamerica-northeast2.run.app';
+            try {
+                $ch = curl_init($gatewayOrigin . '/auth/exchange');
+                curl_setopt_array($ch, [
+                    CURLOPT_POST => true,
+                    CURLOPT_POSTFIELDS => http_build_query(['ticket' => $ticket]),
+                    CURLOPT_HEADER => true,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_FOLLOWLOCATION => false,
+                    CURLOPT_TIMEOUT => 4,
+                    CURLOPT_CONNECTTIMEOUT => 3,
+                ]);
+                $exchangeResp = curl_exec($ch);
+                curl_close($ch);
+                if (is_string($exchangeResp)) {
+                    if (preg_match('/^location:\s*(.+)$/im', $exchangeResp, $locMatches)) {
+                        $loc = trim($locMatches[1]);
+                        if (preg_match('/[?&]token=([^&#\s]+)/', $loc, $tokenMatches)) {
+                            $sessionToken = urldecode($tokenMatches[1]);
+                        }
+                    }
+                }
+            } catch (Throwable $e) {}
+
+            $hostOrigin = 'https://host.beyondimagination.co.technology';
+            if (!empty($_SERVER['HTTP_HOST'])) {
+                $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+                $hostOrigin = $proto . '://' . $_SERVER['HTTP_HOST'];
+            }
+
+            if ($sessionToken !== '') {
+                $playerUrl = $hostOrigin . '/player.html?host=' . urlencode($gatewayHost)
+                    . '&token=' . urlencode($sessionToken)
+                    . '&autoconnect=true&resize=scale&path=websockify&flavour=' . urlencode($flavour);
+            }
+
+            webs_reply(200, [
+                'ticket' => $ticket,
+                'gateway_origin' => $gatewayOrigin,
+                'gateway_host' => $gatewayHost,
+                'session_token' => $sessionToken,
+                'player_url' => $playerUrl,
+                'private_ip' => $vmIp,
+                'flavour' => $flavour
+            ]);
         }
         webs_reply(200, [
             'request' => $request === null ? null : webs_public_request($request, $rates, $startEnabled),
