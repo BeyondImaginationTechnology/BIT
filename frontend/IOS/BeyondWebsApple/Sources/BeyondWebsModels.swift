@@ -152,10 +152,12 @@ struct BeyondWebsTicketResponse: Codable, Identifiable {
     var id: String { ticket }
     let ticket: String
     let gatewayOrigin: String
+    let playerUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case ticket
         case gatewayOrigin = "gateway_origin"
+        case playerUrl = "player_url"
     }
 }
 

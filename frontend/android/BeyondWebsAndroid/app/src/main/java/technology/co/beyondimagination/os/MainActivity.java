@@ -340,12 +340,20 @@ public final class MainActivity extends Activity {
         executor.execute(() -> {
             try {
                 JSONObject resp = httpJson("GET", SESSION_API + "?action=access-ticket", token, null, 20000);
+                String playerUrl = resp.optString("player_url", "");
                 String ticket = resp.optString("ticket", "");
                 String gatewayOrigin = resp.optString("gateway_origin", "");
-                if (ticket.isEmpty() || gatewayOrigin.isEmpty()) {
+                if (playerUrl.isEmpty() && (ticket.isEmpty() || gatewayOrigin.isEmpty())) {
                     throw new RuntimeException(resp.optString("error", "Could not authorize desktop ticket."));
                 }
-                runOnUiThread(() -> launchDesktopWebView(gatewayOrigin, ticket));
+                runOnUiThread(() -> {
+                    desktopContainer.setVisibility(View.VISIBLE);
+                    if (!playerUrl.isEmpty()) {
+                        desktopWebView.loadUrl(playerUrl);
+                    } else {
+                        launchDesktopWebView(gatewayOrigin, ticket);
+                    }
+                });
             } catch (Exception e) {
                 runOnUiThread(() -> sessionStatus.setText("Desktop error: " + e.getMessage()));
             }
