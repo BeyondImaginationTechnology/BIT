@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'technology.co.beyondimagination.beyondkitchen'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'technology.co.beyondimagination.beyondkitchen'
+        minSdk 26
+        targetSdk 37
+        versionCode 2
+        versionName '0.0.3'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main.assets.srcDirs += file('../../../web/beyond-kitchen/data')
+        main.assets.srcDirs += file('../../../web/beyond-kitchen/assets/images/recipes')
+    }
+}
