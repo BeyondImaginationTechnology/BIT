@@ -1,0 +1,6 @@
+# Keep the OS landing page on this subdomain while serving large release
+# artifacts from the production mirror, where they are published.
+RewriteEngine On
+
+RedirectMatch 302 ^/releases/(.*)$ https://beyondimagination.co.technology/releases/$1
+RedirectMatch 301 ^/(academy|beyond-tv|beyond-games|beyond-math|coding-school|beyond-french|beyond-space|ai|beyond-market|release-notes\.php|legal|beyond-id)(.*)$ https://beyondimagination.co.technology/$1$2
