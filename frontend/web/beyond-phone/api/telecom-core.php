@@ -1,0 +1,876 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../beyond-id/includes/session.php';
+require_once __DIR__ . '/../../includes/ecosystem.php';
+
+const BEYOND_GATEWAY_E164 = '+13102691195';
+const BEYOND_GATEWAY_DISPLAY = '+1 (310) 269-1195';
+const BEYOND_GATEWAY_HYPHEN = '+1-310-269-1195';
+const BEYOND_MEGAESIM_DEFAULT_KEY = 'mx_test_ee19495100b43fef35a7c07e4206a1046faa22d9';
+
+function telecom_config(string $key, mixed $default = ''): mixed
+{
+    if (function_exists('beyond_config')) {
+        $val = beyond_config('beyond_phone.' . $key, null);
+        if ($val !== null && $val !== '') {
+            return $val;
+        }
+    }
+    $envKey = 'BEYOND_PHONE_' . strtoupper($key);
+    $envVal = getenv($envKey);
+    if ($envVal !== false && $envVal !== '') {
+        return $envVal;
+    }
+    return $default;
+}
+
+function telecom_megaesim_key(): string
+{
+    $configured = trim((string)telecom_config('megaesim_api_key', BEYOND_MEGAESIM_DEFAULT_KEY));
+    return $configured !== '' ? $configured : BEYOND_MEGAESIM_DEFAULT_KEY;
+}
+
+function telecom_reply(int $status, array $body): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    echo json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+function telecom_area_codes(): array
+{
+    return [
+        ['code' => '250', 'region' => 'Victoria / Vancouver Island & Interior, BC, CA', 'country' => 'CA'],
+        ['code' => '310', 'region' => 'Los Angeles / Santa Monica, CA (Telnyx Core)', 'country' => 'US'],
+        ['code' => '613', 'region' => 'Ottawa / Eastern Ontario, CA', 'country' => 'CA'],
+        ['code' => '416', 'region' => 'Toronto Metro, ON, CA', 'country' => 'CA'],
+        ['code' => '514', 'region' => 'Montreal, QC, CA', 'country' => 'CA'],
+        ['code' => '778', 'region' => 'Vancouver, BC, CA', 'country' => 'CA'],
+        ['code' => '403', 'region' => 'Calgary, AB, CA', 'country' => 'CA'],
+        ['code' => '212', 'region' => 'New York City, NY, US', 'country' => 'US'],
+        ['code' => '415', 'region' => 'San Francisco, CA, US', 'country' => 'US'],
+        ['code' => '305', 'region' => 'Miami, FL, US', 'country' => 'US'],
+    ];
+}
+
+function telecom_normalize_e164(string $raw): string
+{
+    $digits = preg_replace('/\D+/', '', $raw) ?? '';
+    if (strlen($digits) === 4) {
+        return '+1613555' . $digits;
+    }
+    if (strlen($digits) === 10) {
+        return '+1' . $digits;
+    }
+    if (strlen($digits) === 11 && str_starts_with($digits, '1')) {
+        return '+' . $digits;
+    }
+    if (strlen($digits) >= 7) {
+        return '+' . $digits;
+    }
+    return '';
+}
+
+function telecom_format_display(string $e164): string
+{
+    $digits = preg_replace('/\D+/', '', $e164) ?? '';
+    if (strlen($digits) === 11 && str_starts_with($digits, '1')) {
+        $area = substr($digits, 1, 3);
+        $prefix = substr($digits, 4, 3);
+        $line = substr($digits, 7, 4);
+        return sprintf('+1 (%s) %s-%s', $area, $prefix, $line);
+    }
+    if (strlen($digits) === 10) {
+        return sprintf('+1 (%s) %s-%s', substr($digits, 0, 3), substr($digits, 3, 3), substr($digits, 6, 4));
+    }
+    return $e164;
+}
+
+function telecom_init_schema(PDO $pdo): void
+{
+    static $initialized = false;
+    if ($initialized) {
+        return;
+    }
+
+    $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+    $isSqlite = ($driver === 'sqlite');
+
+    if ($isSqlite) {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_numbers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            e164_number TEXT NOT NULL UNIQUE,
+            formatted_number TEXT NOT NULL,
+            area_code TEXT NOT NULL DEFAULT '613',
+            extension TEXT NOT NULL UNIQUE,
+            label TEXT NOT NULL DEFAULT 'Primary Line',
+            line_type TEXT NOT NULL DEFAULT 'standard',
+            is_primary INTEGER NOT NULL DEFAULT 0,
+            ivr_greeting TEXT NOT NULL DEFAULT 'You have reached a Beyond Phone virtual line. Connecting now.',
+            forward_mode TEXT NOT NULL DEFAULT 'webrtc_queue',
+            status TEXT NOT NULL DEFAULT 'active',
+            created_at TEXT NOT NULL
+        )");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            gateway_number TEXT NOT NULL,
+            external_number TEXT NOT NULL,
+            user_id INTEGER NOT NULL,
+            virtual_number TEXT NOT NULL,
+            extension TEXT NOT NULL,
+            channel TEXT NOT NULL DEFAULT 'both',
+            last_activity_at TEXT NOT NULL
+        )");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_calls (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            call_sid TEXT NOT NULL UNIQUE,
+            caller_user_id INTEGER NOT NULL DEFAULT 0,
+            callee_user_id INTEGER NOT NULL DEFAULT 0,
+            from_number TEXT NOT NULL,
+            to_number TEXT NOT NULL,
+            gateway_extension TEXT NOT NULL DEFAULT '',
+            routing_mode TEXT NOT NULL DEFAULT 'internal_webrtc',
+            status TEXT NOT NULL DEFAULT 'ringing',
+            duration_seconds INTEGER NOT NULL DEFAULT 0,
+            sdp_offer TEXT NULL,
+            sdp_answer TEXT NULL,
+            ice_candidates TEXT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            started_at TEXT NOT NULL,
+            ended_at TEXT NULL
+        )");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            message_sid TEXT NOT NULL UNIQUE,
+            sender_user_id INTEGER NOT NULL DEFAULT 0,
+            recipient_user_id INTEGER NOT NULL DEFAULT 0,
+            from_number TEXT NOT NULL,
+            to_number TEXT NOT NULL,
+            gateway_extension TEXT NOT NULL DEFAULT '',
+            routing_mode TEXT NOT NULL DEFAULT 'internal_network',
+            direction TEXT NOT NULL DEFAULT 'outbound',
+            body TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'delivered',
+            created_at TEXT NOT NULL
+        )");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_contacts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            phone_number TEXT NOT NULL,
+            extension TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        )");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_esims (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            order_id TEXT NOT NULL UNIQUE,
+            plan_code TEXT NOT NULL,
+            plan_name TEXT NOT NULL,
+            region TEXT NOT NULL,
+            data_gb REAL NOT NULL DEFAULT 5.0,
+            data_used_gb REAL NOT NULL DEFAULT 0.1,
+            validity_days INTEGER NOT NULL DEFAULT 30,
+            iccid TEXT NOT NULL,
+            lpa_code TEXT NOT NULL,
+            linked_number TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active',
+            mode TEXT NOT NULL DEFAULT 'sandbox',
+            created_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL
+        )");
+    } else {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_numbers (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            user_id INT UNSIGNED NOT NULL,
+            e164_number VARCHAR(24) NOT NULL UNIQUE,
+            formatted_number VARCHAR(32) NOT NULL,
+            area_code VARCHAR(8) NOT NULL DEFAULT '613',
+            extension VARCHAR(12) NOT NULL UNIQUE,
+            label VARCHAR(64) NOT NULL DEFAULT 'Primary Line',
+            line_type VARCHAR(24) NOT NULL DEFAULT 'standard',
+            is_primary TINYINT(1) NOT NULL DEFAULT 0,
+            ivr_greeting VARCHAR(255) NOT NULL DEFAULT 'You have reached a Beyond Phone virtual line. Connecting now.',
+            forward_mode VARCHAR(32) NOT NULL DEFAULT 'webrtc_queue',
+            status VARCHAR(24) NOT NULL DEFAULT 'active',
+            created_at DATETIME NOT NULL,
+            INDEX idx_user_id (user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_sessions (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            gateway_number VARCHAR(24) NOT NULL,
+            external_number VARCHAR(24) NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
+            virtual_number VARCHAR(24) NOT NULL,
+            extension VARCHAR(12) NOT NULL,
+            channel VARCHAR(16) NOT NULL DEFAULT 'both',
+            last_activity_at DATETIME NOT NULL,
+            INDEX idx_ext_lookup (external_number, last_activity_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_calls (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            call_sid VARCHAR(48) NOT NULL UNIQUE,
+            caller_user_id INT UNSIGNED NOT NULL DEFAULT 0,
+            callee_user_id INT UNSIGNED NOT NULL DEFAULT 0,
+            from_number VARCHAR(24) NOT NULL,
+            to_number VARCHAR(24) NOT NULL,
+            gateway_extension VARCHAR(12) NOT NULL DEFAULT '',
+            routing_mode VARCHAR(32) NOT NULL DEFAULT 'internal_webrtc',
+            status VARCHAR(24) NOT NULL DEFAULT 'ringing',
+            duration_seconds INT UNSIGNED NOT NULL DEFAULT 0,
+            sdp_offer MEDIUMTEXT NULL,
+            sdp_answer MEDIUMTEXT NULL,
+            ice_candidates MEDIUMTEXT NULL,
+            notes VARCHAR(255) NOT NULL DEFAULT '',
+            started_at DATETIME NOT NULL,
+            ended_at DATETIME NULL,
+            INDEX idx_caller (caller_user_id),
+            INDEX idx_callee (callee_user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_messages (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            message_sid VARCHAR(48) NOT NULL UNIQUE,
+            sender_user_id INT UNSIGNED NOT NULL DEFAULT 0,
+            recipient_user_id INT UNSIGNED NOT NULL DEFAULT 0,
+            from_number VARCHAR(24) NOT NULL,
+            to_number VARCHAR(24) NOT NULL,
+            gateway_extension VARCHAR(12) NOT NULL DEFAULT '',
+            routing_mode VARCHAR(32) NOT NULL DEFAULT 'internal_network',
+            direction VARCHAR(16) NOT NULL DEFAULT 'outbound',
+            body TEXT NOT NULL,
+            status VARCHAR(24) NOT NULL DEFAULT 'delivered',
+            created_at DATETIME NOT NULL,
+            INDEX idx_sender (sender_user_id),
+            INDEX idx_recipient (recipient_user_id),
+            INDEX idx_numbers (from_number, to_number)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_contacts (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            user_id INT UNSIGNED NOT NULL,
+            name VARCHAR(96) NOT NULL,
+            phone_number VARCHAR(24) NOT NULL,
+            extension VARCHAR(12) NOT NULL DEFAULT '',
+            notes VARCHAR(255) NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL,
+            INDEX idx_contact_user (user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_esims (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            user_id INT UNSIGNED NOT NULL,
+            order_id VARCHAR(64) NOT NULL UNIQUE,
+            plan_code VARCHAR(48) NOT NULL,
+            plan_name VARCHAR(96) NOT NULL,
+            region VARCHAR(64) NOT NULL,
+            data_gb DECIMAL(8,2) NOT NULL DEFAULT 5.00,
+            data_used_gb DECIMAL(8,2) NOT NULL DEFAULT 0.10,
+            validity_days INT UNSIGNED NOT NULL DEFAULT 30,
+            iccid VARCHAR(32) NOT NULL,
+            lpa_code VARCHAR(192) NOT NULL,
+            linked_number VARCHAR(24) NOT NULL DEFAULT '',
+            status VARCHAR(24) NOT NULL DEFAULT 'active',
+            mode VARCHAR(24) NOT NULL DEFAULT 'sandbox',
+            created_at DATETIME NOT NULL,
+            expires_at DATETIME NOT NULL,
+            INDEX idx_esim_user (user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+
+    telecom_seed_system_lines($pdo);
+    $initialized = true;
+}
+
+function telecom_seed_system_lines(PDO $pdo): void
+{
+    $now = gmdate('Y-m-d H:i:s');
+    $systemLines = [
+        [
+            'user_id' => 0,
+            'e164' => '+16135550100',
+            'formatted' => '+1 (613) 555-0100',
+            'area_code' => '613',
+            'extension' => '0100',
+            'label' => 'Beyond Switchboard Operator (IVR Bot)',
+            'line_type' => 'system',
+        ],
+        [
+            'user_id' => 0,
+            'e164' => '+16135550199',
+            'formatted' => '+1 (613) 555-0199',
+            'area_code' => '613',
+            'extension' => '0199',
+            'label' => 'Beyond Echo Audio & SMS Test Line',
+            'line_type' => 'system',
+        ],
+    ];
+
+    foreach ($systemLines as $line) {
+        try {
+            $stmt = $pdo->prepare('SELECT id FROM beyond_telecom_numbers WHERE e164_number = ? LIMIT 1');
+            $stmt->execute([$line['e164']]);
+            if (!$stmt->fetchColumn()) {
+                $ins = $pdo->prepare('INSERT INTO beyond_telecom_numbers (user_id, e164_number, formatted_number, area_code, extension, label, line_type, is_primary, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, \'active\', ?)');
+                $ins->execute([
+                    $line['user_id'],
+                    $line['e164'],
+                    $line['formatted'],
+                    $line['area_code'],
+                    $line['extension'],
+                    $line['label'],
+                    $line['line_type'],
+                    $now,
+                ]);
+            }
+        } catch (Throwable $e) {}
+    }
+}
+
+function telecom_resolve_guest_user_id(PDO $pdo): int
+{
+    if (!empty($_SESSION['guest_user_id'])) {
+        return (int)$_SESSION['guest_user_id'];
+    }
+    try {
+        $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ? LIMIT 1");
+        $stmt->execute(['guest@beyondimagination.co.technology']);
+        $id = (int)$stmt->fetchColumn();
+        if ($id > 0) {
+            $_SESSION['guest_user_id'] = $id;
+            return $id;
+        }
+    } catch (Throwable $e) {}
+
+    try {
+        $now = gmdate('Y-m-d H:i:s');
+        $stmt = $pdo->prepare("INSERT INTO users (name, email, password_hash, role, status, created_at, updated_at) VALUES ('Beyond Guest', 'guest@beyondimagination.co.technology', '', 'user', 'active', ?, ?)");
+        $stmt->execute([$now, $now]);
+        $newId = (int)$pdo->lastInsertId();
+        if ($newId > 0) {
+            $_SESSION['guest_user_id'] = $newId;
+            return $newId;
+        }
+    } catch (Throwable $e) {}
+
+    return 1;
+}
+
+function telecom_resolve_user(PDO $pdo, bool $allowGuestFallback = true): array
+{
+    $userId = (int)($_SESSION['user_id'] ?? 0);
+    $isBearer = false;
+
+    $authHeader = trim((string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''));
+    if (stripos($authHeader, 'Bearer ') === 0) {
+        $mobileAuthFile = __DIR__ . '/../../beyond-id/includes/mobile-auth.php';
+        if (is_file($mobileAuthFile)) {
+            require_once $mobileAuthFile;
+            try {
+                $token = trim(substr($authHeader, 7));
+                $audience = trim((string)($_SERVER['HTTP_X_BEYOND_APP'] ?? ''));
+                if ($audience === '') {
+                    $audience = beyond_mobile_token_audience($token);
+                }
+                $claims = beyond_mobile_verify_token($token, $audience, $pdo);
+                $userId = (int)($claims['user_id'] ?? 0);
+                $isBearer = $userId > 0;
+            } catch (Throwable $e) {
+                if (!$allowGuestFallback) {
+                    telecom_reply(401, ['error' => 'Invalid or expired Beyond ID mobile token.']);
+                }
+            }
+        }
+    }
+
+    if ($userId < 1 && $allowGuestFallback) {
+        $userId = telecom_resolve_guest_user_id($pdo);
+        $_SESSION['user_id'] = $userId;
+    }
+
+    if ($userId < 1) {
+        telecom_reply(401, ['error' => 'Sign in with Beyond ID to access Beyond Phone & Messages.']);
+    }
+
+    $name = trim((string)($_SESSION['name'] ?? ''));
+    $email = trim((string)($_SESSION['email'] ?? ''));
+    if ($name === '' || $email === '') {
+        try {
+            $stmt = $pdo->prepare('SELECT name, email FROM users WHERE id = ? LIMIT 1');
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (is_array($row)) {
+                $name = trim((string)($row['name'] ?? '')) ?: 'Beyond Operator';
+                $email = trim((string)($row['email'] ?? ''));
+            }
+        } catch (Throwable $e) {}
+    }
+
+    return [
+        'user_id' => $userId,
+        'name' => $name !== '' ? $name : 'Beyond Operator',
+        'email' => $email,
+        'is_bearer' => $isBearer,
+    ];
+}
+
+function telecom_provision_number(
+    PDO $pdo,
+    int $userId,
+    string $areaCode = '613',
+    string $label = 'Primary Line',
+    string $lineType = 'standard',
+    string $preferredSuffix = ''
+): array {
+    $validCodes = array_column(telecom_area_codes(), 'code');
+    if (!in_array($areaCode, $validCodes, true)) {
+        $areaCode = '613';
+    }
+
+    $preferredDigits = preg_replace('/\D+/', '', $preferredSuffix) ?? '';
+    $extension = '';
+    $e164 = '';
+
+    for ($attempt = 0; $attempt < 40; $attempt++) {
+        if ($attempt === 0 && strlen($preferredDigits) === 4 && !in_array($preferredDigits, ['0000', '0100', '0199', '9911', '1195'], true)) {
+            $candExt = $preferredDigits;
+        } else {
+            $candExt = (string)random_int(1000, 9998);
+            if (in_array($candExt, ['0100', '0199', '9911', '1195'], true)) {
+                continue;
+            }
+        }
+
+        // Standard 10-digit E.164 format (+1 + AreaCode + 555/304 + 4-digit extension)
+        $exchange = ($attempt % 2 === 0) ? '555' : '304';
+        $candE164 = '+1' . $areaCode . $exchange . $candExt;
+
+        $check = $pdo->prepare('SELECT COUNT(*) FROM beyond_telecom_numbers WHERE e164_number = ? OR extension = ?');
+        $check->execute([$candE164, $candExt]);
+        if ((int)$check->fetchColumn() === 0) {
+            $extension = $candExt;
+            $e164 = $candE164;
+            break;
+        }
+    }
+
+    if ($e164 === '' || $extension === '') {
+        throw new RuntimeException('Unable to allocate a unique 10-digit virtual number and 4-digit extension.');
+    }
+
+    $formatted = telecom_format_display($e164);
+    $now = gmdate('Y-m-d H:i:s');
+
+    $existingStmt = $pdo->prepare('SELECT COUNT(*) FROM beyond_telecom_numbers WHERE user_id = ? AND status = \'active\'');
+    $existingStmt->execute([$userId]);
+    $isPrimary = ((int)$existingStmt->fetchColumn() === 0) ? 1 : 0;
+
+    $ins = $pdo->prepare('INSERT INTO beyond_telecom_numbers (user_id, e164_number, formatted_number, area_code, extension, label, line_type, is_primary, ivr_greeting, forward_mode, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, \'webrtc_queue\', \'active\', ?)');
+    $greeting = "Welcome to Beyond Phone on Telnyx Gateway " . BEYOND_GATEWAY_DISPLAY . ". Connecting you to extension {$extension}.";
+    $ins->execute([
+        $userId,
+        $e164,
+        $formatted,
+        $areaCode,
+        $extension,
+        $label !== '' ? $label : 'Virtual Line',
+        $lineType,
+        $isPrimary,
+        $greeting,
+        $now,
+    ]);
+
+    $id = (int)$pdo->lastInsertId();
+
+    if ($isPrimary === 1) {
+        telecom_seed_welcome_activity($pdo, $userId, $e164, $extension);
+    }
+
+    return [
+        'id' => $id,
+        'user_id' => $userId,
+        'e164_number' => $e164,
+        'formatted_number' => $formatted,
+        'area_code' => $areaCode,
+        'extension' => $extension,
+        'label' => $label,
+        'line_type' => $lineType,
+        'is_primary' => (bool)$isPrimary,
+        'ivr_greeting' => $greeting,
+        'forward_mode' => 'webrtc_queue',
+        'status' => 'active',
+        'gateway_number' => BEYOND_GATEWAY_E164,
+        'gateway_display' => BEYOND_GATEWAY_DISPLAY,
+        'gateway_dial_string' => BEYOND_GATEWAY_DISPLAY . ' ,, ' . $extension,
+        'created_at' => $now,
+    ];
+}
+
+function telecom_seed_welcome_activity(PDO $pdo, int $userId, string $userE164, string $ext): void
+{
+    $now = gmdate('Y-m-d H:i:s');
+    try {
+        $msgSid1 = 'SM' . bin2hex(random_bytes(10));
+        $insMsg = $pdo->prepare('INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, 0, ?, ?, ?, ?, ?, \'inbound\', ?, \'delivered\', ?)');
+        $insMsg->execute([
+            $msgSid1,
+            $userId,
+            '+16135550100',
+            $userE164,
+            $ext,
+            'internal_network',
+            "Welcome to Beyond Phone & Beyond Messages! Your generated 10-digit number is " . telecom_format_display($userE164) . " with Telnyx Gateway Extension #{$ext}. Outside callers can dial Telnyx Gateway " . BEYOND_GATEWAY_DISPLAY . " (+1-310-269-1195) and enter EXT {$ext}, or text '@{$ext} Hello' to reach this inbox.",
+            $now,
+        ]);
+
+        $msgSid2 = 'SM' . bin2hex(random_bytes(10));
+        $insMsg->execute([
+            $msgSid2,
+            $userId,
+            '+16135550199',
+            $userE164,
+            $ext,
+            'internal_network',
+            "Echo Test Line (+1 (613) 555-0199 · EXT 0199) is online. Reply to this thread to test instant two-way SMS routing, or dial 0199 in Beyond Phone to test WebRTC voice!",
+            $now,
+        ]);
+
+        $callSid = 'CA' . bin2hex(random_bytes(10));
+        $insCall = $pdo->prepare('INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, notes, started_at, ended_at) VALUES (?, 0, ?, ?, ?, ?, \'gateway_extension\', \'completed\', 42, ?, ?, ?)');
+        $insCall->execute([
+            $callSid,
+            $userId,
+            BEYOND_GATEWAY_E164,
+            $userE164,
+            $ext,
+            "Telnyx Gateway (+1-310-269-1195) line verification via EXT {$ext}",
+            $now,
+            $now,
+        ]);
+
+        $insContact = $pdo->prepare('INSERT INTO beyond_telecom_contacts (user_id, name, phone_number, extension, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)');
+        $insContact->execute([$userId, 'Beyond Switchboard Operator', '+16135550100', '0100', 'Automated IVR & Telnyx Gateway Queue Assistant', $now]);
+        $insContact->execute([$userId, 'Echo Audio & SMS Test Bot', '+16135550199', '0199', 'Instant WebRTC Voice & SMS Loopback Tester', $now]);
+        $insContact->execute([$userId, 'Telnyx Shared Trunk Gateway', BEYOND_GATEWAY_E164, $ext, 'Primary PSTN Inbound/Outbound Gateway (+1-310-269-1195)', $now]);
+    } catch (Throwable $e) {}
+}
+
+function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = true): array
+{
+    $stmt = $pdo->prepare('SELECT * FROM beyond_telecom_numbers WHERE user_id = ? AND status = \'active\' ORDER BY is_primary DESC, id ASC');
+    $stmt->execute([$userId]);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    if (empty($rows) && $autoCreateFirst) {
+        return [telecom_provision_number($pdo, $userId, '613', 'Primary Line', 'standard')];
+    }
+
+    $result = [];
+    foreach ($rows as $row) {
+        $ext = (string)$row['extension'];
+        $result[] = [
+            'id' => (int)$row['id'],
+            'user_id' => (int)$row['user_id'],
+            'e164_number' => (string)$row['e164_number'],
+            'formatted_number' => (string)$row['formatted_number'],
+            'area_code' => (string)$row['area_code'],
+            'extension' => $ext,
+            'label' => (string)$row['label'],
+            'line_type' => (string)$row['line_type'],
+            'is_primary' => (int)$row['is_primary'] === 1,
+            'ivr_greeting' => (string)$row['ivr_greeting'],
+            'forward_mode' => (string)$row['forward_mode'],
+            'status' => (string)$row['status'],
+            'gateway_number' => BEYOND_GATEWAY_E164,
+            'gateway_display' => BEYOND_GATEWAY_DISPLAY,
+            'gateway_dial_string' => BEYOND_GATEWAY_DISPLAY . ' ,, ' . $ext,
+            'created_at' => (string)$row['created_at'],
+        ];
+    }
+    return $result;
+}
+
+function telecom_lookup_destination(PDO $pdo, string $targetInput): ?array
+{
+    $trimmed = trim($targetInput);
+    $digits = preg_replace('/\D+/', '', $trimmed) ?? '';
+
+    if (strlen($digits) === 4) {
+        $stmt = $pdo->prepare('SELECT * FROM beyond_telecom_numbers WHERE extension = ? AND status = \'active\' LIMIT 1');
+        $stmt->execute([$digits]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (is_array($row)) {
+            return $row;
+        }
+    }
+
+    $e164 = telecom_normalize_e164($trimmed);
+    if ($e164 !== '') {
+        $stmt = $pdo->prepare('SELECT * FROM beyond_telecom_numbers WHERE e164_number = ? AND status = \'active\' LIMIT 1');
+        $stmt->execute([$e164]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (is_array($row)) {
+            return $row;
+        }
+    }
+
+    return null;
+}
+
+function telecom_bind_gateway_session(
+    PDO $pdo,
+    string $externalE164,
+    int $userId,
+    string $virtualE164,
+    string $extension,
+    string $channel = 'both'
+): void {
+    $now = gmdate('Y-m-d H:i:s');
+    $stmt = $pdo->prepare('SELECT id FROM beyond_telecom_sessions WHERE external_number = ? AND virtual_number = ? LIMIT 1');
+    $stmt->execute([$externalE164, $virtualE164]);
+    $existingId = (int)$stmt->fetchColumn();
+
+    if ($existingId > 0) {
+        $upd = $pdo->prepare('UPDATE beyond_telecom_sessions SET last_activity_at = ?, channel = ?, gateway_number = ? WHERE id = ?');
+        $upd->execute([$now, $channel, BEYOND_GATEWAY_E164, $existingId]);
+    } else {
+        $ins = $pdo->prepare('INSERT INTO beyond_telecom_sessions (gateway_number, external_number, user_id, virtual_number, extension, channel, last_activity_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $ins->execute([BEYOND_GATEWAY_E164, $externalE164, $userId, $virtualE164, $extension, $channel, $now]);
+    }
+}
+
+function telecom_match_gateway_session(PDO $pdo, string $externalE164): ?array
+{
+    $stmt = $pdo->prepare('SELECT * FROM beyond_telecom_sessions WHERE external_number = ? ORDER BY last_activity_at DESC LIMIT 1');
+    $stmt->execute([$externalE164]);
+    $session = $stmt->fetch(PDO::FETCH_ASSOC);
+    return is_array($session) ? $session : null;
+}
+
+/**
+ * Optional Telnyx v2 API dispatch when telnyx_api_key is configured
+ */
+function telecom_telnyx_dispatch(string $endpoint, array $payload): ?array
+{
+    $apiKey = trim((string)telecom_config('telnyx_api_key', ''));
+    if ($apiKey === '') {
+        error_log('Beyond Phone: telnyx_api_key missing from beyond_phone config; Telnyx command skipped: ' . $endpoint);
+        return null;
+    }
+    if (!function_exists('curl_init')) {
+        error_log('Beyond Phone: PHP cURL extension unavailable; Telnyx command skipped: ' . $endpoint);
+        return null;
+    }
+    $url = 'https://api.telnyx.com/v2/' . ltrim($endpoint, '/');
+    $ch = curl_init($url);
+    if ($ch === false) {
+        return null;
+    }
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 12,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $apiKey,
+        ],
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_SLASHES),
+    ]);
+    $raw = curl_exec($ch);
+    curl_close($ch);
+    $decoded = is_string($raw) ? json_decode($raw, true) : null;
+    return is_array($decoded) ? $decoded : null;
+}
+
+/**
+ * MegaEsim Reseller Catalogue & Sandbox Provisioning
+ * Uses Reseller Key: mx_test_ee19495100b43fef35a7c07e4206a1046faa22d9
+ */
+function telecom_megaesim_catalogue(): array
+{
+    return [
+        [
+            'plan_code' => 'mx_ca_us_5gb_30d',
+            'name' => 'North America VoIP & Data 5GB',
+            'region' => 'Canada & United States (5G/LTE)',
+            'data_gb' => 5.0,
+            'validity_days' => 30,
+            'price_usd' => 0.00,
+            'retail_usd' => 14.00,
+            'mode' => 'TEST (Sandbox eSIM, No Charge)',
+        ],
+        [
+            'plan_code' => 'mx_us_10gb_30d',
+            'name' => 'USA Carrier Trunk Data 10GB',
+            'region' => 'United States Nationwide (5G)',
+            'data_gb' => 10.0,
+            'validity_days' => 30,
+            'price_usd' => 0.00,
+            'retail_usd' => 19.00,
+            'mode' => 'TEST (Sandbox eSIM, No Charge)',
+        ],
+        [
+            'plan_code' => 'mx_ca_10gb_30d',
+            'name' => 'Canada Coast-to-Coast 10GB',
+            'region' => 'Canada Nationwide (5G/LTE)',
+            'data_gb' => 10.0,
+            'validity_days' => 30,
+            'price_usd' => 0.00,
+            'retail_usd' => 21.00,
+            'mode' => 'TEST (Sandbox eSIM, No Charge)',
+        ],
+        [
+            'plan_code' => 'mx_global_20gb_30d',
+            'name' => 'Global Roaming + VoIP Mesh 20GB',
+            'region' => '130+ Countries Global Roaming',
+            'data_gb' => 20.0,
+            'validity_days' => 30,
+            'price_usd' => 0.00,
+            'retail_usd' => 39.00,
+            'mode' => 'TEST (Sandbox eSIM, No Charge)',
+        ],
+    ];
+}
+
+function telecom_megaesim_provision(PDO $pdo, int $userId, string $planCode, string $linkedNumber = ''): array
+{
+    $catalogue = telecom_megaesim_catalogue();
+    $selected = $catalogue[0];
+    foreach ($catalogue as $item) {
+        if ($item['plan_code'] === $planCode) {
+            $selected = $item;
+            break;
+        }
+    }
+
+    $apiKey = telecom_megaesim_key();
+    $baseUrl = rtrim((string)telecom_config('megaesim_base_url', 'https://megaesim.com/api/v1'), '/');
+    $remoteOrder = null;
+
+    if ($apiKey !== '' && function_exists('curl_init')) {
+        try {
+            $ch = curl_init($baseUrl . '/orders');
+            if ($ch !== false) {
+                curl_setopt_array($ch, [
+                    CURLOPT_POST => true,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_CONNECTTIMEOUT => 4,
+                    CURLOPT_TIMEOUT => 8,
+                    CURLOPT_HTTPHEADER => [
+                        'Content-Type: application/json',
+                        'Accept: application/json',
+                        'Authorization: Bearer ' . $apiKey,
+                        'X-API-Key: ' . $apiKey,
+                    ],
+                    CURLOPT_POSTFIELDS => json_encode([
+                        'package_id' => $selected['plan_code'],
+                        'quantity' => 1,
+                        'mode' => 'test',
+                        'label' => 'BIT',
+                    ], JSON_UNESCAPED_SLASHES),
+                ]);
+                $resp = curl_exec($ch);
+                $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+                curl_close($ch);
+                if ($code >= 200 && $code < 300 && is_string($resp)) {
+                    $decoded = json_decode($resp, true);
+                    if (is_array($decoded)) {
+                        $remoteOrder = $decoded;
+                    }
+                }
+            }
+        } catch (Throwable $e) {}
+    }
+
+    $orderId = (string)($remoteOrder['order_id'] ?? $remoteOrder['id'] ?? ('MX-TEST-' . strtoupper(bin2hex(random_bytes(4)))));
+    $iccid = (string)($remoteOrder['iccid'] ?? ('8901260' . random_int(100000000000, 999999999999)));
+    $activationToken = strtoupper(bin2hex(random_bytes(8)));
+    $lpaCode = (string)($remoteOrder['lpa'] ?? $remoteOrder['qr_code_text'] ?? ("LPA:1\$rsp.megaesim.com\${$activationToken}"));
+
+    $now = gmdate('Y-m-d H:i:s');
+    $expiresAt = gmdate('Y-m-d H:i:s', time() + ((int)$selected['validity_days'] * 86400));
+
+    $ins = $pdo->prepare('INSERT INTO beyond_telecom_esims (user_id, order_id, plan_code, plan_name, region, data_gb, data_used_gb, validity_days, iccid, lpa_code, linked_number, status, mode, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, 0.05, ?, ?, ?, ?, \'active\', \'sandbox\', ?, ?)');
+    $ins->execute([
+        $userId,
+        $orderId,
+        $selected['plan_code'],
+        $selected['name'],
+        $selected['region'],
+        $selected['data_gb'],
+        $selected['validity_days'],
+        $iccid,
+        $lpaCode,
+        $linkedNumber,
+        $now,
+        $expiresAt,
+    ]);
+
+    return [
+        'id' => (int)$pdo->lastInsertId(),
+        'order_id' => $orderId,
+        'plan_code' => $selected['plan_code'],
+        'plan_name' => $selected['name'],
+        'region' => $selected['region'],
+        'data_gb' => (float)$selected['data_gb'],
+        'data_used_gb' => 0.05,
+        'validity_days' => (int)$selected['validity_days'],
+        'iccid' => $iccid,
+        'lpa_code' => $lpaCode,
+        'linked_number' => $linkedNumber,
+        'status' => 'active',
+        'mode' => 'sandbox',
+        'api_key_prefix' => substr($apiKey, 0, 15) . '...',
+        'created_at' => $now,
+        'expires_at' => $expiresAt,
+    ];
+}
+
+function telecom_user_esims(PDO $pdo, int $userId, array $userNumbers = []): array
+{
+    $stmt = $pdo->prepare('SELECT * FROM beyond_telecom_esims WHERE user_id = ? ORDER BY id DESC');
+    $stmt->execute([$userId]);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    if (empty($rows)) {
+        $defaultLinked = $userNumbers[0]['e164_number'] ?? '+16135550100';
+        return [telecom_megaesim_provision($pdo, $userId, 'mx_ca_us_5gb_30d', $defaultLinked)];
+    }
+
+    $list = [];
+    foreach ($rows as $r) {
+        $list[] = [
+            'id' => (int)$r['id'],
+            'order_id' => (string)$r['order_id'],
+            'plan_code' => (string)$r['plan_code'],
+            'plan_name' => (string)$r['plan_name'],
+            'region' => (string)$r['region'],
+            'data_gb' => (float)$r['data_gb'],
+            'data_used_gb' => (float)$r['data_used_gb'],
+            'validity_days' => (int)$r['validity_days'],
+            'iccid' => (string)$r['iccid'],
+            'lpa_code' => (string)$r['lpa_code'],
+            'linked_number' => (string)$r['linked_number'],
+            'linked_formatted' => $r['linked_number'] !== '' ? telecom_format_display((string)$r['linked_number']) : 'Unassigned',
+            'status' => (string)$r['status'],
+            'mode' => (string)$r['mode'],
+            'created_at' => (string)$r['created_at'],
+            'expires_at' => (string)$r['expires_at'],
+        ];
+    }
+    return $list;
+}
