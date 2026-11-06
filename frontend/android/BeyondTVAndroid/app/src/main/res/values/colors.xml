@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="beyond_background">#070914</color>
+    <color name="beyond_accent">#8B35FF</color>
+    <color name="beyond_muted">#A6ADBF</color>
+    <color name="white">#FFFFFF</color>
+</resources>

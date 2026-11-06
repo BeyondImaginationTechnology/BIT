@@ -1,0 +1,61 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Test, archive, and upload Beyond TV to TestFlight"
+  lane :testflight do
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("APP_STORE_CONNECT_KEY_ID"),
+      issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+      key_filepath: ENV.fetch("APP_STORE_CONNECT_API_KEY_PATH")
+    )
+
+    increment_build_number(
+      xcodeproj: "BeyondTV.xcodeproj",
+      build_number: ENV.fetch("CI_BUILD_NUMBER")
+    )
+
+    sigh(
+      api_key: api_key,
+      app_identifier: "technology.co.beyondimagination.beyondtv",
+      force: true
+    )
+    profile_path = lane_context[SharedValues::SIGH_PROFILE_PATH]
+    UI.user_error!("Sigh did not download a provisioning profile.") unless profile_path && File.file?(profile_path)
+    profile = FastlaneCore::ProvisioningProfile.parse(profile_path)
+    profile_name = profile.fetch("Name")
+    profile_uuid = profile.fetch("UUID")
+
+    update_code_signing_settings(
+      path: "BeyondTV.xcodeproj",
+      use_automatic_signing: false,
+      team_id: "FK9QM3VUNH",
+      profile_name: profile_name,
+      profile_uuid: profile_uuid,
+      code_sign_identity: "Apple Distribution",
+      targets: ["BeyondTV-iOS"],
+      build_configurations: ["Release"]
+    )
+
+    build_app(
+      project: "BeyondTV.xcodeproj",
+      scheme: "BeyondTV-iOS",
+      clean: true,
+      export_method: "app-store",
+      export_options: {
+        method: "app-store",
+        provisioningProfiles: {
+          "technology.co.beyondimagination.beyondtv" => profile_name
+        }
+      },
+      disable_xcpretty: true,
+      result_bundle: true,
+      buildlog_path: "fastlane/build_logs"
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: lane_context[SharedValues::IPA_OUTPUT_PATH],
+      skip_waiting_for_build_processing: true
+    )
+  end
+end

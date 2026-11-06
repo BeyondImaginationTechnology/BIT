@@ -1,0 +1,68 @@
+{
+  "channel_slug": "beyond-mystery",
+  "channel_number": 16,
+  "name": "Beyond Technology",
+  "status": "released",
+  "theme": "Compute → Automate → Discover → Architect",
+  "shows": [
+    {
+      "name": "AI in 60 Seconds · Jaguar",
+      "format": "Micro-learning / Tech Spotlight",
+      "episode_length": "60 sec",
+      "concept": "Lightning-fast 60-second breakdowns of modern artificial intelligence: neural networks, autonomous agent loops, RAG, prompt engineering, and the Jaguar Runtime Adapter.",
+      "project_url": "/jaguar-workspace/",
+      "flagship": true
+    },
+    {
+      "name": "Jaguar Lab: Autonomous Software",
+      "format": "Live coding & AI pairing",
+      "episode_length": "15–30 min",
+      "concept": "Building real-world apps with autonomous engineering agents in Beyond-1 Workspace.",
+      "project_url": "/jaguar-workspace/"
+    },
+    {
+      "name": "Silicon Architecture",
+      "format": "Hardware engineering",
+      "episode_length": "15–20 min",
+      "concept": "Nanometer lithography, GPU shaders, tensor cores, and quantum processors."
+    },
+    {
+      "name": "Operating Systems & Kernels",
+      "format": "Systems programming",
+      "episode_length": "15–25 min",
+      "concept": "Deep dive into kernel architecture, memory management, filesystems, and BIT OS."
+    },
+    {
+      "name": "Cybersecurity & Cryptography",
+      "format": "Security analysis",
+      "episode_length": "10–20 min",
+      "concept": "Zero-day vulnerability discovery, post-quantum cryptography, and network defense."
+    },
+    {
+      "name": "Decentralized Protocols",
+      "format": "Networks & web3",
+      "episode_length": "10–20 min",
+      "concept": "Peer-to-peer networking, distributed ledgers, and mesh infrastructures."
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Morning · AI & Computational Foundations",
+      "hours": "6:00 AM–12:00 PM",
+      "goal": "Learn & Accelerate",
+      "shows": ["AI in 60 Seconds · Jaguar", "Silicon Architecture", "Operating Systems & Kernels"]
+    },
+    {
+      "name": "Afternoon · Autonomous Systems & Networks",
+      "hours": "12:00–6:00 PM",
+      "goal": "Build & Architect",
+      "shows": ["AI in 60 Seconds · Jaguar", "Jaguar Lab: Autonomous Software", "Decentralized Protocols"]
+    },
+    {
+      "name": "Evening · Primetime Tech & Security",
+      "hours": "6:00 PM–12:00 AM",
+      "goal": "Innovate & Defend",
+      "shows": ["AI in 60 Seconds · Jaguar", "Cybersecurity & Cryptography", "Jaguar Lab: Autonomous Software"]
+    }
+  ]
+}

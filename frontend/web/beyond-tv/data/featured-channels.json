@@ -1,0 +1,154 @@
+[
+  {
+    "number": 1,
+    "slug": "beyond-after-dark",
+    "name": "Beyond After Dark",
+    "icon": "🌙",
+    "description": "Ghost Stories, Goosebumps, Courage, Haunting Hour, and supernatural animation.",
+    "category": "Horror"
+  },
+  {
+    "number": 2,
+    "slug": "beyond-cartoons",
+    "name": "Beyond Kartoons",
+    "icon": "📺",
+    "description": "Action cartoons, animated comedy, and weekend favorites.",
+    "category": "Cartoons"
+  },
+  {
+    "number": 3,
+    "slug": "yugioh-tv",
+    "name": "Beyond Anime",
+    "icon": "🎴",
+    "description": "Dragon Ball, Dragon Ball Z SD, Dragon Ball Kai, Pokémon, Digimon, Yu-Gi-Oh!, and Zatch Bell!",
+    "category": "Anime"
+  },
+  {
+    "number": 4,
+    "slug": "classic-cinema",
+    "name": "Beyond Movies",
+    "icon": "🎬",
+    "description": "Features, double bills, and weekend marathons.",
+    "category": "Movies"
+  },
+  {
+    "number": 5,
+    "slug": "beyond-comedy",
+    "name": "Beyond Comedy",
+    "icon": "😂",
+    "description": "Sitcoms, teen comedy, and feel-good movies.",
+    "category": "Comedy"
+  },
+  {
+    "number": 6,
+    "slug": "beyond-family",
+    "name": "Beyond Family",
+    "icon": "✨",
+    "description": "Fantasy, storybook classics, and family adventures.",
+    "category": "Family"
+  },
+  {
+    "number": 7,
+    "slug": "beyond-retro-cartoons",
+    "name": "Beyond Retro Cartoons",
+    "icon": "🦇",
+    "description": "Batman: The Animated Series, The Batman, 90s Spider-Man, X-Men, and classic superhero retro animation.",
+    "category": "Cartoons"
+  },
+  {
+    "number": 8,
+    "slug": "bubble-guppies",
+    "name": "Preschool English",
+    "icon": "🐾",
+    "description": "Bluey, Bubble Guppies, Blue's Clues, and English preschool favorites.",
+    "category": "Preschool"
+  },
+  {
+    "number": 9,
+    "slug": "preschool-francais",
+    "name": "Préscolaire Français",
+    "icon": "🇫🇷",
+    "description": "Caillou et des histoires éducatives dans un canal préscolaire entièrement en français.",
+    "category": "Preschool"
+  },
+  {
+    "number": 10,
+    "slug": "space-tv",
+    "name": "Space TV",
+    "icon": "🛰️",
+    "description": "24/7 astronomy, planetary science, spacecraft, space exploration, and cosmic history.",
+    "category": "Science"
+  },
+  {
+    "number": 11,
+    "slug": "beyond-ancient",
+    "name": "Beyond History",
+    "icon": "📜",
+    "description": "History, civilizations, archaeology, and the stories that shaped the world.",
+    "category": "History"
+  },
+  {
+    "number": 12,
+    "slug": "beyond-french",
+    "name": "French",
+    "icon": "🇫🇷",
+    "description": "Daily French of the Day (Français du Jour), French Baby Names Spotlight (Prénoms de France), and Francophone culture.",
+    "category": "Language & Culture"
+  },
+  {
+    "number": 13,
+    "slug": "beyond-health",
+    "name": "Beyond Health",
+    "icon": "💚",
+    "description": "Fitness, nutrition, meditation, and wellness.",
+    "category": "Wellness"
+  },
+  {
+    "number": 14,
+    "slug": "mrbeast-tv",
+    "name": "Daily Breath Bible TV",
+    "icon": "🌿",
+    "description": "Original Bible readings, reflections, and animations of host Chris.",
+    "category": "Faith & Wellness"
+  },
+  {
+    "number": 15,
+    "slug": "redbull-tv",
+    "name": "Arts Channel",
+    "icon": "🎨",
+    "description": "Fine art, creative spotlights, painting, digital art, architecture, and visual arts culture.",
+    "category": "Arts & Culture"
+  },
+  {
+    "number": 16,
+    "slug": "beyond-mystery",
+    "name": "Beyond Technology",
+    "icon": "💻",
+    "description": "Technology, innovation, digital culture, and 'AI in 60 Seconds' powered by Jaguar.",
+    "category": "Technology"
+  },
+  {
+    "number": 17,
+    "slug": "daily-breath-torah",
+    "name": "Daily Breath Torah TV",
+    "icon": "📜",
+    "description": "Original Torah and Tanakh readings.",
+    "category": "Faith & Wellness"
+  },
+  {
+    "number": 18,
+    "slug": "daily-breath-quran",
+    "name": "Daily Breath Quran TV",
+    "icon": "☪️",
+    "description": "Original Quran readings.",
+    "category": "Faith & Wellness"
+  },
+  {
+    "number": 19,
+    "slug": "global-news",
+    "name": "Global News",
+    "icon": "📰",
+    "description": "Global News Morning, national headlines, investigative reports, and 24/7 Canadian regional coverage.",
+    "category": "News"
+  }
+]

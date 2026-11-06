@@ -1,0 +1,27 @@
+{
+  "product": "Beyond TV",
+  "version": "1.0",
+  "build": 2001,
+  "released": "2026-09-26",
+  "web": {
+    "version": "1.1.1",
+    "build": 2002,
+    "released": "2026-09-29",
+    "status": "available",
+    "price": "free"
+  },
+  "ios": {
+    "status": "private_ad_hoc",
+    "trial_days": 365
+  },
+  "android": {
+    "status": "coming_soon"
+  },
+  "membership": {
+    "currency": "USD",
+    "weekly": 1.49,
+    "monthly": 4.99,
+    "yearly": 39.99,
+    "payment_required_for_trial": false
+  }
+}
