@@ -1,0 +1,40 @@
+name: StartCPDeployer
+options:
+  bundleIdPrefix: technology.co.beyondimagination
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: FK9QM3VUNH
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 1.0.0
+    VERSIONING_SYSTEM: "apple-generic"
+    SWIFT_VERSION: "5.0"
+    SWIFT_ENABLE_EXPLICIT_MODULES: NO
+    GENERATE_INFOPLIST_FILE: YES
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
+    ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
+targets:
+  StartCPDeployer:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.startcpdeployer
+        PRODUCT_MODULE_NAME: StartCPDeployer
+        PRODUCT_NAME: StartCPDeployer
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
+        SWIFT_ENABLE_EXPLICIT_MODULES: NO
+    scheme: {}
