@@ -85,8 +85,10 @@ if ($action === 'execute' || $action === 'run' || $action === 'sync') {
     }
 
     $finalStatus = beyond_deployment_public_status(beyond_deployment_status());
+    $isSuccess = ($finalStatus['result'] === 'success') || ($exitCode === 0);
     echo json_encode([
-        'ok' => ($finalStatus['result'] === 'success') || ($exitCode === 0),
+        'ok' => $isSuccess,
+        'message' => $isSuccess ? 'Deployment completed successfully.' : ('Deployment exited with code ' . $exitCode),
         'worker_output' => $output,
         'exit_code' => $exitCode,
         'status' => $finalStatus,

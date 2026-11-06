@@ -4,7 +4,6 @@ import UIKit
 
 struct DeployView: View {
     @StateObject private var viewModel = DeployViewModel()
-    @State private var isAnimatingLogo = false
 
     var body: some View {
         NavigationView {
@@ -64,22 +63,18 @@ struct DeployView: View {
                             viewModel.triggerDeploy(instant: true)
                         } label: {
                             ZStack {
-                                // Pulsing ambient halo when running or queuing
-                                if viewModel.isPolling {
-                                    Circle()
-                                        .stroke(Color.cyan.opacity(0.4), lineWidth: 4)
-                                        .frame(width: 250, height: 250)
-                                        .scaleEffect(isAnimatingLogo ? 1.08 : 0.94)
-                                        .opacity(isAnimatingLogo ? 0.8 : 0.2)
-                                        .animation(Animation.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: isAnimatingLogo)
+                                // Pulsing ambient halo and continuous spinning ring when running or queuing
+                                if viewModel.isLoading {
+                                    DeployPulsingHalo()
+                                    DeploySpinningRing()
                                 }
 
                                 Circle()
                                     .fill(
                                         LinearGradient(
-                                            gradient: Gradient(colors: viewModel.isPolling ? [
-                                                Color(red: 0.1, green: 0.4, blue: 0.8),
-                                                Color(red: 0.3, green: 0.8, blue: 0.9)
+                                            gradient: Gradient(colors: viewModel.isLoading ? [
+                                                Color(red: 0.08, green: 0.32, blue: 0.72),
+                                                Color(red: 0.18, green: 0.75, blue: 0.88)
                                             ] : [
                                                 Color(red: 0.42, green: 0.22, blue: 0.98),
                                                 Color(red: 0.88, green: 0.27, blue: 0.65)
@@ -89,33 +84,45 @@ struct DeployView: View {
                                         )
                                     )
                                     .frame(width: 220, height: 220)
-                                    .shadow(color: (viewModel.isPolling ? Color.cyan : Color.purple).opacity(0.6), radius: 25, x: 0, y: 10)
+                                    .shadow(color: (viewModel.isLoading ? Color.cyan : Color.purple).opacity(0.6), radius: 25, x: 0, y: 10)
 
-                                VStack(spacing: 10) {
-                                    Image(systemName: viewModel.isPolling ? "arrow.triangle.2.circlepath" : "arrow.up.circle.fill")
-                                        .font(.system(size: 64, weight: .bold))
-                                        .foregroundColor(.white)
-                                        .rotationEffect(.degrees(viewModel.isPolling && isAnimatingLogo ? 360 : 0))
-                                        .animation(viewModel.isPolling ? Animation.linear(duration: 1.8).repeatForever(autoreverses: false) : .default, value: isAnimatingLogo)
+                                VStack(spacing: 12) {
+                                    if viewModel.isLoading {
+                                        ProgressView()
+                                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                            .scaleEffect(2.2)
+                                            .frame(height: 54)
+                                    } else {
+                                        Image(systemName: "arrow.up.circle.fill")
+                                            .font(.system(size: 64, weight: .bold))
+                                            .foregroundColor(.white)
+                                            .frame(height: 54)
+                                    }
 
-                                    Text(viewModel.isPolling ? "DEPLOYING..." : "DEPLOY NOW")
+                                    Text(viewModel.isLoading ? "DEPLOYING..." : "DEPLOY NOW")
                                         .font(.system(size: 20, weight: .black, design: .rounded))
                                         .foregroundColor(.white)
                                         .tracking(1.2)
                                 }
                             }
                         }
-                        .disabled(viewModel.isPolling)
-                        .onAppear {
-                            isAnimatingLogo = true
-                        }
+                        .disabled(viewModel.isLoading)
 
-                        // Status Message
-                        Text(viewModel.lastMessage)
-                            .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundColor(viewModel.isPolling ? Color.cyan : Color.purple.opacity(0.9))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal)
+                        // Status Message with inline spinner and full text wrap
+                        HStack(spacing: 8) {
+                            if viewModel.isLoading {
+                                ProgressView()
+                                    .progressViewStyle(CircularProgressViewStyle(tint: .cyan))
+                                    .scaleEffect(0.85)
+                            }
+
+                            Text(viewModel.lastMessage)
+                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .foregroundColor(viewModel.isLoading ? Color.cyan : Color.purple.opacity(0.9))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.horizontal)
                     }
                     .padding(.vertical, 10)
 
@@ -217,3 +224,46 @@ struct SettingsView: View {
         }
     }
 }
+
+struct DeploySpinningRing: View {
+    @State private var isRotating = false
+
+    var body: some View {
+        Circle()
+            .trim(from: 0.08, to: 0.85)
+            .stroke(
+                AngularGradient(
+                    gradient: Gradient(colors: [
+                        Color(red: 0.27, green: 0.91, blue: 1.0),
+                        Color(red: 0.66, green: 0.51, blue: 1.0),
+                        Color(red: 0.27, green: 0.91, blue: 1.0)
+                    ]),
+                    center: .center
+                ),
+                style: StrokeStyle(lineWidth: 6, lineCap: .round)
+            )
+            .frame(width: 246, height: 246)
+            .rotationEffect(.degrees(isRotating ? 360 : 0))
+            .animation(Animation.linear(duration: 1.1).repeatForever(autoreverses: false), value: isRotating)
+            .onAppear {
+                isRotating = true
+            }
+    }
+}
+
+struct DeployPulsingHalo: View {
+    @State private var isPulsing = false
+
+    var body: some View {
+        Circle()
+            .stroke(Color.cyan.opacity(0.4), lineWidth: 4)
+            .frame(width: 262, height: 262)
+            .scaleEffect(isPulsing ? 1.08 : 0.94)
+            .opacity(isPulsing ? 0.85 : 0.2)
+            .animation(Animation.easeInOut(duration: 1.0).repeatForever(autoreverses: true), value: isPulsing)
+            .onAppear {
+                isPulsing = true
+            }
+    }
+}
+

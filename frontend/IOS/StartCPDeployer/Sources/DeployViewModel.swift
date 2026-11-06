@@ -34,8 +34,16 @@ struct DeploymentStatusResponse: Codable {
 
 struct DeployApiResponse: Codable {
     let ok: Bool
-    let message: String
+    let message: String?
+    let workerOutput: String?
+    let exitCode: Int?
     let status: DeploymentStatusResponse?
+
+    enum CodingKeys: String, CodingKey {
+        case ok, message, status
+        case workerOutput = "worker_output"
+        case exitCode = "exit_code"
+    }
 }
 
 @MainActor
@@ -48,6 +56,15 @@ final class DeployViewModel: ObservableObject {
     @Published var logOutput: String = "Console output will appear here after deployment..."
     @Published var isPolling: Bool = false
     @Published var showingSettings: Bool = false
+
+    var isLoading: Bool {
+        switch state {
+        case .queuing, .running:
+            return true
+        case .idle, .success, .failed:
+            return isPolling
+        }
+    }
 
     private var timer: AnyCancellable?
 
@@ -67,10 +84,12 @@ final class DeployViewModel: ObservableObject {
         impact.impactOccurred()
 
         state = .queuing
+        isPolling = true
         lastMessage = instant ? "Executing instant deployment on StartCP server..." : "Queuing deployment on StartCP server..."
 
         guard let baseUrl = URL(string: serverUrl) else {
             state = .failed("Invalid Server URL")
+            isPolling = false
             return
         }
 
@@ -91,11 +110,13 @@ final class DeployViewModel: ObservableObject {
                 if let error = error {
                     self.state = .failed(error.localizedDescription)
                     self.lastMessage = "Network error: \(error.localizedDescription)"
+                    self.stopPolling()
                     return
                 }
 
                 guard let data = data else {
                     self.state = .failed("No response received from server")
+                    self.stopPolling()
                     return
                 }
 
@@ -103,16 +124,19 @@ final class DeployViewModel: ObservableObject {
                     let apiResp = try JSONDecoder().decode(DeployApiResponse.self, from: data)
                     if apiResp.ok {
                         self.state = .running
-                        self.lastMessage = apiResp.message
+                        self.lastMessage = apiResp.message ?? "Deployment running..."
                         self.updateStatusUI(apiResp.status)
                         self.startPolling()
                     } else {
-                        self.state = .failed(apiResp.message)
-                        self.lastMessage = apiResp.message
+                        let msg = apiResp.message ?? "Deployment failed."
+                        self.state = .failed(msg)
+                        self.lastMessage = msg
+                        self.stopPolling()
                     }
                 } catch {
                     self.state = .failed("Invalid server response format")
                     self.lastMessage = "Failed to parse API JSON"
+                    self.stopPolling()
                 }
             }
         }.resume()
