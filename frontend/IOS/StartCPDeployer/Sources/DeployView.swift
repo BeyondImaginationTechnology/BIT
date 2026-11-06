@@ -61,13 +61,26 @@ struct DeployView: View {
                     // Main 1-Click Deploy Button
                     VStack(spacing: 16) {
                         Button {
-                            viewModel.triggerDeploy()
+                            viewModel.triggerDeploy(instant: true)
                         } label: {
                             ZStack {
+                                // Pulsing ambient halo when running or queuing
+                                if viewModel.isPolling {
+                                    Circle()
+                                        .stroke(Color.cyan.opacity(0.4), lineWidth: 4)
+                                        .frame(width: 250, height: 250)
+                                        .scaleEffect(isAnimatingLogo ? 1.08 : 0.94)
+                                        .opacity(isAnimatingLogo ? 0.8 : 0.2)
+                                        .animation(Animation.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: isAnimatingLogo)
+                                }
+
                                 Circle()
                                     .fill(
                                         LinearGradient(
-                                            gradient: Gradient(colors: [
+                                            gradient: Gradient(colors: viewModel.isPolling ? [
+                                                Color(red: 0.1, green: 0.4, blue: 0.8),
+                                                Color(red: 0.3, green: 0.8, blue: 0.9)
+                                            ] : [
                                                 Color(red: 0.42, green: 0.22, blue: 0.98),
                                                 Color(red: 0.88, green: 0.27, blue: 0.65)
                                             ]),
@@ -76,14 +89,16 @@ struct DeployView: View {
                                         )
                                     )
                                     .frame(width: 220, height: 220)
-                                    .shadow(color: Color.purple.opacity(0.6), radius: 25, x: 0, y: 10)
+                                    .shadow(color: (viewModel.isPolling ? Color.cyan : Color.purple).opacity(0.6), radius: 25, x: 0, y: 10)
 
                                 VStack(spacing: 10) {
-                                    Image(systemName: "arrow.up.circle.fill")
+                                    Image(systemName: viewModel.isPolling ? "arrow.triangle.2.circlepath" : "arrow.up.circle.fill")
                                         .font(.system(size: 64, weight: .bold))
                                         .foregroundColor(.white)
+                                        .rotationEffect(.degrees(viewModel.isPolling && isAnimatingLogo ? 360 : 0))
+                                        .animation(viewModel.isPolling ? Animation.linear(duration: 1.8).repeatForever(autoreverses: false) : .default, value: isAnimatingLogo)
 
-                                    Text("DEPLOY NOW")
+                                    Text(viewModel.isPolling ? "DEPLOYING..." : "DEPLOY NOW")
                                         .font(.system(size: 20, weight: .black, design: .rounded))
                                         .foregroundColor(.white)
                                         .tracking(1.2)
@@ -91,12 +106,14 @@ struct DeployView: View {
                             }
                         }
                         .disabled(viewModel.isPolling)
-                        .opacity(viewModel.isPolling ? 0.7 : 1.0)
+                        .onAppear {
+                            isAnimatingLogo = true
+                        }
 
                         // Status Message
                         Text(viewModel.lastMessage)
                             .font(.system(size: 14, weight: .bold, design: .rounded))
-                            .foregroundColor(Color.purple.opacity(0.9))
+                            .foregroundColor(viewModel.isPolling ? Color.cyan : Color.purple.opacity(0.9))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal)
                     }

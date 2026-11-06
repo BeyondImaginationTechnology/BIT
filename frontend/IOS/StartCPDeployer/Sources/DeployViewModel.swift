@@ -53,6 +53,7 @@ final class DeployViewModel: ObservableObject {
 
     init() {
         saveSettings()
+        fetchStatus()
     }
 
     func saveSettings() {
@@ -60,23 +61,29 @@ final class DeployViewModel: ObservableObject {
         UserDefaults.standard.set(deployToken, forKey: "startcp_deploy_token")
     }
 
-    func triggerDeploy() {
+    func triggerDeploy(instant: Bool = false) {
         saveSettings()
         let impact = UIImpactFeedbackGenerator(style: .heavy)
         impact.impactOccurred()
 
         state = .queuing
-        lastMessage = "Queuing deployment on StartCP server..."
+        lastMessage = instant ? "Executing instant deployment on StartCP server..." : "Queuing deployment on StartCP server..."
 
-        guard let url = URL(string: serverUrl) else {
+        guard let baseUrl = URL(string: serverUrl) else {
             state = .failed("Invalid Server URL")
             return
         }
 
+        var components = URLComponents(url: baseUrl, resolvingAgainstBaseURL: false)
+        if instant {
+            components?.queryItems = [URLQueryItem(name: "action", value: "execute")]
+        }
+        guard let url = components?.url else { return }
+
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue(deployToken, forHTTPHeaderField: "X-Deploy-Token")
-        request.timeoutInterval = 15.0
+        request.timeoutInterval = instant ? 120.0 : 20.0
 
         URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
             Task { @MainActor [weak self] in
@@ -111,6 +118,27 @@ final class DeployViewModel: ObservableObject {
         }.resume()
     }
 
+    func clearQueue() {
+        guard let baseUrl = URL(string: serverUrl) else { return }
+        var components = URLComponents(url: baseUrl, resolvingAgainstBaseURL: false)
+        components?.queryItems = [URLQueryItem(name: "action", value: "clean")]
+        guard let url = components?.url else { return }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue(deployToken, forHTTPHeaderField: "X-Deploy-Token")
+
+        URLSession.shared.dataTask(with: request) { [weak self] data, _, _ in
+            Task { @MainActor [weak self] in
+                guard let self = self, let data = data else { return }
+                if let apiResp = try? JSONDecoder().decode(DeployApiResponse.self, from: data) {
+                    self.lastMessage = apiResp.message
+                    self.updateStatusUI(apiResp.status)
+                }
+            }
+        }.resume()
+    }
+
     func fetchStatus() {
         guard let baseUrl = URL(string: serverUrl) else { return }
         var components = URLComponents(url: baseUrl, resolvingAgainstBaseURL: false)
@@ -121,12 +149,13 @@ final class DeployViewModel: ObservableObject {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue(deployToken, forHTTPHeaderField: "X-Deploy-Token")
+        request.timeoutInterval = 10.0
 
         URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
             Task { @MainActor [weak self] in
                 guard let self = self, let data = data else { return }
-                if let statusWrapper = try? JSONDecoder().decode([String: DeploymentStatusResponse].self, from: data),
-                   let status = statusWrapper["status"] {
+                if let apiResp = try? JSONDecoder().decode(DeployApiResponse.self, from: data),
+                   let status = apiResp.status {
                     self.updateStatusUI(status)
                 }
             }
@@ -157,6 +186,9 @@ final class DeployViewModel: ObservableObject {
             self.lastMessage = status.message ?? "Deployment failed"
             self.stopPolling()
             UINotificationFeedbackGenerator().notificationOccurred(.error)
+        } else if result == "running" {
+            self.state = .running
+            self.lastMessage = status.message ?? "Deploy worker running..."
         }
     }
 
