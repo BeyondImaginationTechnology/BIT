@@ -1,0 +1,415 @@
+import Foundation
+
+enum AppTheme: String, CaseIterable, Identifiable, Codable {
+    case classic
+    case ocean
+    case sunrise
+    case garden
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .classic: "Classic"
+        case .ocean: "Ocean"
+        case .sunrise: "Sunrise"
+        case .garden: "Garden"
+        }
+    }
+}
+
+struct TodayResponse: Decodable {
+    let ok: Bool
+    let date: String
+    let lesson: FrenchLesson
+}
+
+struct FrenchLesson: Codable, Identifiable, Hashable {
+    let id: Int
+    let date: String?
+    let english: String
+    let french: String
+    let frenchPronunciation: String
+    let patois: String
+    let kreyol: String
+    let spanish: String
+    let meaning: String
+    let cultureNote: String
+    let challenge: String
+    let answer: String
+    let audioUrl: String?
+    let audioUrls: [String: String]?
+
+    var audioResourceName: String {
+        english
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            .lowercased()
+            .replacingOccurrences(of: "[^a-z0-9]+", with: "-", options: .regularExpression)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, date, english, french, patois, kreyol, spanish, meaning, challenge, answer
+        case frenchPronunciation = "french_pronunciation"
+        case cultureNote = "culture_note"
+        case audioUrl = "audio_url"
+        case audioUrls = "audio_urls"
+    }
+
+    static let fallback = FrenchLesson(
+        id: 1, date: nil, english: "Keep going.", french: "Continue.",
+        frenchPronunciation: "Kohn-tee-new", patois: "Keep on gwaan.",
+        kreyol: "Kontinye.", spanish: "Sigue adelante.",
+        meaning: "A way to encourage someone to continue.",
+        cultureNote: "In French culture, encouragement is often pragmatic: 'Bon courage !' is wished before any test, commute, or task. 'Continue !' is warm praise given by mentors and coaches.",
+        challenge: "How would you say “Keep going.” in French?", answer: "Continue.",
+        audioUrl: nil, audioUrls: nil
+    )
+
+    func text(for language: DictionaryAudioLanguage) -> String {
+        switch language {
+        case .french: french
+        case .spanish: spanish
+        case .kreyol: kreyol
+        case .patois: patois
+        }
+    }
+
+    func remoteAudioPath(for language: DictionaryAudioLanguage) -> String? {
+        if let value = audioUrls?[language.locale], !value.isEmpty { return value }
+        return language == .french ? audioUrl : nil
+    }
+}
+
+struct DictionaryWord: Codable, Identifiable, Hashable {
+    var id: String { english + french }
+    let english: String
+    let french: String
+    let pronunciation: String
+    let spanish: String
+    let kreyol: String
+    let patois: String
+    let type: String
+
+    var audioResourceName: String {
+        english
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            .lowercased()
+            .replacingOccurrences(of: "[^a-z0-9]+", with: "-", options: .regularExpression)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+    }
+
+    func text(for language: DictionaryAudioLanguage) -> String {
+        switch language {
+        case .french: french
+        case .spanish: spanish
+        case .kreyol: kreyol
+        case .patois: patois
+        }
+    }
+
+    static let fallback: [DictionaryWord] = [
+        DictionaryWord(english: "hello", french: "bonjour", pronunciation: "bohn-zhoor", spanish: "hola", kreyol: "bonjou", patois: "wah gwaan", type: "greeting"),
+        DictionaryWord(english: "good morning", french: "bonjour", pronunciation: "bohn-zhoor", spanish: "buenos días", kreyol: "bonjou", patois: "mawnin", type: "greeting"),
+        DictionaryWord(english: "good evening", french: "bonsoir", pronunciation: "bohn-swahr", spanish: "buenas tardes", kreyol: "bonswa", patois: "good evening", type: "greeting"),
+        DictionaryWord(english: "goodbye", french: "au revoir", pronunciation: "oh ruh-vwahr", spanish: "adiós", kreyol: "orevwa", patois: "likkle more", type: "greeting"),
+        DictionaryWord(english: "please", french: "s'il vous plaît", pronunciation: "seel voo pleh", spanish: "por favor", kreyol: "tanpri", patois: "beg yuh", type: "courtesy"),
+        DictionaryWord(english: "thank you", french: "merci", pronunciation: "mehr-see", spanish: "gracias", kreyol: "mèsi", patois: "tanks", type: "courtesy"),
+        DictionaryWord(english: "thank you very much", french: "merci beaucoup", pronunciation: "mehr-see boh-koo", spanish: "muchas gracias", kreyol: "mèsi anpil", patois: "nuff thanks", type: "courtesy"),
+        DictionaryWord(english: "you're welcome", french: "de rien", pronunciation: "duh ryehn", spanish: "de nada", kreyol: "pa gen pwoblèm", patois: "no problem", type: "courtesy"),
+        DictionaryWord(english: "yes", french: "oui", pronunciation: "wee", spanish: "sí", kreyol: "wi", patois: "yeah man", type: "conversation"),
+        DictionaryWord(english: "no", french: "non", pronunciation: "nohn", spanish: "no", kreyol: "non", patois: "no", type: "conversation"),
+        DictionaryWord(english: "how are you?", french: "comment allez-vous ?", pronunciation: "koh-mahn tah-lay voo", spanish: "¿cómo está?", kreyol: "kòman ou ye?", patois: "how yuh doin?", type: "conversation"),
+        DictionaryWord(english: "I am fine", french: "je vais bien", pronunciation: "zhuh vay byehn", spanish: "estoy bien", kreyol: "mwen byen", patois: "mi deh yah", type: "conversation"),
+        DictionaryWord(english: "excuse me", french: "excusez-moi", pronunciation: "ehk-skew-zay mwah", spanish: "disculpe", kreyol: "eskize m", patois: "excuse mi", type: "courtesy"),
+        DictionaryWord(english: "sorry", french: "pardon", pronunciation: "pahr-dohn", spanish: "perdón", kreyol: "padon", patois: "sorry", type: "courtesy"),
+        DictionaryWord(english: "where is the hotel?", french: "où est l'hôtel ?", pronunciation: "oo ay loh-tehl", spanish: "¿dónde está el hotel?", kreyol: "kote otèl la ye?", patois: "weh di hotel deh?", type: "travel"),
+        DictionaryWord(english: "where is the station?", french: "où est la gare ?", pronunciation: "oo ay lah gahr", spanish: "¿dónde está la estación?", kreyol: "kote estasyon an ye?", patois: "weh di station deh?", type: "travel"),
+        DictionaryWord(english: "water", french: "eau", pronunciation: "oh", spanish: "agua", kreyol: "dlo", patois: "wata", type: "food"),
+        DictionaryWord(english: "bread", french: "pain", pronunciation: "pahn", spanish: "pan", kreyol: "pen", patois: "bread", type: "food"),
+        DictionaryWord(english: "coffee", french: "café", pronunciation: "kah-fay", spanish: "café", kreyol: "kafe", patois: "coffee", type: "food"),
+        DictionaryWord(english: "the bill, please", french: "l'addition, s'il vous plaît", pronunciation: "lah-dee-syohn seel voo pleh", spanish: "la cuenta, por favor", kreyol: "admisyon an, tanpri", patois: "di bill, please", type: "food"),
+        DictionaryWord(english: "one", french: "un", pronunciation: "uhn", spanish: "uno", kreyol: "youn", patois: "one", type: "numbers"),
+        DictionaryWord(english: "two", french: "deux", pronunciation: "duh", spanish: "dos", kreyol: "de", patois: "two", type: "numbers"),
+        DictionaryWord(english: "three", french: "trois", pronunciation: "trwah", spanish: "tres", kreyol: "twa", patois: "three", type: "numbers"),
+        DictionaryWord(english: "four", french: "quatre", pronunciation: "kahtr", spanish: "cuatro", kreyol: "kat", patois: "four", type: "numbers"),
+        DictionaryWord(english: "five", french: "cinq", pronunciation: "sank", spanish: "cinco", kreyol: "senk", patois: "five", type: "numbers")
+    ]
+}
+
+enum DictionaryAudioLanguage: Equatable {
+    case french
+    case spanish
+    case kreyol
+    case patois
+
+    var locale: String {
+        switch self {
+        case .french: "fr-FR"
+        case .spanish: "es-ES"
+        case .kreyol: "ht-HT"
+        case .patois: "en-JM"
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .french: "French"
+        case .spanish: "Spanish"
+        case .kreyol: "Kreyòl"
+        case .patois: "Patois"
+        }
+    }
+
+    /// These locales temporarily use live providers for personal testing:
+    /// ElevenLabs for Kreyòl and Patois. Spanish lessons use prerecorded tracks.
+    /// Retired Jenny recordings must not override them.
+    var usesLiveProviderDemoVoice: Bool {
+        self == .kreyol || self == .patois
+    }
+}
+
+struct AcademyCatalog: Codable {
+    let ageGroups: [AgeGroup]
+    let modules: [AcademyModule]
+
+    enum CodingKeys: String, CodingKey {
+        case ageGroups = "age_groups"
+        case modules
+    }
+
+    static let fallback = AcademyCatalog(
+        ageGroups: [
+            AgeGroup(slug: "kids", title: "Kids", ages: "6-9", icon: "palette", guidance: "Learn through short role-play, drawing, matching, and speaking aloud.")
+        ],
+        modules: [
+            AcademyModule(
+                slug: "greetings",
+                title: "Greetings",
+                icon: "hand.wave.fill",
+                isFree: true,
+                description: "Meet people, introduce yourself, and close conversations with confidence.",
+                lessons: [
+                    AcademyLesson(
+                        title: "Hello and Goodbye",
+                        english: "Hello!",
+                        french: "Bonjour !",
+                        pronunciation: "bohn-zhoor",
+                        teaching: "Use bonjour during the day with friends, teachers, coworkers, and new people.",
+                        practice: "Greet three imaginary people with a smile and say bonjour clearly.",
+                        culture: "A greeting is expected when entering many shops and small businesses in French-speaking places."
+                    )
+                ]
+            )
+        ]
+    )
+}
+
+struct AgeGroup: Codable, Identifiable, Hashable {
+    var id: String { slug }
+    let slug: String
+    let title: String
+    let ages: String
+    let icon: String
+    let guidance: String
+}
+
+struct AcademyModule: Codable, Identifiable, Hashable {
+    var id: String { slug }
+    let slug: String
+    let title: String
+    let icon: String
+    let isFree: Bool
+    let description: String
+    let lessons: [AcademyLesson]
+
+    enum CodingKeys: String, CodingKey {
+        case slug, title, icon, description, lessons
+        case isFree = "free"
+    }
+}
+
+struct AcademyLesson: Codable, Identifiable, Hashable {
+    var id: String { title + french }
+    let title: String
+    let english: String
+    let french: String
+    let pronunciation: String
+    let spanish: String?
+    let kreyol: String?
+    let patois: String?
+    let teaching: String
+    let practice: String
+    let culture: String
+
+    enum CodingKeys: String, CodingKey {
+        case title, english, french, pronunciation, spanish, kreyol, patois, teaching, practice, culture
+    }
+
+    init(
+        title: String,
+        english: String,
+        french: String,
+        pronunciation: String,
+        spanish: String? = nil,
+        kreyol: String? = nil,
+        patois: String? = nil,
+        teaching: String,
+        practice: String,
+        culture: String
+    ) {
+        self.title = title
+        self.english = english
+        self.french = french
+        self.pronunciation = pronunciation
+        self.spanish = spanish
+        self.kreyol = kreyol
+        self.patois = patois
+        self.teaching = teaching
+        self.practice = practice
+        self.culture = culture
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        title = try container.decode(String.self, forKey: .title)
+        english = try container.decode(String.self, forKey: .english)
+        french = try container.decode(String.self, forKey: .french)
+        pronunciation = try container.decode(String.self, forKey: .pronunciation)
+        spanish = try container.decodeIfPresent(String.self, forKey: .spanish)
+        kreyol = try container.decodeIfPresent(String.self, forKey: .kreyol)
+        patois = try container.decodeIfPresent(String.self, forKey: .patois)
+        teaching = try container.decode(String.self, forKey: .teaching)
+        practice = try container.decode(String.self, forKey: .practice)
+        culture = try container.decode(String.self, forKey: .culture)
+    }
+
+    var beyondPhrase: BeyondPhrase {
+        BeyondPhrase(
+            french: french,
+            pronunciation: pronunciation,
+            spanish: spanish ?? Self.translationMap[english]?.spanish ?? "",
+            kreyol: kreyol ?? Self.translationMap[english]?.kreyol ?? "",
+            patois: patois ?? Self.translationMap[english]?.patois ?? ""
+        )
+    }
+}
+
+extension AcademyLesson {
+    static let translationMap: [String: (spanish: String, kreyol: String, patois: String)] = [
+        "Hello!": ("Hola!", "Bonjou!", "Wah gwaan!"),
+        "My name is Alex.": ("Me llamo Alex.", "Mwen rele Alex.", "Mi name Alex."),
+        "How are you?": ("Como estas?", "Kijan ou ye?", "How yuh duh?"),
+        "I am well, thank you.": ("Estoy bien, gracias.", "Mwen byen, mesi.", "Mi good, thanks."),
+        "Please. Thank you.": ("Por favor. Gracias.", "Souple. Mesi.", "Please. Tanks."),
+        "Excuse me.": ("Disculpe.", "Eskize mwen.", "Excuse mi."),
+        "Nice to meet you.": ("Mucho gusto.", "Mwen kontan rankontre ou.", "Nice fi meet yuh."),
+        "Where are you from?": ("De donde eres?", "Ki kote ou soti?", "Weh yuh come from?"),
+        "I come from Canada.": ("Vengo de Canada.", "Mwen soti Kanada.", "Mi come from Canada."),
+        "See you soon.": ("Hasta pronto.", "A pita.", "See yuh soon."),
+        "I would like some water.": ("Quisiera agua.", "Mwen ta renmen dlo.", "Mi would like some water."),
+        "A baguette, please.": ("Una baguette, por favor.", "Yon baget, souple.", "One baguette, please."),
+        "May I see the menu?": ("Puedo ver el menu?", "Eske mwen ka we meni an?", "Can mi see the menu?"),
+        "I like apples.": ("Me gustan las manzanas.", "Mwen renmen pom.", "Mi like apples."),
+        "I do not like onions.": ("No me gustan las cebollas.", "Mwen pa renmen zonyon.", "Mi nuh like onions."),
+        "I am hungry.": ("Tengo hambre.", "Mwen grangou.", "Mi hungry."),
+        "I am having breakfast.": ("Estoy desayunando.", "M ap pran dejene.", "Mi eating breakfast."),
+        "How much does this cost?": ("Cuanto cuesta esto?", "Konbyen sa koute?", "How much dis cost?"),
+        "It is delicious!": ("Esta delicioso!", "Li bon anpil!", "It taste good!"),
+        "The bill, please.": ("La cuenta, por favor.", "Bodwo a, souple.", "The bill, please."),
+        "Where is the bus stop?": ("Donde esta la parada de autobus?", "Ki kote estasyon otobis la ye?", "Weh di bus stop deh?"),
+        "A ticket to Paris, please.": ("Un boleto a Paris, por favor.", "Yon biye pou Pari, souple.", "One ticket to Paris, please."),
+        "I take the metro.": ("Tomo el metro.", "Mwen pran metro a.", "Mi take di metro."),
+        "Call a taxi, please.": ("Llame un taxi, por favor.", "Rele yon taksi, souple.", "Call a taxi, please."),
+        "How do I get to the station?": ("Como llego a la estacion?", "Kijan pou mwen rive nan estasyon an?", "How mi get to di station?"),
+        "Where is the airport?": ("Donde esta el aeropuerto?", "Ki kote ayewopo a ye?", "Weh di airport deh?"),
+        "Here is my passport.": ("Aqui esta mi pasaporte.", "Men paspo mwen.", "Here is mi passport."),
+        "I have a reservation.": ("Tengo una reserva.", "Mwen gen yon rezervasyon.", "Mi have a reservation."),
+        "What time does the train leave?": ("A que hora sale el tren?", "A kile tren an pati?", "What time di train leave?"),
+        "We have arrived.": ("Hemos llegado.", "Nou rive.", "Wi reach."),
+        "Let us go to the beach.": ("Vamos a la playa.", "Ann ale nan plaj la.", "Mek wi go beach."),
+        "The ocean is beautiful.": ("El oceano es hermoso.", "Oseyan an bel.", "Di ocean beautiful."),
+        "I know how to swim.": ("Se nadar.", "Mwen konn naje.", "Mi can swim."),
+        "The waves are strong.": ("Las olas son fuertes.", "Vag yo fo.", "Di waves strong."),
+        "We board the boat.": ("Subimos al barco.", "Nou monte bato a.", "Wi board di boat."),
+        "Put on your life jacket.": ("Ponte el chaleco salvavidas.", "Mete jil sovtaj ou.", "Put on yuh life jacket."),
+        "What is the weather like?": ("Como esta el clima?", "Ki jan tan an ye?", "How di weather stay?"),
+        "I collect seashells.": ("Recojo conchas marinas.", "Mwen ranmase kokiyaj.", "Mi collect seashells."),
+        "Look at the fish!": ("Mira los peces!", "Gade pwason yo!", "Look pon di fish dem!"),
+        "Let us protect the ocean.": ("Protejamos el oceano.", "Ann pwoteje oseyan an.", "Mek wi protect di ocean."),
+        "I play soccer.": ("Juego futbol.", "Mwen jwe foutbol.", "Mi play football."),
+        "Let us watch the match.": ("Veamos el partido.", "Ann gade match la.", "Mek wi watch di match."),
+        "This is my team.": ("Este es mi equipo.", "Sa a se ekip mwen.", "Dis a mi team."),
+        "What is the score?": ("Cual es el marcador?", "Ki sko a?", "What di score?"),
+        "We won!": ("Ganamos!", "Nou genyen!", "Wi win!"),
+        "I am training today.": ("Estoy entrenando hoy.", "M ap antrene jodi a.", "Mi training today."),
+        "I run fast.": ("Corro rapido.", "Mwen kouri vit.", "Mi run fast."),
+        "I go swimming.": ("Voy a nadar.", "Mwen al naje.", "Mi go swimming."),
+        "Well played!": ("Bien jugado!", "Byen jwe!", "Well played!"),
+        "I am ready to play.": ("Estoy listo para jugar.", "Mwen pare pou jwe.", "Mi ready fi play.")
+    ]
+}
+
+struct BeyondPhrase: Hashable {
+    let french: String
+    let pronunciation: String
+    let spanish: String
+    let kreyol: String
+    let patois: String
+}
+
+struct AcademyLessonExperience: Hashable {
+    let teaching: String
+    let practice: String
+    let checkPrompt: String
+    let supportLine: String
+}
+
+extension AcademyLesson {
+    func experience(for ageGroup: AgeGroup) -> AcademyLessonExperience {
+        switch ageGroup.slug {
+        case "preschool":
+            return AcademyLessonExperience(
+                teaching: "Grown-up helper: say \(french), clap the beats, then let your learner echo only the first word.",
+                practice: "Point, smile, and repeat the phrase three times with a gesture.",
+                checkPrompt: "Say or type one phrase you remember.",
+                supportLine: "Tiny repetitions count. Keep it playful and short."
+            )
+        case "kids":
+            return AcademyLessonExperience(
+                teaching: "\(teaching) Listen once in French, then compare it with the guides' Spanish, Kreyòl, and Patois bridges.",
+                practice: "\(practice) Then say the French phrase aloud.",
+                checkPrompt: "Type the French phrase for: \(english)",
+                supportLine: "Try it like a mini role-play."
+            )
+        case "preteen":
+            return AcademyLessonExperience(
+                teaching: "\(teaching) Use the guides' familiar expressions to notice what changes in French.",
+                practice: "\(practice) Then say the French phrase from memory.",
+                checkPrompt: "Type the complete French phrase from memory.",
+                supportLine: "Look for patterns, not just translation."
+            )
+        case "teen":
+            return AcademyLessonExperience(
+                teaching: "\(teaching) Practice it in French and use the guides' cultural context to understand its tone.",
+                practice: "\(practice) Add a French follow-up sentence you might actually use.",
+                checkPrompt: "Type the French phrase you would use in conversation.",
+                supportLine: "Aim for usable conversation, not classroom perfection."
+            )
+        case "adult":
+            return AcademyLessonExperience(
+                teaching: "\(teaching) Notice French formality and how the guides explain the same situation from their cultures.",
+                practice: "\(practice) Say it once slowly, once at normal speed, and once in a real-life scenario.",
+                checkPrompt: "Type the French phrase you would use in this situation: \(english)",
+                supportLine: "Build one practical phrase you can use today."
+            )
+        default:
+            return AcademyLessonExperience(
+                teaching: teaching,
+                practice: practice,
+                checkPrompt: "Type the French phrase for: \(english)",
+                supportLine: ageGroup.guidance
+            )
+        }
+    }
+}
