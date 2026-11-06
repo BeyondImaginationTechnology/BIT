@@ -1,0 +1,5 @@
+What's New in Version 1.2.1:
+• First + Middle + Family Name Lab: preview full name combinations, monograms, and syllable cadence
+• 50 new Caribbean and Haitian names added to the library
+• Polished swipe flow and couple matching
+• Performance and stability enhancements

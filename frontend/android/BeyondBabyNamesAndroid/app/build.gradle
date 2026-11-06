@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+android { 
+    namespace 'technology.co.beyondimagination.beyondbabynames'
+    compileSdk 37
+    defaultConfig { 
+        applicationId 'technology.co.beyondimagination.beyondbabynames'
+        minSdk 26
+        targetSdk 37
+        versionCode 5
+        versionName '1.2.2' 
+    }
+    signingConfigs {
+        release {
+            def keystoreFile = file("C:/Users/Greg/.android/BeyondBabyNames_Play_Upload.jks")
+            if (keystoreFile.exists()) {
+                storeFile keystoreFile
+                storePassword "BeyondBabyNames2026!"
+                keyAlias "beyondbabynames-upload"
+                keyPassword "BeyondBabyNames2026!"
+            }
+        }
+    }
+    buildTypes { 
+        release { 
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro' 
+        } 
+    }
+    compileOptions { 
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17 
+    }
+}
