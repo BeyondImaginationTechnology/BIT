@@ -89,7 +89,8 @@ struct DeployView: View {
                                 VStack(spacing: 12) {
                                     if viewModel.isLoading {
                                         ProgressView()
-                                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                            .progressViewStyle(CircularProgressViewStyle())
+                                            .tint(.white)
                                             .scaleEffect(2.2)
                                             .frame(height: 54)
                                     } else {
@@ -112,7 +113,8 @@ struct DeployView: View {
                         HStack(spacing: 8) {
                             if viewModel.isLoading {
                                 ProgressView()
-                                    .progressViewStyle(CircularProgressViewStyle(tint: .cyan))
+                                    .progressViewStyle(CircularProgressViewStyle())
+                                    .tint(.cyan)
                                     .scaleEffect(0.85)
                             }
 
