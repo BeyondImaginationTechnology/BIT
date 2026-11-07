@@ -61,7 +61,7 @@ final class DeployViewModel: ObservableObject {
         switch state {
         case .queuing, .running:
             return true
-        case .idle, .success, .failed:
+        default:
             return isPolling
         }
     }
