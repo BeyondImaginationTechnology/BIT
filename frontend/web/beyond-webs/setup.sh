@@ -63,10 +63,27 @@ setup_binder() {
     return 1
   fi
 
-  # Ensure fstab persists binderfs
-  if ! grep -q "binder /dev/binderfs binder" /etc/fstab 2>/dev/null; then
-    echo "none /dev/binderfs binder defaults 0 0" >> /etc/fstab
-  fi
+  # Ensure binderfs persists safely via systemd service instead of /etc/fstab
+  # (fstab entry without nofail drops system into emergency mode if not ready)
+  sed -i '/binderfs/d' /etc/fstab 2>/dev/null || true
+  cat <<'SYSTEMD' > /etc/systemd/system/binderfs.service
+[Unit]
+Description=Mount Android Binderfs
+DefaultDependencies=no
+Before=sysinit.target
+ConditionPathExists=/dev
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'mkdir -p /dev/binderfs && (mountpoint -q /dev/binderfs || mount -t binder none /dev/binderfs); ln -sf /dev/binderfs/binder /dev/binder; ln -sf /dev/binderfs/hwbinder /dev/hwbinder; ln -sf /dev/binderfs/vndbinder /dev/vndbinder; chmod 666 /dev/binderfs/* /dev/binder* 2>/dev/null || true'
+
+[Install]
+WantedBy=basic.target
+SYSTEMD
+  systemctl daemon-reload 2>/dev/null || true
+  systemctl enable binderfs.service 2>/dev/null || true
+  systemctl start binderfs.service 2>/dev/null || true
   return 0
 }
 
