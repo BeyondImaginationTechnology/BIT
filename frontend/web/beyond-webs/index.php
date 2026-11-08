@@ -58,6 +58,13 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
   <meta name="theme-color" content="#c05621">
   <meta name="description" content="Configure an hourly VPS session on a machine with BIT OS installed. Choose your BIT OS flavour and session size with Beyond Webs.">
   <title>Beyond Webs - VPS session control</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Beyond Webs">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/images/default-astronaut-avatar.png">
+  <link rel="icon" type="image/png" href="/assets/images/icon-192.png">
   <link rel="stylesheet" href="assets/app.css?v=0.0.1">
   <link rel="stylesheet" href="assets/overrides.css?v=0.0.9">
 </head>
