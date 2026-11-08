@@ -51,6 +51,7 @@ function parseJsonEnv(name) {
 function imageForFlavour(flavour) {
   if (!releasedFlavours.has(flavour)) throw new Error('This BIT OS flavour is not released for VPS sessions.');
   const image = flavourImages[flavour] || (Object.keys(flavourImages).length === 0 ? legacyImage : '');
+  if (!image && flavour === 'Mobile') return hostImage;
   if (!/^projects\/[a-z0-9-]+\/global\/images\/[a-z0-9-]+$/.test(image)) {
     throw new Error(`No verified Compute Engine image is configured for ${flavour}.`);
   }
@@ -163,58 +164,105 @@ function buildStartupScript(flavour, profile) {
 set -euxo pipefail
 
 FLAVOUR="${safeFlavour}"
-if ! command -v websockify >/dev/null 2>&1 || ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
-  export DEBIAN_FRONTEND=noninteractive
-  apt-get update -qq
-  apt-get install -y -qq --no-install-recommends qemu-system-x86 novnc python3-websockify iproute2
-fi
+export DEBIAN_FRONTEND=noninteractive
 
 mkdir -p /usr/share/novnc
 if [ -n "${playerHtmlB64}" ]; then
   echo "${playerHtmlB64}" | base64 -d > /usr/share/novnc/player.html
 fi
 
-PART1=""
-PART2=""
-for _ in $(seq 1 25); do
-  if [ -b /dev/disk/by-id/google-bitos-flavour-part1 ] && [ -b /dev/disk/by-id/google-bitos-flavour-part2 ]; then
-    PART1="/dev/disk/by-id/google-bitos-flavour-part1"
-    PART2="/dev/disk/by-id/google-bitos-flavour-part2"
-    break
-  elif [ -b /dev/sdb1 ] && [ -b /dev/sdb2 ]; then
-    PART1="/dev/sdb1"
-    PART2="/dev/sdb2"
-    break
+if [ "\$FLAVOUR" = "Mobile" ]; then
+  if ! command -v phoc >/dev/null 2>&1 || ! command -v wayvnc >/dev/null 2>&1 || ! command -v websockify >/dev/null 2>&1; then
+    apt-get update -qq
+    apt-get install -y -qq --no-install-recommends curl ca-certificates gnupg lsb-release phoc phosh squeekboard wayvnc novnc python3-websockify dbus-x11 sqlite3 iproute2
   fi
-  udevadm settle 2>/dev/null || true
-  sleep 1
-done
+  if ! command -v waydroid >/dev/null 2>&1; then
+    curl -s https://repo.waydro.id | bash
+    apt-get install -y -qq waydroid
+    waydroid init -s GAPPS -f || true
+    systemctl enable --now waydroid-container || true
+  fi
+  modprobe binder_linux devices="binder,hwbinder,vndbinder" || true
+  modprobe ashmem_linux || true
 
-if [ -z "$PART1" ] || [ -z "$PART2" ]; then
-  echo "BIT OS flavour disk partitions not found" >&2
-  exit 1
-fi
+  id -u bitmobile >/dev/null 2>&1 || useradd -m -s /bin/bash -G video,render bitmobile
+  mkdir -p /run/user/1000 /etc/phosh
+  chown -R bitmobile:bitmobile /run/user/1000
+  chmod 700 /run/user/1000
 
-mkdir -p /mnt/bitos-efi
-mountpoint -q /mnt/bitos-efi || mount -o ro "$PART1" /mnt/bitos-efi
+  cat >/etc/phosh/phoc.ini <<'EOF'
+[core]
+xwayland=true
 
-ACCEL="tcg,thread=multi"
-if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
-  ACCEL="kvm"
-fi
+[output:HEADLESS-1]
+mode=540x1170@60
+scale=1
+EOF
 
-if ! pgrep -f "qemu-system-x86_64.*bitos-efi" >/dev/null 2>&1; then
-  nohup qemu-system-x86_64 \\
-    -name "BIT OS \${FLAVOUR}" \\
-    -machine q35 -accel "\$ACCEL" -cpu max -m ${ramMb} -smp ${smp} \\
-    -kernel /mnt/bitos-efi/bzImage \\
-    -append "root=/dev/vda rw rootwait console=ttyS0 quiet loglevel=3" \\
-    -drive "file=\${PART2},if=virtio,format=raw" \\
-    -device virtio-vga,xres=1280,yres=800 \\
-    -device qemu-xhci -device usb-tablet -device usb-kbd \\
-    -display none -vnc 127.0.0.1:0 -k en-us \\
-    -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \\
-    -serial file:/var/log/bitos-qemu-serial.log -monitor none >/var/log/bitos-qemu.log 2>&1 &
+  if ! pgrep -f "phoc.*phosh" >/dev/null 2>&1; then
+    su - bitmobile -c '
+      export XDG_RUNTIME_DIR=/run/user/1000
+      export WLR_BACKENDS=headless
+      export WLR_LIBINPUT_NO_DEVICES=1
+      export WLR_RENDERER=pixman
+      export WAYLAND_DISPLAY=wayland-0
+      dbus-run-session -- sh -c "
+        phoc -C /etc/phosh/phoc.ini -E phosh >/tmp/bitos-phosh.log 2>&1 &
+        sleep 2
+        wayvnc --output=HEADLESS-1 127.0.0.1 5900 >/tmp/bitos-wayvnc.log 2>&1 &
+        waydroid session start >/tmp/bitos-waydroid.log 2>&1 &
+        wait
+      "
+    ' >/var/log/bitos-mobile.log 2>&1 &
+  fi
+else
+  if ! command -v websockify >/dev/null 2>&1 || ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
+    apt-get update -qq
+    apt-get install -y -qq --no-install-recommends qemu-system-x86 novnc python3-websockify iproute2
+  fi
+
+  PART1=""
+  PART2=""
+  for _ in $(seq 1 25); do
+    if [ -b /dev/disk/by-id/google-bitos-flavour-part1 ] && [ -b /dev/disk/by-id/google-bitos-flavour-part2 ]; then
+      PART1="/dev/disk/by-id/google-bitos-flavour-part1"
+      PART2="/dev/disk/by-id/google-bitos-flavour-part2"
+      break
+    elif [ -b /dev/sdb1 ] && [ -b /dev/sdb2 ]; then
+      PART1="/dev/sdb1"
+      PART2="/dev/sdb2"
+      break
+    fi
+    udevadm settle 2>/dev/null || true
+    sleep 1
+  done
+
+  if [ -z "$PART1" ] || [ -z "$PART2" ]; then
+    echo "BIT OS flavour disk partitions not found" >&2
+    exit 1
+  fi
+
+  mkdir -p /mnt/bitos-efi
+  mountpoint -q /mnt/bitos-efi || mount -o ro "$PART1" /mnt/bitos-efi
+
+  ACCEL="tcg,thread=multi"
+  if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+    ACCEL="kvm"
+  fi
+
+  if ! pgrep -f "qemu-system-x86_64.*bitos-efi" >/dev/null 2>&1; then
+    nohup qemu-system-x86_64 \\
+      -name "BIT OS \${FLAVOUR}" \\
+      -machine q35 -accel "\$ACCEL" -cpu max -m ${ramMb} -smp ${smp} \\
+      -kernel /mnt/bitos-efi/bzImage \\
+      -append "root=/dev/vda rw rootwait console=ttyS0 quiet loglevel=3" \\
+      -drive "file=\${PART2},if=virtio,format=raw" \\
+      -device virtio-vga,xres=1280,yres=800 \\
+      -device qemu-xhci -device usb-tablet -device usb-kbd \\
+      -display none -vnc 127.0.0.1:0 -k en-us \\
+      -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \\
+      -serial file:/var/log/bitos-qemu-serial.log -monitor none >/var/log/bitos-qemu.log 2>&1 &
+  fi
 fi
 
 for _ in $(seq 1 30); do

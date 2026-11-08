@@ -444,6 +444,7 @@ try {
 
         if ((string)($_GET['action'] ?? '') === 'access-ticket') {
             $flavourVms = [
+                'Mobile'   => '10.188.0.3',
                 'Home'     => '10.188.0.3',
                 'Gaming'   => '10.188.0.3',
                 'Creator'  => '10.188.0.3',
@@ -565,6 +566,7 @@ try {
         $now = gmdate('Y-m-d H:i:s');
         $requestId = bin2hex(random_bytes(16));
         $flavourVms = [
+            'Mobile'   => '10.188.0.3',
             'Home'     => '10.188.0.3',
             'Gaming'   => '10.188.0.3',
             'Creator'  => '10.188.0.3',

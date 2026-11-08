@@ -2,6 +2,14 @@
   "version": 1,
   "flavours": [
     {
+      "id": "Mobile",
+      "version": "0.1",
+      "icon": "📱",
+      "tagline": "Touch · Android",
+      "description": "Native Mobile Linux (Wayland + Phosh) with integrated Waydroid & Google Play Store.",
+      "released": true
+    },
+    {
       "id": "Home",
       "version": "0.2",
       "icon": "⌂",

@@ -1660,11 +1660,21 @@
       });
     }
 
-    // Orientation banner
+    // Orientation banner (suppressed for native portrait Mobile OS)
     const orientBanner = document.getElementById('orientationBanner');
     const orientDismissBtn = document.getElementById('orientationDismissBtn');
+    function isMobilePortraitSession() {
+      if (/\bmobile\b/i.test(currentFlavour) || /\bmobile\b/i.test(desktopName)) return true;
+      const canvas = getScreenCanvas();
+      if (canvas && canvas.height > canvas.width) return true;
+      return false;
+    }
     function checkOrientation() {
       if (!orientBanner) return;
+      if (isMobilePortraitSession()) {
+        orientBanner.classList.remove('visible');
+        return;
+      }
       const isPortrait = window.matchMedia('(orientation: portrait)').matches && window.innerWidth <= 900;
       const isDismissed = sessionStorage.getItem('orient_dismissed') === '1';
       if (isPortrait && !isDismissed) {
