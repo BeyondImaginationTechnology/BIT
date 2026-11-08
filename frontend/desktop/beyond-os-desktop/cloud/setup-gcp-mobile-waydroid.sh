@@ -82,9 +82,10 @@ start_session() {
   require_root
 
   echo "[1/4] Stopping any active desktop QEMU/X11 VNC listener on :${VNC_PORT}..."
-  pkill -f "qemu-system-x86_64" 2>/dev/null || true
-  pkill -f "wayvnc" 2>/dev/null || true
-  pkill -f "phoc" 2>/dev/null || true
+  pkill -x "qemu-system-x86" 2>/dev/null || true
+  pkill -f "qemu-system-x86_64.*-vnc" 2>/dev/null || true
+  pkill -x "wayvnc" 2>/dev/null || true
+  pkill -x "phoc" 2>/dev/null || true
   sleep 1
 
   echo "[2/4] Ensuring binder_linux and waydroid-container service are active..."

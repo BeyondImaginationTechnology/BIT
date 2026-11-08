@@ -1,25 +1,27 @@
 :root {
-  --bg: #fbf8f4;
-  --panel: #ffffff;
-  --line: #eadecf;
-  --ink: #1c1917;
-  --muted: #78716c;
-  --terracotta: #c05621;
-  --copper: #c2410c;
-  --amber: #d97706;
+  --bg: #080518;
+  --panel: #120e28;
+  --line: rgba(168, 129, 255, 0.18);
+  --ink: #fbf8ff;
+  --muted: #9faecb;
+  --terracotta: #ff6b4a;
+  --copper: #45e7ff;
+  --amber: #fbb05b;
   --gold: #f59e0b;
-  --warm-accent: #9c4215;
-  --warm-surface: #f7f2ea;
-  --purple: #c05621;
-  --blue: #c2410c;
-  --mint: #0f766e;
+  --cyan: #45e7ff;
+  --violet: #a881ff;
+  --warm-accent: #a881ff;
+  --warm-surface: #15102e;
+  --purple: #a881ff;
+  --blue: #45e7ff;
+  --mint: #10b981;
 }
 
 body {
   background:
-    radial-gradient(ellipse at 85% 0%, rgba(217, 119, 6, .10), transparent 36rem),
-    radial-gradient(ellipse at 8% 32%, rgba(194, 65, 12, .07), transparent 32rem),
-    radial-gradient(ellipse at 50% 80%, rgba(192, 86, 33, .05), transparent 34rem),
+    radial-gradient(ellipse at 85% 0%, rgba(69, 231, 255, .12), transparent 40rem),
+    radial-gradient(ellipse at 8% 32%, rgba(168, 129, 255, .12), transparent 36rem),
+    radial-gradient(ellipse at 50% 80%, rgba(255, 107, 74, .08), transparent 38rem),
     var(--bg);
   color: var(--ink);
 }
@@ -27,9 +29,9 @@ body {
 .site-header {
   min-height: 78px;
   border-bottom: 1px solid var(--line);
-  background: rgba(251, 248, 244, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(8, 5, 24, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .brand,
@@ -146,10 +148,10 @@ nav a:focus-visible {
   left: 50%;
   transform: translateX(-50%) translateY(8px);
   min-width: 260px;
-  background: #ffffff;
-  border: 1px solid var(--line);
+  background: #140f2e;
+  border: 1px solid rgba(168, 129, 255, 0.28);
   border-radius: 16px;
-  box-shadow: 0 20px 48px rgba(28, 25, 23, 0.14), 0 6px 16px rgba(194, 65, 12, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 20px rgba(69, 231, 255, 0.12);
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -191,7 +193,7 @@ nav a:focus-visible {
 }
 
 .vps-dropdown-item:hover {
-  background: rgba(194, 65, 12, 0.08);
+  background: rgba(69, 231, 255, 0.12);
   transform: translateX(3px);
 }
 
@@ -204,7 +206,7 @@ nav a:focus-visible {
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: rgba(194, 65, 12, 0.1);
+  background: rgba(69, 231, 255, 0.12);
   flex-shrink: 0;
 }
 
@@ -229,15 +231,15 @@ nav a:focus-visible {
 }
 
 .account {
-  border-color: var(--line);
-  background: #fff;
+  border-color: rgba(168, 129, 255, 0.25);
+  background: #140f2e;
   color: var(--ink);
-  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.04);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
 .account:hover {
-  border-color: var(--terracotta);
-  color: var(--terracotta);
+  border-color: var(--cyan);
+  color: var(--cyan);
 }
 
 .account span {
@@ -305,14 +307,16 @@ nav a:focus-visible {
 }
 
 .button.ghost {
-  background: #fff;
-  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(168, 129, 255, 0.28);
   color: var(--ink);
+  backdrop-filter: blur(8px);
 }
 
 .button.ghost:hover {
-  border-color: var(--terracotta);
-  color: var(--terracotta);
+  border-color: var(--cyan);
+  color: #fff;
+  background: rgba(69, 231, 255, 0.12);
 }
 
 .identity {
@@ -329,19 +333,19 @@ nav a:focus-visible {
    ========================================================================== */
 .workspace-preview {
   overflow: hidden;
-  border: 1px solid #3d3630;
-  background: #1e1b18;
+  border: 1px solid rgba(168, 129, 255, 0.22);
+  background: #110d26;
   border-radius: 20px;
-  box-shadow: 0 28px 70px rgba(28, 25, 23, .22), 0 4px 18px rgba(194, 65, 12, .08);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .55), 0 0 30px rgba(69, 231, 255, .1);
   transform: none;
 }
 
 .preview-top {
   min-height: 48px;
-  background: #282420;
+  background: #181236;
   color: #d6cfc7;
   letter-spacing: .08em;
-  border-bottom: 1px solid #3d3630;
+  border-bottom: 1px solid rgba(168, 129, 255, 0.2);
   padding: 0 18px;
   display: flex;
   align-items: center;
@@ -388,8 +392,8 @@ nav a:focus-visible {
   align-items: center;
   gap: 12px;
   padding: 16px 0;
-  background: #181513;
-  border-right: 1px solid #332d28;
+  background: #0d0920;
+  border-right: 1px solid rgba(168, 129, 255, 0.15);
   color: #a89f95;
 }
 
@@ -420,7 +424,7 @@ nav a:focus-visible {
   padding: 24px;
   background:
     radial-gradient(ellipse at 90% 0, rgba(217, 119, 6, .18), transparent 18rem),
-    #211d19;
+    #130f2c;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -440,14 +444,14 @@ nav a:focus-visible {
 
 .session-card {
   padding: 18px 20px;
-  border: 1px solid #443c34;
+  border: 1px solid rgba(168, 129, 255, 0.25);
   border-radius: 14px;
-  background: #181513;
+  background: #0d0920;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
 }
 
 .session-card small {
-  color: #c05621;
+  color: var(--cyan);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .1em;
@@ -471,7 +475,7 @@ nav a:focus-visible {
   display: flex;
   justify-content: space-between;
   padding: 7px 0;
-  border-top: 1px solid #2b2521;
+  border-top: 1px solid rgba(168, 129, 255, 0.12);
 }
 
 .session-card .resource span {
@@ -497,7 +501,7 @@ nav a:focus-visible {
 .proof {
   border: 1px solid var(--line);
   border-inline: 0;
-  background: #ffffff;
+  background: #0d0920;
 }
 
 .proof div {
@@ -537,27 +541,27 @@ nav a:focus-visible {
    Flavour Grid
    ========================================================================== */
 .flavour-grid {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 12px;
 }
 
 .flavour {
   min-height: 190px;
   padding: 16px;
-  border: 1px solid var(--line);
-  background: #fff;
+  border: 1px solid rgba(168, 129, 255, 0.22);
+  background: #120e28;
   color: var(--ink);
   text-align: left;
-  box-shadow: 0 4px 14px rgba(28, 25, 23, .03);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .4);
   transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
 }
 
 .flavour:hover,
 .flavour.selected {
   transform: translateY(-3px);
-  border-color: var(--terracotta);
-  background: linear-gradient(160deg, #fffbf7, #ffffff 75%);
-  box-shadow: 0 14px 30px rgba(192, 86, 33, .12);
+  border-color: var(--cyan);
+  background: linear-gradient(160deg, #181236, #120e28 75%);
+  box-shadow: 0 10px 30px rgba(69, 231, 255, .2);
 }
 
 .flavour:focus-visible,
@@ -565,7 +569,7 @@ nav a:focus-visible {
 .button:focus-visible,
 .start-seat:focus-visible,
 .account:focus-visible {
-  outline: 3px solid rgba(192, 86, 33, .38);
+  outline: 3px solid rgba(69, 231, 255, .4);
   outline-offset: 3px;
 }
 
@@ -574,9 +578,9 @@ nav a:focus-visible {
 }
 
 .flavour-icon {
-  border-color: #ebdcd0;
-  background: #fcf5ee;
-  color: var(--terracotta);
+  border-color: rgba(69, 231, 255, 0.25);
+  background: rgba(69, 231, 255, 0.1);
+  color: var(--cyan);
 }
 
 .flavour small {
@@ -587,7 +591,7 @@ nav a:focus-visible {
    Plans Section
    ========================================================================== */
 .plans-section {
-  background: linear-gradient(140deg, #f7f1e9, #fbf7f2 55%, #f7f1ea);
+  background: linear-gradient(140deg, #0d0920, #080518 55%, #0d0920);
   border-block: 1px solid var(--line);
 }
 
@@ -597,19 +601,19 @@ nav a:focus-visible {
 
 .plan {
   min-height: 300px;
-  border: 1px solid var(--line);
-  background: #fff;
+  border: 1px solid rgba(168, 129, 255, 0.22);
+  background: #120e28;
   color: var(--ink);
-  box-shadow: 0 8px 24px rgba(28, 25, 23, .04);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
   transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 
 .plan:hover,
 .plan.selected {
   transform: translateY(-3px);
-  border-color: var(--terracotta);
-  background: linear-gradient(145deg, #ffffff, #fffbf7);
-  box-shadow: 0 16px 36px rgba(192, 86, 33, .13);
+  border-color: var(--cyan);
+  background: linear-gradient(145deg, #181236, #120e28);
+  box-shadow: 0 16px 36px rgba(69, 231, 255, .2);
 }
 
 .plan span {

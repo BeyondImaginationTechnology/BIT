@@ -55,18 +55,18 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#c05621">
-  <meta name="description" content="Configure an hourly VPS session on a machine with BIT OS installed. Choose your BIT OS flavour and session size with Beyond Webs.">
-  <title>Beyond Webs - VPS session control</title>
+  <meta name="theme-color" content="#080518">
+  <meta name="description" content="Launch BIT OS cloud environments in your browser: Mobile Touch Linux with Waydroid & Google Play Store, or dedicated Home, Gaming, Cyber, and Creator workstations.">
+  <title>BIT OS Cloud Workstations &amp; Mobile Linux</title>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Beyond Webs">
+  <meta name="apple-mobile-web-app-title" content="BIT OS Cloud">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/assets/images/default-astronaut-avatar.png">
   <link rel="icon" type="image/png" href="/assets/images/icon-192.png">
   <link rel="stylesheet" href="assets/app.css?v=0.0.1">
-  <link rel="stylesheet" href="assets/overrides.css?v=0.0.9">
+  <link rel="stylesheet" href="assets/overrides.css?v=0.1.0">
 </head>
 <body data-request-token="<?= htmlspecialchars((string)($_SESSION['beyond_webs_csrf'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
   <header class="site-header wrap">
@@ -106,18 +106,22 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
   <main>
     <section class="hero wrap">
       <div class="hero-copy">
-        <p class="eyebrow"><i></i> PERSONAL CLOUD WORKSTATIONS</p>
-        <h1>Your Cloud Desktop.<br><em>Ready when you are.</em></h1>
-        <p class="lede">Select your BIT OS edition and compute specs, then launch your dedicated workstation in the browser. Powered by Beyond ID with hourly billing.</p>
-        <div class="hero-actions"><button class="button primary" id="heroLaunchBtn" type="button">🚀 1-Click Launch Desktop <span>→</span></button><a class="button ghost" href="#flavours">Choose Edition</a></div>
-        <p class="identity"><span>✦</span> Flexible hourly compute · Access anytime with your Beyond ID.</p>
+        <p class="eyebrow"><i></i> PERSONAL CLOUD WORKSTATIONS &amp; MOBILE LINUX</p>
+        <h1>Your Cloud OS.<br><em>Ready when you are.</em></h1>
+        <p class="lede">Launch dedicated BIT OS environments in seconds directly in your mobile or desktop browser. Test native Android apps with Google Play Store, or deploy high-performance creator and gaming workstations.</p>
+        <div class="hero-actions">
+          <button class="button primary" id="heroLaunchBtn" type="button">🚀 1-Click Launch Workstation <span>→</span></button>
+          <button class="button ghost" id="heroMobileBtn" type="button" style="border-color:var(--cyan);color:var(--cyan);background:rgba(69,231,255,0.08);">📱 Mobile OS &amp; Play Store <span>→</span></button>
+          <a class="button ghost" href="#flavours">All Editions</a>
+        </div>
+        <p class="identity"><span>✦</span> Direct low-latency VPC compute in Montreal · Access anytime with your Beyond ID.</p>
       </div>
       <div class="workspace-preview" aria-label="Illustrative VPS session configuration preview">
-        <div class="preview-top"><span class="lights"><i></i><i></i><i></i></span><span>BIT OS · CLOUD DESKTOP</span><b id="previewState">ONLINE · READY</b></div>
+        <div class="preview-top"><span class="lights"><i></i><i></i><i></i></span><span>BIT OS · CLOUD ENVIRONMENT</span><b id="previewState">ONLINE · READY</b></div>
         <div class="preview-body">
           <aside><strong>B</strong><span class="selected">01</span><span>02</span><span>03</span></aside>
           <section>
-            <div class="terminal-line"><span>SESSION SETUP</span> / VPS</div>
+            <div class="terminal-line"><span>ACTIVE ENVIRONMENT</span> / VPS</div>
 
             <article class="session-card">
               <small>WORKSTATION CONFIGURATION</small>
