@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#080518" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BIT OS" />
+  <meta name="application-name" content="BIT OS" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/assets/images/default-astronaut-avatar.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/images/icon-192.png" />
+  <link rel="icon" type="image/png" href="/assets/images/icon-192.png" />
   <title>BIT OS Cloud Desktop</title>
   <style>
     :root {
@@ -44,12 +53,213 @@
       overflow: hidden;
       cursor: default;
       transition: height 0.15s ease;
+      touch-action: none;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
     #screen canvas {
       display: block;
       margin: auto;
       outline: none;
       box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* Orientation Guidance Banner for Portrait Mobile */
+    .orientation-banner {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 105;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: calc(100% - 24px);
+      max-width: 440px;
+      pointer-events: auto;
+      animation: fadeInDown 0.3s ease;
+    }
+    @media (max-width: 900px) and (orientation: portrait) {
+      .orientation-banner.visible {
+        display: flex;
+      }
+    }
+    .orientation-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      background: rgba(14, 10, 32, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(69, 231, 255, 0.35);
+      border-radius: 999px;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px rgba(69, 231, 255, 0.15);
+    }
+    .orientation-pill strong { color: var(--cyan); }
+    .orientation-dismiss {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 4px;
+      line-height: 1;
+    }
+    .orientation-dismiss:hover { color: #fff; }
+
+    /* Modal Overlay (Install to Home App guide) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 2, 12, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 9999999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.25s ease, visibility 0.25s;
+    }
+    .modal-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(18, 14, 40, 0.95);
+      border: 1px solid rgba(168, 129, 255, 0.3);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(69, 231, 255, 0.15);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: popIn 0.25s ease;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-app-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(69, 231, 255, 0.3);
+      object-fit: cover;
+    }
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+    .modal-header p {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--ink);
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .install-benefit {
+      padding: 10px 14px;
+      background: rgba(69, 231, 255, 0.09);
+      border: 1px solid rgba(69, 231, 255, 0.25);
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e2f8ff;
+    }
+    .install-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .install-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #080518;
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .step-content {
+      font-size: 13px;
+      color: #fbf8ff;
+      line-height: 1.4;
+    }
+    .step-hint {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .modal-footer {
+      padding: 14px 20px 18px;
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .modal-footer .btn-primary {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #080518;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     /* Top Floating HUD */
@@ -95,13 +305,16 @@
     /* Floating Mobile Keyboard Access Pill (always reachable on touch / mobile / Home OS) */
     .mobile-kbd-fab-group {
       position: fixed;
-      right: max(14px, env(safe-area-inset-right));
-      bottom: max(16px, env(safe-area-inset-bottom));
+      right: max(10px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
       display: none;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       z-index: 999999;
       transition: opacity 0.25s ease, transform 0.25s ease;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: calc(100vw - 20px);
     }
     .mobile-kbd-fab-group.visible {
       display: flex !important;
@@ -119,27 +332,158 @@
     .kbd-fab {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 10px 15px;
+      gap: 6px;
+      padding: 9px 13px;
       border-radius: 999px;
       border: 1px solid rgba(69, 231, 255, 0.45);
-      background: rgba(14, 10, 34, 0.88);
+      background: rgba(14, 10, 34, 0.9);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       color: var(--ink);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(69, 231, 255, 0.2);
       cursor: pointer;
       touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .kbd-fab.secondary {
       border-color: rgba(168, 129, 255, 0.4);
-      padding: 10px 13px;
+      padding: 9px 12px;
     }
     .kbd-fab:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
+      background: rgba(69, 231, 255, 0.25);
+    }
+    .kbd-fab.active {
+      background: var(--cyan);
+      color: #080518;
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(69, 231, 255, 0.55);
+    }
+
+    /* Home OS Mobile Square Touch Tiles Drawer */
+    .tiles-drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 155;
+      background: rgba(10, 7, 24, 0.97);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-top: 1px solid rgba(69, 231, 255, 0.35);
+      border-radius: 26px 26px 0 0;
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.75), 0 0 35px rgba(69, 231, 255, 0.12);
+      padding: 12px max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      touch-action: manipulation;
+    }
+    .tiles-drawer.open {
+      transform: translateY(0);
+    }
+    .tiles-drawer-handle {
+      width: 44px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      margin: 0 auto 2px;
+      cursor: pointer;
+    }
+    .tiles-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .tiles-drawer-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .tiles-drawer-title span {
+      color: var(--cyan);
+    }
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      max-height: 55vh;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 2px;
+    }
+    .tiles-grid::-webkit-scrollbar { display: none; }
+    @media (max-width: 480px) {
+      .tiles-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+    }
+    .touch-tile {
+      aspect-ratio: 1 / 1;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 6px;
+      border-radius: 18px;
+      border: 1px solid rgba(168, 129, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .touch-tile:active {
+      transform: scale(0.92);
       background: rgba(69, 231, 255, 0.22);
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(69, 231, 255, 0.4);
+    }
+    .touch-tile.accent {
+      background: linear-gradient(145deg, rgba(69, 231, 255, 0.12), rgba(168, 129, 255, 0.12));
+      border-color: rgba(69, 231, 255, 0.45);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 14px rgba(69, 231, 255, 0.15);
+    }
+    .touch-tile.accent:active {
+      background: linear-gradient(145deg, rgba(69, 231, 255, 0.35), rgba(168, 129, 255, 0.3));
+    }
+    .touch-tile-icon {
+      font-size: 26px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+    }
+    .touch-tile-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .touch-tile-sub {
+      font-size: 9px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1;
     }
 
     /* Docked Mobile On-Screen Keyboard & Browser Bar */
@@ -715,13 +1059,19 @@
     function sendCombo(modName, keyCharOrSpecial) {
       if (!rfb) return;
       releaseAllStickyMods();
-      const mod = MOD_KEYS[modName];
+      const mods = String(modName).split('+').map((m) => m.trim().toLowerCase()).filter(Boolean);
       const spec = SPECIAL_KEYS[keyCharOrSpecial] || charToKeySpec(keyCharOrSpecial);
-      if (!mod || !spec) return;
-      rfb.sendKey(mod.keysym, mod.code, true);
+      if (!spec) return;
+      for (const m of mods) {
+        const mod = MOD_KEYS[m];
+        if (mod) rfb.sendKey(mod.keysym, mod.code, true);
+      }
       rfb.sendKey(spec.keysym, spec.code, true);
       rfb.sendKey(spec.keysym, spec.code, false);
-      rfb.sendKey(mod.keysym, mod.code, false);
+      for (const m of mods.slice().reverse()) {
+        const mod = MOD_KEYS[m];
+        if (mod) rfb.sendKey(mod.keysym, mod.code, false);
+      }
     }
 
     async function typeTextSequence(text, pressEnter = false) {
@@ -1098,10 +1448,263 @@
     window.addEventListener('gamepadconnected', () => resetHudTimer());
     window.addEventListener('gamepaddisconnected', () => resetHudTimer());
     requestAnimationFrame(pollGamepads);
+
+    // =========================================================================
+    // Mobile Viewport Zoom, Pan & Home OS Touch Gestures
+    // =========================================================================
+    let zoomScale = 1.0;
+    let panX = 0;
+    let panY = 0;
+    const zoomPresets = [1.0, 1.4, 2.0];
+    let zoomPresetIdx = 0;
+
+    const zoomFab = document.getElementById('zoomFab');
+    const tileZoomLabel = document.getElementById('tileZoomLabel');
+    const tileZoomSub = document.getElementById('tileZoomSub');
+
+    function getScreenCanvas() {
+      return screenEl ? screenEl.querySelector('canvas') : null;
+    }
+
+    function applyScreenTransform(animate = false) {
+      const canvas = getScreenCanvas();
+      if (!canvas) return;
+      canvas.style.transformOrigin = 'center center';
+      canvas.style.transition = animate ? 'transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
+      canvas.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomScale})`;
+
+      const isZoomed = zoomScale > 1.05;
+      if (zoomFab) {
+        zoomFab.textContent = isZoomed ? `🔍 ${zoomScale.toFixed(1)}x` : '🔍 Fit';
+        zoomFab.classList.toggle('active', isZoomed);
+      }
+      if (tileZoomSub) {
+        tileZoomSub.textContent = isZoomed ? `${zoomScale.toFixed(1)}x Zoom` : '1.0x Fit';
+      }
+    }
+
+    function cycleZoomMode() {
+      zoomPresetIdx = (zoomPresetIdx + 1) % zoomPresets.length;
+      zoomScale = zoomPresets[zoomPresetIdx];
+      if (zoomScale === 1.0) {
+        panX = 0;
+        panY = 0;
+      } else if (zoomScale === 1.4) {
+        panX = 0;
+        panY = window.innerHeight < window.innerWidth ? 0 : Math.round(window.innerHeight * 0.08);
+      } else if (zoomScale === 2.0) {
+        panX = 0;
+        panY = window.innerHeight < window.innerWidth ? 0 : Math.round(window.innerHeight * 0.12);
+      }
+      applyScreenTransform(true);
+    }
+
+    if (zoomFab) {
+      zoomFab.addEventListener('click', () => cycleZoomMode());
+    }
+
+    // Two-finger pinch-to-zoom & pan on screen
+    let isPinching = false;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1.0;
+    let pinchStartMidX = 0;
+    let pinchStartMidY = 0;
+    let pinchStartPanX = 0;
+    let pinchStartPanY = 0;
+
+    function getTouchDist(t0, t1) {
+      return Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+    }
+    function getTouchMid(t0, t1) {
+      return { x: (t0.clientX + t1.clientX) / 2, y: (t0.clientY + t1.clientY) / 2 };
+    }
+
+    screenEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        isPinching = true;
+        pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+        pinchStartScale = zoomScale;
+        const mid = getTouchMid(e.touches[0], e.touches[1]);
+        pinchStartMidX = mid.x;
+        pinchStartMidY = mid.y;
+        pinchStartPanX = panX;
+        pinchStartPanY = panY;
+      }
+    }, { passive: true });
+
+    screenEl.addEventListener('touchmove', (e) => {
+      if (isPinching && e.touches.length === 2) {
+        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        const factor = dist / (pinchStartDist || 1);
+        zoomScale = Math.min(Math.max(pinchStartScale * factor, 1.0), 3.5);
+        const mid = getTouchMid(e.touches[0], e.touches[1]);
+        panX = pinchStartPanX + (mid.x - pinchStartMidX);
+        panY = pinchStartPanY + (mid.y - pinchStartMidY);
+        applyScreenTransform(false);
+      }
+    }, { passive: true });
+
+    screenEl.addEventListener('touchend', (e) => {
+      if (isPinching && e.touches.length < 2) {
+        isPinching = false;
+        if (zoomScale < 1.08) {
+          zoomScale = 1.0;
+          panX = 0;
+          panY = 0;
+          zoomPresetIdx = 0;
+        }
+        applyScreenTransform(true);
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // Home OS Mobile Square Touch Tiles Drawer Controls
+    // =========================================================================
+    const tilesDrawer = document.getElementById('tilesDrawer');
+    const openTilesFab = document.getElementById('openTilesFab');
+    const hudTilesBtn = document.getElementById('hudTilesBtn');
+    const closeTilesDrawerBtn = document.getElementById('closeTilesDrawerBtn');
+    const tilesDrawerHandle = document.getElementById('tilesDrawerHandle');
+
+    function openTilesDrawer() {
+      closeKeyboardDock();
+      if (tilesDrawer) tilesDrawer.classList.add('open');
+      if (openTilesFab) openTilesFab.classList.add('active');
+    }
+
+    function closeTilesDrawer() {
+      if (tilesDrawer) tilesDrawer.classList.remove('open');
+      if (openTilesFab) openTilesFab.classList.remove('active');
+    }
+
+    if (openTilesFab) openTilesFab.addEventListener('click', () => {
+      if (tilesDrawer && tilesDrawer.classList.contains('open')) closeTilesDrawer();
+      else openTilesDrawer();
+    });
+    if (hudTilesBtn) hudTilesBtn.addEventListener('click', () => openTilesDrawer());
+    if (closeTilesDrawerBtn) closeTilesDrawerBtn.addEventListener('click', () => closeTilesDrawer());
+    if (tilesDrawerHandle) tilesDrawerHandle.addEventListener('click', () => closeTilesDrawer());
+
+    // Tile Action Dispatcher
+    document.querySelectorAll('#tilesDrawer .touch-tile[data-action]').forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const action = tile.dataset.action;
+        switch (action) {
+          case 'browser':
+            closeTilesDrawer();
+            sendCombo('ctrl', 'l');
+            setKeyboardMode('url', !virtualOpen);
+            openKeyboardDock({ mode: 'url', focusNative: true });
+            break;
+          case 'terminal':
+            closeTilesDrawer();
+            sendCombo('ctrl+alt', 't');
+            break;
+          case 'files':
+            closeTilesDrawer();
+            sendCombo('super', 'e');
+            break;
+          case 'zoom':
+            cycleZoomMode();
+            break;
+          case 'keyboard':
+            closeTilesDrawer();
+            openKeyboardDock({ mode: 'live', focusNative: true });
+            break;
+          case 'install':
+            closeTilesDrawer();
+            openInstallModal();
+            break;
+          case 'desktop':
+            closeTilesDrawer();
+            sendCombo('super', 'd');
+            break;
+          case 'fullscreen':
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+            else document.exitFullscreen?.().catch(() => {});
+            break;
+          case 'pointer':
+            if (pointerBtn) pointerBtn.click();
+            break;
+          case 'cad':
+            if (rfb) rfb.sendCtrlAltDel();
+            break;
+          case 'reload':
+            location.reload();
+            break;
+        }
+      });
+    });
+
+    // =========================================================================
+    // PWA Install Modal & Orientation Guidance
+    // =========================================================================
+    const installModal = document.getElementById('installModal');
+    const installAppBtn = document.getElementById('installAppBtn');
+    const closeInstallModalBtn = document.getElementById('closeInstallModalBtn');
+    const confirmInstallModalBtn = document.getElementById('confirmInstallModalBtn');
+
+    function openInstallModal() {
+      if (installModal) installModal.classList.remove('hidden');
+    }
+    function closeInstallModal() {
+      if (installModal) installModal.classList.add('hidden');
+    }
+
+    if (installAppBtn) installAppBtn.addEventListener('click', () => openInstallModal());
+    if (closeInstallModalBtn) closeInstallModalBtn.addEventListener('click', () => closeInstallModal());
+    if (confirmInstallModalBtn) confirmInstallModalBtn.addEventListener('click', () => closeInstallModal());
+    if (installModal) {
+      installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) closeInstallModal();
+      });
+    }
+
+    // Orientation banner
+    const orientBanner = document.getElementById('orientationBanner');
+    const orientDismissBtn = document.getElementById('orientationDismissBtn');
+    function checkOrientation() {
+      if (!orientBanner) return;
+      const isPortrait = window.matchMedia('(orientation: portrait)').matches && window.innerWidth <= 900;
+      const isDismissed = sessionStorage.getItem('orient_dismissed') === '1';
+      if (isPortrait && !isDismissed) {
+        orientBanner.classList.add('visible');
+      } else {
+        orientBanner.classList.remove('visible');
+      }
+    }
+    if (orientDismissBtn) {
+      orientDismissBtn.addEventListener('click', () => {
+        sessionStorage.setItem('orient_dismissed', '1');
+        if (orientBanner) orientBanner.classList.remove('visible');
+      });
+    }
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', () => setTimeout(checkOrientation, 200));
+    checkOrientation();
+
+    // Check Standalone PWA mode
+    const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    if (isStandalone && installAppBtn) {
+      installAppBtn.style.display = 'none';
+      const tileInstall = document.getElementById('tileInstall');
+      if (tileInstall) {
+        const sub = tileInstall.querySelector('.touch-tile-sub');
+        if (sub) sub.textContent = 'Installed ✓';
+      }
+    }
   </script>
 </head>
 <body>
   <div class="hud-trigger-zone" id="hudTriggerZone"></div>
+
+  <!-- Orientation Guidance Banner for Portrait Mobile -->
+  <div class="orientation-banner" id="orientationBanner">
+    <div class="orientation-pill">
+      <span>🔄 Rotate to <strong>Landscape</strong> or tap <strong>⊞ Tiles</strong> for mobile</span>
+      <button type="button" class="orientation-dismiss" id="orientationDismissBtn" aria-label="Dismiss banner">✕</button>
+    </div>
+  </div>
 
   <!-- Sleek Auto-Hiding HUD -->
   <header class="hud-bar" id="hudBar">
@@ -1109,6 +1712,7 @@
       <div class="brand-icon">B</div>
       <span>BIT OS <em id="brandEdition">Cloud</em></span>
     </a>
+    <button class="btn" id="hudTilesBtn" type="button" title="Open Home OS Mobile Tiles">⊞ Tiles</button>
     <button class="btn" id="hudKbdBtn" type="button" title="Toggle On-Screen & Mobile Keyboard">⌨️ Keyboard</button>
     <a href="https://beyondimagination.co.technology/" class="btn hide-mobile" style="text-decoration:none;" title="Back to Beyond Imagination Home">🏠 Home</a>
     <a href="https://host.beyondimagination.co.technology/" class="btn" style="text-decoration:none;" title="Back to VPS Sessions">☁️ Workstations</a>
@@ -1118,6 +1722,7 @@
     <button class="btn active" id="scaleBtn" type="button" title="Toggle Display Scaling">Scale: Fit</button>
     <button class="btn hide-mobile" id="pointerBtn" type="button" title="Lock Mouse Pointer to Game">🎯 Lock Mouse</button>
     <button class="btn" id="fullscreenBtn" type="button" title="Toggle Fullscreen">⛶ Fullscreen</button>
+    <button class="btn" id="installAppBtn" type="button" title="Install BIT OS to Home Screen">📲 Install App</button>
     <button class="btn" id="cadBtn" type="button" title="Send Ctrl+Alt+Del">Ctrl+Alt+Del</button>
     <button class="btn btn-danger" type="button" onclick="window.close() || (location.href='https://host.beyondimagination.co.technology/')" title="Disconnect Session">Exit</button>
   </header>
@@ -1125,11 +1730,86 @@
   <!-- Fullscreen Remote Display -->
   <main id="screen"></main>
 
-  <!-- Floating Mobile Keyboard & Home OS Browser URL Access -->
+  <!-- Floating Mobile Controls (Tiles, Zoom, URL, Keyboard) -->
   <div class="mobile-kbd-fab-group" id="mobileKbdFabGroup">
+    <button class="kbd-fab secondary" id="openTilesFab" type="button" aria-label="Open Home OS Mobile Tiles">⊞ Tiles</button>
+    <button class="kbd-fab secondary" id="zoomFab" type="button" aria-label="Toggle Mobile Zoom Mode">🔍 Fit</button>
     <button class="kbd-fab secondary" id="openUrlFab" type="button" aria-label="Enter browser URL on Home OS">🌐 URL</button>
     <button class="kbd-fab" id="openKbdFab" type="button" aria-label="Open mobile keyboard">⌨️ Keyboard</button>
   </div>
+
+  <!-- Home OS Mobile Square Touch Tiles Drawer -->
+  <aside class="tiles-drawer" id="tilesDrawer" aria-label="BIT Home OS Touch Tiles">
+    <div class="tiles-drawer-handle" id="tilesDrawerHandle"></div>
+    <div class="tiles-drawer-header">
+      <div class="tiles-drawer-title">
+        <span>⊞</span> BIT Home OS <span>Mobile</span>
+      </div>
+      <button class="kbd-chip" id="closeTilesDrawerBtn" type="button">✕ Close</button>
+    </div>
+    <div class="tiles-grid">
+      <button class="touch-tile accent" type="button" id="tileBrowser" data-action="browser">
+        <span class="touch-tile-icon">🌐</span>
+        <span class="touch-tile-label">Web Browser</span>
+        <span class="touch-tile-sub">URL & Tabs</span>
+      </button>
+      <button class="touch-tile accent" type="button" id="tileTerminal" data-action="terminal">
+        <span class="touch-tile-icon">💻</span>
+        <span class="touch-tile-label">Terminal</span>
+        <span class="touch-tile-sub">Bash Shell</span>
+      </button>
+      <button class="touch-tile" type="button" id="tileFiles" data-action="files">
+        <span class="touch-tile-icon">📁</span>
+        <span class="touch-tile-label">Files</span>
+        <span class="touch-tile-sub">Storage</span>
+      </button>
+      <button class="touch-tile accent" type="button" id="tileZoom" data-action="zoom">
+        <span class="touch-tile-icon">🔍</span>
+        <span class="touch-tile-label" id="tileZoomLabel">Zoom Mode</span>
+        <span class="touch-tile-sub" id="tileZoomSub">1.0x Fit</span>
+      </button>
+      <button class="touch-tile" type="button" id="tileKeyboard" data-action="keyboard">
+        <span class="touch-tile-icon">⌨️</span>
+        <span class="touch-tile-label">Keyboard</span>
+        <span class="touch-tile-sub">Touch Typing</span>
+      </button>
+      <button class="touch-tile accent" type="button" id="tileInstall" data-action="install">
+        <span class="touch-tile-icon">📲</span>
+        <span class="touch-tile-label">Install App</span>
+        <span class="touch-tile-sub">Home Screen</span>
+      </button>
+      <button class="touch-tile" type="button" id="tileDesktop" data-action="desktop">
+        <span class="touch-tile-icon">🏠</span>
+        <span class="touch-tile-label">Desktop</span>
+        <span class="touch-tile-sub">Show Desktop</span>
+      </button>
+      <button class="touch-tile" type="button" id="tileFullscreen" data-action="fullscreen">
+        <span class="touch-tile-icon">⛶</span>
+        <span class="touch-tile-label">Full Screen</span>
+        <span class="touch-tile-sub">Edge to Edge</span>
+      </button>
+      <button class="touch-tile" type="button" id="tilePointer" data-action="pointer">
+        <span class="touch-tile-icon">🎯</span>
+        <span class="touch-tile-label">Lock Mouse</span>
+        <span class="touch-tile-sub">Pointer Mode</span>
+      </button>
+      <button class="touch-tile" type="button" id="tileCad" data-action="cad">
+        <span class="touch-tile-icon">⚡</span>
+        <span class="touch-tile-label">Task Manager</span>
+        <span class="touch-tile-sub">Ctrl+Alt+Del</span>
+      </button>
+      <button class="touch-tile" type="button" id="tileReload" data-action="reload">
+        <span class="touch-tile-icon">↻</span>
+        <span class="touch-tile-label">Reconnect</span>
+        <span class="touch-tile-sub">Reload View</span>
+      </button>
+      <a class="touch-tile" href="https://beyondimagination.co.technology/" style="text-decoration:none;">
+        <span class="touch-tile-icon">✦</span>
+        <span class="touch-tile-label">Beyond ID</span>
+        <span class="touch-tile-sub">Dashboard</span>
+      </a>
+    </div>
+  </aside>
 
   <!-- Docked Mobile Keyboard, Browser Shortcut Strip & Touch On-Screen Keys -->
   <section class="kbd-dock" id="kbdDock" aria-label="BIT OS Mobile On-Screen Keyboard">
@@ -1173,6 +1853,53 @@
     </div>
     <div class="kbd-virtual" id="kbdVirtual"></div>
   </section>
+
+  <!-- PWA Install Guide Modal -->
+  <div class="modal-overlay hidden" id="installModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <img src="/assets/images/default-astronaut-avatar.png" alt="BIT OS" class="modal-app-icon" />
+          <div>
+            <h3>Install BIT OS to Home Screen</h3>
+            <p>Native full-screen Linux workstation on iOS & Android</p>
+          </div>
+        </div>
+        <button class="modal-close" id="closeInstallModalBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="install-benefit">
+          ✨ <strong>Zero Browser Bars:</strong> When installed to your Home Screen, BIT OS runs in full-screen standalone mode without Safari's top URL bar or bottom navigation toolbar!
+        </div>
+        <ol class="install-steps">
+          <li>
+            <span class="step-num">1</span>
+            <div class="step-content">
+              <strong>Tap the Share button</strong> in Safari
+              <span class="step-hint">The square icon with an arrow pointing up at the bottom of Safari.</span>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div class="step-content">
+              <strong>Scroll & tap "Add to Home Screen"</strong>
+              <span class="step-hint">Select the <strong>⊞ Add to Home Screen</strong> option in the menu.</span>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div class="step-content">
+              <strong>Tap "Add" in the top-right corner</strong>
+              <span class="step-hint">Launch <strong>BIT OS</strong> directly from your Home Screen anytime!</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="confirmInstallModalBtn" type="button">Got It</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Branded Startup & Reconnection Modal -->
   <div class="overlay-screen" id="loadingScreen">
