@@ -125,8 +125,15 @@ final class DeployViewModel: ObservableObject {
                     if apiResp.ok {
                         self.state = .running
                         self.lastMessage = apiResp.message ?? "Deployment running..."
+                        if let workerOutput = apiResp.workerOutput, !workerOutput.isEmpty {
+                            self.logOutput = workerOutput
+                        }
                         self.updateStatusUI(apiResp.status)
-                        self.startPolling()
+                        if case .running = self.state {
+                            self.startPolling()
+                        } else if case .queuing = self.state {
+                            self.startPolling()
+                        }
                     } else {
                         let msg = apiResp.message ?? "Deployment failed."
                         self.state = .failed(msg)
