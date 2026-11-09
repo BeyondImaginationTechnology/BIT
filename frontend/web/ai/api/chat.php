@@ -325,6 +325,12 @@ if (preg_match('/^(hi|hello|hey|bonjour|salut|allo|hola|buenas)(?:[\s,]+(?:there
     $simpleReply = $simpleCopy[$language]['help'];
 } elseif (preg_match('/^(what version is this|version|quelle version|qué versión)[\s!.?¿¡]*$/u', $simplePrompt)) {
     $simpleReply = $simpleCopy[$language]['version'];
+} elseif (preg_match('/\bjaguar\s+runtime\b/iu', $simplePrompt)) {
+    $simpleReply = [
+        'en' => 'Jaguar Runtime is Beyond’s local-first AI execution engine. It routes prompts across a zero-latency fast lane, local GPU / Ollama adapters (such as Llama 3.1 8B with Jaguar LoRA), and cloud models through a single unified API.',
+        'fr' => 'Jaguar Runtime est le moteur d’exécution IA local-first de Beyond. Il achemine les prompts via une voie rapide sans latence, des adaptateurs GPU / Ollama locaux et des modèles cloud via une API unifiée.',
+        'es' => 'Jaguar Runtime es el motor de ejecución de IA local-first de Beyond. Enruta los prompts a través de una vía rápida sin latencia, adaptadores GPU / Ollama locales y modelos en la nube mediante una API unificada.',
+    ][$language];
 } elseif ($mode === 'core' && preg_match('/\b(?:ai\s+)?tokens?\b/iu', $simplePrompt)
     && preg_match('/\b(?:explain|what|how|analogy|metaphor|token)\b/iu', $simplePrompt)) {
     // A token definition is stable reference material. Keep it off the GPU so a

@@ -1713,11 +1713,11 @@ $homeChannelIcons = [
         </div>
 
         <div class="home-jaguar__chips" role="group" aria-label="Jaguar Runtime quick prompts">
-            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="Explain this PHP function and suggest a unit test">Explain Code</button>
-            <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Design high-performance API endpoint with input validation">Design API</button>
-            <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Refactor this handler with typed parameters and error boundaries">Refactor Logic</button>
-            <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Write a PHPUnit test case for Jaguar token verification">Write Unit Test</button>
-            <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Inspect local GPU acceleration and inference latency">Inspect GPU</button>
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="hello world">hello world</button>
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="2+2">2+2</button>
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="explain Jaguar Runtime">explain Jaguar Runtime</button>
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="what is a GPU?">what is a GPU?</button>
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="explain AI tokens">explain AI tokens</button>
         </div>
 
         <form class="home-jaguar__composer" id="homeJaguarForm" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
