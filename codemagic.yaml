@@ -1661,7 +1661,11 @@ workflows:
         script: |
           xcode-project build-ipa \
             --project "BeyondAncient.xcodeproj" \
-            --scheme "BeyondAncient"
+            --scheme "BeyondAncient" || {
+              echo "=== ARCHIVE FAILED: DUMPING XCODEBUILD LOGS ==="
+              cat /tmp/xcodebuild_logs/*.log 2>/dev/null | tail -n 120
+              exit 1
+            }
     artifacts:
       - build/ios/ipa/*.ipa
       - frontend/IOS/BeyondAncientApple/build/ios/ipa/*.ipa
