@@ -195,7 +195,7 @@ if [ "\$FLAVOUR" = "Mobile" ]; then
 xwayland=true
 
 [output:HEADLESS-1]
-mode=540x1170@60
+mode=540x1170@60Hz
 scale=1
 EOF
 
