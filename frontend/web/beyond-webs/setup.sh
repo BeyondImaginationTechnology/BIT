@@ -28,63 +28,57 @@ require_root() {
   fi
 }
 
+pin_standard_kernel() {
+  # Pin GRUB to the newest standard Debian kernel (not -cloud, not liquorix),
+  # which ships binder_linux as a module.
+  local ver sub ent
+  ver=$(ls /boot/vmlinuz-*-amd64 2>/dev/null | sed 's|/boot/vmlinuz-||' \
+        | grep -v -e cloud -e liquorix | sort -V | tail -1)
+  [[ -n "$ver" ]] || return 1
+  sed -i 's/^GRUB_DEFAULT=.*/GRUB_DEFAULT=saved/' /etc/default/grub
+  update-grub
+  sub=$(grep -oP "gnulinux-advanced-[a-f0-9-]+" /boot/grub/grub.cfg | head -1)
+  ent=$(grep -oP "gnulinux-${ver//./\\.}-advanced-[a-f0-9-]+" /boot/grub/grub.cfg | head -1)
+  [[ -n "$sub" && -n "$ent" ]] || return 1
+  grub-set-default "${sub}>${ent}"
+  echo "✅ GRUB pinned to standard kernel ${ver}."
+}
+
 setup_binder() {
-  echo "[Binder] Configuring Android Binder IPC (binderfs / binder_linux)..."
-  mkdir -p /dev/binderfs
-  mountpoint -q /dev/binderfs || mount -t binder none /dev/binderfs 2>/dev/null || true
+  echo "[Binder] Configuring Android Binder IPC (binder_linux module)..."
 
-  # If not mounted, try loading module first then mount
-  if ! mountpoint -q /dev/binderfs; then
+  # Never persist binder via /etc/fstab: a failing entry drops boot into
+  # emergency mode (root is locked on GCE images).
+  sed -i '/binder/d' /etc/fstab 2>/dev/null || true
+  systemctl disable binderfs.service 2>/dev/null || true
+  rm -f /etc/systemd/system/binderfs.service
+
+  # Persist module + legacy device nodes (Debian's kernel has no binderfs).
+  echo "binder_linux" > /etc/modules-load.d/binder.conf
+  echo "options binder_linux devices=binder,hwbinder,vndbinder" > /etc/modprobe.d/binder.conf
+
+  if [[ ! -e /dev/binder ]]; then
     modprobe binder_linux devices="binder,hwbinder,vndbinder" 2>/dev/null || true
-    modprobe ashmem_linux 2>/dev/null || true
-    mount -t binder none /dev/binderfs 2>/dev/null || true
   fi
 
-  # Create device symlinks in /dev
-  if [[ -e /dev/binderfs/binder ]]; then
-    ln -sf /dev/binderfs/binder /dev/binder
-    ln -sf /dev/binderfs/hwbinder /dev/hwbinder
-    ln -sf /dev/binderfs/vndbinder /dev/vndbinder
-    chmod 666 /dev/binderfs/* /dev/binder* 2>/dev/null || true
-    echo "✅ Binder IPC active (/dev/binderfs mounted, nodes linked in /dev)."
-  elif [[ -e /dev/binder ]]; then
+  if [[ -e /dev/binder ]]; then
     chmod 666 /dev/binder /dev/hwbinder /dev/vndbinder 2>/dev/null || true
-    echo "✅ Binder IPC active (legacy device nodes found in /dev)."
-  else
-    echo "⚠️  Binder driver is missing in current kernel $(uname -r)."
-    echo "   Installing standard Debian kernel (linux-image-amd64)..."
-    apt-get update -qq
-    apt-get install -y --no-install-recommends linux-image-amd64 linux-headers-amd64
-    echo "=================================================================="
-    echo "⚠️  Standard kernel installed. Please reboot the VM to load it:"
-    echo "   sudo reboot"
-    echo "   After reboot, run: sudo bash $0 all"
-    echo "=================================================================="
-    return 1
+    echo "✅ Binder IPC active (/dev/binder, /dev/hwbinder, /dev/vndbinder)."
+    return 0
   fi
 
-  # Ensure binderfs persists safely via systemd service instead of /etc/fstab
-  # (fstab entry without nofail drops system into emergency mode if not ready)
-  sed -i '/binderfs/d' /etc/fstab 2>/dev/null || true
-  cat <<'SYSTEMD' > /etc/systemd/system/binderfs.service
-[Unit]
-Description=Mount Android Binderfs
-DefaultDependencies=no
-Before=sysinit.target
-ConditionPathExists=/dev
-
-[Service]
-Type=oneshot
-RemainAfterExit=yes
-ExecStart=/bin/sh -c 'mkdir -p /dev/binderfs && (mountpoint -q /dev/binderfs || mount -t binder none /dev/binderfs); ln -sf /dev/binderfs/binder /dev/binder; ln -sf /dev/binderfs/hwbinder /dev/hwbinder; ln -sf /dev/binderfs/vndbinder /dev/vndbinder; chmod 666 /dev/binderfs/* /dev/binder* 2>/dev/null || true'
-
-[Install]
-WantedBy=basic.target
-SYSTEMD
-  systemctl daemon-reload 2>/dev/null || true
-  systemctl enable binderfs.service 2>/dev/null || true
-  systemctl start binderfs.service 2>/dev/null || true
-  return 0
+  echo "⚠️  Binder driver is missing in current kernel $(uname -r)."
+  echo "   (Debian -cloud and Liquorix kernels do not ship Android Binder.)"
+  echo "   Installing standard Debian kernel (linux-image-amd64)..."
+  apt-get update -qq
+  apt-get install -y --no-install-recommends linux-image-amd64
+  pin_standard_kernel || echo "⚠️  Could not pin GRUB automatically; select the standard kernel manually."
+  echo "=================================================================="
+  echo "⚠️  Standard kernel installed. Reboot to load it:"
+  echo "   sudo reboot"
+  echo "   After reboot, run: sudo bash $0 all"
+  echo "=================================================================="
+  return 1
 }
 
 install_stack() {
