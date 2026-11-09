@@ -10,7 +10,7 @@ public class HistoryStore: ObservableObject {
 
     public static let shared = HistoryStore()
 
-    public static let fallbackFact = HistoryFact(
+    nonisolated public static let fallbackFact = HistoryFact(
         number: 12,
         title: "Knights Templar",
         fact: "The Knights Templar began in 1119 as warrior monks protecting pilgrims and later operated an international financial network: deposits in one city could be withdrawn in another, and they lent to kings.",

@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 public struct RootView: View {
     private let terracotta = Color(red: 0.690, green: 0.435, blue: 0.184)
 
@@ -34,6 +35,7 @@ public struct RootView: View {
     }
 }
 
+@MainActor
 struct ModulesListView: View {
     private let terracotta = Color(red: 0.690, green: 0.435, blue: 0.184)
 

@@ -1674,7 +1674,9 @@ workflows:
             ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS=NO \
             COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee /tmp/xcodebuild_logs/archive.log; then
             echo "=== XCODEBUILD ERROR SUMMARY ==="
-            grep -E "error:|fatal error:|warning:" /tmp/xcodebuild_logs/archive.log | tail -n 40 || true
+            grep -E "error:|fatal error:" /tmp/xcodebuild_logs/archive.log || true
+            echo "=== LAST 80 LINES OF ARCHIVE LOG ==="
+            tail -n 80 /tmp/xcodebuild_logs/archive.log || true
             exit 65
           fi
           xcodebuild -exportArchive \

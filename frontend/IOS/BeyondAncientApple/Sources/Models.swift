@@ -22,6 +22,24 @@ public struct HistoryFact: Codable, Identifiable {
         case instagramURL = "instagram_url"
         case assetURL = "asset_url"
     }
+
+    public init(
+        number: Int,
+        title: String,
+        fact: String,
+        lesson: String? = nil,
+        sourceURL: URL? = nil,
+        instagramURL: URL? = nil,
+        assetURL: URL? = nil
+    ) {
+        self.number = number
+        self.title = title
+        self.fact = fact
+        self.lesson = lesson
+        self.sourceURL = sourceURL
+        self.instagramURL = instagramURL
+        self.assetURL = assetURL
+    }
 }
 
 public struct AcademyModule: Identifiable {
@@ -31,6 +49,22 @@ public struct AcademyModule: Identifiable {
     public let description: String
     public let icon: String
     public let focusArea: String
+
+    public init(
+        id: Int,
+        number: String,
+        title: String,
+        description: String,
+        icon: String,
+        focusArea: String
+    ) {
+        self.id = id
+        self.number = number
+        self.title = title
+        self.description = description
+        self.icon = icon
+        self.focusArea = focusArea
+    }
 
     public static let catalog: [AcademyModule] = [
         AcademyModule(

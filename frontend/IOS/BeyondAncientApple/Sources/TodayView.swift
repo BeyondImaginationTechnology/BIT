@@ -1,5 +1,7 @@
 import SwiftUI
+import UIKit
 
+@MainActor
 public struct TodayView: View {
     @ObservedObject var store = HistoryStore.shared
     @State private var showingAcademySheet = false
@@ -82,7 +84,7 @@ public struct TodayView: View {
                     }
                 }
                 .padding(22)
-                .background(Color(uiColor: .secondarySystemGroupedBackground))
+                .background(Color(UIColor.secondarySystemGroupedBackground))
                 .cornerRadius(20)
                 .shadow(color: Color.black.opacity(0.06), radius: 10, y: 4)
 

@@ -1,6 +1,8 @@
 import SwiftUI
 import WebKit
+import UIKit
 
+@MainActor
 public struct AcademyWebView: UIViewRepresentable {
     public let url: URL
 
