@@ -156,7 +156,7 @@ final class DeployViewModel: ObservableObject {
             Task { @MainActor [weak self] in
                 guard let self = self, let data = data else { return }
                 if let apiResp = try? JSONDecoder().decode(DeployApiResponse.self, from: data) {
-                    self.lastMessage = apiResp.message
+                    self.lastMessage = apiResp.message ?? "Deployment queue cleared"
                     self.updateStatusUI(apiResp.status)
                 }
             }
