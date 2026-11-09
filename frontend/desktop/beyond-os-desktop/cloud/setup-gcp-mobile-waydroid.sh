@@ -28,46 +28,57 @@ require_root() {
   fi
 }
 
+pin_standard_kernel() {
+  # Pin GRUB to the newest standard Debian kernel (not -cloud, not liquorix),
+  # which ships binder_linux as a module.
+  local ver sub ent
+  ver=$(ls /boot/vmlinuz-*-amd64 2>/dev/null | sed 's|/boot/vmlinuz-||' \
+        | grep -v -e cloud -e liquorix | sort -V | tail -1)
+  [[ -n "$ver" ]] || return 1
+  sed -i 's/^GRUB_DEFAULT=.*/GRUB_DEFAULT=saved/' /etc/default/grub
+  update-grub
+  sub=$(grep -oP "gnulinux-advanced-[a-f0-9-]+" /boot/grub/grub.cfg | head -1)
+  ent=$(grep -oP "gnulinux-${ver//./\\.}-advanced-[a-f0-9-]+" /boot/grub/grub.cfg | head -1)
+  [[ -n "$sub" && -n "$ent" ]] || return 1
+  grub-set-default "${sub}>${ent}"
+  echo "✅ GRUB pinned to standard kernel ${ver}."
+}
+
 setup_binder() {
-  echo "[Binder] Configuring Android Binder IPC (binderfs / binder_linux)..."
-  mkdir -p /dev/binderfs
-  mountpoint -q /dev/binderfs || mount -t binder none /dev/binderfs 2>/dev/null || true
+  echo "[Binder] Configuring Android Binder IPC (binder_linux module)..."
 
-  # If not mounted, try loading module first then mount
-  if ! mountpoint -q /dev/binderfs; then
+  # Never persist binder via /etc/fstab: a failing entry drops boot into
+  # emergency mode (root is locked on GCE images).
+  sed -i '/binder/d' /etc/fstab 2>/dev/null || true
+  systemctl disable binderfs.service 2>/dev/null || true
+  rm -f /etc/systemd/system/binderfs.service
+
+  # Persist module + legacy device nodes (Debian's kernel has no binderfs).
+  echo "binder_linux" > /etc/modules-load.d/binder.conf
+  echo "options binder_linux devices=binder,hwbinder,vndbinder" > /etc/modprobe.d/binder.conf
+
+  if [[ ! -e /dev/binder ]]; then
     modprobe binder_linux devices="binder,hwbinder,vndbinder" 2>/dev/null || true
-    modprobe ashmem_linux 2>/dev/null || true
-    mount -t binder none /dev/binderfs 2>/dev/null || true
   fi
 
-  # Create device symlinks in /dev
-  if [[ -e /dev/binderfs/binder ]]; then
-    ln -sf /dev/binderfs/binder /dev/binder
-    ln -sf /dev/binderfs/hwbinder /dev/hwbinder
-    ln -sf /dev/binderfs/vndbinder /dev/vndbinder
-    chmod 666 /dev/binderfs/* /dev/binder* 2>/dev/null || true
-    echo "✅ Binder IPC active (/dev/binderfs mounted, nodes linked in /dev)."
-  elif [[ -e /dev/binder ]]; then
+  if [[ -e /dev/binder ]]; then
     chmod 666 /dev/binder /dev/hwbinder /dev/vndbinder 2>/dev/null || true
-    echo "✅ Binder IPC active (legacy device nodes found in /dev)."
-  else
-    echo "⚠️  Binder driver is missing in current kernel $(uname -r)."
-    echo "   Installing standard Debian kernel (linux-image-amd64)..."
-    apt-get update -qq
-    apt-get install -y --no-install-recommends linux-image-amd64 linux-headers-amd64
-    echo "=================================================================="
-    echo "⚠️  Standard kernel installed. Please reboot the VM to load it:"
-    echo "   sudo reboot"
-    echo "   After reboot, run: sudo bash $0 all"
-    echo "=================================================================="
-    return 1
+    echo "✅ Binder IPC active (/dev/binder, /dev/hwbinder, /dev/vndbinder)."
+    return 0
   fi
 
-  # Ensure fstab persists binderfs
-  if ! grep -q "binder /dev/binderfs binder" /etc/fstab 2>/dev/null; then
-    echo "none /dev/binderfs binder defaults 0 0" >> /etc/fstab
-  fi
-  return 0
+  echo "⚠️  Binder driver is missing in current kernel $(uname -r)."
+  echo "   (Debian -cloud and Liquorix kernels do not ship Android Binder.)"
+  echo "   Installing standard Debian kernel (linux-image-amd64)..."
+  apt-get update -qq
+  apt-get install -y --no-install-recommends linux-image-amd64
+  pin_standard_kernel || echo "⚠️  Could not pin GRUB automatically; select the standard kernel manually."
+  echo "=================================================================="
+  echo "⚠️  Standard kernel installed. Reboot to load it:"
+  echo "   sudo reboot"
+  echo "   After reboot, run: sudo bash $0 all"
+  echo "=================================================================="
+  return 1
 }
 
 install_stack() {
@@ -123,9 +134,9 @@ start_session() {
   require_root
 
   echo "[1/4] Stopping any active desktop QEMU listener on :${VNC_PORT}..."
-  killall -q qemu-system-x86_64 2>/dev/null || true
-  killall -q wayvnc 2>/dev/null || true
-  killall -q phoc 2>/dev/null || true
+  pkill -9 -f qemu-system-x86_64 2>/dev/null || true
+  pkill -9 -x wayvnc 2>/dev/null || true
+  pkill -9 -x phoc 2>/dev/null || true
   sleep 1
 
   echo "[2/4] Ensuring Android binder and container are active..."
@@ -139,16 +150,20 @@ start_session() {
   chmod 700 "$RUNTIME_DIR"
 
   echo "[3/4] Starting headless Phosh mobile shell + WayVNC (${VNC_HOST}:${VNC_PORT}) + Waydroid..."
+  rm -f "${RUNTIME_DIR}/wayland-0" "${RUNTIME_DIR}/wayland-0.lock"
   su - "$MOBILE_USER" -c "
     export XDG_RUNTIME_DIR=${RUNTIME_DIR}
+    export LIBSEAT_BACKEND=noop
     export WLR_BACKENDS=headless
     export WLR_LIBINPUT_NO_DEVICES=1
     export WLR_RENDERER=pixman
     export WAYLAND_DISPLAY=wayland-0
+    export XDG_SESSION_TYPE=wayland
+    export GDK_BACKEND=wayland
     nohup dbus-run-session -- sh -c '
       phoc -C /etc/phosh/phoc.ini -E phosh >/tmp/bitos-phosh.log 2>&1 &
       sleep 2
-      wayvnc --output=HEADLESS-1 ${VNC_HOST} ${VNC_PORT} >/tmp/bitos-wayvnc.log 2>&1 &
+      wayvnc ${VNC_HOST} ${VNC_PORT} >/tmp/bitos-wayvnc.log 2>&1 &
       waydroid session start >/tmp/bitos-waydroid.log 2>&1 &
       sleep 6
       waydroid show-full-ui >/tmp/bitos-waydroid-ui.log 2>&1 &
@@ -178,9 +193,15 @@ install_switcher_service() {
   require_root
 
   mkdir -p /opt/bitos
-  # Copy this script to /opt/bitos/setup-gcp-mobile-waydroid.sh for daemon execution
-  cp "$SCRIPT_PATH" /opt/bitos/setup-gcp-mobile-waydroid.sh
-  chmod +x /opt/bitos/setup-gcp-mobile-waydroid.sh
+  # Save this script to /opt/bitos/setup-gcp-mobile-waydroid.sh for daemon execution
+  if [[ -f "$SCRIPT_PATH" ]] && head -n1 "$SCRIPT_PATH" 2>/dev/null | grep -q '^#!'; then
+    if [[ "$(readlink -f "$SCRIPT_PATH")" != "/opt/bitos/setup-gcp-mobile-waydroid.sh" ]]; then
+      cp "$SCRIPT_PATH" /opt/bitos/setup-gcp-mobile-waydroid.sh
+    fi
+  else
+    curl -fsSL https://host.beyondimagination.co.technology/setup.sh -o /opt/bitos/setup-gcp-mobile-waydroid.sh || true
+  fi
+  chmod +x /opt/bitos/setup-gcp-mobile-waydroid.sh 2>/dev/null || true
 
   cat >/opt/bitos/switcher.py <<'PYEOF'
 #!/usr/bin/env python3
@@ -205,7 +226,8 @@ class FlavourSwitchHandler(http.server.BaseHTTPRequestHandler):
                 subprocess.Popen(['bash', '/opt/bitos/setup-gcp-mobile-waydroid.sh', 'start'])
             else:
                 # Switch back to QEMU desktop
-                subprocess.run(['killall', '-q', 'wayvnc', 'phoc'], check=False)
+                subprocess.run(['pkill', '-9', '-x', 'wayvnc'], check=False)
+                subprocess.run(['pkill', '-9', '-x', 'phoc'], check=False)
                 try:
                     subprocess.run(['waydroid', 'session', 'stop'], check=False)
                 except Exception:
