@@ -796,7 +796,7 @@ html[data-theme="light"] .home-page :is(.login-btn,.explore,.home-jaguar__chip,.
 }
 </style>
 <style>
-.hero-kicker,.platform-kicker{display:inline-flex;align-items:center;gap:9px;color:#b9adff;font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}.hero-kicker:before,.platform-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#7f67ff;box-shadow:0 0 14px #7f67ff}.hero .intro{max-width:500px;font-size:17px}.hero-actions .primary{min-height:50px;padding-inline:24px}.jaguar-banner{margin:0 auto 74px;padding:36px 42px;border:1px solid rgba(255,191,50,.45);border-radius:26px;background:radial-gradient(circle at 87% 16%,rgba(255,191,50,.18),transparent 27%),radial-gradient(circle at 70% 100%,rgba(112,87,255,.22),transparent 43%),linear-gradient(120deg,rgba(30,27,72,.96),rgba(56,23,66,.92));display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px}.jaguar-banner .platform-kicker{color:#ffe0a0}.jaguar-banner h2{margin:12px 0 8px;font-size:clamp(31px,4.2vw,49px);line-height:1;letter-spacing:-.055em}.jaguar-banner p{max-width:700px;margin:0;color:#d6d9e9;line-height:1.65}.jaguar-banner .ghost{border-color:rgba(255,221,139,.55);color:#fff;background:rgba(255,255,255,.06)}.platform-proof{position:relative;padding:84px 0 96px}.platform-proof:before{content:"";position:absolute;inset:8% 0 auto;height:360px;background:radial-gradient(circle at 30% 40%,rgba(81,219,120,.08),transparent 34%),radial-gradient(circle at 72% 32%,rgba(112,87,255,.12),transparent 38%);pointer-events:none}.platform-head{position:relative;display:grid;grid-template-columns:1.2fr .8fr;align-items:end;gap:50px;margin-bottom:34px}.platform-head h2{max-width:760px;margin:16px 0 0;font-size:clamp(42px,6vw,74px);line-height:.95;letter-spacing:-.06em}.platform-head p{margin:0;color:var(--muted);font-size:17px;line-height:1.65}.proof-strip{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.035);overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.22)}.proof-stat{min-height:132px;padding:27px 30px;border-right:1px solid var(--line)}.proof-stat:last-child{border-right:0}.proof-stat strong{display:block;font-size:clamp(31px,4vw,49px);line-height:1;letter-spacing:-.055em}.proof-stat span{display:block;margin-top:10px;color:#aeb5c9;font-size:12px;line-height:1.45}.product-grid{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.product-card{--card-accent:#7057ff;position:relative;min-height:280px;padding:24px;border:1px solid color-mix(in srgb,var(--card-accent) 42%,rgba(255,255,255,.08));border-radius:22px;display:flex;flex-direction:column;text-decoration:none;overflow:hidden;background:radial-gradient(circle at 90% 5%,color-mix(in srgb,var(--card-accent) 20%,transparent),transparent 38%),linear-gradient(150deg,rgba(17,23,45,.94),rgba(7,10,23,.98));transition:transform .2s,border-color .2s}.product-card:hover,.product-card:focus-visible{transform:translateY(-5px);border-color:var(--card-accent)}.product-card.health{--card-accent:var(--green)}.product-card.education{--card-accent:var(--gold)}.product-card.wallet{--card-accent:var(--blue)}.product-card.entertainment{--card-accent:var(--pink)}.product-number{color:var(--card-accent);font-size:11px;font-weight:900;letter-spacing:.14em}.product-card h3{margin:22px 0 10px;font-size:28px;letter-spacing:-.045em}.product-card p{margin:0;color:#afb6ca;font-size:14px;line-height:1.6}.product-link{margin-top:auto;padding-top:26px;color:#fff;font-size:13px;font-weight:800}.platform-loop{position:relative;margin-top:18px;padding:34px;border:1px solid rgba(112,87,255,.34);border-radius:24px;background:linear-gradient(120deg,rgba(37,32,92,.72),rgba(56,20,71,.66));display:grid;grid-template-columns:.85fr 1.15fr;gap:50px;align-items:center}.platform-loop h3{margin:10px 0 0;font-size:clamp(29px,4vw,45px);line-height:1;letter-spacing:-.05em}.loop-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.loop-step{padding:17px 12px;border:1px solid rgba(255,255,255,.12);border-radius:15px;background:rgba(255,255,255,.045);text-align:center}.loop-step b{display:block;font-size:13px}.loop-step span{display:block;margin-top:5px;color:#b8bed2;font-size:10px;line-height:1.35}.investor-banner{margin:0 auto 74px;padding:38px 42px;border:1px solid rgba(132,102,255,.38);border-radius:26px;background:radial-gradient(circle at 88% 18%,rgba(236,76,170,.2),transparent 30%),linear-gradient(120deg,rgba(32,35,92,.94),rgba(53,21,70,.9));display:flex;align-items:center;justify-content:space-between;gap:32px}.investor-banner .platform-kicker{color:#d0c7ff}.investor-banner h2{margin:12px 0 8px;font-size:clamp(29px,4vw,45px);letter-spacing:-.05em}.investor-banner p{max-width:650px;margin:0;color:#c8cede;line-height:1.6}.investor-banner .primary{flex:0 0 auto;min-height:52px;padding-inline:24px}.nav>a[href="/investors.php"]{border-color:#8f72ff!important;color:#d5ceff!important}html[data-theme="light"] .proof-strip,html[data-theme="light"] .product-card{background:rgba(255,255,255,.92)}html[data-theme="light"] .product-card p,html[data-theme="light"] .proof-stat span{color:#4d546b}html[data-theme="light"] .product-link{color:#1c2034}html[data-theme="light"] .platform-loop,html[data-theme="light"] .investor-banner,html[data-theme="light"] .jaguar-banner{color:#15182a}
+.hero-kicker,.platform-kicker{display:inline-flex;align-items:center;gap:9px;color:#b9adff;font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}.hero-kicker:before,.platform-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#7f67ff;box-shadow:0 0 14px #7f67ff}.hero .intro{max-width:500px;font-size:17px}.hero-actions .primary{min-height:50px;padding-inline:24px}.jaguar-banner{margin:0 auto 54px;padding:36px 42px;border:1px solid rgba(255,191,50,.45);border-radius:26px;background:radial-gradient(circle at 87% 16%,rgba(255,191,50,.18),transparent 27%),radial-gradient(circle at 70% 100%,rgba(112,87,255,.22),transparent 43%),linear-gradient(120deg,rgba(30,27,72,.96),rgba(56,23,66,.92));display:flex;flex-direction:column;gap:24px}.jaguar-banner__top{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,.1)}.jaguar-banner__top .platform-kicker{color:#ffe0a0}.jaguar-banner__top h2{margin:12px 0 8px;font-size:clamp(31px,4.2vw,49px);line-height:1;letter-spacing:-.055em}.jaguar-banner__top p{max-width:700px;margin:0;color:#d6d9e9;line-height:1.65}.jaguar-banner .ghost{border-color:rgba(255,221,139,.55);color:#fff;background:rgba(255,255,255,.06)}.platform-proof{position:relative;padding:84px 0 96px}.platform-proof:before{content:"";position:absolute;inset:8% 0 auto;height:360px;background:radial-gradient(circle at 30% 40%,rgba(81,219,120,.08),transparent 34%),radial-gradient(circle at 72% 32%,rgba(112,87,255,.12),transparent 38%);pointer-events:none}.platform-head{position:relative;display:grid;grid-template-columns:1.2fr .8fr;align-items:end;gap:50px;margin-bottom:34px}.platform-head h2{max-width:760px;margin:16px 0 0;font-size:clamp(42px,6vw,74px);line-height:.95;letter-spacing:-.06em}.platform-head p{margin:0;color:var(--muted);font-size:17px;line-height:1.65}.proof-strip{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.035);overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.22)}.proof-stat{min-height:132px;padding:27px 30px;border-right:1px solid var(--line)}.proof-stat:last-child{border-right:0}.proof-stat strong{display:block;font-size:clamp(31px,4vw,49px);line-height:1;letter-spacing:-.055em}.proof-stat span{display:block;margin-top:10px;color:#aeb5c9;font-size:12px;line-height:1.45}.product-grid{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.product-card{--card-accent:#7057ff;position:relative;min-height:280px;padding:24px;border:1px solid color-mix(in srgb,var(--card-accent) 42%,rgba(255,255,255,.08));border-radius:22px;display:flex;flex-direction:column;text-decoration:none;overflow:hidden;background:radial-gradient(circle at 90% 5%,color-mix(in srgb,var(--card-accent) 20%,transparent),transparent 38%),linear-gradient(150deg,rgba(17,23,45,.94),rgba(7,10,23,.98));transition:transform .2s,border-color .2s}.product-card:hover,.product-card:focus-visible{transform:translateY(-5px);border-color:var(--card-accent)}.product-card.health{--card-accent:var(--green)}.product-card.education{--card-accent:var(--gold)}.product-card.wallet{--card-accent:var(--blue)}.product-card.entertainment{--card-accent:var(--pink)}.product-number{color:var(--card-accent);font-size:11px;font-weight:900;letter-spacing:.14em}.product-card h3{margin:22px 0 10px;font-size:28px;letter-spacing:-.045em}.product-card p{margin:0;color:#afb6ca;font-size:14px;line-height:1.6}.product-link{margin-top:auto;padding-top:26px;color:#fff;font-size:13px;font-weight:800}.platform-loop{position:relative;margin-top:18px;padding:34px;border:1px solid rgba(112,87,255,.34);border-radius:24px;background:linear-gradient(120deg,rgba(37,32,92,.72),rgba(56,20,71,.66));display:grid;grid-template-columns:.85fr 1.15fr;gap:50px;align-items:center}.platform-loop h3{margin:10px 0 0;font-size:clamp(29px,4vw,45px);line-height:1;letter-spacing:-.05em}.loop-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.loop-step{padding:17px 12px;border:1px solid rgba(255,255,255,.12);border-radius:15px;background:rgba(255,255,255,.045);text-align:center}.loop-step b{display:block;font-size:13px}.loop-step span{display:block;margin-top:5px;color:#b8bed2;font-size:10px;line-height:1.35}.investor-banner{margin:0;padding:24px 0 0;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0;background:transparent;display:flex;align-items:center;justify-content:space-between;gap:32px}.jaguar-banner .investor-banner{margin:0!important;padding:24px 0 0!important;border:0!important;border-top:1px solid rgba(255,255,255,.1)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.investor-banner .platform-kicker{color:#d0c7ff!important}.investor-banner h2{margin:12px 0 8px;font-size:clamp(26px,3.5vw,38px);line-height:1.05;letter-spacing:-.05em}.investor-banner p{max-width:650px;margin:0;color:#c8cede;line-height:1.6}.investor-banner .primary{flex:0 0 auto;min-height:52px;padding-inline:24px}.nav>a[href="/investors.php"]{border-color:#8f72ff!important;color:#d5ceff!important}html[data-theme="light"] .proof-strip,html[data-theme="light"] .product-card{background:rgba(255,255,255,.92)}html[data-theme="light"] .product-card p,html[data-theme="light"] .proof-stat span{color:#4d546b}html[data-theme="light"] .product-link{color:#1c2034}html[data-theme="light"] .platform-loop,html[data-theme="light"] .investor-banner,html[data-theme="light"] .jaguar-banner{color:#15182a}
 html[data-theme="light"] .hero-kicker,html[data-theme="light"] .platform-kicker{color:#482ea0!important}
 html[data-theme="light"] .hero-kicker:before,html[data-theme="light"] .platform-kicker:before{background:#5633c8;box-shadow:0 0 10px rgba(86,51,200,.4)}
 html[data-theme="light"] .tagline{color:#0e1124!important;font-weight:900!important}
@@ -838,13 +838,14 @@ html[data-theme="light"] .loop-step{background:rgba(255,255,255,.88)!important;b
 html[data-theme="light"] .loop-step b{color:#15182a!important}
 html[data-theme="light"] .loop-step span{color:#525a72!important}
 html[data-theme="light"] .jaguar-banner{background:linear-gradient(120deg,rgba(243,239,255,.97),rgba(250,240,255,.95))!important;border-color:rgba(180,120,30,.4)!important}
-html[data-theme="light"] .jaguar-banner .platform-kicker{color:#8e5d00!important}
-html[data-theme="light"] .jaguar-banner h2{color:#15182a!important}
-html[data-theme="light"] .jaguar-banner p{color:#4b5269!important}
-html[data-theme="light"] .investor-banner{background:linear-gradient(120deg,rgba(238,242,255,.97),rgba(248,238,255,.95))!important;border-color:rgba(120,90,220,.35)!important;color:#15182a!important}
+html[data-theme="light"] .jaguar-banner__top{border-bottom-color:rgba(45,35,120,.12)!important}
+html[data-theme="light"] .jaguar-banner__top .platform-kicker{color:#8e5d00!important}
+html[data-theme="light"] .jaguar-banner__top h2{color:#15182a!important}
+html[data-theme="light"] .jaguar-banner__top p{color:#4b5269!important}
+html[data-theme="light"] .jaguar-banner .investor-banner{background:transparent!important;border:0!important;border-top:1px solid rgba(45,35,120,.12)!important;color:#15182a!important}
 html[data-theme="light"] .investor-banner .platform-kicker{color:#4b30a5!important}
 html[data-theme="light"] .investor-banner h2{color:#15182a!important}
-html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-width:980px){.product-grid{grid-template-columns:repeat(2,1fr)}.platform-loop{grid-template-columns:1fr}.nav>a[href="/release-notes.php"]{display:none!important}}@media(max-width:760px){.jaguar-banner{grid-template-columns:1fr;padding:30px}.platform-proof{padding:58px 0 70px}.platform-head{grid-template-columns:1fr;gap:18px}.proof-strip{grid-template-columns:1fr}.proof-stat{min-height:auto;border-right:0;border-bottom:1px solid var(--line)}.proof-stat:last-child{border-bottom:0}.loop-steps{grid-template-columns:repeat(2,1fr)}.investor-banner{align-items:flex-start;flex-direction:column;padding:30px}.investor-banner .primary,.jaguar-banner .ghost{width:100%}}@media(max-width:560px){.hero-kicker{margin-bottom:14px}.platform-head h2{font-size:42px}.product-grid{grid-template-columns:1fr}.product-card{min-height:230px}.platform-loop{padding:25px 20px}.nav>a[href="/investors.php"]{display:none!important}}
+html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-width:980px){.product-grid{grid-template-columns:repeat(2,1fr)}.platform-loop{grid-template-columns:1fr}.nav>a[href="/release-notes.php"]{display:none!important}}@media(max-width:760px){.jaguar-banner{padding:30px}.jaguar-banner__top{grid-template-columns:1fr;gap:20px}.platform-proof{padding:58px 0 70px}.platform-head{grid-template-columns:1fr;gap:18px}.proof-strip{grid-template-columns:1fr}.proof-stat{min-height:auto;border-right:0;border-bottom:1px solid var(--line)}.proof-stat:last-child{border-bottom:0}.loop-steps{grid-template-columns:repeat(2,1fr)}.investor-banner{align-items:flex-start;flex-direction:column;padding:24px 0 0!important}.investor-banner .primary,.jaguar-banner .ghost{width:100%}}@media(max-width:560px){.hero-kicker{margin-bottom:14px}.platform-head h2{font-size:42px}.product-grid{grid-template-columns:1fr}.product-card{min-height:230px}.platform-loop{padding:25px 20px}.nav>a[href="/investors.php"]{display:none!important}}
 @media(max-width:560px){body.home-page>.top{display:none}.footer a{display:flex;align-items:center;min-height:44px;margin:0}.footer h4{margin-bottom:8px}}
 .site-header{position:relative;z-index:30;min-height:76px;width:calc(100% - 32px);max-width:none;margin:auto;box-sizing:border-box}@media(min-width:1081px){.site-header .nav{gap:8px!important;display:flex!important;align-items:center!important}}
 .nav-dropdown,.vps-dropdown{position:relative;display:inline-flex;align-items:center}
@@ -949,7 +950,8 @@ html[data-theme="light"] .menu-toggle,html[data-theme="light"] .drawer-close{bor
 <style>
 .hero-actions{display:grid;gap:14px;margin-top:30px}
 .hero-action-buttons{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.home-jaguar{width:100%;max-width:1180px;padding:26px;border:1px solid rgba(179,92,255,.36);border-radius:24px;background:linear-gradient(145deg,rgba(24,14,43,.94),rgba(8,10,24,.94));box-shadow:0 18px 45px rgba(0,0,0,.22)}
+.home-jaguar{width:min(1180px,calc(100% - 32px));max-width:1180px;padding:34px 40px;border:1px solid rgba(179,92,255,.36);border-radius:26px;background:radial-gradient(circle at 87% 16%,rgba(255,191,50,.16),transparent 27%),radial-gradient(circle at 70% 100%,rgba(112,87,255,.22),transparent 43%),linear-gradient(145deg,rgba(24,14,43,.94),rgba(8,10,24,.94));box-shadow:0 18px 45px rgba(0,0,0,.22)}
+.home-jaguar__console{display:flex;flex-direction:column}
 .home-jaguar__header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px}
 .home-jaguar__heading{display:flex;align-items:center;gap:9px;margin:0;color:#f4eaff;font-size:13px;font-weight:900;letter-spacing:.02em}
 .home-jaguar__heading i{width:9px;height:9px;border-radius:50%;background:#83efa8;box-shadow:0 0 12px #83efa8}
@@ -986,7 +988,7 @@ html[data-theme="light"] .menu-toggle,html[data-theme="light"] .drawer-close{bor
 .home-jaguar__links{display:inline-flex;align-items:center;gap:12px;font-size:11px}
 .home-jaguar__links a{color:#cfa6ff;font-weight:750;text-decoration:none}
 .home-jaguar__links a:hover{text-decoration:underline}
-@media(max-width:680px){.home-jaguar{padding:16px}.home-jaguar__toolbar{flex-direction:column;align-items:flex-start}.home-jaguar__composer{grid-template-columns:1fr}.home-jaguar__send{width:100%}.home-jaguar__meta{flex-direction:column;align-items:flex-start}}
+@media(max-width:680px){.home-jaguar{padding:20px}.home-jaguar__toolbar{flex-direction:column;align-items:flex-start}.home-jaguar__composer{grid-template-columns:1fr}.home-jaguar__send{width:100%}.home-jaguar__meta{flex-direction:column;align-items:flex-start}}
 </style>
 <style>
 .loop-steps{perspective:1000px;gap:12px}.loop-step{position:relative;min-height:116px;padding:19px 12px;border-color:rgba(198,184,255,.3);background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 43%,rgba(5,7,20,.24));box-shadow:inset 0 1px rgba(255,255,255,.2),inset 0 -12px 20px rgba(3,5,18,.18),0 10px 0 rgba(5,5,20,.22),0 22px 30px rgba(4,2,20,.2);transform:rotateX(7deg);transform-style:preserve-3d;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}.loop-step b{transform:translateZ(20px)}.loop-step span{color:#d2cde3;transform:translateZ(14px)}.loop-step:hover{transform:rotateX(0) translateY(-7px) scale(1.025);border-color:rgba(221,210,255,.68);box-shadow:inset 0 1px rgba(255,255,255,.28),0 16px 0 rgba(5,5,20,.2),0 31px 36px rgba(4,2,20,.3)}
@@ -1674,73 +1676,75 @@ $homeChannelIcons = [
   </div>
 </section>
 
-<section class="jaguar-banner wrap" id="jaguar" aria-labelledby="jaguar-title">
-    <div><span class="platform-kicker">Jaguar Runtime</span><h2 id="jaguar-title">Fast AI runtime. Built for builders.</h2><p>Jaguar Runtime connects your applications and developer tools to local GPUs, Ollama, LM Studio, and cloud AI models with instant response times and zero friction.</p></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a class="ghost" href="/ai/">Explore AI Architecture →</a>
-        <a class="primary" href="/ai/chat.php" style="min-height:46px;padding:0 18px;display:inline-flex;align-items:center;border-radius:12px;font-size:12px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 10px 25px rgba(95,73,255,.3);">Open Jaguar Chat →</a>
-    </div>
-</section>
-
-<section class="home-jaguar wrap" style="margin:0 auto 42px;" aria-label="Jaguar Runtime prompt demo">
-    <div class="home-jaguar__header">
-        <h2 class="home-jaguar__heading"><i aria-hidden="true"></i>Jaguar Runtime</h2>
-        <span class="home-jaguar__status" id="homeJaguarStatus">Runtime Ready · Local GPU (:8088)</span>
-    </div>
-
-    <div class="home-jaguar__toolbar">
-        <div class="home-jaguar__modes" role="radiogroup" aria-label="Select Jaguar Runtime Mode">
-            <button type="button" class="home-jaguar__mode-btn" data-mode="explain">Explain</button>
-            <button type="button" class="home-jaguar__mode-btn active" data-mode="build">Build</button>
-            <button type="button" class="home-jaguar__mode-btn" data-mode="code">Code</button>
-        </div>
-        <div class="home-jaguar__model">
-            <span>Model: <strong id="homeJaguarModelLabel">Llama 3.1 8B · Jaguar LoRA</strong></span>
-            <details>
-                <summary>Change Model</summary>
-                <select id="homeJaguarModel" aria-label="Select Target Model">
-                    <option value="Llama 3.1 8B · Jaguar LoRA (Local :8088)" selected>Llama 3.1 8B · Jaguar LoRA (Local :8088)</option>
-                    <option value="Qwen 2.5 Coder 7B (Ollama / Local)">Qwen 2.5 Coder 7B (Ollama / Local)</option>
-                    <option value="DeepSeek Coder V2 (OpenAI-compatible)">DeepSeek Coder V2 (OpenAI-compatible)</option>
-                    <option value="Gemma 2 9B (Google / Local)">Gemma 2 9B (Google / Local)</option>
-                    <option value="Beyond Cloud Runtime (Managed v0.5.1)">Beyond Cloud Runtime (Managed v0.5.1)</option>
-                </select>
-            </details>
+<section class="jaguar-banner home-jaguar wrap" id="jaguar" aria-labelledby="jaguar-title">
+    <div class="jaguar-banner__top">
+        <div><span class="platform-kicker">Jaguar Runtime</span><h2 id="jaguar-title">Fast AI runtime. Built for builders.</h2><p>Jaguar Runtime connects your applications and developer tools to local GPUs, Ollama, LM Studio, and cloud AI models with instant response times and zero friction.</p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="ghost" href="/ai/">Explore AI Architecture →</a>
+            <a class="primary" href="/ai/chat.php" style="min-height:46px;padding:0 18px;display:inline-flex;align-items:center;border-radius:12px;font-size:12px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 10px 25px rgba(95,73,255,.3);">Open Jaguar Chat →</a>
         </div>
     </div>
 
-    <div class="home-jaguar__chips" role="group" aria-label="Jaguar Runtime quick prompts">
-        <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="Explain this PHP function and suggest a unit test">Explain Code</button>
-        <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Design high-performance API endpoint with input validation">Design API</button>
-        <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Refactor this handler with typed parameters and error boundaries">Refactor Logic</button>
-        <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Write a PHPUnit test case for Jaguar token verification">Write Unit Test</button>
-        <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Inspect local GPU acceleration and inference latency">Inspect GPU</button>
-    </div>
-
-    <form class="home-jaguar__composer" id="homeJaguarForm" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
-        <textarea class="home-jaguar__prompt" id="homeJaguarPrompt" rows="2" maxlength="8000" placeholder="Type a prompt or code snippet to run through Jaguar Runtime…" aria-label="Prompt Jaguar Runtime" required></textarea>
-        <button class="home-jaguar__send" id="homeJaguarSend" type="button">Run</button>
-    </form>
-
-    <div class="home-jaguar__meta">
-        <p class="home-jaguar__note">Free preview · Local GPU acceleration and model routing.</p>
-        <div class="home-jaguar__links">
-            <a href="/ai/">AI Pipeline Architecture</a>
-            <span>·</span>
-            <a href="/ai/chat.php">Launch Jaguar AI Chat →</a>
+    <div class="home-jaguar__console" role="region" aria-label="Jaguar Runtime prompt demo">
+        <div class="home-jaguar__header">
+            <h2 class="home-jaguar__heading"><i aria-hidden="true"></i>Jaguar Runtime</h2>
+            <span class="home-jaguar__status" id="homeJaguarStatus">Runtime Ready · Local GPU (:8088)</span>
         </div>
+
+        <div class="home-jaguar__toolbar">
+            <div class="home-jaguar__modes" role="radiogroup" aria-label="Select Jaguar Runtime Mode">
+                <button type="button" class="home-jaguar__mode-btn" data-mode="explain">Explain</button>
+                <button type="button" class="home-jaguar__mode-btn active" data-mode="build">Build</button>
+                <button type="button" class="home-jaguar__mode-btn" data-mode="code">Code</button>
+            </div>
+            <div class="home-jaguar__model">
+                <span>Model: <strong id="homeJaguarModelLabel">Llama 3.1 8B · Jaguar LoRA</strong></span>
+                <details>
+                    <summary>Change Model</summary>
+                    <select id="homeJaguarModel" aria-label="Select Target Model">
+                        <option value="Llama 3.1 8B · Jaguar LoRA (Local :8088)" selected>Llama 3.1 8B · Jaguar LoRA (Local :8088)</option>
+                        <option value="Qwen 2.5 Coder 7B (Ollama / Local)">Qwen 2.5 Coder 7B (Ollama / Local)</option>
+                        <option value="DeepSeek Coder V2 (OpenAI-compatible)">DeepSeek Coder V2 (OpenAI-compatible)</option>
+                        <option value="Gemma 2 9B (Google / Local)">Gemma 2 9B (Google / Local)</option>
+                        <option value="Beyond Cloud Runtime (Managed v0.5.1)">Beyond Cloud Runtime (Managed v0.5.1)</option>
+                    </select>
+                </details>
+            </div>
+        </div>
+
+        <div class="home-jaguar__chips" role="group" aria-label="Jaguar Runtime quick prompts">
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="Explain this PHP function and suggest a unit test">Explain Code</button>
+            <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Design high-performance API endpoint with input validation">Design API</button>
+            <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Refactor this handler with typed parameters and error boundaries">Refactor Logic</button>
+            <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Write a PHPUnit test case for Jaguar token verification">Write Unit Test</button>
+            <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Inspect local GPU acceleration and inference latency">Inspect GPU</button>
+        </div>
+
+        <form class="home-jaguar__composer" id="homeJaguarForm" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
+            <textarea class="home-jaguar__prompt" id="homeJaguarPrompt" rows="2" maxlength="8000" placeholder="Type a prompt or code snippet to run through Jaguar Runtime…" aria-label="Prompt Jaguar Runtime" required></textarea>
+            <button class="home-jaguar__send" id="homeJaguarSend" type="button">Run</button>
+        </form>
+
+        <div class="home-jaguar__meta">
+            <p class="home-jaguar__note">Free preview · Local GPU acceleration and model routing.</p>
+            <div class="home-jaguar__links">
+                <a href="/ai/">AI Pipeline Architecture</a>
+                <span>·</span>
+                <a href="/ai/chat.php">Launch Jaguar AI Chat →</a>
+            </div>
+        </div>
+
+        <div class="home-jaguar__response" id="homeJaguarResponse" role="status" aria-live="polite"></div>
     </div>
 
-    <div class="home-jaguar__response" id="homeJaguarResponse" role="status" aria-live="polite"></div>
-</section>
-
-<section class="investor-banner wrap" aria-labelledby="investorBannerHeading">
-    <div>
-        <span class="platform-kicker">Investor Relations · Platform Brief</span>
-        <h2 id="investorBannerHeading">Building the Next Generation Operating Foundation.</h2>
-        <p>BIT connects 5 core pillars (Health, Education, Wallet, Entertainment, Protection) with 7 independent Cloud OS flavors on Google Cloud, Jaguar model-neutral AI, and a unified Beyond ID wallet. Review our updated thesis, business model, and milestones.</p>
+    <div class="investor-banner" role="region" aria-labelledby="investorBannerHeading">
+        <div>
+            <span class="platform-kicker">Investor Relations · Platform Brief</span>
+            <h2 id="investorBannerHeading">Building the Next Generation Operating Foundation.</h2>
+            <p>BIT connects 5 core pillars (Health, Education, Wallet, Entertainment, Protection) with 7 independent Cloud OS flavors on Google Cloud, Jaguar model-neutral AI, and a unified Beyond ID wallet. Review our updated thesis, business model, and milestones.</p>
+        </div>
+        <a class="primary" href="/investors.php" style="min-height:50px;padding:0 24px;display:inline-flex;align-items:center;border-radius:12px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 12px 30px rgba(95,73,255,.28);white-space:nowrap;">Read Investor Brief →</a>
     </div>
-    <a class="primary" href="/investors.php" style="min-height:50px;padding:0 24px;display:inline-flex;align-items:center;border-radius:12px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 12px 30px rgba(95,73,255,.28);white-space:nowrap;">Read Investor Brief →</a>
 </section>
 
 <nav class="home-shortcuts wrap" aria-label="Beyond Imagination Technology quick destinations">
