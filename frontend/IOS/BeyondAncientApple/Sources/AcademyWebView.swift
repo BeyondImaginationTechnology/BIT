@@ -15,7 +15,7 @@ public struct AcademyWebView: UIViewRepresentable {
         configuration.allowsInlineMediaPlayback = true
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.isOpaque = false
-        webView.backgroundColor = .systemBackground
+        webView.backgroundColor = UIColor.systemBackground
         let request = URLRequest(url: url)
         webView.load(request)
         return webView

@@ -1657,32 +1657,11 @@ workflows:
         script: |
           set -euo pipefail
           agvtool new-version -all $(($BUILD_NUMBER + 2000)) || true
-      - name: Build signed IPA
+      - name: Build IPA
         script: |
-          set -euo pipefail
-          archive_path="$CM_BUILD_DIR/frontend/IOS/BeyondAncientApple/build/ios/xcarchive/BeyondAncient.xcarchive"
-          export_path="$CM_BUILD_DIR/frontend/IOS/BeyondAncientApple/build/ios/ipa"
-          rm -rf "$archive_path" "$export_path"
-          mkdir -p "$(dirname "$archive_path")" "$export_path" /tmp/xcodebuild_logs
-          if ! xcodebuild archive \
-            -project "BeyondAncient.xcodeproj" \
-            -scheme "BeyondAncient" \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$archive_path" \
-            SWIFT_ENABLE_EXPLICIT_MODULES=NO \
-            ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS=NO \
-            COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee /tmp/xcodebuild_logs/archive.log; then
-            echo "=== XCODEBUILD ERROR SUMMARY ==="
-            grep -E "error:|fatal error:" /tmp/xcodebuild_logs/archive.log || true
-            echo "=== LAST 80 LINES OF ARCHIVE LOG ==="
-            tail -n 80 /tmp/xcodebuild_logs/archive.log || true
-            exit 65
-          fi
-          xcodebuild -exportArchive \
-            -archivePath "$archive_path" \
-            -exportPath "$export_path" \
-            -exportOptionsPlist /Users/builder/export_options.plist
+          xcode-project build-ipa \
+            --project "BeyondAncient.xcodeproj" \
+            --scheme "BeyondAncient"
     artifacts:
       - build/ios/ipa/*.ipa
       - frontend/IOS/BeyondAncientApple/build/ios/ipa/*.ipa

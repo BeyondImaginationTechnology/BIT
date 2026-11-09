@@ -3,7 +3,7 @@ import UIKit
 
 @MainActor
 public struct TodayView: View {
-    @ObservedObject var store = HistoryStore.shared
+    @StateObject private var store = HistoryStore.shared
     @State private var showingAcademySheet = false
 
     private let terracotta = Color(red: 0.690, green: 0.435, blue: 0.184)

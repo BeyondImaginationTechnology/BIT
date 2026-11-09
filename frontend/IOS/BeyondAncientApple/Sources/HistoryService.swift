@@ -2,7 +2,7 @@ import Foundation
 import Combine
 
 @MainActor
-public class HistoryStore: ObservableObject {
+public final class HistoryStore: ObservableObject {
     @Published public var currentFact: HistoryFact?
     @Published public var currentDate: String = ""
     @Published public var isLoading: Bool = false

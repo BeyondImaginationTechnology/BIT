@@ -1,12 +1,12 @@
 import Foundation
 
-public struct DailyHistoryEnvelope: Codable {
+public struct DailyHistoryEnvelope: Codable, Sendable {
     public let ok: Bool
     public let date: String
     public let fact: HistoryFact?
 }
 
-public struct HistoryFact: Codable, Identifiable {
+public struct HistoryFact: Codable, Identifiable, Sendable {
     public var id: Int { number }
     public let number: Int
     public let title: String
@@ -42,7 +42,7 @@ public struct HistoryFact: Codable, Identifiable {
     }
 }
 
-public struct AcademyModule: Identifiable {
+public struct AcademyModule: Identifiable, Sendable {
     public let id: Int
     public let number: String
     public let title: String
