@@ -1695,7 +1695,7 @@ $homeChannelIcons = [
             <div class="home-jaguar__modes" role="radiogroup" aria-label="Select Jaguar Runtime Mode">
                 <button type="button" class="home-jaguar__mode-btn" data-mode="explain">Explain</button>
                 <button type="button" class="home-jaguar__mode-btn active" data-mode="build">Build</button>
-                <button type="button" class="home-jaguar__mode-btn" data-mode="code">Code</button>
+                <button type="button" class="home-jaguar__mode-btn" data-mode="audit">Audit</button>
             </div>
             <div class="home-jaguar__model">
                 <span>Model: <strong id="homeJaguarModelLabel">Llama 3.1 8B · Jaguar LoRA</strong></span>
@@ -1859,7 +1859,7 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
     responseOutput.textContent = '[Jaguar Runtime]\nRouting prompt through Jaguar Runtime engine...';
 
     const model = modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA (Local :8088)';
-    const modeMap = { explain: 'core', build: 'build', code: 'build' };
+    const modeMap = { explain: 'core', build: 'build', audit: 'build', code: 'build' };
     const apiMode = modeMap[activeMode] || 'core';
 
     try {

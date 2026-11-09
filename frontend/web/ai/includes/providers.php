@@ -224,7 +224,7 @@ function jaguar_synthesize_answer(string $prompt, string $mode, string $language
                 "2. **Implementation Pattern:**\n" .
                 "When writing functions in PHP or TypeScript, always specify strict types, encapsulate side effects within dependency boundaries, and ensure deterministic return types.\n\n" .
                 "3. **Next Steps:**\n" .
-                "You can test different modes (Explain, Build, Code) or connect your local Ollama / GPU server to route live inference directly."
+                "You can test different modes (Explain, Build, Audit) or connect your local Ollama / GPU server to route live inference directly."
         ];
     }
 
