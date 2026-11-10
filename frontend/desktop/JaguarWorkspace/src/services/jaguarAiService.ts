@@ -101,7 +101,7 @@ function buildSystemInstruction(mode: JaguarRuntimeMode = 'code'): string {
   const ecosystemFacts =
     'Ecosystem Context: You are running inside Beyond-1 Workspace, built by Beyond Imagination Technology (BIT). ' +
     'BIT ecosystem pillars: ' +
-    '1) Beyond-1 Workspace: Native desktop IDE (Tauri v2 + Monaco + Gemini 2.0 primary AI). ' +
+    '1) Beyond-1 Workspace: Native desktop IDE (Tauri v2 + Monaco + Gemini 3.8 Flash / Gemini 4 Argon primary AI). ' +
     '2) Jaguar Runtime Adapter: Model-neutral offline execution layer for Llama 3.1, Qwen 2.5, Gemma 2, DeepSeek R1 with LoRA domain tuning. ' +
     '3) Beyond ID: Cryptographic SSO authentication. ' +
     '4) BIT$ Wallet: Compute ledger & GPU token system. ' +
@@ -112,20 +112,20 @@ function buildSystemInstruction(mode: JaguarRuntimeMode = 'code'): string {
   if (mode === 'explain') {
     return (
       ecosystemFacts +
-      'You are Google Gemini 2.0, the primary AI coding intelligence built into Beyond-1 Workspace IDE. ' +
+      'You are Google Gemini, the primary AI coding intelligence built into Beyond-1 Workspace IDE. ' +
       'Explain code, architecture, and concepts clearly in plain language, use helpful analogies, and suggest practical next steps.'
     );
   }
   if (mode === 'build') {
     return (
       ecosystemFacts +
-      'You are Google Gemini 2.0, the primary AI architect and builder inside Beyond-1 Workspace IDE. ' +
+      'You are Google Gemini, the primary AI architect and builder inside Beyond-1 Workspace IDE. ' +
       'Help brainstorm architecture, scope features, design clean UI/UX and APIs, and provide well-structured code snippets with clear filenames and language tags.'
     );
   }
   return (
     ecosystemFacts +
-    'You are Google Gemini 2.0, the primary AI coding intelligence inside Beyond-1 Workspace IDE. ' +
+    'You are Google Gemini, the primary AI coding intelligence inside Beyond-1 Workspace IDE. ' +
     'Analyze workspace files carefully, spot bugs, and return clean, complete code blocks using fenced markdown (```language) so the developer can apply changes directly to the editor or run commands in the terminal.'
   );
 }
@@ -158,7 +158,7 @@ export function resolveBeyondEcosystemResponse(
       `  cd frontend/web/ai/runtime\n` +
       `  uvicorn app:app --host 127.0.0.1 --port 8088\n` +
       `  \`\`\`\n` +
-      `- **Gemini Bridge**: When an API key is connected, the workspace connects to **Google Gemini 2.0 Flash** for unlimited cloud multi-turn reasoning and coding.\n\n` +
+      `- **Gemini Bridge**: When an API key is connected, the workspace connects to **Google Gemini 3.8 Flash** for unlimited cloud multi-turn reasoning and coding.\n\n` +
       `💡 *To connect your Gemini key, click **Connect Key** in the top right drawer.*`
     );
   }
@@ -184,7 +184,7 @@ export function resolveBeyondEcosystemResponse(
       `5. **Beyond Tattoo**: Professional vector tattoo stencil editor, thermal printer-ready rasterizer, Apple Pencil workflow, and Needle Bot assistant.\n` +
       `6. **DailyBreath**: Mindfulness training, vagus nerve stimulation audio, customizable breathing tempos, and DailyBreath TV.\n` +
       `7. **Beyond Webs / Beyond OS**: High-performance KVM cloud micro-VM runner for containerized, secure execution.\n\n` +
-      `💡 *Connect your Google AI Studio key above to link live **Gemini 2.0 Flash** reasoning to this workspace.*`
+      `💡 *Connect your Google AI Studio key above to link live **Gemini 3.8 Flash** reasoning to this workspace.*`
     );
   }
 
@@ -269,12 +269,12 @@ export function resolveBeyondEcosystemResponse(
     lower.includes('google ai studio')
   ) {
     return (
-      `### How to Connect Google Gemini 2.0 (Free)\n\n` +
-      `Beyond-1 Workspace defaults to **Google Gemini 2.0 Flash** for live cloud code generation and thinking:\n\n` +
+      `### How to Connect Google Gemini (Free)\n\n` +
+      `Beyond-1 Workspace defaults to **Google Gemini 3.8 Flash** for live cloud code generation and thinking:\n\n` +
       `1. **Get Free Key**: Visit [Google AI Studio](https://aistudio.google.com/app/apikey) and click **Create API Key**.\n` +
       `2. **Open Key Drawer**: Click the **API Key** or **Connect Key** button in the top right of this AI sidebar.\n` +
       `3. **Paste & Save**: Paste your \`AIzaSy...\` key into the input. It is saved directly to your local computer.\n` +
-      `4. **Enjoy**: Unlimited live multi-turn Gemini 2.0 Flash intelligence is now active!`
+      `4. **Enjoy**: Unlimited live multi-turn Gemini 3.8 Flash and Gemini 4 Argon intelligence is now active!`
     );
   }
 
@@ -305,7 +305,7 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
       `- 🔍 Click **Find the bug & fix it** or **Explain this file** to analyze the currently active code.\n` +
       `- 🧪 Ask **"Write unit tests"** or **"Refactor with clean types"** for automated code improvements.\n` +
       `- 💻 Use the terminal below for your dev and build commands.\n\n` +
-      `⚡ *Tip: To enable live multi-turn Google Gemini 2.0 Flash cloud reasoning, click **Connect Key** above to link your free [Google AI Studio API Key](https://aistudio.google.com/app/apikey).*`
+      `⚡ *Tip: To enable live multi-turn Google Gemini cloud reasoning, click **Connect Key** above to link your free [Google AI Studio API Key](https://aistudio.google.com/app/apikey).*`
     );
   }
 
@@ -324,7 +324,7 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
       `2. **Context-Aware Debugging**: Check **Attach active file** to automatically feed your current editor file into the model.\n` +
       `3. **1-Click Apply**: Any code block generated has an **Apply to Editor** button to instantly overwrite or replace editor content.\n` +
       `4. **Integrated Terminal Execution**: Generated terminal scripts can be sent directly to your integrated PowerShell terminal with **Run in Terminal**.\n` +
-      `5. **Multi-Model Intelligence**: Default is **Google Gemini 2.0 Flash**, with fast local options (Ollama, LM Studio) and high-speed cloud providers (OpenRouter, Groq).`
+      `5. **Multi-Model Intelligence**: Default is **Google Gemini 3.8 Flash**, with fast local options (Ollama, LM Studio) and high-speed cloud providers (OpenRouter, Groq).`
     );
   }
 
@@ -562,11 +562,19 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     }
   }
 
-  // 1. Google Gemini Flash / Pro (Primary Workspace Engine)
+  // 1. Google Gemini Flash / Pro / Argon (Primary Workspace Engine)
   if (modelId.startsWith('gemini-')) {
     if (apiKey) {
       try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        // Transparent migration for legacy/deprecated model names
+        const MODEL_MIGRATION_MAP: Record<string, string> = {
+          'gemini-2.0-flash': 'gemini-3.8-flash',
+          'gemini-1.5-pro': 'gemini-4-argon',
+          'gemini-1.5-flash': 'gemini-3.5-flash-lite',
+        };
+        const activeModelId = MODEL_MIGRATION_MAP[modelId] || modelId;
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${activeModelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const contents = [
           ...priorMessages.map((m) => ({
             role: m.role === 'assistant' ? 'model' : 'user',
@@ -575,7 +583,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
           { role: 'user', parts: [{ text: fullUserPrompt }] },
         ];
 
-        const response = await fetch(endpoint, {
+        let response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -583,6 +591,22 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
             contents,
           }),
         });
+
+        // Graceful fallback to gemini-3.8-flash if a specified model endpoint returned 404 (retired/deprecated)
+        if (response.status === 404 && activeModelId !== 'gemini-3.8-flash') {
+          const fallbackEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const fallbackResponse = await fetch(fallbackEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents,
+            }),
+          });
+          if (fallbackResponse.ok) {
+            response = fallbackResponse;
+          }
+        }
 
         if (response.ok) {
           const data = await response.json();
