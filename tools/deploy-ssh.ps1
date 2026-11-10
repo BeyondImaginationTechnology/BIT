@@ -47,7 +47,7 @@ $keyFile = "$HOME\.ssh\id_ed25519"
 
 Write-Host "`nTesting SSH connection to $sshUser@$sshHost..." -ForegroundColor Cyan
 
-$remoteCmd = "bash -c 'ROOT=~/beyondimagination.co.technology; if [ -d `$ROOT/BIT/.git ]; then cd `$ROOT/BIT && git fetch origin main && git reset --hard origin/main; fi; if [ -d `$ROOT/www/.git ]; then cd `$ROOT/www && git fetch origin main && git reset --hard origin/main; fi; if [ -f `$ROOT/BIT/tools/deploy-production.sh ]; then cd `$ROOT/BIT && bash tools/deploy-production.sh; elif [ -f `$ROOT/www/tools/deploy-production.sh ]; then cd `$ROOT/www && bash tools/deploy-production.sh; fi; for DEST in ~/public_html `$ROOT/public_html ~/domains/www /home/sites/42b/a/a9823859bb/domains/www `$ROOT/www; do if [ -d `$DEST ] && [ -d `$ROOT/BIT/frontend/web ]; then cp -r `$ROOT/BIT/frontend/web/. `$DEST/ 2>/dev/null || true; chmod -R a+rX `$DEST 2>/dev/null || true; fi; done; mkdir -p `$ROOT/var/sessions && chmod 700 `$ROOT/var/sessions 2>/dev/null || true'"
+$remoteCmd = "bash -c 'ROOT=~/beyondimagination.co.technology; if [ -f `$ROOT/BIT/tools/deploy-production.sh ]; then cd `$ROOT/BIT && bash tools/deploy-production.sh; elif [ -f `$ROOT/www/tools/deploy-production.sh ]; then cd `$ROOT/www && bash tools/deploy-production.sh; else echo Deployment script not found >&2; exit 1; fi'"
 
 $sshTest = ssh -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new -i $keyFile "$sshUser@$sshHost" "echo SSH_OK" 2>&1
 
@@ -66,7 +66,11 @@ if ($sshTest -match "SSH_OK") {
     Write-Host "   2. Click 'Allow my IP' or 'Unlock SSH'." -ForegroundColor White
     Write-Host "   (StackCP auto-locks port 22 periodically for security)`n" -ForegroundColor DarkGray
     
-    $deployToken = if ($env:BEYOND_DEPLOY_TOKEN) { $env:BEYOND_DEPLOY_TOKEN } else { "beyond-startcp-deploy-2026" }
+    $deployToken = $env:BEYOND_DEPLOY_TOKEN
+    if ([string]::IsNullOrWhiteSpace($deployToken)) {
+        Write-Host "❌ BEYOND_DEPLOY_TOKEN is not configured; cannot trigger the deployment queue." -ForegroundColor Red
+        exit 1
+    }
     Write-Host "🔄 Engaging instant fallback: Triggering authenticated deployment queue API..." -ForegroundColor Cyan
     try {
         $headers = @{ "X-Deploy-Token" = $deployToken }

@@ -54,7 +54,7 @@ The existing StartCP repository can use this Deployment Script:
 bash tools/deploy-production.sh
 ```
 
-The script refuses detached or non-`main` branches, refuses all local changes and untracked files, and fetches and fast-forwards from `origin/main`. On HostDeal, the `www` checkout is already the public web root, so no copy step is needed. A split checkout can still set `BEYOND_PUBLIC_ROOT` and deploy through `rsync` without `--delete`. Both StartCP-triggered and cron-triggered deployments write the protected deployment status used by the admin card.
+The script requires the `main` branch and a clean checkout, checks for an existing Git index lock, and fetches and fast-forwards from `origin/main`. It never removes locks, stashes local changes, or resets the checkout; resolve any production-only changes before retrying. It copies into the configured public root without deleting existing server files, and fails if a copy step fails. On HostDeal, the `www` checkout is already the public web root, so no copy step is needed. A split checkout can set `BEYOND_PUBLIC_ROOT` to its web root. Both StartCP-triggered and cron-triggered deployments write the protected deployment status used by the admin card.
 
 ## Preserved content
 
