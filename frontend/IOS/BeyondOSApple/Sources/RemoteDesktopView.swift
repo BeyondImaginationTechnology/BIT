@@ -49,6 +49,11 @@ private struct GatewayDesktopWebView: UIViewRepresentable {
         webView.scrollView.backgroundColor = .black
         webView.scrollView.bounces = false
 
+        if let playerUrl = ticketResponse.playerUrl, let targetURL = URL(string: playerUrl) {
+            webView.load(URLRequest(url: targetURL))
+            return webView
+        }
+
         let escapedGateway = ticketResponse.gatewayOrigin
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "\"", with: "\\\"")
