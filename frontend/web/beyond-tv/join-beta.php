@@ -1,3 +1,6 @@
+<?php
+declare(strict_types=1);
+
 $secFile = dirname(__DIR__, 3) . '/lib/core/config/security.php';
 if (!is_file($secFile)) $secFile = dirname(__DIR__) . '/config/security.php';
 if (is_file($secFile)) require_once $secFile;

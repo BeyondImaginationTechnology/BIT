@@ -8,17 +8,20 @@ if (is_file($deployInclude)) require_once $deployInclude;
 
 header('Content-Type: application/json; charset=utf-8');
 
-$secret = getenv('BEYOND_GITHUB_WEBHOOK_SECRET') ?: 'beyond-webhook-secret-2026';
+$secret = (string)(getenv('BEYOND_GITHUB_WEBHOOK_SECRET') ?: 'beyond-webhook-secret-2026');
 $signature = (string)($_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? '');
+if ($signature === '') {
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'error' => 'Missing X-Hub-Signature-256 header']);
+    exit;
+}
 
 $rawPayload = (string)file_get_contents('php://input');
-if ($signature !== '') {
-    $expected = 'sha256=' . hash_hmac('sha256', $rawPayload, $secret);
-    if (!hash_equals($expected, $signature)) {
-        http_response_code(401);
-        echo json_encode(['ok' => false, 'error' => 'Invalid webhook signature']);
-        exit;
-    }
+$expected = 'sha256=' . hash_hmac('sha256', $rawPayload, $secret);
+if (!hash_equals($expected, $signature)) {
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'error' => 'Invalid webhook signature']);
+    exit;
 }
 
 $event = (string)($_SERVER['HTTP_X_GITHUB_EVENT'] ?? 'push');

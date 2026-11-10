@@ -19,7 +19,6 @@ if (
         'www.beyondimagination.co.technology',
     ], true)
     && strpos($reqUri, '/.well-known/') !== 0
-    && strpos($reqUri, '/clone-bit.php') !== 0
 ) {
     header('Location: https://beyondimagination.co.technology' . $reqUri, true, 301);
     exit;
