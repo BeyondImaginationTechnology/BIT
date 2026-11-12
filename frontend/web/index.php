@@ -271,7 +271,7 @@ if (is_file($frenchLessonsPath)) {
 @media(max-width:560px){.planet{overflow:hidden}.planet span{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:8px}.planet .label{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:8px}.planet .label i{margin-bottom:2px}.planet{width:82px;height:82px}.planet .label br{display:block}.planet.px span{font-size:6.8px;letter-spacing:-.03em}}
 
 
-@media(max-width:560px){.planet span,.planet .label{font-size:0!important}}
+
 
 /* Beyond OS 2.1 vector hero: additive overrides preserve the existing page CSS. */
 .ecosystem-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none}.orbit>.planet,.orbit>.orbit-copy{z-index:2}.svg-orbits use{vector-effect:non-scaling-stroke}.svg-gateway{transform-box:fill-box;transform-origin:center;animation:gateway-breathe 6.8s ease-in-out infinite}.svg-atom{transform-box:fill-box;transform-origin:center;animation:atom-drift 14s linear infinite}.svg-sheen{animation:sheen-pulse 5.8s ease-in-out infinite}.svg-connections path{stroke-dasharray:7 13;animation:connection-glow 5s ease-in-out infinite alternate}.svg-connections path:nth-child(2){animation-delay:-1.2s}.svg-connections path:nth-child(3){animation-delay:-2.4s}.svg-connections path:nth-child(4){animation-delay:-3.6s}.svg-connections path:nth-child(5){animation-delay:-4.8s}@keyframes gateway-breathe{0%,100%{opacity:.92}50%{opacity:1}}@keyframes atom-drift{to{transform:rotate(360deg)}}@keyframes sheen-pulse{0%,65%,100%{opacity:.13}78%{opacity:.34}}@keyframes connection-glow{0%{opacity:.22}100%{opacity:.78}}.svg-orbit-track{transform-box:view-box;transform-origin:360px 306px;will-change:transform}.track-1{animation:orbit-spin-1 14s linear infinite}.track-2{animation:orbit-spin-2 18s linear infinite reverse}.track-3{animation:orbit-spin-3 22s linear infinite}.track-4{animation:orbit-spin-4 26s linear infinite reverse}@keyframes orbit-spin-1{to{transform:rotate(360deg)}}@keyframes orbit-spin-2{to{transform:rotate(-360deg)}}@keyframes orbit-spin-3{to{transform:rotate(360deg)}}@keyframes orbit-spin-4{to{transform:rotate(-360deg)}}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:first-child{stop-color:#ffffff}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:nth-child(2){stop-color:#eceefe}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:last-child{stop-color:#dfe3f7}html[data-theme="light"] .svg-ambient circle{opacity:.05}html[data-theme="light"] .svg-nucleus{animation:nucleusPulse 4s ease-in-out infinite;transform-origin:center}.svg-nucleus circle{filter:drop-shadow(0 0 10px rgba(168,85,247,.55))}html[data-theme="light"] .svg-nucleus circle{filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}@keyframes nucleusPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.svg-gateway,.svg-atom,.svg-sheen,.svg-connections path,.svg-orbit-track{animation:none!important}.svg-particles{display:none}}@media(max-width:560px){.ecosystem-svg{inset:2% -2% -2%;width:104%;height:100%}.svg-connections path{animation:none!important;opacity:.65}.svg-particles{display:block!important}.theme-bg-particle{filter:none!important}}
@@ -433,6 +433,13 @@ a.planet:visited,
   padding: 1.5px 8px !important;
 }
 
+@media(max-width:560px){
+  .hero .orbit .planet span,
+  .hero .orbit .planet .label{font-size:0!important}
+  .hero .orbit .planet em,
+  .hero .orbit .planet:hover em,
+  .hero .orbit .planet:focus-visible em{display:none!important}
+}
 /* Theme Brand Atom Sync (Top Shell & Page Header) */
 html[data-theme="winter"] .brand-atom img,
 html[data-theme="winter"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.5) hue-rotate(-65deg) brightness(1.1) drop-shadow(0 0 8px rgba(56,189,248,.75)) !important; }
@@ -1427,10 +1434,10 @@ html[data-theme="light"] .bg-particle-light {
                 <circle class="svg-sheen" cx="-22" cy="-36" r="10" fill="#fff" opacity=".18"/>
             </g>
         </svg>
-        <a class="planet ph" href="beyond-apps/#featured"><span><i>♥</i>HEALTH</span></a>
-        <a class="planet pe" href="beyond-apps/#learn"><span><i>🏫</i>EDUCATION</span></a>
-            <a class="planet pf" href="beyond-id/dashboard/wallet.php"><span><i>👛</i>WALLET</span></a>
-        <a class="planet px" href="beyond-tv/"><span class="label"><i>▶</i>ENTERTAIN<br>MENT</span></a>
+        <a class="planet ph" href="beyond-apps/#featured" aria-label="Health"><span><i>♥</i>HEALTH</span></a>
+        <a class="planet pe" href="beyond-apps/#learn" aria-label="Education"><span><i>🏫</i>EDUCATION</span></a>
+            <a class="planet pf" href="beyond-id/dashboard/wallet.php" aria-label="Wallet"><span><i>👛</i>WALLET</span></a>
+        <a class="planet px" href="beyond-tv/" aria-label="Entertainment"><span class="label"><i>▶</i>ENTERTAIN<br>MENT</span></a>
         <a class="planet ps" href="beyond-id/" aria-label="Protection: Beyond ID"><span><i>♢</i>PROTECTION</span></a>
     </div>
 </section>
