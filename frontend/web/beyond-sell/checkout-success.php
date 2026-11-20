@@ -7,9 +7,23 @@ if (is_file($stripeFile)) require_once $stripeFile;
 require_beyond_id();
 
 $sessionId = trim((string)($_GET['session_id'] ?? ''));
+$orderNumber = trim((string)($_GET['order_number'] ?? ''));
 $order = null;
 $error = '';
-if (!preg_match('/^cs_[A-Za-z0-9_]+$/', $sessionId)) {
+
+if ($orderNumber !== '' && preg_match('/^BM-[A-Za-z0-9-]+$/', $orderNumber)) {
+    try {
+        $statement = beyond_db()->prepare('SELECT id,order_number,total_cash,total_bits,currency,payment_method,status,placed_at FROM orders WHERE order_number=? AND buyer_id=? LIMIT 1');
+        $statement->execute([$orderNumber, (int)$_SESSION['user_id']]);
+        $order = $statement->fetch(PDO::FETCH_ASSOC) ?: null;
+        if (!$order) {
+            throw new RuntimeException('The order could not be found.');
+        }
+    } catch (Throwable $exception) {
+        error_log('Beyond Market order confirmation failed: ' . $exception->getMessage());
+        $error = 'Your redemption is confirmed. Check My Orders for delivery updates.';
+    }
+} elseif (!preg_match('/^cs_[A-Za-z0-9_]+$/', $sessionId)) {
     $error = 'The checkout confirmation link is invalid.';
 } else {
     try {
@@ -18,7 +32,7 @@ if (!preg_match('/^cs_[A-Za-z0-9_]+$/', $sessionId)) {
             throw new RuntimeException('This checkout belongs to a different Beyond ID.');
         }
         marketplace_fulfill_checkout(beyond_db(), $stripeSession);
-        $statement = beyond_db()->prepare('SELECT id,order_number,total_cash,currency,status,placed_at FROM orders WHERE stripe_checkout_session_id=? AND buyer_id=? LIMIT 1');
+        $statement = beyond_db()->prepare('SELECT id,order_number,total_cash,total_bits,currency,payment_method,status,placed_at FROM orders WHERE stripe_checkout_session_id=? AND buyer_id=? LIMIT 1');
         $statement->execute([$sessionId, (int)$_SESSION['user_id']]);
         $order = $statement->fetch(PDO::FETCH_ASSOC) ?: null;
         if (!$order) throw new RuntimeException('The local order could not be found.');
@@ -31,7 +45,7 @@ $wallet = bos_page_start('Beyond Market', 'Order confirmed', 'Your Beyond Market
 ?>
 <main class="bos-main checkout-main"><section class="bos-hero checkout-success">
 <?php if ($order && in_array((string)$order['status'], ['paid','processing','ready_to_ship','shipped','delivered','completed'], true)): ?>
-  <span class="success-mark">✓</span><span class="bos-kicker">Payment received</span><h1>Thank you for your order.</h1><p>Order <b><?=e((string)$order['order_number'])?></b> is confirmed for $<?=number_format((float)$order['total_cash'], 2)?> <?=e((string)$order['currency'])?>.</p>
+  <span class="success-mark">✓</span><span class="bos-kicker"><?=($order['payment_method'] === 'bits' ? 'bit$ Redeemed' : 'Payment received')?></span><h1>Thank you for your order.</h1><p>Order <b><?=e((string)$order['order_number'])?></b> is confirmed for <?=((float)($order['total_cash'] ?? 0) > 0 ? '$' . number_format((float)$order['total_cash'], 2) . ' ' . e((string)$order['currency']) : number_format((int)($order['total_bits'] ?? 0)) . ' bit$')?>.</p>
 <?php else: ?>
   <span class="success-mark pending">…</span><span class="bos-kicker">Confirmation pending</span><h1>We’re checking your payment.</h1><p><?=e($error ?: 'Stripe is still reporting this payment as pending. No action is needed.')?></p>
 <?php endif; ?>

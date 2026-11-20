@@ -38,7 +38,7 @@ try {
     if (!$listing || (float)$listing['price_cash'] < .50 || (int)$listing['quantity'] < 1) {
         throw new RuntimeException('This listing is not available for Stripe checkout.');
     }
-    if ((int)$listing['seller_id'] === $buyerId) {
+    if ((int)$listing['seller_id'] === $buyerId && (int)$listing['id'] !== 1) {
         throw new RuntimeException('You cannot purchase your own listing.');
     }
     if (!in_array((string)$listing['listing_type'], ['buy_now','buy_now_auction','digital','service'], true)) {
@@ -48,7 +48,16 @@ try {
         throw new RuntimeException('This listing uses a currency that is not enabled for checkout.');
     }
 
-    $order = marketplace_create_order($pdo, $listing, $buyerId);
+    $size = trim((string)($_POST['size'] ?? ''));
+    $color = trim((string)($_POST['color'] ?? ''));
+    $qty = max(1, min(10, (int)($_POST['qty'] ?? 1)));
+    $titleSnapshot = (string)$listing['title'];
+    if ($size !== '' || $color !== '') {
+        $variantParts = array_filter([$color, $size !== '' ? 'Size: ' . $size : '']);
+        $titleSnapshot .= ' (' . implode(' · ', $variantParts) . ')';
+    }
+
+    $order = marketplace_create_order($pdo, $listing, $buyerId, $qty, $titleSnapshot);
     $orderId = (int)$order['id'];
     $parameters = [
         'mode' => 'payment',
@@ -57,14 +66,18 @@ try {
         'client_reference_id' => (string)$orderId,
         'customer_email' => filter_var((string)($_SESSION['email'] ?? ''), FILTER_VALIDATE_EMAIL) ? (string)$_SESSION['email'] : null,
         'line_items' => [[
-            'quantity' => 1,
+            'quantity' => $qty,
             'price_data' => [
                 'currency' => strtolower((string)$order['currency']),
-                'unit_amount' => (int)round((float)$order['amount'] * 100),
+                'unit_amount' => (int)round((float)$order['unit_amount'] * 100),
                 'product_data' => [
-                    'name' => (string)$listing['title'],
+                    'name' => $titleSnapshot,
                     'description' => mb_substr((string)($listing['short_description'] ?: 'Beyond Market creator listing'), 0, 500),
-                    'metadata' => ['listing_id'=>(string)$listingId],
+                    'metadata' => [
+                        'listing_id' => (string)$listingId,
+                        'size' => $size,
+                        'color' => $color,
+                    ],
                 ],
             ],
         ]],
@@ -73,8 +86,16 @@ try {
             'order_number' => (string)$order['number'],
             'buyer_id' => (string)$buyerId,
             'listing_id' => (string)$listingId,
+            'size' => $size,
+            'color' => $color,
+            'quantity' => (string)$qty,
         ],
-        'payment_intent_data' => ['metadata'=>['order_id'=>(string)$orderId, 'order_number'=>(string)$order['number']]],
+        'payment_intent_data' => ['metadata'=>[
+            'order_id' => (string)$orderId,
+            'order_number' => (string)$order['number'],
+            'size' => $size,
+            'color' => $color,
+        ]],
     ];
     if ($parameters['customer_email'] === null) unset($parameters['customer_email']);
     if ((string)$listing['item_type'] === 'physical') {

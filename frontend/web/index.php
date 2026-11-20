@@ -274,7 +274,7 @@ if (is_file($frenchLessonsPath)) {
 
 
 /* Beyond OS 2.1 vector hero: additive overrides preserve the existing page CSS. */
-.ecosystem-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none}.orbit>.planet,.orbit>.orbit-copy{z-index:2}.svg-orbits use{vector-effect:non-scaling-stroke}.svg-gateway{transform-box:fill-box;transform-origin:center;animation:gateway-breathe 6.8s ease-in-out infinite}.svg-atom{transform-box:fill-box;transform-origin:center;animation:atom-drift 14s linear infinite}.svg-sheen{animation:sheen-pulse 5.8s ease-in-out infinite}.svg-connections path{stroke-dasharray:7 13;animation:connection-glow 5s ease-in-out infinite alternate}.svg-connections path:nth-child(2){animation-delay:-1.2s}.svg-connections path:nth-child(3){animation-delay:-2.4s}.svg-connections path:nth-child(4){animation-delay:-3.6s}.svg-connections path:nth-child(5){animation-delay:-4.8s}@keyframes gateway-breathe{0%,100%{opacity:.92}50%{opacity:1}}@keyframes atom-drift{to{transform:rotate(360deg)}}@keyframes sheen-pulse{0%,65%,100%{opacity:.13}78%{opacity:.34}}@keyframes connection-glow{0%{opacity:.22}100%{opacity:.78}}.svg-orbit-track{transform-box:view-box;transform-origin:360px 306px;will-change:transform}.track-1{animation:orbit-spin-1 14s linear infinite}.track-2{animation:orbit-spin-2 18s linear infinite reverse}.track-3{animation:orbit-spin-3 22s linear infinite}.track-4{animation:orbit-spin-4 26s linear infinite reverse}@keyframes orbit-spin-1{to{transform:rotate(360deg)}}@keyframes orbit-spin-2{to{transform:rotate(-360deg)}}@keyframes orbit-spin-3{to{transform:rotate(360deg)}}@keyframes orbit-spin-4{to{transform:rotate(-360deg)}}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:first-child{stop-color:#ffffff}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:nth-child(2){stop-color:#eceefe}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:last-child{stop-color:#dfe3f7}html[data-theme="light"] .svg-ambient circle{opacity:.05}html[data-theme="light"] .svg-nucleus{animation:nucleusPulse 4s ease-in-out infinite;transform-origin:center}.svg-nucleus circle{filter:drop-shadow(0 0 10px rgba(168,85,247,.55))}html[data-theme="light"] .svg-nucleus circle{filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}@keyframes nucleusPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.svg-gateway,.svg-atom,.svg-sheen,.svg-connections path,.svg-orbit-track{animation:none!important}.svg-particles{display:none}}@media(max-width:560px){.ecosystem-svg{inset:2% -2% -2%;width:104%;height:100%}.svg-connections path{animation:none!important;opacity:.65}.svg-particles{display:block!important}.theme-bg-particle{filter:none!important}}
+.ecosystem-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;contain:paint}.orbit>.planet,.orbit>.orbit-copy{z-index:2}.svg-orbits use{vector-effect:non-scaling-stroke}.svg-gateway{transform-box:fill-box;transform-origin:center;animation:gateway-breathe 8s ease-in-out infinite;will-change:opacity}.svg-atom{transform-box:fill-box;transform-origin:center;animation:atom-drift 44s linear infinite;will-change:transform}.svg-atom-particles{will-change:transform}.svg-sheen{animation:sheen-pulse 6.8s ease-in-out infinite;will-change:opacity}.svg-connections path{stroke-dasharray:7 13;animation:connection-glow 6s ease-in-out infinite alternate;will-change:opacity}.svg-connections path:nth-child(2){animation-delay:-1.5s}.svg-connections path:nth-child(3){animation-delay:-3s}.svg-connections path:nth-child(4){animation-delay:-4.5s}.svg-connections path:nth-child(5){animation-delay:-6s}@keyframes gateway-breathe{0%,100%{opacity:.92}50%{opacity:1}}@keyframes atom-drift{to{transform:rotate(360deg)}}@keyframes sheen-pulse{0%,65%,100%{opacity:.13}78%{opacity:.34}}@keyframes connection-glow{0%{opacity:.22}100%{opacity:.78}}.svg-orbit-track{transform-box:view-box;transform-origin:360px 306px;will-change:transform}.track-1{animation:orbit-spin-1 22s linear infinite}.track-2{animation:orbit-spin-2 28s linear infinite reverse}.track-3{animation:orbit-spin-3 34s linear infinite}.track-4{animation:orbit-spin-4 40s linear infinite reverse}@keyframes orbit-spin-1{to{transform:rotate(360deg)}}@keyframes orbit-spin-2{to{transform:rotate(-360deg)}}@keyframes orbit-spin-3{to{transform:rotate(360deg)}}@keyframes orbit-spin-4{to{transform:rotate(-360deg)}}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:first-child{stop-color:#ffffff}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:nth-child(2){stop-color:#eceefe}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:last-child{stop-color:#dfe3f7}html[data-theme="light"] .svg-ambient circle{opacity:.05}html[data-theme="light"] .svg-nucleus{animation:nucleusPulse 4s ease-in-out infinite;transform-origin:center;will-change:transform}.svg-nucleus circle{filter:drop-shadow(0 0 10px rgba(168,85,247,.55))}html[data-theme="light"] .svg-nucleus circle{filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}@keyframes nucleusPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.svg-gateway,.svg-atom,.svg-atom-particles,.svg-sheen,.svg-connections path,.svg-orbit-track{animation:none!important}.svg-particles{display:none}}@media(max-width:560px){.ecosystem-svg{inset:2% -2% -2%;width:104%;height:100%}.svg-connections path{animation:none!important;opacity:.65}.svg-particles{display:block!important}.theme-bg-particle{filter:none!important}}
 .root-live-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:stretch;margin:10px 0 4px}.root-live-guide>div,.root-live-guide>a{display:flex;flex-direction:column;justify-content:center;min-height:82px;padding:13px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);text-decoration:none;color:#fff}.root-live-guide b{font-size:12px}.root-live-guide span{margin-top:5px;font-weight:850}.root-live-guide small{margin-top:3px;color:#aeb4c7}.root-live-guide>a{font-weight:850;color:#d7caff}@media(max-width:760px){.root-live-guide{grid-template-columns:1fr}.root-live-guide>a{min-height:52px}}
 
 /* 2.2 hero scale refinement */
@@ -1054,14 +1054,15 @@ html[data-theme="winter"] .footer h4 { color: #e0f2fe; }
 .theme-bg-particle {
   position: absolute;
   pointer-events: none;
+  contain: layout style paint;
   will-change: transform, opacity;
 }
 
 /* 1. Fall Theme: Falling Leaves */
 html[data-theme="fall"] .bg-particle-fall {
-  font-size: clamp(16px, 2.2vw, 30px);
-  animation: fall-leaf-anim var(--dur, 10s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 2px 6px rgba(180, 80, 20, 0.45));
+  font-size: clamp(16px, 2.2vw, 28px);
+  animation: fall-leaf-anim var(--dur, 12s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 2px 8px rgba(180, 80, 20, 0.45);
 }
 @keyframes fall-leaf-anim {
   0% { transform: translateY(-10vh) rotate(0deg) translateX(0); opacity: 0; }
@@ -1072,10 +1073,10 @@ html[data-theme="fall"] .bg-particle-fall {
 
 /* 2. Winter Theme: Snowfall */
 html[data-theme="winter"] .bg-particle-winter {
-  font-size: clamp(14px, 1.9vw, 26px);
+  font-size: clamp(14px, 1.9vw, 24px);
   color: #e0f2fe;
-  animation: winter-snow-anim var(--dur, 8s) linear infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.7));
+  animation: winter-snow-anim var(--dur, 10s) linear infinite var(--delay, 0s);
+  text-shadow: 0 0 8px rgba(186, 230, 253, 0.7);
 }
 @keyframes winter-snow-anim {
   0% { transform: translateY(-8vh) translateX(0) scale(0.7); opacity: 0; }
@@ -1089,14 +1090,14 @@ html[data-theme="forest"] .bg-particle-forest-tree {
   bottom: -4px;
   font-size: clamp(42px, 6.5vw, 82px);
   transform-origin: bottom center;
-  animation: forest-tree-sway-anim var(--dur, 6s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 14px rgba(34, 197, 94, 0.3));
+  animation: forest-tree-sway-anim var(--dur, 8s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 0 14px rgba(34, 197, 94, 0.3);
   opacity: 0.88;
 }
 html[data-theme="forest"] .bg-particle-forest-spore {
-  font-size: clamp(12px, 1.5vw, 20px);
-  animation: forest-spore-anim var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.65));
+  font-size: clamp(12px, 1.5vw, 18px);
+  animation: forest-spore-anim var(--dur, 11s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.65);
 }
 @keyframes forest-tree-sway-anim {
   0%, 100% { transform: rotate(0deg) skewX(0deg); }
@@ -1111,9 +1112,9 @@ html[data-theme="forest"] .bg-particle-forest-spore {
 
 /* 4. Ocean Theme: Rising Bubbles */
 html[data-theme="ocean"] .bg-particle-ocean {
-  font-size: clamp(14px, 2vw, 28px);
-  animation: ocean-bubble-anim var(--dur, 7s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+  font-size: clamp(14px, 2vw, 26px);
+  animation: ocean-bubble-anim var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
 }
 @keyframes ocean-bubble-anim {
   0% { transform: translateY(105vh) translateX(0) scale(0.5); opacity: 0; }
@@ -1124,9 +1125,9 @@ html[data-theme="ocean"] .bg-particle-ocean {
 
 /* 5. Sunset Theme: Floating Embers */
 html[data-theme="sunset"] .bg-particle-sunset {
-  font-size: clamp(12px, 1.6vw, 22px);
-  animation: sunset-ember-anim var(--dur, 8s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 12px rgba(251, 146, 60, 0.85));
+  font-size: clamp(12px, 1.6vw, 20px);
+  animation: sunset-ember-anim var(--dur, 10s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 0 12px rgba(251, 146, 60, 0.85);
 }
 @keyframes sunset-ember-anim {
   0% { transform: translateY(105vh) translateX(0) scale(0.6); opacity: 0; }
@@ -1137,20 +1138,20 @@ html[data-theme="sunset"] .bg-particle-sunset {
 
 /* 6. Dark Theme: Twinkling Stars */
 html[data-theme="dark"] .bg-particle-dark {
-  font-size: clamp(12px, 1.8vw, 24px);
-  animation: dark-star-anim var(--dur, 4s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+  font-size: clamp(12px, 1.8vw, 22px);
+  animation: dark-star-anim var(--dur, 6s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.85), 0 0 14px rgba(168, 85, 247, 0.65);
 }
 @keyframes dark-star-anim {
-  0%, 100% { transform: scale(0.7); opacity: 0.2; }
-  50% { transform: scale(1.35); opacity: 1; filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.9)); }
+  0%, 100% { transform: scale(0.65); opacity: 0.22; }
+  50% { transform: scale(1.25); opacity: 0.95; }
 }
 
 /* 7. Light Theme: Floating Clouds */
 html[data-theme="light"] .bg-particle-light {
   font-size: clamp(28px, 4vw, 55px);
-  animation: light-cloud-anim var(--dur, 22s) linear infinite var(--delay, 0s);
-  filter: drop-shadow(0 4px 14px rgba(100, 116, 139, 0.15));
+  animation: light-cloud-anim var(--dur, 26s) linear infinite var(--delay, 0s);
+  text-shadow: 0 4px 14px rgba(100, 116, 139, 0.15);
   opacity: 0.75;
 }
 @keyframes light-cloud-anim {
@@ -1387,10 +1388,10 @@ html[data-theme="light"] .bg-particle-light {
                 <use href="#orbitD" stroke="#f2469d" stroke-opacity=".30"/>
             </g>
             <g class="svg-particles" aria-hidden="true">
-                <g class="svg-orbit-track track-1"><circle cx="100" cy="304" r="8" fill="#70a7ff" opacity=".9" filter="url(#particleGlow)"/><circle cx="100" cy="304" r="3.5" fill="#fff"/></g>
-                <g class="svg-orbit-track track-2"><circle cx="566" cy="240" r="7.5" fill="#ffd16b" opacity=".9" filter="url(#particleGlow)"/><circle cx="566" cy="240" r="3" fill="#fff"/></g>
-                <g class="svg-orbit-track track-3"><circle cx="180" cy="220" r="8" fill="#70e99a" opacity=".9" filter="url(#particleGlow)"/><circle cx="180" cy="220" r="3.5" fill="#fff"/></g>
-                <g class="svg-orbit-track track-4"><circle cx="540" cy="390" r="8" fill="#ff6fba" opacity=".9" filter="url(#particleGlow)"/><circle cx="540" cy="390" r="3.5" fill="#fff"/></g>
+                <g class="svg-orbit-track track-1"><circle cx="100" cy="304" r="11" fill="#70a7ff" opacity=".35"/><circle cx="100" cy="304" r="6" fill="#70a7ff" opacity=".95"/><circle cx="100" cy="304" r="2.8" fill="#fff"/></g>
+                <g class="svg-orbit-track track-2"><circle cx="566" cy="240" r="11" fill="#ffd16b" opacity=".35"/><circle cx="566" cy="240" r="6" fill="#ffd16b" opacity=".95"/><circle cx="566" cy="240" r="2.8" fill="#fff"/></g>
+                <g class="svg-orbit-track track-3"><circle cx="180" cy="220" r="11" fill="#70e99a" opacity=".35"/><circle cx="180" cy="220" r="6" fill="#70e99a" opacity=".95"/><circle cx="180" cy="220" r="2.8" fill="#fff"/></g>
+                <g class="svg-orbit-track track-4"><circle cx="540" cy="390" r="11" fill="#ff6fba" opacity=".35"/><circle cx="540" cy="390" r="6" fill="#ff6fba" opacity=".95"/><circle cx="540" cy="390" r="2.8" fill="#fff"/></g>
             </g>
             <g class="svg-connections" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <path d="M313 267 C255 215 185 180 122 152" stroke="#51db78" stroke-opacity=".32"/>
@@ -1399,33 +1400,36 @@ html[data-theme="light"] .bg-particle-light {
                 <path d="M389 370 C410 420 440 465 461 506" stroke="#f2469d" stroke-opacity=".34"/>
                 <path d="M414 306 C490 310 565 320 648 329" stroke="#a78bfa" stroke-opacity=".38"/>
             </g>
-            <g class="svg-gateway" transform="translate(360 306)" filter="url(#gatewayGlow)">
+            <g class="svg-gateway" transform="translate(360 306)">
                 <g class="svg-atom" fill="none" stroke="url(#atomStroke)" stroke-width="8" stroke-linecap="round">
                     <ellipse rx="72" ry="31" transform="rotate(0)"/>
                     <ellipse rx="72" ry="31" transform="rotate(60)"/>
                     <ellipse rx="72" ry="31" transform="rotate(120)"/>
-                </g>
-                <g class="svg-atom-particles" aria-hidden="true">
-                    <g>
-                        <circle r="7.5" fill="#93c5fd" opacity=".95" filter="url(#particleGlow)"/>
-                        <circle r="3.5" fill="#ffffff"/>
-                        <animateMotion dur="5.5s" repeatCount="indefinite">
-                            <mpath href="#heroAtomTrack"/>
-                        </animateMotion>
-                    </g>
-                    <g transform="rotate(60)">
-                        <circle r="7.5" fill="#f472b6" opacity=".95" filter="url(#particleGlow)"/>
-                        <circle r="3.5" fill="#ffffff"/>
-                        <animateMotion dur="7s" begin="-2.3s" repeatCount="indefinite">
-                            <mpath href="#heroAtomTrack"/>
-                        </animateMotion>
-                    </g>
-                    <g transform="rotate(120)">
-                        <circle r="7.5" fill="#fef08a" opacity=".95" filter="url(#particleGlow)"/>
-                        <circle r="3.5" fill="#ffffff"/>
-                        <animateMotion dur="6.2s" begin="-4.1s" repeatCount="indefinite">
-                            <mpath href="#heroAtomTrack"/>
-                        </animateMotion>
+                    <g class="svg-atom-particles" stroke="none" fill="none" aria-hidden="true">
+                        <g>
+                            <circle r="10" fill="#93c5fd" opacity=".35"/>
+                            <circle r="5.5" fill="#93c5fd" opacity=".95"/>
+                            <circle r="2.5" fill="#ffffff"/>
+                            <animateMotion dur="22s" repeatCount="indefinite">
+                                <mpath href="#heroAtomTrack"/>
+                            </animateMotion>
+                        </g>
+                        <g transform="rotate(60)">
+                            <circle r="10" fill="#f472b6" opacity=".35"/>
+                            <circle r="5.5" fill="#f472b6" opacity=".95"/>
+                            <circle r="2.5" fill="#ffffff"/>
+                            <animateMotion dur="26s" begin="-8.6s" repeatCount="indefinite">
+                                <mpath href="#heroAtomTrack"/>
+                            </animateMotion>
+                        </g>
+                        <g transform="rotate(120)">
+                            <circle r="10" fill="#fef08a" opacity=".35"/>
+                            <circle r="5.5" fill="#fef08a" opacity=".95"/>
+                            <circle r="2.5" fill="#ffffff"/>
+                            <animateMotion dur="30s" begin="-15s" repeatCount="indefinite">
+                                <mpath href="#heroAtomTrack"/>
+                            </animateMotion>
+                        </g>
                     </g>
                 </g>
                 <g class="svg-nucleus" transform="scale(.7)">
@@ -2324,19 +2328,19 @@ const orbit=document.querySelector('.orbit');if(orbit){const copy=document.creat
     var isMobile = (window.innerWidth || document.documentElement.clientWidth) <= 768;
 
     var particleConfigs = {
-      fall: { items: ['🍂', '🍁', '🍃'], count: isMobile ? 6 : 18, class: 'bg-particle-fall' },
-      winter: { items: ['❄️', '❄', '🌨️', '✨'], count: isMobile ? 8 : 24, class: 'bg-particle-winter' },
+      fall: { items: ['🍂', '🍁', '🍃'], count: isMobile ? 6 : 14, class: 'bg-particle-fall' },
+      winter: { items: ['❄️', '❄', '🌨️', '✨'], count: isMobile ? 6 : 16, class: 'bg-particle-winter' },
       forest: {
         trees: isMobile ? ['🌲', '🌲', '🌲'] : ['🌲', '🌲', '🌲', '🌲', '🌲', '🌲'],
         spores: ['✨', '🍃', '🌱'],
-        countSpores: isMobile ? 5 : 14,
+        countSpores: isMobile ? 5 : 10,
         classTree: 'bg-particle-forest-tree',
         classSpore: 'bg-particle-forest-spore'
       },
-      ocean: { items: ['🫧', '⚪', '💧'], count: isMobile ? 6 : 20, class: 'bg-particle-ocean' },
-      sunset: { items: ['✨', '🟠', '🟡', '🧡'], count: isMobile ? 6 : 20, class: 'bg-particle-sunset' },
-      dark: { items: ['⭐', '✨', '💫', '🌟'], count: isMobile ? 8 : 28, class: 'bg-particle-dark' },
-      light: { items: ['☁️', '🌤️', '☁️'], count: isMobile ? 3 : 6, class: 'bg-particle-light' }
+      ocean: { items: ['🫧', '⚪', '💧'], count: isMobile ? 5 : 14, class: 'bg-particle-ocean' },
+      sunset: { items: ['✨', '🟠', '🟡', '🧡'], count: isMobile ? 5 : 14, class: 'bg-particle-sunset' },
+      dark: { items: ['⭐', '✨', '💫', '🌟'], count: isMobile ? 6 : 16, class: 'bg-particle-dark' },
+      light: { items: ['☁️', '🌤️', '☁️'], count: isMobile ? 3 : 5, class: 'bg-particle-light' }
     };
 
     var cfg = particleConfigs[theme];

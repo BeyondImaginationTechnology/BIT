@@ -37,10 +37,20 @@ if ($action === 'clean' || $action === 'reset') {
     if (is_file($paths['lock'])) {
         @unlink($paths['lock']);
     }
+    $currentStatus = beyond_deployment_status();
+    if (in_array((string)($currentStatus['result'] ?? ''), ['queued', 'running'], true)) {
+        $currentStatus['result'] = 'cancelled';
+        $currentStatus['message'] = 'Deployment queue reset.';
+        $currentStatus['finished_at'] = gmdate(DATE_ATOM);
+        beyond_deployment_write_json($paths['status'], $currentStatus);
+    }
     echo json_encode([
         'ok' => true,
         'message' => 'Stale deployment queue and lock cleared.',
         'status' => beyond_deployment_public_status(beyond_deployment_status()),
+        'queue_pending' => false,
+        'worker_active' => false,
+        'server_time' => gmdate(DATE_ATOM),
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     exit;
 }
@@ -49,7 +59,11 @@ if ($action === 'status') {
     $status = beyond_deployment_public_status(beyond_deployment_status());
     echo json_encode([
         'ok' => true,
+        'message' => (string)$status['message'],
         'status' => $status,
+        'queue_pending' => is_file(beyond_deployment_paths()['queue']),
+        'worker_active' => is_file(beyond_deployment_paths()['processing']),
+        'server_time' => gmdate(DATE_ATOM),
     ]);
     exit;
 }
@@ -87,11 +101,12 @@ if ($action === 'execute' || $action === 'run' || $action === 'sync') {
     $finalStatus = beyond_deployment_public_status(beyond_deployment_status());
     $isSuccess = ($finalStatus['result'] === 'success') || ($exitCode === 0);
     echo json_encode([
-        'ok' => $isSuccess,
-        'message' => $isSuccess ? 'Deployment completed successfully.' : ('Deployment exited with code ' . $exitCode),
+        'ok' => ,
+        'message' =>  ? (trim() !== '' ? trim() : 'Deployment completed successfully.') : ('Deployment exited with code ' . ),
         'worker_output' => $output,
         'exit_code' => $exitCode,
         'status' => $finalStatus,
+        'server_time' => gmdate(DATE_ATOM),
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     exit;
 }
@@ -104,6 +119,7 @@ try {
         'ok' => $queued['ok'],
         'message' => $queued['message'],
         'status' => $status,
+        'server_time' => gmdate(DATE_ATOM),
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $e) {
     http_response_code(200);
