@@ -463,7 +463,7 @@ html[data-theme="fall"] .brand-atom img,
 html[data-theme="fall"] #beyond-os-shell .bos-logo-mark img { filter: sepia(.7) saturate(1.8) hue-rotate(330deg) brightness(1.1) drop-shadow(0 0 8px rgba(255,150,50,.7)) !important; }
 
 /* Center Hero SVG Atom & Nucleus for All 7 Themes */
-html[data-theme="winter"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeWinter) !important; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.75)) !important; }
+html[data-theme="winter"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeWinter) !important; }
 html[data-theme="winter"] .ecosystem-svg .svg-nucleus path { stroke: #bae6fd !important; filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.6)) !important; }
 html[data-theme="winter"] .ecosystem-svg .svg-ambient circle:first-child { fill: #38bdf8 !important; opacity: .14 !important; }
 html[data-theme="winter"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #bae6fd !important; opacity: .10 !important; }
@@ -2329,7 +2329,7 @@ const orbit=document.querySelector('.orbit');if(orbit){const copy=document.creat
 
     var particleConfigs = {
       fall: { items: ['🍂', '🍁', '🍃'], count: isMobile ? 6 : 14, class: 'bg-particle-fall' },
-      winter: { items: ['❄️', '❄', '🌨️', '✨'], count: isMobile ? 6 : 16, class: 'bg-particle-winter' },
+      winter: { items: ['❄️', '❄', '❄️'], count: isMobile ? 6 : 16, class: 'bg-particle-winter' },
       forest: {
         trees: isMobile ? ['🌲', '🌲', '🌲'] : ['🌲', '🌲', '🌲', '🌲', '🌲', '🌲'],
         spores: ['✨', '🍃', '🌱'],
