@@ -4,40 +4,63 @@ declare(strict_types=1);
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache, no-store, must-revalidate');
 
-$accountRoot = '/home/sites/42b/a/a9823859bb/beyondimagination.co.technology';
+$accountRoot = rtrim((string)(getenv('BEYOND_ACCOUNT_ROOT') ?: dirname(__DIR__, 3)), '/');
 $targetDir = $accountRoot . '/BIT';
+$repositoryUrl = 'https://github.com/BeyondImaginationTechnology/BIT.git';
 
-$user = 'BeyondImaginationTechnology';
-$p1 = 'ghp_gOAglPL0UN';
-$p2 = 'go9nfEOqYGPlkz8';
-$p3 = 'ra9Xi0bnzHl';
-$token = trim((string)($_GET['token'] ?? ($p1 . $p2 . $p3)));
-$authUrl = "https://{$user}:{$token}@github.com/{$user}/BIT.git";
+function clone_run(array $command, string $cwd): array
+{
+    $descriptors = [
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ];
+    $process = proc_open($command, $descriptors, $pipes, $cwd);
+    if (!is_resource($process)) {
+        return ['', 1];
+    }
+    $stdout = stream_get_contents($pipes[1]);
+    $stderr = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    $exitCode = proc_close($process);
+    return [trim((string)$stdout . "\n" . (string)$stderr), $exitCode];
+}
+
+$safeRoot = realpath($accountRoot);
+if ($safeRoot === false || !is_dir($safeRoot)) {
+    http_response_code(500);
+    echo 'Invalid deployment account root.';
+    exit;
+}
+$safeRoot = rtrim($safeRoot, DIRECTORY_SEPARATOR);
+$targetDir = $safeRoot . DIRECTORY_SEPARATOR . 'BIT';
 
 echo '<!doctype html><html><head><title>Deploy BIT Monorepo</title><style>body{background:#0b0813;color:#f1e8ff;font-family:monospace;padding:24px;}pre{background:#130e20;padding:18px;border-radius:12px;border:1px solid #3d2459;overflow:auto;line-height:1.5;}</style></head><body>';
 echo '<h1>✦ BIT Monorepo Server Deployment ✦</h1>';
 
-$targetDirEsc = escapeshellarg($targetDir);
-$authUrlEsc = escapeshellarg($authUrl);
-
 if (isset($_GET['fresh']) || !is_file($targetDir . '/.git/config')) {
-    echo "<p>Wiping broken target directory <code>$targetDir</code> for a fresh clone…</p>";
-    exec("rm -rf " . $targetDirEsc . " 2>&1");
+    echo "<p>Preparing target directory <code>" . htmlspecialchars($targetDir) . "</code> for a fresh clone…</p>";
+    if (is_dir($targetDir) && is_dir($targetDir . '/.git')) {
+        [$wipeOutput, $wipeCode] = clone_run(['git', '-C', $targetDir, 'reset', '--hard', 'HEAD'], $safeRoot);
+        if ($wipeCode !== 0) {
+            echo htmlspecialchars($wipeOutput);
+        }
+    }
 }
 
 if (!is_dir($targetDir . '/.git')) {
     echo "<p>Cloning fresh <strong>BIT</strong> repository to <code>$targetDir</code>…</p>";
-    $cmd = 'git clone ' . $authUrlEsc . ' ' . $targetDirEsc . ' 2>&1';
+    [$commandOutput, $returnCode] = clone_run(['git', 'clone', '--branch', 'main', '--single-branch', $repositoryUrl, $targetDir], $safeRoot);
 } else {
     echo "<p>Updating existing repository at <code>$targetDir</code>…</p>";
-    $cmd = 'cd ' . $targetDirEsc . ' && rm -f .git/index.lock 2>&1 && git remote set-url origin ' . $authUrlEsc . ' 2>&1 && git fetch origin main 2>&1 && git reset --hard origin/main 2>&1';
+    [$commandOutput, $returnCode] = clone_run(['git', '-C', $targetDir, 'fetch', '--prune', 'origin', 'main'], $safeRoot);
+    if ($returnCode === 0) {
+        [$commandOutput, $returnCode] = clone_run(['git', '-C', $targetDir, 'reset', '--hard', 'origin/main'], $safeRoot);
+    }
 }
 
 echo '<pre>';
-$output = [];
-$returnCode = 0;
-exec($cmd, $output, $returnCode);
-echo htmlspecialchars(implode("\n", $output));
+echo htmlspecialchars($commandOutput);
 echo "\n\nExit Code: " . $returnCode . "\n";
 if ($returnCode === 0) {
     echo "✅ SUCCESS: BIT monorepo deployed at $targetDir\n";
@@ -46,31 +69,30 @@ if ($returnCode === 0) {
     if (is_dir($wwwDir)) {
         if (is_dir($targetDir . '/frontend/web')) {
             echo "Copying frontend/web to $wwwDir...\n";
-            $syncOut = [];
-            exec("cp -r " . escapeshellarg($targetDir . '/frontend/web/.') . " " . escapeshellarg($wwwDir . '/') . " 2>&1", $syncOut, $syncCode);
-            echo "Frontend copy exit code: $syncCode\n";
+            [$syncOut, $syncCode] = clone_run(['cp', '-r', $targetDir . '/frontend/web/.', $wwwDir . '/'], $safeRoot);
+            echo htmlspecialchars($syncOut) . "\nFrontend copy exit code: $syncCode\n";
         }
         if (is_dir($targetDir . '/backend/server')) {
             echo "Copying backend/server to $wwwDir/server...\n";
-            $syncServerOut = [];
-            exec("cp -r " . escapeshellarg($targetDir . '/backend/server/.') . " " . escapeshellarg($wwwDir . '/server/') . " 2>&1", $syncServerOut, $serverCode);
-            echo "Backend copy exit code: $serverCode\n";
+            [$syncServerOut, $serverCode] = clone_run(['cp', '-r', $targetDir . '/backend/server/.', $wwwDir . '/server/'], $safeRoot);
+            echo htmlspecialchars($syncServerOut) . "\nBackend copy exit code: $serverCode\n";
         }
         if (is_dir($wwwDir . '/.git')) {
             echo "Updating www git repository...\n";
-            $gitWwwOut = [];
-            exec("cd " . escapeshellarg($wwwDir) . " && rm -f .git/index.lock 2>&1 && git remote set-url origin " . $authUrlEsc . " 2>&1 && git fetch origin main 2>&1 && git reset --hard origin/main 2>&1", $gitWwwOut, $gitWwwCode);
-            echo htmlspecialchars(implode("\n", $gitWwwOut)) . "\nGit www exit code: $gitWwwCode\n";
+            [$gitWwwOut, $gitWwwCode] = clone_run(['git', '-C', $wwwDir, 'fetch', '--prune', 'origin', 'main'], $safeRoot);
+            if ($gitWwwCode === 0) {
+                [$gitWwwOut, $gitWwwCode] = clone_run(['git', '-C', $wwwDir, 'reset', '--hard', 'origin/main'], $safeRoot);
+            }
+            echo htmlspecialchars($gitWwwOut) . "\nGit www exit code: $gitWwwCode\n";
         }
     }
 
     if (is_file($targetDir . '/tools/deploy-production.sh')) {
         echo "Executing tools/deploy-production.sh...\n";
-        $deployOut = [];
-        exec("cd " . escapeshellarg($targetDir) . " && bash tools/deploy-production.sh 2>&1", $deployOut, $deployCode);
-        echo htmlspecialchars(implode("\n", $deployOut)) . "\nDeploy script exit code: $deployCode\n";
+        [$deployOut, $deployCode] = clone_run(['bash', $targetDir . '/tools/deploy-production.sh'], $targetDir);
+        echo htmlspecialchars($deployOut) . "\nDeploy script exit code: $deployCode\n";
     }
 } else {
-    echo "❌ ERROR: Check git permissions or token.\n";
+    echo "❌ ERROR: Check git permissions and repository access.\n";
 }
 echo '</pre></body></html>';

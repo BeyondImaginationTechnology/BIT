@@ -30,8 +30,8 @@ cd "${REPOSITORY_ROOT}"
 git config pull.rebase false 2>/dev/null || true
 git config pull.ff only 2>/dev/null || true
 
-# Set origin remote URL with authentication token
-TARGET_REPO_URL="https://BeyondImaginationTechnology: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@github.com/BeyondImaginationTechnology/BIT.git"
+# Set a credential-free public origin URL
+TARGET_REPO_URL="https://github.com/BeyondImaginationTechnology/BIT.git"
 git remote set-url origin "${TARGET_REPO_URL}" 2>/dev/null || git remote add origin "${TARGET_REPO_URL}"
 
 CURRENT_BRANCH="$(git symbolic-ref --quiet --short HEAD || true)"

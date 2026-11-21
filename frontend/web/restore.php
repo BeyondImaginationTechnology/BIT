@@ -6,22 +6,40 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 
 echo "✦ BIT EMERGENCY RESTORE ✦\n\n";
 
-$accountRoot = '/home/sites/42b/a/a9823859bb/beyondimagination.co.technology';
+$accountRoot = rtrim((string)(getenv('BEYOND_ACCOUNT_ROOT') ?: dirname(__DIR__, 3)), '/');
 $targetDir = $accountRoot . '/BIT';
-$authUrl = 'https://BeyondImaginationTechnology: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@github.com/BeyondImaginationTechnology/BIT.git';
+$repositoryUrl = 'https://github.com/BeyondImaginationTechnology/BIT.git';
 
-echo "1. Cleaning broken BIT directory...\n";
-exec("rm -rf " . escapeshellarg($targetDir) . " 2>&1", $out1, $code1);
-echo implode("\n", $out1) . "\n";
+function restore_run(array $command, string $cwd): array
+{
+    $process = proc_open($command, [
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ], $pipes, $cwd);
+    if (!is_resource($process)) return ['', 1];
+    $output = (string)stream_get_contents($pipes[1]) . (string)stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    return [trim($output), proc_close($process)];
+}
 
-echo "2. Cloning fresh BIT repository from GitHub...\n";
-exec("git clone " . escapeshellarg($authUrl) . " " . escapeshellarg($targetDir) . " 2>&1", $out2, $code2);
-echo implode("\n", $out2) . "\nExit Code: $code2\n\n";
+echo "1. Preparing BIT directory...\n";
+if (!is_dir($accountRoot)) {
+    echo "❌ Invalid account root: $accountRoot\n";
+    exit;
+}
+[$output, $code] = restore_run(['git', '-C', $targetDir, 'fetch', '--prune', 'origin', 'main'], $accountRoot);
+if (!is_dir($targetDir . '/.git')) {
+    [$output, $code] = restore_run(['git', 'clone', '--branch', 'main', '--single-branch', $repositoryUrl, $targetDir], $accountRoot);
+} elseif ($code === 0) {
+    [$output, $code] = restore_run(['git', '-C', $targetDir, 'reset', '--hard', 'origin/main'], $accountRoot);
+}
+echo $output . "\nExit Code: $code\n\n";
 
-if ($code2 === 0) {
-    echo "3. Running deploy-production.sh...\n";
-    exec("cd " . escapeshellarg($targetDir) . " && bash tools/deploy-production.sh 2>&1", $out3, $code3);
-    echo implode("\n", $out3) . "\n\n✅ RESTORE COMPLETE! Website is live.\n";
-} else {
-    echo "❌ Git clone failed. Check output above.\n";
+if ($code === 0 && is_file($targetDir . '/tools/deploy-production.sh')) {
+    echo "2. Running deploy-production.sh...\n";
+    [$output, $code] = restore_run(['bash', $targetDir . '/tools/deploy-production.sh'], $targetDir);
+    echo $output . "\n\n✅ RESTORE COMPLETE!\n";
+} elseif ($code !== 0) {
+    echo "❌ Git restore failed. Check output above.\n";
 }
