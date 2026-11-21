@@ -370,7 +370,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
         }
         $avatarMarkup = $avatarUrl !== ''
             ? '<span class="bos-avatar"><img src="' . $avatarUrl . '" alt=""></span>'
-            : '<span class="bos-avatar bos-avatar-default"><img src="' . e(beyond_url('assets/images/default-astronaut-avatar.webp?v=20260727-1')) . '" alt=""></span>';
+            : '<span class="bos-avatar bos-avatar-default"><img src="' . e(beyond_url('assets/images/default-astronaut-avatar.webp?v=20261107-greg')) . '" alt=""></span>';
         $balance = beyond_format_bits((float)($wallet['balance'] ?? 0));
         $unread = beyond_notification_count();
         $accountActions = '<span class="bos-account-cluster"><a class="bos-icon-action bos-notifications" href="' . e(beyond_url('beyond-id/dashboard/notifications.php')) . '" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>' . ($unread ? '<span class="bos-badge">' . $unread . '</span>' : '') . '</a>'

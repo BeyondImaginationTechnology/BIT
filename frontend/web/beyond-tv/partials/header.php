@@ -15,7 +15,7 @@ $isSafety = str_ends_with($currentTvPath, '/source-safety.php');
       <span><b>BEYOND <em>TV</em></b><small>LIVE • LEARN • RELAX</small></span>
     </a>
     <nav class="desktop-nav" aria-label="Beyond TV">
-      <a href="/">Home</a><a href="/beyond-tv/"<?=$isWatch?' aria-current="page"':''?>>Watch</a><a href="/beyond-tv/live-tv.php"<?=$isGuide?' aria-current="page"':''?>>Guide</a><a href="/beyond-tv/browse.php"<?=$isBrowse?' aria-current="page"':''?>>Browse</a><a href="/beyond-tv/source-safety.php"<?=$isSafety?' aria-current="page"':''?>>Source Safety</a>
+      <a href="/">Home</a><a href="/beyond-tv/"<?=$isWatch?' aria-current="page"':''?>>Watch</a><a href="/beyond-tv/live-tv.php"<?=$isGuide?' aria-current="page"':''?>>Guide</a><a href="/beyond-tv/studio.php" style="color:#c4b5fd;font-weight:900;">🎙️ 3D Studio</a><a href="/beyond-tv/browse.php"<?=$isBrowse?' aria-current="page"':''?>>Browse</a><a href="/beyond-tv/source-safety.php"<?=$isSafety?' aria-current="page"':''?>>Source Safety</a>
       <?php if ($signedIn): ?><a href="/beyond-tv/browse.php?list=mine">My List</a><?php endif; ?>
     </nav>
     <div class="nav-actions">
@@ -25,7 +25,7 @@ $isSafety = str_ends_with($currentTvPath, '/source-safety.php');
       <button class="menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
     </div>
   </div>
-  <nav class="mobile-nav" aria-label="Mobile" hidden style="display:none!important"><a href="/">Home</a><a href="/beyond-tv/">Watch</a><a href="/beyond-tv/live-tv.php">Guide</a><a href="/beyond-tv/browse.php">Browse</a><a href="/beyond-tv/source-safety.php">Source Safety</a><?php if ($signedIn): ?><a href="/beyond-tv/browse.php?list=mine">My List</a><?php else: ?><a href="/beyond-id/auth/login.php?return=/beyond-tv/">Sign in</a><?php endif; ?></nav>
+  <nav class="mobile-nav" aria-label="Mobile" hidden style="display:none!important"><a href="/">Home</a><a href="/beyond-tv/">Watch</a><a href="/beyond-tv/live-tv.php">Guide</a><a href="/beyond-tv/studio.php" style="color:#c4b5fd;font-weight:900;">🎙️ 3D Studio</a><a href="/beyond-tv/browse.php">Browse</a><a href="/beyond-tv/source-safety.php">Source Safety</a><?php if ($signedIn): ?><a href="/beyond-tv/browse.php?list=mine">My List</a><?php else: ?><a href="/beyond-id/auth/login.php?return=/beyond-tv/">Sign in</a><?php endif; ?></nav>
 </header>
 <script>
 (function() {

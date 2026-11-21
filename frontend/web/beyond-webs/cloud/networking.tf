@@ -32,7 +32,7 @@ resource "google_compute_firewall" "beyond_webs_gateway_allow" {
 
   allow {
     protocol = "tcp"
-    ports    = ["6080"]
+    ports    = ["6080", "6081"]
   }
 }
 
@@ -46,6 +46,6 @@ resource "google_compute_firewall" "beyond_webs_gateway_deny" {
 
   deny {
     protocol = "tcp"
-    ports    = ["6080"]
+    ports    = ["6080", "6081"]
   }
 }

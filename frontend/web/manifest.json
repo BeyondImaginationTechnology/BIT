@@ -1,0 +1,30 @@
+{
+  "name": "BIT OS Cloud Workstation",
+  "short_name": "BIT OS",
+  "description": "Sovereign cloud Linux desktop workstation for mobile and desktop",
+  "start_url": "/player.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080518",
+  "theme_color": "#080518",
+  "icons": [
+    {
+      "src": "/assets/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/images/default-astronaut-avatar.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/images/default-astronaut-avatar.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}

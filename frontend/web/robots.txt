@@ -5,7 +5,6 @@ Disallow: /includes/
 Disallow: /server/
 Disallow: /backend/
 Disallow: /downloads/
-Disallow: /clone-bit.php
 Disallow: /api/
 
 Sitemap: https://beyondimagination.co.technology/sitemap.xml

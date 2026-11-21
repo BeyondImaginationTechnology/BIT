@@ -37,7 +37,26 @@ try {
     if (!is_file($script)) throw new RuntimeException('Deployment script is missing.');
     $process = proc_open(['/usr/bin/env', 'bash', $script], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $projectRoot);
     if (!is_resource($process)) throw new RuntimeException('The deployment process could not be started.');
-    $stdout = stream_get_contents($pipes[1]) ?: ''; $stderr = stream_get_contents($pipes[2]) ?: '';
+    // Stream output into status.json while the script runs so clients can show a live log.
+    stream_set_blocking($pipes[1], false); stream_set_blocking($pipes[2], false);
+    $lastFlush = 0.0; $lastFlushedLength = -1;
+    while (true) {
+        $read = [$pipes[1], $pipes[2]]; $write = null; $except = null;
+        if (@stream_select($read, $write, $except, 1) === false) break;
+        foreach ($read as $pipe) {
+            $chunk = (string)fread($pipe, 8192);
+            if ($pipe === $pipes[1]) $stdout .= $chunk; else $stderr .= $chunk;
+        }
+        $now = microtime(true);
+        $length = strlen($stdout) + strlen($stderr);
+        if ($now - $lastFlush >= 2.0 && $length !== $lastFlushedLength) {
+            $status['stdout'] = substr($stdout, -20000); $status['stderr'] = substr($stderr, -20000);
+            beyond_deployment_write_json($paths['status'], $status);
+            @touch($paths['processing']);
+            $lastFlush = $now; $lastFlushedLength = $length;
+        }
+        if (feof($pipes[1]) && feof($pipes[2])) break;
+    }
     fclose($pipes[1]); fclose($pipes[2]); $exitCode = proc_close($process);
 } catch (Throwable $exception) { $stderr .= ($stderr === '' ? '' : "\n") . $exception->getMessage(); }
 

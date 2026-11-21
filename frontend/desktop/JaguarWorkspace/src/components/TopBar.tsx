@@ -43,7 +43,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </span>
           <span className="text-[10px] bg-gradient-to-r from-amber-500/15 to-sky-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono font-medium flex items-center space-x-1">
             <Sparkles className="w-2.5 h-2.5 text-amber-400" />
-            <span>Gemini 2.0 Primary</span>
+            <span>Gemini 3.8 Primary</span>
           </span>
         </div>
 

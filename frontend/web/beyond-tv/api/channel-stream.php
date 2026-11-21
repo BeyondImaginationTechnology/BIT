@@ -1126,16 +1126,17 @@ if ($slug === 'beyond-after-dark') {
 
     // Are You Afraid of the Dark? (Season 1)
     $ayaotdList = [];
+    $ayaotdArchiveId = 'are-you-afraid-of-the-dark-1992-season01';
     $ayaotdRows = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/are-you-afraid-of-the-dark-season-1.json'), true) ?: [];
     foreach ($ayaotdRows as $episode) {
         if (!is_array($episode) || empty($episode['archive_file'])) continue;
         $ayaotdList[] = [
-            'url' => 'https://archive.org/download/are-you-afraid-of-the-dark-season-1/' . rawurlencode((string)$episode['archive_file']),
+            'url' => 'https://archive.org/download/' . $ayaotdArchiveId . '/' . rawurlencode((string)$episode['archive_file']),
             'title' => 'Are You Afraid of the Dark? · S1 E' . (int)($episode['episode'] ?? 1) . ' · ' . (string)($episode['title'] ?? 'Episode'),
             'duration' => 1440,
             'creator' => 'YTV / Nickelodeon',
             'license' => 'Testing',
-            'rights_url' => 'https://archive.org/details/are-you-afraid-of-the-dark-season-1',
+            'rights_url' => 'https://archive.org/details/' . $ayaotdArchiveId,
         ];
     }
 

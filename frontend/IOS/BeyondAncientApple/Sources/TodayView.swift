@@ -1,7 +1,9 @@
 import SwiftUI
+import UIKit
 
+@MainActor
 public struct TodayView: View {
-    @ObservedObject var store = HistoryStore.shared
+    @StateObject private var store = HistoryStore.shared
     @State private var showingAcademySheet = false
 
     private let terracotta = Color(red: 0.690, green: 0.435, blue: 0.184)
@@ -82,7 +84,7 @@ public struct TodayView: View {
                     }
                 }
                 .padding(22)
-                .background(Color(uiColor: .secondarySystemGroupedBackground))
+                .background(Color(UIColor.secondarySystemGroupedBackground))
                 .cornerRadius(20)
                 .shadow(color: Color.black.opacity(0.06), radius: 10, y: 4)
 

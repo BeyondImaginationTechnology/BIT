@@ -31,30 +31,153 @@ function beyond_social_http(string $url, array $options = []): array
 {
     if (!extension_loaded('curl')) throw new RuntimeException('The cURL PHP extension is required for social sign-in.');
     $curl = curl_init($url);
-    $headers = ['Accept: application/json', 'User-Agent: Beyond-ID/0.3'];
+    $headers = ['Accept: application/json', 'User-Agent: Beyond-ID/0.4'];
     if (!empty($options['access_token'])) $headers[] = 'Authorization: Bearer ' . $options['access_token'];
     foreach (($options['headers'] ?? []) as $header) {
         if (is_string($header) && $header !== '') $headers[] = $header;
     }
-    curl_setopt_array($curl, [
+    $curlOptions = [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_CONNECTTIMEOUT => 10,
         CURLOPT_TIMEOUT => 20,
         CURLOPT_HTTPHEADER => $headers,
-        CURLOPT_POST => !empty($options['post']),
-        CURLOPT_POSTFIELDS => !empty($options['post']) ? http_build_query($options['post'], '', '&', PHP_QUERY_RFC3986) : null,
-    ]);
+    ];
+    if (!empty($options['post'])) {
+        $curlOptions[CURLOPT_POST] = true;
+        $curlOptions[CURLOPT_POSTFIELDS] = http_build_query($options['post'], '', '&', PHP_QUERY_RFC3986);
+    } else {
+        $curlOptions[CURLOPT_HTTPGET] = true;
+    }
+    curl_setopt_array($curl, $curlOptions);
     $body = curl_exec($curl);
     $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
     $error = curl_error($curl);
-    if ($body === false || $error !== '') throw new RuntimeException('Social provider request failed.');
+    if ($body === false || $error !== '') throw new RuntimeException('Social provider request failed: ' . $error);
     $json = json_decode($body, true);
     if ($status < 200 || $status >= 300 || !is_array($json)) {
-        $message = is_array($json) ? (string)($json['error_description'] ?? $json['error']['message'] ?? 'Provider rejected the request.') : 'Provider returned an invalid response.';
+        $message = is_array($json)
+            ? (string)($json['error_description'] ?? $json['error']['message'] ?? $json['error'] ?? ('Provider rejected the request (HTTP ' . $status . ').'))
+            : ('Provider returned an invalid response (HTTP ' . $status . ').');
         throw new RuntimeException($message);
     }
     return $json;
+}
+
+function beyond_social_signing_key(): string
+{
+    try {
+        return hash('sha256', 'beyond-social-state-v1|' . beyond_mobile_secret(), true);
+    } catch (Throwable $exception) {
+        $appleSecret = (string)(beyond_social_config('apple')['client_secret'] ?? '');
+        $googleSecret = (string)(beyond_social_config('google')['client_secret'] ?? '');
+        return hash('sha256', 'beyond-social-fallback|' . $appleSecret . '|' . $googleSecret . '|' . __FILE__, true);
+    }
+}
+
+function beyond_social_pack_state(array $flow): string
+{
+    $payload = [
+        'p' => (string)($flow['provider'] ?? ''),
+        't' => (int)($flow['created_at'] ?? time()),
+        'n' => bin2hex(random_bytes(12)),
+    ];
+    $mobileScheme = strtolower(trim((string)($flow['mobile_scheme'] ?? '')));
+    $mobileChallenge = trim((string)($flow['mobile_code_challenge'] ?? ''));
+    $returnTo = trim((string)($flow['return_to'] ?? ''));
+    if ($mobileScheme !== '') {
+        $payload['s'] = $mobileScheme;
+        if ($mobileChallenge !== '') {
+            $payload['c'] = $mobileChallenge;
+        }
+    } elseif ($returnTo !== '' && strlen($returnTo) <= 180) {
+        $payload['r'] = $returnTo;
+    }
+    $encoded = beyond_mobile_base64url(json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    $sig = beyond_mobile_base64url(hash_hmac('sha256', $encoded, beyond_social_signing_key(), true));
+    return $encoded . '.' . $sig;
+}
+
+function beyond_social_unpack_state(string $state, string $expectedProvider): ?array
+{
+    if ($state === '' || strlen($state) > 1024 || !str_contains($state, '.')) {
+        return null;
+    }
+    [$encoded, $sig] = explode('.', $state, 2);
+    if ($encoded === '' || $sig === '') {
+        return null;
+    }
+    $expectedSig = beyond_mobile_base64url(hash_hmac('sha256', $encoded, beyond_social_signing_key(), true));
+    if (!hash_equals($expectedSig, $sig)) {
+        return null;
+    }
+    $raw = beyond_mobile_base64url_decode($encoded);
+    $data = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($data)) {
+        return null;
+    }
+    $provider = strtolower(trim((string)($data['p'] ?? '')));
+    $createdAt = (int)($data['t'] ?? 0);
+    if ($provider !== $expectedProvider || $createdAt <= 0 || abs(time() - $createdAt) > 900) {
+        return null;
+    }
+    return [
+        'provider' => $provider,
+        'state' => $state,
+        'verifier' => '',
+        'created_at' => $createdAt,
+        'mobile_scheme' => strtolower(trim((string)($data['s'] ?? ''))),
+        'mobile_code_challenge' => trim((string)($data['c'] ?? '')),
+        'return_to' => trim((string)($data['r'] ?? '')),
+    ];
+}
+
+function beyond_mobile_pack_handoff(int $userId, string $scheme, string $challenge, int $ttl = 600): string
+{
+    $now = time();
+    $payload = beyond_mobile_base64url(json_encode([
+        'u' => $userId,
+        's' => strtolower(trim($scheme)),
+        'c' => trim($challenge),
+        'iat' => $now,
+        'exp' => $now + max(60, min(900, $ttl)),
+    ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    $sig = beyond_mobile_base64url(hash_hmac('sha256', 'mobile-handoff-v1|' . $payload, beyond_social_signing_key(), true));
+    return $payload . '.' . $sig;
+}
+
+function beyond_mobile_unpack_handoff(string $token, string $expectedScheme, string $expectedChallenge): int
+{
+    if ($token === '' || strlen($token) > 1024 || !str_contains($token, '.')) {
+        return 0;
+    }
+    [$payload, $sig] = explode('.', $token, 2);
+    if ($payload === '' || $sig === '') {
+        return 0;
+    }
+    $expectedSig = beyond_mobile_base64url(hash_hmac('sha256', 'mobile-handoff-v1|' . $payload, beyond_social_signing_key(), true));
+    if (!hash_equals($expectedSig, $sig)) {
+        return 0;
+    }
+    $raw = beyond_mobile_base64url_decode($payload);
+    $data = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($data)) {
+        return 0;
+    }
+    $now = time();
+    $userId = (int)($data['u'] ?? 0);
+    $iat = (int)($data['iat'] ?? 0);
+    $exp = (int)($data['exp'] ?? 0);
+    if ($userId <= 0 || $iat <= 0 || $iat > $now + 60 || $exp < $now) {
+        return 0;
+    }
+    if (!hash_equals(strtolower(trim($expectedScheme)), (string)($data['s'] ?? ''))) {
+        return 0;
+    }
+    if (!hash_equals(trim($expectedChallenge), (string)($data['c'] ?? ''))) {
+        return 0;
+    }
+    return $userId;
 }
 
 function beyond_social_authorization_url(string $provider, string $state, string $codeChallenge): string
@@ -113,14 +236,26 @@ function beyond_social_profile(string $provider, string $accessToken, array $tok
             (string)$config['client_id'],
             (string)($tokens['_expected_nonce'] ?? '')
         );
-        $email = strtolower(trim((string)($claims['email'] ?? '')));
+        $appleUser = [];
+        if (!empty($tokens['_apple_user']) && is_string($tokens['_apple_user'])) {
+            $decodedUser = json_decode($tokens['_apple_user'], true);
+            if (is_array($decodedUser)) {
+                $appleUser = $decodedUser;
+            }
+        }
+        $firstName = trim((string)($appleUser['name']['firstName'] ?? ''));
+        $lastName = trim((string)($appleUser['name']['lastName'] ?? ''));
+        $fullName = trim($firstName . ' ' . $lastName);
+        $email = strtolower(trim((string)($claims['email'] ?? ($appleUser['email'] ?? ''))));
+        $verifiedClaim = $claims['email_verified'] ?? null;
+        $emailVerified = $email !== '' && ($verifiedClaim === null ? true : filter_var($verifiedClaim, FILTER_VALIDATE_BOOLEAN));
         return [
             'subject' => (string)($claims['sub'] ?? ''),
             'email' => $email,
-            'email_verified' => filter_var($claims['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'name' => $email !== '' ? strtok($email, '@') : 'Apple member',
-            'first_name' => '',
-            'last_name' => '',
+            'email_verified' => $emailVerified,
+            'name' => $fullName !== '' ? $fullName : ($email !== '' ? (string)strtok($email, '@') : 'Apple member'),
+            'first_name' => $firstName,
+            'last_name' => $lastName,
         ];
     }
     if ($provider === 'github') {
@@ -266,14 +401,17 @@ function beyond_social_verify_apple_id_token(string $token, string $clientId, st
     }
     $audience = $claims['aud'] ?? '';
     $audienceValid = is_array($audience) ? in_array($clientId, $audience, true) : hash_equals($clientId, (string)$audience);
-    $nonceValid = $expectedNonce !== '' && hash_equals($expectedNonce, (string)($claims['nonce'] ?? ''));
-    if (($claims['iss'] ?? '') !== 'https://appleid.apple.com' || !$audienceValid || !$nonceValid || (int)($claims['exp'] ?? 0) < time()) {
+    $nonceSupported = !array_key_exists('nonce_supported', $claims) || (bool)$claims['nonce_supported'];
+    $nonceValid = !$nonceSupported
+        ? !isset($claims['nonce'])
+        : ($expectedNonce !== '' && hash_equals($expectedNonce, (string)($claims['nonce'] ?? '')));
+    if (($claims['iss'] ?? '') !== 'https://appleid.apple.com' || !$audienceValid || !$nonceValid || (int)($claims['exp'] ?? 0) < (time() - 60)) {
         throw new BeyondSocialUserException('Apple returned an expired or invalid identity token.');
     }
     return $claims;
 }
 
-function beyond_social_destination(array $flow, ?string $returnTo = null): string
+function beyond_social_destination(array $flow, ?string $returnTo = null, int $userId = 0): string
 {
     $mobileScheme = strtolower(trim((string)($flow['mobile_scheme'] ?? '')));
     if (beyond_api_client_for_scheme($mobileScheme) !== []) {
@@ -281,14 +419,20 @@ function beyond_social_destination(array $flow, ?string $returnTo = null): strin
         $challenge = trim((string)($flow['mobile_code_challenge'] ?? ''));
         if ($challenge !== '' && preg_match('/^[A-Za-z0-9_-]{43,128}$/', $challenge)) {
             $destination .= '&code_challenge=' . rawurlencode($challenge);
+            if ($userId > 0) {
+                $destination .= '&handoff=' . rawurlencode(beyond_mobile_pack_handoff($userId, $mobileScheme, $challenge));
+            }
         }
         return $destination;
     }
 
-    $returnTo = is_string($_SESSION['beyond_return_to'] ?? null)
+    $sessionReturn = is_string($_SESSION['beyond_return_to'] ?? null)
         ? $_SESSION['beyond_return_to']
         : null;
-    return safe_return_path($returnTo, '../dashboard/');
+    $flowReturn = is_string($flow['return_to'] ?? null) && $flow['return_to'] !== ''
+        ? $flow['return_to']
+        : null;
+    return safe_return_path($returnTo ?? $sessionReturn ?? $flowReturn, '../dashboard/');
 }
 
 function beyond_social_login_session(PDO $pdo, array $user, string $provider, ?string $destinationOverride = null): never
@@ -309,6 +453,9 @@ function beyond_social_login_session(PDO $pdo, array $user, string $provider, ?s
         ? safe_return_path($destinationOverride, '../dashboard/')
         : safe_return_path($_SESSION['beyond_return_to'] ?? null, '../dashboard/');
     unset($_SESSION['beyond_return_to']);
+    if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+        http_response_code(303);
+    }
     header('Location: ' . $destination);
     exit;
 }

@@ -69,7 +69,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
 
         <div className="flex items-center space-x-1.5 text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-[10px]">
           <Sparkles className="w-3 h-3 text-amber-400" />
-          <span>Gemini 2.0 Flash · Primary AI Engine</span>
+          <span>Gemini 3.8 Flash · Primary AI Engine</span>
         </div>
       </div>
     </footer>

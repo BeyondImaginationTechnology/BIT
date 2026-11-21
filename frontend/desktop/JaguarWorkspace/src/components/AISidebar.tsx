@@ -39,37 +39,49 @@ interface AISidebarProps {
 
 export const FREE_LLM_MODELS: JaguarModelMeta[] = [
   {
-    id: 'gemini-2.0-flash',
+    id: 'gemini-3.8-flash',
     vendor: 'Google',
     provider: 'Gemini Cloud API',
     modelFamily: 'Gemini',
-    modelName: 'Google Gemini 2.0 Flash (Primary)',
-    version: '2.0.0',
-    size: 'Ultra-Fast API',
+    modelName: 'Google Gemini 3.8 Flash (Primary)',
+    version: '3.8.0',
+    size: 'Ultra-Fast / High-Intelligence API',
     license: 'Google AI Terms',
     capability: 'Cloud / API Key',
     status: 'Ready',
   },
   {
-    id: 'gemini-1.5-pro',
+    id: 'gemini-4-argon',
     vendor: 'Google',
     provider: 'Gemini Cloud API',
     modelFamily: 'Gemini',
-    modelName: 'Google Gemini 1.5 Pro (Deep Thinking)',
-    version: '1.5.0',
-    size: 'Reasoning API',
+    modelName: 'Google Gemini 4 Argon (Frontier Reasoning)',
+    version: '4.0.0',
+    size: 'Frontier Flagship API',
     license: 'Google AI Terms',
     capability: 'Cloud / API Key',
     status: 'Ready',
   },
   {
-    id: 'gemini-1.5-flash',
+    id: 'gemini-3.5-flash-lite',
     vendor: 'Google',
     provider: 'Gemini Cloud API',
     modelFamily: 'Gemini',
-    modelName: 'Google Gemini 1.5 Flash (Fast)',
-    version: '1.5.0',
-    size: 'Fast API',
+    modelName: 'Google Gemini 3.5 Flash-Lite (Speed)',
+    version: '3.5.0',
+    size: 'Lightweight Fast API',
+    license: 'Google AI Terms',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
+    id: 'gemini-2.5-flash',
+    vendor: 'Google',
+    provider: 'Gemini Cloud API',
+    modelFamily: 'Gemini',
+    modelName: 'Google Gemini 2.5 Flash',
+    version: '2.5.0',
+    size: 'Fast API (Transition)',
     license: 'Google AI Terms',
     capability: 'Cloud / API Key',
     status: 'Ready',
@@ -276,14 +288,14 @@ function createInitialWelcomeMessage(): ChatMessage {
     id: 'welcome-1',
     role: 'assistant',
     content:
-      '👋 **Jaguar Adapter & Gemini 2.0 Workspace Engine** ready.\n\n' +
+      '👋 **Jaguar Adapter & Gemini Workspace Engine** ready.\n\n' +
       '• **Offline Ecosystem Ready**: Ask about the **BIT Ecosystem**, **Jaguar Adapter**, **Beyond ID**, **BIT$ Wallet**, or generate code.\n' +
-      '• **Live Google Cloud AI**: Click **Connect Key** above to link your free [Google AI Studio API Key](https://aistudio.google.com/app/apikey) for live Google Gemini 2.0 Flash reasoning.',
+      '• **Live Google Cloud AI**: Click **Connect Key** above to link your free [Google AI Studio API Key](https://aistudio.google.com/app/apikey) for live Google Gemini 3.8 Flash & Gemini 4 Argon reasoning.',
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
   };
 }
 
-function createDefaultSession(modelId = 'gemini-2.0-flash', mode: JaguarRuntimeMode = 'code'): ChatSession {
+function createDefaultSession(modelId = 'gemini-3.8-flash', mode: JaguarRuntimeMode = 'code'): ChatSession {
   return {
     id: `session-${Date.now()}`,
     title: 'New Gemini Session',
@@ -305,7 +317,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   onRunCommandInTerminal,
   isOpen,
 }) => {
-  const [selectedModelId, setSelectedModelId] = useState<string>('gemini-2.0-flash');
+  const [selectedModelId, setSelectedModelId] = useState<string>('gemini-3.8-flash');
   const [runtimeMode, setRuntimeMode] = useState<JaguarRuntimeMode>('code');
   const [apiKey, setApiKey] = useState<string>('');
   const [runtimeUrl, setRuntimeUrl] = useState<string>('http://127.0.0.1:8088');
@@ -316,7 +328,15 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       const saved = localStorage.getItem(STORAGE_SESSIONS_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Auto-migrate legacy deprecated Gemini model IDs if present in saved sessions
+          return parsed.map((s: ChatSession) => {
+            if (s.modelId === 'gemini-2.0-flash' || s.modelId === 'gemini-1.5-flash' || s.modelId === 'gemini-1.5-pro') {
+              return { ...s, modelId: 'gemini-3.8-flash' };
+            }
+            return s;
+          });
+        }
       }
     } catch {
       // ignore parse errors
@@ -534,7 +554,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
           <div className="flex items-center space-x-1 text-[10px] bg-gradient-to-r from-amber-500/15 to-sky-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded font-mono font-medium">
             <Sparkles className="w-3 h-3 text-amber-400" />
-            <span>{currentModelMeta.modelName.includes('Gemini') ? 'Gemini 2.0' : currentModelMeta.modelFamily}</span>
+            <span>{currentModelMeta.modelName.includes('Gemini') ? currentModelMeta.modelName.replace('Google ', '') : currentModelMeta.modelFamily}</span>
           </div>
         </div>
       </div>
@@ -705,7 +725,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         )}
         {selectedModelId.startsWith('gemini') && apiKey && (
           <div className="flex items-center justify-between px-2 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded text-[10px] text-emerald-300">
-            <span>✨ Gemini 2.0 Flash Connected</span>
+            <span>✨ {currentModelMeta.modelName.replace('Google ', '')} Connected</span>
             <span className="text-[9px] text-emerald-400 font-mono">Live Google Cloud API</span>
           </div>
         )}

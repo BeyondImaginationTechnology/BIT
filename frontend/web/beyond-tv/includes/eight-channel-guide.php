@@ -146,7 +146,7 @@ function beyond_tv_after_dark_hourly_rows(): array {
             'episode' => (int)($episode['episode'] ?? 1),
             'title' => (string)($episode['title'] ?? 'Episode'),
             'runtime_seconds' => 1440,
-            'video_url' => 'https://archive.org/download/are-you-afraid-of-the-dark-season-1/' . rawurlencode((string)$episode['archive_file']),
+            'video_url' => 'https://archive.org/download/are-you-afraid-of-the-dark-1992-season01/' . rawurlencode((string)$episode['archive_file']),
         ];
     }
 

@@ -28,4 +28,30 @@
   font-family: var(--font-game-dialogue) !important;
 }
 
+/* 2D / 3D / Multiplayer Badges */
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+.card-badge {
+  font-size: 0.62rem;
+  font-weight: 950;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(35, 215, 196, 0.4);
+  background: rgba(35, 215, 196, 0.15);
+  color: #61f5d7;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.card-badge.mp {
+  border-color: rgba(164, 75, 222, 0.45);
+  background: rgba(164, 75, 222, 0.16);
+  color: #d896ff;
+}
+
+
 

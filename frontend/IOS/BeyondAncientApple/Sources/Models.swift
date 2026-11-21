@@ -1,12 +1,12 @@
 import Foundation
 
-public struct DailyHistoryEnvelope: Codable {
+public struct DailyHistoryEnvelope: Codable, Sendable {
     public let ok: Bool
     public let date: String
     public let fact: HistoryFact?
 }
 
-public struct HistoryFact: Codable, Identifiable {
+public struct HistoryFact: Codable, Identifiable, Sendable {
     public var id: Int { number }
     public let number: Int
     public let title: String
@@ -22,15 +22,49 @@ public struct HistoryFact: Codable, Identifiable {
         case instagramURL = "instagram_url"
         case assetURL = "asset_url"
     }
+
+    public init(
+        number: Int,
+        title: String,
+        fact: String,
+        lesson: String? = nil,
+        sourceURL: URL? = nil,
+        instagramURL: URL? = nil,
+        assetURL: URL? = nil
+    ) {
+        self.number = number
+        self.title = title
+        self.fact = fact
+        self.lesson = lesson
+        self.sourceURL = sourceURL
+        self.instagramURL = instagramURL
+        self.assetURL = assetURL
+    }
 }
 
-public struct AcademyModule: Identifiable {
+public struct AcademyModule: Identifiable, Sendable {
     public let id: Int
     public let number: String
     public let title: String
     public let description: String
     public let icon: String
     public let focusArea: String
+
+    public init(
+        id: Int,
+        number: String,
+        title: String,
+        description: String,
+        icon: String,
+        focusArea: String
+    ) {
+        self.id = id
+        self.number = number
+        self.title = title
+        self.description = description
+        self.icon = icon
+        self.focusArea = focusArea
+    }
 
     public static let catalog: [AcademyModule] = [
         AcademyModule(

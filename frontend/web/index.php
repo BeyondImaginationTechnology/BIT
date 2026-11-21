@@ -19,7 +19,6 @@ if (
         'www.beyondimagination.co.technology',
     ], true)
     && strpos($reqUri, '/.well-known/') !== 0
-    && strpos($reqUri, '/clone-bit.php') !== 0
 ) {
     header('Location: https://beyondimagination.co.technology' . $reqUri, true, 301);
     exit;
@@ -272,8 +271,10 @@ if (is_file($frenchLessonsPath)) {
 @media(max-width:560px){.planet{overflow:hidden}.planet span{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:8px}.planet .label{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:8px}.planet .label i{margin-bottom:2px}.planet{width:82px;height:82px}.planet .label br{display:block}.planet.px span{font-size:6.8px;letter-spacing:-.03em}}
 
 
+
+
 /* Beyond OS 2.1 vector hero: additive overrides preserve the existing page CSS. */
-.ecosystem-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none}.orbit>.planet,.orbit>.orbit-copy{z-index:2}.svg-orbits use{vector-effect:non-scaling-stroke}.svg-gateway{transform-box:fill-box;transform-origin:center;animation:gateway-breathe 6.8s ease-in-out infinite}.svg-atom{transform-box:fill-box;transform-origin:center;animation:atom-drift 14s linear infinite}.svg-sheen{animation:sheen-pulse 5.8s ease-in-out infinite}.svg-connections path{stroke-dasharray:7 13;animation:connection-glow 5s ease-in-out infinite alternate}.svg-connections path:nth-child(2){animation-delay:-1.2s}.svg-connections path:nth-child(3){animation-delay:-2.4s}.svg-connections path:nth-child(4){animation-delay:-3.6s}.svg-connections path:nth-child(5){animation-delay:-4.8s}@keyframes gateway-breathe{0%,100%{opacity:.92}50%{opacity:1}}@keyframes atom-drift{to{transform:rotate(360deg)}}@keyframes sheen-pulse{0%,65%,100%{opacity:.13}78%{opacity:.34}}@keyframes connection-glow{0%{opacity:.22}100%{opacity:.78}}.svg-orbit-track{transform-box:view-box;transform-origin:360px 306px;will-change:transform}.track-1{animation:orbit-spin-1 14s linear infinite}.track-2{animation:orbit-spin-2 18s linear infinite reverse}.track-3{animation:orbit-spin-3 22s linear infinite}.track-4{animation:orbit-spin-4 26s linear infinite reverse}@keyframes orbit-spin-1{to{transform:rotate(360deg)}}@keyframes orbit-spin-2{to{transform:rotate(-360deg)}}@keyframes orbit-spin-3{to{transform:rotate(360deg)}}@keyframes orbit-spin-4{to{transform:rotate(-360deg)}}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:first-child{stop-color:#ffffff}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:nth-child(2){stop-color:#eceefe}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:last-child{stop-color:#dfe3f7}html[data-theme="light"] .svg-ambient circle{opacity:.05}html[data-theme="light"] .svg-nucleus{animation:nucleusPulse 4s ease-in-out infinite;transform-origin:center}.svg-nucleus circle{filter:drop-shadow(0 0 10px rgba(168,85,247,.55))}html[data-theme="light"] .svg-nucleus circle{filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}@keyframes nucleusPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.svg-gateway,.svg-atom,.svg-sheen,.svg-connections path,.svg-orbit-track{animation:none!important}.svg-particles{display:none}}@media(max-width:560px){.ecosystem-svg{inset:2% -2% -2%;width:104%;height:100%}.svg-connections path{animation:none!important;opacity:.65}.svg-particles{display:block!important}.theme-bg-particle{filter:none!important}}
+.ecosystem-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;contain:paint}.orbit>.planet,.orbit>.orbit-copy{z-index:2}.svg-orbits use{vector-effect:non-scaling-stroke}.svg-gateway{transform-box:fill-box;transform-origin:center;animation:gateway-breathe 8s ease-in-out infinite;will-change:opacity}.svg-atom{transform-box:fill-box;transform-origin:center;animation:atom-drift 44s linear infinite;will-change:transform}.svg-atom-particles{will-change:transform}.svg-sheen{animation:sheen-pulse 6.8s ease-in-out infinite;will-change:opacity}.svg-connections path{stroke-dasharray:7 13;animation:connection-glow 6s ease-in-out infinite alternate;will-change:opacity}.svg-connections path:nth-child(2){animation-delay:-1.5s}.svg-connections path:nth-child(3){animation-delay:-3s}.svg-connections path:nth-child(4){animation-delay:-4.5s}.svg-connections path:nth-child(5){animation-delay:-6s}@keyframes gateway-breathe{0%,100%{opacity:.92}50%{opacity:1}}@keyframes atom-drift{to{transform:rotate(360deg)}}@keyframes sheen-pulse{0%,65%,100%{opacity:.13}78%{opacity:.34}}@keyframes connection-glow{0%{opacity:.22}100%{opacity:.78}}.svg-orbit-track{transform-box:view-box;transform-origin:360px 306px;will-change:transform}.track-1{animation:orbit-spin-1 22s linear infinite}.track-2{animation:orbit-spin-2 28s linear infinite reverse}.track-3{animation:orbit-spin-3 34s linear infinite}.track-4{animation:orbit-spin-4 40s linear infinite reverse}@keyframes orbit-spin-1{to{transform:rotate(360deg)}}@keyframes orbit-spin-2{to{transform:rotate(-360deg)}}@keyframes orbit-spin-3{to{transform:rotate(360deg)}}@keyframes orbit-spin-4{to{transform:rotate(-360deg)}}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:first-child{stop-color:#ffffff}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:nth-child(2){stop-color:#eceefe}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:last-child{stop-color:#dfe3f7}html[data-theme="light"] .svg-ambient circle{opacity:.05}html[data-theme="light"] .svg-nucleus{animation:nucleusPulse 4s ease-in-out infinite;transform-origin:center;will-change:transform}.svg-nucleus circle{filter:drop-shadow(0 0 10px rgba(168,85,247,.55))}html[data-theme="light"] .svg-nucleus circle{filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}@keyframes nucleusPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.svg-gateway,.svg-atom,.svg-atom-particles,.svg-sheen,.svg-connections path,.svg-orbit-track{animation:none!important}.svg-particles{display:none}}@media(max-width:560px){.ecosystem-svg{inset:2% -2% -2%;width:104%;height:100%}.svg-connections path{animation:none!important;opacity:.65}.svg-particles{display:block!important}.theme-bg-particle{filter:none!important}}
 .root-live-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:stretch;margin:10px 0 4px}.root-live-guide>div,.root-live-guide>a{display:flex;flex-direction:column;justify-content:center;min-height:82px;padding:13px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);text-decoration:none;color:#fff}.root-live-guide b{font-size:12px}.root-live-guide span{margin-top:5px;font-weight:850}.root-live-guide small{margin-top:3px;color:#aeb4c7}.root-live-guide>a{font-weight:850;color:#d7caff}@media(max-width:760px){.root-live-guide{grid-template-columns:1fr}.root-live-guide>a{min-height:52px}}
 
 /* 2.2 hero scale refinement */
@@ -432,6 +433,13 @@ a.planet:visited,
   padding: 1.5px 8px !important;
 }
 
+@media(max-width:560px){
+  .hero .orbit .planet span,
+  .hero .orbit .planet .label{font-size:0!important}
+  .hero .orbit .planet em,
+  .hero .orbit .planet:hover em,
+  .hero .orbit .planet:focus-visible em{display:none!important}
+}
 /* Theme Brand Atom Sync (Top Shell & Page Header) */
 html[data-theme="winter"] .brand-atom img,
 html[data-theme="winter"] #beyond-os-shell .bos-logo-mark img { filter: saturate(1.5) hue-rotate(-65deg) brightness(1.1) drop-shadow(0 0 8px rgba(56,189,248,.75)) !important; }
@@ -455,7 +463,7 @@ html[data-theme="fall"] .brand-atom img,
 html[data-theme="fall"] #beyond-os-shell .bos-logo-mark img { filter: sepia(.7) saturate(1.8) hue-rotate(330deg) brightness(1.1) drop-shadow(0 0 8px rgba(255,150,50,.7)) !important; }
 
 /* Center Hero SVG Atom & Nucleus for All 7 Themes */
-html[data-theme="winter"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeWinter) !important; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.75)) !important; }
+html[data-theme="winter"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeWinter) !important; }
 html[data-theme="winter"] .ecosystem-svg .svg-nucleus path { stroke: #bae6fd !important; filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.6)) !important; }
 html[data-theme="winter"] .ecosystem-svg .svg-ambient circle:first-child { fill: #38bdf8 !important; opacity: .14 !important; }
 html[data-theme="winter"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #bae6fd !important; opacity: .10 !important; }
@@ -796,7 +804,7 @@ html[data-theme="light"] .home-page :is(.login-btn,.explore,.home-jaguar__chip,.
 }
 </style>
 <style>
-.hero-kicker,.platform-kicker{display:inline-flex;align-items:center;gap:9px;color:#b9adff;font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}.hero-kicker:before,.platform-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#7f67ff;box-shadow:0 0 14px #7f67ff}.hero .intro{max-width:500px;font-size:17px}.hero-actions .primary{min-height:50px;padding-inline:24px}.jaguar-banner{margin:0 auto 74px;padding:36px 42px;border:1px solid rgba(255,191,50,.45);border-radius:26px;background:radial-gradient(circle at 87% 16%,rgba(255,191,50,.18),transparent 27%),radial-gradient(circle at 70% 100%,rgba(112,87,255,.22),transparent 43%),linear-gradient(120deg,rgba(30,27,72,.96),rgba(56,23,66,.92));display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px}.jaguar-banner .platform-kicker{color:#ffe0a0}.jaguar-banner h2{margin:12px 0 8px;font-size:clamp(31px,4.2vw,49px);line-height:1;letter-spacing:-.055em}.jaguar-banner p{max-width:700px;margin:0;color:#d6d9e9;line-height:1.65}.jaguar-banner .ghost{border-color:rgba(255,221,139,.55);color:#fff;background:rgba(255,255,255,.06)}.platform-proof{position:relative;padding:84px 0 96px}.platform-proof:before{content:"";position:absolute;inset:8% 0 auto;height:360px;background:radial-gradient(circle at 30% 40%,rgba(81,219,120,.08),transparent 34%),radial-gradient(circle at 72% 32%,rgba(112,87,255,.12),transparent 38%);pointer-events:none}.platform-head{position:relative;display:grid;grid-template-columns:1.2fr .8fr;align-items:end;gap:50px;margin-bottom:34px}.platform-head h2{max-width:760px;margin:16px 0 0;font-size:clamp(42px,6vw,74px);line-height:.95;letter-spacing:-.06em}.platform-head p{margin:0;color:var(--muted);font-size:17px;line-height:1.65}.proof-strip{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.035);overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.22)}.proof-stat{min-height:132px;padding:27px 30px;border-right:1px solid var(--line)}.proof-stat:last-child{border-right:0}.proof-stat strong{display:block;font-size:clamp(31px,4vw,49px);line-height:1;letter-spacing:-.055em}.proof-stat span{display:block;margin-top:10px;color:#aeb5c9;font-size:12px;line-height:1.45}.product-grid{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.product-card{--card-accent:#7057ff;position:relative;min-height:280px;padding:24px;border:1px solid color-mix(in srgb,var(--card-accent) 42%,rgba(255,255,255,.08));border-radius:22px;display:flex;flex-direction:column;text-decoration:none;overflow:hidden;background:radial-gradient(circle at 90% 5%,color-mix(in srgb,var(--card-accent) 20%,transparent),transparent 38%),linear-gradient(150deg,rgba(17,23,45,.94),rgba(7,10,23,.98));transition:transform .2s,border-color .2s}.product-card:hover,.product-card:focus-visible{transform:translateY(-5px);border-color:var(--card-accent)}.product-card.health{--card-accent:var(--green)}.product-card.education{--card-accent:var(--gold)}.product-card.wallet{--card-accent:var(--blue)}.product-card.entertainment{--card-accent:var(--pink)}.product-number{color:var(--card-accent);font-size:11px;font-weight:900;letter-spacing:.14em}.product-card h3{margin:22px 0 10px;font-size:28px;letter-spacing:-.045em}.product-card p{margin:0;color:#afb6ca;font-size:14px;line-height:1.6}.product-link{margin-top:auto;padding-top:26px;color:#fff;font-size:13px;font-weight:800}.platform-loop{position:relative;margin-top:18px;padding:34px;border:1px solid rgba(112,87,255,.34);border-radius:24px;background:linear-gradient(120deg,rgba(37,32,92,.72),rgba(56,20,71,.66));display:grid;grid-template-columns:.85fr 1.15fr;gap:50px;align-items:center}.platform-loop h3{margin:10px 0 0;font-size:clamp(29px,4vw,45px);line-height:1;letter-spacing:-.05em}.loop-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.loop-step{padding:17px 12px;border:1px solid rgba(255,255,255,.12);border-radius:15px;background:rgba(255,255,255,.045);text-align:center}.loop-step b{display:block;font-size:13px}.loop-step span{display:block;margin-top:5px;color:#b8bed2;font-size:10px;line-height:1.35}.investor-banner{margin:0 auto 74px;padding:38px 42px;border:1px solid rgba(132,102,255,.38);border-radius:26px;background:radial-gradient(circle at 88% 18%,rgba(236,76,170,.2),transparent 30%),linear-gradient(120deg,rgba(32,35,92,.94),rgba(53,21,70,.9));display:flex;align-items:center;justify-content:space-between;gap:32px}.investor-banner .platform-kicker{color:#d0c7ff}.investor-banner h2{margin:12px 0 8px;font-size:clamp(29px,4vw,45px);letter-spacing:-.05em}.investor-banner p{max-width:650px;margin:0;color:#c8cede;line-height:1.6}.investor-banner .primary{flex:0 0 auto;min-height:52px;padding-inline:24px}.nav>a[href="/investors.php"]{border-color:#8f72ff!important;color:#d5ceff!important}html[data-theme="light"] .proof-strip,html[data-theme="light"] .product-card{background:rgba(255,255,255,.92)}html[data-theme="light"] .product-card p,html[data-theme="light"] .proof-stat span{color:#4d546b}html[data-theme="light"] .product-link{color:#1c2034}html[data-theme="light"] .platform-loop,html[data-theme="light"] .investor-banner,html[data-theme="light"] .jaguar-banner{color:#15182a}
+.hero-kicker,.platform-kicker{display:inline-flex;align-items:center;gap:9px;color:#b9adff;font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}.hero-kicker:before,.platform-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#7f67ff;box-shadow:0 0 14px #7f67ff}.hero .intro{max-width:500px;font-size:17px}.hero-actions .primary{min-height:50px;padding-inline:24px}.jaguar-banner{margin:0 auto 54px;padding:36px 42px;border:1px solid rgba(255,191,50,.45);border-radius:26px;background:radial-gradient(circle at 87% 16%,rgba(255,191,50,.18),transparent 27%),radial-gradient(circle at 70% 100%,rgba(112,87,255,.22),transparent 43%),linear-gradient(120deg,rgba(30,27,72,.96),rgba(56,23,66,.92));display:flex;flex-direction:column;gap:24px}.jaguar-banner__top{display:grid;grid-template-columns:1fr auto;align-items:center;gap:32px;padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,.1)}.jaguar-banner__top .platform-kicker{color:#ffe0a0}.jaguar-banner__top h2{margin:12px 0 8px;font-size:clamp(31px,4.2vw,49px);line-height:1;letter-spacing:-.055em}.jaguar-banner__top p{max-width:700px;margin:0;color:#d6d9e9;line-height:1.65}.jaguar-banner .ghost{border-color:rgba(255,221,139,.55);color:#fff;background:rgba(255,255,255,.06)}.platform-proof{position:relative;padding:84px 0 96px}.platform-proof:before{content:"";position:absolute;inset:8% 0 auto;height:360px;background:radial-gradient(circle at 30% 40%,rgba(81,219,120,.08),transparent 34%),radial-gradient(circle at 72% 32%,rgba(112,87,255,.12),transparent 38%);pointer-events:none}.platform-head{position:relative;display:grid;grid-template-columns:1.2fr .8fr;align-items:end;gap:50px;margin-bottom:34px}.platform-head h2{max-width:760px;margin:16px 0 0;font-size:clamp(42px,6vw,74px);line-height:.95;letter-spacing:-.06em}.platform-head p{margin:0;color:var(--muted);font-size:17px;line-height:1.65}.proof-strip{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.035);overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.22)}.proof-stat{min-height:132px;padding:27px 30px;border-right:1px solid var(--line)}.proof-stat:last-child{border-right:0}.proof-stat strong{display:block;font-size:clamp(31px,4vw,49px);line-height:1;letter-spacing:-.055em}.proof-stat span{display:block;margin-top:10px;color:#aeb5c9;font-size:12px;line-height:1.45}.product-grid{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.product-card{--card-accent:#7057ff;position:relative;min-height:280px;padding:24px;border:1px solid color-mix(in srgb,var(--card-accent) 42%,rgba(255,255,255,.08));border-radius:22px;display:flex;flex-direction:column;text-decoration:none;overflow:hidden;background:radial-gradient(circle at 90% 5%,color-mix(in srgb,var(--card-accent) 20%,transparent),transparent 38%),linear-gradient(150deg,rgba(17,23,45,.94),rgba(7,10,23,.98));transition:transform .2s,border-color .2s}.product-card:hover,.product-card:focus-visible{transform:translateY(-5px);border-color:var(--card-accent)}.product-card.health{--card-accent:var(--green)}.product-card.education{--card-accent:var(--gold)}.product-card.wallet{--card-accent:var(--blue)}.product-card.entertainment{--card-accent:var(--pink)}.product-number{color:var(--card-accent);font-size:11px;font-weight:900;letter-spacing:.14em}.product-card h3{margin:22px 0 10px;font-size:28px;letter-spacing:-.045em}.product-card p{margin:0;color:#afb6ca;font-size:14px;line-height:1.6}.product-link{margin-top:auto;padding-top:26px;color:#fff;font-size:13px;font-weight:800}.platform-loop{position:relative;margin-top:18px;padding:34px;border:1px solid rgba(112,87,255,.34);border-radius:24px;background:linear-gradient(120deg,rgba(37,32,92,.72),rgba(56,20,71,.66));display:grid;grid-template-columns:.85fr 1.15fr;gap:50px;align-items:center}.platform-loop h3{margin:10px 0 0;font-size:clamp(29px,4vw,45px);line-height:1;letter-spacing:-.05em}.loop-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.loop-step{padding:17px 12px;border:1px solid rgba(255,255,255,.12);border-radius:15px;background:rgba(255,255,255,.045);text-align:center}.loop-step b{display:block;font-size:13px}.loop-step span{display:block;margin-top:5px;color:#b8bed2;font-size:10px;line-height:1.35}.investor-banner{margin:0;padding:24px 0 0;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0;background:transparent;display:flex;align-items:center;justify-content:space-between;gap:32px}.jaguar-banner .investor-banner{margin:0!important;padding:24px 0 0!important;border:0!important;border-top:1px solid rgba(255,255,255,.1)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.investor-banner .platform-kicker{color:#d0c7ff!important}.investor-banner h2{margin:12px 0 8px;font-size:clamp(26px,3.5vw,38px);line-height:1.05;letter-spacing:-.05em}.investor-banner p{max-width:650px;margin:0;color:#c8cede;line-height:1.6}.investor-banner .primary{flex:0 0 auto;min-height:52px;padding-inline:24px}.nav>a[href="/investors.php"]{border-color:#8f72ff!important;color:#d5ceff!important}html[data-theme="light"] .proof-strip,html[data-theme="light"] .product-card{background:rgba(255,255,255,.92)}html[data-theme="light"] .product-card p,html[data-theme="light"] .proof-stat span{color:#4d546b}html[data-theme="light"] .product-link{color:#1c2034}html[data-theme="light"] .platform-loop,html[data-theme="light"] .investor-banner,html[data-theme="light"] .jaguar-banner{color:#15182a}
 html[data-theme="light"] .hero-kicker,html[data-theme="light"] .platform-kicker{color:#482ea0!important}
 html[data-theme="light"] .hero-kicker:before,html[data-theme="light"] .platform-kicker:before{background:#5633c8;box-shadow:0 0 10px rgba(86,51,200,.4)}
 html[data-theme="light"] .tagline{color:#0e1124!important;font-weight:900!important}
@@ -838,13 +846,14 @@ html[data-theme="light"] .loop-step{background:rgba(255,255,255,.88)!important;b
 html[data-theme="light"] .loop-step b{color:#15182a!important}
 html[data-theme="light"] .loop-step span{color:#525a72!important}
 html[data-theme="light"] .jaguar-banner{background:linear-gradient(120deg,rgba(243,239,255,.97),rgba(250,240,255,.95))!important;border-color:rgba(180,120,30,.4)!important}
-html[data-theme="light"] .jaguar-banner .platform-kicker{color:#8e5d00!important}
-html[data-theme="light"] .jaguar-banner h2{color:#15182a!important}
-html[data-theme="light"] .jaguar-banner p{color:#4b5269!important}
-html[data-theme="light"] .investor-banner{background:linear-gradient(120deg,rgba(238,242,255,.97),rgba(248,238,255,.95))!important;border-color:rgba(120,90,220,.35)!important;color:#15182a!important}
+html[data-theme="light"] .jaguar-banner__top{border-bottom-color:rgba(45,35,120,.12)!important}
+html[data-theme="light"] .jaguar-banner__top .platform-kicker{color:#8e5d00!important}
+html[data-theme="light"] .jaguar-banner__top h2{color:#15182a!important}
+html[data-theme="light"] .jaguar-banner__top p{color:#4b5269!important}
+html[data-theme="light"] .jaguar-banner .investor-banner{background:transparent!important;border:0!important;border-top:1px solid rgba(45,35,120,.12)!important;color:#15182a!important}
 html[data-theme="light"] .investor-banner .platform-kicker{color:#4b30a5!important}
 html[data-theme="light"] .investor-banner h2{color:#15182a!important}
-html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-width:980px){.product-grid{grid-template-columns:repeat(2,1fr)}.platform-loop{grid-template-columns:1fr}.nav>a[href="/release-notes.php"]{display:none!important}}@media(max-width:760px){.jaguar-banner{grid-template-columns:1fr;padding:30px}.platform-proof{padding:58px 0 70px}.platform-head{grid-template-columns:1fr;gap:18px}.proof-strip{grid-template-columns:1fr}.proof-stat{min-height:auto;border-right:0;border-bottom:1px solid var(--line)}.proof-stat:last-child{border-bottom:0}.loop-steps{grid-template-columns:repeat(2,1fr)}.investor-banner{align-items:flex-start;flex-direction:column;padding:30px}.investor-banner .primary,.jaguar-banner .ghost{width:100%}}@media(max-width:560px){.hero-kicker{margin-bottom:14px}.platform-head h2{font-size:42px}.product-grid{grid-template-columns:1fr}.product-card{min-height:230px}.platform-loop{padding:25px 20px}.nav>a[href="/investors.php"]{display:none!important}}
+html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-width:980px){.product-grid{grid-template-columns:repeat(2,1fr)}.platform-loop{grid-template-columns:1fr}.nav>a[href="/release-notes.php"]{display:none!important}}@media(max-width:760px){.jaguar-banner{padding:30px}.jaguar-banner__top{grid-template-columns:1fr;gap:20px}.platform-proof{padding:58px 0 70px}.platform-head{grid-template-columns:1fr;gap:18px}.proof-strip{grid-template-columns:1fr}.proof-stat{min-height:auto;border-right:0;border-bottom:1px solid var(--line)}.proof-stat:last-child{border-bottom:0}.loop-steps{grid-template-columns:repeat(2,1fr)}.investor-banner{align-items:flex-start;flex-direction:column;padding:24px 0 0!important}.investor-banner .primary,.jaguar-banner .ghost{width:100%}}@media(max-width:560px){.hero-kicker{margin-bottom:14px}.platform-head h2{font-size:42px}.product-grid{grid-template-columns:1fr}.product-card{min-height:230px}.platform-loop{padding:25px 20px}.nav>a[href="/investors.php"]{display:none!important}}
 @media(max-width:560px){body.home-page>.top{display:none}.footer a{display:flex;align-items:center;min-height:44px;margin:0}.footer h4{margin-bottom:8px}}
 .site-header{position:relative;z-index:30;min-height:76px;width:calc(100% - 32px);max-width:none;margin:auto;box-sizing:border-box}@media(min-width:1081px){.site-header .nav{gap:8px!important;display:flex!important;align-items:center!important}}
 .nav-dropdown,.vps-dropdown{position:relative;display:inline-flex;align-items:center}
@@ -949,7 +958,8 @@ html[data-theme="light"] .menu-toggle,html[data-theme="light"] .drawer-close{bor
 <style>
 .hero-actions{display:grid;gap:14px;margin-top:30px}
 .hero-action-buttons{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.home-jaguar{width:100%;max-width:1180px;padding:26px;border:1px solid rgba(179,92,255,.36);border-radius:24px;background:linear-gradient(145deg,rgba(24,14,43,.94),rgba(8,10,24,.94));box-shadow:0 18px 45px rgba(0,0,0,.22)}
+.home-jaguar{width:min(1180px,calc(100% - 32px));max-width:1180px;padding:34px 40px;border:1px solid rgba(179,92,255,.36);border-radius:26px;background:radial-gradient(circle at 87% 16%,rgba(255,191,50,.16),transparent 27%),radial-gradient(circle at 70% 100%,rgba(112,87,255,.22),transparent 43%),linear-gradient(145deg,rgba(24,14,43,.94),rgba(8,10,24,.94));box-shadow:0 18px 45px rgba(0,0,0,.22)}
+.home-jaguar__console{display:flex;flex-direction:column}
 .home-jaguar__header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px}
 .home-jaguar__heading{display:flex;align-items:center;gap:9px;margin:0;color:#f4eaff;font-size:13px;font-weight:900;letter-spacing:.02em}
 .home-jaguar__heading i{width:9px;height:9px;border-radius:50%;background:#83efa8;box-shadow:0 0 12px #83efa8}
@@ -986,7 +996,7 @@ html[data-theme="light"] .menu-toggle,html[data-theme="light"] .drawer-close{bor
 .home-jaguar__links{display:inline-flex;align-items:center;gap:12px;font-size:11px}
 .home-jaguar__links a{color:#cfa6ff;font-weight:750;text-decoration:none}
 .home-jaguar__links a:hover{text-decoration:underline}
-@media(max-width:680px){.home-jaguar{padding:16px}.home-jaguar__toolbar{flex-direction:column;align-items:flex-start}.home-jaguar__composer{grid-template-columns:1fr}.home-jaguar__send{width:100%}.home-jaguar__meta{flex-direction:column;align-items:flex-start}}
+@media(max-width:680px){.home-jaguar{padding:20px}.home-jaguar__toolbar{flex-direction:column;align-items:flex-start}.home-jaguar__composer{grid-template-columns:1fr}.home-jaguar__send{width:100%}.home-jaguar__meta{flex-direction:column;align-items:flex-start}}
 </style>
 <style>
 .loop-steps{perspective:1000px;gap:12px}.loop-step{position:relative;min-height:116px;padding:19px 12px;border-color:rgba(198,184,255,.3);background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 43%,rgba(5,7,20,.24));box-shadow:inset 0 1px rgba(255,255,255,.2),inset 0 -12px 20px rgba(3,5,18,.18),0 10px 0 rgba(5,5,20,.22),0 22px 30px rgba(4,2,20,.2);transform:rotateX(7deg);transform-style:preserve-3d;transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}.loop-step b{transform:translateZ(20px)}.loop-step span{color:#d2cde3;transform:translateZ(14px)}.loop-step:hover{transform:rotateX(0) translateY(-7px) scale(1.025);border-color:rgba(221,210,255,.68);box-shadow:inset 0 1px rgba(255,255,255,.28),0 16px 0 rgba(5,5,20,.2),0 31px 36px rgba(4,2,20,.3)}
@@ -1044,14 +1054,15 @@ html[data-theme="winter"] .footer h4 { color: #e0f2fe; }
 .theme-bg-particle {
   position: absolute;
   pointer-events: none;
+  contain: layout style paint;
   will-change: transform, opacity;
 }
 
 /* 1. Fall Theme: Falling Leaves */
 html[data-theme="fall"] .bg-particle-fall {
-  font-size: clamp(16px, 2.2vw, 30px);
-  animation: fall-leaf-anim var(--dur, 10s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 2px 6px rgba(180, 80, 20, 0.45));
+  font-size: clamp(16px, 2.2vw, 28px);
+  animation: fall-leaf-anim var(--dur, 12s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 2px 8px rgba(180, 80, 20, 0.45);
 }
 @keyframes fall-leaf-anim {
   0% { transform: translateY(-10vh) rotate(0deg) translateX(0); opacity: 0; }
@@ -1062,10 +1073,10 @@ html[data-theme="fall"] .bg-particle-fall {
 
 /* 2. Winter Theme: Snowfall */
 html[data-theme="winter"] .bg-particle-winter {
-  font-size: clamp(14px, 1.9vw, 26px);
+  font-size: clamp(14px, 1.9vw, 24px);
   color: #e0f2fe;
-  animation: winter-snow-anim var(--dur, 8s) linear infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.7));
+  animation: winter-snow-anim var(--dur, 10s) linear infinite var(--delay, 0s);
+  text-shadow: 0 0 8px rgba(186, 230, 253, 0.7);
 }
 @keyframes winter-snow-anim {
   0% { transform: translateY(-8vh) translateX(0) scale(0.7); opacity: 0; }
@@ -1079,14 +1090,14 @@ html[data-theme="forest"] .bg-particle-forest-tree {
   bottom: -4px;
   font-size: clamp(42px, 6.5vw, 82px);
   transform-origin: bottom center;
-  animation: forest-tree-sway-anim var(--dur, 6s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 14px rgba(34, 197, 94, 0.3));
+  animation: forest-tree-sway-anim var(--dur, 8s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 0 14px rgba(34, 197, 94, 0.3);
   opacity: 0.88;
 }
 html[data-theme="forest"] .bg-particle-forest-spore {
-  font-size: clamp(12px, 1.5vw, 20px);
-  animation: forest-spore-anim var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.65));
+  font-size: clamp(12px, 1.5vw, 18px);
+  animation: forest-spore-anim var(--dur, 11s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.65);
 }
 @keyframes forest-tree-sway-anim {
   0%, 100% { transform: rotate(0deg) skewX(0deg); }
@@ -1101,9 +1112,9 @@ html[data-theme="forest"] .bg-particle-forest-spore {
 
 /* 4. Ocean Theme: Rising Bubbles */
 html[data-theme="ocean"] .bg-particle-ocean {
-  font-size: clamp(14px, 2vw, 28px);
-  animation: ocean-bubble-anim var(--dur, 7s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+  font-size: clamp(14px, 2vw, 26px);
+  animation: ocean-bubble-anim var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
 }
 @keyframes ocean-bubble-anim {
   0% { transform: translateY(105vh) translateX(0) scale(0.5); opacity: 0; }
@@ -1114,9 +1125,9 @@ html[data-theme="ocean"] .bg-particle-ocean {
 
 /* 5. Sunset Theme: Floating Embers */
 html[data-theme="sunset"] .bg-particle-sunset {
-  font-size: clamp(12px, 1.6vw, 22px);
-  animation: sunset-ember-anim var(--dur, 8s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 12px rgba(251, 146, 60, 0.85));
+  font-size: clamp(12px, 1.6vw, 20px);
+  animation: sunset-ember-anim var(--dur, 10s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 0 12px rgba(251, 146, 60, 0.85);
 }
 @keyframes sunset-ember-anim {
   0% { transform: translateY(105vh) translateX(0) scale(0.6); opacity: 0; }
@@ -1127,20 +1138,20 @@ html[data-theme="sunset"] .bg-particle-sunset {
 
 /* 6. Dark Theme: Twinkling Stars */
 html[data-theme="dark"] .bg-particle-dark {
-  font-size: clamp(12px, 1.8vw, 24px);
-  animation: dark-star-anim var(--dur, 4s) ease-in-out infinite var(--delay, 0s);
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+  font-size: clamp(12px, 1.8vw, 22px);
+  animation: dark-star-anim var(--dur, 6s) ease-in-out infinite var(--delay, 0s);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.85), 0 0 14px rgba(168, 85, 247, 0.65);
 }
 @keyframes dark-star-anim {
-  0%, 100% { transform: scale(0.7); opacity: 0.2; }
-  50% { transform: scale(1.35); opacity: 1; filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.9)); }
+  0%, 100% { transform: scale(0.65); opacity: 0.22; }
+  50% { transform: scale(1.25); opacity: 0.95; }
 }
 
 /* 7. Light Theme: Floating Clouds */
 html[data-theme="light"] .bg-particle-light {
   font-size: clamp(28px, 4vw, 55px);
-  animation: light-cloud-anim var(--dur, 22s) linear infinite var(--delay, 0s);
-  filter: drop-shadow(0 4px 14px rgba(100, 116, 139, 0.15));
+  animation: light-cloud-anim var(--dur, 26s) linear infinite var(--delay, 0s);
+  text-shadow: 0 4px 14px rgba(100, 116, 139, 0.15);
   opacity: 0.75;
 }
 @keyframes light-cloud-anim {
@@ -1377,10 +1388,10 @@ html[data-theme="light"] .bg-particle-light {
                 <use href="#orbitD" stroke="#f2469d" stroke-opacity=".30"/>
             </g>
             <g class="svg-particles" aria-hidden="true">
-                <g class="svg-orbit-track track-1"><circle cx="100" cy="304" r="8" fill="#70a7ff" opacity=".9" filter="url(#particleGlow)"/><circle cx="100" cy="304" r="3.5" fill="#fff"/></g>
-                <g class="svg-orbit-track track-2"><circle cx="566" cy="240" r="7.5" fill="#ffd16b" opacity=".9" filter="url(#particleGlow)"/><circle cx="566" cy="240" r="3" fill="#fff"/></g>
-                <g class="svg-orbit-track track-3"><circle cx="180" cy="220" r="8" fill="#70e99a" opacity=".9" filter="url(#particleGlow)"/><circle cx="180" cy="220" r="3.5" fill="#fff"/></g>
-                <g class="svg-orbit-track track-4"><circle cx="540" cy="390" r="8" fill="#ff6fba" opacity=".9" filter="url(#particleGlow)"/><circle cx="540" cy="390" r="3.5" fill="#fff"/></g>
+                <g class="svg-orbit-track track-1"><circle cx="100" cy="304" r="11" fill="#70a7ff" opacity=".35"/><circle cx="100" cy="304" r="6" fill="#70a7ff" opacity=".95"/><circle cx="100" cy="304" r="2.8" fill="#fff"/></g>
+                <g class="svg-orbit-track track-2"><circle cx="566" cy="240" r="11" fill="#ffd16b" opacity=".35"/><circle cx="566" cy="240" r="6" fill="#ffd16b" opacity=".95"/><circle cx="566" cy="240" r="2.8" fill="#fff"/></g>
+                <g class="svg-orbit-track track-3"><circle cx="180" cy="220" r="11" fill="#70e99a" opacity=".35"/><circle cx="180" cy="220" r="6" fill="#70e99a" opacity=".95"/><circle cx="180" cy="220" r="2.8" fill="#fff"/></g>
+                <g class="svg-orbit-track track-4"><circle cx="540" cy="390" r="11" fill="#ff6fba" opacity=".35"/><circle cx="540" cy="390" r="6" fill="#ff6fba" opacity=".95"/><circle cx="540" cy="390" r="2.8" fill="#fff"/></g>
             </g>
             <g class="svg-connections" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <path d="M313 267 C255 215 185 180 122 152" stroke="#51db78" stroke-opacity=".32"/>
@@ -1389,33 +1400,36 @@ html[data-theme="light"] .bg-particle-light {
                 <path d="M389 370 C410 420 440 465 461 506" stroke="#f2469d" stroke-opacity=".34"/>
                 <path d="M414 306 C490 310 565 320 648 329" stroke="#a78bfa" stroke-opacity=".38"/>
             </g>
-            <g class="svg-gateway" transform="translate(360 306)" filter="url(#gatewayGlow)">
+            <g class="svg-gateway" transform="translate(360 306)">
                 <g class="svg-atom" fill="none" stroke="url(#atomStroke)" stroke-width="8" stroke-linecap="round">
                     <ellipse rx="72" ry="31" transform="rotate(0)"/>
                     <ellipse rx="72" ry="31" transform="rotate(60)"/>
                     <ellipse rx="72" ry="31" transform="rotate(120)"/>
-                </g>
-                <g class="svg-atom-particles" aria-hidden="true">
-                    <g>
-                        <circle r="7.5" fill="#93c5fd" opacity=".95" filter="url(#particleGlow)"/>
-                        <circle r="3.5" fill="#ffffff"/>
-                        <animateMotion dur="5.5s" repeatCount="indefinite">
-                            <mpath href="#heroAtomTrack"/>
-                        </animateMotion>
-                    </g>
-                    <g transform="rotate(60)">
-                        <circle r="7.5" fill="#f472b6" opacity=".95" filter="url(#particleGlow)"/>
-                        <circle r="3.5" fill="#ffffff"/>
-                        <animateMotion dur="7s" begin="-2.3s" repeatCount="indefinite">
-                            <mpath href="#heroAtomTrack"/>
-                        </animateMotion>
-                    </g>
-                    <g transform="rotate(120)">
-                        <circle r="7.5" fill="#fef08a" opacity=".95" filter="url(#particleGlow)"/>
-                        <circle r="3.5" fill="#ffffff"/>
-                        <animateMotion dur="6.2s" begin="-4.1s" repeatCount="indefinite">
-                            <mpath href="#heroAtomTrack"/>
-                        </animateMotion>
+                    <g class="svg-atom-particles" stroke="none" fill="none" aria-hidden="true">
+                        <g>
+                            <circle r="10" fill="#93c5fd" opacity=".35"/>
+                            <circle r="5.5" fill="#93c5fd" opacity=".95"/>
+                            <circle r="2.5" fill="#ffffff"/>
+                            <animateMotion dur="22s" repeatCount="indefinite">
+                                <mpath href="#heroAtomTrack"/>
+                            </animateMotion>
+                        </g>
+                        <g transform="rotate(60)">
+                            <circle r="10" fill="#f472b6" opacity=".35"/>
+                            <circle r="5.5" fill="#f472b6" opacity=".95"/>
+                            <circle r="2.5" fill="#ffffff"/>
+                            <animateMotion dur="26s" begin="-8.6s" repeatCount="indefinite">
+                                <mpath href="#heroAtomTrack"/>
+                            </animateMotion>
+                        </g>
+                        <g transform="rotate(120)">
+                            <circle r="10" fill="#fef08a" opacity=".35"/>
+                            <circle r="5.5" fill="#fef08a" opacity=".95"/>
+                            <circle r="2.5" fill="#ffffff"/>
+                            <animateMotion dur="30s" begin="-15s" repeatCount="indefinite">
+                                <mpath href="#heroAtomTrack"/>
+                            </animateMotion>
+                        </g>
                     </g>
                 </g>
                 <g class="svg-nucleus" transform="scale(.7)">
@@ -1424,10 +1438,10 @@ html[data-theme="light"] .bg-particle-light {
                 <circle class="svg-sheen" cx="-22" cy="-36" r="10" fill="#fff" opacity=".18"/>
             </g>
         </svg>
-        <a class="planet ph" href="beyond-apps/#featured"><span><i>♥</i>HEALTH</span></a>
-        <a class="planet pe" href="beyond-apps/#learn"><span><i>🏫</i>EDUCATION</span></a>
-            <a class="planet pf" href="beyond-id/dashboard/wallet.php"><span><i>👛</i>WALLET</span></a>
-        <a class="planet px" href="beyond-tv/"><span class="label"><i>▶</i>ENTERTAIN<br>MENT</span></a>
+        <a class="planet ph" href="beyond-apps/#featured" aria-label="Health"><span><i>♥</i>HEALTH</span></a>
+        <a class="planet pe" href="beyond-apps/#learn" aria-label="Education"><span><i>🏫</i>EDUCATION</span></a>
+            <a class="planet pf" href="beyond-id/dashboard/wallet.php" aria-label="Wallet"><span><i>👛</i>WALLET</span></a>
+        <a class="planet px" href="beyond-tv/" aria-label="Entertainment"><span class="label"><i>▶</i>ENTERTAIN<br>MENT</span></a>
         <a class="planet ps" href="beyond-id/" aria-label="Protection: Beyond ID"><span><i>♢</i>PROTECTION</span></a>
     </div>
 </section>
@@ -1674,73 +1688,66 @@ $homeChannelIcons = [
   </div>
 </section>
 
-<section class="jaguar-banner wrap" id="jaguar" aria-labelledby="jaguar-title">
-    <div><span class="platform-kicker">Jaguar Runtime</span><h2 id="jaguar-title">Fast AI runtime. Built for builders.</h2><p>Jaguar Runtime connects your applications and developer tools to local GPUs, Ollama, LM Studio, and cloud AI models with instant response times and zero friction.</p></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a class="ghost" href="/ai/">Explore AI Architecture →</a>
-        <a class="primary" href="/ai/chat.php" style="min-height:46px;padding:0 18px;display:inline-flex;align-items:center;border-radius:12px;font-size:12px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 10px 25px rgba(95,73,255,.3);">Open Jaguar Chat →</a>
-    </div>
-</section>
-
-<section class="home-jaguar wrap" style="margin:0 auto 42px;" aria-label="Jaguar Runtime prompt demo">
-    <div class="home-jaguar__header">
-        <h2 class="home-jaguar__heading"><i aria-hidden="true"></i>Jaguar Runtime</h2>
-        <span class="home-jaguar__status" id="homeJaguarStatus">Runtime Ready · Local GPU (:8088)</span>
-    </div>
-
-    <div class="home-jaguar__toolbar">
-        <div class="home-jaguar__modes" role="radiogroup" aria-label="Select Jaguar Runtime Mode">
-            <button type="button" class="home-jaguar__mode-btn" data-mode="explain">Explain</button>
-            <button type="button" class="home-jaguar__mode-btn active" data-mode="build">Build</button>
-            <button type="button" class="home-jaguar__mode-btn" data-mode="code">Code</button>
-        </div>
-        <div class="home-jaguar__model">
-            <span>Model: <strong id="homeJaguarModelLabel">Llama 3.1 8B · Jaguar LoRA</strong></span>
-            <details>
-                <summary>Change Model</summary>
-                <select id="homeJaguarModel" aria-label="Select Target Model">
-                    <option value="Llama 3.1 8B · Jaguar LoRA (Local :8088)" selected>Llama 3.1 8B · Jaguar LoRA (Local :8088)</option>
-                    <option value="Qwen 2.5 Coder 7B (Ollama / Local)">Qwen 2.5 Coder 7B (Ollama / Local)</option>
-                    <option value="DeepSeek Coder V2 (OpenAI-compatible)">DeepSeek Coder V2 (OpenAI-compatible)</option>
-                    <option value="Gemma 2 9B (Google / Local)">Gemma 2 9B (Google / Local)</option>
-                    <option value="Beyond Cloud Runtime (Managed v0.5.1)">Beyond Cloud Runtime (Managed v0.5.1)</option>
-                </select>
-            </details>
+<section class="jaguar-banner home-jaguar wrap" id="jaguar" aria-labelledby="jaguar-title">
+    <div class="jaguar-banner__top">
+        <div><span class="platform-kicker">Jaguar Runtime</span><h2 id="jaguar-title">Fast AI runtime. Built for builders.</h2><p>Jaguar Runtime connects your applications and developer tools to local GPUs, Ollama, LM Studio, and cloud AI models with instant response times and zero friction.</p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="ghost" href="/ai/">Explore AI Architecture →</a>
+            <a class="primary" href="/ai/chat.php" style="min-height:46px;padding:0 18px;display:inline-flex;align-items:center;border-radius:12px;font-size:12px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 10px 25px rgba(95,73,255,.3);">Open Jaguar Chat →</a>
         </div>
     </div>
 
-    <div class="home-jaguar__chips" role="group" aria-label="Jaguar Runtime quick prompts">
-        <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="Explain this PHP function and suggest a unit test">Explain Code</button>
-        <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Design high-performance API endpoint with input validation">Design API</button>
-        <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Refactor this handler with typed parameters and error boundaries">Refactor Logic</button>
-        <button type="button" class="home-jaguar__chip" data-mode="code" data-prompt="Write a PHPUnit test case for Jaguar token verification">Write Unit Test</button>
-        <button type="button" class="home-jaguar__chip" data-mode="build" data-prompt="Inspect local GPU acceleration and inference latency">Inspect GPU</button>
-    </div>
-
-    <form class="home-jaguar__composer" id="homeJaguarForm" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
-        <textarea class="home-jaguar__prompt" id="homeJaguarPrompt" rows="2" maxlength="8000" placeholder="Type a prompt or code snippet to run through Jaguar Runtime…" aria-label="Prompt Jaguar Runtime" required></textarea>
-        <button class="home-jaguar__send" id="homeJaguarSend" type="button">Run</button>
-    </form>
-
-    <div class="home-jaguar__meta">
-        <p class="home-jaguar__note">Free preview · Local GPU acceleration and model routing.</p>
-        <div class="home-jaguar__links">
-            <a href="/ai/">AI Pipeline Architecture</a>
-            <span>·</span>
-            <a href="/ai/chat.php">Launch Jaguar AI Chat →</a>
+    <div class="home-jaguar__console" role="region" aria-label="Jaguar Runtime prompt demo">
+        <div class="home-jaguar__header">
+            <h2 class="home-jaguar__heading"><i aria-hidden="true"></i>Jaguar Runtime</h2>
+            <span class="home-jaguar__status" id="homeJaguarStatus">Runtime Ready · Local GPU (:8088)</span>
         </div>
-    </div>
 
-    <div class="home-jaguar__response" id="homeJaguarResponse" role="status" aria-live="polite"></div>
-</section>
+        <div class="home-jaguar__toolbar">
+            <div class="home-jaguar__modes" role="radiogroup" aria-label="Select Jaguar Runtime Mode">
+                <button type="button" class="home-jaguar__mode-btn" data-mode="explain">Explain</button>
+                <button type="button" class="home-jaguar__mode-btn active" data-mode="build">Build</button>
+                <button type="button" class="home-jaguar__mode-btn" data-mode="audit">Audit</button>
+            </div>
+            <div class="home-jaguar__model">
+                <span>Model: <strong id="homeJaguarModelLabel">Llama 3.1 8B · Jaguar LoRA</strong></span>
+                <details>
+                    <summary>Change Model</summary>
+                    <select id="homeJaguarModel" aria-label="Select Target Model">
+                        <option value="Llama 3.1 8B · Jaguar LoRA (Local :8088)" selected>Llama 3.1 8B · Jaguar LoRA (Local :8088)</option>
+                        <option value="Qwen 2.5 Coder 7B (Ollama / Local)">Qwen 2.5 Coder 7B (Ollama / Local)</option>
+                        <option value="DeepSeek Coder V2 (OpenAI-compatible)">DeepSeek Coder V2 (OpenAI-compatible)</option>
+                        <option value="Gemma 2 9B (Google / Local)">Gemma 2 9B (Google / Local)</option>
+                        <option value="Beyond Cloud Runtime (Managed v0.5.1)">Beyond Cloud Runtime (Managed v0.5.1)</option>
+                    </select>
+                </details>
+            </div>
+        </div>
 
-<section class="investor-banner wrap" aria-labelledby="investorBannerHeading">
-    <div>
-        <span class="platform-kicker">Investor Relations · Platform Brief</span>
-        <h2 id="investorBannerHeading">Building the Next Generation Operating Foundation.</h2>
-        <p>BIT connects 5 core pillars (Health, Education, Wallet, Entertainment, Protection) with 7 independent Cloud OS flavors on Google Cloud, Jaguar model-neutral AI, and a unified Beyond ID wallet. Review our updated thesis, business model, and milestones.</p>
+        <div class="home-jaguar__chips" role="group" aria-label="Jaguar Runtime quick prompts">
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="hello world">hello world</button>
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="2+2">2+2</button>
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="explain Jaguar Runtime">explain Jaguar Runtime</button>
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="what is a GPU?">what is a GPU?</button>
+            <button type="button" class="home-jaguar__chip" data-mode="explain" data-prompt="explain AI tokens">explain AI tokens</button>
+        </div>
+
+        <form class="home-jaguar__composer" id="homeJaguarForm" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
+            <textarea class="home-jaguar__prompt" id="homeJaguarPrompt" rows="2" maxlength="8000" placeholder="Type a prompt or code snippet to run through Jaguar Runtime…" aria-label="Prompt Jaguar Runtime" required></textarea>
+            <button class="home-jaguar__send" id="homeJaguarSend" type="button">Run</button>
+        </form>
+
+        <div class="home-jaguar__meta">
+            <p class="home-jaguar__note">Free preview · Local GPU acceleration and model routing.</p>
+            <div class="home-jaguar__links">
+                <a href="/ai/">AI Pipeline Architecture</a>
+                <span>·</span>
+                <a href="/ai/chat.php">Launch Jaguar AI Chat →</a>
+            </div>
+        </div>
+
+        <div class="home-jaguar__response" id="homeJaguarResponse" role="status" aria-live="polite"></div>
     </div>
-    <a class="primary" href="/investors.php" style="min-height:50px;padding:0 24px;display:inline-flex;align-items:center;border-radius:12px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 12px 30px rgba(95,73,255,.28);white-space:nowrap;">Read Investor Brief →</a>
 </section>
 
 <nav class="home-shortcuts wrap" aria-label="Beyond Imagination Technology quick destinations">
@@ -1864,7 +1871,7 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
     responseOutput.textContent = '[Jaguar Runtime]\nRouting prompt through Jaguar Runtime engine...';
 
     const model = modelSelect ? modelSelect.value : 'Llama 3.1 8B · Jaguar LoRA (Local :8088)';
-    const modeMap = { explain: 'core', build: 'build', code: 'build' };
+    const modeMap = { explain: 'core', build: 'build', audit: 'build', code: 'build' };
     const apiMode = modeMap[activeMode] || 'core';
 
     try {
@@ -2321,19 +2328,19 @@ const orbit=document.querySelector('.orbit');if(orbit){const copy=document.creat
     var isMobile = (window.innerWidth || document.documentElement.clientWidth) <= 768;
 
     var particleConfigs = {
-      fall: { items: ['🍂', '🍁', '🍃'], count: isMobile ? 6 : 18, class: 'bg-particle-fall' },
-      winter: { items: ['❄️', '❄', '🌨️', '✨'], count: isMobile ? 8 : 24, class: 'bg-particle-winter' },
+      fall: { items: ['🍂', '🍁', '🍃'], count: isMobile ? 6 : 14, class: 'bg-particle-fall' },
+      winter: { items: ['❄️', '❄', '❄️'], count: isMobile ? 6 : 16, class: 'bg-particle-winter' },
       forest: {
         trees: isMobile ? ['🌲', '🌲', '🌲'] : ['🌲', '🌲', '🌲', '🌲', '🌲', '🌲'],
         spores: ['✨', '🍃', '🌱'],
-        countSpores: isMobile ? 5 : 14,
+        countSpores: isMobile ? 5 : 10,
         classTree: 'bg-particle-forest-tree',
         classSpore: 'bg-particle-forest-spore'
       },
-      ocean: { items: ['🫧', '⚪', '💧'], count: isMobile ? 6 : 20, class: 'bg-particle-ocean' },
-      sunset: { items: ['✨', '🟠', '🟡', '🧡'], count: isMobile ? 6 : 20, class: 'bg-particle-sunset' },
-      dark: { items: ['⭐', '✨', '💫', '🌟'], count: isMobile ? 8 : 28, class: 'bg-particle-dark' },
-      light: { items: ['☁️', '🌤️', '☁️'], count: isMobile ? 3 : 6, class: 'bg-particle-light' }
+      ocean: { items: ['🫧', '⚪', '💧'], count: isMobile ? 5 : 14, class: 'bg-particle-ocean' },
+      sunset: { items: ['✨', '🟠', '🟡', '🧡'], count: isMobile ? 5 : 14, class: 'bg-particle-sunset' },
+      dark: { items: ['⭐', '✨', '💫', '🌟'], count: isMobile ? 6 : 16, class: 'bg-particle-dark' },
+      light: { items: ['☁️', '🌤️', '☁️'], count: isMobile ? 3 : 5, class: 'bg-particle-light' }
     };
 
     var cfg = particleConfigs[theme];

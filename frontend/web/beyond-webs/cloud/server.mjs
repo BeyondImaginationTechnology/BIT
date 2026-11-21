@@ -18,6 +18,10 @@ const ticketSecret = process.env.BEYOND_WEBS_GATEWAY_TICKET_SECRET || '';
 const cookieSecret = process.env.BEYOND_WEBS_GATEWAY_COOKIE_SECRET || '';
 const project = process.env.GCP_PROJECT_ID || '';
 const zone = process.env.GCP_ZONE || '';
+const sharedProject = process.env.GCP_SHARED_PROJECT_ID || project || 'project-79ff0164-14f2-4be2-ba5';
+const sharedZone = process.env.GCP_SHARED_ZONE || zone || 'northamerica-northeast2-a';
+const sharedInstance = process.env.GCP_SHARED_INSTANCE || 'bit-os-core-test-a';
+const sharedIp = process.env.GCP_SHARED_IP || '10.188.0.3';
 const flavourImages = parseJsonEnv('GCP_FLAVOUR_IMAGES_JSON');
 const legacyImage = process.env.BIT_OS_IMAGE || '';
 const network = process.env.GCP_NETWORK || 'global/networks/default';
@@ -51,6 +55,7 @@ function parseJsonEnv(name) {
 function imageForFlavour(flavour) {
   if (!releasedFlavours.has(flavour)) throw new Error('This BIT OS flavour is not released for VPS sessions.');
   const image = flavourImages[flavour] || (Object.keys(flavourImages).length === 0 ? legacyImage : '');
+  if (!image && flavour === 'Mobile') return hostImage;
   if (!/^projects\/[a-z0-9-]+\/global\/images\/[a-z0-9-]+$/.test(image)) {
     throw new Error(`No verified Compute Engine image is configured for ${flavour}.`);
   }
@@ -150,6 +155,51 @@ async function waitForNoVnc(ip, maxMs = 180000) {
   }
   throw new Error('The VM started, but its private noVNC service did not become ready.');
 }
+let sharedWakePromise = null;
+async function googleProjectRequest(targetProject, path, options = {}) {
+  const client = await computeAuth.getClient();
+  const access = await client.getAccessToken();
+  const token = typeof access === 'string' ? access : access?.token;
+  if (!token) throw new Error('Google Cloud credentials are unavailable.');
+  const response = await fetch(`https://compute.googleapis.com/compute/v1/projects/${encodeURIComponent(targetProject)}${path}`, {
+    ...options, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...(options.headers || {}) },
+    signal: AbortSignal.timeout(30000),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(`Compute Engine API returned ${response.status}: ${data.error?.message || 'request failed'}`);
+  return data;
+}
+async function ensureSharedHostRunning() {
+  try {
+    const probe = await fetch(`http://${sharedIp}:6080/`, { method: 'HEAD', signal: AbortSignal.timeout(1500), redirect: 'manual' });
+    if (probe.status > 0 && probe.status < 500) return;
+  } catch { /* Host appears asleep; wake via Compute Engine API. */ }
+  if (sharedWakePromise) return sharedWakePromise;
+  sharedWakePromise = (async () => {
+    const instancePath = `/zones/${encodeURIComponent(sharedZone)}/instances/${encodeURIComponent(sharedInstance)}`;
+    let inst = await googleProjectRequest(sharedProject, instancePath);
+    const stopDeadline = Date.now() + 60000;
+    while (['STOPPING', 'SUSPENDING'].includes(inst.status) && Date.now() < stopDeadline) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      inst = await googleProjectRequest(sharedProject, instancePath);
+    }
+    if (inst.status === 'TERMINATED' || inst.status === 'SUSPENDED') {
+      const action = inst.status === 'SUSPENDED' ? 'resume' : 'start';
+      const op = await googleProjectRequest(sharedProject, `${instancePath}/${action}`, { method: 'POST', body: '{}' });
+      const opDeadline = Date.now() + 120000;
+      while (Date.now() < opDeadline) {
+        const cur = await googleProjectRequest(sharedProject, `/zones/${encodeURIComponent(sharedZone)}/operations/${encodeURIComponent(op.name)}`);
+        if (cur.status === 'DONE') {
+          if (cur.error?.errors?.length) throw new Error(cur.error.errors.map((item) => item.message).join('; '));
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1800));
+      }
+    }
+    await waitForNoVnc(sharedIp, 90000);
+  })().finally(() => { sharedWakePromise = null; });
+  return sharedWakePromise;
+}
 function ownerLabel(userId) { return crypto.createHash('sha256').update(`${provisionerSecret}:${userId}`).digest('hex').slice(0, 24); }
 function instanceName(requestId) { return `bw-${requestId.slice(0, 28)}`; }
 function requireRequest(input) {
@@ -163,58 +213,105 @@ function buildStartupScript(flavour, profile) {
 set -euxo pipefail
 
 FLAVOUR="${safeFlavour}"
-if ! command -v websockify >/dev/null 2>&1 || ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
-  export DEBIAN_FRONTEND=noninteractive
-  apt-get update -qq
-  apt-get install -y -qq --no-install-recommends qemu-system-x86 novnc python3-websockify iproute2
-fi
+export DEBIAN_FRONTEND=noninteractive
 
 mkdir -p /usr/share/novnc
 if [ -n "${playerHtmlB64}" ]; then
   echo "${playerHtmlB64}" | base64 -d > /usr/share/novnc/player.html
 fi
 
-PART1=""
-PART2=""
-for _ in $(seq 1 25); do
-  if [ -b /dev/disk/by-id/google-bitos-flavour-part1 ] && [ -b /dev/disk/by-id/google-bitos-flavour-part2 ]; then
-    PART1="/dev/disk/by-id/google-bitos-flavour-part1"
-    PART2="/dev/disk/by-id/google-bitos-flavour-part2"
-    break
-  elif [ -b /dev/sdb1 ] && [ -b /dev/sdb2 ]; then
-    PART1="/dev/sdb1"
-    PART2="/dev/sdb2"
-    break
+if [ "\$FLAVOUR" = "Mobile" ]; then
+  if ! command -v phoc >/dev/null 2>&1 || ! command -v wayvnc >/dev/null 2>&1 || ! command -v websockify >/dev/null 2>&1; then
+    apt-get update -qq
+    apt-get install -y -qq --no-install-recommends curl ca-certificates gnupg lsb-release phoc phosh squeekboard wayvnc novnc python3-websockify dbus-x11 sqlite3 iproute2
   fi
-  udevadm settle 2>/dev/null || true
-  sleep 1
-done
+  if ! command -v waydroid >/dev/null 2>&1; then
+    curl -s https://repo.waydro.id | bash
+    apt-get install -y -qq waydroid
+    waydroid init -s GAPPS -f || true
+    systemctl enable --now waydroid-container || true
+  fi
+  modprobe binder_linux devices="binder,hwbinder,vndbinder" || true
+  modprobe ashmem_linux || true
 
-if [ -z "$PART1" ] || [ -z "$PART2" ]; then
-  echo "BIT OS flavour disk partitions not found" >&2
-  exit 1
-fi
+  id -u bitmobile >/dev/null 2>&1 || useradd -m -s /bin/bash -G video,render bitmobile
+  mkdir -p /run/user/1000 /etc/phosh
+  chown -R bitmobile:bitmobile /run/user/1000
+  chmod 700 /run/user/1000
 
-mkdir -p /mnt/bitos-efi
-mountpoint -q /mnt/bitos-efi || mount -o ro "$PART1" /mnt/bitos-efi
+  cat >/etc/phosh/phoc.ini <<'EOF'
+[core]
+xwayland=true
 
-ACCEL="tcg,thread=multi"
-if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
-  ACCEL="kvm"
-fi
+[output:HEADLESS-1]
+mode=540x1170@60Hz
+scale=1
+EOF
 
-if ! pgrep -f "qemu-system-x86_64.*bitos-efi" >/dev/null 2>&1; then
-  nohup qemu-system-x86_64 \\
-    -name "BIT OS \${FLAVOUR}" \\
-    -machine q35 -accel "\$ACCEL" -cpu max -m ${ramMb} -smp ${smp} \\
-    -kernel /mnt/bitos-efi/bzImage \\
-    -append "root=/dev/vda rw rootwait console=ttyS0 quiet loglevel=3" \\
-    -drive "file=\${PART2},if=virtio,format=raw" \\
-    -device virtio-vga,xres=1280,yres=800 \\
-    -device qemu-xhci -device usb-tablet -device usb-kbd \\
-    -display none -vnc 127.0.0.1:0 -k en-us \\
-    -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \\
-    -serial file:/var/log/bitos-qemu-serial.log -monitor none >/var/log/bitos-qemu.log 2>&1 &
+  if ! pgrep -f "phoc.*phosh" >/dev/null 2>&1; then
+    su - bitmobile -c '
+      export XDG_RUNTIME_DIR=/run/user/1000
+      export WLR_BACKENDS=headless
+      export WLR_LIBINPUT_NO_DEVICES=1
+      export WLR_RENDERER=pixman
+      export WAYLAND_DISPLAY=wayland-0
+      dbus-run-session -- sh -c "
+        phoc -C /etc/phosh/phoc.ini -E phosh >/tmp/bitos-phosh.log 2>&1 &
+        sleep 2
+        wayvnc --output=HEADLESS-1 127.0.0.1 5900 >/tmp/bitos-wayvnc.log 2>&1 &
+        waydroid session start >/tmp/bitos-waydroid.log 2>&1 &
+        wait
+      "
+    ' >/var/log/bitos-mobile.log 2>&1 &
+  fi
+else
+  if ! command -v websockify >/dev/null 2>&1 || ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
+    apt-get update -qq
+    apt-get install -y -qq --no-install-recommends qemu-system-x86 novnc python3-websockify iproute2
+  fi
+
+  PART1=""
+  PART2=""
+  for _ in $(seq 1 25); do
+    if [ -b /dev/disk/by-id/google-bitos-flavour-part1 ] && [ -b /dev/disk/by-id/google-bitos-flavour-part2 ]; then
+      PART1="/dev/disk/by-id/google-bitos-flavour-part1"
+      PART2="/dev/disk/by-id/google-bitos-flavour-part2"
+      break
+    elif [ -b /dev/sdb1 ] && [ -b /dev/sdb2 ]; then
+      PART1="/dev/sdb1"
+      PART2="/dev/sdb2"
+      break
+    fi
+    udevadm settle 2>/dev/null || true
+    sleep 1
+  done
+
+  if [ -z "$PART1" ] || [ -z "$PART2" ]; then
+    echo "BIT OS flavour disk partitions not found" >&2
+    exit 1
+  fi
+
+  mkdir -p /mnt/bitos-efi
+  mountpoint -q /mnt/bitos-efi || mount -o ro "$PART1" /mnt/bitos-efi
+
+  ACCEL="tcg,thread=multi"
+  if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+    ACCEL="kvm"
+  fi
+
+  if ! pgrep -f "qemu-system-x86_64.*bitos-efi" >/dev/null 2>&1; then
+    nohup qemu-system-x86_64 \\
+      -name "BIT OS \${FLAVOUR}" \\
+      -machine q35 -accel "\$ACCEL" -cpu max -m ${ramMb} -smp ${smp} \\
+      -kernel /mnt/bitos-efi/bzImage \\
+      -append "root=/dev/vda rw rootwait console=ttyS0 quiet loglevel=3" \\
+      -drive "file=\${PART2},if=virtio,format=raw" \\
+      -device virtio-vga,xres=1280,yres=800 \\
+      -device qemu-xhci -device usb-tablet -device usb-kbd \\
+      -display none -vnc 127.0.0.1:0 -k en-us \\
+      -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \\
+      -serial file:/var/log/bitos-qemu-serial.log -monitor none >/var/log/bitos-qemu.log 2>&1 &
+  fi
 fi
 
 for _ in $(seq 1 30); do
@@ -477,7 +574,11 @@ async function exchangeTicket(req, res) {
   }
   if (sessionExpiry <= Date.now() / 1000) return json(res, 401, { error: 'The VPS session has expired.' });
   const flavour = String(claims.flavour || '');
-  if (flavour && targetIp === '10.188.0.3') {
+  if (targetIp === sharedIp) {
+    try { await ensureSharedHostRunning(); }
+    catch (wakeErr) { console.error('Shared BIT OS host auto-wake failed:', wakeErr.message); }
+  }
+  if (flavour && targetIp === sharedIp) {
     try {
       await new Promise((resolve) => {
         const switchReq = http.request({
@@ -485,7 +586,7 @@ async function exchangeTicket(req, res) {
           port: 6081,
           path: `/switch?flavour=${encodeURIComponent(flavour)}`,
           method: 'GET',
-          timeout: 3000,
+          timeout: 5000,
         }, (resp) => {
           resp.resume();
           resolve();
@@ -498,8 +599,10 @@ async function exchangeTicket(req, res) {
   }
   const cookie = signJwt({ aud: 'beyond-webs-session', sub: claims.sub, rid: claims.rid, ip: targetIp, flavour, iat: Math.floor(Date.now() / 1000), exp: sessionExpiry }, cookieSecret);
   const maxAge = Math.max(1, sessionExpiry - Math.floor(Date.now() / 1000));
+  const gatewayHost = req.headers.host || 'beyond-webs-gateway-214111770670.northamerica-northeast2.run.app';
+  const playerRedirect = `${appOrigin || 'https://host.beyondimagination.co.technology'}/player.html?host=${encodeURIComponent(gatewayHost)}&token=${encodeURIComponent(cookie)}&autoconnect=true&resize=scale&path=websockify&flavour=${encodeURIComponent(flavour || '')}`;
   res.writeHead(303, {
-    location: `/player.html?token=${encodeURIComponent(cookie)}&autoconnect=true&resize=scale&path=websockify`,
+    location: playerRedirect,
     'set-cookie': `BW_GATEWAY=${cookie}; Path=/; Max-Age=${maxAge}; Secure; HttpOnly; SameSite=Lax`,
     'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
   });
@@ -529,9 +632,11 @@ const server = http.createServer(async (req, res) => {
     if (!['GET', 'HEAD'].includes(req.method || '')) return json(res, 405, { error: 'Method not allowed.' });
     const target = await resolveTarget(req);
     if (target.claims.exp <= Date.now() / 1000) return json(res, 401, { error: 'Desktop session expired.' });
-    if (playerHtml && (url.pathname === '/' || url.pathname === '/player.html')) {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
-      res.end(req.method === 'HEAD' ? undefined : playerHtml);
+    if (url.pathname === '/' || url.pathname === '/player.html') {
+      const gatewayHost = req.headers.host || 'beyond-webs-gateway-214111770670.northamerica-northeast2.run.app';
+      const playerRedirect = `${appOrigin || 'https://host.beyondimagination.co.technology'}/player.html?host=${encodeURIComponent(gatewayHost)}&token=${encodeURIComponent(url.searchParams.get('token') || '')}&autoconnect=true&resize=scale&path=websockify`;
+      res.writeHead(302, { location: playerRedirect, 'cache-control': 'no-store' });
+      res.end();
       return;
     }
     const path = requestPath(req);
@@ -552,6 +657,9 @@ server.on('upgrade', async (req, socket, head) => {
     if (new URL(req.url || '/', 'http://gateway.local').pathname !== '/websockify') throw new Error('Invalid desktop socket.');
     const target = await resolveTarget(req);
     if (target.claims.exp <= Date.now() / 1000) throw new Error('Desktop session expired.');
+    if (target.privateIp === sharedIp) {
+      await ensureSharedHostRunning();
+    }
     const upstream = new WebSocket(`ws://${target.privateIp}:6080/websockify`, { handshakeTimeout: 8000, maxPayload: 64 * 1024 * 1024 });
     sockets.handleUpgrade(req, socket, head, (browser) => {
       let connected = false;

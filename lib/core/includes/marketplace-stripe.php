@@ -93,23 +93,26 @@ function marketplace_order_number(): string
     return 'BM-' . gmdate('Ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
 }
 
-function marketplace_create_order(PDO $pdo, array $listing, int $buyerId): array
+function marketplace_create_order(PDO $pdo, array $listing, int $buyerId, int $quantity = 1, ?string $titleSnapshot = null): array
 {
-    $amount = round((float)$listing['price_cash'], 2);
-    $currency = strtoupper((string)$listing['currency']);
+    $quantity = max(1, $quantity);
+    $unitAmount = round((float)$listing['price_cash'], 2);
+    $totalAmount = round($unitAmount * $quantity, 2);
+    $currency = strtoupper((string)($listing['currency'] ?? 'USD'));
     $orderNumber = marketplace_order_number();
-    $fulfillment = (string)$listing['item_type'] === 'digital' ? 'pending' : 'processing';
+    $fulfillment = (string)($listing['item_type'] ?? '') === 'digital' ? 'pending' : 'processing';
+    $title = $titleSnapshot ?: (string)($listing['title'] ?? 'Beyond Market Item');
     $pdo->beginTransaction();
     try {
         $order = $pdo->prepare("INSERT INTO orders (order_number,buyer_id,payment_method,currency,subtotal_cash,total_cash,status) VALUES (?,?,?,?,?,?,'pending_payment')");
-        $order->execute([$orderNumber, $buyerId, 'stripe', $currency, $amount, $amount]);
+        $order->execute([$orderNumber, $buyerId, 'stripe', $currency, $totalAmount, $totalAmount]);
         $orderId = (int)$pdo->lastInsertId();
-        $item = $pdo->prepare('INSERT INTO order_items (order_id,listing_id,seller_id,title_snapshot,item_type,quantity,unit_price_cash,line_total_cash,fulfillment_status) VALUES (?,?,?,?,?,1,?,?,?)');
-        $item->execute([$orderId, (int)$listing['id'], (int)$listing['seller_id'], (string)$listing['title'], (string)$listing['item_type'], $amount, $amount, $fulfillment]);
+        $item = $pdo->prepare('INSERT INTO order_items (order_id,listing_id,seller_id,title_snapshot,item_type,quantity,unit_price_cash,line_total_cash,fulfillment_status) VALUES (?,?,?,?,?,?,?,?,?)');
+        $item->execute([$orderId, (int)$listing['id'], (int)$listing['seller_id'], $title, (string)$listing['item_type'], $quantity, $unitAmount, $totalAmount, $fulfillment]);
         $payment = $pdo->prepare('INSERT INTO payments (order_id,user_id,provider,amount_cash,currency,status) VALUES (?,?,?,?,?,?)');
-        $payment->execute([$orderId, $buyerId, 'stripe', $amount, $currency, 'created']);
+        $payment->execute([$orderId, $buyerId, 'stripe', $totalAmount, $currency, 'created']);
         $pdo->commit();
-        return ['id'=>$orderId, 'number'=>$orderNumber, 'amount'=>$amount, 'currency'=>$currency];
+        return ['id'=>$orderId, 'number'=>$orderNumber, 'amount'=>$totalAmount, 'unit_amount'=>$unitAmount, 'quantity'=>$quantity, 'currency'=>$currency];
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $exception;

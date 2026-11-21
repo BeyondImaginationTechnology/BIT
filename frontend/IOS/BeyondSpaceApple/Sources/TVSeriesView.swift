@@ -2,13 +2,13 @@ import SwiftUI
 import AVKit
 
 struct TVSeriesView: View {
-    @State private var episodes = SampleContent.tvEpisodes
-    @State private var selectedEpisodeIndex = 0
+    private let episodes = SampleContent.tvEpisodes
+    @State private var selectedEpisodeID = 1
     @State private var currentSlideIndex = 0
     @State private var showVideoPlayer = false
 
     private var activeEpisode: TVEpisode {
-        episodes[min(selectedEpisodeIndex, episodes.count - 1)]
+        episodes.first(where: { $0.id == selectedEpisodeID }) ?? episodes[0]
     }
 
     private var activeSlide: ChibiSlide? {
@@ -46,7 +46,7 @@ struct TVSeriesView: View {
                 VideoPlayerSheet(url: videoURL)
             }
         }
-        .onChange(of: selectedEpisodeIndex) { _, _ in
+        .onChange(of: selectedEpisodeID) { _, _ in
             currentSlideIndex = 0
         }
     }
@@ -77,11 +77,11 @@ struct TVSeriesView: View {
     private var episodeSelector: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
-                ForEach(episodes.indices, id: \.self) { index in
-                    let ep = episodes[index]
-                    let isSelected = index == selectedEpisodeIndex
+                ForEach(episodes) { ep in
+                    let isSelected = ep.id == selectedEpisodeID
                     Button {
-                        selectedEpisodeIndex = index
+                        selectedEpisodeID = ep.id
+                        currentSlideIndex = 0
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("EPISODE \(ep.episode)")

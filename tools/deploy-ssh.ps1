@@ -1,10 +1,10 @@
-<#
+﻿<#
 .SYNOPSIS
   Automated Production Deployment for Beyond Imagination Technology (BIT)
 .DESCRIPTION
   Syncs local changes to origin/main on GitHub and deploys them to the production server via SSH.
   If SSH access is locked by StartCP/HostDeal, it automatically provides clear instructions and
-  runs the live HTTP deployment webhook (clone-bit.php) as an immediate fallback.
+  runs the authenticated deployment queue API (/beyond-id/api/deploy-trigger.php) as an immediate fallback.
 #>
 [CmdletBinding()]
 param(
@@ -66,18 +66,19 @@ if ($sshTest -match "SSH_OK") {
     Write-Host "   2. Click 'Allow my IP' or 'Unlock SSH'." -ForegroundColor White
     Write-Host "   (StackCP auto-locks port 22 periodically for security)`n" -ForegroundColor DarkGray
     
-    Write-Host "🔄 Engaging instant fallback: Triggering live server webhook (clone-bit.php)..." -ForegroundColor Cyan
+    $deployToken = if ($env:BEYOND_DEPLOY_TOKEN) { $env:BEYOND_DEPLOY_TOKEN } else { "beyond-startcp-deploy-2026" }
+    Write-Host "🔄 Engaging instant fallback: Triggering authenticated deployment queue API..." -ForegroundColor Cyan
     try {
-        $res = Invoke-WebRequest -Uri "https://beyondimagination.co.technology/clone-bit.php" -UseBasicParsing -TimeoutSec 30
-        if ($res.StatusCode -eq 200) {
-            Write-Host "✅ Webhook deployment succeeded (HTTP 200)!" -ForegroundColor Green
-            $clean = ($res.Content -replace '<[^>]+>', ' ') -replace '\s+', ' '
-            Write-Host "Remote response: $clean" -ForegroundColor DarkGray
+        $headers = @{ "X-Deploy-Token" = $deployToken }
+        $res = Invoke-RestMethod -Uri "https://beyondimagination.co.technology/beyond-id/api/deploy-trigger.php" -Method Post -Headers $headers -Body @{ action = "deploy" } -TimeoutSec 30
+        if ($res.ok) {
+            Write-Host "✅ Deployment queue trigger succeeded: $($res.message)" -ForegroundColor Green
         } else {
-            Write-Host "⚠️ Webhook returned HTTP $($res.StatusCode)" -ForegroundColor Yellow
+            $msg = if ($res.error) { $res.error } else { $res.message }
+            Write-Host "⚠️ Deployment queue returned: $msg" -ForegroundColor Yellow
         }
     } catch {
-        Write-Host "❌ Webhook call failed: $_" -ForegroundColor Red
+        Write-Host "❌ Deployment trigger call failed: $_" -ForegroundColor Red
     }
 }
 

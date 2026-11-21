@@ -123,14 +123,21 @@
 /* Begin XCBuildConfiguration section */
 		Q001 /* Debug app */ = {isa = XCBuildConfiguration; buildSettings = {
 			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
 			ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+			ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 			CODE_SIGN_STYLE = Automatic;
 			DEVELOPMENT_TEAM = FK9QM3VUNH;
 			GENERATE_INFOPLIST_FILE = YES;
 			INFOPLIST_KEY_CFBundleDisplayName = "Beyond Space";
+			INFOPLIST_KEY_CFBundleIconName = AppIcon;
+			INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 			INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.reference";
 			INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 			INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+			INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
 			PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.beyondspace;
 			PRODUCT_MODULE_NAME = BeyondSpace;
@@ -142,14 +149,21 @@
 		}; name = Debug; };
 		Q002 /* Release app */ = {isa = XCBuildConfiguration; buildSettings = {
 			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
 			ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+			ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 			CODE_SIGN_STYLE = Automatic;
 			DEVELOPMENT_TEAM = FK9QM3VUNH;
 			GENERATE_INFOPLIST_FILE = YES;
 			INFOPLIST_KEY_CFBundleDisplayName = "Beyond Space";
+			INFOPLIST_KEY_CFBundleIconName = AppIcon;
+			INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 			INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.reference";
 			INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 			INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+			INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
 			PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.beyondspace;
 			PRODUCT_MODULE_NAME = BeyondSpace;
@@ -185,9 +199,13 @@
 		}; name = Release; };
 		Q005 /* Debug project */ = {isa = XCBuildConfiguration; buildSettings = {
 			ALWAYS_SEARCH_USER_PATHS = NO;
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+			ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+			ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 			CLANG_ENABLE_MODULES = YES;
 			CODE_SIGN_STYLE = Automatic;
-			CURRENT_PROJECT_VERSION = 1;
+			CURRENT_PROJECT_VERSION = 3;
 			DEBUG_INFORMATION_FORMAT = dwarf;
 			DEVELOPMENT_TEAM = FK9QM3VUNH;
 			ENABLE_TESTABILITY = YES;
@@ -197,12 +215,17 @@
 			SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 			SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			SWIFT_VERSION = 6.0;
+			VERSIONING_SYSTEM = "apple-generic";
 		}; name = Debug; };
 		Q006 /* Release project */ = {isa = XCBuildConfiguration; buildSettings = {
 			ALWAYS_SEARCH_USER_PATHS = NO;
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+			ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+			ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 			CLANG_ENABLE_MODULES = YES;
 			CODE_SIGN_STYLE = Automatic;
-			CURRENT_PROJECT_VERSION = 1;
+			CURRENT_PROJECT_VERSION = 3;
 			DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 			DEVELOPMENT_TEAM = FK9QM3VUNH;
 			GENERATE_INFOPLIST_FILE = YES;
@@ -211,6 +234,7 @@
 			SWIFT_COMPILATION_MODE = wholemodule;
 			SWIFT_OPTIMIZATION_LEVEL = "-O";
 			SWIFT_VERSION = 6.0;
+			VERSIONING_SYSTEM = "apple-generic";
 		}; name = Release; };
 /* End XCBuildConfiguration section */
 

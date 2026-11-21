@@ -54,9 +54,10 @@ bos_page_start('Beyond Academy', $course['title'] . ' Certificate', 'A verifiabl
 </main>
 <script>
 document.getElementById('shareCredential').addEventListener('click', async () => {
-  const data = {title: <?=json_encode($course['title'] . ' — Beyond Certificate')?>, text: <?=json_encode('I earned a Beyond-issued ' . $course['title'] . ' skills certificate.')?>, url: <?=json_encode($verifyUrl)?>};
+  const fullUrl = window.location.origin + <?=json_encode($verifyUrl)?>;
+  const data = {title: <?=json_encode($course['title'] . ' — Beyond Certificate')?>, text: <?=json_encode('I earned a Beyond-issued ' . $course['title'] . ' skills certificate.')?>, url: fullUrl};
   if (navigator.share) { try { await navigator.share(data); } catch (error) {} }
-  else { await navigator.clipboard.writeText(data.url); alert('Verification link copied.'); }
+  else { await navigator.clipboard.writeText(fullUrl); alert('Verification link copied.'); }
 });
 </script>
 <?php bos_page_end(); ?>
