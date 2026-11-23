@@ -30,10 +30,30 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Referrer-Policy: no-referrer');
 
 $flow = is_array($_SESSION['oauth_flow'] ?? null) ? $_SESSION['oauth_flow'] : [];
-$provider = strtolower(trim((string)($_GET['provider'] ?? ($flow['provider'] ?? 'google'))));
+$response = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
+$incomingState = (string)($response['state'] ?? ($_GET['state'] ?? ''));
+$provider = strtolower(trim((string)($_GET['provider'] ?? ($flow['provider'] ?? ''))));
+if ($provider === '' && $incomingState !== '') {
+    foreach (['apple', 'google', 'github', 'x'] as $candidate) {
+        $candidateFlow = beyond_social_unpack_state($incomingState, $candidate);
+        if ($candidateFlow !== null) {
+            $provider = $candidate;
+            break;
+        }
+    }
+}
+if ($provider === '') {
+    $provider = 'google';
+}
 unset($_SESSION['oauth_flow']);
 try {
     if (!in_array($provider, ['google', 'github', 'apple', 'x'], true)) throw new BeyondSocialUserException('Social sign-in provider is invalid.');
+    if (empty($flow) && $incomingState !== '') {
+        $unpacked = beyond_social_unpack_state($incomingState, $provider);
+        if ($unpacked !== null) {
+            $flow = $unpacked;
+        }
+    }
     if (empty($flow) && !empty($_GET['code'])) {
         $flow = [
             'provider' => $provider,
@@ -49,9 +69,8 @@ try {
         setcookie('beyond_oauth_verifier', '', time() - 3600, '/');
     }
     if (($flow['provider'] ?? '') !== $provider) throw new BeyondSocialUserException('Social sign-in session is invalid.');
-    if (time() - (int)($flow['created_at'] ?? 0) > 600) throw new BeyondSocialUserException('Social sign-in expired. Please try again.');
-    $response = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
-    $state = (string)($response['state'] ?? '');
+    if (time() - (int)($flow['created_at'] ?? 0) > 900) throw new BeyondSocialUserException('Social sign-in expired. Please try again.');
+    $state = $incomingState;
     if ($state === '' || (!empty($flow['state']) && !hash_equals((string)$flow['state'], $state))) {
         if ($provider !== 'google') throw new BeyondSocialUserException('Social sign-in security check failed.');
     }
@@ -60,14 +79,16 @@ try {
     if ($code === '') throw new BeyondSocialUserException('The provider did not return an authorization code.');
     $verifier = (string)($flow['verifier'] ?? '');
     $tokens = beyond_social_exchange_code($provider, $code, $verifier);
-    if ($provider === 'apple') $tokens['_expected_nonce'] = hash('sha256', $state);
+    if ($provider === 'apple') {
+        $tokens['_expected_nonce'] = hash('sha256', $state);
+        if (!empty($_POST['user'])) {
+            $tokens['_apple_user'] = (string)$_POST['user'];
+        }
+    }
     $accessToken = (string)($tokens['access_token'] ?? '');
     if ($accessToken === '') throw new BeyondSocialUserException('The provider did not return an access token.');
     $profile = beyond_social_profile($provider, $accessToken, $tokens);
     if ($profile['subject'] === '') throw new BeyondSocialUserException('The provider account is missing an identifier.');
-    if ($provider !== 'x' && $provider !== 'instagram' && (!$profile['email_verified'] || !filter_var($profile['email'], FILTER_VALIDATE_EMAIL))) {
-        throw new BeyondSocialUserException('A verified email address is required. Make sure your social account shares its email with Beyond ID.');
-    }
 
     $userId = 0;
     try {
@@ -75,6 +96,10 @@ try {
         $identity->execute([$provider, $profile['subject']]);
         $userId = (int)($identity->fetchColumn() ?: 0);
     } catch (Throwable $e) {}
+
+    if (!$userId && $provider !== 'x' && $provider !== 'instagram' && (!$profile['email_verified'] || !filter_var($profile['email'], FILTER_VALIDATE_EMAIL))) {
+        throw new BeyondSocialUserException('A verified email address is required. Make sure your social account shares its email with Beyond ID.');
+    }
 
     if ($provider === 'x' && !$userId && (!$profile['email_verified'] || !filter_var($profile['email'], FILTER_VALIDATE_EMAIL))) {
         $_SESSION['pending_x_identity'] = [
@@ -151,7 +176,7 @@ try {
     if ($inTransaction) {
         try { $pdo->commit(); } catch (Throwable $e) {}
     }
-    beyond_social_login_session($pdo, $user, $provider, beyond_social_destination($flow));
+    beyond_social_login_session($pdo, $user, $provider, beyond_social_destination($flow, null, (int)$user['id']));
 } catch (Throwable $exception) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
         try { $pdo->rollBack(); } catch (Throwable $_) {}

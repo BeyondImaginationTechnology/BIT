@@ -13,9 +13,20 @@ header('X-Content-Type-Options: nosniff');
 
 $scheme = strtolower(trim((string)($_POST['scheme'] ?? $_GET['scheme'] ?? '')));
 $client = beyond_api_client_for_scheme($scheme);
-$userId = (int)($_SESSION['user_id'] ?? 0);
-if ($userId > 0 && !beyond_refresh_browser_identity($pdo)) $userId = 0;
 $challenge = trim((string)($_POST['code_challenge'] ?? $_GET['code_challenge'] ?? ''));
+$userId = (int)($_SESSION['user_id'] ?? 0);
+if ($userId <= 0 && !empty($_GET['handoff'])) {
+    $handoffUid = beyond_mobile_unpack_handoff((string)$_GET['handoff'], $scheme, $challenge);
+    if ($handoffUid > 0) {
+        $userId = $handoffUid;
+        $_SESSION['user_id'] = $userId;
+    }
+}
+if ($userId > 0 && !beyond_refresh_browser_identity($pdo)) {
+    if (empty($_GET['handoff']) || beyond_mobile_unpack_handoff((string)$_GET['handoff'], $scheme, $challenge) !== $userId) {
+        $userId = 0;
+    }
+}
 $callback = static function (string $scheme, string $key, string $value): never {
     header('Location: ' . $scheme . '://auth?' . http_build_query([$key => $value], '', '&', PHP_QUERY_RFC3986));
     exit;

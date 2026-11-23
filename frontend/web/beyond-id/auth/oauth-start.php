@@ -14,18 +14,25 @@ if (!in_array($provider, ['google', 'github', 'apple', 'x'], true) || !beyond_so
     header('Location: login.php');
     exit;
 }
-$returnTo = safe_return_path((string)($_GET['return'] ?? ''), '');
+$requestedReturn = (string)($_GET['return'] ?? '');
+if ($requestedReturn === '' && is_string($_SESSION['beyond_return_to'] ?? null)) {
+    $requestedReturn = $_SESSION['beyond_return_to'];
+}
+$returnTo = safe_return_path($requestedReturn, '');
 $requestedScheme = strtolower(trim((string)($_GET['scheme'] ?? '')));
-$codeChallenge = '';
-if ($requestedScheme === '' && $returnTo !== '') {
+$codeChallenge = trim((string)($_GET['code_challenge'] ?? ''));
+if ($returnTo !== '') {
     parse_str((string)parse_url($returnTo, PHP_URL_QUERY), $returnQuery);
-    $requestedScheme = strtolower(trim((string)($returnQuery['scheme'] ?? '')));
-    $codeChallenge = trim((string)($returnQuery['code_challenge'] ?? ''));
+    if ($requestedScheme === '') {
+        $requestedScheme = strtolower(trim((string)($returnQuery['scheme'] ?? '')));
+    }
+    if ($codeChallenge === '') {
+        $codeChallenge = trim((string)($returnQuery['code_challenge'] ?? ''));
+    }
 }
 $mobileScheme = beyond_api_client_for_scheme($requestedScheme) !== [] ? $requestedScheme : '';
 if ($codeChallenge !== '' && !preg_match('/^[A-Za-z0-9_-]{43,128}$/', $codeChallenge)) $codeChallenge = '';
 if ($returnTo !== '') $_SESSION['beyond_return_to'] = $returnTo;
-$state = bin2hex(random_bytes(32));
 $verifier = rtrim(strtr(base64_encode(random_bytes(64)), '+/', '-_'), '=');
 $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
 $isSecureRequest = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -35,13 +42,22 @@ if ($provider === 'apple' && !$isSecureRequest) {
     header('Location: login.php');
     exit;
 }
+$createdAt = time();
+$state = beyond_social_pack_state([
+    'provider' => $provider,
+    'created_at' => $createdAt,
+    'mobile_scheme' => $mobileScheme,
+    'mobile_code_challenge' => $codeChallenge,
+    'return_to' => $returnTo,
+]);
 $_SESSION['oauth_flow'] = [
     'provider' => $provider,
     'state' => $state,
     'verifier' => $verifier,
-    'created_at' => time(),
+    'created_at' => $createdAt,
     'mobile_scheme' => $mobileScheme,
     'mobile_code_challenge' => $codeChallenge,
+    'return_to' => $returnTo,
 ];
 if ($provider === 'apple') {
     // Apple returns authorization data with a cross-site POST. Reissue this
