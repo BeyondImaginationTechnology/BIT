@@ -93,7 +93,6 @@ struct TodayView: View {
                         }
 
                         NavigationLink {
-                            store.triggerImpact(.light)
                             PracticeView()
                         } label: {
                             Label("Practice", systemImage: "pencil.and.outline")

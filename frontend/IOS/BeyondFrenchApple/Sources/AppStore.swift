@@ -1,6 +1,7 @@
 import AVFoundation
 import Combine
 import Foundation
+import UIKit
 
 private struct PremiumVoiceRequest: Encodable {
     let text: String
@@ -428,19 +429,15 @@ final class AppStore: ObservableObject {
     }
 
     func triggerHaptic(_ type: UINotificationFeedbackGenerator.FeedbackType) {
-        #if canImport(UIKit)
         let generator = UINotificationFeedbackGenerator()
         generator.prepare()
         generator.notificationOccurred(type)
-        #endif
     }
 
     func triggerImpact(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .medium) {
-        #if canImport(UIKit)
         let generator = UIImpactFeedbackGenerator(style: style)
         generator.prepare()
         generator.impactOccurred()
-        #endif
     }
 
     private func saveProgress() {
