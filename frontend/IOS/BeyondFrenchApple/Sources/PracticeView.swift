@@ -102,6 +102,7 @@ struct PracticeView: View {
 
     private func check() {
         if store.checkAnswer(answer, expected: activePrompt.expected) {
+            store.triggerHaptic(.success)
             answerFocused = false
             withAnimation(.snappy(duration: 0.24)) {
                 answer = ""
@@ -110,6 +111,7 @@ struct PracticeView: View {
             store.recordCorrectPractice(dailyLessonID: promptMode == .daily ? store.lesson.id : nil)
             advanceDictionaryPromptIfNeeded()
         } else {
+            store.triggerHaptic(.warning)
             withAnimation(.snappy(duration: 0.24)) {
                 result = .incorrect
             }

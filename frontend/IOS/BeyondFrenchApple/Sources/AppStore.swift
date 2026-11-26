@@ -6,6 +6,7 @@ private struct PremiumVoiceRequest: Encodable {
     let text: String
     let locale: String
     let character: String?
+    let speed: Double?
 }
 
 private struct PremiumVoiceResult {
@@ -81,12 +82,16 @@ final class AppStore: ObservableObject {
     @Published var appTheme = AppTheme.classic {
         didSet { UserDefaults.standard.set(appTheme.rawValue, forKey: themeKey) }
     }
+    @Published var audioPlaybackSpeed: Double = 1.0 {
+        didSet { UserDefaults.standard.set(audioPlaybackSpeed, forKey: speedKey) }
+    }
 
     init() {
         loadDictionary()
         loadAcademy()
         loadProgress()
         loadTheme()
+        loadSpeed()
     }
 
     private let endpoint = URL(string: "https://beyondimagination.co.technology/beyond-french/api/today.php")!
@@ -98,6 +103,7 @@ final class AppStore: ObservableObject {
     private let completedKey = "BeyondFrench.completedLessonIDs"
     private let practiceKey = "BeyondFrench.correctPracticeCount"
     private let themeKey = "BeyondFrench.appTheme"
+    private let speedKey = "BeyondFrench.audioPlaybackSpeed"
     private weak var auth: BeyondFrenchAuth?
     private var activeProgressOwner: Int?
     private var isSyncing = false
@@ -281,7 +287,7 @@ final class AppStore: ObservableObject {
         configureAudioSession()
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = bestVoice(for: language)
-        utterance.rate = speechRate(for: language)
+        utterance.rate = speechRate(for: language) * Float(audioPlaybackSpeed)
         utterance.pitchMultiplier = 1.04
         utterance.volume = 1
         if let fallbackReason, !fallbackReason.isEmpty {
@@ -296,9 +302,11 @@ final class AppStore: ObservableObject {
         var request = URLRequest(url: voiceEndpoint)
         request.httpMethod = "POST"
         request.timeoutInterval = 20
+        request.setValue("BeyondFrench/1.3 (iOS; Apple)", forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("audio/mpeg", forHTTPHeaderField: "Accept")
-        request.httpBody = try JSONEncoder().encode(PremiumVoiceRequest(text: text, locale: language, character: character))
+        let effectiveSpeed = audioPlaybackSpeed == 1.0 ? 0.95 : (audioPlaybackSpeed * 0.95)
+        request.httpBody = try JSONEncoder().encode(PremiumVoiceRequest(text: text, locale: language, character: character, speed: effectiveSpeed))
 
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else {
@@ -410,6 +418,29 @@ final class AppStore: ObservableObject {
     private func loadTheme() {
         let savedTheme = UserDefaults.standard.string(forKey: themeKey).flatMap(AppTheme.init(rawValue:))
         appTheme = savedTheme ?? .classic
+    }
+
+    private func loadSpeed() {
+        let saved = UserDefaults.standard.double(forKey: speedKey)
+        if saved >= 0.5 && saved <= 2.0 {
+            audioPlaybackSpeed = saved
+        }
+    }
+
+    func triggerHaptic(_ type: UINotificationFeedbackGenerator.FeedbackType) {
+        #if canImport(UIKit)
+        let generator = UINotificationFeedbackGenerator()
+        generator.prepare()
+        generator.notificationOccurred(type)
+        #endif
+    }
+
+    func triggerImpact(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .medium) {
+        #if canImport(UIKit)
+        let generator = UIImpactFeedbackGenerator(style: style)
+        generator.prepare()
+        generator.impactOccurred()
+        #endif
     }
 
     private func saveProgress() {

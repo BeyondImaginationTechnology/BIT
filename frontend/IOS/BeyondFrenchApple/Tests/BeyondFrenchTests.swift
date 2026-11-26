@@ -62,4 +62,12 @@ final class BeyondFrenchTests: XCTestCase {
 
         XCTAssertTrue(store.checkAnswer("  tres bien! ", expected: "Très bien"))
     }
+
+    @MainActor
+    func testAudioPlaybackSpeedSettings() {
+        let store = AppStore()
+        XCTAssertEqual(store.audioPlaybackSpeed, 1.0)
+        store.audioPlaybackSpeed = 0.8
+        XCTAssertEqual(store.audioPlaybackSpeed, 0.8)
+    }
 }

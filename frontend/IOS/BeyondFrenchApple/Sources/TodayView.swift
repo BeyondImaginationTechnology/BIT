@@ -54,8 +54,11 @@ struct TodayView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
-                    HStack(spacing: 10) {
-                        Button { store.speakLesson(store.lesson, language: .french) } label: {
+                    HStack(spacing: 8) {
+                        Button {
+                            store.triggerImpact(.light)
+                            store.speakLesson(store.lesson, language: .french)
+                        } label: {
                             Label("Listen", systemImage: "speaker.wave.2.fill")
                                 .font(.subheadline.bold())
                                 .frame(maxWidth: .infinity)
@@ -63,7 +66,34 @@ struct TodayView: View {
                         .buttonStyle(.borderedProminent)
                         .controlSize(.regular)
 
+                        Menu {
+                            ForEach([0.8, 1.0, 1.2], id: \.self) { speed in
+                                Button {
+                                    store.audioPlaybackSpeed = speed
+                                    store.triggerImpact(.light)
+                                } label: {
+                                    HStack {
+                                        Text(speed == 1.0 ? "1.0x Normal" : (speed < 1.0 ? "0.8x Slower" : "1.2x Faster"))
+                                        if store.audioPlaybackSpeed == speed {
+                                            Image(systemName: "checkmark")
+                                        }
+                                    }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "gauge.with.needle")
+                                Text(String(format: "%.1fx", store.audioPlaybackSpeed))
+                            }
+                            .font(.caption.bold())
+                            .padding(.horizontal, 10)
+                            .frame(height: 38)
+                            .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.white)
+                        }
+
                         NavigationLink {
+                            store.triggerImpact(.light)
                             PracticeView()
                         } label: {
                             Label("Practice", systemImage: "pencil.and.outline")
@@ -89,15 +119,19 @@ struct TodayView: View {
                 // 2x2 Grid of 4 guides
                 LazyVGrid(columns: [.init(.flexible(), spacing: 8), .init(.flexible(), spacing: 8)], spacing: 8) {
                     LanguageTile(flag: "FR", name: "Louis · French", value: store.lesson.french, color: store.appTheme.accent) {
+                        store.triggerImpact(.light)
                         store.speakLesson(store.lesson, language: .french)
                     }
                     LanguageTile(flag: "HT", name: "Jazzy · Kreyòl", value: store.lesson.kreyol, color: .red) {
+                        store.triggerImpact(.light)
                         store.speakLesson(store.lesson, language: .kreyol)
                     }
                     LanguageTile(flag: "JM", name: "Irie · Patois", value: store.lesson.patois, color: .green) {
+                        store.triggerImpact(.light)
                         store.speakLesson(store.lesson, language: .patois)
                     }
                     LanguageTile(flag: "ES", name: "Pablo · Spanish", value: store.lesson.spanish, color: .orange) {
+                        store.triggerImpact(.light)
                         store.speakLesson(store.lesson, language: .spanish)
                     }
                 }
