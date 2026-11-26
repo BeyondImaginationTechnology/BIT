@@ -48,27 +48,45 @@ enum KeychainHelper {
 final class BeyondPhoneAuth: NSObject, ObservableObject, ASWebAuthenticationPresentationContextProviding {
     @Published private(set) var isSignedIn = false
     @Published private(set) var userName = "Beyond Operator"
-    @Published private(set) var message: String?
+    @Published private(set) var userEmail = ""
+    @Published private(set) var authError: String?
 
     private var session: ASWebAuthenticationSession?
     private var verifier = ""
     private let service = "beyondphone.technology.co.beyondimagination"
-    private let account = "beyond-id-mobile-token"
+    private let accessAccount = "beyond-id-mobile-token"
+    private let refreshAccount = "beyond-id-mobile-refresh-token"
     let audience = "beyond-phone-ios"
     private let scheme = "beyondphone"
     let baseURL = URL(string: "https://beyondimagination.co.technology")!
 
     var accessToken: String? {
-        KeychainHelper.read(service: service, account: account)
+        KeychainHelper.read(service: service, account: accessAccount)
+    }
+
+    private var refreshToken: String? {
+        KeychainHelper.read(service: service, account: refreshAccount)
     }
 
     func restoreSession() async {
         if let token = accessToken, !token.isEmpty {
             isSignedIn = true
+        } else if refreshToken != nil {
+            _ = await refreshAccessToken()
+        }
+    }
+
+    func updateProfile(name: String?, email: String?) {
+        if let name, !name.isEmpty {
+            userName = name
+        }
+        if let email, !email.isEmpty {
+            userEmail = email
         }
     }
 
     func signIn(onComplete: @escaping (String?) async -> Void) {
+        authError = nil
         verifier = (UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "")
         let digest = SHA256.hash(data: Data(verifier.utf8))
         let challenge = Data(digest).base64EncodedString()
@@ -83,13 +101,22 @@ final class BeyondPhoneAuth: NSObject, ObservableObject, ASWebAuthenticationPres
         ]
         guard let url = components.url else { return }
 
-        session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme) { [weak self] callbackURL, _ in
+        session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme) { [weak self] callbackURL, error in
             guard let self else { return }
             Task { @MainActor in
                 self.session = nil
                 guard let callbackURL,
-                      let items = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false)?.queryItems,
-                      let code = items.first(where: { $0.name == "code" })?.value else {
+                      let items = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false)?.queryItems else {
+                    if error == nil {
+                        self.authError = "Sign-in did not complete."
+                    }
+                    return
+                }
+                if let errMsg = items.first(where: { $0.name == "error" })?.value {
+                    self.authError = errMsg
+                    return
+                }
+                guard let code = items.first(where: { $0.name == "code" })?.value else {
                     return
                 }
                 await self.exchangeCode(code, onComplete: onComplete)
@@ -104,27 +131,64 @@ final class BeyondPhoneAuth: NSObject, ObservableObject, ASWebAuthenticationPres
         var req = URLRequest(url: baseURL.appending(path: "beyond-id/api/mobile-token.php"))
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let deviceName = UIDevice.current.name
         let body: [String: String] = [
             "grant_type": "authorization_code",
             "code": code,
             "code_verifier": verifier,
-            "audience": audience
+            "audience": audience,
+            "device_name": deviceName
         ]
         req.httpBody = try? JSONSerialization.data(withJSONObject: body)
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
               let http = resp as? HTTPURLResponse, http.statusCode == 200,
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let token = json["access_token"] as? String else {
+            authError = "Unable to exchange Beyond ID authorization code."
             return
         }
-        _ = KeychainHelper.save(token, service: service, account: account)
+        _ = KeychainHelper.save(token, service: service, account: accessAccount)
+        if let refresh = json["refresh_token"] as? String, !refresh.isEmpty {
+            _ = KeychainHelper.save(refresh, service: service, account: refreshAccount)
+        }
         isSignedIn = true
+        authError = nil
         await onComplete(token)
     }
 
+    func refreshAccessToken() async -> String? {
+        guard let currentRefresh = refreshToken, !currentRefresh.isEmpty else {
+            return nil
+        }
+        var req = URLRequest(url: baseURL.appending(path: "beyond-id/api/mobile-token-refresh.php"))
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let body: [String: String] = [
+            "refresh_token": currentRefresh,
+            "audience": audience
+        ]
+        req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              let http = resp as? HTTPURLResponse, http.statusCode == 200,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let newAccess = json["access_token"] as? String else {
+            signOut()
+            return nil
+        }
+        _ = KeychainHelper.save(newAccess, service: service, account: accessAccount)
+        if let newRefresh = json["refresh_token"] as? String, !newRefresh.isEmpty {
+            _ = KeychainHelper.save(newRefresh, service: service, account: refreshAccount)
+        }
+        isSignedIn = true
+        return newAccess
+    }
+
     func signOut() {
-        KeychainHelper.delete(service: service, account: account)
+        KeychainHelper.delete(service: service, account: accessAccount)
+        KeychainHelper.delete(service: service, account: refreshAccount)
         isSignedIn = false
+        userName = "Beyond Operator"
+        userEmail = ""
     }
 
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {

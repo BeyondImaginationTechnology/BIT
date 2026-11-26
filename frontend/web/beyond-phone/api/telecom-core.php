@@ -44,13 +44,15 @@ function telecom_reply(int $status, array $body): never
 function telecom_area_codes(): array
 {
     return [
+        ['code' => '236', 'region' => 'Vancouver / British Columbia (Telnyx Gateway), CA', 'country' => 'CA'],
         ['code' => '250', 'region' => 'Victoria / Vancouver Island & Interior, BC, CA', 'country' => 'CA'],
-        ['code' => '310', 'region' => 'Los Angeles / Santa Monica, CA (Telnyx Core)', 'country' => 'US'],
+        ['code' => '778', 'region' => 'Metro Vancouver & Lower Mainland, BC, CA', 'country' => 'CA'],
+        ['code' => '604', 'region' => 'Vancouver / Fraser Valley, BC, CA', 'country' => 'CA'],
         ['code' => '613', 'region' => 'Ottawa / Eastern Ontario, CA', 'country' => 'CA'],
         ['code' => '416', 'region' => 'Toronto Metro, ON, CA', 'country' => 'CA'],
         ['code' => '514', 'region' => 'Montreal, QC, CA', 'country' => 'CA'],
-        ['code' => '778', 'region' => 'Vancouver, BC, CA', 'country' => 'CA'],
         ['code' => '403', 'region' => 'Calgary, AB, CA', 'country' => 'CA'],
+        ['code' => '310', 'region' => 'Los Angeles / Santa Monica, CA, US', 'country' => 'US'],
         ['code' => '212', 'region' => 'New York City, NY, US', 'country' => 'US'],
         ['code' => '415', 'region' => 'San Francisco, CA, US', 'country' => 'US'],
         ['code' => '305', 'region' => 'Miami, FL, US', 'country' => 'US'],

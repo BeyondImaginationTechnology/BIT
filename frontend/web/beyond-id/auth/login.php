@@ -68,6 +68,8 @@ $experiences = [
     'beyond-os' => ['BIT OS', 'Continue securely to BIT OS', 'B', '#6d66ff', '#e044a7'],
     'bit-os' => ['BIT OS', 'Continue securely to BIT OS', 'B', '#6d66ff', '#e044a7'],
     'beyond-webs' => ['Beyond Webs', 'Your BIT OS cloud seat', 'B', '#6d9dff', '#a268ff'],
+    'beyond-phone' => ['Beyond Phone', 'Cloud VoIP, Virtual Lines & MegaEsim Data', '📞', '#00e5ff', '#7c4dff'],
+    'beyond-messages' => ['Beyond Messages', 'Instant Cloud SMS & Gateway Inbox', '💬', '#00e5ff', '#6d66ff'],
 ];
 
 $experience = ['Beyond ID', 'One account for BIT OS and Beyond apps', 'B', '#6d66ff', '#e044a7'];

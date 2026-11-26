@@ -1,4 +1,8 @@
+import AVFoundation
+import AudioToolbox
+import Combine
 import Foundation
+import UIKit
 
 struct VirtualPhoneNumber: Identifiable, Codable, Equatable {
     let id: Int
@@ -11,7 +15,6 @@ struct VirtualPhoneNumber: Identifiable, Codable, Equatable {
     let is_primary: Bool
     let gateway_display: String
 
-    // Map JSON key "extension" → ext
     enum CodingKeys: String, CodingKey {
         case id, e164_number, formatted_number, area_code
         case ext = "extension"
@@ -26,11 +29,22 @@ struct EsimProfile: Identifiable, Codable, Equatable {
     let plan_name: String
     let region: String
     let data_gb: Double
+    let data_used_gb: Double?
     let validity_days: Int
     let iccid: String
     let lpa_code: String
     let linked_number: String
     let mode: String
+    let expires_at: String?
+}
+
+struct EsimPlanOption: Identifiable, Codable, Equatable {
+    var id: String { plan_code }
+    let plan_code: String
+    let name: String
+    let region: String
+    let data_gb: Double
+    let validity_days: Int
 }
 
 struct CallRecord: Identifiable, Codable, Equatable {
@@ -42,9 +56,12 @@ struct CallRecord: Identifiable, Codable, Equatable {
     let to_formatted: String
     let gateway_extension: String
     let routing_mode: String
+    let direction: String?
     let status: String
     let duration_seconds: Int?
+    let bot_greeting: String?
     let notes: String
+    let started_at: String?
 }
 
 struct SmsThreadItem: Identifiable, Codable, Equatable {
@@ -77,48 +94,175 @@ struct SmsMessageItem: Identifiable, Codable, Equatable {
 final class BeyondPhoneStore: ObservableObject {
     @Published var numbers: [VirtualPhoneNumber] = []
     @Published var esims: [EsimProfile] = []
+    @Published var esimCatalogue: [EsimPlanOption] = []
     @Published var callHistory: [CallRecord] = []
     @Published var activeCall: CallRecord?
+    @Published var incomingCall: CallRecord?
     @Published var smsThreads: [SmsThreadItem] = []
     @Published var smsMessages: [SmsMessageItem] = []
     @Published var statusBanner: String = "Telnyx Gateway: +1 (236) 482-0613 · Ready"
     @Published var isLoading = false
+    @Published var isMuted = false
+    @Published var isSpeakerOn = true
+    @Published var callElapsedSeconds = 0
 
     private let voiceEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/voice.php")!
     private let smsEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-messages/api/messages.php")!
+    private let speechSynthesizer = AVSpeechSynthesizer()
+    private var callTimerTask: Task<Void, Never>?
 
-    func refresh(token: String?) async {
+    private static let dtmfSoundIds: [String: SystemSoundID] = [
+        "0": 1200, "1": 1201, "2": 1202, "3": 1203,
+        "4": 1204, "5": 1205, "6": 1206, "7": 1207,
+        "8": 1208, "9": 1209, "*": 1210, "#": 1211
+    ]
+
+    func playKeypadTone(_ digit: String) {
+        if let soundId = Self.dtmfSoundIds[digit] {
+            AudioServicesPlaySystemSound(soundId)
+        }
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
+    }
+
+    func formattedElapsed(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        return String(format: "%02d:%02d", s / 60, s % 60)
+    }
+
+    func toggleMute() {
+        isMuted.toggle()
+        statusBanner = isMuted ? "Microphone muted" : "Microphone live"
+    }
+
+    func toggleSpeaker() {
+        isSpeakerOn.toggle()
+        configureAudioSession(speaker: isSpeakerOn)
+        statusBanner = isSpeakerOn ? "Audio routed to Speaker" : "Audio routed to Earpiece"
+    }
+
+    private func configureAudioSession(speaker: Bool) {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .defaultToSpeaker])
+        try? session.setActive(true)
+        try? session.overrideOutputAudioPort(speaker ? .speaker : .none)
+    }
+
+    private func speakPrompt(_ text: String) {
+        guard !text.isEmpty else { return }
+        configureAudioSession(speaker: isSpeakerOn)
+        if speechSynthesizer.isSpeaking {
+            speechSynthesizer.stopSpeaking(at: .immediate)
+        }
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+        utterance.rate = 0.51
+        speechSynthesizer.speak(utterance)
+    }
+
+    private func startCallTimer() {
+        callTimerTask?.cancel()
+        callElapsedSeconds = 0
+        callTimerTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                guard let self, !Task.isCancelled else { break }
+                self.callElapsedSeconds += 1
+            }
+        }
+    }
+
+    private func stopCallTimerAndAudio() {
+        callTimerTask?.cancel()
+        callTimerTask = nil
+        callElapsedSeconds = 0
+        isMuted = false
+        if speechSynthesizer.isSpeaking {
+            speechSynthesizer.stopSpeaking(at: .immediate)
+        }
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    func refresh(auth: BeyondPhoneAuth) async {
         isLoading = true
         defer { isLoading = false }
 
-        await refreshVoice(token: token)
-        await refreshSms(token: token)
+        await refreshVoice(auth: auth)
+        await refreshSms(auth: auth)
     }
 
-    private func refreshVoice(token: String?) async {
-        var req = URLRequest(url: voiceEndpoint)
-        req.httpMethod = "GET"
-        req.setValue("beyond-phone-ios", forHTTPHeaderField: "X-Beyond-App")
-        if let token, !token.isEmpty {
-            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        }
+    private func authorizedData(url: URL, method: String = "GET", payload: [String: Any]? = nil, auth: BeyondPhoneAuth) async -> [String: Any]? {
+        for attempt in 0..<2 {
+            var req = URLRequest(url: url)
+            req.httpMethod = method
+            req.setValue("beyond-phone-ios", forHTTPHeaderField: "X-Beyond-App")
+            if method == "POST" {
+                req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                if let payload {
+                    req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+                }
+            }
+            if let token = auth.accessToken, !token.isEmpty {
+                req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            }
 
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
-              let http = resp as? HTTPURLResponse, http.statusCode == 200,
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            guard let (data, resp) = try? await URLSession.shared.data(for: req),
+                  let http = resp as? HTTPURLResponse else {
+                return nil
+            }
+
+            if http.statusCode == 401 && attempt == 0 {
+                if await auth.refreshAccessToken() != nil {
+                    continue
+                }
+            }
+
+            if (200..<300).contains(http.statusCode),
+               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                return json
+            }
+            if let errJson = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let errMsg = errJson["error"] as? String {
+                statusBanner = errMsg
+            }
+            return nil
+        }
+        return nil
+    }
+
+    private func refreshVoice(auth: BeyondPhoneAuth) async {
+        guard let json = await authorizedData(url: voiceEndpoint, auth: auth) else {
             if numbers.isEmpty {
                 seedLocalFallback()
             }
             return
         }
 
+        if let userDict = json["user"] as? [String: Any] {
+            let isBearer = (userDict["is_bearer"] as? Bool) ?? false
+            if isBearer || auth.isSignedIn {
+                auth.updateProfile(
+                    name: userDict["name"] as? String,
+                    email: userDict["email"] as? String
+                )
+            }
+        }
+
         if let numsData = try? JSONSerialization.data(withJSONObject: json["numbers"] ?? []),
            let decoded = try? JSONDecoder().decode([VirtualPhoneNumber].self, from: numsData) {
             numbers = decoded
         }
+        if let catData = try? JSONSerialization.data(withJSONObject: json["esim_catalogue"] ?? []),
+           let decodedCat = try? JSONDecoder().decode([EsimPlanOption].self, from: catData) {
+            esimCatalogue = decodedCat
+        }
         if let esimsData = try? JSONSerialization.data(withJSONObject: json["esims"] ?? []),
            let decodedEsims = try? JSONDecoder().decode([EsimProfile].self, from: esimsData) {
             esims = decodedEsims
+        }
+        if let activeData = try? JSONSerialization.data(withJSONObject: json["active_calls"] ?? []),
+           let decodedActive = try? JSONDecoder().decode([CallRecord].self, from: activeData) {
+            incomingCall = decodedActive.first(where: { $0.direction == "inbound" && $0.status == "ringing" })
         }
         if let histData = try? JSONSerialization.data(withJSONObject: json["call_history"] ?? []),
            let decodedHist = try? JSONDecoder().decode([CallRecord].self, from: histData) {
@@ -126,20 +270,10 @@ final class BeyondPhoneStore: ObservableObject {
         }
     }
 
-    private func refreshSms(token: String?) async {
-        var req = URLRequest(url: smsEndpoint)
-        req.httpMethod = "GET"
-        req.setValue("beyond-phone-ios", forHTTPHeaderField: "X-Beyond-App")
-        if let token, !token.isEmpty {
-            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        }
-
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
-              let http = resp as? HTTPURLResponse, http.statusCode == 200,
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+    private func refreshSms(auth: BeyondPhoneAuth) async {
+        guard let json = await authorizedData(url: smsEndpoint, auth: auth) else {
             return
         }
-
         if let thData = try? JSONSerialization.data(withJSONObject: json["threads"] ?? []),
            let decodedTh = try? JSONDecoder().decode([SmsThreadItem].self, from: thData) {
             smsThreads = decodedTh
@@ -150,19 +284,29 @@ final class BeyondPhoneStore: ObservableObject {
         }
     }
 
-    func placeCall(fromNumber: String, toNumber: String, token: String?) async {
+    func messages(for threadKey: String) -> [SmsMessageItem] {
+        smsMessages.filter { $0.thread_key == threadKey }
+    }
+
+    func placeCall(fromNumber: String, toNumber: String, auth: BeyondPhoneAuth) async {
         let payload: [String: Any] = [
             "action": "start_call",
             "from_number": fromNumber,
             "to_number": toNumber
         ]
-        if let resp = await postVoice(payload, token: token),
+        configureAudioSession(speaker: isSpeakerOn)
+        startCallTimer()
+
+        if let resp = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth),
            let callDict = resp["call"],
            let callData = try? JSONSerialization.data(withJSONObject: callDict),
            let decoded = try? JSONDecoder().decode(CallRecord.self, from: callData) {
             activeCall = decoded
             statusBanner = (resp["message"] as? String) ?? "Call active"
-            await refresh(token: token)
+            if let greeting = decoded.bot_greeting, !greeting.isEmpty {
+                speakPrompt(greeting)
+            }
+            await refreshVoice(auth: auth)
         } else {
             let fallback = CallRecord(
                 call_sid: "CA-LOCAL-\(Int.random(in: 1000...9999))",
@@ -172,102 +316,171 @@ final class BeyondPhoneStore: ObservableObject {
                 to_formatted: toNumber,
                 gateway_extension: "0199",
                 routing_mode: "telnyx_gateway",
+                direction: "outbound",
                 status: "in_progress",
                 duration_seconds: 0,
-                notes: "Routed via Telnyx Gateway +1 (236) 482-0613"
+                bot_greeting: "Connecting call via Telnyx Gateway 2 3 6, 4 8 2, 0 6 1 3.",
+                notes: "Routed via Telnyx Gateway +1 (236) 482-0613",
+                started_at: "Now"
             )
             activeCall = fallback
-            statusBanner = "Connected to \(toNumber) via Telnyx +1-236-482-0613"
+            statusBanner = "Connected to \(toNumber) via Telnyx +1 (236) 482-0613"
+            speakPrompt(fallback.bot_greeting ?? "")
         }
     }
 
-    func endActiveCall(token: String?) async {
-        guard let current = activeCall else { return }
+    func answerIncomingCall(auth: BeyondPhoneAuth) async {
+        guard let ringing = incomingCall else { return }
         let payload: [String: Any] = [
-            "action": "end_call",
-            "call_sid": current.call_sid
+            "action": "answer_call",
+            "call_sid": ringing.call_sid
         ]
-        _ = await postVoice(payload, token: token)
-        activeCall = nil
-        statusBanner = "Call ended"
-        await refresh(token: token)
+        _ = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth)
+        activeCall = CallRecord(
+            call_sid: ringing.call_sid,
+            from_number: ringing.from_number,
+            from_formatted: ringing.from_formatted,
+            to_number: ringing.to_number,
+            to_formatted: ringing.to_formatted,
+            gateway_extension: ringing.gateway_extension,
+            routing_mode: ringing.routing_mode,
+            direction: "inbound",
+            status: "in_progress",
+            duration_seconds: 0,
+            bot_greeting: nil,
+            notes: ringing.notes,
+            started_at: ringing.started_at
+        )
+        incomingCall = nil
+        configureAudioSession(speaker: isSpeakerOn)
+        startCallTimer()
+        statusBanner = "Inbound call bridged via WebRTC"
+        await refreshVoice(auth: auth)
     }
 
-    func sendSms(fromNumber: String, toNumber: String, body: String, token: String?) async {
+    func declineIncomingCall(auth: BeyondPhoneAuth) async {
+        guard let ringing = incomingCall else { return }
+        let payload: [String: Any] = [
+            "action": "end_call",
+            "call_sid": ringing.call_sid,
+            "duration_seconds": 0
+        ]
+        _ = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth)
+        incomingCall = nil
+        statusBanner = "Incoming call declined"
+        await refreshVoice(auth: auth)
+    }
+
+    func simulateIncomingCall(auth: BeyondPhoneAuth) async {
+        let ext = numbers.first(where: \.is_primary)?.ext ?? numbers.first?.ext ?? ""
+        let payload: [String: Any] = [
+            "action": "simulate_gateway_call",
+            "routing_type": "gateway_extension",
+            "extension": ext
+        ]
+        if let resp = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
+            statusBanner = (resp["message"] as? String) ?? "Incoming test call ringing!"
+            AudioServicesPlaySystemSound(1005)
+            await refreshVoice(auth: auth)
+        }
+    }
+
+    func endActiveCall(auth: BeyondPhoneAuth) async {
+        guard let current = activeCall else { return }
+        let elapsed = callElapsedSeconds
+        stopCallTimerAndAudio()
+        let payload: [String: Any] = [
+            "action": "end_call",
+            "call_sid": current.call_sid,
+            "duration_seconds": elapsed
+        ]
+        _ = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth)
+        activeCall = nil
+        statusBanner = "Call ended (\(formattedElapsed(elapsed)))"
+        await refreshVoice(auth: auth)
+    }
+
+    func sendSms(fromNumber: String, toNumber: String, body: String, auth: BeyondPhoneAuth) async -> String? {
         let payload: [String: Any] = [
             "action": "send_sms",
             "from_number": fromNumber,
             "to_number": toNumber,
             "body": body
         ]
-        var req = URLRequest(url: smsEndpoint)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("beyond-phone-ios", forHTTPHeaderField: "X-Beyond-App")
-        if let token, !token.isEmpty {
-            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        }
-        req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
-        if let (data, resp) = try? await URLSession.shared.data(for: req),
-           let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode),
-           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+        if let json = await authorizedData(url: smsEndpoint, method: "POST", payload: payload, auth: auth) {
             statusBanner = (json["message"] as? String) ?? "SMS sent via Telnyx"
-            await refreshSms(token: token)
+            await refreshSms(auth: auth)
+            return json["thread_key"] as? String
         }
+        return nil
     }
 
-    func provisionNumber(areaCode: String, label: String, ext: String, token: String?) async {
+    func provisionNumber(areaCode: String, label: String, lineType: String, ext: String, auth: BeyondPhoneAuth) async {
         let payload: [String: Any] = [
-            "action": "create_number",
+            "action": "generate_number",
             "area_code": areaCode,
             "label": label,
-            "extension": ext
+            "line_type": lineType,
+            "preferred_extension": ext
         ]
-        _ = await postVoice(payload, token: token)
-        await refresh(token: token)
+        if let json = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
+            statusBanner = (json["message"] as? String) ?? "Virtual line generated"
+            await refresh(auth: auth)
+        }
     }
 
-    func orderEsim(planCode: String, linkedNumber: String, token: String?) async {
+    func setPrimaryNumber(numberId: Int, auth: BeyondPhoneAuth) async {
         let payload: [String: Any] = [
-            "action": "order_esim",
+            "action": "set_primary_number",
+            "number_id": numberId
+        ]
+        if let json = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
+            statusBanner = (json["message"] as? String) ?? "Primary line updated"
+            await refreshVoice(auth: auth)
+        }
+    }
+
+    func releaseNumber(numberId: Int, auth: BeyondPhoneAuth) async {
+        let payload: [String: Any] = [
+            "action": "release_number",
+            "number_id": numberId
+        ]
+        if let json = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
+            statusBanner = (json["message"] as? String) ?? "Virtual number released"
+            await refreshVoice(auth: auth)
+        }
+    }
+
+    func orderEsim(planCode: String, linkedNumber: String, auth: BeyondPhoneAuth) async {
+        let payload: [String: Any] = [
+            "action": "provision_esim",
             "plan_code": planCode,
             "linked_number": linkedNumber
         ]
-        _ = await postVoice(payload, token: token)
-        await refresh(token: token)
-    }
-
-    private func postVoice(_ payload: [String: Any], token: String?) async -> [String: Any]? {
-        var req = URLRequest(url: voiceEndpoint)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("beyond-phone-ios", forHTTPHeaderField: "X-Beyond-App")
-        if let token, !token.isEmpty {
-            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let json = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
+            statusBanner = (json["message"] as? String) ?? "eSIM profile issued"
+            await refreshVoice(auth: auth)
         }
-        req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
-
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
-              let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            return nil
-        }
-        return json
     }
 
     private func seedLocalFallback() {
         numbers = [
             VirtualPhoneNumber(
                 id: 1,
-                e164_number: "+12505556952",
-                formatted_number: "+1 (250) 555-6952",
-                area_code: "250",
+                e164_number: "+12365556952",
+                formatted_number: "+1 (236) 555-6952",
+                area_code: "236",
                 ext: "6952",
                 label: "Primary BC Line",
                 line_type: "standard",
                 is_primary: true,
                 gateway_display: "+1 (236) 482-0613"
             )
+        ]
+        esimCatalogue = [
+            EsimPlanOption(plan_code: "mx_ca_10gb_30d", name: "Canada Coast-to-Coast 10GB", region: "Canada Nationwide (5G/LTE)", data_gb: 10.0, validity_days: 30),
+            EsimPlanOption(plan_code: "mx_ca_us_5gb_30d", name: "North America VoIP & Data 5GB", region: "Canada & United States (5G/LTE)", data_gb: 5.0, validity_days: 30),
+            EsimPlanOption(plan_code: "mx_global_20gb_30d", name: "Global Roaming + VoIP Mesh 20GB", region: "130+ Countries Global Roaming", data_gb: 20.0, validity_days: 30)
         ]
         esims = [
             EsimProfile(
@@ -277,25 +490,40 @@ final class BeyondPhoneStore: ObservableObject {
                 plan_name: "Canada Coast-to-Coast 10GB",
                 region: "Canada Nationwide (5G/LTE)",
                 data_gb: 10.0,
+                data_used_gb: 0.1,
                 validity_days: 30,
-                iccid: "8901260203491211209",
+                iccid: "891850000088858667",
                 lpa_code: "LPA:1$rsp.megaesim.com$DA7BC11BC7DED1AD",
-                linked_number: "+12505556952",
-                mode: "live"
+                linked_number: "+12365556952",
+                mode: "live",
+                expires_at: "2027-05-25"
             )
         ]
         smsThreads = [
             SmsThreadItem(
-                thread_key: "+12505556952|+16135550199",
-                my_line: "+12505556952",
-                my_line_formatted: "+1 (250) 555-6952",
+                thread_key: "+12365556952|+16135550199",
+                my_line: "+12365556952",
+                my_line_formatted: "+1 (236) 555-6952",
                 my_extension: "6952",
                 peer_number: "+16135550199",
                 peer_formatted: "+1 (613) 555-0199",
-                last_message: "Echo Test Line EXT 0199 is online. Ready for SMS & Voice test over 10GB MegaEsim!",
+                last_message: "Echo Test Line EXT 0199 is online. Tap to test two-way SMS & Voice over your 10GB MegaEsim!",
                 last_direction: "inbound",
                 routing_mode: "internal_network",
                 updated_at: "Now"
+            )
+        ]
+        smsMessages = [
+            SmsMessageItem(
+                id: 1,
+                message_sid: "SM-LOCAL-1",
+                thread_key: "+12365556952|+16135550199",
+                peer_number: "+16135550199",
+                peer_formatted: "+1 (613) 555-0199",
+                direction: "inbound",
+                routing_mode: "internal_network",
+                body: "Echo Test Line EXT 0199 is online. Reply here to test instant two-way SMS routing!",
+                created_at: "Now"
             )
         ]
     }

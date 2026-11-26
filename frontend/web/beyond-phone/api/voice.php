@@ -156,19 +156,19 @@ try {
 
     $action = trim((string)($input['action'] ?? ''));
 
-    if ($action === 'generate_number') {
+    if ($action === 'generate_number' || $action === 'create_number') {
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM beyond_telecom_numbers WHERE user_id = ? AND status = 'active'");
         $countStmt->execute([$userId]);
         if ((int)$countStmt->fetchColumn() >= 10) {
             telecom_reply(400, ['error' => 'Maximum of 10 active virtual numbers reached per account.']);
         }
 
-        $areaCode = trim((string)($input['area_code'] ?? '310'));
+        $areaCode = trim((string)($input['area_code'] ?? '236'));
         $label = substr(trim((string)($input['label'] ?? 'Business Line')), 0, 60) ?: 'Virtual Line';
         $lineType = in_array(($input['line_type'] ?? ''), ['standard', 'business', 'disposable'], true)
             ? (string)$input['line_type']
             : 'standard';
-        $preferredSuffix = trim((string)($input['preferred_extension'] ?? ''));
+        $preferredSuffix = trim((string)($input['preferred_extension'] ?? $input['extension'] ?? ''));
 
         $created = telecom_provision_number($pdo, $userId, $areaCode, $label, $lineType, $preferredSuffix);
         telecom_reply(200, [
@@ -178,7 +178,7 @@ try {
         ]);
     }
 
-    if ($action === 'provision_esim') {
+    if ($action === 'provision_esim' || $action === 'order_esim') {
         $planCode = trim((string)($input['plan_code'] ?? 'mx_ca_us_5gb_30d'));
         $linkedNumber = trim((string)($input['linked_number'] ?? ''));
         $numbers = telecom_user_numbers($pdo, $userId, true);
@@ -299,10 +299,11 @@ try {
                     'gateway_extension' => $ext,
                     'routing_mode' => 'internal_webrtc',
                     'status' => $initialStatus,
+                    'duration_seconds' => 0,
                     'is_bot_line' => $isSystemBot,
                     'bot_greeting' => $isSystemBot
                         ? ($ext === '0100'
-                            ? 'Welcome to the Beyond Phone Switchboard powered by Telnyx Gateway 1 310 269 1195. Your virtual line ' . $selectedLine['formatted_number'] . ' (Extension ' . $selectedLine['extension'] . ') is active and ready to route calls.'
+                            ? 'Welcome to the Beyond Phone Switchboard powered by Telnyx Gateway ' . BEYOND_GATEWAY_DISPLAY . '. Your virtual line ' . $selectedLine['formatted_number'] . ' (Extension ' . $selectedLine['extension'] . ') is active and ready to route calls.'
                             : 'Beyond Echo Audio Test Line connected. Microphone and WebRTC audio streams are operating normally.')
                         : (string)$matchedInternal['ivr_greeting'],
                     'notes' => $notes,
@@ -359,6 +360,7 @@ try {
                 'gateway_extension' => $selectedLine['extension'],
                 'routing_mode' => 'outbound_gateway',
                 'status' => 'in_progress',
+                'duration_seconds' => 0,
                 'is_bot_line' => false,
                 'bot_greeting' => 'Routing outbound call through Telnyx trunk ' . BEYOND_GATEWAY_DISPLAY . ' with return session pinned to extension ' . $selectedLine['extension'] . '.',
                 'notes' => $notes,

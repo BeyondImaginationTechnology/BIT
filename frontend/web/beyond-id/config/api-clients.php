@@ -78,4 +78,28 @@ return [
         'scheme' => 'beyondwebsandroid',
         'scopes' => ['profile:read', 'email:read', 'vps:manage', 'account:delete'],
     ],
+    'beyond-phone-ios' => [
+        'name' => 'Beyond Phone for Apple',
+        'app_slug' => 'beyond-phone',
+        'scheme' => 'beyondphone',
+        'scopes' => ['profile:read', 'email:read', 'telecom:use', 'account:delete'],
+    ],
+    'beyond-phone-android' => [
+        'name' => 'Beyond Phone for Android',
+        'app_slug' => 'beyond-phone',
+        'scheme' => 'beyondphoneandroid',
+        'scopes' => ['profile:read', 'email:read', 'telecom:use', 'account:delete'],
+    ],
+    'beyond-messages-ios' => [
+        'name' => 'Beyond Messages for Apple',
+        'app_slug' => 'beyond-messages',
+        'scheme' => 'beyondmessages',
+        'scopes' => ['profile:read', 'email:read', 'telecom:use', 'account:delete'],
+    ],
+    'beyond-messages-android' => [
+        'name' => 'Beyond Messages for Android',
+        'app_slug' => 'beyond-messages',
+        'scheme' => 'beyondmessagesandroid',
+        'scopes' => ['profile:read', 'email:read', 'telecom:use', 'account:delete'],
+    ],
 ];

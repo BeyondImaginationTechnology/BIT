@@ -12,7 +12,7 @@ struct BeyondPhoneApp: App {
                 .environmentObject(store)
                 .task {
                     await auth.restoreSession()
-                    await store.refresh(token: auth.accessToken)
+                    await store.refresh(auth: auth)
                 }
         }
     }

@@ -57,6 +57,7 @@ $scopeDescriptions = [
     'progress:write' => ['Learning progress', 'Save learning progress from this app to your Beyond ID.'],
     'trivia:play' => ['Trivia activity', 'Submit trivia results and keep them connected to your account.'],
     'streaks:write' => ['Daily streaks', 'Save your activity streak for this app.'],
+    'telecom:use' => ['Cloud voice, SMS & virtual lines', 'Place calls, send and receive SMS messages, and manage your Beyond Phone virtual lines and eSIMs.'],
     'account:delete' => ['Account deletion request', 'Submit a request to delete your Beyond ID and associated account data.'],
 ];
 $permissions = [];
