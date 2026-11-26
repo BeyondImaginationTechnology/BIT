@@ -40,22 +40,56 @@ struct CallRecord: Identifiable, Codable, Equatable {
     let notes: String
 }
 
+struct SmsThreadItem: Identifiable, Codable, Equatable {
+    var id: String { thread_key }
+    let thread_key: String
+    let my_line: String
+    let my_line_formatted: String
+    let my_extension: String
+    let peer_number: String
+    let peer_formatted: String
+    let last_message: String
+    let last_direction: String
+    let routing_mode: String
+    let updated_at: String
+}
+
+struct SmsMessageItem: Identifiable, Codable, Equatable {
+    let id: Int
+    let message_sid: String
+    let thread_key: String
+    let peer_number: String
+    let peer_formatted: String
+    let direction: String
+    let routing_mode: String
+    let body: String
+    let created_at: String
+}
+
 @MainActor
 final class BeyondPhoneStore: ObservableObject {
     @Published var numbers: [VirtualPhoneNumber] = []
     @Published var esims: [EsimProfile] = []
     @Published var callHistory: [CallRecord] = []
     @Published var activeCall: CallRecord?
-    @Published var statusBanner: String = "Telnyx Gateway: +1 (310) 269-1195 · Ready"
+    @Published var smsThreads: [SmsThreadItem] = []
+    @Published var smsMessages: [SmsMessageItem] = []
+    @Published var statusBanner: String = "Telnyx Gateway: +1 (236) 482-0613 · Ready"
     @Published var isLoading = false
 
-    private let endpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/voice.php")!
+    private let voiceEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/voice.php")!
+    private let smsEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-messages/api/messages.php")!
 
     func refresh(token: String?) async {
         isLoading = true
         defer { isLoading = false }
 
-        var req = URLRequest(url: endpoint)
+        await refreshVoice(token: token)
+        await refreshSms(token: token)
+    }
+
+    private func refreshVoice(token: String?) async {
+        var req = URLRequest(url: voiceEndpoint)
         req.httpMethod = "GET"
         req.setValue("beyond-phone-ios", forHTTPHeaderField: "X-Beyond-App")
         if let token, !token.isEmpty {
@@ -85,13 +119,37 @@ final class BeyondPhoneStore: ObservableObject {
         }
     }
 
+    private func refreshSms(token: String?) async {
+        var req = URLRequest(url: smsEndpoint)
+        req.httpMethod = "GET"
+        req.setValue("beyond-phone-ios", forHTTPHeaderField: "X-Beyond-App")
+        if let token, !token.isEmpty {
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+
+        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              let http = resp as? HTTPURLResponse, http.statusCode == 200,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return
+        }
+
+        if let thData = try? JSONSerialization.data(withJSONObject: json["threads"] ?? []),
+           let decodedTh = try? JSONDecoder().decode([SmsThreadItem].self, from: thData) {
+            smsThreads = decodedTh
+        }
+        if let msgData = try? JSONSerialization.data(withJSONObject: json["messages"] ?? []),
+           let decodedMsg = try? JSONDecoder().decode([SmsMessageItem].self, from: msgData) {
+            smsMessages = decodedMsg
+        }
+    }
+
     func placeCall(fromNumber: String, toNumber: String, token: String?) async {
         let payload: [String: Any] = [
             "action": "start_call",
             "from_number": fromNumber,
             "to_number": toNumber
         ]
-        if let resp = await post(payload, token: token),
+        if let resp = await postVoice(payload, token: token),
            let callDict = resp["call"],
            let callData = try? JSONSerialization.data(withJSONObject: callDict),
            let decoded = try? JSONDecoder().decode(CallRecord.self, from: callData) {
@@ -109,72 +167,79 @@ final class BeyondPhoneStore: ObservableObject {
                 routing_mode: "telnyx_gateway",
                 status: "in_progress",
                 duration_seconds: 0,
-                notes: "Routed via Telnyx Gateway +1 (310) 269-1195"
+                notes: "Routed via Telnyx Gateway +1 (236) 482-0613"
             )
             activeCall = fallback
-            statusBanner = "Connected to \(toNumber) via Telnyx +1-310-269-1195"
+            statusBanner = "Connected to \(toNumber) via Telnyx +1-236-482-0613"
         }
     }
 
     func endActiveCall(token: String?) async {
         guard let current = activeCall else { return }
+        let payload: [String: Any] = [
+            "action": "end_call",
+            "call_sid": current.call_sid
+        ]
+        _ = await postVoice(payload, token: token)
         activeCall = nil
-        statusBanner = "Call ended."
-        _ = await post(["action": "end_call", "call_sid": current.call_sid, "duration_seconds": 18], token: token)
+        statusBanner = "Call ended"
         await refresh(token: token)
     }
 
-    func generateNumber(areaCode: String, label: String, customExt: String, token: String?) async {
+    func sendSms(fromNumber: String, toNumber: String, body: String, token: String?) async {
         let payload: [String: Any] = [
-            "action": "generate_number",
-            "area_code": areaCode,
-            "label": label,
-            "preferred_extension": customExt
+            "action": "send_sms",
+            "from_number": fromNumber,
+            "to_number": toNumber,
+            "body": body
         ]
-        if let resp = await post(payload, token: token) {
-            statusBanner = (resp["message"] as? String) ?? "Generated new 10-digit line."
-            await refresh(token: token)
-        }
-    }
-
-    func provisionEsim(planCode: String, linkedNumber: String, token: String?) async {
-        let payload: [String: Any] = [
-            "action": "provision_esim",
-            "plan_code": planCode,
-            "linked_number": linkedNumber
-        ]
-        if let resp = await post(payload, token: token) {
-            statusBanner = (resp["message"] as? String) ?? "Provisioned MegaEsim Data Plan."
-            await refresh(token: token)
-        }
-    }
-
-    func simulateIncomingCall(externalCaller: String, extensionCode: String, token: String?) async {
-        let payload: [String: Any] = [
-            "action": "simulate_gateway_call",
-            "external_caller": externalCaller,
-            "routing_type": "gateway_extension",
-            "extension": extensionCode
-        ]
-        if let resp = await post(payload, token: token),
-           let callDict = resp["call"],
-           let callData = try? JSONSerialization.data(withJSONObject: callDict),
-           let decoded = try? JSONDecoder().decode(CallRecord.self, from: callData) {
-            activeCall = decoded
-            statusBanner = (resp["message"] as? String) ?? "Incoming Telnyx Gateway Call!"
-            await refresh(token: token)
-        }
-    }
-
-    private func post(_ body: [String: Any], token: String?) async -> [String: Any]? {
-        var req = URLRequest(url: endpoint)
+        var req = URLRequest(url: smsEndpoint)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("beyond-phone-ios", forHTTPHeaderField: "X-Beyond-App")
         if let token, !token.isEmpty {
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
-        req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+        if let (data, resp) = try? await URLSession.shared.data(for: req),
+           let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            statusBanner = (json["message"] as? String) ?? "SMS sent via Telnyx"
+            await refreshSms(token: token)
+        }
+    }
+
+    func provisionNumber(areaCode: String, label: String, extension: String, token: String?) async {
+        let payload: [String: Any] = [
+            "action": "create_number",
+            "area_code": areaCode,
+            "label": label,
+            "extension": `extension`
+        ]
+        _ = await postVoice(payload, token: token)
+        await refresh(token: token)
+    }
+
+    func orderEsim(planCode: String, linkedNumber: String, token: String?) async {
+        let payload: [String: Any] = [
+            "action": "order_esim",
+            "plan_code": planCode,
+            "linked_number": linkedNumber
+        ]
+        _ = await postVoice(payload, token: token)
+        await refresh(token: token)
+    }
+
+    private func postVoice(_ payload: [String: Any], token: String?) async -> [String: Any]? {
+        var req = URLRequest(url: voiceEndpoint)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("beyond-phone-ios", forHTTPHeaderField: "X-Beyond-App")
+        if let token, !token.isEmpty {
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
               let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -187,29 +252,43 @@ final class BeyondPhoneStore: ObservableObject {
         numbers = [
             VirtualPhoneNumber(
                 id: 1,
-                e164_number: "+13105557810",
-                formatted_number: "+1 (310) 555-7810",
-                area_code: "310",
-                extension: "7810",
-                label: "Primary Line",
+                e164_number: "+12505556952",
+                formatted_number: "+1 (250) 555-6952",
+                area_code: "250",
+                extension: "6952",
+                label: "Primary BC Line",
                 line_type: "standard",
                 is_primary: true,
-                gateway_display: "+1 (310) 269-1195"
+                gateway_display: "+1 (236) 482-0613"
             )
         ]
         esims = [
             EsimProfile(
                 id: 1,
-                order_id: "MX-TEST-BIT01",
-                plan_code: "mx_ca_us_5gb_30d",
-                plan_name: "North America VoIP & Data 5GB",
-                region: "Canada & United States (5G/LTE)",
-                data_gb: 5.0,
+                order_id: "MX-CA-10GB-ACTIVE",
+                plan_code: "mx_ca_10gb_30d",
+                plan_name: "Canada Coast-to-Coast 10GB",
+                region: "Canada Nationwide (5G/LTE)",
+                data_gb: 10.0,
                 validity_days: 30,
-                iccid: "8901260948102938471",
-                lpa_code: "LPA:1$rsp.megaesim.com$BIT-SANDBOX-5GB",
-                linked_number: "+13105557810",
-                mode: "sandbox"
+                iccid: "8901260203491211209",
+                lpa_code: "LPA:1$rsp.megaesim.com$DA7BC11BC7DED1AD",
+                linked_number: "+12505556952",
+                mode: "live"
+            )
+        ]
+        smsThreads = [
+            SmsThreadItem(
+                thread_key: "+12505556952|+16135550199",
+                my_line: "+12505556952",
+                my_line_formatted: "+1 (250) 555-6952",
+                my_extension: "6952",
+                peer_number: "+16135550199",
+                peer_formatted: "+1 (613) 555-0199",
+                last_message: "Echo Test Line EXT 0199 is online. Ready for SMS & Voice test over 10GB MegaEsim!",
+                last_direction: "inbound",
+                routing_mode: "internal_network",
+                updated_at: "Now"
             )
         ]
     }
