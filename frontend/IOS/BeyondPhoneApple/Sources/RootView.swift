@@ -78,7 +78,7 @@ struct RootView: View {
                         } else {
                             Button("Beyond ID") {
                                 auth.signIn { token in
-                                    await store.refresh(token: token)
+                                    Task { await store.refresh(token: token) }
                                 }
                             }
                             .buttonStyle(.borderedProminent)
@@ -289,13 +289,13 @@ struct RootView: View {
                 }
 
                 Section("Your Virtual Lines") {
-                    ForEach(store.numbers) { num in
+                    ForEach(store.numbers) { (num: VirtualPhoneNumber) in
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 Text(num.formatted_number)
                                     .font(.headline)
                                 Spacer()
-                                Text("EXT \(num.extension)")
+                                Text("EXT \(num.ext)")
                                     .font(.caption.bold())
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)

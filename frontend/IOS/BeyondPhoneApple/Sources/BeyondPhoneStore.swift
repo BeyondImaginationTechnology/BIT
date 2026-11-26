@@ -5,11 +5,18 @@ struct VirtualPhoneNumber: Identifiable, Codable, Equatable {
     let e164_number: String
     let formatted_number: String
     let area_code: String
-    let extension: String
+    let ext: String
     let label: String
     let line_type: String
     let is_primary: Bool
     let gateway_display: String
+
+    // Map JSON key "extension" → ext
+    enum CodingKeys: String, CodingKey {
+        case id, e164_number, formatted_number, area_code
+        case ext = "extension"
+        case label, line_type, is_primary, gateway_display
+    }
 }
 
 struct EsimProfile: Identifiable, Codable, Equatable {
@@ -209,12 +216,12 @@ final class BeyondPhoneStore: ObservableObject {
         }
     }
 
-    func provisionNumber(areaCode: String, label: String, extension: String, token: String?) async {
+    func provisionNumber(areaCode: String, label: String, ext: String, token: String?) async {
         let payload: [String: Any] = [
             "action": "create_number",
             "area_code": areaCode,
             "label": label,
-            "extension": `extension`
+            "extension": ext
         ]
         _ = await postVoice(payload, token: token)
         await refresh(token: token)
@@ -255,7 +262,7 @@ final class BeyondPhoneStore: ObservableObject {
                 e164_number: "+12505556952",
                 formatted_number: "+1 (250) 555-6952",
                 area_code: "250",
-                extension: "6952",
+                ext: "6952",
                 label: "Primary BC Line",
                 line_type: "standard",
                 is_primary: true,
