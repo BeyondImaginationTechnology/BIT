@@ -7,6 +7,7 @@ struct BITFlavour: Identifiable, Codable, Equatable {
     let description: String
 
     static let allReleased: [BITFlavour] = [
+        BITFlavour(id: "Mobile", icon: "📱", tagline: "Touch · Android", description: "Native Mobile Linux (Wayland + Phosh) with integrated Waydroid & Google Play Store."),
         BITFlavour(id: "Home", icon: "⌂", tagline: "Personal desktop", description: "A comfortable personal desktop for everyday life, browsing, and productivity."),
         BITFlavour(id: "Core", icon: "◎", tagline: "Base workstation", description: "Clean, minimal BIT OS base workstation engineered for low-overhead reliability."),
         BITFlavour(id: "Creator", icon: "✦", tagline: "Media & design", description: "Studio environment with Blender, Krita, GIMP, and Kdenlive preconfigured."),

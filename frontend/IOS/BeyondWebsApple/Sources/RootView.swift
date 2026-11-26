@@ -167,7 +167,7 @@ struct RootView: View {
             Label("Sign in with Beyond ID", systemImage: "person.crop.circle.badge.checkmark")
                 .font(.headline)
                 .foregroundStyle(.white)
-            Text("Connect your Beyond ID to provision your own isolated BIT OS VPS session in any of the 7 released flavours.")
+            Text("Connect your Beyond ID to provision your own isolated BIT OS VPS session in any of the 8 released flavours.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Button {
@@ -308,7 +308,7 @@ struct RootView: View {
                     }
                 }
             } else {
-                Text("No VPS request saved yet. Choose one of the 7 BIT OS flavours and save your configuration to begin.")
+                Text("No VPS request saved yet. Choose one of the 8 BIT OS flavours and save your configuration to begin.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Button {

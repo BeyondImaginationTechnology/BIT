@@ -203,85 +203,141 @@ install_switcher_service() {
   fi
   chmod +x /opt/bitos/setup-gcp-mobile-waydroid.sh 2>/dev/null || true
 
-  cat >/opt/bitos/switcher.py <<'PYEOF'
+  cat >/opt/flavour-service.py <<'PYEOF'
 #!/usr/bin/env python3
 import http.server
 import json
 import os
 import subprocess
+import time
 import urllib.parse
 
 PORT = 6081
+ISO_DIR = "/opt/bit-os-isos"
+KERNEL_DIR = "/opt/bit-os-kernels"
+QEMU_LOG = "/var/log/bitos-qemu.log"
+OVMF_CODE = "/usr/share/OVMF/OVMF_CODE_4M.fd"
+OVMF_VARS_TMP = "/tmp/home-novnc-vars.fd"
+OVMF_VARS_SRC = "/usr/share/OVMF/OVMF_VARS_4M.fd"
+
+FLAVOUR_MAP = {
+    "home": "bitHomeos.iso",
+    "gaming": "bitGamingos.iso",
+    "creator": "bitCreatoros.iso",
+    "academy": "bitAcademyos.iso",
+    "cyber": "bitCyberos.iso",
+    "core": "bitCoreos.iso",
+    "sentinel": "bitSentinelos.iso",
+}
+
+def port_5900_listening():
+    try:
+        return ":5900 " in subprocess.check_output(["ss", "-ltn"]).decode()
+    except Exception:
+        return False
+
+def get_running_flavour():
+    try:
+        if subprocess.call(["pgrep", "-x", "wayvnc"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0:
+            return "mobile"
+    except Exception:
+        pass
+    try:
+        out = subprocess.check_output(["pgrep", "-a", "-f", "qemu-system-x86_64"]).decode()
+        for f in ["gaming", "creator", "academy", "cyber", "core", "sentinel", "home"]:
+            if f"-name BIT OS {f.capitalize()}" in out or f"bit{f.capitalize()}os.iso" in out or f"bzImage-{f}" in out:
+                return f
+    except Exception:
+        pass
+    return ""
+
+def launch_flavour(flavour):
+    flavour_key = flavour.lower()
+    current = get_running_flavour()
+    if flavour_key == "mobile":
+        if current == "mobile" and port_5900_listening():
+            return {"status": "already_running", "flavour": "mobile"}
+        subprocess.call(["pkill", "-f", "qemu-system-x86_64"])
+        time.sleep(0.5)
+        subprocess.call(["systemctl", "start", "bitos-mobile.service"])
+        for _ in range(20):
+            if port_5900_listening():
+                break
+            time.sleep(0.5)
+        return {"status": "started", "flavour": "mobile"}
+
+    iso_file = FLAVOUR_MAP.get(flavour_key, "bitHomeos.iso")
+    iso_path = os.path.join(ISO_DIR, iso_file)
+    if not os.path.exists(iso_path):
+        iso_path = os.path.join(ISO_DIR, "bitHomeos.iso")
+    if current == flavour_key and port_5900_listening():
+        return {"status": "already_running", "flavour": flavour_key, "iso": iso_path}
+
+    subprocess.call(["systemctl", "stop", "bitos-mobile.service"])
+    subprocess.call(["pkill", "-9", "-x", "wayvnc"])
+    subprocess.call(["pkill", "-9", "-x", "phoc"])
+    subprocess.call(["pkill", "-f", "qemu-system-x86_64"])
+    time.sleep(1.0)
+    if os.path.exists("/tmp/home-novnc-monitor.sock"):
+        try:
+            os.remove("/tmp/home-novnc-monitor.sock")
+        except Exception:
+            pass
+
+    kernel_path = os.path.join(KERNEL_DIR, f"bzImage-{flavour_key}")
+    if os.path.exists(kernel_path):
+        cmd = [
+            "qemu-system-x86_64", "-name", f"BIT OS {flavour.capitalize()}",
+            "-machine", "q35,accel=kvm", "-cpu", "host", "-smp", "6", "-m", "12288",
+            "-kernel", kernel_path, "-append", "root=/dev/sr0 rootwait quiet loglevel=0 vt.global_cursor_default=0",
+            "-cdrom", iso_path, "-audiodev", "none,id=snd0", "-device", "intel-hda",
+            "-device", "hda-duplex,audiodev=snd0", "-device", "virtio-vga,xres=1280,yres=800",
+            "-display", "none", "-vnc", "127.0.0.1:0,lossy=on", "-netdev", "user,id=n0",
+            "-device", "virtio-net-pci,netdev=n0", "-device", "qemu-xhci",
+            "-device", "usb-tablet", "-device", "usb-kbd",
+            "-monitor", "unix:/tmp/home-novnc-monitor.sock,server,nowait"
+        ]
+    else:
+        subprocess.call(["cp", "-f", OVMF_VARS_SRC, OVMF_VARS_TMP])
+        cmd = [
+            "qemu-system-x86_64", "-name", f"BIT OS {flavour.capitalize()}",
+            "-machine", "q35,accel=kvm", "-cpu", "host", "-smp", "6", "-m", "12288",
+            "-drive", f"if=pflash,format=raw,readonly=on,file={OVMF_CODE}",
+            "-drive", f"if=pflash,format=raw,file={OVMF_VARS_TMP}", "-boot", "order=d",
+            "-cdrom", iso_path, "-audiodev", "none,id=snd0", "-device", "intel-hda",
+            "-device", "hda-duplex,audiodev=snd0", "-device", "virtio-vga,xres=1280,yres=800",
+            "-display", "none", "-vnc", "127.0.0.1:0,lossy=on", "-netdev", "user,id=n0",
+            "-device", "virtio-net-pci,netdev=n0", "-device", "qemu-xhci",
+            "-device", "usb-tablet", "-device", "usb-kbd",
+            "-monitor", "unix:/tmp/home-novnc-monitor.sock,server,nowait"
+        ]
+    with open(QEMU_LOG, "w") as log_file:
+        subprocess.Popen(cmd, stdout=log_file, stderr=subprocess.STDOUT)
+    for _ in range(15):
+        if port_5900_listening():
+            break
+        time.sleep(0.2)
+    return {"status": "started", "flavour": flavour_key, "iso": iso_path, "direct_boot": os.path.exists(kernel_path)}
+
+class ReusableServer(http.server.ThreadingHTTPServer):
+    allow_reuse_address = True
 
 class FlavourSwitchHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == '/switch':
-            params = urllib.parse.parse_qs(parsed.query)
-            flavour = params.get('flavour', ['Home'])[0]
-            print(f"[Switcher] Received switch request for flavour: {flavour}")
-
-            if flavour.lower() == 'mobile':
-                # Switch to Mobile (Phosh + WayVNC + Waydroid)
-                subprocess.Popen(['bash', '/opt/bitos/setup-gcp-mobile-waydroid.sh', 'start'])
-            else:
-                # Switch back to QEMU desktop
-                subprocess.run(['pkill', '-9', '-x', 'wayvnc'], check=False)
-                subprocess.run(['pkill', '-9', '-x', 'phoc'], check=False)
-                try:
-                    subprocess.run(['waydroid', 'session', 'stop'], check=False)
-                except Exception:
-                    pass
-
-                # Find candidate image or ISO
-                img_name = f"bit-os-{flavour.lower()}-0.2-installer.img"
-                iso_name = f"bit{flavour}os.iso"
-                search_dirs = [
-                    '/home/goldenghostog/Beyond_OS/beyond-os-desktop/core/out/output/images',
-                    '/home/goldenghostog/Beyond_OS/beyond-os-desktop/home/out/output/images',
-                    '/home/goldenghostog/Beyond_OS/beyond-os-desktop',
-                    '/var/lib/bitos/images',
-                    '/mnt/bitos-efi'
-                ]
-                target_file = None
-                for d in search_dirs:
-                    for f in [img_name, f"bit-os-{flavour.lower()}-0.1-installer.img", iso_name]:
-                        p = os.path.join(d, f)
-                        if os.path.isfile(p):
-                            target_file = p
-                            break
-                    if target_file:
-                        break
-
-                accel = 'kvm' if os.access('/dev/kvm', os.R_OK | os.W_OK) else 'tcg'
-                qemu_cmd = [
-                    'qemu-system-x86_64',
-                    '-name', f'BIT OS {flavour}',
-                    '-machine', 'q35',
-                    '-accel', accel,
-                    '-m', '4096',
-                    '-smp', '4',
-                    '-device', 'virtio-vga,xres=1280,yres=800',
-                    '-device', 'qemu-xhci',
-                    '-device', 'usb-tablet',
-                    '-device', 'usb-kbd',
-                    '-display', 'none',
-                    '-vnc', '127.0.0.1:0',
-                    '-netdev', 'user,id=net0',
-                    '-device', 'virtio-net-pci,netdev=net0'
-                ]
-                if target_file:
-                    if target_file.endswith('.iso'):
-                        qemu_cmd.extend(['-cdrom', target_file, '-boot', 'd'])
-                    else:
-                        qemu_cmd.extend(['-drive', f"file={target_file},if=virtio,format=raw"])
-                
-                subprocess.Popen(qemu_cmd)
-
+        if parsed.path == '/health':
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.end_headers()
-            self.wfile.write(json.dumps({'status': 'ok', 'flavour': flavour}).encode('utf-8'))
+            self.wfile.write(json.dumps({'ok': True, 'current': get_running_flavour()}).encode('utf-8'))
+        elif parsed.path == '/switch':
+            params = urllib.parse.parse_qs(parsed.query)
+            flavour = params.get('flavour', ['Home'])[0]
+            res = launch_flavour(flavour)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(json.dumps(res).encode('utf-8'))
         else:
             self.send_response(404)
             self.end_headers()
@@ -290,23 +346,25 @@ class FlavourSwitchHandler(http.server.BaseHTTPRequestHandler):
         pass
 
 if __name__ == '__main__':
-    server = http.server.ThreadingHTTPServer(('0.0.0.0', PORT), FlavourSwitchHandler)
+    server = ReusableServer(('0.0.0.0', PORT), FlavourSwitchHandler)
     print(f"BIT OS Flavour Switcher running on 0.0.0.0:{PORT}")
     server.serve_forever()
 PYEOF
 
-  chmod +x /opt/bitos/switcher.py
+  chmod +x /opt/flavour-service.py
+  systemctl disable --now bitos-switcher.service 2>/dev/null || true
+  rm -f /etc/systemd/system/bitos-switcher.service
 
-  cat >/etc/systemd/system/bitos-switcher.service <<EOF
+  cat >/etc/systemd/system/bitos-flavour-switcher.service <<EOF
 [Unit]
 Description=BIT OS Port 6081 Flavour Switcher Daemon
 After=network.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 /opt/bitos/switcher.py
+ExecStart=/usr/bin/python3 /opt/flavour-service.py
 Restart=always
-RestartSec=3
+RestartSec=2
 User=root
 
 [Install]
@@ -314,8 +372,8 @@ WantedBy=multi-user.target
 EOF
 
   systemctl daemon-reload
-  systemctl enable --now bitos-switcher.service
-  echo "✅ bitos-switcher.service active on port ${SWITCHER_PORT}."
+  systemctl enable --now bitos-flavour-switcher.service
+  echo "✅ bitos-flavour-switcher.service active on port ${SWITCHER_PORT}."
 }
 
 certify_play_store() {
