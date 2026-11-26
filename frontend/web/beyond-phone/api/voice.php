@@ -119,7 +119,7 @@ try {
                 'formatted_number' => BEYOND_GATEWAY_DISPLAY,
                 'hyphen_number' => BEYOND_GATEWAY_HYPHEN,
                 'status' => 'active',
-                'architecture' => 'Telnyx Single-Number Gateway (+1-310-269-1195) + Internal WebRTC Switchboard',
+                'architecture' => 'Telnyx Single-Number Gateway (+1-236-482-0613) + Internal WebRTC Switchboard',
                 'voice_webhook_url' => 'https://beyondimagination.co.technology/beyond-phone/api/webhook-voice.php',
                 'sms_webhook_url' => 'https://beyondimagination.co.technology/beyond-messages/api/webhook-sms.php',
                 'concurrent_capacity' => 'Unlimited WebRTC Channels',
@@ -311,7 +311,7 @@ try {
             ]);
         }
 
-        // External number routed via Telnyx Single Shared Gateway Number (+1-310-269-1195)
+        // External number routed via Telnyx Single Shared Gateway Number (+1-236-482-0613)
         $toE164 = telecom_normalize_e164($rawTarget);
         if ($toE164 === '') {
             telecom_reply(400, ['error' => 'Invalid phone number or extension format.']);

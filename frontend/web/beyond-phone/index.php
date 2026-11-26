@@ -18,7 +18,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b132b">
-  <meta name="description" content="Beyond Phone — Cloud VoIP Softphone, 10-Digit E.164 Virtual Number Generator, Telnyx Gateway (+1-310-269-1195), and MegaEsim Data Plans.">
+  <meta name="description" content="Beyond Phone — Cloud VoIP Softphone, 10-Digit E.164 Virtual Number Generator, Telnyx Gateway (+1-236-482-0613), and MegaEsim Data Plans.">
   <title>Beyond Phone — VoIP Voice, Telnyx Switchboard &amp; MegaEsim Data</title>
   <link rel="stylesheet" href="assets/app.css?v=1.1.0">
 </head>
@@ -42,7 +42,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
     </nav>
 
     <div class="user-controls">
-      <span class="gateway-pill" id="gatewayStatusPill">Telnyx Gateway: +1-310-269-1195 · ACTIVE</span>
+      <span class="gateway-pill" id="gatewayStatusPill">Telnyx Gateway: +1-236-482-0613 · ACTIVE</span>
       <?php if ($signedIn): ?>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
       <?php else: ?>
@@ -57,7 +57,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       <span class="pulse-ring"></span>
       <div>
         <strong id="incomingCallerLabel">Incoming Call...</strong>
-        <small id="incomingRouteSub">Routed via Telnyx Gateway (+1-310-269-1195)</small>
+        <small id="incomingRouteSub">Routed via Telnyx Gateway (+1-236-482-0613)</small>
       </div>
     </div>
     <div class="incoming-actions">
@@ -83,7 +83,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       </div>
 
       <div class="dial-display-box">
-        <input type="text" id="dialInput" class="dial-input" placeholder="+1 (310) 269-1195 or EXT 0199" autocomplete="off">
+        <input type="text" id="dialInput" class="dial-input" placeholder="+1 (236) 482-0613 or EXT 0199" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
       <div class="dial-hint" id="dialHint">Dial any 10-digit E.164 number or 4-digit internal extension (try <code>0100</code> or <code>0199</code>).</div>
@@ -212,16 +212,16 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       <section id="gateway-panel" class="card">
         <div class="card-header">
           <div>
-            <span class="eyebrow">TELNYX SINGLE-NUMBER PSTN GATEWAY (+1-310-269-1195)</span>
+            <span class="eyebrow">TELNYX SINGLE-NUMBER PSTN GATEWAY (+1-236-482-0613)</span>
             <h2>Shared Telnyx Switchboard &amp; Call Queue</h2>
           </div>
-          <span class="gateway-tag">Telnyx Active · +1 (310) 269-1195</span>
+          <span class="gateway-tag">Telnyx Active · +1 (236) 482-0613</span>
         </div>
 
         <div class="gateway-architecture-strip">
           <div class="arch-node">
             <strong>Outside Caller</strong>
-            <small>Dials Telnyx +1 (310) 269-1195</small>
+            <small>Dials Telnyx +1 (236) 482-0613</small>
           </div>
           <div class="arch-arrow">➔</div>
           <div class="arch-node arch-highlight">
@@ -237,8 +237,8 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
 
         <div class="simulator-box">
           <div>
-            <h3>Test Incoming Telnyx Gateway Call (+1-310-269-1195)</h3>
-            <p>Simulate an outside mobile/landline caller dialing your Telnyx number <strong>+1-310-269-1195</strong> and routing into your WebRTC queue.</p>
+            <h3>Test Incoming Telnyx Gateway Call (+1-236-482-0613)</h3>
+            <p>Simulate an outside mobile/landline caller dialing your Telnyx number <strong>+1-236-482-0613</strong> and routing into your WebRTC queue.</p>
           </div>
           <div class="sim-controls">
             <input type="text" id="simExternalCaller" class="input-text" value="+1 (416) 555-8290" placeholder="Outside Caller E.164">
@@ -253,7 +253,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
 
         <div class="sub-header">
           <h3>Active Smart-Matching Telnyx Gateway Sessions</h3>
-          <small>Outside callers automatically pinned to your virtual number when they call or text +1-310-269-1195</small>
+          <small>Outside callers automatically pinned to your virtual number when they call or text +1-236-482-0613</small>
         </div>
         <div id="gatewaySessionsList" class="table-wrap"></div>
       </section>
