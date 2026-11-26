@@ -70,7 +70,7 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
         <span class="platform-tile-badge">iOS & iPad</span>
       </div>
       <strong>Apple</strong>
-      <span>iPhone · iPad · TestFlight</span>
+      <span>iPhone · iPad · App Store</span>
       <small class="platform-tile-count">10 apps</small>
     </a>
     <a href="#catalog-tools" data-platform-choice="Google" class="platform-tile" aria-label="Android applications">
@@ -96,11 +96,11 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
           <img src="<?=e(beyond_url('dailybreath/assets/icons/dailybreath-mark-v2.png'))?>" alt="DailyBreath logo" width="64" height="64">
         </div>
         <div class="spotlight-body">
-          <span class="spotlight-tag">Wellness & Mindfulness</span>
+          <span class="spotlight-tag">Live on iOS 2.4 · Wellness &amp; Mindfulness</span>
           <h3>DailyBreath</h3>
-          <p>Complete multilingual Bible, Tanakh, and Quran sacred reading with guided recovery, breathing tools, and private encrypted reflections.</p>
+          <p>Now live on the Apple App Store (v2.4)! Complete multilingual Bible, Tanakh, and Quran sacred reading with Daily Breath TV, guided breathing, and private local reflections.</p>
           <div class="spotlight-meta">
-            <span class="spotlight-platform">Web · iOS · Android</span>
+            <span class="spotlight-platform">App Store · Web · Android</span>
             <a class="spotlight-action" href="<?=e(beyond_url('dailybreath/'))?>">Open DailyBreath →</a>
           </div>
         </div>

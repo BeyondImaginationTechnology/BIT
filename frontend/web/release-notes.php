@@ -47,7 +47,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
 // Release cards use explicit status labels instead of the app catalog's inferred availability.
 function whats_new_card(string $title, string $copy, string $href, string $action, string $status): string {
-    return '<article class="release-card"><span class="release-status">'.e($status).'</span><h3>'.e($title).'</h3><p>'.e($copy).'</p><a href="'.e(beyond_url($href)).'">'.e($action).'<span aria-hidden="true"> →</span></a></article>';
+    $isExternal = (bool)preg_match('#^https?://#i', $href);
+    $resolvedHref = $isExternal ? $href : beyond_url($href);
+    $attrs = $isExternal ? ' target="_blank" rel="noopener"' : '';
+    return '<article class="release-card"><span class="release-status">'.e($status).'</span><h3>'.e($title).'</h3><p>'.e($copy).'</p><a href="'.e($resolvedHref).'"'.$attrs.'>'.e($action).'<span aria-hidden="true"> →</span></a></article>';
 }
 ?>
 <!doctype html>
@@ -57,19 +60,19 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050817">
-  <title>What’s New · November 1, 2026 Monthly Dispatch · Beyond Imagination Technology</title>
-  <meta name="description" content="What’s New November 1, 2026 Monthly Dispatch (Vol. 1, Issue 1). Discover Jaguar Workspace desktop v1.0.0, Winter dynamic theme & particles, Beyond Health iOS & Android, Beyond Tattoo 100 drops, Global News Ch 19, and 7 Cloud OS VM flavors.">
+  <title>What’s New · Daily Breath iOS 2.4 on App Store &amp; November 2026 Dispatch · Beyond Imagination Technology</title>
+  <meta name="description" content="Daily Breath 2.4 is officially approved and live on the Apple App Store for iPhone and iPad! Plus explore the November 2026 Dispatch: Jaguar Workspace v1.0.0, Winter dynamic theme, Beyond Health, 100 tattoo stencils, and 7 Cloud OS VM flavors.">
   <link rel="canonical" href="https://beyondimagination.co.technology/release-notes.php">
   <meta property="og:site_name" content="Beyond Imagination Technology">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="What’s New · November 1, 2026 Monthly Dispatch · Beyond Imagination Technology">
-  <meta property="og:description" content="What’s New November 1, 2026 Monthly Dispatch (Vol. 1, Issue 1). Discover Jaguar Workspace desktop v1.0.0, Winter dynamic theme & particles, Beyond Health iOS & Android, Beyond Tattoo 100 drops, Global News Ch 19, and 7 Cloud OS VM flavors.">
+  <meta property="og:title" content="What’s New · Daily Breath iOS 2.4 on App Store &amp; November 2026 Dispatch · Beyond Imagination Technology">
+  <meta property="og:description" content="Daily Breath 2.4 is officially approved and live on the Apple App Store for iPhone and iPad! Plus explore Jaguar Workspace v1.0.0, Winter dynamic theme, Beyond Health, 100 tattoo stencils, and 7 Cloud OS VM flavors.">
   <meta property="og:url" content="https://beyondimagination.co.technology/release-notes.php">
   <meta property="og:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@beyondimaginationtech">
-  <meta name="twitter:title" content="What’s New · November 1, 2026 Monthly Dispatch · Beyond Imagination Technology">
-  <meta name="twitter:description" content="What’s New November 1, 2026 Monthly Dispatch (Vol. 1, Issue 1). Discover Jaguar Workspace desktop v1.0.0, Winter dynamic theme & particles, Beyond Health iOS & Android, Beyond Tattoo 100 drops, Global News Ch 19, and 7 Cloud OS VM flavors.">
+  <meta name="twitter:title" content="What’s New · Daily Breath iOS 2.4 on App Store &amp; November 2026 Dispatch · Beyond Imagination Technology">
+  <meta name="twitter:description" content="Daily Breath 2.4 is officially approved and live on the Apple App Store for iPhone and iPad! Plus explore Jaguar Workspace v1.0.0, Winter dynamic theme, Beyond Health, 100 tattoo stencils, and 7 Cloud OS VM flavors.">
   <meta name="twitter:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
   <link rel="manifest" href="<?=e(beyond_url('manifest.webmanifest'))?>">
   <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
@@ -80,20 +83,20 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <section class="bos-hero whats-new-hero">
     <div class="newsletter-announcement-pill">
       <span class="pill-dot"></span>
-      <span>Published · Volume 1, Issue 1 · November 1, 2026 Dispatch</span>
+      <span>Updated November 26, 2026 · Daily Breath 2.4 Approved on the Apple App Store</span>
     </div>
-    <h1>What’s New: The November 1 Monthly Dispatch.</h1>
-    <p>Welcome to our inaugural monthly dispatch! On the 1st of every month, What’s New curates everything shipped across the Beyond Imagination Technology ecosystem into one unified release: Jaguar Workspace desktop apps, cross-platform health tracking, 100 tattoo stencil drops, Winter dynamic theme particles, 24/7 Global News on Beyond TV, and 7 independent BIT OS cloud VM flavors.</p>
+    <h1>What’s New: Daily Breath 2.4 Live on iOS &amp; November Releases.</h1>
+    <p>Big milestone across the Beyond Imagination ecosystem: <strong>Daily Breath 2.4</strong> is officially approved and live on the Apple App Store for iPhone and iPad! Read the full v2.4 release breakdown below alongside our November 2026 platform dispatch featuring Jaguar Workspace desktop v1.0.0, Beyond Phone SMS telecom, cross-platform health tracking, 100 tattoo stencil drops, 24/7 Global News on Beyond TV, and 7 independent BIT OS cloud VM flavors.</p>
     
     <div class="newsletter-meta-grid">
       <div class="newsletter-meta-item">
-        <span class="meta-label">CADENCE</span>
-        <strong>1st of Every Month</strong>
-        <small>Monthly regular rhythm</small>
+        <span class="meta-label">LATEST MILESTONE</span>
+        <strong>November 26, 2026</strong>
+        <small>Daily Breath iOS 2.4 · App Store</small>
       </div>
       <div class="newsletter-meta-item">
-        <span class="meta-label">CURRENT ISSUE</span>
-        <strong>November 1, 2026</strong>
+        <span class="meta-label">MONTHLY ISSUE</span>
+        <strong>November 2026</strong>
         <small>Vol. 1, Issue 1 · Live Now</small>
       </div>
       <div class="newsletter-meta-item">
@@ -103,15 +106,62 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
       </div>
       <div class="newsletter-meta-item">
         <span class="meta-label">DELIVERY</span>
-        <strong>Web Hub & Direct Email</strong>
+        <strong>Web Hub &amp; Direct Email</strong>
         <small>Read online or in your inbox</small>
       </div>
     </div>
 
     <div class="bos-actions">
-      <a class="bos-btn" href="#nov1-edition">Read Nov 1 Dispatch</a>
+      <a class="bos-btn" href="https://apps.apple.com/app/id6796850352" target="_blank" rel="noopener">Get Daily Breath 2.4 on App Store</a>
+      <a class="bos-btn secondary" href="#dailybreath-ios-24">Read v2.4 Release Notes</a>
+      <a class="bos-btn secondary" href="#nov1-edition">Nov 1 Dispatch</a>
       <a class="bos-btn secondary" href="#newsletter-signup">Subscribe for Dec 1</a>
-      <a class="bos-btn secondary" href="#archive-bit3">Browse BIT 3.0 Archive</a>
+    </div>
+  </section>
+
+  <!-- November 26 Milestone: Daily Breath 2.4 on iOS & iPadOS -->
+  <section class="bos-section" id="dailybreath-ios-24">
+    <span class="bos-kicker">App Store Milestone · Published November 26, 2026</span>
+    <h2>Daily Breath 2.4 Approved &amp; Live on the Apple App Store.</h2>
+    <p>Daily Breath 2.4 (App Store ID <code>6796850352</code>) has passed Apple App Review and is now officially available for iPhone and iPad. Built natively in Swift and SwiftUI as an offline-first interfaith wellness and recovery sanctuary, version 2.4 unites three strictly isolated sacred-text libraries, adaptive Daily Breath TV streaming, somatic breath pacing, and hardened Sign in with Apple single sign-on.</p>
+
+    <div class="progress-grid">
+      <article class="progress-card complete">
+        <span>LIVE ON APP STORE</span>
+        <h3>iPhone, iPad, Widgets &amp; App Clip</h3>
+        <p>Universal iOS and iPadOS 2.4 release featuring adaptive Split View navigation on iPad, Home and Lock Screen daily reading widgets, and instant App Clip preview support.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>OFFLINE SCRIPTURE</span>
+        <h3>3 Isolated Sacred Readers</h3>
+        <p>Complete offline World English Bible (English, Louis Segond French, Reina-Valera Spanish), RTL Hebrew Tanakh/Torah with Jewish canonical book names, and RTL Uthmani Quran with Pickthall meaning.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>TV &amp; PODCAST</span>
+        <h3>Daily Breath TV &amp; Studio RSS</h3>
+        <p>Tradition-matched Christian, Jewish, and Muslim video blocks synced to Pacific Time schedules, backed by multi-tier VM fallback and a verified 1400×1400 YouTube Podcasts RSS audio feed.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>SOMATIC WELLNESS</span>
+        <h3>Breath Pacing &amp; Local Journal</h3>
+        <p>Customizable inhale/hold/exhale visual sphere and haptic rhythms for nervous system regulation, paired with a 100% private on-device reflection journal, mood tags, and recovery challenges.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>AUTH &amp; PRIVACY</span>
+        <h3>Hardened Sign in with Apple</h3>
+        <p>Zero login required for reading, breathing, or journaling. Optional Sign in with Apple and Beyond ID sync now uses stateless HMAC handoff tokens resilient to iPadOS 27 Safari ITP cookie blocking, plus optional encrypted iCloud sync.</p>
+      </article>
+      <article class="progress-card active">
+        <span>LATE-NOV ECOSYSTEM</span>
+        <h3>Beyond Phone SMS &amp; Academy CI</h3>
+        <p>Activated British Columbia Telnyx number (+1-236-482-0613) for native SMS messaging in Beyond Phone iOS alongside automated Codemagic TestFlight pipelines for Beyond Phone and Beyond Academy.</p>
+      </article>
+    </div>
+
+    <div class="bos-grid" style="margin-top:20px;">
+      <?=whats_new_card('Daily Breath 2.4 on the App Store','Download the official iPhone and iPad release featuring offline Bible, Tanakh, and Quran libraries, somatic breathwork, Daily Breath TV, and optional Beyond ID sync.','https://apps.apple.com/app/id6796850352','View on Apple App Store','OFFICIAL IOS & IPADOS RELEASE')?>
+      <?=whats_new_card('Daily Breath Web Sanctuary','Open the companion installable web experience with instant tradition switching, studio audio narrations, guide chat with Chris, Dovi & Moe, and daily rhythm tracking.','dailybreath/','Open Daily Breath Web','COMPANION WEB APP')?>
+      <?=whats_new_card('Daily Breath: Verse of the Day Podcast','Subscribe to the verified RSS podcast feed delivering daily studio MP3 scripture narrations directly to YouTube Podcasts and podcast players.','dailybreath/podcast/rss.xml','Open Podcast RSS Feed','AUDIO & YOUTUBE PODCASTS')?>
     </div>
   </section>
 
@@ -371,7 +421,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     <div class="bos-grid">
       <?=whats_new_card('DailyBreath Web','Daily readings, reflection, breathing practices, recovery challenges, and faith journeys come together in the installable web app.','dailybreath/','Open DailyBreath','WEB')?>
       <?=whats_new_card('DailyBreath guided video workflow','A new 9:16 Remotion practice turns JSON-configured breathing cues into a dated MP4, with the existing Daily Studio daily cron and a latest-video manifest. Production Node.js dependencies and cron setup are still required before daily videos are generated.','dailybreath/','Explore DailyBreath','AUTOMATION · SETUP REQUIRED')?>
-      <?=whats_new_card('DailyBreath for iOS 2.3','Multilingual Bible, Tanakh, and Quran reading; faith and recovery journeys; guide chat; and private journaling. Bundled readings work offline. Approved narration streams online.','beyond-apps/','Explore Beyond Apps','IOS BUILD UPDATE')?>
+      <?=whats_new_card('DailyBreath for iOS 2.4','Approved and live on the Apple App Store for iPhone and iPad with multilingual Bible, Tanakh, and Quran offline libraries, Daily Breath TV, somatic breathwork, and private journaling.','https://apps.apple.com/app/id6796850352','Download on App Store','LIVE ON APP STORE')?>
       <?=whats_new_card('Beyond Tattoo 1.2','Browse released stencil drops, preview the available artwork, and download the files included with each drop. The native companion adds healing milestones and nearby Canadian studios.','beyond-tattoo/','Explore Beyond Tattoo','WEB + NATIVE UPDATE')?>
     </div>
   </section>
