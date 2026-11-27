@@ -15,6 +15,7 @@ $adminNavGroups = [
     ],
     'Operations' => [
         ['analytics.php', 'Visitor Analytics', 'analytics'],
+        ['telecom.php', 'Telecom Switchboard', 'voice'],
         ['logs.php', 'Audit Logs', 'logs'],
         ['system.php', 'System Health', 'health'],
         ['deployments.php', 'Deployments', 'deploy'],

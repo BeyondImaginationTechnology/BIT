@@ -12,6 +12,10 @@ const BEYOND_GATEWAY_HYPHEN = '+1-604-258-6909';
 const BEYOND_TOLLFREE_E164 = '+18337770504';
 const BEYOND_TOLLFREE_DISPLAY = '+1 (833) 777-0504';
 const BEYOND_TOLLFREE_HYPHEN = '+1-833-777-0504';
+const BEYOND_PERSONAL_MAIN_E164 = '+12364820613';
+const BEYOND_PERSONAL_MAIN_DISPLAY = '+1 (236) 482-0613';
+const BEYOND_CAN_EAST_PENDING_E164 = '+16133047810';
+const BEYOND_CAN_EAST_PENDING_DISPLAY = '+1 (613) 304-7810';
 const BEYOND_MEGAESIM_DEFAULT_KEY = 'mx_test_ee19495100b43fef35a7c07e4206a1046faa22d9';
 const BEYOND_TELNYX_DEFAULT_KEY = 'KEY01A217F0395AD2C116B3E1020C50195A_ZBCt8a7am6czHAYZ7S43PO';
 const BEYOND_TELNYX_DEFAULT_CONNECTION_ID = '3101708124050949959';
@@ -42,6 +46,24 @@ function telecom_megaesim_key(): string
     return $configured !== '' ? $configured : BEYOND_MEGAESIM_DEFAULT_KEY;
 }
 
+function telecom_is_admin(): bool
+{
+    if (empty($_SESSION['user_id'])) {
+        return false;
+    }
+    $role = strtolower(trim((string)($_SESSION['role'] ?? '')));
+    if (in_array($role, ['admin', 'super_admin'], true)) {
+        return true;
+    }
+    $email = strtolower(trim((string)($_SESSION['email'] ?? '')));
+    return in_array($email, [
+        'rosiergreg@gmail.com',
+        'admin@beyondimagination.co.technology',
+        'greg@beyondimagination.co.technology',
+        'support@beyondimagination.co.technology',
+    ], true);
+}
+
 function telecom_reply(int $status, array $body): never
 {
     http_response_code($status);
@@ -55,19 +77,18 @@ function telecom_reply(int $status, array $body): never
 function telecom_area_codes(): array
 {
     return [
-        ['code' => '604', 'region' => 'Vancouver Head Office · CAN West Server (Active)', 'country' => 'CA'],
-        ['code' => '236', 'region' => 'British Columbia · CAN West Server, CA', 'country' => 'CA'],
+        ['code' => '833', 'region' => 'Customer Service Toll-Free · US & Canada (Active)', 'country' => 'US'],
+        ['code' => '604', 'region' => 'Vancouver Gateway · CAN/US West (Active)', 'country' => 'CA'],
+        ['code' => '236', 'region' => 'British Columbia Direct · CAN/US West (Active)', 'country' => 'CA'],
+        ['code' => '613', 'region' => 'Ottawa / CAN/US East (+1 613-304-7810 Pending Port)', 'country' => 'CA'],
         ['code' => '778', 'region' => 'Metro Vancouver & BC · CAN West, CA', 'country' => 'CA'],
         ['code' => '250', 'region' => 'Victoria & BC Interior · CAN West, CA', 'country' => 'CA'],
-        ['code' => '613', 'region' => 'Ottawa / Canada East (Planned Hub), CA', 'country' => 'CA'],
         ['code' => '416', 'region' => 'Toronto Metro / Canada East, ON, CA', 'country' => 'CA'],
         ['code' => '514', 'region' => 'Montreal / Canada East, QC, CA', 'country' => 'CA'],
         ['code' => '403', 'region' => 'Calgary / CAN West, AB, CA', 'country' => 'CA'],
-        ['code' => '833', 'region' => 'North America Toll-Free · Beyond Toll-Free Gateway (Active)', 'country' => 'US'],
-        ['code' => '800', 'region' => 'North America Toll-Free (Legacy Carrier Pool)', 'country' => 'US'],
-        ['code' => '310', 'region' => 'Los Angeles / US West (Planned Hub), CA', 'country' => 'US'],
+        ['code' => '310', 'region' => 'Los Angeles / US West, CA', 'country' => 'US'],
         ['code' => '415', 'region' => 'San Francisco / US West, CA', 'country' => 'US'],
-        ['code' => '212', 'region' => 'New York City / US East (Planned Hub), NY', 'country' => 'US'],
+        ['code' => '212', 'region' => 'New York City / US East, NY', 'country' => 'US'],
         ['code' => '305', 'region' => 'Miami / US East, FL', 'country' => 'US'],
     ];
 }
@@ -316,11 +337,20 @@ function telecom_seed_system_lines(PDO $pdo): void
     $systemLines = [
         [
             'user_id' => 0,
+            'e164' => '+18337770504',
+            'formatted' => '+1 (833) 777-0504',
+            'area_code' => '833',
+            'extension' => '0504',
+            'label' => 'Beyond Customer Service (Toll-Free)',
+            'line_type' => 'system',
+        ],
+        [
+            'user_id' => 0,
             'e164' => '+16042586909',
             'formatted' => '+1 (604) 258-6909',
             'area_code' => '604',
             'extension' => '6909',
-            'label' => 'Beyond Head Office (Vancouver, BC)',
+            'label' => 'Beyond Vancouver Gateway (CAN/US West)',
             'line_type' => 'system',
         ],
         [
@@ -329,34 +359,16 @@ function telecom_seed_system_lines(PDO $pdo): void
             'formatted' => '+1 (236) 482-0613',
             'area_code' => '236',
             'extension' => '0613',
-            'label' => 'Beyond BC Direct Line',
+            'label' => 'Personal Main Line (BC Direct)',
             'line_type' => 'system',
         ],
         [
             'user_id' => 0,
-            'e164' => '+18337770504',
-            'formatted' => '+1 (833) 777-0504',
-            'area_code' => '833',
-            'extension' => '0504',
-            'label' => 'Beyond Toll-Free Gateway (US & Canada)',
-            'line_type' => 'system',
-        ],
-        [
-            'user_id' => 0,
-            'e164' => '+16135550100',
-            'formatted' => '+1 (613) 555-0100',
+            'e164' => '+16133047810',
+            'formatted' => '+1 (613) 304-7810',
             'area_code' => '613',
-            'extension' => '0100',
-            'label' => 'Beyond Switchboard Operator (IVR Bot)',
-            'line_type' => 'system',
-        ],
-        [
-            'user_id' => 0,
-            'e164' => '+16135550199',
-            'formatted' => '+1 (613) 555-0199',
-            'area_code' => '613',
-            'extension' => '0199',
-            'label' => 'Beyond Echo Audio & SMS Test Line',
+            'extension' => '7810',
+            'label' => 'CAN/US East Gateway (Pending Port)',
             'line_type' => 'system',
         ],
     ];
@@ -618,54 +630,108 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
 
     $userExt = !empty($rows) && !empty($rows[0]['extension']) ? (string)$rows[0]['extension'] : '6909';
     $realRows = [];
-    $hasHeadOffice = false;
+    $seenE164 = [];
 
     foreach ($rows as $row) {
         $e164 = (string)$row['e164_number'];
         if (preg_match('/^\+1\d{3}555\d{4}$/', $e164)) {
             continue;
         }
-        if ($e164 === BEYOND_HEAD_OFFICE_E164) {
-            $hasHeadOffice = true;
-        }
+        $seenE164[$e164] = true;
         $realRows[] = $row;
     }
 
-    $hasRealCarrierLine = !empty($realRows);
-    $result = [];
-
-    if (!$hasHeadOffice) {
-        $result[] = [
+    $isAdmin = telecom_is_admin();
+    $carrierGateways = [
+        [
             'id' => 900001,
-            'user_id' => $userId,
             'e164_number' => BEYOND_HEAD_OFFICE_E164,
             'formatted_number' => BEYOND_HEAD_OFFICE_DISPLAY,
             'area_code' => '604',
             'extension' => $userExt,
-            'label' => 'Beyond Vancouver Gateway (CAN West)',
+            'label' => 'Beyond Vancouver Gateway (CAN/US West)',
             'line_type' => 'carrier',
-            'is_primary' => !$hasRealCarrierLine,
-            'ivr_greeting' => 'Welcome to Beyond Phone on Beyond Vancouver Gateway (CAN West) ' . BEYOND_HEAD_OFFICE_DISPLAY . '.',
+            'port_status' => 'active',
+            'is_primary' => empty($realRows),
+        ],
+        [
+            'id' => 900002,
+            'e164_number' => BEYOND_TOLLFREE_E164,
+            'formatted_number' => BEYOND_TOLLFREE_DISPLAY,
+            'area_code' => '833',
+            'extension' => '0504',
+            'label' => 'Beyond Customer Service (Toll-Free)',
+            'line_type' => 'toll_free',
+            'port_status' => 'active',
+            'is_primary' => false,
+        ],
+    ];
+
+    if ($isAdmin) {
+        $carrierGateways[] = [
+            'id' => 900003,
+            'e164_number' => BEYOND_PERSONAL_MAIN_E164,
+            'formatted_number' => BEYOND_PERSONAL_MAIN_DISPLAY,
+            'area_code' => '236',
+            'extension' => '0613',
+            'label' => 'Personal Main Line (BC Direct)',
+            'line_type' => 'direct',
+            'port_status' => 'active',
+            'is_primary' => false,
+        ];
+    }
+
+    $carrierGateways[] = [
+        'id' => 900004,
+        'e164_number' => BEYOND_CAN_EAST_PENDING_E164,
+        'formatted_number' => BEYOND_CAN_EAST_PENDING_DISPLAY,
+        'area_code' => '613',
+        'extension' => '7810',
+        'label' => 'CAN/US East Gateway (Pending Port)',
+        'line_type' => 'pending_port',
+        'port_status' => 'pending_port',
+        'is_primary' => false,
+    ];
+
+    $result = [];
+    foreach ($carrierGateways as $gw) {
+        if (isset($seenE164[$gw['e164_number']])) {
+            continue;
+        }
+        $result[] = [
+            'id' => $gw['id'],
+            'user_id' => $userId,
+            'e164_number' => $gw['e164_number'],
+            'formatted_number' => $gw['formatted_number'],
+            'area_code' => $gw['area_code'],
+            'extension' => $gw['extension'],
+            'label' => $gw['label'],
+            'line_type' => $gw['line_type'],
+            'port_status' => $gw['port_status'],
+            'is_primary' => $gw['is_primary'],
+            'ivr_greeting' => 'Welcome to Beyond Phone on ' . $gw['formatted_number'] . '.',
             'forward_mode' => 'webrtc_queue',
             'status' => 'active',
             'gateway_number' => BEYOND_GATEWAY_E164,
             'gateway_display' => BEYOND_GATEWAY_DISPLAY,
-            'gateway_dial_string' => BEYOND_GATEWAY_DISPLAY . ' ,, ' . $userExt,
+            'gateway_dial_string' => $gw['formatted_number'] . ' ,, ' . $gw['extension'],
             'created_at' => gmdate('Y-m-d H:i:s'),
         ];
     }
 
     foreach ($realRows as $row) {
         $ext = (string)$row['extension'];
+        $e164 = (string)$row['e164_number'];
         $result[] = [
             'id' => (int)$row['id'],
             'user_id' => (int)$row['user_id'],
-            'e164_number' => (string)$row['e164_number'],
+            'e164_number' => $e164,
             'formatted_number' => (string)$row['formatted_number'],
             'area_code' => (string)$row['area_code'],
             'extension' => $ext,
             'label' => (string)$row['label'],
             'line_type' => (string)$row['line_type'],
+            'port_status' => ($e164 === BEYOND_CAN_EAST_PENDING_E164) ? 'pending_port' : 'active',
             'is_primary' => (int)$row['is_primary'] === 1,
             'ivr_greeting' => (string)$row['ivr_greeting'],
             'forward_mode' => (string)$row['forward_mode'],
@@ -974,12 +1040,16 @@ function telecom_user_esims(PDO $pdo, int $userId, array $userNumbers = []): arr
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     if (empty($rows)) {
-        $defaultLinked = $userNumbers[0]['e164_number'] ?? '+16135550100';
+        $defaultLinked = $userNumbers[0]['e164_number'] ?? BEYOND_HEAD_OFFICE_E164;
         return [telecom_megaesim_provision($pdo, $userId, 'mx_ca_us_5gb_30d', $defaultLinked)];
     }
 
     $list = [];
     foreach ($rows as $r) {
+        $linkedRaw = (string)$r['linked_number'];
+        if (preg_match('/^\+1\d{3}555\d{4}$/', $linkedRaw)) {
+            $linkedRaw = BEYOND_HEAD_OFFICE_E164;
+        }
         $list[] = [
             'id' => (int)$r['id'],
             'order_id' => (string)$r['order_id'],
@@ -991,8 +1061,8 @@ function telecom_user_esims(PDO $pdo, int $userId, array $userNumbers = []): arr
             'validity_days' => (int)$r['validity_days'],
             'iccid' => (string)$r['iccid'],
             'lpa_code' => (string)$r['lpa_code'],
-            'linked_number' => (string)$r['linked_number'],
-            'linked_formatted' => $r['linked_number'] !== '' ? telecom_format_display((string)$r['linked_number']) : 'Unassigned',
+            'linked_number' => $linkedRaw,
+            'linked_formatted' => $linkedRaw !== '' ? telecom_format_display($linkedRaw) : 'Unassigned',
             'status' => (string)$r['status'],
             'mode' => (string)$r['mode'],
             'created_at' => (string)$r['created_at'],

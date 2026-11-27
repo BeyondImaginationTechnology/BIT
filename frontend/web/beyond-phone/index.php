@@ -9,6 +9,17 @@ $userName = trim((string)($_SESSION['name'] ?? ''));
 if ($userName === '') {
     $userName = strstr((string)($_SESSION['email'] ?? 'Operator'), '@', true) ?: 'Operator';
 }
+$adminRole = strtolower(trim((string)($_SESSION['role'] ?? '')));
+$adminEmail = strtolower(trim((string)($_SESSION['email'] ?? '')));
+$isAdmin = $signedIn && (
+    in_array($adminRole, ['admin', 'super_admin'], true) ||
+    in_array($adminEmail, [
+        'rosiergreg@gmail.com',
+        'admin@beyondimagination.co.technology',
+        'greg@beyondimagination.co.technology',
+        'support@beyondimagination.co.technology',
+    ], true)
+);
 $loginUrl = '/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode('/beyond-phone/');
 $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES, 'UTF-8');
 ?>
@@ -18,9 +29,9 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b132b">
-  <meta name="description" content="Beyond Phone — Beyond Vancouver Gateway (+1-604-258-6909, CAN West Server), Cloud VoIP Softphone, and MegaEsim Data Plans.">
-  <title>Beyond Phone — Beyond Vancouver Gateway (CAN West) &amp; VoIP</title>
-  <link rel="stylesheet" href="assets/app.css?v=1.1.0">
+  <meta name="description" content="Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell Phones, and Repair &amp; Unlock.">
+  <title>Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell, Repair &amp; Unlock</title>
+  <link rel="stylesheet" href="assets/app.css?v=1.2.0">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>">
   <header class="topbar wrap">
@@ -28,21 +39,24 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       <span class="brand-icon">📞</span>
       <span class="brand-text">
         <strong>BEYOND <b>PHONE</b></strong>
-        <small>BEYOND VANCOUVER GATEWAY · CAN WEST SERVER</small>
+        <small>TOLL-FREE +1 (833) 777-0504 · CAN/US WEST +1 (604) 258-6909</small>
       </span>
     </a>
 
-    <nav class="primary-nav" aria-label="Beyond Telecom Navigation">
-      <a href="#dialer-panel" class="active">Softphone</a>
-      <a href="#numbers-panel">Generated Numbers</a>
-      <a href="#esim-panel">MegaEsim Data Plans</a>
-      <a href="#gateway-panel">CAN West Gateway</a>
-      <a href="#history-panel">Call Log</a>
-      <a href="/beyond-messages/" class="companion-link" title="Open Separate SMS App">💬 Beyond Messages (SMS App) ↗</a>
+    <nav class="primary-nav" aria-label="Beyond Phone Navigation">
+      <a href="#dialer-panel" class="active">Dialer</a>
+      <a href="/beyond-messages/" class="companion-link" title="Open Text &amp; SMS Inbox">Text/SMS</a>
+      <a href="#numbers-panel">Numbers</a>
+      <a href="#plans-esim-panel">Plans &amp; eSIM</a>
+      <a href="#buy-sell-panel">Buy/Sell</a>
+      <a href="#repair-unlock-panel">Repair &amp; Unlock</a>
+      <?php if ($isAdmin): ?>
+        <a href="/beyond-id/admin/telecom.php" class="admin-nav-link" title="Beyond Admin Switchboard &amp; Call History">⚙ Admin</a>
+      <?php endif; ?>
     </nav>
 
     <div class="user-controls">
-      <span class="gateway-pill" id="gatewayStatusPill">CAN West Server: +1 (604) 258-6909 · ACTIVE</span>
+      <span class="gateway-pill" id="gatewayStatusPill">Toll-Free +1 (833) 777-0504 · ACTIVE</span>
       <?php if ($signedIn): ?>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
       <?php else: ?>
@@ -51,13 +65,22 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
     </div>
   </header>
 
+  <?php if ($isAdmin): ?>
+    <div class="wrap">
+      <div class="admin-switchboard-bar">
+        <span><strong>Administrator Console:</strong> Gateway Switchboard, IVR Simulator, and Call History telemetry live inside Beyond Admin.</span>
+        <a href="/beyond-id/admin/telecom.php" class="btn btn-outline btn-sm">Open Switchboard &amp; Call History ↗</a>
+      </div>
+    </div>
+  <?php endif; ?>
+
   <!-- Incoming Call Alert Bar -->
   <div id="incomingCallBanner" class="incoming-banner hidden" role="alert">
     <div class="incoming-info">
       <span class="pulse-ring"></span>
       <div>
         <strong id="incomingCallerLabel">Incoming Call...</strong>
-        <small id="incomingRouteSub">Routed via Beyond Vancouver Gateway (+1-604-258-6909 · CAN West)</small>
+        <small id="incomingRouteSub">Routed via Beyond Carrier Gateway (+1-604-258-6909 · CAN/US West)</small>
       </div>
     </div>
     <div class="incoming-actions">
@@ -67,34 +90,34 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   </div>
 
   <main class="wrap main-grid">
-    <!-- Left Column: WebRTC Softphone & Dialer -->
+    <!-- Left Column: Dialer & Keypad -->
     <section id="dialer-panel" class="card softphone-card" aria-label="WebRTC Softphone Dialer">
       <div class="card-header">
         <div>
-          <span class="eyebrow">CAN WEST SERVER · +1 (604) 258-6909</span>
-          <h2>Softphone &amp; Keypad</h2>
+          <span class="eyebrow">LIVE WEBRTC · TOLL-FREE &amp; CAN/US TRUNKS</span>
+          <h2>Dialer &amp; Keypad</h2>
         </div>
         <span id="callStateBadge" class="status-badge status-ready">READY</span>
       </div>
 
       <div class="caller-id-selector">
-        <label for="outboundLineSelect">Outbound Caller ID &amp; Extension</label>
+        <label for="outboundLineSelect">Outbound Caller ID</label>
         <select id="outboundLineSelect" class="input-select"></select>
       </div>
 
       <div class="dial-display-box">
-        <input type="text" id="dialInput" class="dial-input" placeholder="+1 (604) 258-6909 or EXT 0199" autocomplete="off">
+        <input type="text" id="dialInput" class="dial-input" placeholder="+1 (833) 777-0504 or 10-digit number" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
-      <div class="dial-hint" id="dialHint">Dial any 10-digit E.164 number or 4-digit internal extension (try <code>0100</code> or <code>0199</code>).</div>
+      <div class="dial-hint" id="dialHint">Dial any 10-digit US/Canada number or 4-digit extension, or open <a href="/beyond-messages/" style="color:#38bdf8">Text/SMS</a>.</div>
 
       <!-- Active Call HUD -->
       <div id="activeCallHud" class="active-call-hud hidden">
         <div class="hud-top">
-          <span id="hudRoutingBadge" class="route-tag">INTERNAL WEBRTC</span>
+          <span id="hudRoutingBadge" class="route-tag">LIVE WEBRTC</span>
           <span id="hudTimer" class="hud-timer">00:00</span>
         </div>
-        <div id="hudRemoteNumber" class="hud-remote">+1 (613) 555-0199</div>
+        <div id="hudRemoteNumber" class="hud-remote">+1 (833) 777-0504</div>
         <div id="hudNotes" class="hud-notes">HD WebRTC Voice Stream Active</div>
         <div class="audio-visualizer" id="audioVisualizer" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -128,33 +151,36 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       </div>
 
       <div class="quick-test-lines">
-        <span>Quick Test Dial:</span>
-        <button type="button" class="chip-btn" data-quick-dial="0100">Switchboard IVR (0100)</button>
-        <button type="button" class="chip-btn" data-quick-dial="0199">Echo Audio Test (0199)</button>
+        <span>Quick Actions:</span>
+        <a class="chip-btn" href="/beyond-messages/" style="text-decoration:none">💬 Text/SMS</a>
+        <button type="button" class="chip-btn" data-quick-dial="+18337770504">Support (+1 833-777-0504)</button>
       </div>
     </section>
 
-    <!-- Right Column: Number Provisioning, MegaEsim Data Plans, Telnyx Switchboard, Call History -->
+    <!-- Right Column: Numbers, Plans & eSIM, Buy/Sell, Repair & Unlock -->
     <div class="workspace-col">
-      <!-- Generated 10-Digit E.164 Numbers & Extensions -->
+      <!-- 1. Numbers (Get Number + Port-In) -->
       <section id="numbers-panel" class="card">
         <div class="card-header">
           <div>
-            <span class="eyebrow">PROGRAMMATIC DID ORCHESTRATION</span>
-            <h2>Your Generated 10-Digit Numbers &amp; Gateway Extensions</h2>
+            <span class="eyebrow">GET A NUMBER · PORT YOUR NUMBER</span>
+            <h2>Phone Numbers &amp; Regional Trunks</h2>
           </div>
-          <button type="button" id="btnToggleProvisionForm" class="btn btn-primary btn-sm">+ Generate New Number</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="btnTogglePortForm" class="btn btn-outline btn-sm">⇄ Port Number</button>
+            <button type="button" id="btnToggleProvisionForm" class="btn btn-primary btn-sm">+ Get Number</button>
+          </div>
         </div>
 
         <form id="provisionNumberForm" class="provision-form hidden">
           <div class="form-row">
             <div class="form-group">
-              <label for="provAreaCode">Area Code (E.164 Region)</label>
+              <label for="provAreaCode">Area Code (US / Canada / Toll-Free)</label>
               <select id="provAreaCode" class="input-select"></select>
             </div>
             <div class="form-group">
               <label for="provLabel">Line Label</label>
-              <input type="text" id="provLabel" class="input-text" placeholder="e.g. Sales Desk, Disposable Alias" value="Business Line">
+              <input type="text" id="provLabel" class="input-text" placeholder="e.g. Sales Desk, Support" value="Business Line">
             </div>
             <div class="form-group">
               <label for="provLineType">Line Type</label>
@@ -170,104 +196,238 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
             </div>
           </div>
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Provision 10-Digit Number + Extension</button>
+            <button type="submit" class="btn btn-primary">Provision Number + Extension</button>
             <button type="button" id="btnCancelProvision" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+
+        <form id="portNumberForm" class="provision-form hidden">
+          <div class="sub-header">
+            <h3>Keep Your Existing Number (Port-In)</h3>
+            <small>Transfer your Canadian or US mobile/landline number onto Beyond Phone without losing service.</small>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="portPhoneInput">Phone Number to Port</label>
+              <input type="text" id="portPhoneInput" class="input-text" placeholder="+1 (613) 304-7810">
+            </div>
+            <div class="form-group">
+              <label for="portCarrierInput">Current Carrier</label>
+              <input type="text" id="portCarrierInput" class="input-text" placeholder="e.g. Freedom, Rogers, Bell, Telus">
+            </div>
+            <div class="form-group">
+              <label for="portAccountInput">Carrier Account #</label>
+              <input type="text" id="portAccountInput" class="input-text" placeholder="Account number from bill">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-accent">Submit Port-In Request</button>
+            <button type="button" id="btnCancelPort" class="btn btn-outline">Cancel</button>
           </div>
         </form>
 
         <div id="numbersList" class="numbers-grid"></div>
       </section>
 
-      <!-- MegaEsim Mobile Data Plans & eSIM Provisioning -->
-      <section id="esim-panel" class="card">
+      <!-- 2. Plans & eSIM -->
+      <section id="plans-esim-panel" class="card">
         <div class="card-header">
           <div>
-            <span class="eyebrow">MEGAESIM RESELLER API · LABEL: BIT (SANDBOX ACTIVE)</span>
-            <h2>Mobile eSIM Data Plans for VoIP &amp; Roaming</h2>
+            <span class="eyebrow">5G / LTE WIRELESS DATA · INSTANT DIGITAL SIM</span>
+            <h2>Plans &amp; eSIM</h2>
           </div>
-          <button type="button" id="btnToggleEsimForm" class="btn btn-accent btn-sm">+ Activate eSIM Data Plan</button>
+          <button type="button" id="btnToggleEsimForm" class="btn btn-accent btn-sm">+ Activate eSIM Profile</button>
         </div>
+
+        <div id="dataPlansGrid" class="device-grid" style="margin-bottom:16px"></div>
 
         <form id="provisionEsimForm" class="provision-form hidden">
           <div class="form-row">
             <div class="form-group">
-              <label for="esimPlanSelect">Select MegaEsim Catalogue Plan</label>
+              <label for="esimPlanSelect">Select Data Plan</label>
               <select id="esimPlanSelect" class="input-select"></select>
             </div>
             <div class="form-group">
-              <label for="esimLinkedLine">Pair with Generated Phone Number</label>
+              <label for="esimLinkedLine">Pair with Beyond Phone Line</label>
               <select id="esimLinkedLine" class="input-select"></select>
             </div>
           </div>
           <div class="form-actions">
-            <button type="submit" class="btn btn-accent">Issue eSIM Profile (ICCID + LPA)</button>
+            <button type="submit" class="btn btn-accent">Generate eSIM Profile (ICCID + LPA)</button>
             <button type="button" id="btnCancelEsim" class="btn btn-outline">Cancel</button>
           </div>
         </form>
 
+        <div class="sub-header">
+          <h3>Your eSIM Profiles</h3>
+          <small>Sandbox preview profiles (live carrier eSIM activation coming soon).</small>
+        </div>
         <div id="esimsList" class="numbers-grid"></div>
       </section>
 
-      <!-- Beyond Vancouver Gateway (CAN West Server) Switchboard & Live Call Queue -->
-      <section id="gateway-panel" class="card">
+      <!-- 3. Buy / Sell Phone -->
+      <section id="buy-sell-panel" class="card">
         <div class="card-header">
           <div>
-            <span class="eyebrow">CAN WEST SERVER · +1 (604) 258-6909 · ACTIVE</span>
-            <h2>Beyond Vancouver Gateway Switchboard</h2>
+            <span class="eyebrow">BEYOND MOBILE MARKETPLACE</span>
+            <h2>Buy / Sell Phone &amp; Trade-In</h2>
           </div>
-          <span class="gateway-tag">CAN West Active · +1 (604) 258-6909</span>
+          <a href="/market/" class="btn btn-outline btn-sm">Browse Beyond Market ↗</a>
         </div>
 
-        <div class="gateway-architecture-strip">
-          <div class="arch-node">
-            <strong>Outside Caller</strong>
-            <small>Dials CAN West +1 (604) 258-6909 or Toll-Free +1 (833) 777-0504</small>
-          </div>
-          <div class="arch-arrow">➔</div>
-          <div class="arch-node arch-highlight">
-            <strong>Beyond Vancouver Gateway</strong>
-            <small>CAN West Server · Toll-Free +1 (833) 777-0504 Active · Expansion: CAN East (613) · US West · US East</small>
-          </div>
-          <div class="arch-arrow">➔</div>
-          <div class="arch-node">
-            <strong>Your WebRTC Softphone</strong>
-            <small>Rings your 10-digit line &amp; EXT</small>
-          </div>
+        <div class="device-grid">
+          <article class="device-card">
+            <div class="device-head">
+              <strong>iPhone 16 Pro · Factory Unlocked</strong>
+              <span class="ext-pill">5G · Dual eSIM</span>
+            </div>
+            <p class="device-meta">256 GB · Unlocked for Canada, US &amp; Global eSIM roaming. Ready for Beyond Phone &amp; Messages.</p>
+            <div class="device-foot">
+              <strong class="device-price">$1,199 CAD</strong>
+              <button type="button" class="btn btn-primary btn-sm" data-buy-device="iPhone 16 Pro (256GB Unlocked)">Reserve</button>
+            </div>
+          </article>
+
+          <article class="device-card">
+            <div class="device-head">
+              <strong>Samsung Galaxy S25 · Unlocked</strong>
+              <span class="ext-pill">5G · eSIM + Nano</span>
+            </div>
+            <p class="device-meta">256 GB · North American unlocked 5G bands with dual-SIM standby.</p>
+            <div class="device-foot">
+              <strong class="device-price">$949 CAD</strong>
+              <button type="button" class="btn btn-primary btn-sm" data-buy-device="Samsung Galaxy S25 (256GB Unlocked)">Reserve</button>
+            </div>
+          </article>
+
+          <article class="device-card">
+            <div class="device-head">
+              <strong>Google Pixel 9 · Unlocked</strong>
+              <span class="ext-pill">5G · Clean OS</span>
+            </div>
+            <p class="device-meta">128 GB · Factory unlocked with native eSIM support for Canada &amp; US travel.</p>
+            <div class="device-foot">
+              <strong class="device-price">$779 CAD</strong>
+              <button type="button" class="btn btn-primary btn-sm" data-buy-device="Google Pixel 9 (128GB Unlocked)">Reserve</button>
+            </div>
+          </article>
         </div>
 
-        <div class="simulator-box">
-          <div>
-            <h3>Test Incoming Beyond Vancouver Gateway Call (+1-604-258-6909)</h3>
-            <p>Simulate an outside mobile/landline caller dialing your <strong>CAN West Server (+1-604-258-6909)</strong> and routing into your WebRTC queue.</p>
+        <form id="tradeInForm" class="provision-form" style="margin-top:16px;margin-bottom:0">
+          <div class="sub-header">
+            <h3>Sell or Trade In Your Phone</h3>
+            <small>Get an instant buyback estimate in CAD or Beyond Market credit.</small>
           </div>
-          <div class="sim-controls">
-            <input type="text" id="simExternalCaller" class="input-text" value="+1 (416) 555-8290" placeholder="Outside Caller E.164">
-            <select id="simRoutingType" class="input-select">
-              <option value="gateway_extension">Route by 4-Digit IVR Extension</option>
-              <option value="gateway_smart_match">Route by Smart Session Caller-ID Match</option>
-            </select>
-            <select id="simTargetExt" class="input-select"></select>
-            <button type="button" id="btnSimulateIncoming" class="btn btn-accent">⚡ Ring My Softphone Now</button>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tradeBrand">Device Model</label>
+              <select id="tradeBrand" class="input-select">
+                <option value="620">Apple iPhone (14 / 15 / 16 Series)</option>
+                <option value="480">Samsung Galaxy (S23 / S24 / S25)</option>
+                <option value="390">Google Pixel (8 / 9 Series)</option>
+                <option value="220">Other Unlocked 5G Smartphone</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tradeStorage">Storage</label>
+              <select id="tradeStorage" class="input-select">
+                <option value="1.0">128 GB</option>
+                <option value="1.15">256 GB</option>
+                <option value="1.3">512 GB / 1 TB</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tradeCondition">Condition</label>
+              <select id="tradeCondition" class="input-select">
+                <option value="1.0">Mint / Flawless</option>
+                <option value="0.82">Good (Light Wear)</option>
+                <option value="0.55">Fair (Cracked Glass / Wear)</option>
+              </select>
+            </div>
           </div>
-        </div>
-
-        <div class="sub-header">
-          <h3>Active Smart-Matching Beyond Gateway Sessions</h3>
-          <small>Outside callers automatically pinned to your virtual number when they call or text +1-604-258-6909</small>
-        </div>
-        <div id="gatewaySessionsList" class="table-wrap"></div>
+          <div class="form-actions" style="align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <div id="tradeInQuoteOutput" class="quote-result">Estimated Offer: <strong>$620 CAD</strong></div>
+            <button type="submit" class="btn btn-accent btn-sm">Lock In Buyback Quote</button>
+          </div>
+        </form>
       </section>
 
-      <!-- Call History & Directory -->
-      <section id="history-panel" class="card">
+      <!-- 4. Repair & Unlock -->
+      <section id="repair-unlock-panel" class="card">
         <div class="card-header">
           <div>
-            <span class="eyebrow">SWITCHBOARD TELEMETRY</span>
-            <h2>Call History &amp; Quick Actions</h2>
+            <span class="eyebrow">DEVICE CARE · CARRIER IMEI UNLOCK</span>
+            <h2>Repair &amp; Unlock</h2>
           </div>
-          <button type="button" id="btnRefreshVoice" class="btn btn-outline btn-sm">↻ Refresh</button>
+          <span class="ext-pill">Same-Day Repair · All CA/US Carriers</span>
         </div>
-        <div id="callHistoryList" class="table-wrap"></div>
+
+        <div class="device-grid" style="margin-bottom:16px">
+          <article class="device-card">
+            <div class="device-head">
+              <strong>Screen / OLED Replacement</strong>
+              <span class="ext-pill">From $119</span>
+            </div>
+            <p class="device-meta">OEM-grade OLED &amp; TrueTone glass replacement for iPhone, Galaxy, and Pixel devices with 90-day warranty.</p>
+            <div class="device-foot">
+              <small style="color:#94a3b8">Est. 45–60 mins</small>
+              <button type="button" class="btn btn-outline btn-sm" data-book-repair="Screen / OLED Replacement">Book Repair</button>
+            </div>
+          </article>
+
+          <article class="device-card">
+            <div class="device-head">
+              <strong>Battery &amp; Charging Port</strong>
+              <span class="ext-pill">From $69</span>
+            </div>
+            <p class="device-meta">High-cycle battery swaps, USB-C / Lightning port micro-soldering, and water-damage diagnostics.</p>
+            <div class="device-foot">
+              <small style="color:#94a3b8">Est. 30–45 mins</small>
+              <button type="button" class="btn btn-outline btn-sm" data-book-repair="Battery / Charging Port Repair">Book Repair</button>
+            </div>
+          </article>
+
+          <article class="device-card">
+            <div class="device-head">
+              <strong>Back Glass &amp; Camera Lens</strong>
+              <span class="ext-pill">From $89</span>
+            </div>
+            <p class="device-meta">Laser back-glass restoration, MagSafe coil replacement, and sapphire camera lens repairs.</p>
+            <div class="device-foot">
+              <small style="color:#94a3b8">Same-day service</small>
+              <button type="button" class="btn btn-outline btn-sm" data-book-repair="Back Glass / Camera Repair">Book Repair</button>
+            </div>
+          </article>
+        </div>
+
+        <form id="unlockCheckForm" class="provision-form" style="margin-bottom:0">
+          <div class="sub-header">
+            <h3>Carrier Phone Unlock &amp; BYOD IMEI Check</h3>
+            <small>Dial <code>*#06#</code> on your phone to get your 15-digit IMEI for permanent SIM/eSIM unlock &amp; compatibility check.</small>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="unlockImei">15-Digit Device IMEI</label>
+              <input type="text" id="unlockImei" class="input-text" placeholder="e.g. 353912108472915" maxlength="17" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="unlockCarrier">Original Carrier</label>
+              <select id="unlockCarrier" class="input-select">
+                <option value="Rogers / Fido (Canada)">Rogers / Fido (Canada)</option>
+                <option value="Bell / Virgin Plus (Canada)">Bell / Virgin Plus (Canada)</option>
+                <option value="Telus / Koodo (Canada)">Telus / Koodo (Canada)</option>
+                <option value="Freedom Mobile (Canada)">Freedom Mobile (Canada)</option>
+                <option value="AT&amp;T (United States)">AT&amp;T (United States)</option>
+                <option value="T-Mobile (United States)">T-Mobile (United States)</option>
+                <option value="Verizon (United States)">Verizon (United States)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions" style="align-items:center;gap:14px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-primary">🔓 Check IMEI &amp; Request Unlock</button>
+            <div id="unlockStatusResult" class="quote-result"></div>
+          </div>
+        </form>
       </section>
     </div>
   </main>
@@ -275,6 +435,6 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.2.1"></script>
+  <script src="assets/app.js?v=1.2.2"></script>
 </body>
 </html>

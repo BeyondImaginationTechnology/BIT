@@ -110,23 +110,29 @@ try {
         }
 
         $megaKey = telecom_megaesim_key();
+        $isAdmin = telecom_is_admin();
 
         telecom_reply(200, [
             'user' => $user,
+            'is_admin' => $isAdmin,
             'gateway' => [
-                'provider' => 'Beyond Vancouver Gateway (CAN West)',
-                'server_region' => 'CAN West',
+                'provider' => 'Beyond Carrier Switchboard',
+                'server_region' => 'CAN/US West & Toll-Free',
                 'e164_number' => BEYOND_GATEWAY_E164,
                 'formatted_number' => BEYOND_GATEWAY_DISPLAY,
                 'hyphen_number' => BEYOND_GATEWAY_HYPHEN,
+                'tollfree_e164' => BEYOND_TOLLFREE_E164,
+                'tollfree_formatted' => BEYOND_TOLLFREE_DISPLAY,
+                'can_east_pending_e164' => BEYOND_CAN_EAST_PENDING_E164,
+                'can_east_pending_formatted' => BEYOND_CAN_EAST_PENDING_DISPLAY,
                 'status' => 'active',
-                'architecture' => 'Beyond Vancouver Gateway +1 (604) 258-6909 · CAN West Server',
-                'upcoming_regions' => ['Toll-Free (1-800)', 'Canada East (613)', 'US West', 'US East'],
+                'architecture' => 'Beyond Gateway · Toll-Free +1 (833) 777-0504 · CAN/US West +1 (604) 258-6909 · CAN/US East +1 (613) 304-7810 (Pending Port)',
+                'upcoming_regions' => ['CAN/US East +1 (613) 304-7810 (Pending Port)', 'US West', 'US East'],
                 'voice_webhook_url' => 'https://beyondimagination.co.technology/beyond-phone/api/webhook-voice.php',
                 'sms_webhook_url' => 'https://beyondimagination.co.technology/beyond-messages/api/webhook-sms.php',
                 'concurrent_capacity' => 'Unlimited WebRTC Channels',
                 'routing_modes' => [
-                    'ivr_extension' => 'Outside caller dials Beyond Vancouver Gateway (CAN West) ' . BEYOND_GATEWAY_DISPLAY . ' and enters 4-digit extension',
+                    'ivr_extension' => 'Outside caller dials ' . BEYOND_TOLLFREE_DISPLAY . ' or ' . BEYOND_GATEWAY_DISPLAY . ' and enters 4-digit extension',
                     'smart_match' => 'Outside caller ID is matched to active session queue automatically',
                     'internal_webrtc' => 'Direct app-to-app 10-digit E.164 or 4-digit extension HD WebRTC audio',
                 ],
@@ -143,8 +149,8 @@ try {
             'esim_catalogue' => telecom_megaesim_catalogue(),
             'esims' => $esims,
             'active_calls' => $activeCalls,
-            'call_history' => $callHistory,
-            'gateway_sessions' => $sessions,
+            'call_history' => $isAdmin ? $callHistory : [],
+            'gateway_sessions' => $isAdmin ? $sessions : [],
             'contacts' => $contacts,
         ]);
     }
@@ -451,6 +457,9 @@ try {
     }
 
     if ($action === 'simulate_gateway_call') {
+        if (!telecom_is_admin()) {
+            telecom_reply(403, ['error' => 'Administrator access required for gateway switchboard simulation.']);
+        }
         $numbers = telecom_user_numbers($pdo, $userId, true);
         $externalCaller = telecom_normalize_e164((string)($input['external_caller'] ?? '+14165558290'));
         if ($externalCaller === '') {

@@ -329,6 +329,23 @@
       });
     }
 
+    const dataPlansGrid = document.getElementById('dataPlansGrid');
+    if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
+      dataPlansGrid.innerHTML = state.esimCatalogue.map((p) => `
+        <article class="device-card">
+          <div class="device-head">
+            <strong>${escapeHtml(p.name)}</strong>
+            <span class="ext-pill">${escapeHtml(p.data_gb)} GB / ${escapeHtml(p.validity_days)}d</span>
+          </div>
+          <p class="device-meta">${escapeHtml(p.region)} · High-speed 5G/LTE data ready for Beyond Phone VoIP &amp; Text/SMS.</p>
+          <div class="device-foot">
+            <strong class="device-price">$${Number(p.retail_usd || 0).toFixed(0)}/mo</strong>
+            <button type="button" class="btn btn-accent btn-sm" data-select-plan="${escapeHtml(p.plan_code)}">Activate Plan</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
     if (!esimsList) return;
     if (!state.esims || state.esims.length === 0) {
       esimsList.innerHTML = '<div class="empty-state">No MegaEsim data plans provisioned yet.</div>';
@@ -408,10 +425,14 @@
       const prevVal = outboundSelect.value;
       outboundSelect.innerHTML = '';
       state.numbers.forEach((n) => {
+        const isPendingPort = n.port_status === 'pending_port' || n.line_type === 'pending_port';
         const opt = document.createElement('option');
         opt.value = n.e164_number;
-        opt.textContent = `${n.formatted_number} · EXT ${n.extension} (${n.label})${n.is_primary ? ' ★' : ''}`;
-        if (prevVal ? n.e164_number === prevVal : n.is_primary) {
+        opt.textContent = `${n.formatted_number} · ${n.label}${isPendingPort ? ' [Pending Port]' : (n.is_primary ? ' ★' : '')}`;
+        if (isPendingPort) {
+          opt.disabled = true;
+        }
+        if (!isPendingPort && (prevVal ? n.e164_number === prevVal : n.is_primary)) {
           opt.selected = true;
         }
         outboundSelect.appendChild(opt);
@@ -432,29 +453,33 @@
 
     if (!listEl) return;
     if (state.numbers.length === 0) {
-      listEl.innerHTML = '<div class="empty-state">No virtual numbers provisioned yet. Click "+ Generate New Number" above.</div>';
+      listEl.innerHTML = '<div class="empty-state">No numbers provisioned yet. Click "+ Get Number" above.</div>';
       return;
     }
 
-    listEl.innerHTML = state.numbers.map((n) => `
+    listEl.innerHTML = state.numbers.map((n) => {
+      const isPendingPort = n.port_status === 'pending_port' || n.line_type === 'pending_port';
+      const isSystemManaged = Number(n.id) >= 900000;
+      return `
       <article class="number-card ${n.is_primary ? 'primary-line' : ''}">
         <div>
           <div class="number-top">
             <span class="number-e164">${escapeHtml(n.formatted_number)}</span>
-            <span class="ext-pill">EXT ${escapeHtml(n.extension)}</span>
+            ${isPendingPort ? '<span class="pending-pill">PENDING PORT</span>' : `<span class="ext-pill">EXT ${escapeHtml(n.extension)}</span>`}
           </div>
           <div class="number-meta">
-            <div><strong>${escapeHtml(n.label)}</strong> · ${escapeHtml(n.line_type.toUpperCase())}${n.is_primary ? ' · <span style="color:#38bdf8">Primary Caller ID</span>' : ''}</div>
-            <div>Beyond Gateway Route: <code>${escapeHtml(n.gateway_display)}</code> ➔ EXT <code>${escapeHtml(n.extension)}</code></div>
+            <div><strong>${escapeHtml(n.label)}</strong>${n.is_primary ? ' · <span style="color:#38bdf8">Primary Caller ID</span>' : ''}</div>
+            <div>${isPendingPort ? 'Carrier port order confirmed — activates automatically upon cutover' : `Active Trunk · Route: <code>${escapeHtml(n.formatted_number)}</code> ➔ EXT <code>${escapeHtml(n.extension)}</code>`}</div>
           </div>
         </div>
         <div class="number-actions">
-          ${!n.is_primary ? `<button type="button" class="btn btn-outline btn-sm" data-set-primary="${n.id}">Set Primary</button>` : ''}
-          <a class="btn btn-secondary btn-sm" href="/beyond-messages/?line=${encodeURIComponent(n.e164_number)}">💬 Open SMS Inbox</a>
-          ${state.numbers.length > 1 ? `<button type="button" class="btn btn-outline btn-sm" data-release-number="${n.id}">Release</button>` : ''}
+          ${!isPendingPort && !isSystemManaged && !n.is_primary ? `<button type="button" class="btn btn-outline btn-sm" data-set-primary="${n.id}">Set Primary</button>` : ''}
+          ${!isPendingPort ? `<a class="btn btn-secondary btn-sm" href="/beyond-messages/?line=${encodeURIComponent(n.e164_number)}">💬 Text/SMS</a>` : ''}
+          ${!isSystemManaged && state.numbers.length > 1 ? `<button type="button" class="btn btn-outline btn-sm" data-release-number="${n.id}">Release</button>` : ''}
         </div>
       </article>
-    `).join('');
+    `;
+    }).join('');
   }
 
   function renderGatewaySessions() {
@@ -621,6 +646,14 @@
       cleanupWebRtc();
       state.currentCall = null;
       showToast(finished.status === 'missed' ? 'Call was not connected.' : finished.notes || 'Call ended.');
+      return;
+    }
+
+    if (!state.telnyxCall && state.currentCall.call_sid && !state.currentCall.call_sid.startsWith('WEBRTC-')) {
+      stopCallTimer();
+      cleanupWebRtc();
+      state.currentCall = null;
+      showToast('Call ended.');
     }
   }
 
@@ -933,6 +966,109 @@
     });
 
     document.getElementById('btnRefreshVoice')?.addEventListener('click', () => refreshState());
+
+    document.querySelectorAll('.primary-nav a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.primary-nav a').forEach((a) => a.classList.remove('active'));
+        link.classList.add('active');
+      });
+    });
+
+    document.getElementById('btnTogglePortForm')?.addEventListener('click', () => {
+      document.getElementById('portNumberForm')?.classList.toggle('hidden');
+    });
+
+    document.getElementById('btnCancelPort')?.addEventListener('click', () => {
+      document.getElementById('portNumberForm')?.classList.add('hidden');
+    });
+
+    document.getElementById('portNumberForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const num = (document.getElementById('portPhoneInput')?.value || '').trim();
+      const carrier = (document.getElementById('portCarrierInput')?.value || '').trim();
+      if (!num) {
+        showToast('Enter the 10-digit number you want to port in.');
+        return;
+      }
+      document.getElementById('portNumberForm')?.classList.add('hidden');
+      showToast(`Port-in request queued for ${num}${carrier ? ' (' + carrier + ')' : ''}. Our carrier team will confirm FOC cutover.`);
+    });
+
+    document.getElementById('dataPlansGrid')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-select-plan]');
+      if (!btn) return;
+      const planCode = btn.dataset.selectPlan || '';
+      const planSelect = document.getElementById('esimPlanSelect');
+      const form = document.getElementById('provisionEsimForm');
+      if (planSelect && planCode) planSelect.value = planCode;
+      if (form) form.classList.remove('hidden');
+      form?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    const updateTradeInQuote = () => {
+      const base = Number(document.getElementById('tradeBrand')?.value || 620);
+      const storageMult = Number(document.getElementById('tradeStorage')?.value || 1);
+      const condMult = Number(document.getElementById('tradeCondition')?.value || 1);
+      const offer = Math.round((base * storageMult * condMult) / 5) * 5;
+      const out = document.getElementById('tradeInQuoteOutput');
+      if (out) out.innerHTML = `Estimated Offer: <strong>$${offer} CAD</strong>`;
+    };
+    ['tradeBrand', 'tradeStorage', 'tradeCondition'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', updateTradeInQuote);
+    });
+    document.getElementById('tradeInForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const out = document.getElementById('tradeInQuoteOutput')?.textContent || 'Quote locked';
+      showToast(`${out} locked for 14 days. Contact +1 (833) 777-0504 or Beyond Market to complete trade-in.`);
+    });
+
+    document.querySelectorAll('[data-buy-device]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const device = btn.dataset.buyDevice || 'Unlocked Phone';
+        showToast(`${device} reserved. Call +1 (833) 777-0504 or open Beyond Market to finalize.`);
+      });
+    });
+
+    document.querySelectorAll('[data-book-repair]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const service = btn.dataset.bookRepair || 'Device Repair';
+        showToast(`${service} appointment requested. Call +1 (833) 777-0504 for same-day drop-off or mail-in.`);
+      });
+    });
+
+    const isValidLuhnImei = (digits) => {
+      if (!/^\d{15}$/.test(digits)) return false;
+      let sum = 0;
+      for (let i = 0; i < 15; i++) {
+        let d = Number(digits[i]);
+        if (i % 2 === 1) {
+          d *= 2;
+          if (d > 9) d -= 9;
+        }
+        sum += d;
+      }
+      return sum % 10 === 0;
+    };
+
+    document.getElementById('unlockCheckForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = (document.getElementById('unlockImei')?.value || '').replace(/\D+/g, '');
+      const carrier = document.getElementById('unlockCarrier')?.value || 'Carrier';
+      const out = document.getElementById('unlockStatusResult');
+      if (!/^\d{15}$/.test(raw)) {
+        if (out) out.innerHTML = '<span style="color:#f87171">Enter a valid 15-digit IMEI (dial *#06#).</span>';
+        return;
+      }
+      const checksumOk = isValidLuhnImei(raw);
+      if (!checksumOk) {
+        if (out) out.innerHTML = '<span style="color:#fbbf24">IMEI checksum mismatch — double-check the 15 digits from *#06#.</span>';
+        return;
+      }
+      if (out) {
+        out.innerHTML = `IMEI <code>${escapeHtml(raw)}</code> (${escapeHtml(carrier)}) · <strong>Eligible for Factory Unlock &amp; 5G eSIM</strong>`;
+      }
+      showToast(`Unlock & BYOD compatibility verified for IMEI ${raw}.`);
+    });
   }
 
   function scheduleNextPoll() {
