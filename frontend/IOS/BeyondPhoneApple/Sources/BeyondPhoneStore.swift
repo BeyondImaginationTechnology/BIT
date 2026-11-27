@@ -205,10 +205,19 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         statusBanner = isSpeakerOn ? "Audio routed to Speaker" : "Audio routed to Earpiece"
     }
 
+    private func ensureMicrophonePermission() async -> Bool {
+        await withCheckedContinuation { continuation in
+            AVAudioSession.sharedInstance().requestRecordPermission { granted in
+                continuation.resume(returning: granted)
+            }
+        }
+    }
+
     private func configureAudioSession(speaker: Bool) {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .defaultToSpeaker])
         try? session.setActive(true)
+        telnyxClient?.enableAudioSession(audioSession: session)
         try? session.overrideOutputAudioPort(speaker ? .speaker : .none)
         if speaker {
             telnyxClient?.setSpeaker()
@@ -290,6 +299,8 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         switch status {
         case "active":
             guard current.status != "in_progress" else { return }
+            configureAudioSession(speaker: isSpeakerOn)
+            telnyxCall?.unmuteAudio()
             activeCall = CallRecord(
                 call_sid: current.call_sid,
                 from_number: current.from_number,
@@ -468,7 +479,9 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         callTimerTask = nil
         callElapsedSeconds = 0
         isMuted = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        let session = AVAudioSession.sharedInstance()
+        telnyxClient?.disableAudioSession(audioSession: session)
+        try? session.setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     func refresh(auth: BeyondPhoneAuth) async {
@@ -617,10 +630,14 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         isPlacingCall = true
         defer { isPlacingCall = false }
         stopCallTimerAndAudio()
-        configureAudioSession(speaker: isSpeakerOn)
+        guard await ensureMicrophonePermission() else {
+            statusBanner = "Microphone permission is required for voice calls. Enable it in iPhone Settings → Beyond Phone."
+            return
+        }
         statusBanner = "Connecting to Telnyx WebRTC..."
         do {
             try await ensureTelnyxReady(auth: auth)
+            configureAudioSession(speaker: isSpeakerOn)
             let payload: [String: Any] = [
                 "action": "start_call",
                 "transport": "webrtc_client",
@@ -660,6 +677,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                     userInfo: [NSLocalizedDescriptionKey: "Telnyx could not start the WebRTC call."]
                 )
             }
+            configureAudioSession(speaker: isSpeakerOn)
             statusBanner = "Calling \(decoded.to_formatted) through Telnyx WebRTC..."
             await refreshVoice(auth: auth)
         } catch {
