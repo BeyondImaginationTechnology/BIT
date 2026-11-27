@@ -100,7 +100,7 @@ final class BeyondPhoneStore: ObservableObject {
     @Published var incomingCall: CallRecord?
     @Published var smsThreads: [SmsThreadItem] = []
     @Published var smsMessages: [SmsMessageItem] = []
-    @Published var statusBanner: String = "Telnyx Gateway: +1 (236) 482-0613 · Ready"
+    @Published var statusBanner: String = "Beyond Gateway: +1 (604) 258-6909 · Ready"
     @Published var isLoading = false
     @Published var isMuted = false
     @Published var isSpeakerOn = true
@@ -314,17 +314,17 @@ final class BeyondPhoneStore: ObservableObject {
                 from_formatted: fromNumber,
                 to_number: toNumber,
                 to_formatted: toNumber,
-                gateway_extension: "0199",
-                routing_mode: "telnyx_gateway",
+                gateway_extension: "0100",
+                routing_mode: "beyond_gateway",
                 direction: "outbound",
                 status: "in_progress",
                 duration_seconds: 0,
-                bot_greeting: "Connecting call via Telnyx Gateway 2 3 6, 4 8 2, 0 6 1 3.",
-                notes: "Routed via Telnyx Gateway +1 (236) 482-0613",
+                bot_greeting: "Connecting call via Beyond Gateway +1 (604) 258-6909 to \(toNumber).",
+                notes: "Routed via Beyond Gateway +1 (604) 258-6909",
                 started_at: "Now"
             )
             activeCall = fallback
-            statusBanner = "Connected to \(toNumber) via Telnyx +1 (236) 482-0613"
+            statusBanner = "Placing call to \(toNumber) via Beyond Gateway +1 (604) 258-6909"
             speakPrompt(fallback.bot_greeting ?? "")
         }
     }
@@ -408,7 +408,7 @@ final class BeyondPhoneStore: ObservableObject {
             "body": body
         ]
         if let json = await authorizedData(url: smsEndpoint, method: "POST", payload: payload, auth: auth) {
-            statusBanner = (json["message"] as? String) ?? "SMS sent via Telnyx"
+            statusBanner = (json["message"] as? String) ?? "SMS sent via Beyond Gateway"
             await refreshSms(auth: auth)
             return json["thread_key"] as? String
         }

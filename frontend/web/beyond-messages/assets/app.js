@@ -68,7 +68,7 @@
     });
 
     if (simBody && state.numbers.length > 0 && simBody.value.includes('@7810')) {
-      simBody.value = `@${state.numbers[0].extension} Hey! Testing incoming Telnyx (+1-236-482-0613) SMS routing to my virtual inbox.`;
+      simBody.value = `@${state.numbers[0].extension} Hey! Testing incoming Beyond Gateway (+1-604-258-6909) SMS routing to my virtual inbox.`;
     }
   }
 
@@ -83,7 +83,7 @@
 
     const filtered = getFilteredThreads();
     if (filtered.length === 0) {
-      listEl.innerHTML = '<div class="empty-state">No SMS threads on this line yet. Start a conversation above or run the Telnyx SMS simulator below.</div>';
+      listEl.innerHTML = '<div class="empty-state">No SMS threads on this line yet. Start a conversation above or run the Beyond Gateway SMS simulator below.</div>';
       return;
     }
 
@@ -123,7 +123,7 @@
     const myLineDisplay = thread ? `${thread.my_line_formatted} (EXT ${thread.my_extension})` : (state.numbers[0]?.formatted_number || '');
 
     title.textContent = peerDisplay;
-    eyebrow.textContent = `LINE: ${myLineDisplay} · VIA TELNYX GATEWAY +1-236-482-0613`;
+    eyebrow.textContent = `LINE: ${myLineDisplay} · VIA BEYOND GATEWAY +1-604-258-6909`;
     if (callBtn) {
       callBtn.href = `/beyond-phone/?dial=${encodeURIComponent(peerRaw)}`;
     }

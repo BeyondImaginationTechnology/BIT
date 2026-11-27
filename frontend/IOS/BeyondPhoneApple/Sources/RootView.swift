@@ -679,7 +679,7 @@ struct RootView: View {
                     ContentUnavailableView(
                         "No Recent Calls",
                         systemImage: "clock.arrow.circlepath",
-                        description: Text("Your inbound and outbound WebRTC and Telnyx Gateway calls appear here.")
+                        description: Text("Your inbound and outbound WebRTC and Beyond Gateway calls appear here.")
                     )
                 } else {
                     List(store.callHistory) { (call: CallRecord) in

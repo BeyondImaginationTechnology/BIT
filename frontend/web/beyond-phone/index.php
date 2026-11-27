@@ -18,8 +18,8 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b132b">
-  <meta name="description" content="Beyond Phone — Cloud VoIP Softphone, 10-Digit E.164 Virtual Number Generator, Telnyx Gateway (+1-236-482-0613), and MegaEsim Data Plans.">
-  <title>Beyond Phone — VoIP Voice, Telnyx Switchboard &amp; MegaEsim Data</title>
+  <meta name="description" content="Beyond Phone — Cloud VoIP Softphone, 10-Digit E.164 Virtual Number Generator, Beyond Head Office Gateway (+1-604-258-6909), and MegaEsim Data Plans.">
+  <title>Beyond Phone — VoIP Voice, Beyond Gateway &amp; MegaEsim Data</title>
   <link rel="stylesheet" href="assets/app.css?v=1.1.0">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>">
@@ -28,7 +28,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       <span class="brand-icon">📞</span>
       <span class="brand-text">
         <strong>BEYOND <b>PHONE</b></strong>
-        <small>TELNYX VOIP &amp; MEGAESIM SAAS</small>
+        <small>BEYOND GATEWAY VOIP &amp; MEGAESIM</small>
       </span>
     </a>
 
@@ -36,13 +36,13 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       <a href="#dialer-panel" class="active">Softphone</a>
       <a href="#numbers-panel">Generated Numbers</a>
       <a href="#esim-panel">MegaEsim Data Plans</a>
-      <a href="#gateway-panel">Telnyx Gateway</a>
+      <a href="#gateway-panel">Beyond Gateway</a>
       <a href="#history-panel">Call Log</a>
       <a href="/beyond-messages/" class="companion-link" title="Open Separate SMS App">💬 Beyond Messages (SMS App) ↗</a>
     </nav>
 
     <div class="user-controls">
-      <span class="gateway-pill" id="gatewayStatusPill">Telnyx Gateway: +1-236-482-0613 · ACTIVE</span>
+      <span class="gateway-pill" id="gatewayStatusPill">Beyond Gateway: +1-604-258-6909 · ACTIVE</span>
       <?php if ($signedIn): ?>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
       <?php else: ?>
@@ -57,7 +57,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       <span class="pulse-ring"></span>
       <div>
         <strong id="incomingCallerLabel">Incoming Call...</strong>
-        <small id="incomingRouteSub">Routed via Telnyx Gateway (+1-236-482-0613)</small>
+        <small id="incomingRouteSub">Routed via Beyond Gateway (+1-604-258-6909)</small>
       </div>
     </div>
     <div class="incoming-actions">
@@ -237,8 +237,8 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
 
         <div class="simulator-box">
           <div>
-            <h3>Test Incoming Telnyx Gateway Call (+1-236-482-0613)</h3>
-            <p>Simulate an outside mobile/landline caller dialing your Telnyx number <strong>+1-236-482-0613</strong> and routing into your WebRTC queue.</p>
+            <h3>Test Incoming Beyond Gateway Call (+1-604-258-6909)</h3>
+            <p>Simulate an outside mobile/landline caller dialing your Vancouver Head Office line <strong>+1-604-258-6909</strong> and routing into your WebRTC queue.</p>
           </div>
           <div class="sim-controls">
             <input type="text" id="simExternalCaller" class="input-text" value="+1 (416) 555-8290" placeholder="Outside Caller E.164">
@@ -252,8 +252,8 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
         </div>
 
         <div class="sub-header">
-          <h3>Active Smart-Matching Telnyx Gateway Sessions</h3>
-          <small>Outside callers automatically pinned to your virtual number when they call or text +1-236-482-0613</small>
+          <h3>Active Smart-Matching Beyond Gateway Sessions</h3>
+          <small>Outside callers automatically pinned to your virtual number when they call or text +1-604-258-6909</small>
         </div>
         <div id="gatewaySessionsList" class="table-wrap"></div>
       </section>

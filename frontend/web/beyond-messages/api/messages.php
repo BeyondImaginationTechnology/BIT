@@ -196,10 +196,15 @@ try {
         );
 
         $messagingProfileId = trim((string)telecom_config('telnyx_messaging_profile_id', BEYOND_TELNYX_DEFAULT_MESSAGING_PROFILE_ID));
+        $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+16042586909';
+        $smsSender = $officeE164;
+        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+16042586909', '+12364820613'], true)) {
+            $smsSender = $selectedLine['e164_number'];
+        }
         telecom_telnyx_dispatch('messages', array_filter([
-            'from' => BEYOND_GATEWAY_E164,
+            'from' => $smsSender,
             'to' => $toE164,
-            'text' => "[EXT {$selectedLine['extension']}] " . $body,
+            'text' => $body,
             'messaging_profile_id' => $messagingProfileId !== '' ? $messagingProfileId : null,
         ]));
 

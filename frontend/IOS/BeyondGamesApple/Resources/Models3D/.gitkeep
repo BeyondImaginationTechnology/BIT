@@ -1,0 +1,1 @@
+Drop Tripo 3D + Blender exported .usdz or .scn models here (e.g. space-ship-hero.usdz, car-cyber-drift.usdz, skate-park-kit.usdz, chef-zak.usdz, hoop-street-goal.usdz, bit-atom-coin.usdz). SceneKitStageView automatically loads them if present, or falls back to procedural 3D meshes.

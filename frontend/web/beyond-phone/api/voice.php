@@ -303,7 +303,7 @@ try {
                     'is_bot_line' => $isSystemBot,
                     'bot_greeting' => $isSystemBot
                         ? ($ext === '0100'
-                            ? 'Welcome to the Beyond Phone Switchboard powered by Telnyx Gateway ' . BEYOND_GATEWAY_DISPLAY . '. Your virtual line ' . $selectedLine['formatted_number'] . ' (Extension ' . $selectedLine['extension'] . ') is active and ready to route calls.'
+                            ? 'Welcome to the Beyond Phone Switchboard on Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . '. Your virtual line ' . $selectedLine['formatted_number'] . ' (Extension ' . $selectedLine['extension'] . ') is active and ready to route calls.'
                             : 'Beyond Echo Audio Test Line connected. Microphone and WebRTC audio streams are operating normally.')
                         : (string)$matchedInternal['ivr_greeting'],
                     'notes' => $notes,
@@ -312,7 +312,7 @@ try {
             ]);
         }
 
-        // External number routed via Telnyx Single Shared Gateway Number (+1-236-482-0613)
+        // External number routed via Beyond Vancouver Head Office Gateway (+1-604-258-6909)
         $toE164 = telecom_normalize_e164($rawTarget);
         if ($toE164 === '') {
             telecom_reply(400, ['error' => 'Invalid phone number or extension format.']);
@@ -327,16 +327,22 @@ try {
             'voice'
         );
 
+        $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+16042586909';
+        $outboundCallerId = $officeE164;
+        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+16042586909', '+12364820613'], true)) {
+            $outboundCallerId = $selectedLine['e164_number'];
+        }
+
         $connectionId = trim((string)telecom_config('telnyx_connection_id', BEYOND_TELNYX_DEFAULT_CONNECTION_ID));
         if ($connectionId !== '') {
             telecom_telnyx_dispatch('calls', [
                 'connection_id' => $connectionId,
                 'to' => $toE164,
-                'from' => BEYOND_GATEWAY_E164,
+                'from' => $outboundCallerId,
             ]);
         }
 
-        $notes = 'Outbound via Telnyx Gateway ' . BEYOND_GATEWAY_DISPLAY . ' (Smart Session bound for EXT ' . $selectedLine['extension'] . ')';
+        $notes = 'Outbound via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' (Smart Session bound for EXT ' . $selectedLine['extension'] . ')';
         $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, sdp_offer, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_gateway', 'in_progress', 0, ?, ?, ?)");
         $ins->execute([
             $callSid,
@@ -362,7 +368,7 @@ try {
                 'status' => 'in_progress',
                 'duration_seconds' => 0,
                 'is_bot_line' => false,
-                'bot_greeting' => 'Routing outbound call through Telnyx trunk ' . BEYOND_GATEWAY_DISPLAY . ' with return session pinned to extension ' . $selectedLine['extension'] . '.',
+                'bot_greeting' => 'Connecting outbound call via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' to ' . telecom_format_display($toE164) . '.',
                 'notes' => $notes,
                 'started_at' => $now,
             ],

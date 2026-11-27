@@ -73,7 +73,7 @@ function voice_route_to_line(PDO $pdo, string $callControlId, string $from, arra
             $virtualE164,
             $ext,
             $routingMode,
-            'Telnyx ' . BEYOND_GATEWAY_DISPLAY . ' → EXT ' . $ext,
+            'Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' → EXT ' . $ext,
             gmdate('Y-m-d H:i:s'),
         ]);
     }
@@ -191,7 +191,7 @@ try {
         }
         telecom_reply(200, [
             'status' => 'gather_extension',
-            'provider' => 'Telnyx',
+            'provider' => 'Beyond Gateway',
             'gateway' => BEYOND_GATEWAY_DISPLAY,
             'prompt' => 'Welcome to Beyond Phone. Please enter the 4-digit extension of the line you are trying to reach.',
         ]);

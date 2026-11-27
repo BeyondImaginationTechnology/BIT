@@ -557,7 +557,7 @@ function telecom_seed_welcome_activity(PDO $pdo, int $userId, string $userE164, 
             $userE164,
             $ext,
             'internal_network',
-            "Welcome to Beyond Phone & Beyond Messages! Your generated 10-digit number is " . telecom_format_display($userE164) . " with Telnyx Gateway Extension #{$ext}. Outside callers can dial Telnyx Gateway " . BEYOND_GATEWAY_DISPLAY . " (+1-236-482-0613) and enter EXT {$ext}, or text '@{$ext} Hello' to reach this inbox.",
+            "Welcome to Beyond Phone & Beyond Messages! Your generated 10-digit number is " . telecom_format_display($userE164) . " with Beyond Gateway Extension #{$ext}. Outside callers can dial Beyond Gateway " . BEYOND_GATEWAY_DISPLAY . " and enter EXT {$ext}, or text to reach this inbox.",
             $now,
         ]);
 
@@ -581,15 +581,15 @@ function telecom_seed_welcome_activity(PDO $pdo, int $userId, string $userE164, 
             BEYOND_GATEWAY_E164,
             $userE164,
             $ext,
-            "Telnyx Gateway (+1-236-482-0613) line verification via EXT {$ext}",
+            "Beyond Gateway (" . BEYOND_GATEWAY_DISPLAY . ") line verification via EXT {$ext}",
             $now,
             $now,
         ]);
 
         $insContact = $pdo->prepare('INSERT INTO beyond_telecom_contacts (user_id, name, phone_number, extension, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)');
-        $insContact->execute([$userId, 'Beyond Switchboard Operator', '+16135550100', '0100', 'Automated IVR & Telnyx Gateway Queue Assistant', $now]);
+        $insContact->execute([$userId, 'Beyond Switchboard Operator', '+16135550100', '0100', 'Automated IVR & Beyond Gateway Assistant', $now]);
         $insContact->execute([$userId, 'Echo Audio & SMS Test Bot', '+16135550199', '0199', 'Instant WebRTC Voice & SMS Loopback Tester', $now]);
-        $insContact->execute([$userId, 'Telnyx Shared Trunk Gateway', BEYOND_GATEWAY_E164, $ext, 'Primary PSTN Inbound/Outbound Gateway (+1-236-482-0613)', $now]);
+        $insContact->execute([$userId, 'Beyond Gateway (Vancouver Head Office)', BEYOND_GATEWAY_E164, $ext, 'Primary PSTN Inbound/Outbound Gateway (' . BEYOND_GATEWAY_DISPLAY . ')', $now]);
     } catch (Throwable $e) {}
 }
 

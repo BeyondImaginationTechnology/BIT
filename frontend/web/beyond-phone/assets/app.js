@@ -311,7 +311,7 @@
           </div>
           <div class="number-meta">
             <div><strong>${escapeHtml(n.label)}</strong> · ${escapeHtml(n.line_type.toUpperCase())}${n.is_primary ? ' · <span style="color:#38bdf8">Primary Caller ID</span>' : ''}</div>
-            <div>Telnyx Gateway Route: <code>${escapeHtml(n.gateway_display)}</code> ➔ EXT <code>${escapeHtml(n.extension)}</code></div>
+            <div>Beyond Gateway Route: <code>${escapeHtml(n.gateway_display)}</code> ➔ EXT <code>${escapeHtml(n.extension)}</code></div>
           </div>
         </div>
         <div class="number-actions">
@@ -336,7 +336,7 @@
         <thead>
           <tr>
             <th>Outside Caller ID</th>
-            <th>Telnyx Gateway</th>
+            <th>Beyond Gateway</th>
             <th>Pinned Virtual Line</th>
             <th>Extension</th>
             <th>Channel</th>
@@ -416,7 +416,7 @@
     if (inboundRinging && (!state.currentCall || state.currentCall.status !== 'in_progress')) {
       incomingBanner.classList.remove('hidden');
       incomingCallerLabel.textContent = `Incoming Call from ${inboundRinging.from_formatted}`;
-      incomingRouteSub.textContent = `${inboundRinging.notes || 'Routed via Telnyx Gateway'} → ${inboundRinging.to_formatted} (EXT ${inboundRinging.gateway_extension})`;
+      incomingRouteSub.textContent = `${inboundRinging.notes || 'Routed via Beyond Gateway'} → ${inboundRinging.to_formatted} (EXT ${inboundRinging.gateway_extension})`;
       incomingBanner.dataset.callSid = inboundRinging.call_sid;
     } else {
       incomingBanner.classList.add('hidden');
@@ -597,7 +597,7 @@
         state.currentCall = incoming ? { ...incoming, status: 'in_progress' } : { call_sid: sid, status: 'in_progress' };
         startCallTimer();
         updateCallUi();
-        speakAutomatedPrompt('Telnyx Gateway WebRTC call connected. Outside caller is now on the line.');
+        speakAutomatedPrompt('Beyond Gateway WebRTC call connected. Outside caller is now on the line.');
         await refreshState();
       } catch (err) {
         showToast(err.message);
