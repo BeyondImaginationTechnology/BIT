@@ -327,7 +327,7 @@ try {
             'voice'
         );
 
-        $connectionId = trim((string)telecom_config('telnyx_connection_id', ''));
+        $connectionId = trim((string)telecom_config('telnyx_connection_id', BEYOND_TELNYX_DEFAULT_CONNECTION_ID));
         if ($connectionId !== '') {
             telecom_telnyx_dispatch('calls', [
                 'connection_id' => $connectionId,

@@ -195,7 +195,7 @@ try {
             'sms'
         );
 
-        $messagingProfileId = trim((string)telecom_config('telnyx_messaging_profile_id', ''));
+        $messagingProfileId = trim((string)telecom_config('telnyx_messaging_profile_id', BEYOND_TELNYX_DEFAULT_MESSAGING_PROFILE_ID));
         telecom_telnyx_dispatch('messages', array_filter([
             'from' => BEYOND_GATEWAY_E164,
             'to' => $toE164,

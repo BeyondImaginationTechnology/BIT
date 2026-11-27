@@ -149,7 +149,7 @@ start_session() {
   chown -R "${MOBILE_USER}:${MOBILE_USER}" "$RUNTIME_DIR"
   chmod 700 "$RUNTIME_DIR"
 
-  echo "[3/4] Starting headless Phosh mobile shell + WayVNC (${VNC_HOST}:${VNC_PORT}) + Waydroid..."
+  echo "[3/4] Starting headless Wayland mobile compositor + WayVNC (${VNC_HOST}:${VNC_PORT}) + Waydroid..."
   rm -f "${RUNTIME_DIR}/wayland-0" "${RUNTIME_DIR}/wayland-0.lock"
   su - "$MOBILE_USER" -c "
     export XDG_RUNTIME_DIR=${RUNTIME_DIR}
@@ -161,11 +161,9 @@ start_session() {
     export XDG_SESSION_TYPE=wayland
     export GDK_BACKEND=wayland
     nohup dbus-run-session -- sh -c '
-      phoc -C /etc/phosh/phoc.ini -E phosh >/tmp/bitos-phosh.log 2>&1 &
+      phoc -C /etc/phosh/phoc.ini >/tmp/bitos-phosh.log 2>&1 &
       sleep 2
-      wayvnc ${VNC_HOST} ${VNC_PORT} >/tmp/bitos-wayvnc.log 2>&1 &
-      waydroid session start >/tmp/bitos-waydroid.log 2>&1 &
-      sleep 6
+      wayvnc --render-cursor ${VNC_HOST} ${VNC_PORT} >/tmp/bitos-wayvnc.log 2>&1 &
       waydroid show-full-ui >/tmp/bitos-waydroid-ui.log 2>&1 &
       wait
     ' >/tmp/bitos-mobile-session.log 2>&1 &

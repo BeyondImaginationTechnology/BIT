@@ -92,141 +92,135 @@ struct RootView: View {
     // MARK: - Voice / Keypad Tab
     private var softphoneTab: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    gatewayHeaderCard
+            VStack(spacing: 8) {
+                compactGatewayHeader
 
-                    if let ringing = store.incomingCall {
-                        incomingCallCard(ringing)
-                    }
+                if let ringing = store.incomingCall {
+                    incomingCallCard(ringing)
+                }
 
-                    if let call = store.activeCall {
-                        activeCallHudCard(call)
-                    }
+                if let call = store.activeCall {
+                    activeCallHudCard(call)
+                }
 
+                Spacer(minLength: 4)
+
+                // Dial Display & Caller ID
+                VStack(spacing: 4) {
                     if !store.numbers.isEmpty {
-                        callerIdPickerBar
+                        callerIdPickerPill
                     }
 
-                    // Dial Display
-                    VStack(spacing: 4) {
-                        Text(dialDigits.isEmpty ? "Enter Number or EXT" : dialDigits)
-                            .font(.system(size: 34, weight: .bold, design: .rounded))
-                            .foregroundStyle(dialDigits.isEmpty ? .secondary : .primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.55)
-                            .frame(height: 46)
+                    Text(dialDigits.isEmpty ? "Enter Number or EXT" : dialDigits)
+                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .foregroundStyle(dialDigits.isEmpty ? .secondary : .primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.55)
+                        .frame(height: 40)
 
-                        Text("Free WebRTC internal extensions · PSTN via +1 (236) 482-0613")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                    Text("PSTN Gateway: +1 (236) 482-0613 · Internal: 0100 / 0199")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 6)
+
+                // 12-Key DTMF Pad (Optimized 64x64 buttons for native iPhone fit)
+                VStack(spacing: 8) {
+                    ForEach(keypadRows, id: \.self) { row in
+                        HStack(spacing: 20) {
+                            ForEach(row) { key in
+                                Button {
+                                    store.playKeypadTone(key.digit)
+                                    dialDigits.append(key.digit)
+                                } label: {
+                                    VStack(spacing: 1) {
+                                        Text(key.digit)
+                                            .font(.system(size: 26, weight: .semibold, design: .rounded))
+                                        Text(key.letters)
+                                            .font(.system(size: 8, weight: .bold))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(width: 64, height: 64)
+                                    .background(Color.white.opacity(0.12))
+                                    .clipShape(Circle())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
                     }
-                    .padding(.top, 4)
+                }
 
-                    // Quick Test Chips
-                    HStack(spacing: 10) {
+                // Call Action Row (Always visible above tab bar)
+                HStack(spacing: 32) {
+                    Button {
+                        dialDigits = ""
+                    } label: {
+                        Text("Clear")
+                            .font(.subheadline.bold())
+                            .frame(width: 54, height: 54)
+                            .foregroundStyle(dialDigits.isEmpty ? .clear : .secondary)
+                    }
+                    .disabled(dialDigits.isEmpty)
+
+                    Button {
+                        guard !dialDigits.isEmpty else { return }
+                        let from = activeCallerNumber
+                        let target = dialDigits
+                        Task {
+                            await store.placeCall(fromNumber: from, toNumber: target, auth: auth)
+                        }
+                    } label: {
+                        Image(systemName: "phone.fill")
+                            .font(.title2)
+                            .foregroundStyle(.white)
+                            .frame(width: 66, height: 66)
+                            .background(
+                                LinearGradient(colors: [.green, .mint], startPoint: .topLeading, endPoint: .bottomTrailing)
+                            )
+                            .clipShape(Circle())
+                            .shadow(color: .green.opacity(0.35), radius: 8, y: 3)
+                    }
+
+                    Button {
+                        if !dialDigits.isEmpty {
+                            dialDigits.removeLast()
+                        }
+                    } label: {
+                        Image(systemName: "delete.left.fill")
+                            .font(.title3)
+                            .frame(width: 54, height: 54)
+                            .foregroundStyle(dialDigits.isEmpty ? .clear : .secondary)
+                    }
+                    .disabled(dialDigits.isEmpty)
+                }
+                .padding(.top, 4)
+                .padding(.bottom, 6)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+            .navigationTitle("Beyond Phone")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
                         Button {
                             store.playKeypadTone("0")
                             dialDigits = "0100"
                         } label: {
-                            Label("Switchboard 0100", systemImage: "waveform")
-                                .font(.caption2.bold())
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Color.cyan.opacity(0.15))
-                                .foregroundStyle(.cyan)
-                                .clipShape(Capsule())
+                            Label("Switchboard IVR (0100)", systemImage: "waveform")
                         }
-                        .buttonStyle(.plain)
-
                         Button {
                             store.playKeypadTone("9")
                             dialDigits = "0199"
                         } label: {
-                            Label("Echo Test 0199", systemImage: "mic.badge.plus")
-                                .font(.caption2.bold())
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Color.purple.opacity(0.2))
-                                .foregroundStyle(.purple)
-                                .clipShape(Capsule())
+                            Label("Echo Audio Test (0199)", systemImage: "mic.badge.plus")
                         }
-                        .buttonStyle(.plain)
+                    } label: {
+                        Image(systemName: "antenna.radiowaves.left.and.right")
+                            .font(.subheadline)
                     }
-
-                    // 12-Key DTMF Pad
-                    VStack(spacing: 12) {
-                        ForEach(keypadRows, id: \.self) { row in
-                            HStack(spacing: 22) {
-                                ForEach(row) { key in
-                                    Button {
-                                        store.playKeypadTone(key.digit)
-                                        dialDigits.append(key.digit)
-                                    } label: {
-                                        VStack(spacing: 1) {
-                                            Text(key.digit)
-                                                .font(.system(size: 28, weight: .semibold, design: .rounded))
-                                            Text(key.letters)
-                                                .font(.system(size: 9, weight: .bold))
-                                                .foregroundStyle(.secondary)
-                                        }
-                                        .frame(width: 74, height: 74)
-                                        .background(Color.white.opacity(0.10))
-                                        .clipShape(Circle())
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                    }
-
-                    // Call Action Row
-                    HStack(spacing: 30) {
-                        Button {
-                            dialDigits = ""
-                        } label: {
-                            Text("Clear")
-                                .font(.footnote.bold())
-                                .frame(width: 56, height: 56)
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Button {
-                            guard !dialDigits.isEmpty else { return }
-                            let from = activeCallerNumber
-                            let target = dialDigits
-                            Task {
-                                await store.placeCall(fromNumber: from, toNumber: target, auth: auth)
-                            }
-                        } label: {
-                            Image(systemName: "phone.fill")
-                                .font(.title)
-                                .foregroundStyle(.white)
-                                .frame(width: 74, height: 74)
-                                .background(
-                                    LinearGradient(colors: [.green, .mint], startPoint: .topLeading, endPoint: .bottomTrailing)
-                                )
-                                .clipShape(Circle())
-                                .shadow(color: .green.opacity(0.35), radius: 10, y: 4)
-                        }
-
-                        Button {
-                            if !dialDigits.isEmpty {
-                                dialDigits.removeLast()
-                            }
-                        } label: {
-                            Image(systemName: "delete.left.fill")
-                                .font(.title3)
-                                .frame(width: 56, height: 56)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(.top, 6)
                 }
-                .padding()
-            }
-            .navigationTitle("Beyond Phone")
-            .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         Task { await store.refresh(auth: auth) }
@@ -238,27 +232,15 @@ struct RootView: View {
         }
     }
 
-    private var gatewayHeaderCard: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(.green)
-                        .frame(width: 8, height: 8)
-                    Text("TELNYX GATEWAY +1 (236) 482-0613")
-                        .font(.caption2.bold())
-                        .foregroundStyle(.cyan)
-                }
-                Text(store.statusBanner)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                if let err = auth.authError {
-                    Text(err)
-                        .font(.caption2)
-                        .foregroundStyle(.orange)
-                }
-            }
+    private var compactGatewayHeader: some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(.green)
+                .frame(width: 7, height: 7)
+            Text(store.statusBanner)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
             Spacer()
             if auth.isSignedIn {
                 Menu {
@@ -275,11 +257,11 @@ struct RootView: View {
                     }
                 } label: {
                     Label(auth.userName, systemImage: "person.crop.circle.badge.checkmark")
-                        .font(.caption.bold())
+                        .font(.caption2.bold())
                         .lineLimit(1)
                 }
                 .buttonStyle(.bordered)
-                .controlSize(.small)
+                .controlSize(.mini)
             } else {
                 Button("Beyond ID") {
                     auth.signIn { _ in
@@ -287,37 +269,40 @@ struct RootView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .controlSize(.small)
+                .controlSize(.mini)
             }
         }
-        .padding(14)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
         .background(Color.white.opacity(0.06))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 
-    private var callerIdPickerBar: some View {
-        HStack {
-            Label("Caller ID", systemImage: "person.wave.2.fill")
-                .font(.caption.bold())
+    private var callerIdPickerPill: some View {
+        HStack(spacing: 4) {
+            Text("From:")
+                .font(.caption2)
                 .foregroundStyle(.secondary)
-            Spacer()
-            Picker("Outbound Line", selection: Binding(
+            Picker("Caller ID", selection: Binding(
                 get: { activeCallerNumber },
                 set: { selectedCallerE164 = $0 }
             )) {
                 ForEach(store.numbers) { (num: VirtualPhoneNumber) in
-                    Text("\(num.formatted_number) · EXT \(num.ext)")
+                    Text("\(num.formatted_number) (\(num.label))")
                         .tag(num.e164_number)
                 }
             }
             .pickerStyle(.menu)
             .tint(.cyan)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(Color.white.opacity(0.05))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .font(.caption2.bold())
+        .padding(.horizontal, 10)
+        .padding(.vertical, 2)
+        .background(Color.cyan.opacity(0.12))
+        .clipShape(Capsule())
     }
+
+
 
     private func incomingCallCard(_ call: CallRecord) -> some View {
         VStack(spacing: 10) {

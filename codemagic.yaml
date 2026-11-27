@@ -1787,7 +1787,6 @@ workflows:
         auth: integration
         submit_to_testflight: true
         beta_groups:
-          - remote
           - Internal Testers
 
   ios-beyond-market-testflight:

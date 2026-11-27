@@ -8,6 +8,9 @@ const BEYOND_GATEWAY_E164 = '+12364820613';
 const BEYOND_GATEWAY_DISPLAY = '+1 (236) 482-0613';
 const BEYOND_GATEWAY_HYPHEN = '+1-236-482-0613';
 const BEYOND_MEGAESIM_DEFAULT_KEY = 'mx_test_ee19495100b43fef35a7c07e4206a1046faa22d9';
+const BEYOND_TELNYX_DEFAULT_KEY = 'KEY01A217F0395AD2C116B3E1020C50195A_ZBCt8a7am6czHAYZ7S43PO';
+const BEYOND_TELNYX_DEFAULT_CONNECTION_ID = '3101708124050949959';
+const BEYOND_TELNYX_DEFAULT_MESSAGING_PROFILE_ID = '4001a217-f3af-45bb-bf49-acceba9d1088';
 
 function telecom_config(string $key, mixed $default = ''): mixed
 {
@@ -667,7 +670,7 @@ function telecom_match_gateway_session(PDO $pdo, string $externalE164): ?array
  */
 function telecom_telnyx_dispatch(string $endpoint, array $payload): ?array
 {
-    $apiKey = trim((string)telecom_config('telnyx_api_key', ''));
+    $apiKey = trim((string)telecom_config('telnyx_api_key', BEYOND_TELNYX_DEFAULT_KEY));
     if ($apiKey === '') {
         error_log('Beyond Phone: telnyx_api_key missing from beyond_phone config; Telnyx command skipped: ' . $endpoint);
         return null;

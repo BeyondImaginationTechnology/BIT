@@ -467,13 +467,24 @@ final class BeyondPhoneStore: ObservableObject {
         numbers = [
             VirtualPhoneNumber(
                 id: 1,
-                e164_number: "+12365556952",
-                formatted_number: "+1 (236) 555-6952",
+                e164_number: "+12364820613",
+                formatted_number: "+1 (236) 482-0613",
                 area_code: "236",
-                ext: "6952",
-                label: "Primary BC Line",
+                ext: "0613",
+                label: "BC Gateway & Direct Line",
                 line_type: "standard",
                 is_primary: true,
+                gateway_display: "+1 (236) 482-0613"
+            ),
+            VirtualPhoneNumber(
+                id: 2,
+                e164_number: "+16133047810",
+                formatted_number: "+1 (613) 304-7810",
+                area_code: "613",
+                ext: "7810",
+                label: "Personal Line (Porting Dec 2)",
+                line_type: "standard",
+                is_primary: false,
                 gateway_display: "+1 (236) 482-0613"
             )
         ]
