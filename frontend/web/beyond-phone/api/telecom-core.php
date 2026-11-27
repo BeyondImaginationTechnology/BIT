@@ -850,6 +850,57 @@ function telecom_telnyx_dispatch(string $endpoint, array $payload): ?array
     return is_array($decoded) ? $decoded : null;
 }
 
+function telecom_telnyx_webrtc_sip_uri(): string
+{
+    $sipUser = trim((string)telecom_config('telnyx_webrtc_sip_user', BEYOND_TELNYX_DEFAULT_WEBRTC_SIP_USER));
+    return $sipUser !== '' ? 'sip:' . $sipUser . '@sip.telnyx.com' : '';
+}
+
+function telecom_telnyx_webrtc_token(int $userId): ?array
+{
+    $apiKey = trim((string)telecom_config('telnyx_api_key', BEYOND_TELNYX_DEFAULT_KEY));
+    $credId = trim((string)telecom_config('telnyx_webrtc_credential_id', BEYOND_TELNYX_DEFAULT_WEBRTC_CREDENTIAL_ID));
+    $sipUser = trim((string)telecom_config('telnyx_webrtc_sip_user', BEYOND_TELNYX_DEFAULT_WEBRTC_SIP_USER));
+    $connId = trim((string)telecom_config('telnyx_webrtc_connection_id', BEYOND_TELNYX_DEFAULT_WEBRTC_CONNECTION_ID));
+    if ($apiKey === '' || $credId === '' || !function_exists('curl_init')) {
+        return null;
+    }
+
+    $url = 'https://api.telnyx.com/v2/telephony_credentials/' . rawurlencode($credId) . '/token';
+    $ch = curl_init($url);
+    if ($ch === false) {
+        return null;
+    }
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 12,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $apiKey,
+        ],
+        CURLOPT_POSTFIELDS => '{}',
+    ]);
+    $raw = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+
+    if ($code < 200 || $code >= 300 || !is_string($raw) || trim($raw) === '') {
+        error_log('Beyond Phone: Telnyx WebRTC token request failed HTTP=' . $code . ' user=' . $userId);
+        return null;
+    }
+
+    return [
+        'token' => trim($raw),
+        'connection_id' => $connId,
+        'sip_username' => $sipUser,
+        'sip_uri' => $sipUser !== '' ? 'sip:' . $sipUser . '@sip.telnyx.com' : '',
+        'caller_id' => BEYOND_HEAD_OFFICE_E164,
+        'caller_name' => 'Beyond Vancouver Gateway',
+    ];
+}
+
 function telecom_telnyx_client_token(PDO $pdo, int $userId): string
 {
     $tok = telecom_telnyx_webrtc_token($userId);
