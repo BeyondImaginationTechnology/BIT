@@ -8,7 +8,6 @@ import {
   Terminal,
   Cpu,
   FileCode2,
-  Sparkles,
 } from 'lucide-react';
 
 interface TopBarProps {
@@ -187,8 +186,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                 className="w-full px-3 py-1.5 hover:bg-[#1e2d47] flex items-center justify-between text-left transition-colors"
               >
                 <span className="flex items-center space-x-2">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Toggle Gemini AI Sidebar</span>
+                  <Cpu className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Toggle Jaguar Runtime</span>
                 </span>
                 <span className="text-[10px] text-slate-500 font-mono">
                   {isAiSidebarOpen ? 'Open' : 'Hidden'}
@@ -206,20 +205,16 @@ export const TopBar: React.FC<TopBarProps> = ({
           <span className="font-bold text-xs tracking-wide text-amber-400">
             BEYOND-1 <span className="text-slate-300 font-normal">WORKSPACE</span>
           </span>
-          <span className="text-[9px] bg-gradient-to-r from-amber-500/15 to-sky-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono font-medium flex items-center space-x-1">
-            <Sparkles className="w-2.5 h-2.5 text-amber-400" />
-            <span>Gemini AI</span>
-          </span>
         </div>
 
         {/* Clean Project Breadcrumb */}
         {folderName && (
-          <span
-            className="text-[11px] text-slate-400 truncate max-w-xs font-mono bg-[#0b0f19] px-2 py-0.5 rounded border border-[#1e293b] hidden md:inline-block"
-            title={currentFolder}
-          >
-            📁 {folderName}
-          </span>
+          <div className="flex items-center space-x-1.5 text-xs text-slate-400 font-mono bg-[#162032] px-2.5 py-1 rounded-md border border-[#2d3f5e] ml-2">
+            <span className="text-slate-500">Project:</span>
+            <span className="text-amber-300 font-medium truncate max-w-[200px]" title={currentFolder}>
+              {folderName}
+            </span>
+          </div>
         )}
       </div>
 
@@ -263,10 +258,10 @@ export const TopBar: React.FC<TopBarProps> = ({
               ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
               : 'bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border-[#2d3f5e]'
           }`}
-          title="Toggle Gemini AI Sidebar"
+          title="Toggle Jaguar Runtime"
         >
-          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-          <span>Gemini AI</span>
+          <Cpu className="w-3.5 h-3.5 text-amber-400" />
+          <span>Jaguar Runtime</span>
         </button>
       </div>
     </header>

@@ -20,6 +20,7 @@ import {
   Hammer,
   HelpCircle,
   Zap,
+  Cpu,
   MoreVertical,
   Terminal,
 } from 'lucide-react';
@@ -319,7 +320,7 @@ function createInitialWelcomeMessage(): ChatMessage {
 function createDefaultSession(modelId = 'gemini-3.8-flash', mode: JaguarRuntimeMode = 'code'): ChatSession {
   return {
     id: `session-${Date.now()}`,
-    title: 'New Gemini Session',
+    title: 'New Jaguar Session',
     updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     mode,
     modelId,
@@ -769,9 +770,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       {/* 1. Header with Mode Selector, History & Overflow Hamburger Menu */}
       <div className="h-11 px-3 border-b border-[#1e293b] flex items-center justify-between bg-[#0b0f19]">
         <div className="flex items-center space-x-2">
-          <Sparkles className="w-4 h-4 text-amber-400" />
+          <Cpu className="w-4 h-4 text-amber-400" />
           <span className="text-xs font-bold tracking-wider text-slate-100 uppercase">
-            Gemini AI
+            Jaguar Runtime
           </span>
         </div>
 
