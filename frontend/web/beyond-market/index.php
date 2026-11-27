@@ -89,11 +89,13 @@ $artworks = [
         'sx' => 3, 'sy' => 1
     ],
 ];
+require_once __DIR__ . '/includes/market-nav.php';
 ?>
 <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bit-3d-glass.css?v=20261022-1'))?>">
 <link rel="stylesheet" href="<?=e(beyond_url('beyond-market/assets/css/hoodie-storefront.css?v=20261016-1'))?>">
 
 <div class="store-wrap">
+  <?php render_beyond_market_nav('merch'); ?>
   <!-- Drop Status Bar -->
   <aside class="store-drop-banner" aria-label="Drop announcement">
     <div class="store-drop-tag">
