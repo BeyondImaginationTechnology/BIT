@@ -273,6 +273,8 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   </main>
 
   <div id="toastNotice" class="toast hidden" role="status"></div>
-  <script src="assets/app.js?v=1.1.0"></script>
+  <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
+  <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
+  <script src="assets/app.js?v=1.2.0"></script>
 </body>
 </html>

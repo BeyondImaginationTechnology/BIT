@@ -253,7 +253,7 @@ final class BeyondPhoneStore: ObservableObject {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 guard let self, !Task.isCancelled, self.activeCall?.call_sid == callSid else { break }
 
-                if self.activeCall?.status == "ringing" && Date().timeIntervalSince(pollStart) >= 32 {
+                if self.activeCall?.status == "ringing" && Date().timeIntervalSince(pollStart) >= 48 {
                     self.ringbackPlayer.stop()
                     await self.endActiveCall(auth: auth)
                     self.statusBanner = "No answer — timed out on CAN West Gateway"

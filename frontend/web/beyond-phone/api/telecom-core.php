@@ -13,6 +13,9 @@ const BEYOND_MEGAESIM_DEFAULT_KEY = 'mx_test_ee19495100b43fef35a7c07e4206a1046fa
 const BEYOND_TELNYX_DEFAULT_KEY = 'KEY01A217F0395AD2C116B3E1020C50195A_ZBCt8a7am6czHAYZ7S43PO';
 const BEYOND_TELNYX_DEFAULT_CONNECTION_ID = '3101708124050949959';
 const BEYOND_TELNYX_DEFAULT_MESSAGING_PROFILE_ID = '4001a217-f3af-45bb-bf49-acceba9d1088';
+const BEYOND_TELNYX_DEFAULT_WEBRTC_CONNECTION_ID = '3102607687175636245';
+const BEYOND_TELNYX_DEFAULT_WEBRTC_CREDENTIAL_ID = '7849927b-c898-4cbc-9585-8ef7ba2baa9e';
+const BEYOND_TELNYX_DEFAULT_WEBRTC_SIP_USER = 'gencredafyx5ipBNJinE4de2gXTtrtTi3MVMroevduKcTdvHm';
 
 function telecom_config(string $key, mixed $default = ''): mixed
 {
@@ -754,6 +757,57 @@ function telecom_telnyx_dispatch(string $endpoint, array $payload): ?array
     curl_close($ch);
     $decoded = is_string($raw) ? json_decode($raw, true) : null;
     return is_array($decoded) ? $decoded : null;
+}
+
+function telecom_telnyx_webrtc_sip_uri(): string
+{
+    $sipUser = trim((string)telecom_config('telnyx_webrtc_sip_user', BEYOND_TELNYX_DEFAULT_WEBRTC_SIP_USER));
+    return $sipUser !== '' ? 'sip:' . $sipUser . '@sip.telnyx.com' : '';
+}
+
+function telecom_telnyx_webrtc_token(int $userId): ?array
+{
+    $apiKey = trim((string)telecom_config('telnyx_api_key', BEYOND_TELNYX_DEFAULT_KEY));
+    $credId = trim((string)telecom_config('telnyx_webrtc_credential_id', BEYOND_TELNYX_DEFAULT_WEBRTC_CREDENTIAL_ID));
+    $sipUser = trim((string)telecom_config('telnyx_webrtc_sip_user', BEYOND_TELNYX_DEFAULT_WEBRTC_SIP_USER));
+    $connId = trim((string)telecom_config('telnyx_webrtc_connection_id', BEYOND_TELNYX_DEFAULT_WEBRTC_CONNECTION_ID));
+    if ($apiKey === '' || $credId === '' || !function_exists('curl_init')) {
+        return null;
+    }
+
+    $url = 'https://api.telnyx.com/v2/telephony_credentials/' . rawurlencode($credId) . '/token';
+    $ch = curl_init($url);
+    if ($ch === false) {
+        return null;
+    }
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 12,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $apiKey,
+        ],
+        CURLOPT_POSTFIELDS => '{}',
+    ]);
+    $raw = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+
+    if ($code < 200 || $code >= 300 || !is_string($raw) || trim($raw) === '') {
+        error_log('Beyond Phone: Telnyx WebRTC token request failed HTTP=' . $code . ' user=' . $userId);
+        return null;
+    }
+
+    return [
+        'token' => trim($raw),
+        'connection_id' => $connId,
+        'sip_username' => $sipUser,
+        'sip_uri' => $sipUser !== '' ? 'sip:' . $sipUser . '@sip.telnyx.com' : '',
+        'caller_id' => BEYOND_HEAD_OFFICE_E164,
+        'caller_name' => 'Beyond Vancouver Gateway',
+    ];
 }
 
 /**

@@ -19,8 +19,8 @@ try {
         $numbers = telecom_user_numbers($pdo, $userId, true);
         $esims = telecom_user_esims($pdo, $userId, $numbers);
 
-        // Auto-expire stale ringing calls older than 40 seconds
-        $staleCutoff = gmdate('Y-m-d H:i:s', time() - 40);
+        // Auto-expire stale ringing calls older than 60 seconds
+        $staleCutoff = gmdate('Y-m-d H:i:s', time() - 60);
         try {
             $pdo->prepare("UPDATE beyond_telecom_calls SET status = 'missed', ended_at = ? WHERE status IN ('ringing', 'queued') AND started_at < ?")
                 ->execute([gmdate('Y-m-d H:i:s'), $staleCutoff]);
@@ -157,6 +157,31 @@ try {
     }
 
     $action = trim((string)($input['action'] ?? ''));
+
+    if ($action === 'webrtc_token') {
+        $tok = telecom_telnyx_webrtc_token($userId);
+        if ($tok === null) {
+            telecom_reply(503, ['error' => 'Telnyx WebRTC softphone token could not be issued.']);
+        }
+        telecom_reply(200, ['webrtc' => $tok]);
+    }
+
+    if ($action === 'update_call_status') {
+        $callSid = trim((string)($input['call_sid'] ?? ''));
+        $newStatus = trim((string)($input['status'] ?? ''));
+        $notes = substr(trim((string)($input['notes'] ?? '')), 0, 240);
+        if ($callSid === '' || !in_array($newStatus, ['ringing', 'in_progress', 'completed', 'missed'], true)) {
+            telecom_reply(400, ['error' => 'Invalid call status update.']);
+        }
+        if ($notes !== '') {
+            $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, notes = ? WHERE call_sid = ? AND (caller_user_id = ? OR callee_user_id = ?)')
+                ->execute([$newStatus, $notes, $callSid, $userId, $userId]);
+        } else {
+            $pdo->prepare('UPDATE beyond_telecom_calls SET status = ? WHERE call_sid = ? AND (caller_user_id = ? OR callee_user_id = ?)')
+                ->execute([$newStatus, $callSid, $userId, $userId]);
+        }
+        telecom_reply(200, ['ok' => true, 'call_sid' => $callSid, 'status' => $newStatus]);
+    }
 
     if ($action === 'generate_number' || $action === 'create_number') {
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM beyond_telecom_numbers WHERE user_id = ? AND status = 'active'");
@@ -335,6 +360,39 @@ try {
             $outboundCallerId = $selectedLine['e164_number'];
         }
 
+        $transport = trim((string)($input['transport'] ?? ''));
+        if ($transport === 'webrtc_client') {
+            $notes = 'Live 2-Way WebRTC via Beyond Vancouver Gateway (CAN West) ' . BEYOND_GATEWAY_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')';
+            $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_webrtc', 'ringing', 0, ?, ?)");
+            $ins->execute([
+                $callSid,
+                $userId,
+                $outboundCallerId,
+                $toE164,
+                $selectedLine['extension'],
+                $notes,
+                $now,
+            ]);
+            telecom_reply(200, [
+                'message' => $notes,
+                'call' => [
+                    'call_sid' => $callSid,
+                    'from_number' => $outboundCallerId,
+                    'from_formatted' => telecom_format_display($outboundCallerId),
+                    'to_number' => $toE164,
+                    'to_formatted' => telecom_format_display($toE164),
+                    'gateway_extension' => $selectedLine['extension'],
+                    'routing_mode' => 'outbound_webrtc',
+                    'status' => 'ringing',
+                    'duration_seconds' => 0,
+                    'is_bot_line' => false,
+                    'bot_greeting' => null,
+                    'notes' => $notes,
+                    'started_at' => $now,
+                ],
+            ]);
+        }
+
         $connectionId = trim((string)telecom_config('telnyx_connection_id', BEYOND_TELNYX_DEFAULT_CONNECTION_ID));
         if ($connectionId === '') {
             telecom_reply(503, ['error' => 'Outbound calling is unavailable: Telnyx connection is not configured.']);
@@ -344,7 +402,8 @@ try {
             'connection_id' => $connectionId,
             'to' => $toE164,
             'from' => $outboundCallerId,
-            'timeout_secs' => 28,
+            'timeout_secs' => 45,
+            'client_state' => base64_encode('outbound:' . $userId),
         ]);
         if ($telnyxResp === null || isset($telnyxResp['errors'])) {
             $errDetail = (string)($telnyxResp['errors'][0]['detail'] ?? 'Telnyx carrier gateway rejected the call.');
