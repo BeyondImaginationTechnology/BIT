@@ -4,6 +4,7 @@ import Combine
 import Foundation
 import TelnyxRTC
 import UIKit
+import UserNotifications
 
 struct VirtualPhoneNumber: Identifiable, Codable, Equatable {
     let id: Int
@@ -13,13 +14,18 @@ struct VirtualPhoneNumber: Identifiable, Codable, Equatable {
     let ext: String
     let label: String
     let line_type: String
+    let port_status: String?
     let is_primary: Bool
     let gateway_display: String
+
+    var isPendingPort: Bool {
+        port_status == "pending_port" || line_type == "pending_port"
+    }
 
     enum CodingKeys: String, CodingKey {
         case id, e164_number, formatted_number, area_code
         case ext = "extension"
-        case label, line_type, is_primary, gateway_display
+        case label, line_type, port_status, is_primary, gateway_display
     }
 }
 
@@ -101,7 +107,8 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     @Published var incomingCall: CallRecord?
     @Published var smsThreads: [SmsThreadItem] = []
     @Published var smsMessages: [SmsMessageItem] = []
-    @Published var statusBanner: String = "Beyond Vancouver Gateway · CAN West · +1 (604) 258-6909"
+    @Published var isAdmin = false
+    @Published var statusBanner: String = "Toll-Free +1 (833) 777-0504 · CAN/US West +1 (604) 258-6909"
     @Published var isLoading = false
     @Published var isMuted = false
     @Published var isSpeakerOn = true
@@ -113,12 +120,52 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     private var lastRequestError: String?
     private var telnyxClient: TxClient?
     private var telnyxCall: Call?
+    private var incomingTelnyxCall: Call?
     private var telnyxCallId: UUID?
     private var telnyxIsReady = false
     private var telnyxReadyContinuation: CheckedContinuation<Void, Error>?
     private var activeCallAuth: BeyondPhoneAuth?
     private var isFinishingCall = false
     private var isPlacingCall = false
+    private var lastKnownInboundSmsId: Int = 0
+    private var hasLoadedInitialSms = false
+    private var lastNotifiedCallSid: String = ""
+    private var pollingTask: Task<Void, Never>?
+
+    func requestNotificationPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
+    }
+
+    func startRealtimeListener(auth: BeyondPhoneAuth) {
+        pollingTask?.cancel()
+        pollingTask = Task { [weak self] in
+            guard let self else { return }
+            if auth.isSignedIn {
+                try? await self.ensureTelnyxReady(auth: auth)
+            }
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 6_000_000_000)
+                guard !Task.isCancelled else { break }
+                if auth.isSignedIn {
+                    await self.refreshVoice(auth: auth)
+                    await self.refreshSms(auth: auth)
+                }
+            }
+        }
+    }
+
+    private func postLocalNotification(title: String, body: String) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        let request = UNNotificationRequest(
+            identifier: "beyond-phone-\(UUID().uuidString)",
+            content: content,
+            trigger: nil
+        )
+        UNUserNotificationCenter.current().add(request)
+    }
 
     private static let dtmfSoundIds: [String: SystemSoundID] = [
         "0": 1200, "1": 1201, "2": 1202, "3": 1203,
@@ -356,23 +403,52 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     }
 
     nonisolated func onIncomingCall(call: Call) {
-        call.hangup()
+        let callerNum = call.callInfo?.callerNumber ?? "Unknown Caller"
+        let callerName = call.callInfo?.callerName ?? callerNum
+        let callUuid = call.callInfo?.callId ?? UUID()
         Task { @MainActor [weak self] in
-            self?.statusBanner = "Incoming calls are not enabled for this WebRTC connection."
+            guard let self else { return }
+            self.incomingTelnyxCall = call
+            self.telnyxCallId = callUuid
+            self.incomingCall = CallRecord(
+                call_sid: "WEBRTC-\(callUuid.uuidString)",
+                from_number: callerNum,
+                from_formatted: callerName,
+                to_number: "+16042586909",
+                to_formatted: "+1 (604) 258-6909",
+                gateway_extension: "6952",
+                routing_mode: "live_webrtc",
+                direction: "inbound",
+                status: "ringing",
+                duration_seconds: 0,
+                bot_greeting: nil,
+                notes: "Incoming Telnyx WebRTC Call",
+                started_at: nil
+            )
+            self.statusBanner = "Incoming call from \(callerName)"
+            AudioServicesPlaySystemSound(1005)
+            self.postLocalNotification(
+                title: "Incoming Beyond Phone Call",
+                body: "\(callerName) is calling you"
+            )
         }
     }
 
     nonisolated func onRemoteCallEnded(callId: UUID, reason: CallTerminationReason?) {
         Task { @MainActor [weak self] in
-            self?.handleTelnyxCallState("done", callId: callId)
+            guard let self else { return }
+            if self.incomingTelnyxCall?.callInfo?.callId == callId {
+                self.incomingTelnyxCall = nil
+                self.incomingCall = nil
+                self.statusBanner = "Missed incoming call"
+            } else {
+                self.handleTelnyxCallState("done", callId: callId)
+            }
         }
     }
 
     nonisolated func onPushCall(call: Call) {
-        call.hangup()
-        Task { @MainActor [weak self] in
-            self?.statusBanner = "Incoming calls are not enabled for this WebRTC connection."
-        }
+        onIncomingCall(call: call)
     }
 
     private func startCallTimer() {
@@ -466,6 +542,10 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             }
         }
 
+        if let adminFlag = json["is_admin"] as? Bool {
+            isAdmin = adminFlag
+        }
+
         if let numsData = try? JSONSerialization.data(withJSONObject: json["numbers"] ?? []),
            let decoded = try? JSONDecoder().decode([VirtualPhoneNumber].self, from: numsData) {
             numbers = decoded
@@ -480,7 +560,21 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         }
         if let activeData = try? JSONSerialization.data(withJSONObject: json["active_calls"] ?? []),
            let decodedActive = try? JSONDecoder().decode([CallRecord].self, from: activeData) {
-            incomingCall = decodedActive.first(where: { $0.direction == "inbound" && $0.status == "ringing" })
+            if let serverRinging = decodedActive.first(where: { $0.direction == "inbound" && $0.status == "ringing" }) {
+                if incomingCall == nil {
+                    incomingCall = serverRinging
+                }
+                if lastNotifiedCallSid != serverRinging.call_sid {
+                    lastNotifiedCallSid = serverRinging.call_sid
+                    AudioServicesPlaySystemSound(1005)
+                    postLocalNotification(
+                        title: "Incoming Beyond Phone Call",
+                        body: "\(serverRinging.from_formatted) is calling"
+                    )
+                }
+            } else if incomingTelnyxCall == nil {
+                incomingCall = nil
+            }
         }
         if let histData = try? JSONSerialization.data(withJSONObject: json["call_history"] ?? []),
            let decodedHist = try? JSONDecoder().decode([CallRecord].self, from: histData) {
@@ -498,6 +592,18 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         }
         if let msgData = try? JSONSerialization.data(withJSONObject: json["messages"] ?? []),
            let decodedMsg = try? JSONDecoder().decode([SmsMessageItem].self, from: msgData) {
+            let newestInbound = decodedMsg.filter { $0.direction == "inbound" }.max(by: { $0.id < $1.id })
+            if hasLoadedInitialSms, let inbound = newestInbound, inbound.id > lastKnownInboundSmsId {
+                AudioServicesPlaySystemSound(1007)
+                postLocalNotification(
+                    title: "New Text from \(inbound.peer_formatted)",
+                    body: inbound.body
+                )
+            }
+            if let maxId = newestInbound?.id {
+                lastKnownInboundSmsId = max(lastKnownInboundSmsId, maxId)
+            }
+            hasLoadedInitialSms = true
             smsMessages = decodedMsg
         }
     }
@@ -573,18 +679,49 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     }
 
     func answerIncomingCall(auth: BeyondPhoneAuth) async {
-        guard incomingCall != nil else { return }
-        statusBanner = "This incoming call is not routed to a Telnyx WebRTC client yet."
+        guard let ringing = incomingCall else { return }
+        if let call = incomingTelnyxCall {
+            configureAudioSession(speaker: isSpeakerOn)
+            telnyxCall = call
+            telnyxCallId = call.callInfo?.callId
+            incomingTelnyxCall = nil
+            activeCallAuth = auth
+            call.answer()
+            activeCall = CallRecord(
+                call_sid: ringing.call_sid,
+                from_number: ringing.from_number,
+                from_formatted: ringing.from_formatted,
+                to_number: ringing.to_number,
+                to_formatted: ringing.to_formatted,
+                gateway_extension: ringing.gateway_extension,
+                routing_mode: ringing.routing_mode,
+                direction: "inbound",
+                status: "in_progress",
+                duration_seconds: 0,
+                bot_greeting: nil,
+                notes: "Live 2-Way WebRTC Audio Connected",
+                started_at: ringing.started_at
+            )
+            incomingCall = nil
+            startCallTimer()
+            statusBanner = "Connected to \(ringing.from_formatted)"
+            return
+        }
+        statusBanner = "Waiting for WebRTC media leg from \(ringing.from_formatted)..."
     }
 
     func declineIncomingCall(auth: BeyondPhoneAuth) async {
         guard let ringing = incomingCall else { return }
-        let payload: [String: Any] = [
-            "action": "end_call",
-            "call_sid": ringing.call_sid,
-            "duration_seconds": 0
-        ]
-        _ = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth)
+        incomingTelnyxCall?.hangup()
+        incomingTelnyxCall = nil
+        if !ringing.call_sid.hasPrefix("WEBRTC-") {
+            let payload: [String: Any] = [
+                "action": "end_call",
+                "call_sid": ringing.call_sid,
+                "duration_seconds": 0
+            ]
+            _ = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth)
+        }
         incomingCall = nil
         statusBanner = "Incoming call declined"
         await refreshVoice(auth: auth)
@@ -695,21 +832,23 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                 formatted_number: "+1 (604) 258-6909",
                 area_code: "604",
                 ext: "6909",
-                label: "Head Office (Vancouver, BC)",
-                line_type: "standard",
+                label: "Beyond Vancouver Gateway (CAN/US West)",
+                line_type: "carrier",
+                port_status: "active",
                 is_primary: true,
                 gateway_display: "+1 (604) 258-6909"
             ),
             VirtualPhoneNumber(
                 id: 2,
-                e164_number: "+12364820613",
-                formatted_number: "+1 (236) 482-0613",
-                area_code: "236",
-                ext: "0613",
-                label: "BC Direct & PSTN Gateway",
-                line_type: "standard",
+                e164_number: "+18337770504",
+                formatted_number: "+1 (833) 777-0504",
+                area_code: "833",
+                ext: "0504",
+                label: "Beyond Customer Service (Toll-Free)",
+                line_type: "toll_free",
+                port_status: "active",
                 is_primary: false,
-                gateway_display: "+1 (604) 258-6909"
+                gateway_display: "+1 (833) 777-0504"
             ),
             VirtualPhoneNumber(
                 id: 3,
@@ -717,10 +856,11 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                 formatted_number: "+1 (613) 304-7810",
                 area_code: "613",
                 ext: "7810",
-                label: "Personal Line (Porting Dec 2)",
-                line_type: "standard",
+                label: "CAN/US East Gateway (Pending Port)",
+                line_type: "pending_port",
+                port_status: "pending_port",
                 is_primary: false,
-                gateway_display: "+1 (604) 258-6909"
+                gateway_display: "+1 (613) 304-7810"
             )
         ]
         esimCatalogue = [

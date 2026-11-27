@@ -30,11 +30,11 @@ struct RootView: View {
 
     private var activeCallerNumber: String {
         if !selectedCallerE164.isEmpty,
-           store.numbers.contains(where: { $0.e164_number == selectedCallerE164 }) {
+           store.numbers.contains(where: { $0.e164_number == selectedCallerE164 && !$0.isPendingPort }) {
             return selectedCallerE164
         }
-        return store.numbers.first(where: \.is_primary)?.e164_number
-            ?? store.numbers.first?.e164_number
+        return store.numbers.first(where: { $0.is_primary && !$0.isPendingPort })?.e164_number
+            ?? store.numbers.first(where: { !$0.isPendingPort })?.e164_number
             ?? "+16042586909"
     }
 
@@ -519,26 +519,28 @@ struct RootView: View {
 
                         HStack(spacing: 12) {
                             Button {
-                                dialDigits = "6042586909"
+                                dialDigits = "8337770504"
                                 selectedTab = 0
                             } label: {
-                                Label("Dial Head Office", systemImage: "phone.badge.waveform.fill")
+                                Label("Dial Toll-Free", systemImage: "phone.badge.waveform.fill")
                                     .font(.caption.bold())
                             }
                             .buttonStyle(.borderedProminent)
                             .tint(.green)
 
-                            Button {
-                                Task {
-                                    await store.simulateIncomingCall(auth: auth)
-                                    selectedTab = 0
+                            if store.isAdmin {
+                                Button {
+                                    Task {
+                                        await store.simulateIncomingCall(auth: auth)
+                                        selectedTab = 0
+                                    }
+                                } label: {
+                                    Label("Simulate Call", systemImage: "bell.and.waves.left.and.right.fill")
+                                        .font(.caption.bold())
                                 }
-                            } label: {
-                                Label("Simulate Call", systemImage: "bell.and.waves.left.and.right.fill")
-                                    .font(.caption.bold())
+                                .buttonStyle(.bordered)
+                                .tint(.cyan)
                             }
-                            .buttonStyle(.bordered)
-                            .tint(.cyan)
                         }
                         .padding(.top, 2)
                     }
@@ -912,7 +914,7 @@ struct ProvisionLineSheetView: View {
     @State private var customExt = ""
     @State private var isCreating = false
 
-    private let areaCodes = ["236", "250", "778", "604", "613", "416", "514", "403", "310", "212", "415", "305"]
+    private let areaCodes = ["833", "604", "236", "613", "250", "778", "416", "514", "403", "310", "212", "415", "305"]
     private let lineTypes = ["standard", "business", "disposable"]
 
     var body: some View {
