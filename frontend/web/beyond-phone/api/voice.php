@@ -19,8 +19,8 @@ try {
         $numbers = telecom_user_numbers($pdo, $userId, true);
         $esims = telecom_user_esims($pdo, $userId, $numbers);
 
-        // Auto-expire stale ringing calls older than 120 seconds
-        $staleCutoff = gmdate('Y-m-d H:i:s', time() - 120);
+        // Auto-expire stale ringing calls older than 40 seconds
+        $staleCutoff = gmdate('Y-m-d H:i:s', time() - 40);
         try {
             $pdo->prepare("UPDATE beyond_telecom_calls SET status = 'missed', ended_at = ? WHERE status IN ('ringing', 'queued') AND started_at < ?")
                 ->execute([gmdate('Y-m-d H:i:s'), $staleCutoff]);
@@ -114,17 +114,19 @@ try {
         telecom_reply(200, [
             'user' => $user,
             'gateway' => [
-                'provider' => 'Beyond Gateway',
+                'provider' => 'Beyond Vancouver Gateway (CAN West)',
+                'server_region' => 'CAN West',
                 'e164_number' => BEYOND_GATEWAY_E164,
                 'formatted_number' => BEYOND_GATEWAY_DISPLAY,
                 'hyphen_number' => BEYOND_GATEWAY_HYPHEN,
                 'status' => 'active',
-                'architecture' => 'Beyond Gateway (+1-604-258-6909) + Internal WebRTC Switchboard',
+                'architecture' => 'Beyond Vancouver Gateway +1 (604) 258-6909 · CAN West Server',
+                'upcoming_regions' => ['Toll-Free (1-800)', 'Canada East (613)', 'US West', 'US East'],
                 'voice_webhook_url' => 'https://beyondimagination.co.technology/beyond-phone/api/webhook-voice.php',
                 'sms_webhook_url' => 'https://beyondimagination.co.technology/beyond-messages/api/webhook-sms.php',
                 'concurrent_capacity' => 'Unlimited WebRTC Channels',
                 'routing_modes' => [
-                    'ivr_extension' => 'Outside caller dials Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' and enters 4-digit extension',
+                    'ivr_extension' => 'Outside caller dials Beyond Vancouver Gateway (CAN West) ' . BEYOND_GATEWAY_DISPLAY . ' and enters 4-digit extension',
                     'smart_match' => 'Outside caller ID is matched to active session queue automatically',
                     'internal_webrtc' => 'Direct app-to-app 10-digit E.164 or 4-digit extension HD WebRTC audio',
                 ],
@@ -341,11 +343,11 @@ try {
                 'connection_id' => $connectionId,
                 'to' => $toE164,
                 'from' => $outboundCallerId,
-                'timeout_secs' => 45,
+                'timeout_secs' => 28,
             ]);
             if ($telnyxResp === null || isset($telnyxResp['errors'])) {
                 $errDetail = (string)($telnyxResp['errors'][0]['detail'] ?? 'Telnyx carrier gateway rejected the call.');
-                telecom_reply(502, ['error' => 'Beyond Gateway call failed: ' . $errDetail]);
+                telecom_reply(502, ['error' => 'Beyond Vancouver Gateway call failed: ' . $errDetail]);
             }
             $telnyxCcid = (string)($telnyxResp['data']['call_control_id'] ?? '');
         }
@@ -353,7 +355,7 @@ try {
             $callSid = 'CA' . substr(sha1($telnyxCcid), 0, 30);
         }
 
-        $notes = 'Ringing via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')';
+        $notes = 'Ringing via Beyond Vancouver Gateway (CAN West) ' . BEYOND_GATEWAY_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')';
         $ccidMarker = $telnyxCcid !== '' ? 'telnyx_ccid:' . $telnyxCcid : null;
         $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, sdp_offer, ice_candidates, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_gateway', 'ringing', 0, ?, ?, ?, ?)");
         $ins->execute([

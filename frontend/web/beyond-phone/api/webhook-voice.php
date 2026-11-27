@@ -111,6 +111,14 @@ try {
                 }
                 break;
 
+            case 'call.ringing':
+                if (($telnyxData['direction'] ?? 'outgoing') === 'outgoing') {
+                    $callSid = voice_sid_for($callControlId);
+                    $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, notes = ? WHERE call_sid = ? AND status IN (\'queued\', \'ringing\')')
+                        ->execute(['ringing', 'Carrier ringing via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
+                }
+                break;
+
             case 'call.answered':
                 $direction = (string)($telnyxData['direction'] ?? 'incoming');
                 if ($direction === 'outgoing') {

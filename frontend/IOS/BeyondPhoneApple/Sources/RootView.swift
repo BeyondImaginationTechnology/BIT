@@ -119,7 +119,7 @@ struct RootView: View {
                             .minimumScaleFactor(0.55)
                             .frame(height: 40)
 
-                        Text("Beyond Gateway: +1 (604) 258-6909 · Ext: 0100 / 0199")
+                        Text("Beyond Vancouver Gateway (CAN West): +1 (604) 258-6909")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -242,7 +242,8 @@ struct RootView: View {
             Text(store.statusBanner)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer()
             if auth.isSignedIn {
                 Menu {
@@ -353,9 +354,9 @@ struct RootView: View {
 
     private func activeCallFullScreen(_ call: CallRecord) -> some View {
         let isRinging = call.status == "ringing"
-        let pillTitle = isRinging ? "BEYOND GATEWAY · RINGING" : "BEYOND GATEWAY · CONNECTED"
+        let pillTitle = isRinging ? "CAN WEST · BEYOND VANCOUVER GATEWAY" : "CAN WEST · CONNECTED"
         let pillColor: Color = isRinging ? .orange : .green
-        let subtitle = isRinging ? "Ringing..." : store.formattedElapsed(store.callElapsedSeconds)
+        let subtitle = isRinging ? "Ringing (CAN West Server)..." : store.formattedElapsed(store.callElapsedSeconds)
 
         return VStack(spacing: 18) {
             Text(pillTitle)

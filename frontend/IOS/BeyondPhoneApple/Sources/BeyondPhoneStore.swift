@@ -156,7 +156,7 @@ final class BeyondPhoneStore: ObservableObject {
     @Published var incomingCall: CallRecord?
     @Published var smsThreads: [SmsThreadItem] = []
     @Published var smsMessages: [SmsMessageItem] = []
-    @Published var statusBanner: String = "Beyond Gateway: +1 (604) 258-6909 · Ready"
+    @Published var statusBanner: String = "Beyond Vancouver Gateway · CAN West · +1 (604) 258-6909"
     @Published var isLoading = false
     @Published var isMuted = false
     @Published var isSpeakerOn = true
@@ -247,10 +247,19 @@ final class BeyondPhoneStore: ObservableObject {
 
     private func startCallPolling(callSid: String, auth: BeyondPhoneAuth) {
         callPollTask?.cancel()
+        let pollStart = Date()
         callPollTask = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 guard let self, !Task.isCancelled, self.activeCall?.call_sid == callSid else { break }
+
+                if self.activeCall?.status == "ringing" && Date().timeIntervalSince(pollStart) >= 32 {
+                    self.ringbackPlayer.stop()
+                    await self.endActiveCall(auth: auth)
+                    self.statusBanner = "No answer — timed out on CAN West Gateway"
+                    break
+                }
+
                 guard let json = await self.authorizedData(url: self.voiceEndpoint, auth: auth) else {
                     continue
                 }
@@ -262,7 +271,7 @@ final class BeyondPhoneStore: ObservableObject {
                     if match.status == "in_progress" && wasRinging {
                         self.ringbackPlayer.stop()
                         self.startCallTimer()
-                        self.statusBanner = "Connected to \(match.to_formatted) via Beyond Gateway"
+                        self.statusBanner = "Connected to \(match.to_formatted) via Beyond Vancouver Gateway"
                     }
                     continue
                 }
@@ -294,7 +303,7 @@ final class BeyondPhoneStore: ObservableObject {
     private func authorizedData(url: URL, method: String = "GET", payload: [String: Any]? = nil, auth: BeyondPhoneAuth) async -> [String: Any]? {
         lastRequestError = nil
         for attempt in 0..<2 {
-            var req = URLRequest(url: url)
+            var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 20)
             req.httpMethod = method
             req.setValue("beyond-phone-ios", forHTTPHeaderField: "X-Beyond-App")
             if method == "POST" {
@@ -395,13 +404,14 @@ final class BeyondPhoneStore: ObservableObject {
     }
 
     func placeCall(fromNumber: String, toNumber: String, auth: BeyondPhoneAuth) async {
+        stopCallTimerAndAudio()
         let payload: [String: Any] = [
             "action": "start_call",
             "from_number": fromNumber,
             "to_number": toNumber
         ]
         configureAudioSession(speaker: isSpeakerOn)
-        statusBanner = "Dialing \(toNumber) via Beyond Gateway..."
+        statusBanner = "Dialing \(toNumber) via Beyond Vancouver Gateway..."
 
         if let resp = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth),
            let callDict = resp["call"],
@@ -411,7 +421,7 @@ final class BeyondPhoneStore: ObservableObject {
             if decoded.status == "ringing" {
                 callTimerTask?.cancel()
                 callElapsedSeconds = 0
-                statusBanner = "Ringing \(decoded.to_formatted) via Beyond Gateway..."
+                statusBanner = "Ringing \(decoded.to_formatted) via CAN West Gateway..."
                 ringbackPlayer.start()
                 startCallPolling(callSid: decoded.call_sid, auth: auth)
             } else {
@@ -442,13 +452,13 @@ final class BeyondPhoneStore: ObservableObject {
                 direction: "outbound",
                 status: "in_progress",
                 duration_seconds: 0,
-                bot_greeting: "Connecting call via Beyond Gateway +1 (604) 258-6909 to \(toNumber).",
-                notes: "Offline · Routed via Beyond Gateway +1 (604) 258-6909",
+                bot_greeting: "Connecting call via Beyond Vancouver Gateway (CAN West) +1 (604) 258-6909 to \(toNumber).",
+                notes: "Offline · Beyond Vancouver Gateway (CAN West) +1 (604) 258-6909",
                 started_at: "Now"
             )
             activeCall = fallback
             startCallTimer()
-            statusBanner = "Offline · Placing call to \(toNumber) via Beyond Gateway +1 (604) 258-6909"
+            statusBanner = "Offline · Beyond Vancouver Gateway +1 (604) 258-6909"
             speakPrompt(fallback.bot_greeting ?? "")
         }
     }

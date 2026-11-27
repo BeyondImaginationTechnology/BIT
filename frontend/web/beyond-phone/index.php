@@ -18,8 +18,8 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b132b">
-  <meta name="description" content="Beyond Phone — Cloud VoIP Softphone, 10-Digit E.164 Virtual Number Generator, Beyond Head Office Gateway (+1-604-258-6909), and MegaEsim Data Plans.">
-  <title>Beyond Phone — VoIP Voice, Beyond Gateway &amp; MegaEsim Data</title>
+  <meta name="description" content="Beyond Phone — Beyond Vancouver Gateway (+1-604-258-6909, CAN West Server), Cloud VoIP Softphone, and MegaEsim Data Plans.">
+  <title>Beyond Phone — Beyond Vancouver Gateway (CAN West) &amp; VoIP</title>
   <link rel="stylesheet" href="assets/app.css?v=1.1.0">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>">
@@ -28,7 +28,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       <span class="brand-icon">📞</span>
       <span class="brand-text">
         <strong>BEYOND <b>PHONE</b></strong>
-        <small>BEYOND GATEWAY VOIP &amp; MEGAESIM</small>
+        <small>BEYOND VANCOUVER GATEWAY · CAN WEST SERVER</small>
       </span>
     </a>
 
@@ -36,13 +36,13 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       <a href="#dialer-panel" class="active">Softphone</a>
       <a href="#numbers-panel">Generated Numbers</a>
       <a href="#esim-panel">MegaEsim Data Plans</a>
-      <a href="#gateway-panel">Beyond Gateway</a>
+      <a href="#gateway-panel">CAN West Gateway</a>
       <a href="#history-panel">Call Log</a>
       <a href="/beyond-messages/" class="companion-link" title="Open Separate SMS App">💬 Beyond Messages (SMS App) ↗</a>
     </nav>
 
     <div class="user-controls">
-      <span class="gateway-pill" id="gatewayStatusPill">Beyond Gateway: +1-604-258-6909 · ACTIVE</span>
+      <span class="gateway-pill" id="gatewayStatusPill">CAN West Server: +1 (604) 258-6909 · ACTIVE</span>
       <?php if ($signedIn): ?>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
       <?php else: ?>
@@ -57,7 +57,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       <span class="pulse-ring"></span>
       <div>
         <strong id="incomingCallerLabel">Incoming Call...</strong>
-        <small id="incomingRouteSub">Routed via Beyond Gateway (+1-604-258-6909)</small>
+        <small id="incomingRouteSub">Routed via Beyond Vancouver Gateway (+1-604-258-6909 · CAN West)</small>
       </div>
     </div>
     <div class="incoming-actions">
@@ -71,7 +71,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
     <section id="dialer-panel" class="card softphone-card" aria-label="WebRTC Softphone Dialer">
       <div class="card-header">
         <div>
-          <span class="eyebrow">WEBRTC AUDIO ENGINE</span>
+          <span class="eyebrow">CAN WEST SERVER · +1 (604) 258-6909</span>
           <h2>Softphone &amp; Keypad</h2>
         </div>
         <span id="callStateBadge" class="status-badge status-ready">READY</span>
@@ -83,7 +83,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       </div>
 
       <div class="dial-display-box">
-        <input type="text" id="dialInput" class="dial-input" placeholder="+1 (236) 482-0613 or EXT 0199" autocomplete="off">
+        <input type="text" id="dialInput" class="dial-input" placeholder="+1 (604) 258-6909 or EXT 0199" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
       <div class="dial-hint" id="dialHint">Dial any 10-digit E.164 number or 4-digit internal extension (try <code>0100</code> or <code>0199</code>).</div>
@@ -208,37 +208,37 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
         <div id="esimsList" class="numbers-grid"></div>
       </section>
 
-      <!-- Single-Number Telnyx Gateway Switchboard & Live Call Queue Simulator -->
+      <!-- Beyond Vancouver Gateway (CAN West Server) Switchboard & Live Call Queue -->
       <section id="gateway-panel" class="card">
         <div class="card-header">
           <div>
-            <span class="eyebrow">TELNYX SINGLE-NUMBER PSTN GATEWAY (+1-236-482-0613)</span>
-            <h2>Shared Telnyx Switchboard &amp; Call Queue</h2>
+            <span class="eyebrow">CAN WEST SERVER · +1 (604) 258-6909 · ACTIVE</span>
+            <h2>Beyond Vancouver Gateway Switchboard</h2>
           </div>
-          <span class="gateway-tag">Telnyx Active · +1 (236) 482-0613</span>
+          <span class="gateway-tag">CAN West Active · +1 (604) 258-6909</span>
         </div>
 
         <div class="gateway-architecture-strip">
           <div class="arch-node">
             <strong>Outside Caller</strong>
-            <small>Dials Telnyx +1 (236) 482-0613</small>
+            <small>Dials CAN West +1 (604) 258-6909</small>
           </div>
           <div class="arch-arrow">➔</div>
           <div class="arch-node arch-highlight">
-            <strong>Beyond Switchboard Queue</strong>
-            <small>IVR Extension OR Smart Caller-ID Match</small>
+            <strong>Beyond Vancouver Gateway</strong>
+            <small>CAN West Server · Expansion Roadmap: Toll-Free · CAN East (613) · US West · US East</small>
           </div>
           <div class="arch-arrow">➔</div>
           <div class="arch-node">
             <strong>Your WebRTC Softphone</strong>
-            <small>Rings your 10-digit virtual line</small>
+            <small>Rings your 10-digit line &amp; EXT</small>
           </div>
         </div>
 
         <div class="simulator-box">
           <div>
-            <h3>Test Incoming Beyond Gateway Call (+1-604-258-6909)</h3>
-            <p>Simulate an outside mobile/landline caller dialing your Vancouver Head Office line <strong>+1-604-258-6909</strong> and routing into your WebRTC queue.</p>
+            <h3>Test Incoming Beyond Vancouver Gateway Call (+1-604-258-6909)</h3>
+            <p>Simulate an outside mobile/landline caller dialing your <strong>CAN West Server (+1-604-258-6909)</strong> and routing into your WebRTC queue.</p>
           </div>
           <div class="sim-controls">
             <input type="text" id="simExternalCaller" class="input-text" value="+1 (416) 555-8290" placeholder="Outside Caller E.164">
