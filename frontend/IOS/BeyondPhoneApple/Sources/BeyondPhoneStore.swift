@@ -97,6 +97,18 @@ struct SmsMessageItem: Identifiable, Codable, Equatable {
     let created_at: String
 }
 
+private final class BeyondNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = BeyondNotificationDelegate()
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .list, .sound, .badge])
+    }
+}
+
 @MainActor
 final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     @Published var numbers: [VirtualPhoneNumber] = []
@@ -133,23 +145,21 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     private var pollingTask: Task<Void, Never>?
 
     func requestNotificationPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
+        let center = UNUserNotificationCenter.current()
+        center.delegate = BeyondNotificationDelegate.shared
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
 
     func startRealtimeListener(auth: BeyondPhoneAuth) {
         pollingTask?.cancel()
         pollingTask = Task { [weak self] in
             guard let self else { return }
-            if auth.isSignedIn {
-                try? await self.ensureTelnyxReady(auth: auth)
-            }
+            try? await self.ensureTelnyxReady(auth: auth)
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 6_000_000_000)
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
                 guard !Task.isCancelled else { break }
-                if auth.isSignedIn {
-                    await self.refreshVoice(auth: auth)
-                    await self.refreshSms(auth: auth)
-                }
+                await self.refreshVoice(auth: auth)
+                await self.refreshSms(auth: auth)
             }
         }
     }

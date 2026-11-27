@@ -543,9 +543,20 @@
       incomingBanner.classList.remove('hidden');
       incomingCallerLabel.textContent = `Incoming Call from ${inboundRinging.from_formatted}`;
       incomingRouteSub.textContent = `${inboundRinging.notes || 'Routed via Beyond Gateway'} → ${inboundRinging.to_formatted} (EXT ${inboundRinging.gateway_extension})`;
-      incomingBanner.dataset.callSid = inboundRinging.call_sid;
+      if (incomingBanner.dataset.callSid !== inboundRinging.call_sid) {
+        incomingBanner.dataset.callSid = inboundRinging.call_sid;
+        playDtmfTone('5', 180);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification('Incoming Beyond Phone Call', {
+              body: `Call from ${inboundRinging.from_formatted} → ${inboundRinging.to_formatted}`,
+            });
+          } catch (_) {}
+        }
+      }
     } else {
       incomingBanner.classList.add('hidden');
+      delete incomingBanner.dataset.callSid;
     }
 
     if (state.currentCall) {
@@ -661,6 +672,9 @@
         throw new Error('Enter a valid external phone number. Internal extensions are not available yet.');
       }
       ensureAudioContext();
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
       playDtmfTone('#', 90);
       await ensureTelnyxClient();
       const res = await apiPost({
