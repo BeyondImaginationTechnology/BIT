@@ -9,6 +9,9 @@ const BEYOND_HEAD_OFFICE_DISPLAY = '+1 (604) 258-6909';
 const BEYOND_GATEWAY_E164 = '+16042586909';
 const BEYOND_GATEWAY_DISPLAY = '+1 (604) 258-6909';
 const BEYOND_GATEWAY_HYPHEN = '+1-604-258-6909';
+const BEYOND_TOLLFREE_E164 = '+18337770504';
+const BEYOND_TOLLFREE_DISPLAY = '+1 (833) 777-0504';
+const BEYOND_TOLLFREE_HYPHEN = '+1-833-777-0504';
 const BEYOND_MEGAESIM_DEFAULT_KEY = 'mx_test_ee19495100b43fef35a7c07e4206a1046faa22d9';
 const BEYOND_TELNYX_DEFAULT_KEY = 'KEY01A217F0395AD2C116B3E1020C50195A_ZBCt8a7am6czHAYZ7S43PO';
 const BEYOND_TELNYX_DEFAULT_CONNECTION_ID = '3101708124050949959';
@@ -60,7 +63,8 @@ function telecom_area_codes(): array
         ['code' => '416', 'region' => 'Toronto Metro / Canada East, ON, CA', 'country' => 'CA'],
         ['code' => '514', 'region' => 'Montreal / Canada East, QC, CA', 'country' => 'CA'],
         ['code' => '403', 'region' => 'Calgary / CAN West, AB, CA', 'country' => 'CA'],
-        ['code' => '800', 'region' => 'North America Toll-Free (Planned Hub)', 'country' => 'US'],
+        ['code' => '833', 'region' => 'North America Toll-Free · Beyond Toll-Free Gateway (Active)', 'country' => 'US'],
+        ['code' => '800', 'region' => 'North America Toll-Free (Legacy Carrier Pool)', 'country' => 'US'],
         ['code' => '310', 'region' => 'Los Angeles / US West (Planned Hub), CA', 'country' => 'US'],
         ['code' => '415', 'region' => 'San Francisco / US West, CA', 'country' => 'US'],
         ['code' => '212', 'region' => 'New York City / US East (Planned Hub), NY', 'country' => 'US'],
@@ -326,6 +330,15 @@ function telecom_seed_system_lines(PDO $pdo): void
             'area_code' => '236',
             'extension' => '0613',
             'label' => 'Beyond BC Direct Line',
+            'line_type' => 'system',
+        ],
+        [
+            'user_id' => 0,
+            'e164' => '+18337770504',
+            'formatted' => '+1 (833) 777-0504',
+            'area_code' => '833',
+            'extension' => '0504',
+            'label' => 'Beyond Toll-Free Gateway (US & Canada)',
             'line_type' => 'system',
         ],
         [
