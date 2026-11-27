@@ -1,5 +1,3 @@
-import { TelnyxRTC } from '@telnyx/webrtc';
-
 (() => {
   'use strict';
 
@@ -134,6 +132,10 @@ import { TelnyxRTC } from '@telnyx/webrtc';
     const tokenResponse = await apiPost({ action: 'voice_token' });
     if (!tokenResponse.token) throw new Error('Telnyx did not return a WebRTC session token.');
 
+    const TelnyxRTC = window.TelnyxWebRTC && window.TelnyxWebRTC.TelnyxRTC;
+    if (typeof TelnyxRTC !== 'function') {
+      throw new Error('Telnyx WebRTC SDK failed to load.');
+    }
     const client = new TelnyxRTC({ login_token: tokenResponse.token });
     state.telnyxClient = client;
     state.telnyxReadyPromise = new Promise((resolve, reject) => {
