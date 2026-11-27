@@ -13,7 +13,7 @@ struct RootView: View {
     @EnvironmentObject var store: BeyondPhoneStore
 
     @State private var selectedTab: Int = 0
-    @State private var dialDigits: String = "0199"
+    @State private var dialDigits: String = ""
     @State private var selectedCallerE164: String = ""
 
     // Sheets
@@ -35,7 +35,7 @@ struct RootView: View {
         }
         return store.numbers.first(where: \.is_primary)?.e164_number
             ?? store.numbers.first?.e164_number
-            ?? "+12364820613"
+            ?? "+16042586909"
     }
 
     var body: some View {
@@ -118,7 +118,7 @@ struct RootView: View {
                         .minimumScaleFactor(0.55)
                         .frame(height: 40)
 
-                    Text("PSTN Gateway: +1 (236) 482-0613 · Internal: 0100 / 0199")
+                    Text("Head Office: +1 (604) 258-6909 · Ext: 0100 / 0199")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -475,13 +475,13 @@ struct RootView: View {
     private var numbersTab: some View {
         NavigationStack {
             List {
-                Section("Telnyx Shared PSTN Gateway") {
+                Section("Head Office & Auto-Attendant") {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("+1 (236) 482-0613")
+                                Text("+1 (604) 258-6909")
                                     .font(.title3.bold())
-                                Text("Primary Inbound/Outbound BC Carrier Trunk")
+                                Text("Vancouver, BC · Main Headquarters Line")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -494,21 +494,33 @@ struct RootView: View {
                                 .foregroundStyle(.green)
                                 .clipShape(Capsule())
                         }
-                        Text("Outside callers dial +1 (236) 482-0613 and enter your 4-digit extension, or text @EXT followed by their message.")
+                        Text("Inbound callers hear: 'For Customer Service, press 1. For Technical Support, press 2. Or enter your party's 4-digit extension.'")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
 
-                        Button {
-                            Task {
-                                await store.simulateIncomingCall(auth: auth)
+                        HStack(spacing: 12) {
+                            Button {
+                                dialDigits = "6042586909"
                                 selectedTab = 0
+                            } label: {
+                                Label("Dial Head Office", systemImage: "phone.badge.waveform.fill")
+                                    .font(.caption.bold())
                             }
-                        } label: {
-                            Label("Simulate Incoming Gateway Call", systemImage: "bell.and.waves.left.and.right.fill")
-                                .font(.caption.bold())
+                            .buttonStyle(.borderedProminent)
+                            .tint(.green)
+
+                            Button {
+                                Task {
+                                    await store.simulateIncomingCall(auth: auth)
+                                    selectedTab = 0
+                                }
+                            } label: {
+                                Label("Simulate Call", systemImage: "bell.and.waves.left.and.right.fill")
+                                    .font(.caption.bold())
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(.cyan)
                         }
-                        .buttonStyle(.bordered)
-                        .tint(.cyan)
                         .padding(.top, 2)
                     }
                     .padding(.vertical, 4)
