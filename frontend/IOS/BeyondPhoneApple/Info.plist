@@ -20,6 +20,8 @@
 	<string>public.app-category.social-networking</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Beyond Phone uses your microphone for HD WebRTC VoIP voice calls.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Beyond Phone includes WebRTC media support required by the Telnyx calling SDK and optional QR scanning for eSIM setup.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
