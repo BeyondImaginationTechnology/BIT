@@ -239,14 +239,49 @@ export function resolveBeyondEcosystemResponse(
     );
   }
 
-  // 6. DailyBreath
-  if (lower.includes('dailybreath') || lower.includes('breathing') || lower.includes('vagus')) {
+  // 6. DailyBreath / Beyond TV / Wellness
+  if (
+    lower.includes('dailybreath') ||
+    lower.includes('daily breath') ||
+    lower.includes('beyond tv') ||
+    lower.includes('beyondtv') ||
+    lower.includes('breathing') ||
+    lower.includes('vagus') ||
+    lower.includes('mindfulness') ||
+    lower.includes('wellness') ||
+    lower.includes('meditation') ||
+    lower.includes('relaxation') ||
+    lower.includes('ambient') ||
+    lower.includes('breath')
+  ) {
     return (
-      `### DailyBreath Wellness Platform\n\n` +
-      `**DailyBreath** is BIT's neuroscience-backed mindfulness application:\n\n` +
-      `- **Vagus Nerve Stimulation**: Audio frequencies tuned to calm sympathetic nervous system overdrive.\n` +
-      `- **Custom Rhythms**: Box breathing (4-4-4-4), 4-7-8 relaxing breath, and energizing breath cadences.\n` +
-      `- **DailyBreath TV**: 24/7 ambient visuals for focus and relaxation.`
+      `### DailyBreath & Beyond TV — Wellness Platform\n\n` +
+      `**DailyBreath** is BIT's neuroscience-backed mindfulness and relaxation application:\n\n` +
+      `- **Vagus Nerve Stimulation**: Audio frequencies tuned to calm the sympathetic nervous system.\n` +
+      `- **Custom Breathing Rhythms**: Box breathing (4-4-4-4), 4-7-8 relaxing breath, and energizing breath cadences.\n` +
+      `- **Beyond TV**: A 24/7 ambient visual channel designed for focus, deep work, relaxation, and sleep — integrated directly into the DailyBreath platform.\n` +
+      `- **Multi-Platform**: Available on iOS (App Store) and web, with native-feel ambient animations and audio-synchronized visuals.\n\n` +
+      `?? *DailyBreath TV streams are built into the Beyond-1 ecosystem and are accessible from the DailyBreath dashboard.*`
+    );
+  }
+
+  // 7. Beyond Webs & Beyond OS / Cloud Hosting
+  if (
+    lower.includes('beyond webs') ||
+    lower.includes('beyond os') ||
+    lower.includes('kvm') ||
+    lower.includes('cloud host') ||
+    lower.includes('micro-vm') ||
+    lower.includes('microvm') ||
+    lower.includes('beyond hosting')
+  ) {
+    return (
+      `### Beyond Webs & Beyond OS — Cloud Infrastructure\n\n` +
+      `**Beyond Webs** is the container and virtualization infrastructure for BIT:\n\n` +
+      `- **Unified KVM Runner**: Single high-performance runner capable of executing all OS flavors and micro-VMs.\n` +
+      `- **Instant Web Runtimes**: Zero-cold-start hosting for decentralized applications and Python/Node APIs.\n` +
+      `- **Zero Trust Isolation**: Sandboxed process namespaces and hardware virtualization.\n` +
+      `- **Beyond OS**: Lightweight Linux-based OS image optimized for BIT micro-VM deployments.`
     );
   }
 
