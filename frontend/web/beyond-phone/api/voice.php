@@ -119,7 +119,7 @@ try {
                 'formatted_number' => BEYOND_GATEWAY_DISPLAY,
                 'hyphen_number' => BEYOND_GATEWAY_HYPHEN,
                 'status' => 'active',
-                'architecture' => 'Telnyx Single-Number Gateway (+1-236-482-0613) + Internal WebRTC Switchboard',
+                'architecture' => 'Beyond Gateway (+1-604-258-6909) + Internal WebRTC Switchboard',
                 'voice_webhook_url' => 'https://beyondimagination.co.technology/beyond-phone/api/webhook-voice.php',
                 'sms_webhook_url' => 'https://beyondimagination.co.technology/beyond-messages/api/webhook-sms.php',
                 'concurrent_capacity' => 'Unlimited WebRTC Channels',
@@ -172,7 +172,7 @@ try {
 
         $created = telecom_provision_number($pdo, $userId, $areaCode, $label, $lineType, $preferredSuffix);
         telecom_reply(200, [
-            'message' => 'Generated 10-digit virtual number ' . $created['formatted_number'] . ' (EXT ' . $created['extension'] . ') on Telnyx Gateway ' . BEYOND_GATEWAY_DISPLAY . '.',
+            'message' => 'Generated 10-digit virtual number ' . $created['formatted_number'] . ' (EXT ' . $created['extension'] . ') on Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . '.',
             'number' => $created,
             'numbers' => telecom_user_numbers($pdo, $userId, false),
         ]);
@@ -432,7 +432,7 @@ try {
         ]);
 
         telecom_reply(200, [
-            'message' => 'Incoming Telnyx Gateway call ringing on ' . $targetLine['formatted_number'] . ' (EXT ' . $targetLine['extension'] . ')!',
+            'message' => 'Incoming Beyond Gateway call ringing on ' . $targetLine['formatted_number'] . ' (EXT ' . $targetLine['extension'] . ')!',
             'call' => [
                 'call_sid' => $callSid,
                 'from_number' => $externalCaller,

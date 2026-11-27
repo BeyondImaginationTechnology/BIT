@@ -504,7 +504,7 @@ function telecom_provision_number(
     $isPrimary = ((int)$existingStmt->fetchColumn() === 0) ? 1 : 0;
 
     $ins = $pdo->prepare('INSERT INTO beyond_telecom_numbers (user_id, e164_number, formatted_number, area_code, extension, label, line_type, is_primary, ivr_greeting, forward_mode, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, \'webrtc_queue\', \'active\', ?)');
-    $greeting = "Welcome to Beyond Phone on Telnyx Gateway " . BEYOND_GATEWAY_DISPLAY . ". Connecting you to extension {$extension}.";
+    $greeting = "Welcome to Beyond Phone on Beyond Gateway " . BEYOND_GATEWAY_DISPLAY . ". Connecting you to extension {$extension}.";
     $ins->execute([
         $userId,
         $e164,

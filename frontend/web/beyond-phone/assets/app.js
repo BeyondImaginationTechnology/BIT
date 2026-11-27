@@ -213,7 +213,7 @@
           <div class="number-meta">
             <div><strong>Region:</strong> ${escapeHtml(e.region)} · <strong>Order:</strong> <code>${escapeHtml(e.order_id)}</code></div>
             <div><strong>Unique Device ICCID:</strong> <code>${escapeHtml(e.iccid)}</code> (1 eSIM per physical device)</div>
-            <div><strong>App Routing Line:</strong> ${escapeHtml(e.linked_formatted || e.linked_number)} via Telnyx <code>+1-236-482-0613</code></div>
+            <div><strong>App Routing Line:</strong> ${escapeHtml(e.linked_formatted || e.linked_number)} via Beyond Gateway <code>+1-604-258-6909</code></div>
             <div><strong>Activation LPA:</strong> <code style="word-break:break-all">${escapeHtml(e.lpa_code)}</code></div>
           </div>
           <div class="esim-qr-row">
@@ -221,7 +221,7 @@
             <div class="esim-steps">
               <strong>2-Layer iPhone / Android Setup:</strong><br>
               1. Scan QR in <em>Settings → Cellular → Add eSIM</em> for mobile data.<br>
-              2. Open <strong>Beyond Phone</strong> &amp; <strong>Beyond Messages</strong> to route calls/SMS over data via Telnyx <code>+1-236-482-0613</code>.
+              2. Open <strong>Beyond Phone</strong> &amp; <strong>Beyond Messages</strong> to route calls/SMS over data via Beyond Gateway <code>+1-604-258-6909</code>.
             </div>
           </div>
         </div>

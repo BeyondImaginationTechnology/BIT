@@ -330,7 +330,7 @@ try {
         curl_close($ch);
         $decoded = is_string($resp) ? json_decode($resp, true) : null;
         if ($status >= 200 && $status < 300) {
-            telecom_reply(200, ['message' => 'Attached Telnyx Messaging Profile beyond-messages to +1-236-482-0613!']);
+            telecom_reply(200, ['message' => 'Attached Telnyx Messaging Profile beyond-messages to +1-604-258-6909!']);
         }
         $detail = $decoded['errors'][0]['detail'] ?? 'Telnyx rejected Messaging Profile attachment (check wallet balance / verification).';
         telecom_reply(400, ['error' => $detail]);
