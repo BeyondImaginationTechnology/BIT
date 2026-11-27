@@ -456,6 +456,31 @@
       clearInterval(state.callTimerId);
       state.callTimerId = null;
     }
+    state.callStartedMs = 0;
+  }
+
+  function syncCurrentCall() {
+    if (!state.currentCall) return;
+
+    const active = state.activeCalls.find((call) => call.call_sid === state.currentCall.call_sid);
+    if (active) {
+      const wasInProgress = state.currentCall.status === 'in_progress';
+      state.currentCall = active;
+      if (active.status === 'in_progress' && !wasInProgress) {
+        startCallTimer();
+      } else if (active.status !== 'in_progress' && wasInProgress) {
+        stopCallTimer();
+      }
+      return;
+    }
+
+    const finished = state.callHistory.find((call) => call.call_sid === state.currentCall.call_sid);
+    if (finished && !['queued', 'ringing', 'in_progress'].includes(finished.status)) {
+      stopCallTimer();
+      cleanupWebRtc();
+      state.currentCall = null;
+      showToast(finished.status === 'missed' ? 'Call was not connected.' : finished.notes || 'Call ended.');
+    }
   }
 
   async function refreshState() {
@@ -468,6 +493,7 @@
       state.activeCalls = data.active_calls || [];
       state.callHistory = data.call_history || [];
       state.gatewaySessions = data.gateway_sessions || [];
+      syncCurrentCall();
 
       renderAreaCodes();
       renderNumbers();
@@ -500,7 +526,7 @@
       });
 
       state.currentCall = res.call;
-      startCallTimer();
+      if (res.call.status === 'in_progress') startCallTimer();
       updateCallUi();
       showToast(res.message);
 
@@ -518,7 +544,9 @@
     const sid = state.currentCall
       ? state.currentCall.call_sid
       : document.getElementById('incomingCallBanner')?.dataset.callSid;
-    const elapsedSec = state.callStartedMs ? Math.max(1, Math.floor((Date.now() - state.callStartedMs) / 1000)) : 0;
+    const elapsedSec = state.currentCall?.status === 'in_progress' && state.callStartedMs
+      ? Math.max(1, Math.floor((Date.now() - state.callStartedMs) / 1000))
+      : 0;
 
     stopCallTimer();
     cleanupWebRtc();

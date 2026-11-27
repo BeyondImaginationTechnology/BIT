@@ -336,24 +336,25 @@ try {
         }
 
         $connectionId = trim((string)telecom_config('telnyx_connection_id', BEYOND_TELNYX_DEFAULT_CONNECTION_ID));
-        $telnyxResp = null;
+        if ($connectionId === '') {
+            telecom_reply(503, ['error' => 'Outbound calling is unavailable: Telnyx connection is not configured.']);
+        }
         $telnyxCcid = '';
-        if ($connectionId !== '') {
-            $telnyxResp = telecom_telnyx_dispatch('calls', [
-                'connection_id' => $connectionId,
-                'to' => $toE164,
-                'from' => $outboundCallerId,
-                'timeout_secs' => 28,
-            ]);
-            if ($telnyxResp === null || isset($telnyxResp['errors'])) {
-                $errDetail = (string)($telnyxResp['errors'][0]['detail'] ?? 'Telnyx carrier gateway rejected the call.');
-                telecom_reply(502, ['error' => 'Beyond Vancouver Gateway call failed: ' . $errDetail]);
-            }
-            $telnyxCcid = (string)($telnyxResp['data']['call_control_id'] ?? '');
+        $telnyxResp = telecom_telnyx_dispatch('calls', [
+            'connection_id' => $connectionId,
+            'to' => $toE164,
+            'from' => $outboundCallerId,
+            'timeout_secs' => 28,
+        ]);
+        if ($telnyxResp === null || isset($telnyxResp['errors'])) {
+            $errDetail = (string)($telnyxResp['errors'][0]['detail'] ?? 'Telnyx carrier gateway rejected the call.');
+            telecom_reply(502, ['error' => 'Beyond Vancouver Gateway call failed: ' . $errDetail]);
         }
-        if ($telnyxCcid !== '') {
-            $callSid = 'CA' . substr(sha1($telnyxCcid), 0, 30);
+        $telnyxCcid = (string)($telnyxResp['data']['call_control_id'] ?? '');
+        if ($telnyxCcid === '') {
+            telecom_reply(502, ['error' => 'Beyond Vancouver Gateway did not return a call control ID; the call was not placed.']);
         }
+        $callSid = 'CA' . substr(sha1($telnyxCcid), 0, 30);
 
         $notes = 'Ringing via Beyond Vancouver Gateway (CAN West) ' . BEYOND_GATEWAY_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')';
         $ccidMarker = $telnyxCcid !== '' ? 'telnyx_ccid:' . $telnyxCcid : null;
@@ -505,7 +506,7 @@ try {
                     $duration = max(1, time() - $startedTs);
                 }
             }
-            $finalStatus = ($call['status'] === 'ringing' && $duration === 0) ? 'missed' : 'completed';
+            $finalStatus = $call['status'] === 'in_progress' ? 'completed' : 'missed';
             $upd = $pdo->prepare("UPDATE beyond_telecom_calls SET status = ?, duration_seconds = ?, ended_at = ? WHERE call_sid = ?");
             $upd->execute([$finalStatus, $duration, $now, $callSid]);
         }
