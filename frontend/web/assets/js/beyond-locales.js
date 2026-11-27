@@ -5,7 +5,7 @@
     en: {
       language: 'Choose language', apps: 'Apps', health: 'Health', education: 'Education', wallet: 'Wallet', entertainment: 'Entertainment',
       heroHealth: 'Health.', heroEducation: 'Education.', heroWallet: 'Wallet.', heroEntertainment: 'Entertainment.',
-      tagline: 'Live. Learn. Earn. Explore. Protect.', intro: 'Everything you need to grow, create and discover—connected in one ecosystem.', explore: 'Watch TV ▶',
+      tagline: 'Live. Learn. Earn. Explore. Protect.', intro: 'Everything you need to grow, create and discover—connected in one ecosystem.', explore: 'Dialer',
       healthHeadline: 'Live your best life.', healthCopy: 'Mind, body and soul. Everything you need to feel better every day.',
       educationHeadline: 'Knowledge without limits.', educationCopy: 'Learn anything. Anywhere. Unlock your potential across every subject.',
       walletHeadline: 'Spend, earn and cash out.', walletCopy: 'Your bit$, purchases and verified creator earnings in one customer-friendly wallet.',
@@ -15,7 +15,7 @@
     fr: {
       language: 'Choisir la langue', apps: 'Apps', health: 'Santé', education: 'Éducation', wallet: 'Portefeuille', entertainment: 'Divertissement',
       heroHealth: 'Santé.', heroEducation: 'Éducation.', heroWallet: 'Portefeuille.', heroEntertainment: 'Divertissement.',
-      tagline: 'Vivre. Apprendre. Gagner. Explorer. Protéger.', intro: 'Tout ce qu’il vous faut pour grandir, créer et découvrir—réuni dans un seul écosystème.', explore: 'Regarder la télévision ▶',
+      tagline: 'Vivre. Apprendre. Gagner. Explorer. Protéger.', intro: 'Tout ce qu’il vous faut pour grandir, créer et découvrir—réuni dans un seul écosystème.', explore: 'Composeur',
       healthHeadline: 'Vivez pleinement.', healthCopy: 'L’esprit, le corps et l’âme. Tout pour vous sentir mieux chaque jour.',
       educationHeadline: 'Le savoir sans limites.', educationCopy: 'Apprenez partout et développez votre potentiel dans chaque domaine.',
       walletHeadline: 'Dépensez, gagnez et retirez.', walletCopy: 'Vos bit$, achats et revenus de créateur vérifiés dans un portefeuille simple.',
@@ -25,7 +25,7 @@
     ht: {
       language: 'Chwazi lang', apps: 'Aplikasyon', health: 'Sante', education: 'Edikasyon', wallet: 'Bous', entertainment: 'Divètisman',
       heroHealth: 'Sante.', heroEducation: 'Edikasyon.', heroWallet: 'Bous.', heroEntertainment: 'Divètisman.',
-      tagline: 'Viv. Aprann. Touche. Eksplore. Pwoteje.', intro: 'Tout sa ou bezwen pou grandi, kreye epi dekouvri—konekte nan yon sèl ekosistèm.', explore: 'Gade televizyon ▶',
+      tagline: 'Viv. Aprann. Touche. Eksplore. Pwoteje.', intro: 'Tout sa ou bezwen pou grandi, kreye epi dekouvri—konekte nan yon sèl ekosistèm.', explore: 'Klavye telefòn',
       healthHeadline: 'Viv pi bon lavi ou.', healthCopy: 'Lespri, kò ak nanm. Tout sa ou bezwen pou santi ou pi byen chak jou.',
       educationHeadline: 'Konesans san limit.', educationCopy: 'Aprann nenpòt kote epi devlope kapasite ou nan tout sijè.',
       walletHeadline: 'Depanse, touche epi retire.', walletCopy: 'bit$, acha ak revni kreyatè verifye ou yo nan yon sèl bous fasil.',
@@ -35,7 +35,7 @@
     es: {
       language: 'Elegir idioma', apps: 'Aplicaciones', health: 'Salud', education: 'Educación', wallet: 'Billetera', entertainment: 'Entretenimiento',
       heroHealth: 'Salud.', heroEducation: 'Educación.', heroWallet: 'Billetera.', heroEntertainment: 'Entretenimiento.',
-      tagline: 'Vive. Aprende. Gana. Explora. Protege.', intro: 'Todo lo que necesitas para crecer, crear y descubrir—conectado en un solo ecosistema.', explore: 'Ver TV ▶',
+      tagline: 'Vive. Aprende. Gana. Explora. Protege.', intro: 'Todo lo que necesitas para crecer, crear y descubrir—conectado en un solo ecosistema.', explore: 'Marcador',
       healthHeadline: 'Vive tu mejor vida.', healthCopy: 'Mente, cuerpo y alma. Todo para sentirte mejor cada día.',
       educationHeadline: 'Conocimiento sin límites.', educationCopy: 'Aprende en cualquier lugar y desarrolla tu potencial en cada materia.',
       walletHeadline: 'Gasta, gana y retira.', walletCopy: 'Tus bit$, compras e ingresos verificados de creador en una sola billetera.',
@@ -45,7 +45,7 @@
     de: {
       language: 'Sprache wählen', apps: 'Apps', health: 'Gesundheit', education: 'Bildung', wallet: 'Geldbörse', entertainment: 'Unterhaltung',
       heroHealth: 'Gesundheit.', heroEducation: 'Bildung.', heroWallet: 'Geldbörse.', heroEntertainment: 'Unterhaltung.',
-      tagline: 'Leben. Lernen. Verdienen. Entdecken. Schützen.', intro: 'Alles, was Sie zum Wachsen, Gestalten und Entdecken brauchen – vereint in einem Ökosystem.', explore: 'TV ansehen ▶',
+      tagline: 'Leben. Lernen. Verdienen. Entdecken. Schützen.', intro: 'Alles, was Sie zum Wachsen, Gestalten und Entdecken brauchen – vereint in einem Ökosystem.', explore: 'Wählfeld',
       healthHeadline: 'Leben Sie Ihr bestes Leben.', healthCopy: 'Geist, Körper und Seele. Alles für Ihr tägliches Wohlbefinden.',
       educationHeadline: 'Wissen ohne Grenzen.', educationCopy: 'Lernen Sie überall und entfalten Sie Ihr Potenzial in jedem Fach.',
       walletHeadline: 'Ausgeben, verdienen und auszahlen.', walletCopy: 'Ihre bit$, Einkäufe und Einnahmen in einer praktischen Geldbörse.',
@@ -55,7 +55,7 @@
     pt: {
       language: 'Escolher idioma', apps: 'Aplicativos', health: 'Saúde', education: 'Educação', wallet: 'Carteira', entertainment: 'Entretenimento',
       heroHealth: 'Saúde.', heroEducation: 'Educação.', heroWallet: 'Carteira.', heroEntertainment: 'Entretenimento.',
-      tagline: 'Viver. Aprender. Ganhar. Explorar. Proteger.', intro: 'Tudo o que você precisa para crescer, criar e descobrir — conectado em um só ecossistema.', explore: 'Assistir à TV ▶',
+      tagline: 'Viver. Aprender. Ganhar. Explorar. Proteger.', intro: 'Tudo o que você precisa para crescer, criar e descobrir — conectado em um só ecossistema.', explore: 'Discador',
       healthHeadline: 'Viva sua melhor vida.', healthCopy: 'Mente, corpo e alma. Tudo o que você precisa para se sentir melhor todos os dias.',
       educationHeadline: 'Conhecimento sem limites.', educationCopy: 'Aprenda em qualquer lugar e desenvolva seu potencial em todas as áreas.',
       walletHeadline: 'Gaste, ganhe e resgate.', walletCopy: 'Seus bit$, compras e ganhos em uma carteira simples e prática.',
@@ -65,7 +65,7 @@
     zh: {
       language: '选择语言', apps: '应用', health: '健康', education: '教育', wallet: '钱包', entertainment: '娱乐',
       heroHealth: '健康。', heroEducation: '教育。', heroWallet: '钱包。', heroEntertainment: '娱乐。',
-      tagline: '生活。学习。收获。探索。保护。', intro: '成长、创造与发现所需的一切——汇聚于统一生态系统。', explore: '观看电视 ▶',
+      tagline: '生活。学习。收获。探索。保护。', intro: '成长、创造与发现所需的一切——汇聚于统一生态系统。', explore: '拨号器',
       healthHeadline: '活出精彩人生。', healthCopy: '身心与灵魂。助您每天保持最佳状态。',
       educationHeadline: '知识无界。', educationCopy: '随时随地学习，发掘您在各个领域的潜能。',
       walletHeadline: '消费、赚取与提现。', walletCopy: '您的 bit$、购物与创作者收益，尽在一个便捷钱包中。',
@@ -75,7 +75,7 @@
     ja: {
       language: '言語を選択', apps: 'アプリ', health: '健康', education: '教育', wallet: 'ウォレット', entertainment: 'エンタメ',
       heroHealth: '健康。', heroEducation: '教育。', heroWallet: 'ウォレット。', heroEntertainment: 'エンタメ。',
-      tagline: '生きる。学ぶ。稼ぐ。探索する。守る。', intro: '成長、創造、発見に必要なすべてを、ひとつのエコシステムに。', explore: 'TVを視聴 ▶',
+      tagline: '生きる。学ぶ。稼ぐ。探索する。守る。', intro: '成長、創造、発見に必要なすべてを、ひとつのエコシステムに。', explore: 'ダイヤラー',
       healthHeadline: '最高の毎日を生きる。', healthCopy: '心、体、精神。毎日を健やかに過ごすためのすべてがここに。',
       educationHeadline: '無限の知識。', educationCopy: 'いつでも、どこでも。あらゆる分野であなたの可能性を広げます。',
       walletHeadline: '使う、稼ぐ、引き出す。', walletCopy: 'bit$、購入履歴、クリエイター収益をひとつの使いやすいウォレットで。',
@@ -87,7 +87,7 @@
   var bindings = [
     ['.nav a[href="#health"]','health'], ['.nav a[href="#education"]','education'], ['.nav a[href="#wallet"]','wallet'], ['.nav a[href="#entertainment"]','entertainment'],
     ['.hero h1 .h','heroHealth'], ['.hero h1 .e','heroEducation'], ['.hero h1 .f','heroWallet'], ['.hero h1 .x','heroEntertainment'],
-    ['.hero .tagline','tagline'], ['.hero .intro','intro'], ['.hero-actions .ghost','explore'],
+    ['.hero .tagline','tagline'], ['.hero .intro','intro'], ['.hero-actions .ghost .hero-dialer-label','explore'],
     ['.world.health h3','healthHeadline'], ['.world.health .world-copy>p','healthCopy'],
     ['.world.education h3','educationHeadline'], ['.world.education .world-copy>p','educationCopy'],
     ['.world.wallet h3','walletHeadline'], ['.world.wallet .world-copy>p','walletCopy'],
