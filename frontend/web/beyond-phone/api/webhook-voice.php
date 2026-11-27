@@ -112,12 +112,20 @@ try {
                 break;
 
             case 'call.answered':
-                $session = $from !== '' ? telecom_match_gateway_session($pdo, $from) : null;
-                $line = is_array($session) ? telecom_lookup_destination($pdo, (string)$session['virtual_number']) : null;
-                if (is_array($line)) {
-                    voice_route_to_line($pdo, $callControlId, $from, $line, 'gateway_smart_match');
+                $direction = (string)($telnyxData['direction'] ?? 'incoming');
+                if ($direction === 'outgoing') {
+                    $callSid = voice_sid_for($callControlId);
+                    $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, notes = ? WHERE call_sid = ?')
+                        ->execute(['in_progress', 'Connected via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
+                    voice_speak($callControlId, 'Hello, this is Beyond Imagination Technology calling via Beyond Gateway.', 'outbound_answered');
                 } else {
-                    voice_gather($callControlId, 'Welcome to Beyond Imagination Technology. For Customer Service, press 1. For Technical Support, press 2. Or enter your party\'s 4-digit extension.', 1);
+                    $session = $from !== '' ? telecom_match_gateway_session($pdo, $from) : null;
+                    $line = is_array($session) ? telecom_lookup_destination($pdo, (string)$session['virtual_number']) : null;
+                    if (is_array($line)) {
+                        voice_route_to_line($pdo, $callControlId, $from, $line, 'gateway_smart_match');
+                    } else {
+                        voice_gather($callControlId, 'Welcome to Beyond Imagination Technology. For Customer Service, press 1. For Technical Support, press 2. Or enter your party\'s 4-digit extension.', 1);
+                    }
                 }
                 break;
 
@@ -145,15 +153,20 @@ try {
 
             case 'call.hangup':
                 $callSid = voice_sid_for($callControlId);
-                $stmt = $pdo->prepare('SELECT status, started_at FROM beyond_telecom_calls WHERE call_sid = ? LIMIT 1');
+                $hangupCause = (string)($telnyxData['hangup_cause'] ?? '');
+                $stmt = $pdo->prepare('SELECT status, started_at, notes FROM beyond_telecom_calls WHERE call_sid = ? LIMIT 1');
                 $stmt->execute([$callSid]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 if (is_array($row)) {
                     $started = strtotime((string)$row['started_at'] . ' UTC') ?: time();
                     $duration = max(0, time() - $started);
                     $final = ($row['status'] === 'in_progress') ? 'completed' : 'missed';
-                    $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, duration_seconds = ?, ended_at = ? WHERE call_sid = ?')
-                        ->execute([$final, $duration, gmdate('Y-m-d H:i:s'), $callSid]);
+                    $notes = (string)$row['notes'];
+                    if ($final === 'missed' && $hangupCause !== '') {
+                        $notes = 'Call ended (' . $hangupCause . ') via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY;
+                    }
+                    $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, duration_seconds = ?, notes = ?, ended_at = ? WHERE call_sid = ?')
+                        ->execute([$final, $duration, $notes, gmdate('Y-m-d H:i:s'), $callSid]);
                 }
                 break;
         }
@@ -215,7 +228,7 @@ try {
 
     telecom_reply(200, [
         'status' => 'routed_to_webrtc_queue',
-        'provider' => 'Telnyx',
+        'provider' => 'Beyond Gateway',
         'gateway' => BEYOND_GATEWAY_E164,
         'call_sid' => $callSid,
         'routing_mode' => $routingMode,

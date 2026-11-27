@@ -90,6 +90,62 @@ struct SmsMessageItem: Identifiable, Codable, Equatable {
     let created_at: String
 }
 
+private final class RingbackTonePlayer {
+    private var engine: AVAudioEngine?
+    private var isPlaying = false
+
+    func start() {
+        stop()
+        let engine = AVAudioEngine()
+        let sampleRate = 44100.0
+        var sampleIndex: UInt64 = 0
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else {
+            return
+        }
+
+        let sourceNode = AVAudioSourceNode { _, _, frameCount, audioBufferList -> OSStatus in
+            let ablPointer = UnsafeMutableAudioBufferListPointer(audioBufferList)
+            let cycleSamples = UInt64(6.0 * sampleRate)
+            let onSamples = UInt64(2.0 * sampleRate)
+
+            for frame in 0..<Int(frameCount) {
+                let posInCycle = sampleIndex % cycleSamples
+                let sampleValue: Float
+                if posInCycle < onSamples {
+                    let t = Double(sampleIndex) / sampleRate
+                    let tone = sin(2.0 * Double.pi * 440.0 * t) + sin(2.0 * Double.pi * 480.0 * t)
+                    sampleValue = Float(tone * 0.08)
+                } else {
+                    sampleValue = 0.0
+                }
+                for buffer in ablPointer {
+                    let buf = buffer.mData?.assumingMemoryBound(to: Float.self)
+                    buf?[frame] = sampleValue
+                }
+                sampleIndex &+= 1
+            }
+            return noErr
+        }
+
+        engine.attach(sourceNode)
+        engine.connect(sourceNode, to: engine.mainMixerNode, format: format)
+        do {
+            try engine.start()
+            self.engine = engine
+            self.isPlaying = true
+        } catch {
+            engine.stop()
+        }
+    }
+
+    func stop() {
+        guard isPlaying || engine != nil else { return }
+        engine?.stop()
+        engine = nil
+        isPlaying = false
+    }
+}
+
 @MainActor
 final class BeyondPhoneStore: ObservableObject {
     @Published var numbers: [VirtualPhoneNumber] = []
@@ -109,7 +165,10 @@ final class BeyondPhoneStore: ObservableObject {
     private let voiceEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/voice.php")!
     private let smsEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-messages/api/messages.php")!
     private let speechSynthesizer = AVSpeechSynthesizer()
+    private let ringbackPlayer = RingbackTonePlayer()
     private var callTimerTask: Task<Void, Never>?
+    private var callPollTask: Task<Void, Never>?
+    private var lastRequestError: String?
 
     private static let dtmfSoundIds: [String: SystemSoundID] = [
         "0": 1200, "1": 1201, "2": 1202, "3": 1203,
@@ -175,12 +234,53 @@ final class BeyondPhoneStore: ObservableObject {
     private func stopCallTimerAndAudio() {
         callTimerTask?.cancel()
         callTimerTask = nil
+        callPollTask?.cancel()
+        callPollTask = nil
+        ringbackPlayer.stop()
         callElapsedSeconds = 0
         isMuted = false
         if speechSynthesizer.isSpeaking {
             speechSynthesizer.stopSpeaking(at: .immediate)
         }
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    private func startCallPolling(callSid: String, auth: BeyondPhoneAuth) {
+        callPollTask?.cancel()
+        callPollTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                guard let self, !Task.isCancelled, self.activeCall?.call_sid == callSid else { break }
+                guard let json = await self.authorizedData(url: self.voiceEndpoint, auth: auth) else {
+                    continue
+                }
+                if let activeData = try? JSONSerialization.data(withJSONObject: json["active_calls"] ?? []),
+                   let decodedActive = try? JSONDecoder().decode([CallRecord].self, from: activeData),
+                   let match = decodedActive.first(where: { $0.call_sid == callSid }) {
+                    let wasRinging = self.activeCall?.status == "ringing"
+                    self.activeCall = match
+                    if match.status == "in_progress" && wasRinging {
+                        self.ringbackPlayer.stop()
+                        self.startCallTimer()
+                        self.statusBanner = "Connected to \(match.to_formatted) via Beyond Gateway"
+                    }
+                    continue
+                }
+
+                if let histData = try? JSONSerialization.data(withJSONObject: json["call_history"] ?? []),
+                   let decodedHist = try? JSONDecoder().decode([CallRecord].self, from: histData) {
+                    self.callHistory = decodedHist
+                    if let finished = decodedHist.first(where: { $0.call_sid == callSid }) {
+                        self.stopCallTimerAndAudio()
+                        self.activeCall = nil
+                        self.statusBanner = finished.notes.isEmpty
+                            ? (finished.status == "missed" ? "No answer" : "Call ended")
+                            : finished.notes
+                        break
+                    }
+                }
+            }
+        }
     }
 
     func refresh(auth: BeyondPhoneAuth) async {
@@ -192,6 +292,7 @@ final class BeyondPhoneStore: ObservableObject {
     }
 
     private func authorizedData(url: URL, method: String = "GET", payload: [String: Any]? = nil, auth: BeyondPhoneAuth) async -> [String: Any]? {
+        lastRequestError = nil
         for attempt in 0..<2 {
             var req = URLRequest(url: url)
             req.httpMethod = method
@@ -223,6 +324,11 @@ final class BeyondPhoneStore: ObservableObject {
             }
             if let errJson = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                let errMsg = errJson["error"] as? String {
+                lastRequestError = errMsg
+                statusBanner = errMsg
+            } else {
+                let errMsg = "Beyond Gateway error (HTTP \(http.statusCode))"
+                lastRequestError = errMsg
                 statusBanner = errMsg
             }
             return nil
@@ -295,18 +401,35 @@ final class BeyondPhoneStore: ObservableObject {
             "to_number": toNumber
         ]
         configureAudioSession(speaker: isSpeakerOn)
-        startCallTimer()
+        statusBanner = "Dialing \(toNumber) via Beyond Gateway..."
 
         if let resp = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth),
            let callDict = resp["call"],
            let callData = try? JSONSerialization.data(withJSONObject: callDict),
            let decoded = try? JSONDecoder().decode(CallRecord.self, from: callData) {
             activeCall = decoded
-            statusBanner = (resp["message"] as? String) ?? "Call active"
-            if let greeting = decoded.bot_greeting, !greeting.isEmpty {
-                speakPrompt(greeting)
+            if decoded.status == "ringing" {
+                callTimerTask?.cancel()
+                callElapsedSeconds = 0
+                statusBanner = "Ringing \(decoded.to_formatted) via Beyond Gateway..."
+                ringbackPlayer.start()
+                startCallPolling(callSid: decoded.call_sid, auth: auth)
+            } else {
+                ringbackPlayer.stop()
+                startCallTimer()
+                statusBanner = (resp["message"] as? String) ?? "Call active"
+                if let greeting = decoded.bot_greeting, !greeting.isEmpty {
+                    speakPrompt(greeting)
+                }
+                if decoded.routing_mode == "outbound_gateway" {
+                    startCallPolling(callSid: decoded.call_sid, auth: auth)
+                }
             }
             await refreshVoice(auth: auth)
+        } else if let serverErr = lastRequestError, !serverErr.isEmpty {
+            stopCallTimerAndAudio()
+            activeCall = nil
+            statusBanner = serverErr
         } else {
             let fallback = CallRecord(
                 call_sid: "CA-LOCAL-\(Int.random(in: 1000...9999))",
@@ -320,11 +443,12 @@ final class BeyondPhoneStore: ObservableObject {
                 status: "in_progress",
                 duration_seconds: 0,
                 bot_greeting: "Connecting call via Beyond Gateway +1 (604) 258-6909 to \(toNumber).",
-                notes: "Routed via Beyond Gateway +1 (604) 258-6909",
+                notes: "Offline · Routed via Beyond Gateway +1 (604) 258-6909",
                 started_at: "Now"
             )
             activeCall = fallback
-            statusBanner = "Placing call to \(toNumber) via Beyond Gateway +1 (604) 258-6909"
+            startCallTimer()
+            statusBanner = "Offline · Placing call to \(toNumber) via Beyond Gateway +1 (604) 258-6909"
             speakPrompt(fallback.bot_greeting ?? "")
         }
     }
@@ -516,17 +640,17 @@ final class BeyondPhoneStore: ObservableObject {
                 validity_days: 30,
                 iccid: "891850000088858667",
                 lpa_code: "LPA:1$rsp.megaesim.com$DA7BC11BC7DED1AD",
-                linked_number: "+12365556952",
+                linked_number: "+16042586909",
                 mode: "live",
                 expires_at: "2027-05-25"
             )
         ]
         smsThreads = [
             SmsThreadItem(
-                thread_key: "+12365556952|+16135550199",
-                my_line: "+12365556952",
-                my_line_formatted: "+1 (236) 555-6952",
-                my_extension: "6952",
+                thread_key: "+16042586909|+16135550199",
+                my_line: "+16042586909",
+                my_line_formatted: "+1 (604) 258-6909",
+                my_extension: "6909",
                 peer_number: "+16135550199",
                 peer_formatted: "+1 (613) 555-0199",
                 last_message: "Echo Test Line EXT 0199 is online. Tap to test two-way SMS & Voice over your 10GB MegaEsim!",
@@ -539,7 +663,7 @@ final class BeyondPhoneStore: ObservableObject {
             SmsMessageItem(
                 id: 1,
                 message_sid: "SM-LOCAL-1",
-                thread_key: "+12365556952|+16135550199",
+                thread_key: "+16042586909|+16135550199",
                 peer_number: "+16135550199",
                 peer_formatted: "+1 (613) 555-0199",
                 direction: "inbound",

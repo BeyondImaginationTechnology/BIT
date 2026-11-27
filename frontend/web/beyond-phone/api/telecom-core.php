@@ -49,7 +49,7 @@ function telecom_reply(int $status, array $body): never
 function telecom_area_codes(): array
 {
     return [
-        ['code' => '236', 'region' => 'Vancouver / British Columbia (Telnyx Gateway), CA', 'country' => 'CA'],
+        ['code' => '236', 'region' => 'Vancouver / British Columbia (Beyond Gateway), CA', 'country' => 'CA'],
         ['code' => '250', 'region' => 'Victoria / Vancouver Island & Interior, BC, CA', 'country' => 'CA'],
         ['code' => '778', 'region' => 'Metro Vancouver & Lower Mainland, BC, CA', 'country' => 'CA'],
         ['code' => '604', 'region' => 'Vancouver / Fraser Valley, BC, CA', 'country' => 'CA'],
@@ -599,12 +599,46 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
     $stmt->execute([$userId]);
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    if (empty($rows) && $autoCreateFirst) {
-        return [telecom_provision_number($pdo, $userId, '613', 'Primary Line', 'standard')];
+    $userExt = !empty($rows) && !empty($rows[0]['extension']) ? (string)$rows[0]['extension'] : '6909';
+    $realRows = [];
+    $hasHeadOffice = false;
+
+    foreach ($rows as $row) {
+        $e164 = (string)$row['e164_number'];
+        if (preg_match('/^\+1\d{3}555\d{4}$/', $e164)) {
+            continue;
+        }
+        if ($e164 === BEYOND_HEAD_OFFICE_E164) {
+            $hasHeadOffice = true;
+        }
+        $realRows[] = $row;
     }
 
+    $hasRealCarrierLine = !empty($realRows);
     $result = [];
-    foreach ($rows as $row) {
+
+    if (!$hasHeadOffice) {
+        $result[] = [
+            'id' => 900001,
+            'user_id' => $userId,
+            'e164_number' => BEYOND_HEAD_OFFICE_E164,
+            'formatted_number' => BEYOND_HEAD_OFFICE_DISPLAY,
+            'area_code' => '604',
+            'extension' => $userExt,
+            'label' => 'Beyond Head Office',
+            'line_type' => 'carrier',
+            'is_primary' => !$hasRealCarrierLine,
+            'ivr_greeting' => 'Welcome to Beyond Phone on Beyond Gateway ' . BEYOND_HEAD_OFFICE_DISPLAY . '.',
+            'forward_mode' => 'webrtc_queue',
+            'status' => 'active',
+            'gateway_number' => BEYOND_GATEWAY_E164,
+            'gateway_display' => BEYOND_GATEWAY_DISPLAY,
+            'gateway_dial_string' => BEYOND_GATEWAY_DISPLAY . ' ,, ' . $userExt,
+            'created_at' => gmdate('Y-m-d H:i:s'),
+        ];
+    }
+
+    foreach ($realRows as $row) {
         $ext = (string)$row['extension'];
         $result[] = [
             'id' => (int)$row['id'],

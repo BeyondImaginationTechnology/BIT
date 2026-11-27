@@ -212,7 +212,7 @@ try {
         $ins->execute([
             $msgSid,
             $userId,
-            $selectedLine['e164_number'],
+            $smsSender,
             $toE164,
             $selectedLine['extension'],
             $body,
@@ -220,8 +220,8 @@ try {
         ]);
 
         telecom_reply(200, [
-            'message' => 'SMS dispatched via Shared Gateway ' . BEYOND_GATEWAY_DISPLAY . ' (Sticky reply session bound to EXT ' . $selectedLine['extension'] . ').',
-            'thread_key' => $selectedLine['e164_number'] . '|' . $toE164,
+            'message' => 'SMS dispatched via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' (Sticky reply session bound to EXT ' . $selectedLine['extension'] . ').',
+            'thread_key' => $smsSender . '|' . $toE164,
             'peer_number' => $toE164,
         ]);
     }

@@ -95,107 +95,109 @@ struct RootView: View {
             VStack(spacing: 8) {
                 compactGatewayHeader
 
-                if let ringing = store.incomingCall {
-                    incomingCallCard(ringing)
-                }
-
                 if let call = store.activeCall {
-                    activeCallHudCard(call)
-                }
-
-                Spacer(minLength: 4)
-
-                // Dial Display & Caller ID
-                VStack(spacing: 4) {
-                    if !store.numbers.isEmpty {
-                        callerIdPickerPill
+                    Spacer(minLength: 8)
+                    activeCallFullScreen(call)
+                    Spacer(minLength: 8)
+                } else {
+                    if let ringing = store.incomingCall {
+                        incomingCallCard(ringing)
                     }
 
-                    Text(dialDigits.isEmpty ? "Enter Number or EXT" : dialDigits)
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
-                        .foregroundStyle(dialDigits.isEmpty ? .secondary : .primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.55)
-                        .frame(height: 40)
+                    Spacer(minLength: 4)
 
-                    Text("Head Office: +1 (604) 258-6909 · Ext: 0100 / 0199")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
+                    // Dial Display & Caller ID
+                    VStack(spacing: 4) {
+                        if !store.numbers.isEmpty {
+                            callerIdPickerPill
+                        }
 
-                Spacer(minLength: 6)
+                        Text(dialDigits.isEmpty ? "Enter Number or EXT" : dialDigits)
+                            .font(.system(size: 32, weight: .bold, design: .rounded))
+                            .foregroundStyle(dialDigits.isEmpty ? .secondary : .primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.55)
+                            .frame(height: 40)
 
-                // 12-Key DTMF Pad (Optimized 64x64 buttons for native iPhone fit)
-                VStack(spacing: 8) {
-                    ForEach(keypadRows, id: \.self) { row in
-                        HStack(spacing: 20) {
-                            ForEach(row) { key in
-                                Button {
-                                    store.playKeypadTone(key.digit)
-                                    dialDigits.append(key.digit)
-                                } label: {
-                                    VStack(spacing: 1) {
-                                        Text(key.digit)
-                                            .font(.system(size: 26, weight: .semibold, design: .rounded))
-                                        Text(key.letters)
-                                            .font(.system(size: 8, weight: .bold))
-                                            .foregroundStyle(.secondary)
+                        Text("Beyond Gateway: +1 (604) 258-6909 · Ext: 0100 / 0199")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer(minLength: 6)
+
+                    // 12-Key DTMF Pad (Optimized 64x64 buttons for native iPhone fit)
+                    VStack(spacing: 8) {
+                        ForEach(keypadRows, id: \.self) { row in
+                            HStack(spacing: 20) {
+                                ForEach(row) { key in
+                                    Button {
+                                        store.playKeypadTone(key.digit)
+                                        dialDigits.append(key.digit)
+                                    } label: {
+                                        VStack(spacing: 1) {
+                                            Text(key.digit)
+                                                .font(.system(size: 26, weight: .semibold, design: .rounded))
+                                            Text(key.letters)
+                                                .font(.system(size: 8, weight: .bold))
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        .frame(width: 64, height: 64)
+                                        .background(Color.white.opacity(0.12))
+                                        .clipShape(Circle())
                                     }
-                                    .frame(width: 64, height: 64)
-                                    .background(Color.white.opacity(0.12))
-                                    .clipShape(Circle())
+                                    .buttonStyle(.plain)
                                 }
-                                .buttonStyle(.plain)
                             }
                         }
                     }
-                }
 
-                // Call Action Row (Always visible above tab bar)
-                HStack(spacing: 32) {
-                    Button {
-                        dialDigits = ""
-                    } label: {
-                        Text("Clear")
-                            .font(.subheadline.bold())
-                            .frame(width: 54, height: 54)
-                            .foregroundStyle(dialDigits.isEmpty ? .clear : .secondary)
-                    }
-                    .disabled(dialDigits.isEmpty)
-
-                    Button {
-                        guard !dialDigits.isEmpty else { return }
-                        let from = activeCallerNumber
-                        let target = dialDigits
-                        Task {
-                            await store.placeCall(fromNumber: from, toNumber: target, auth: auth)
+                    // Call Action Row (Always visible above tab bar)
+                    HStack(spacing: 32) {
+                        Button {
+                            dialDigits = ""
+                        } label: {
+                            Text("Clear")
+                                .font(.subheadline.bold())
+                                .frame(width: 54, height: 54)
+                                .foregroundStyle(dialDigits.isEmpty ? .clear : .secondary)
                         }
-                    } label: {
-                        Image(systemName: "phone.fill")
-                            .font(.title2)
-                            .foregroundStyle(.white)
-                            .frame(width: 66, height: 66)
-                            .background(
-                                LinearGradient(colors: [.green, .mint], startPoint: .topLeading, endPoint: .bottomTrailing)
-                            )
-                            .clipShape(Circle())
-                            .shadow(color: .green.opacity(0.35), radius: 8, y: 3)
-                    }
+                        .disabled(dialDigits.isEmpty)
 
-                    Button {
-                        if !dialDigits.isEmpty {
-                            dialDigits.removeLast()
+                        Button {
+                            guard !dialDigits.isEmpty else { return }
+                            let from = activeCallerNumber
+                            let target = dialDigits
+                            Task {
+                                await store.placeCall(fromNumber: from, toNumber: target, auth: auth)
+                            }
+                        } label: {
+                            Image(systemName: "phone.fill")
+                                .font(.title2)
+                                .foregroundStyle(.white)
+                                .frame(width: 66, height: 66)
+                                .background(
+                                    LinearGradient(colors: [.green, .mint], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                )
+                                .clipShape(Circle())
+                                .shadow(color: .green.opacity(0.35), radius: 8, y: 3)
                         }
-                    } label: {
-                        Image(systemName: "delete.left.fill")
-                            .font(.title3)
-                            .frame(width: 54, height: 54)
-                            .foregroundStyle(dialDigits.isEmpty ? .clear : .secondary)
+
+                        Button {
+                            if !dialDigits.isEmpty {
+                                dialDigits.removeLast()
+                            }
+                        } label: {
+                            Image(systemName: "delete.left.fill")
+                                .font(.title3)
+                                .frame(width: 54, height: 54)
+                                .foregroundStyle(dialDigits.isEmpty ? .clear : .secondary)
+                        }
+                        .disabled(dialDigits.isEmpty)
                     }
-                    .disabled(dialDigits.isEmpty)
+                    .padding(.top, 4)
+                    .padding(.bottom, 6)
                 }
-                .padding(.top, 4)
-                .padding(.bottom, 6)
             }
             .padding(.horizontal, 16)
             .padding(.top, 4)
@@ -349,37 +351,50 @@ struct RootView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
-    private func activeCallHudCard(_ call: CallRecord) -> some View {
-        VStack(spacing: 12) {
-            HStack {
-                Text(call.routing_mode.replacingOccurrences(of: "_", with: " ").uppercased())
-                    .font(.caption2.bold())
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Color.green.opacity(0.25))
-                    .foregroundStyle(.green)
-                    .clipShape(Capsule())
-                Spacer()
-                Text(store.formattedElapsed(store.callElapsedSeconds))
-                    .font(.system(.subheadline, design: .monospaced).bold())
-                    .foregroundStyle(.cyan)
-            }
+    private func activeCallFullScreen(_ call: CallRecord) -> some View {
+        let isRinging = call.status == "ringing"
+        let pillTitle = isRinging ? "BEYOND GATEWAY · RINGING" : "BEYOND GATEWAY · CONNECTED"
+        let pillColor: Color = isRinging ? .orange : .green
+        let subtitle = isRinging ? "Ringing..." : store.formattedElapsed(store.callElapsedSeconds)
 
-            Text(call.direction == "inbound" ? call.from_formatted : call.to_formatted)
-                .font(.title2.bold())
+        return VStack(spacing: 18) {
+            Text(pillTitle)
+                .font(.caption.bold())
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(pillColor.opacity(0.22))
+                .foregroundStyle(pillColor)
+                .clipShape(Capsule())
+
+            VStack(spacing: 6) {
+                Text(call.direction == "inbound" ? call.from_formatted : call.to_formatted)
+                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .multilineTextAlignment(.center)
+
+                Text("From: \(call.from_formatted)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
+                Text(subtitle)
+                    .font(.system(.title3, design: .monospaced).bold())
+                    .foregroundStyle(isRinging ? .orange : .cyan)
+                    .padding(.top, 4)
+            }
 
             Text(call.notes)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                .padding(.horizontal, 8)
 
-            HStack(spacing: 14) {
+            HStack(spacing: 16) {
                 Button {
                     store.toggleMute()
                 } label: {
                     Label(store.isMuted ? "Unmute" : "Mute", systemImage: store.isMuted ? "mic.slash.fill" : "mic.fill")
-                        .font(.caption.bold())
+                        .font(.subheadline.bold())
                         .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
                 }
                 .buttonStyle(.bordered)
                 .tint(store.isMuted ? .orange : .white)
@@ -388,8 +403,9 @@ struct RootView: View {
                     store.toggleSpeaker()
                 } label: {
                     Label(store.isSpeakerOn ? "Speaker" : "Earpiece", systemImage: store.isSpeakerOn ? "speaker.wave.3.fill" : "speaker.fill")
-                        .font(.caption.bold())
+                        .font(.subheadline.bold())
                         .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
                 }
                 .buttonStyle(.bordered)
                 .tint(store.isSpeakerOn ? .cyan : .white)
@@ -399,14 +415,16 @@ struct RootView: View {
                 Task { await store.endActiveCall(auth: auth) }
             } label: {
                 Label("End Call", systemImage: "phone.down.fill")
-                    .font(.subheadline.bold())
+                    .font(.headline)
                     .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
             }
             .buttonStyle(.borderedProminent)
+            .tint(.red)
         }
-        .padding()
-        .background(Color.red.opacity(0.14))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .padding(24)
+        .background(Color.white.opacity(0.06))
+        .clipShape(RoundedRectangle(cornerRadius: 24))
     }
 
     // MARK: - SMS Messages Tab

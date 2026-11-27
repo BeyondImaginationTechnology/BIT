@@ -114,7 +114,7 @@ try {
         telecom_reply(200, [
             'user' => $user,
             'gateway' => [
-                'provider' => 'Telnyx',
+                'provider' => 'Beyond Gateway',
                 'e164_number' => BEYOND_GATEWAY_E164,
                 'formatted_number' => BEYOND_GATEWAY_DISPLAY,
                 'hyphen_number' => BEYOND_GATEWAY_HYPHEN,
@@ -124,7 +124,7 @@ try {
                 'sms_webhook_url' => 'https://beyondimagination.co.technology/beyond-messages/api/webhook-sms.php',
                 'concurrent_capacity' => 'Unlimited WebRTC Channels',
                 'routing_modes' => [
-                    'ivr_extension' => 'Outside caller dials Telnyx ' . BEYOND_GATEWAY_DISPLAY . ' and enters 4-digit extension',
+                    'ivr_extension' => 'Outside caller dials Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' and enters 4-digit extension',
                     'smart_match' => 'Outside caller ID is matched to active session queue automatically',
                     'internal_webrtc' => 'Direct app-to-app 10-digit E.164 or 4-digit extension HD WebRTC audio',
                 ],
@@ -334,23 +334,36 @@ try {
         }
 
         $connectionId = trim((string)telecom_config('telnyx_connection_id', BEYOND_TELNYX_DEFAULT_CONNECTION_ID));
+        $telnyxResp = null;
+        $telnyxCcid = '';
         if ($connectionId !== '') {
-            telecom_telnyx_dispatch('calls', [
+            $telnyxResp = telecom_telnyx_dispatch('calls', [
                 'connection_id' => $connectionId,
                 'to' => $toE164,
                 'from' => $outboundCallerId,
+                'timeout_secs' => 45,
             ]);
+            if ($telnyxResp === null || isset($telnyxResp['errors'])) {
+                $errDetail = (string)($telnyxResp['errors'][0]['detail'] ?? 'Telnyx carrier gateway rejected the call.');
+                telecom_reply(502, ['error' => 'Beyond Gateway call failed: ' . $errDetail]);
+            }
+            $telnyxCcid = (string)($telnyxResp['data']['call_control_id'] ?? '');
+        }
+        if ($telnyxCcid !== '') {
+            $callSid = 'CA' . substr(sha1($telnyxCcid), 0, 30);
         }
 
-        $notes = 'Outbound via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' (Smart Session bound for EXT ' . $selectedLine['extension'] . ')';
-        $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, sdp_offer, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_gateway', 'in_progress', 0, ?, ?, ?)");
+        $notes = 'Ringing via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')';
+        $ccidMarker = $telnyxCcid !== '' ? 'telnyx_ccid:' . $telnyxCcid : null;
+        $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, sdp_offer, ice_candidates, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_gateway', 'ringing', 0, ?, ?, ?, ?)");
         $ins->execute([
             $callSid,
             $userId,
-            $selectedLine['e164_number'],
+            $outboundCallerId,
             $toE164,
             $selectedLine['extension'],
             $sdpOffer,
+            $ccidMarker,
             $notes,
             $now,
         ]);
@@ -359,16 +372,16 @@ try {
             'message' => $notes,
             'call' => [
                 'call_sid' => $callSid,
-                'from_number' => $selectedLine['e164_number'],
-                'from_formatted' => $selectedLine['formatted_number'],
+                'from_number' => $outboundCallerId,
+                'from_formatted' => telecom_format_display($outboundCallerId),
                 'to_number' => $toE164,
                 'to_formatted' => telecom_format_display($toE164),
                 'gateway_extension' => $selectedLine['extension'],
                 'routing_mode' => 'outbound_gateway',
-                'status' => 'in_progress',
+                'status' => 'ringing',
                 'duration_seconds' => 0,
                 'is_bot_line' => false,
-                'bot_greeting' => 'Connecting outbound call via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' to ' . telecom_format_display($toE164) . '.',
+                'bot_greeting' => null,
                 'notes' => $notes,
                 'started_at' => $now,
             ],
@@ -478,6 +491,12 @@ try {
         $call = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (is_array($call)) {
+            if (!empty($call['ice_candidates']) && str_starts_with((string)$call['ice_candidates'], 'telnyx_ccid:')) {
+                $ccid = substr((string)$call['ice_candidates'], strlen('telnyx_ccid:'));
+                if ($ccid !== '') {
+                    telecom_telnyx_dispatch('calls/' . rawurlencode($ccid) . '/actions/hangup', []);
+                }
+            }
             if ($duration === 0 && !empty($call['started_at']) && $call['status'] === 'in_progress') {
                 $startedTs = strtotime((string)$call['started_at'] . ' UTC');
                 if ($startedTs !== false) {
