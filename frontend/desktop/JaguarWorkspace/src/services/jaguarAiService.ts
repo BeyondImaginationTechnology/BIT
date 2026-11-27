@@ -281,9 +281,54 @@ export function resolveBeyondEcosystemResponse(
   return null;
 }
 
+function tryEvaluateMath(input: string): { expression: string; result: number } | null {
+  const cleaned = input
+    .replace(/^(what\s+is|calculate|solve|evaluate|compute)\s+/i, '')
+    .replace(/[=?]+$/g, '')
+    .trim();
+
+  const sanitized = cleaned
+    .replace(/x|×/gi, '*')
+    .replace(/÷/g, '/');
+
+  if (!/^[\d\s+\-*/%^().]+$/.test(sanitized)) {
+    return null;
+  }
+  if (!/\d/.test(sanitized)) return null;
+
+  try {
+    const normalized = sanitized.replace(/\^/g, '**');
+    const res = Function(`"use strict"; return (${normalized})`)();
+    if (typeof res === 'number' && !isNaN(res) && isFinite(res)) {
+      return { expression: cleaned, result: res };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): string {
   const { prompt, mode = 'code', activeFileName, activeFileContent } = options;
   const lower = prompt.toLowerCase().trim();
+
+  // 0A. Math & Arithmetic Calculation (e.g. 2 + 2, 2*8, 100/4)
+  const mathResult = tryEvaluateMath(prompt);
+  if (mathResult) {
+    let explanation = '';
+    if (mode === 'explain') {
+      explanation =
+        `\n\n**Step-by-Step Explanation (${mode.toUpperCase()} Mode)**:\n` +
+        `- **Expression**: \`${mathResult.expression}\`\n` +
+        `- **Evaluation**: Binary arithmetic operation evaluated to **${mathResult.result}**.\n` +
+        `- **Equation**: $$${mathResult.expression} = ${mathResult.result}$$`;
+    }
+    return (
+      `### Calculation Result\n\n` +
+      `$$${mathResult.expression} = ${mathResult.result}$$\n\n` +
+      `**Answer**: **${mathResult.result}**${explanation}`
+    );
+  }
 
   // 1. Beyond-1 / BIT Ecosystem Knowledge
   const ecosystemAnswer = resolveBeyondEcosystemResponse(lower, mode);
@@ -409,14 +454,28 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     );
   }
 
-  // 3. Explain file request
-  if (lower.includes('explain') || mode === 'explain') {
+  // 3. Explain file request (Only when specifically asking to explain active file)
+  if (
+    lower === 'explain' ||
+    lower === 'explain file' ||
+    lower === 'explain this' ||
+    lower.includes('explain file') ||
+    lower.includes('explain active file') ||
+    lower.includes('explain this file') ||
+    lower.includes('explain the file')
+  ) {
+    if (activeFileName && activeFileContent) {
+      return (
+        `### File Analysis: \`${activeFileName}\`\n\n` +
+        `- **Role**: Core application module loaded in active editor tab.\n` +
+        `- **Language**: \`${activeFileName.split('.').pop() || 'Plain Text'}\`\n` +
+        `- **Size**: ${activeFileContent.length} chars (${activeFileContent.split('\n').length} lines)\n` +
+        `- **Next Step**: Click **Fix Bugs** or **Generate Unit Tests** in quick prompts.`
+      );
+    }
     return (
-      `### File Analysis: \`${activeFileName || 'Workspace Project'}\`\n\n` +
-      `- **Role**: Core application module within Beyond-1 Workspace.\n` +
-      `- **Architecture**: Clean, modular functions structured for high performance.\n` +
-      `- **Key Components**: Exports typed functions and maintains predictable state.\n` +
-      `- **Next Step**: Click **Refactor with clean types** or **Write unit tests** in quick actions below.`
+      `### File Analysis\n\n` +
+      `No active editor file is currently open to analyze. Open a file in the workspace to view its structure and architecture.`
     );
   }
 
@@ -469,7 +528,18 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     );
   }
 
-  // 7. General fallback
+  // 7. General query / fallback
+  if (mode === 'explain') {
+    return (
+      `### Beyond-1 Explanation (${mode.toUpperCase()} Mode)\n\n` +
+      `**Topic**: "${prompt}"\n\n` +
+      `You requested an explanation of **"${prompt}"** in Beyond-1 Workspace.\n\n` +
+      `- **Offline Assistant**: Evaluated locally by the workspace engine.\n` +
+      `- **Next Step**: To generate or test implementation code, switch to **Code Mode** (\`[⚡ Code ▾]\` in the header) or select a **Quick Prompt**.\n\n` +
+      `💡 *To enable unrestricted multi-turn frontier reasoning with Google Gemini, connect your free Gemini API key in the top drawer.*`
+    );
+  }
+
   return (
     `### Beyond-1 Jaguar Assistant (${mode.toUpperCase()})\n\n` +
     `Received query: **"${prompt}"**\n\n` +
