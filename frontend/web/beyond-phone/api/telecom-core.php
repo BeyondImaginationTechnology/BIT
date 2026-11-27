@@ -183,6 +183,12 @@ function telecom_init_schema(PDO $pdo): void
             ended_at TEXT NULL
         )");
 
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_sip_credentials (
+            user_id INTEGER PRIMARY KEY,
+            credential_id TEXT NOT NULL UNIQUE,
+            created_at TEXT NOT NULL
+        )");
+
         $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             message_sid TEXT NOT NULL UNIQUE,
@@ -275,6 +281,12 @@ function telecom_init_schema(PDO $pdo): void
             ended_at DATETIME NULL,
             INDEX idx_caller (caller_user_id),
             INDEX idx_callee (callee_user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_sip_credentials (
+            user_id INT UNSIGNED NOT NULL PRIMARY KEY,
+            credential_id VARCHAR(64) NOT NULL UNIQUE,
+            created_at DATETIME NOT NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
         $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_messages (
@@ -838,55 +850,52 @@ function telecom_telnyx_dispatch(string $endpoint, array $payload): ?array
     return is_array($decoded) ? $decoded : null;
 }
 
-function telecom_telnyx_webrtc_sip_uri(): string
+function telecom_telnyx_client_token(PDO $pdo, int $userId): string
 {
-    $sipUser = trim((string)telecom_config('telnyx_webrtc_sip_user', BEYOND_TELNYX_DEFAULT_WEBRTC_SIP_USER));
-    return $sipUser !== '' ? 'sip:' . $sipUser . '@sip.telnyx.com' : '';
-}
-
-function telecom_telnyx_webrtc_token(int $userId): ?array
-{
-    $apiKey = trim((string)telecom_config('telnyx_api_key', BEYOND_TELNYX_DEFAULT_KEY));
-    $credId = trim((string)telecom_config('telnyx_webrtc_credential_id', BEYOND_TELNYX_DEFAULT_WEBRTC_CREDENTIAL_ID));
-    $sipUser = trim((string)telecom_config('telnyx_webrtc_sip_user', BEYOND_TELNYX_DEFAULT_WEBRTC_SIP_USER));
-    $connId = trim((string)telecom_config('telnyx_webrtc_connection_id', BEYOND_TELNYX_DEFAULT_WEBRTC_CONNECTION_ID));
-    if ($apiKey === '' || $credId === '' || !function_exists('curl_init')) {
-        return null;
+    $connectionId = trim((string)telecom_config('telnyx_credential_connection_id'));
+    if ($connectionId === '') {
+        telecom_reply(503, ['error' => 'Telnyx WebRTC is not configured. Add a SIP Credential Connection to Beyond Phone settings.']);
     }
 
-    $url = 'https://api.telnyx.com/v2/telephony_credentials/' . rawurlencode($credId) . '/token';
-    $ch = curl_init($url);
-    if ($ch === false) {
-        return null;
-    }
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_TIMEOUT => 12,
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $apiKey,
-        ],
-        CURLOPT_POSTFIELDS => '{}',
-    ]);
-    $raw = curl_exec($ch);
-    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
+    $lookup = $pdo->prepare('SELECT credential_id FROM beyond_telecom_sip_credentials WHERE user_id = ? LIMIT 1');
+    $lookup->execute([$userId]);
+    $credentialId = (string)($lookup->fetchColumn() ?: '');
 
-    if ($code < 200 || $code >= 300 || !is_string($raw) || trim($raw) === '') {
-        error_log('Beyond Phone: Telnyx WebRTC token request failed HTTP=' . $code . ' user=' . $userId);
-        return null;
+    if ($credentialId === '') {
+        $credential = telecom_telnyx_dispatch('telephony_credentials', [
+            'connection_id' => $connectionId,
+            'name' => 'beyond-phone-user-' . $userId,
+        ]);
+        $credentialId = trim((string)($credential['data']['id'] ?? ''));
+        if ($credentialId === '') {
+            error_log('Beyond Phone: Telnyx WebRTC credential provisioning failed for user ' . $userId);
+            telecom_reply(502, ['error' => 'Could not provision a Telnyx WebRTC credential. Check the SIP connection and API permissions.']);
+        }
+
+        $insert = $pdo->prepare('INSERT IGNORE INTO beyond_telecom_sip_credentials (user_id, credential_id, created_at) VALUES (?, ?, ?)');
+        if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+            $insert = $pdo->prepare('INSERT OR IGNORE INTO beyond_telecom_sip_credentials (user_id, credential_id, created_at) VALUES (?, ?, ?)');
+        }
+        $insert->execute([$userId, $credentialId, gmdate('Y-m-d H:i:s')]);
+        $lookup->execute([$userId]);
+        $credentialId = (string)($lookup->fetchColumn() ?: '');
     }
 
-    return [
-        'token' => trim($raw),
-        'connection_id' => $connId,
-        'sip_username' => $sipUser,
-        'sip_uri' => $sipUser !== '' ? 'sip:' . $sipUser . '@sip.telnyx.com' : '',
-        'caller_id' => BEYOND_HEAD_OFFICE_E164,
-        'caller_name' => 'Beyond Vancouver Gateway',
-    ];
+    if ($credentialId === '') {
+        telecom_reply(502, ['error' => 'Could not load the Telnyx WebRTC credential.']);
+    }
+
+    $tokenResponse = telecom_telnyx_dispatch(
+        'telephony_credentials/' . rawurlencode($credentialId) . '/token',
+        []
+    );
+    $token = trim((string)($tokenResponse['data']['token'] ?? $tokenResponse['token'] ?? ''));
+    if ($token === '') {
+        error_log('Beyond Phone: Telnyx WebRTC token generation failed for user ' . $userId);
+        telecom_reply(502, ['error' => 'Could not generate a Telnyx WebRTC session token.']);
+    }
+
+    return $token;
 }
 
 /**

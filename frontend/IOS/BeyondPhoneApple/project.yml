@@ -1,4 +1,8 @@
 name: BeyondPhone
+packages:
+  TelnyxRTC:
+    url: https://github.com/team-telnyx/telnyx-webrtc-ios
+    exactVersion: 4.2.4
 options:
   bundleIdPrefix: beyondphone.technology.co
   deploymentTarget:
@@ -23,6 +27,9 @@ targets:
     sources:
       - path: Sources
       - path: Resources
+    dependencies:
+      - package: TelnyxRTC
+        product: telnyx-webrtc-ios
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: beyondphone.technology.co.beyondimagination

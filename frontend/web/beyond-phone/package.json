@@ -1,0 +1,16 @@
+{
+  "name": "beyond-phone-web",
+  "private": true,
+  "scripts": {
+    "build": "esbuild assets/app.js --bundle --minify --format=iife --target=es2020 --outfile=assets/app.bundle.js"
+  },
+  "dependencies": {
+    "@telnyx/webrtc": "2.28.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  },
+  "overrides": {
+    "uuid": "11.1.1"
+  }
+}

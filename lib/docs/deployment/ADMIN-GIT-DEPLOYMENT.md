@@ -4,7 +4,8 @@ The Settings page queues deployments without executing operating-system commands
 
 ## Server paths
 
-- Repository and public web root: `/home/sites/42b/a/a9823859bb/beyondimagination.co.technology/www`
+- Repository checkout: `/home/sites/42b/a/a9823859bb/beyondimagination.co.technology/BIT`
+- Public web root: `/home/sites/42b/a/a9823859bb/beyondimagination.co.technology/BIT/frontend/web`
 - Private queue and status: `$BEYOND_VAR_PATH/deployments/`
 - Worker: `server/cron/deploy-worker.php`
 - Deployment script: `tools/deploy-production.sh`
@@ -14,7 +15,7 @@ The Settings page queues deployments without executing operating-system commands
 Run the worker once per minute with the hosting account's PHP CLI binary:
 
 ```cron
-* * * * * /usr/bin/php81 /home/sites/42b/a/a9823859bb/beyondimagination.co.technology/www/server/cron/deploy-worker.php >/dev/null 2>&1
+* * * * * /usr/bin/php81 /home/sites/42b/a/a9823859bb/beyondimagination.co.technology/BIT/frontend/web/server/cron/deploy-worker.php >/dev/null 2>&1
 ```
 
 StartCP identifies `/usr/bin/php81` as its PHP 8.1 CLI interpreter. The worker exits when no job is queued, and `flock()` prevents overlapping deployments.
@@ -24,7 +25,7 @@ once daily after midnight in the timezone set in
 `tools/daily-stencil-video/public/daily-breath-video.json`:
 
 ```cron
-10 0 * * * cd /home/sites/42b/a/a9823859bb/beyondimagination.co.technology/www && /usr/bin/php81 server/cron/daily-studio-daily.php >> "$BEYOND_VAR_PATH/logs/daily-studio-daily.log" 2>&1
+10 0 * * * cd /home/sites/42b/a/a9823859bb/beyondimagination.co.technology/BIT/frontend/web && /usr/bin/php81 server/cron/daily-studio-daily.php >> "$BEYOND_VAR_PATH/logs/daily-studio-daily.log" 2>&1
 ```
 
 Provide `BEYOND_VAR_PATH` in the cron environment as used by the site's existing
@@ -43,18 +44,18 @@ JPEG and FreeType support; see the [Kitchen setup](../../beyond-kitchen/README.m
 For the site's Vancouver publishing day, add:
 
 ```cron
-15 6 * * * cd /home/sites/42b/a/a9823859bb/beyondimagination.co.technology/www && /usr/bin/php81 server/cron/daily-kitchen-carousel.php >> "$BEYOND_VAR_PATH/logs/daily-kitchen-carousel.log" 2>&1
+15 6 * * * cd /home/sites/42b/a/a9823859bb/beyondimagination.co.technology/BIT/frontend/web && /usr/bin/php81 server/cron/daily-kitchen-carousel.php >> "$BEYOND_VAR_PATH/logs/daily-kitchen-carousel.log" 2>&1
 ```
 
 ## StartCP deployment shortcut
 
-The existing StartCP repository can use this Deployment Script:
+The StartCP repository checkout is `BIT`, and the live document root is `BIT/frontend/web`. Use this Deployment Script:
 
 ```sh
 bash tools/deploy-production.sh
 ```
 
-The script refuses detached or non-`main` branches, refuses all local changes and untracked files, and fetches and fast-forwards from `origin/main`. On HostDeal, the `www` checkout is already the public web root, so no copy step is needed. A split checkout can still set `BEYOND_PUBLIC_ROOT` and deploy through `rsync` without `--delete`. Both StartCP-triggered and cron-triggered deployments write the protected deployment status used by the admin card.
+The script switches the checkout to `main`, fetches `origin/main`, and resets the tracked files to that revision. Because the live document root is inside the checkout, the script updates `BIT` in place and skips copying `frontend/web` into itself. Its default public root is `frontend/web`; set `BEYOND_PUBLIC_ROOT` only for a separate document root. Both StartCP-triggered and cron-triggered deployments write the protected deployment status used by the admin card.
 
 ## Preserved content
 
