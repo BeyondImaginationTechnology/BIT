@@ -66,10 +66,10 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
   <link rel="apple-touch-icon" href="/assets/images/default-astronaut-avatar.png">
   <link rel="icon" type="image/png" href="/assets/images/icon-192.png">
   <link rel="stylesheet" href="assets/app.css?v=0.0.1">
-  <link rel="stylesheet" href="assets/overrides.css?v=0.1.0">
+  <link rel="stylesheet" href="assets/overrides.css?v=0.2.0">
 </head>
 <body data-request-token="<?= htmlspecialchars((string)($_SESSION['beyond_webs_csrf'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-  <header class="site-header wrap">
+  <header class="site-header">
     <a class="brand" href="<?= $websOrigin !== '' ? '/' : '/beyond-webs/' ?>" aria-label="Beyond Webs home"><span class="brand-mark">B</span><span>BEYOND <b>WEBS</b><small>VPS SESSION CONTROL</small></span></a>
     <nav aria-label="Primary navigation">
       <a href="https://beyondimagination.co.technology/" class="nav-home-link" title="Back to Beyond Imagination Home"><span>🏠</span> Home</a>

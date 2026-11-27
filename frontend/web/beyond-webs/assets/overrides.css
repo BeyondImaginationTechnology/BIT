@@ -27,11 +27,29 @@ body {
 }
 
 .site-header {
-  min-height: 78px;
+  min-height: 80px;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  padding: 0 max(32px, 3.5vw) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
   border-bottom: 1px solid var(--line);
-  background: rgba(8, 5, 24, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(8, 5, 24, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* Expanded body content max-width (1600px matching home page live stage) */
+.wrap {
+  width: min(1600px, calc(100% - 64px)) !important;
+  max-width: 1600px !important;
+  margin-inline: auto !important;
 }
 
 .brand,
@@ -250,10 +268,11 @@ nav a:focus-visible {
    Hero Section (Warm, Inviting & De-cluttered)
    ========================================================================== */
 .hero {
-  grid-template-columns: 1fr 1fr;
-  gap: 56px;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 60px;
   padding: 82px 0 76px;
   align-items: center;
+  width: 100%;
 }
 
 .eyebrow {
@@ -269,10 +288,10 @@ nav a:focus-visible {
 }
 
 .hero h1 {
-  max-width: 600px;
-  font-size: clamp(44px, 5.5vw, 68px);
+  max-width: 820px;
+  font-size: clamp(48px, 5.2vw, 76px);
   letter-spacing: -.055em;
-  line-height: 1.06;
+  line-height: 1.05;
   margin: 12px 0 20px;
   color: var(--ink);
 }
@@ -283,10 +302,10 @@ nav a:focus-visible {
 }
 
 .lede {
-  max-width: 540px;
+  max-width: 720px;
   color: var(--muted);
-  font-size: 17px;
-  line-height: 1.6;
+  font-size: 18px;
+  line-height: 1.62;
 }
 
 .hero-actions {
@@ -541,8 +560,20 @@ nav a:focus-visible {
    Flavour Grid
    ========================================================================== */
 .flavour-grid {
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+@media (min-width: 1380px) {
+  .flavour-grid {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}
+
+@media (max-width: 1379px) and (min-width: 860px) {
+  .flavour-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .flavour {
