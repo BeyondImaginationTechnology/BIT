@@ -1,6 +1,4 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/sites/42b/a/a9823859bb/beyondimagination.co.technology/www
-    - /bin/cp -a frontend/web/. $DEPLOYPATH/
     - /bin/bash tools/deploy-production.sh

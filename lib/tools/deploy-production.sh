@@ -12,12 +12,7 @@ else
   REPOSITORY_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 fi
 ACCOUNT_ROOT="$(cd -- "${REPOSITORY_ROOT}/.." && pwd)"
-DEFAULT_PUBLIC_ROOT="${ACCOUNT_ROOT}/public_html"
-if [[ -d "${ACCOUNT_ROOT}/www" ]]; then
-  DEFAULT_PUBLIC_ROOT="${ACCOUNT_ROOT}/www"
-elif [[ "$(basename -- "${REPOSITORY_ROOT}")" == "www" ]]; then
-  DEFAULT_PUBLIC_ROOT="${REPOSITORY_ROOT}"
-fi
+DEFAULT_PUBLIC_ROOT="${REPOSITORY_ROOT}/frontend/web"
 PUBLIC_ROOT="${BEYOND_PUBLIC_ROOT:-${DEFAULT_PUBLIC_ROOT}}"
 PRIVATE_ROOT="${BEYOND_VAR_PATH:-${ACCOUNT_ROOT}/var}"
 
@@ -50,13 +45,13 @@ git fetch --prune origin main
 git reset --hard origin/main
 
 # Ensure frontend/web contents are copied to public web root
-if [[ -d "${REPOSITORY_ROOT}/frontend/web" && -d "${PUBLIC_ROOT}" ]]; then
+if [[ "${PUBLIC_ROOT}" != "${REPOSITORY_ROOT}/frontend/web" && -d "${REPOSITORY_ROOT}/frontend/web" && -d "${PUBLIC_ROOT}" ]]; then
   cp -r "${REPOSITORY_ROOT}/frontend/web/." "${PUBLIC_ROOT}/" 2>/dev/null || true
   chmod -R a+rX "${PUBLIC_ROOT}" 2>/dev/null || true
 fi
 
 # Ensure backend/server is copied to public server/ directory
-if [[ -d "${REPOSITORY_ROOT}/backend/server" && -d "${PUBLIC_ROOT}" ]]; then
+if [[ "${PUBLIC_ROOT}" != "${REPOSITORY_ROOT}/frontend/web" && -d "${REPOSITORY_ROOT}/backend/server" && -d "${PUBLIC_ROOT}" ]]; then
   rm -rf "${PUBLIC_ROOT}/server"
   cp -r "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server" 2>/dev/null || true
   chmod -R a+rX "${PUBLIC_ROOT}/server" 2>/dev/null || true
