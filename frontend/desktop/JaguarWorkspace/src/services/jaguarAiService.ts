@@ -239,14 +239,49 @@ export function resolveBeyondEcosystemResponse(
     );
   }
 
-  // 6. DailyBreath
-  if (lower.includes('dailybreath') || lower.includes('breathing') || lower.includes('vagus')) {
+  // 6. DailyBreath / Beyond TV / Wellness
+  if (
+    lower.includes('dailybreath') ||
+    lower.includes('daily breath') ||
+    lower.includes('beyond tv') ||
+    lower.includes('beyondtv') ||
+    lower.includes('breathing') ||
+    lower.includes('vagus') ||
+    lower.includes('mindfulness') ||
+    lower.includes('wellness') ||
+    lower.includes('meditation') ||
+    lower.includes('relaxation') ||
+    lower.includes('ambient') ||
+    lower.includes('breath')
+  ) {
     return (
-      `### DailyBreath Wellness Platform\n\n` +
-      `**DailyBreath** is BIT's neuroscience-backed mindfulness application:\n\n` +
-      `- **Vagus Nerve Stimulation**: Audio frequencies tuned to calm sympathetic nervous system overdrive.\n` +
-      `- **Custom Rhythms**: Box breathing (4-4-4-4), 4-7-8 relaxing breath, and energizing breath cadences.\n` +
-      `- **DailyBreath TV**: 24/7 ambient visuals for focus and relaxation.`
+      `### DailyBreath & Beyond TV � Wellness Platform\n\n` +
+      `**DailyBreath** is BIT's neuroscience-backed mindfulness and relaxation application:\n\n` +
+      `- **Vagus Nerve Stimulation**: Audio frequencies tuned to calm the sympathetic nervous system.\n` +
+      `- **Custom Breathing Rhythms**: Box breathing (4-4-4-4), 4-7-8 relaxing breath, and energizing breath cadences.\n` +
+      `- **Beyond TV**: A 24/7 ambient visual channel designed for focus, deep work, relaxation, and sleep � integrated directly into the DailyBreath platform.\n` +
+      `- **Multi-Platform**: Available on iOS (App Store) and web, with native-feel ambient animations and audio-synchronized visuals.\n\n` +
+      `?? *DailyBreath TV streams are built into the Beyond-1 ecosystem and are accessible from the DailyBreath dashboard.*`
+    );
+  }
+
+  // 7. Beyond Webs & Beyond OS / Cloud Hosting
+  if (
+    lower.includes('beyond webs') ||
+    lower.includes('beyond os') ||
+    lower.includes('kvm') ||
+    lower.includes('cloud host') ||
+    lower.includes('micro-vm') ||
+    lower.includes('microvm') ||
+    lower.includes('beyond hosting')
+  ) {
+    return (
+      `### Beyond Webs & Beyond OS � Cloud Infrastructure\n\n` +
+      `**Beyond Webs** is the container and virtualization infrastructure for BIT:\n\n` +
+      `- **Unified KVM Runner**: Single high-performance runner capable of executing all OS flavors and micro-VMs.\n` +
+      `- **Instant Web Runtimes**: Zero-cold-start hosting for decentralized applications and Python/Node APIs.\n` +
+      `- **Zero Trust Isolation**: Sandboxed process namespaces and hardware virtualization.\n` +
+      `- **Beyond OS**: Lightweight Linux-based OS image optimized for BIT micro-VM deployments.`
     );
   }
 
@@ -281,9 +316,54 @@ export function resolveBeyondEcosystemResponse(
   return null;
 }
 
+function tryEvaluateMath(input: string): { expression: string; result: number } | null {
+  const cleaned = input
+    .replace(/^(what\s+is|calculate|solve|evaluate|compute)\s+/i, '')
+    .replace(/[=?]+$/g, '')
+    .trim();
+
+  const sanitized = cleaned
+    .replace(/x|×/gi, '*')
+    .replace(/÷/g, '/');
+
+  if (!/^[\d\s+\-*/%^().]+$/.test(sanitized)) {
+    return null;
+  }
+  if (!/\d/.test(sanitized)) return null;
+
+  try {
+    const normalized = sanitized.replace(/\^/g, '**');
+    const res = Function(`"use strict"; return (${normalized})`)();
+    if (typeof res === 'number' && !isNaN(res) && isFinite(res)) {
+      return { expression: cleaned, result: res };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): string {
   const { prompt, mode = 'code', activeFileName, activeFileContent } = options;
   const lower = prompt.toLowerCase().trim();
+
+  // 0A. Math & Arithmetic Calculation (e.g. 2 + 2, 2*8, 100/4)
+  const mathResult = tryEvaluateMath(prompt);
+  if (mathResult) {
+    let explanation = '';
+    if (mode === 'explain') {
+      explanation =
+        `\n\n**Step-by-Step Explanation (${mode.toUpperCase()} Mode)**:\n` +
+        `- **Expression**: \`${mathResult.expression}\`\n` +
+        `- **Evaluation**: Binary arithmetic operation evaluated to **${mathResult.result}**.\n` +
+        `- **Equation**: $$${mathResult.expression} = ${mathResult.result}$$`;
+    }
+    return (
+      `### Calculation Result\n\n` +
+      `$$${mathResult.expression} = ${mathResult.result}$$\n\n` +
+      `**Answer**: **${mathResult.result}**${explanation}`
+    );
+  }
 
   // 1. Beyond-1 / BIT Ecosystem Knowledge
   const ecosystemAnswer = resolveBeyondEcosystemResponse(lower, mode);
@@ -291,12 +371,50 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     return ecosystemAnswer;
   }
 
-  // 0. Greetings, Salutations & Assistant Identity
+  // 0. Greetings, "Hello World" & Assistant Identity
   if (
-    /^(hi|hello|hey|greetings|good\s*(morning|afternoon|evening)|yo|sup|who\s*are\s*you|what\s*are\s*you)[\s!.,?]*$/i.test(
+    lower.includes('hello world') ||
+    /^(hi|hello|hey|greetings|good\s*(morning|afternoon|evening)|yo|sup|who\s*are\s*you|what\s*are\s*you|welcome)[\s!.,?]*$/i.test(
       lower
     )
   ) {
+    if (lower.includes('hello world')) {
+      return (
+        `### 👋 Hello World from Beyond-1 Workspace!\n\n` +
+        `Welcome to your AI IDE. Here is a starter **Hello World** web app in modern HTML5 with responsive dark mode:\n\n` +
+        `\`\`\`html\n` +
+        `<!DOCTYPE html>\n` +
+        `<html lang="en">\n` +
+        `<head>\n` +
+        `  <meta charset="UTF-8">\n` +
+        `  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n` +
+        `  <title>Hello World — Beyond-1 Workspace</title>\n` +
+        `  <style>\n` +
+        `    * { box-sizing: border-box; margin: 0; padding: 0; }\n` +
+        `    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0b0f19; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; }\n` +
+        `    .card { background: #162032; border: 1px solid #2d3f5e; border-radius: 16px; padding: 2.5rem; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.6); max-width: 480px; }\n` +
+        `    h1 { color: #f59e0b; font-size: 2rem; margin-bottom: 0.75rem; }\n` +
+        `    p { color: #94a3b8; font-size: 1rem; line-height: 1.5; margin-bottom: 1.5rem; }\n` +
+        `    .btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b0f19; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer; transition: transform 0.15s ease; }\n` +
+        `    .btn:hover { transform: scale(1.04); }\n` +
+        `  </style>\n` +
+        `</head>\n` +
+        `<body>\n` +
+        `  <div class="card">\n` +
+        `    <h1>Hello, World! ✨</h1>\n` +
+        `    <p>Beyond-1 Workspace is active and ready for development.</p>\n` +
+        `    <button class="btn" onclick="alert('Hello from Beyond-1!')">Click Me</button>\n` +
+        `  </div>\n` +
+        `</body>\n` +
+        `</html>\n` +
+        `\`\`\`\n\n` +
+        `**Quick actions:**\n` +
+        `- Click **Apply to Editor** above to inject this directly into your active file tab.\n` +
+        `- Click **HTML Skeleton** in the top bar for a multi-card responsive dashboard.\n` +
+        `- Connect your free **Google Gemini API Key** above for unlimited live reasoning!`
+      );
+    }
+
     return (
       `👋 **Hello! I'm your Beyond-1 Gemini Workspace Assistant.**\n\n` +
       `I am built directly into your desktop IDE to help you write, debug, test, and scaffold code across your projects.\n\n` +
@@ -371,14 +489,28 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     );
   }
 
-  // 3. Explain file request
-  if (lower.includes('explain') || mode === 'explain') {
+  // 3. Explain file request (Only when specifically asking to explain active file)
+  if (
+    lower === 'explain' ||
+    lower === 'explain file' ||
+    lower === 'explain this' ||
+    lower.includes('explain file') ||
+    lower.includes('explain active file') ||
+    lower.includes('explain this file') ||
+    lower.includes('explain the file')
+  ) {
+    if (activeFileName && activeFileContent) {
+      return (
+        `### File Analysis: \`${activeFileName}\`\n\n` +
+        `- **Role**: Core application module loaded in active editor tab.\n` +
+        `- **Language**: \`${activeFileName.split('.').pop() || 'Plain Text'}\`\n` +
+        `- **Size**: ${activeFileContent.length} chars (${activeFileContent.split('\n').length} lines)\n` +
+        `- **Next Step**: Click **Fix Bugs** or **Generate Unit Tests** in quick prompts.`
+      );
+    }
     return (
-      `### File Analysis: \`${activeFileName || 'Workspace Project'}\`\n\n` +
-      `- **Role**: Core application module within Beyond-1 Workspace.\n` +
-      `- **Architecture**: Clean, modular functions structured for high performance.\n` +
-      `- **Key Components**: Exports typed functions and maintains predictable state.\n` +
-      `- **Next Step**: Click **Refactor with clean types** or **Write unit tests** in quick actions below.`
+      `### File Analysis\n\n` +
+      `No active editor file is currently open to analyze. Open a file in the workspace to view its structure and architecture.`
     );
   }
 
@@ -431,7 +563,18 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     );
   }
 
-  // 7. General fallback
+  // 7. General query / fallback
+  if (mode === 'explain') {
+    return (
+      `### Beyond-1 Explanation (${mode.toUpperCase()} Mode)\n\n` +
+      `**Topic**: "${prompt}"\n\n` +
+      `You requested an explanation of **"${prompt}"** in Beyond-1 Workspace.\n\n` +
+      `- **Offline Assistant**: Evaluated locally by the workspace engine.\n` +
+      `- **Next Step**: To generate or test implementation code, switch to **Code Mode** (\`[⚡ Code ▾]\` in the header) or select a **Quick Prompt**.\n\n` +
+      `💡 *To enable unrestricted multi-turn frontier reasoning with Google Gemini, connect your free Gemini API key in the top drawer.*`
+    );
+  }
+
   return (
     `### Beyond-1 Jaguar Assistant (${mode.toUpperCase()})\n\n` +
     `Received query: **"${prompt}"**\n\n` +

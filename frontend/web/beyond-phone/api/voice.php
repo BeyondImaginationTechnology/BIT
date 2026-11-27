@@ -19,8 +19,8 @@ try {
         $numbers = telecom_user_numbers($pdo, $userId, true);
         $esims = telecom_user_esims($pdo, $userId, $numbers);
 
-        // Auto-expire stale ringing calls older than 40 seconds
-        $staleCutoff = gmdate('Y-m-d H:i:s', time() - 40);
+        // Auto-expire stale ringing calls older than 60 seconds
+        $staleCutoff = gmdate('Y-m-d H:i:s', time() - 60);
         try {
             $pdo->prepare("UPDATE beyond_telecom_calls SET status = 'missed', ended_at = ? WHERE status IN ('ringing', 'queued') AND started_at < ?")
                 ->execute([gmdate('Y-m-d H:i:s'), $staleCutoff]);
@@ -290,18 +290,75 @@ try {
 
         $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+16042586909';
         $outboundCallerId = $officeE164;
-        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+16042586909', '+12364820613'], true)) {
+        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+16042586909', '+12364820613', '+18337770504'], true)) {
             $outboundCallerId = $selectedLine['e164_number'];
         }
 
-        $notes = 'Calling via Telnyx WebRTC · Beyond Vancouver Gateway ' . BEYOND_GATEWAY_DISPLAY;
-        $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_webrtc', 'ringing', 0, ?, ?)");
+        $transport = trim((string)($input['transport'] ?? ''));
+        if ($transport === 'webrtc_client') {
+            $notes = 'Live 2-Way WebRTC via Beyond Vancouver Gateway (CAN West) ' . BEYOND_GATEWAY_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')';
+            $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_webrtc', 'ringing', 0, ?, ?)");
+            $ins->execute([
+                $callSid,
+                $userId,
+                $outboundCallerId,
+                $toE164,
+                $selectedLine['extension'],
+                $notes,
+                $now,
+            ]);
+            telecom_reply(200, [
+                'message' => $notes,
+                'call' => [
+                    'call_sid' => $callSid,
+                    'from_number' => $outboundCallerId,
+                    'from_formatted' => telecom_format_display($outboundCallerId),
+                    'to_number' => $toE164,
+                    'to_formatted' => telecom_format_display($toE164),
+                    'gateway_extension' => $selectedLine['extension'],
+                    'routing_mode' => 'outbound_webrtc',
+                    'status' => 'ringing',
+                    'duration_seconds' => 0,
+                    'is_bot_line' => false,
+                    'bot_greeting' => null,
+                    'notes' => $notes,
+                    'started_at' => $now,
+                ],
+            ]);
+        }
+
+        $connectionId = trim((string)telecom_config('telnyx_connection_id', BEYOND_TELNYX_DEFAULT_CONNECTION_ID));
+        if ($connectionId === '') {
+            telecom_reply(503, ['error' => 'Outbound calling is unavailable: Telnyx connection is not configured.']);
+        }
+        $telnyxCcid = '';
+        $telnyxResp = telecom_telnyx_dispatch('calls', [
+            'connection_id' => $connectionId,
+            'to' => $toE164,
+            'from' => $outboundCallerId,
+            'timeout_secs' => 45,
+            'client_state' => base64_encode('outbound:' . $userId),
+        ]);
+        if ($telnyxResp === null || isset($telnyxResp['errors'])) {
+            $errDetail = (string)($telnyxResp['errors'][0]['detail'] ?? 'Telnyx carrier gateway rejected the call.');
+            telecom_reply(502, ['error' => 'Beyond Vancouver Gateway call failed: ' . $errDetail]);
+        }
+        $telnyxCcid = (string)($telnyxResp['data']['call_control_id'] ?? '');
+        if ($telnyxCcid === '') {
+            telecom_reply(502, ['error' => 'Beyond Vancouver Gateway did not return a call control ID; the call was not placed.']);
+        }
+        $callSid = 'CA' . substr(sha1($telnyxCcid), 0, 30);
+
+        $notes = 'Ringing via Beyond Vancouver Gateway (CAN West) ' . BEYOND_GATEWAY_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')';
+        $ccidMarker = $telnyxCcid !== '' ? 'telnyx_ccid:' . $telnyxCcid : null;
+        $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, sdp_offer, ice_candidates, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_gateway', 'ringing', 0, NULL, ?, ?, ?)");
         $ins->execute([
             $callSid,
             $userId,
             $outboundCallerId,
             $toE164,
             $selectedLine['extension'],
+            $ccidMarker,
             $notes,
             $now,
         ]);
@@ -315,7 +372,7 @@ try {
                 'to_number' => $toE164,
                 'to_formatted' => telecom_format_display($toE164),
                 'gateway_extension' => $selectedLine['extension'],
-                'routing_mode' => 'outbound_webrtc',
+                'routing_mode' => 'outbound_gateway',
                 'status' => 'ringing',
                 'duration_seconds' => 0,
                 'is_bot_line' => false,

@@ -221,12 +221,12 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
         <div class="gateway-architecture-strip">
           <div class="arch-node">
             <strong>Outside Caller</strong>
-            <small>Dials CAN West +1 (604) 258-6909</small>
+            <small>Dials CAN West +1 (604) 258-6909 or Toll-Free +1 (833) 777-0504</small>
           </div>
           <div class="arch-arrow">➔</div>
           <div class="arch-node arch-highlight">
             <strong>Beyond Vancouver Gateway</strong>
-            <small>CAN West Server · Expansion Roadmap: Toll-Free · CAN East (613) · US West · US East</small>
+            <small>CAN West Server · Toll-Free +1 (833) 777-0504 Active · Expansion: CAN East (613) · US West · US East</small>
           </div>
           <div class="arch-arrow">➔</div>
           <div class="arch-node">
@@ -272,8 +272,8 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
     </div>
   </main>
 
-  <audio id="remoteAudio" autoplay></audio>
+  <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
-  <script src="assets/app.bundle.js?v=1.2.0"></script>
+  <script src="assets/app.bundle.js?v=1.2.2"></script>
 </body>
 </html>

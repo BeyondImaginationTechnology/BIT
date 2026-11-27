@@ -27,6 +27,22 @@ import { TelnyxRTC } from '@telnyx/webrtc';
     isFinishingCall: false,
   };
 
+  function normalizeE164Client(raw) {
+    const digits = String(raw || '').replace(/\D+/g, '');
+    if (digits.length === 10) return `+1${digits}`;
+    if (digits.length === 11 && digits.startsWith('1')) return `+${digits}`;
+    if (digits.length >= 7) return `+${digits}`;
+    return '';
+  }
+
+  function isExternalPstnTarget(raw) {
+    const digits = String(raw || '').replace(/\D+/g, '');
+    if (digits.length < 10) return false;
+    const e164 = normalizeE164Client(raw);
+    if (/^\+1\d{3}555\d{4}$/.test(e164)) return false;
+    return e164.length >= 11;
+  }
+
   let audioCtx = null;
 
   function ensureAudioContext() {
@@ -606,12 +622,17 @@ import { TelnyxRTC } from '@telnyx/webrtc';
     updateCallUi();
     let createdCallSid = '';
     try {
+      if (!isExternalPstnTarget(toNumber)) {
+        throw new Error('Enter a valid external phone number. Internal extensions are not available yet.');
+      }
+      ensureAudioContext();
       playDtmfTone('#', 90);
       await ensureTelnyxClient();
       const res = await apiPost({
         action: 'start_call',
+        transport: 'webrtc_client',
         from_number: outboundSelect ? outboundSelect.value : '',
-        to_number: toNumber,
+        to_number: normalizeE164Client(toNumber),
       });
 
       state.currentCall = res.call;
@@ -682,7 +703,7 @@ import { TelnyxRTC } from '@telnyx/webrtc';
     await cleanupWebRtc();
     updateCallUi();
 
-    if (sid) {
+    if (sid && !sid.startsWith('WEBRTC-')) {
       try {
         await apiPost({ action: 'end_call', call_sid: sid, duration_seconds: elapsedSec });
         showToast('Call ended.');
@@ -708,6 +729,9 @@ import { TelnyxRTC } from '@telnyx/webrtc';
           return;
         }
         playDtmfTone(digit);
+        if (state.telnyxCall && typeof state.telnyxCall.dtmf === 'function') {
+          try { state.telnyxCall.dtmf(digit); } catch (_) {}
+        }
         if (dialInput) dialInput.value += digit;
       });
     });
@@ -747,6 +771,9 @@ import { TelnyxRTC } from '@telnyx/webrtc';
       }
       e.currentTarget.classList.toggle('active-toggle', state.isOnHold);
       e.currentTarget.textContent = state.isOnHold ? '▶ Resume' : '⏸ Hold';
+      if (state.telnyxCall) {
+        try { state.isOnHold ? state.telnyxCall.hold() : state.telnyxCall.unhold(); } catch (_) {}
+      }
     });
 
     document.getElementById('btnToggleSpeaker')?.addEventListener('click', (e) => {
@@ -866,9 +893,17 @@ import { TelnyxRTC } from '@telnyx/webrtc';
     document.getElementById('btnRefreshVoice')?.addEventListener('click', () => refreshState());
   }
 
+  function scheduleNextPoll() {
+    clearTimeout(state.pollTimerId);
+    const delayMs = state.currentCall ? 2000 : 6000;
+    state.pollTimerId = setTimeout(async () => {
+      await refreshState();
+      scheduleNextPoll();
+    }, delayMs);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     bindEvents();
-    refreshState();
-    setInterval(refreshState, 6000);
+    refreshState().finally(() => scheduleNextPoll());
   });
 })();

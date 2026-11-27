@@ -62,10 +62,11 @@ function voice_route_to_line(PDO $pdo, string $callControlId, string $from, arra
     telecom_bind_gateway_session($pdo, $from, $calleeUserId, $virtualE164, $ext, 'voice');
 
     $callSid = voice_sid_for($callControlId);
+    $ccidMarker = 'telnyx_ccid:' . $callControlId;
     $exists = $pdo->prepare('SELECT id FROM beyond_telecom_calls WHERE call_sid = ? LIMIT 1');
     $exists->execute([$callSid]);
     if (!$exists->fetchColumn()) {
-        $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, notes, started_at) VALUES (?, 0, ?, ?, ?, ?, ?, 'ringing', 0, ?, ?)");
+        $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, ice_candidates, notes, started_at) VALUES (?, 0, ?, ?, ?, ?, ?, 'ringing', 0, ?, ?, ?)");
         $ins->execute([
             $callSid,
             $calleeUserId,
@@ -73,13 +74,34 @@ function voice_route_to_line(PDO $pdo, string $callControlId, string $from, arra
             $virtualE164,
             $ext,
             $routingMode,
+            $ccidMarker,
             'Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' → EXT ' . $ext,
             gmdate('Y-m-d H:i:s'),
         ]);
     }
 
     $greeting = trim((string)($line['ivr_greeting'] ?? '')) ?: 'Connecting you now.';
-    voice_speak($callControlId, $greeting . ' Your call has been sent to extension ' . implode(' ', str_split($ext)) . '. Please stay on the line.', 'routed:' . $ext);
+    voice_speak($callControlId, $greeting . ' Connecting you to extension ' . implode(' ', str_split($ext)) . '.', 'transfer_webrtc:' . $ext . ':' . $from);
+}
+
+function voice_is_outbound_call(PDO $pdo, string $callSid, array $telnyxData, string $clientState): bool
+{
+    if (($telnyxData['direction'] ?? '') === 'outgoing') {
+        return true;
+    }
+    if (str_starts_with($clientState, 'outbound')) {
+        return true;
+    }
+    $stmt = $pdo->prepare('SELECT routing_mode, caller_user_id FROM beyond_telecom_calls WHERE call_sid = ? LIMIT 1');
+    $stmt->execute([$callSid]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (is_array($row)) {
+        $mode = (string)($row['routing_mode'] ?? '');
+        if ($mode === 'outbound_gateway' || $mode === 'outbound_webrtc' || (int)($row['caller_user_id'] ?? 0) > 0) {
+            return true;
+        }
+    }
+    return false;
 }
 
 try {
@@ -99,9 +121,19 @@ try {
     // ---------------------------------------------------------------
     if ($eventType !== '' && $callControlId !== '') {
         $from = telecom_normalize_e164((string)($telnyxData['from'] ?? ''));
+        $connectionId = (string)($telnyxData['connection_id'] ?? '');
+        $webrtcConnId = trim((string)telecom_config('telnyx_webrtc_connection_id', BEYOND_TELNYX_DEFAULT_WEBRTC_CONNECTION_ID));
+        $isWebRtcConn = ($webrtcConnId !== '' && $connectionId === $webrtcConnId);
+        $callSid = voice_sid_for($callControlId);
         $clientState = '';
         if (!empty($telnyxData['client_state'])) {
             $clientState = (string)base64_decode((string)$telnyxData['client_state'], true);
+        }
+
+        // WebRTC credential-connection legs are controlled directly by the browser TelnyxRTC SDK;
+        // do not issue Call Control IVR commands on them.
+        if ($isWebRtcConn) {
+            telecom_reply(200, ['ok' => true, 'event' => $eventType, 'handled_by' => 'webrtc_client']);
         }
 
         switch ($eventType) {
@@ -112,20 +144,16 @@ try {
                 break;
 
             case 'call.ringing':
-                if (($telnyxData['direction'] ?? 'outgoing') === 'outgoing') {
-                    $callSid = voice_sid_for($callControlId);
+                if (voice_is_outbound_call($pdo, $callSid, $telnyxData, $clientState)) {
                     $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, notes = ? WHERE call_sid = ? AND status IN (\'queued\', \'ringing\')')
-                        ->execute(['ringing', 'Carrier ringing via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
+                        ->execute(['ringing', 'Carrier ringing via Beyond Vancouver Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
                 }
                 break;
 
             case 'call.answered':
-                $direction = (string)($telnyxData['direction'] ?? 'incoming');
-                if ($direction === 'outgoing') {
-                    $callSid = voice_sid_for($callControlId);
+                if (voice_is_outbound_call($pdo, $callSid, $telnyxData, $clientState)) {
                     $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, notes = ? WHERE call_sid = ?')
-                        ->execute(['in_progress', 'Connected via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
-                    voice_speak($callControlId, 'Hello, this is Beyond Imagination Technology calling via Beyond Gateway.', 'outbound_answered');
+                        ->execute(['in_progress', 'Answered · Connected via Beyond Vancouver Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
                 } else {
                     $session = $from !== '' ? telecom_match_gateway_session($pdo, $from) : null;
                     $line = is_array($session) ? telecom_lookup_destination($pdo, (string)$session['virtual_number']) : null;
@@ -156,11 +184,21 @@ try {
             case 'call.speak.ended':
                 if ($clientState === 'goodbye') {
                     voice_cmd($callControlId, 'hangup');
+                } elseif (str_starts_with($clientState, 'transfer_webrtc:') && (($telnyxData['status'] ?? '') !== 'call_hangup')) {
+                    $sipUri = telecom_telnyx_webrtc_sip_uri();
+                    if ($sipUri !== '') {
+                        $parts = explode(':', $clientState, 3);
+                        $callerForTransfer = (isset($parts[2]) && $parts[2] !== '') ? $parts[2] : ($from !== '' ? $from : BEYOND_GATEWAY_E164);
+                        voice_cmd($callControlId, 'transfer', [
+                            'to' => $sipUri,
+                            'from' => $callerForTransfer,
+                            'timeout_secs' => 35,
+                        ]);
+                    }
                 }
                 break;
 
             case 'call.hangup':
-                $callSid = voice_sid_for($callControlId);
                 $hangupCause = (string)($telnyxData['hangup_cause'] ?? '');
                 $stmt = $pdo->prepare('SELECT status, started_at, notes FROM beyond_telecom_calls WHERE call_sid = ? LIMIT 1');
                 $stmt->execute([$callSid]);
@@ -171,7 +209,7 @@ try {
                     $final = ($row['status'] === 'in_progress') ? 'completed' : 'missed';
                     $notes = (string)$row['notes'];
                     if ($final === 'missed' && $hangupCause !== '') {
-                        $notes = 'Call ended (' . $hangupCause . ') via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY;
+                        $notes = 'Call ended (' . $hangupCause . ') via Beyond Vancouver Gateway ' . BEYOND_GATEWAY_DISPLAY;
                     }
                     $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, duration_seconds = ?, notes = ?, ended_at = ? WHERE call_sid = ?')
                         ->execute([$final, $duration, $notes, gmdate('Y-m-d H:i:s'), $callSid]);

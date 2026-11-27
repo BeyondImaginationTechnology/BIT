@@ -517,6 +517,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             try await ensureTelnyxReady(auth: auth)
             let payload: [String: Any] = [
                 "action": "start_call",
+                "transport": "webrtc_client",
                 "from_number": fromNumber,
                 "to_number": toNumber
             ]
