@@ -154,7 +154,6 @@ try {
                 if (voice_is_outbound_call($pdo, $callSid, $telnyxData, $clientState)) {
                     $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, notes = ? WHERE call_sid = ?')
                         ->execute(['in_progress', 'Answered · Connected via Beyond Vancouver Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
-                    voice_speak($callControlId, 'Hello, this is Beyond Imagination Technology calling via Beyond Vancouver Gateway.', 'outbound_answered');
                 } else {
                     $session = $from !== '' ? telecom_match_gateway_session($pdo, $from) : null;
                     $line = is_array($session) ? telecom_lookup_destination($pdo, (string)$session['virtual_number']) : null;

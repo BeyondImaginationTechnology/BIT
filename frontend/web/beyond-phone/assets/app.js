@@ -120,7 +120,10 @@
           return;
         }
 
-        if (['hangup', 'destroy', 'purge'].includes(callState)) {
+        if (callState === 'hangup' || (['destroy', 'purge'].includes(callState) && state.telnyxCall && state.telnyxCall.id === call.id)) {
+          if (state.telnyxCall && state.telnyxCall.id && call.id && call.id !== state.telnyxCall.id) {
+            return;
+          }
           const endedSid = state.currentCall ? state.currentCall.call_sid : '';
           const wasConnected = state.currentCall && state.currentCall.status === 'in_progress';
           const elapsedSec = wasConnected && state.callStartedMs
@@ -133,13 +136,13 @@
             cleanupWebRtc();
             state.currentCall = null;
             updateCallUi();
-            showToast(wasConnected ? 'Call ended.' : 'Call was not answered.');
+            showToast(wasConnected ? 'Call ended.' : 'Call ended or not answered.');
           } else {
             updateCallUi();
           }
           if (endedSid && !endedSid.startsWith('WEBRTC-')) {
             apiPost({ action: 'end_call', call_sid: endedSid, duration_seconds: elapsedSec })
-              .then(() => refreshState())
+              .then(() => scheduleNextPoll(500))
               .catch(() => {});
           }
         }
@@ -654,6 +657,7 @@
     }
 
     try {
+      ensureAudioContext();
       playDtmfTone('#', 90);
 
       if (state.telnyxReady && state.telnyxClient && isExternalPstnTarget(toNumber)) {
@@ -676,7 +680,7 @@
           audio: true,
           video: false,
         });
-        await refreshState();
+        scheduleNextPoll(1500);
         return;
       }
 
