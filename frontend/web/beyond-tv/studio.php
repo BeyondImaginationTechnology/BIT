@@ -4,7 +4,26 @@ require_once __DIR__ . '/../includes/ecosystem.php';
 $signedIn = !empty($_SESSION['user_id']);
 $channels = json_decode((string)file_get_contents(__DIR__ . '/data/channels.json'), true) ?: [];
 
-$slug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['channel'] ?? $_GET['slug'] ?? 'space-tv')));
+$rawSlug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['channel'] ?? $_GET['slug'] ?? 'yugioh-tv')));
+
+// Robust slug aliases to handle hyphens and common shortcuts
+$slugAliases = [
+    'yu-gi-oh-tv' => 'yugioh-tv',
+    'yu-gi-oh' => 'yugioh-tv',
+    'yugioh' => 'yugioh-tv',
+    'anime' => 'yugioh-tv',
+    'beyond-anime' => 'yugioh-tv',
+    'cartoons' => 'beyond-cartoons',
+    'retro' => 'beyond-retro-cartoons',
+    'retro-cartoons' => 'beyond-retro-cartoons',
+    'after-dark' => 'beyond-after-dark',
+    'movies' => 'classic-cinema',
+    'space' => 'space-tv',
+    'comedy' => 'beyond-comedy',
+    'news' => 'global-news',
+];
+$slug = $slugAliases[$rawSlug] ?? $rawSlug;
+
 $activeChannel = null;
 foreach ($channels as $ch) {
     if (($ch['slug'] ?? '') === $slug) {
@@ -14,26 +33,46 @@ foreach ($channels as $ch) {
 }
 if (!$activeChannel && !empty($channels)) {
     $activeChannel = $channels[0];
-    $slug = (string)($activeChannel['slug'] ?? 'beyond-cartoons');
+    $slug = (string)($activeChannel['slug'] ?? 'yugioh-tv');
 }
-$channelName = (string)($activeChannel['name'] ?? 'Space TV');
-$channelIcon = (string)($activeChannel['icon'] ?? '📺');
+$channelName = (string)($activeChannel['name'] ?? 'Beyond Anime');
+$channelIcon = (string)($activeChannel['icon'] ?? '🃏');
 
 $initialSet = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['set'] ?? 'theater')));
 if (!in_array($initialSet, ['theater', 'newsroom', 'retro', 'orbital'], true)) {
     $initialSet = 'theater';
 }
 
-// Determine initial video source for 3D screen
+// Resolve proper live API endpoint for this channel
+$apiEndpoint = (string)($activeChannel['sync_endpoint'] ?? $activeChannel['schedule_endpoint'] ?? $activeChannel['stream_endpoint'] ?? '');
+if (!$apiEndpoint) {
+    if ($slug === 'yugioh-tv') {
+        $apiEndpoint = '/beyond-tv/api/anime-live.php';
+    } elseif ($slug === 'beyond-cartoons') {
+        $apiEndpoint = '/beyond-tv/api/beyond-cartoons-live.php';
+    } elseif (in_array($slug, ['beyond-retro-cartoons', 'classic-cartoon-theater'], true)) {
+        $apiEndpoint = '/beyond-tv/api/classic-live.php';
+    } elseif ($slug === 'space-tv' || $slug === 'beyond-space') {
+        $apiEndpoint = '/beyond-tv/api/space-live.php';
+    } elseif ($slug === 'classic-cinema' || $slug === 'beyond-movies') {
+        $apiEndpoint = '/beyond-tv/api/movies-live.php';
+    } else {
+        $apiEndpoint = '/beyond-tv/api/channel-stream.php?slug=' . urlencode($slug);
+    }
+}
+
+// Initial fallback stream URL if direct
 $streamUrl = '';
-if (!empty($activeChannel['stream_endpoint'])) {
+if (!empty($activeChannel['stream_endpoint']) && !str_contains($activeChannel['stream_endpoint'], '.php')) {
     $streamUrl = (string)$activeChannel['stream_endpoint'];
 } elseif ($slug === 'space-tv') {
     $streamUrl = '/beyond-tv/assets/media/space-tv/cosmic-compass-2026-10-03.mp4';
 }
 
 $embedUrl = (string)($activeChannel['embed_url'] ?? '');
-if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !empty($activeChannel['youtube_id'])) {
+if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_playlist_embed' && !empty($activeChannel['youtube_playlist_id'])) {
+    $embedUrl = 'https://www.youtube-nocookie.com/embed/videoseries?list=' . urlencode((string)$activeChannel['youtube_playlist_id']) . '&autoplay=1&mute=1&playsinline=1';
+} elseif (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !empty($activeChannel['youtube_id'])) {
     $embedUrl = 'https://www.youtube-nocookie.com/embed/' . urlencode((string)$activeChannel['youtube_id']) . '?autoplay=1&mute=1&playsinline=1';
 } elseif (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'custom_iframe_embed') {
     $embedUrl = 'https://globalnews.ca/video/embed/12127351/';
@@ -46,9 +85,10 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#070914">
   <title><?=htmlspecialchars($channelName)?> — 3D Virtual Studio & Theater Orbit Views | Beyond TV</title>
-  <link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.1.0">
+  <link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.1.2">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
   <style>
     :root {
       --studio-accent: #6366f1;
@@ -73,6 +113,15 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       height: 100%;
       z-index: 1;
       touch-action: none;
+    }
+    #css-viewport {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
     }
     .studio-hud {
       position: absolute;
@@ -315,11 +364,27 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       color: #fff;
     }
 
-    #video-source {
-      display: none;
+    /* 3D DOM Video Screen Container */
+    .cinema-screen-wrap {
+      width: 1280px;
+      height: 720px;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(99, 102, 241, 0.5);
+      position: relative;
+    }
+    .cinema-screen-wrap video,
+    .cinema-screen-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+      background: #000;
+      display: block;
     }
 
-    /* Cinematic Orbit Indicator Overlay */
+    /* Toast Notification */
     .orbit-toast {
       position: absolute;
       top: 76px;
@@ -349,11 +414,11 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
 </head>
 <body>
 
-  <!-- Hidden Video for 3D VideoTexture -->
-  <video id="video-source" src="<?=htmlspecialchars($streamUrl)?>" playsinline loop muted crossorigin="anonymous"></video>
-
-  <!-- 3D Canvas Viewport -->
+  <!-- WebGL 3D Viewport -->
   <div id="studio-viewport"></div>
+
+  <!-- CSS3D Perspective Viewport for Native Zero-CORS Video Display -->
+  <div id="css-viewport"></div>
 
   <!-- HUD Overlay -->
   <div class="studio-hud">
@@ -362,7 +427,7 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
         <div class="hud-badge">
           <span class="live-dot"></span>
           <strong><?=htmlspecialchars($channelName)?></strong>
-          <span id="program-badge">3D Virtual Theater</span>
+          <span id="program-badge">Synchronized Broadcast</span>
         </div>
       </div>
       <div class="hud-actions">
@@ -404,7 +469,7 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
           </div>
         </div>
 
-        <!-- Ambience Lighting -->
+        <!-- Ambience Lighting Mood -->
         <div class="control-cluster">
           <label>Lighting Mood</label>
           <div class="control-row" id="light-controls">
@@ -474,118 +539,11 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       };
     }
 
-    // Audio & Video Management
-    const video = document.getElementById('video-source');
-    const audioBtn = document.getElementById('audioToggleBtn');
-    let videoTexture = null;
-
-    if (video) {
-      video.muted = true;
-      video.play().catch(() => {
-        window.addEventListener('click', () => video.play(), { once: true });
-      });
-      videoTexture = new THREE.VideoTexture(video);
-      videoTexture.minFilter = THREE.LinearFilter;
-      videoTexture.magFilter = THREE.LinearFilter;
-      videoTexture.format = THREE.RGBAFormat;
-    }
-
-    if (audioBtn && video) {
-      audioBtn.onclick = () => {
-        if (video.muted) {
-          video.muted = false;
-          video.volume = 1.0;
-          audioBtn.classList.add('active');
-          audioBtn.textContent = '🔊 Sound On';
-        } else {
-          video.muted = true;
-          audioBtn.classList.remove('active');
-          audioBtn.textContent = '🔇 Sound Off';
-        }
-      };
-    }
-
-    // Resolve live stream URL from channel-stream endpoint dynamically
-    async function resolveLiveChannelStream() {
-      try {
-        const res = await fetch(`/beyond-tv/api/channel-stream.php?slug=${encodeURIComponent(currentSlug)}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.ok && data.sources && data.sources.length > 0) {
-          const src = data.sources[0];
-          if (src && src.url && video) {
-            const currentSrc = video.currentSrc || video.src;
-            if (currentSrc !== src.url) {
-              video.src = src.url;
-              if (src.offset && !isNaN(src.offset)) {
-                video.currentTime = Math.max(0, parseFloat(src.offset));
-              }
-              video.play().catch(() => {});
-            }
-            const progBadge = document.getElementById('program-badge');
-            if (progBadge && (src.title || data.channel?.programme)) {
-              progBadge.textContent = src.title || data.channel.programme;
-            }
-          }
-        }
-      } catch (err) {
-        console.warn('Channel stream lookup error:', err);
-      }
-    }
-    resolveLiveChannelStream();
-
-    // Canvas fallback generator if stream is external / YouTube
-    function createBroadcastCanvas() {
-      const c = document.createElement('canvas');
-      c.width = 1280;
-      c.height = 720;
-      const ctx = c.getContext('2d');
-      function draw() {
-        // Deep cinema gradient
-        const grad = ctx.createLinearGradient(0, 0, 1280, 720);
-        grad.addColorStop(0, '#060814');
-        grad.addColorStop(0.5, '#0f172a');
-        grad.addColorStop(1, '#1e1b4b');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 1280, 720);
-
-        ctx.strokeStyle = '#6366f1';
-        ctx.lineWidth = 6;
-        ctx.strokeRect(28, 28, 1224, 664);
-
-        // Header Kicker
-        ctx.fillStyle = '#818cf8';
-        ctx.font = 'bold 36px Inter, sans-serif';
-        ctx.fillText('BEYOND TV 3D CINEMA BROADCAST FEED', 60, 100);
-
-        // Center Ident
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 76px Inter, sans-serif';
-        ctx.fillText('<?=addslashes($channelName)?>', 60, 240);
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 32px Inter, sans-serif';
-        ctx.fillText('LIVE STREAMING IN 3D VIRTUAL THEATER', 60, 305);
-
-        // Dynamic Time code
-        const t = new Date().toTimeString().split(' ')[0];
-        ctx.fillStyle = '#22c55e';
-        ctx.font = 'bold 36px monospace';
-        ctx.fillText('UTC ' + t + ' · [LIVE 3D FEED ACTIVE]', 60, 620);
-      }
-      draw();
-      const tex = new THREE.CanvasTexture(c);
-      setInterval(() => { draw(); tex.needsUpdate = true; }, 1000);
-      return tex;
-    }
-
-    const screenTexture = videoTexture || createBroadcastCanvas();
-
-    // Scene & Renderer Setup
+    // Three.js WebGL Scene & Renderer
     const container = document.getElementById('studio-viewport');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050711);
-    scene.fog = new THREE.FogExp2(0x050711, 0.028);
+    scene.background = new THREE.Color(0x04050d);
+    scene.fog = new THREE.FogExp2(0x04050d, 0.026);
 
     const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 120);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -595,6 +553,14 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
     renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
 
+    // Three.js CSS3D Renderer (zero-CORS native video screen projected in 3D)
+    const cssContainer = document.getElementById('css-viewport');
+    const cssScene = new THREE.Scene();
+    const cssRenderer = new THREE.CSS3DRenderer();
+    cssRenderer.setSize(window.innerWidth, window.innerHeight);
+    cssContainer.appendChild(cssRenderer.domElement);
+
+    // Orbit Controls
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
@@ -606,22 +572,21 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
     scene.add(ambientLight);
 
-    const mainSpot = new THREE.SpotLight(0x818cf8, 2.8);
+    const mainSpot = new THREE.SpotLight(0xa5b4fc, 2.5);
     mainSpot.position.set(0, 9, 6);
     mainSpot.angle = Math.PI / 3.8;
     mainSpot.penumbra = 0.65;
     scene.add(mainSpot);
 
-    const rimLight = new THREE.PointLight(0xec4899, 2.0, 25);
+    const rimLight = new THREE.PointLight(0xf43f5e, 2.0, 25);
     rimLight.position.set(-8, 5, -5);
     scene.add(rimLight);
 
-    const fillLight = new THREE.PointLight(0x22d3ee, 1.8, 25);
+    const fillLight = new THREE.PointLight(0x38bdf8, 1.8, 25);
     fillLight.position.set(8, 4, -3);
     scene.add(fillLight);
 
-    // Screen dynamic glow light
-    const screenGlowLight = new THREE.PointLight(0x6366f1, 2.5, 18);
+    const screenGlowLight = new THREE.PointLight(0x6366f1, 3.2, 18);
     screenGlowLight.position.set(0, 3.2, -6.5);
     scene.add(screenGlowLight);
 
@@ -629,11 +594,204 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
     const setGroup = new THREE.Group();
     scene.add(setGroup);
 
-    // Dynamic Objects
-    let studioScreen = null;
+    // Active CSS3D Screen Object
+    let cssScreenObject = null;
+    let nativeScreenVideo = null;
     let animatedItem = null;
-    let projectorBeam = null;
     let dustParticles = null;
+
+    // Audio Unmute State
+    let isAudioActive = false;
+    const audioBtn = document.getElementById('audioToggleBtn');
+    if (audioBtn) {
+      audioBtn.onclick = () => {
+        isAudioActive = !isAudioActive;
+        if (nativeScreenVideo) {
+          nativeScreenVideo.muted = !isAudioActive;
+          if (isAudioActive) {
+            nativeScreenVideo.volume = 1.0;
+            nativeScreenVideo.play().catch(() => {});
+          }
+        }
+        if (isAudioActive) {
+          audioBtn.classList.add('active');
+          audioBtn.textContent = '🔊 Sound On';
+          showToast('🔊 Audio Enabled');
+        } else {
+          audioBtn.classList.remove('active');
+          audioBtn.textContent = '🔇 Sound Off';
+          showToast('🔇 Audio Muted');
+        }
+      };
+    }
+
+    // Media State
+    let currentStreamUrl = '<?=addslashes($streamUrl)?>';
+    let currentEmbedUrl = '<?=addslashes($embedUrl)?>';
+    let currentOffset = 0;
+    let currentTitle = '<?=addslashes($channelName)?>';
+
+    // Channel Stream Resolver: connects to real live broadcast endpoint
+    async function resolveLiveMedia() {
+      const endpoint = '<?=addslashes($apiEndpoint)?>';
+      if (!endpoint) return;
+
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // 1. Resolve direct video URL or embed URL
+        if (data.state?.player_url) {
+          currentStreamUrl = data.state.player_url;
+        } else if (data.player_url) {
+          currentStreamUrl = data.player_url;
+        } else if (data.sources?.[0]?.url) {
+          currentStreamUrl = data.sources[0].url;
+        }
+
+        if (data.state?.embed_url) {
+          currentEmbedUrl = data.state.embed_url;
+        } else if (data.embed_url) {
+          currentEmbedUrl = data.embed_url;
+        }
+
+        // 2. Playback start offset
+        if (data.state?.start_offset !== undefined) {
+          currentOffset = parseFloat(data.state.start_offset) || 0;
+        } else if (data.start_offset !== undefined) {
+          currentOffset = parseFloat(data.start_offset) || 0;
+        } else if (data.sources?.[0]?.offset !== undefined) {
+          currentOffset = parseFloat(data.sources[0].offset) || 0;
+        }
+
+        // 3. Program Title
+        if (data.state?.current?.title) {
+          currentTitle = data.state.current.title + (data.state.current.lineup ? ' · ' + data.state.current.lineup : '');
+        } else if (data.channel?.programme) {
+          currentTitle = data.channel.programme;
+        } else if (data.sources?.[0]?.title) {
+          currentTitle = data.sources[0].title;
+        }
+
+        const progBadge = document.getElementById('program-badge');
+        if (progBadge && currentTitle) {
+          progBadge.textContent = currentTitle;
+        }
+
+        // If native video is currently loaded, update it seamlessly
+        if (nativeScreenVideo && currentStreamUrl) {
+          if (nativeScreenVideo.src !== currentStreamUrl) {
+            nativeScreenVideo.src = currentStreamUrl;
+            if (currentOffset > 0) nativeScreenVideo.currentTime = currentOffset;
+            nativeScreenVideo.play().catch(() => {});
+          }
+        } else if (currentStreamUrl || currentEmbedUrl) {
+          mountSetScreen(currentSet);
+        }
+      } catch (err) {
+        console.warn('Channel media resolve warning:', err);
+      }
+    }
+
+    // Mount Screen for specific set geometry
+    function mountSetScreen(setKey) {
+      if (setKey === 'theater') {
+        mount3DScreen(0, 3.4, -9.05, 0, 14.0, 7.875);
+      } else if (setKey === 'newsroom') {
+        mount3DScreen(0, 2.3, -3.48, 0, 6.75, 3.8);
+      } else if (setKey === 'retro') {
+        mount3DScreen(-0.25, 0.7, 1.42, 0, 2.7, 2.0);
+      } else if (setKey === 'orbital') {
+        mount3DScreen(0, 1.6, -1.45, 0, 5.5, 3.1);
+      }
+    }
+
+    // Build the Native Zero-CORS 3D Screen Element
+    function create3DScreenElement(widthPx, heightPx) {
+      const wrap = document.createElement('div');
+      wrap.className = 'cinema-screen-wrap';
+      wrap.style.width = widthPx + 'px';
+      wrap.style.height = heightPx + 'px';
+
+      if (currentStreamUrl) {
+        const vid = document.createElement('video');
+        vid.src = currentStreamUrl;
+        vid.autoplay = true;
+        vid.loop = true;
+        vid.muted = !isAudioActive;
+        vid.playsInline = true;
+        if (currentOffset > 0) {
+          vid.currentTime = currentOffset;
+        }
+        vid.play().catch(() => {
+          window.addEventListener('click', () => vid.play(), { once: true });
+        });
+        nativeScreenVideo = vid;
+        wrap.appendChild(vid);
+      } else if (currentEmbedUrl) {
+        const ifr = document.createElement('iframe');
+        ifr.src = currentEmbedUrl;
+        ifr.allow = 'autoplay; fullscreen; picture-in-picture';
+        wrap.appendChild(ifr);
+      } else {
+        // High-res Animated Canvas Fallback
+        const c = document.createElement('canvas');
+        c.width = 1280; c.height = 720;
+        const ctx = c.getContext('2d');
+        function drawCanvas() {
+          const grad = ctx.createLinearGradient(0, 0, 1280, 720);
+          grad.addColorStop(0, '#04050d');
+          grad.addColorStop(0.5, '#0f172a');
+          grad.addColorStop(1, '#1e1b4b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 1280, 720);
+          ctx.strokeStyle = '#6366f1';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(28, 28, 1224, 664);
+
+          ctx.fillStyle = '#818cf8';
+          ctx.font = 'bold 36px Inter, sans-serif';
+          ctx.fillText('BEYOND TV 3D CINEMA BROADCAST FEED', 60, 100);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 76px Inter, sans-serif';
+          ctx.fillText('<?=addslashes($channelName)?>', 60, 240);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 32px Inter, sans-serif';
+          ctx.fillText(currentTitle || 'LIVE STREAMING IN 3D VIRTUAL THEATER', 60, 310);
+
+          const t = new Date().toTimeString().split(' ')[0];
+          ctx.fillStyle = '#22c55e';
+          ctx.font = 'bold 36px monospace';
+          ctx.fillText('UTC ' + t + ' · [LIVE 3D FEED ACTIVE]', 60, 620);
+        }
+        drawCanvas();
+        setInterval(drawCanvas, 1000);
+        wrap.appendChild(c);
+      }
+
+      return wrap;
+    }
+
+    // Attach Screen into CSS3D Scene at given 3D position and scale
+    function mount3DScreen(posX, posY, posZ, rotY, targetWidth, targetHeight) {
+      if (cssScreenObject) {
+        cssScene.remove(cssScreenObject);
+        cssScreenObject = null;
+      }
+      const domElem = create3DScreenElement(1280, 720);
+      cssScreenObject = new THREE.CSS3DObject(domElem);
+      cssScreenObject.position.set(posX, posY, posZ);
+      cssScreenObject.rotation.y = rotY;
+
+      // Scale 1280x720 DOM pixels down to Three.js world units
+      const scaleX = targetWidth / 1280;
+      const scaleY = targetHeight / 720;
+      cssScreenObject.scale.set(scaleX, scaleY, 1);
+      cssScene.add(cssScreenObject);
+    }
 
     // ==========================================
     // 1. GRAND CINEMA THEATER SET (Flagship)
@@ -733,41 +891,11 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
         }
       }
 
-      // Massive Curved Cinema Screen (16:9 ratio)
-      const screenRadius = 28;
-      const screenWidthAngle = 0.52; // ~14 units wide
-      const screenHeight = 8.2;
-      const screenGeo = new THREE.CylinderGeometry(
-        screenRadius,
-        screenRadius,
-        screenHeight,
-        48,
-        1,
-        true,
-        Math.PI - screenWidthAngle / 2,
-        screenWidthAngle
-      );
-      const screenMat = new THREE.MeshBasicMaterial({ map: screenTexture, side: THREE.DoubleSide });
-      studioScreen = new THREE.Mesh(screenGeo, screenMat);
-      studioScreen.position.set(0, 3.4, -9.2 + screenRadius);
-      studioScreen.rotation.y = Math.PI;
-      setGroup.add(studioScreen);
-
-      // Matte Black Bezel / Frame
-      const bezelGeo = new THREE.CylinderGeometry(
-        screenRadius + 0.08,
-        screenRadius + 0.08,
-        screenHeight + 0.4,
-        48,
-        1,
-        true,
-        Math.PI - (screenWidthAngle + 0.02) / 2,
-        screenWidthAngle + 0.02
-      );
+      // Massive Screen Frame / Bezel in WebGL
+      const bezelGeo = new THREE.BoxGeometry(14.4, 8.2, 0.2);
       const bezelMat = new THREE.MeshStandardMaterial({ color: 0x0a0d18, metalness: 0.9, roughness: 0.2 });
       const bezel = new THREE.Mesh(bezelGeo, bezelMat);
-      bezel.position.set(0, 3.4, -9.2 + screenRadius);
-      bezel.rotation.y = Math.PI;
+      bezel.position.set(0, 3.4, -9.2);
       setGroup.add(bezel);
 
       // Backlight Glow Behind Screen
@@ -815,10 +943,10 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
         depthWrite: false,
         blending: THREE.AdditiveBlending
       });
-      projectorBeam = new THREE.Mesh(beamGeo, beamMat);
-      projectorBeam.position.set(0, 4.8, 1.5);
-      projectorBeam.rotation.x = 0.13;
-      setGroup.add(projectorBeam);
+      const pBeam = new THREE.Mesh(beamGeo, beamMat);
+      pBeam.position.set(0, 4.8, 1.5);
+      pBeam.rotation.x = 0.13;
+      setGroup.add(pBeam);
 
       // Swirling Dust Motes in Projector Beam
       const dustGeo = new THREE.BufferGeometry();
@@ -841,6 +969,9 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       setGroup.add(dustParticles);
 
       animatedItem = dustParticles;
+
+      // Mount the Native 3D Cinema Screen (Width 14, Height 7.875)
+      mountSetScreen('theater');
     }
 
     // ==========================================
@@ -867,14 +998,7 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       ring.position.set(0, 0.01, 1.5);
       setGroup.add(ring);
 
-      // Main Broadcast Display
-      const screenGeo = new THREE.PlaneGeometry(6.8, 3.8);
-      const screenMat = new THREE.MeshBasicMaterial({ map: screenTexture });
-      studioScreen = new THREE.Mesh(screenGeo, screenMat);
-      studioScreen.position.set(0, 2.3, -3.5);
-      setGroup.add(studioScreen);
-
-      // Screen Bezel
+      // Screen Bezel Backing
       const bezelGeo = new THREE.BoxGeometry(7.0, 4.0, 0.15);
       const bezelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.2 });
       const bezel = new THREE.Mesh(bezelGeo, bezelMat);
@@ -895,6 +1019,9 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       const grid = new THREE.GridHelper(30, 30, 0x6366f1, 0x1e1b4b);
       grid.position.y = -1.19;
       setGroup.add(grid);
+
+      // Mount Newsroom Display
+      mountSetScreen('newsroom');
     }
 
     // ==========================================
@@ -911,14 +1038,6 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       const tvBody = new THREE.Mesh(tvBodyGeo, woodMat);
       tvBody.position.set(0, 0.6, 0);
       setGroup.add(tvBody);
-
-      // Curved Screen
-      const crtGeo = new THREE.CylinderGeometry(2.3, 2.3, 2.4, 32, 1, false, -Math.PI / 4, Math.PI / 2);
-      const crtMat = new THREE.MeshBasicMaterial({ map: screenTexture });
-      studioScreen = new THREE.Mesh(crtGeo, crtMat);
-      studioScreen.rotation.y = Math.PI / 2;
-      studioScreen.position.set(0, 0.7, 1.05);
-      setGroup.add(studioScreen);
 
       // Antenna
       const antGeo = new THREE.CylinderGeometry(0.03, 0.03, 2.2);
@@ -944,6 +1063,9 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       setGroup.add(rug);
 
       animatedItem = null;
+
+      // Mount CRT Screen
+      mountSetScreen('retro');
     }
 
     // ==========================================
@@ -973,18 +1095,6 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       const stars = new THREE.Points(starGeo, starMat);
       setGroup.add(stars);
 
-      // Panoramic Curved Holo-Screen
-      const holoGeo = new THREE.CylinderGeometry(5.6, 5.6, 3.1, 32, 1, true, -Math.PI / 3, (2 * Math.PI) / 3);
-      const holoMat = new THREE.MeshBasicMaterial({
-        map: screenTexture,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.94
-      });
-      studioScreen = new THREE.Mesh(holoGeo, holoMat);
-      studioScreen.position.set(0, 1.6, -1.5);
-      setGroup.add(studioScreen);
-
       // Orbital Pedestal
       const pedGeo = new THREE.CylinderGeometry(1.3, 1.9, 0.6, 24);
       const pedMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.3 });
@@ -993,6 +1103,9 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       setGroup.add(ped);
 
       animatedItem = earth;
+
+      // Mount Panoramic Holo-Screen
+      mountSetScreen('orbital');
     }
 
     // ==========================================
@@ -1105,9 +1218,6 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       updateCameraButtons(setKey);
     }
 
-    // Initialize Active Set
-    applySet(currentSet);
-
     // Set Selector Listeners
     document.querySelectorAll('#set-controls button').forEach(btn => {
       btn.onclick = () => {
@@ -1180,9 +1290,10 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      cssRenderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Keyboard Shortcuts (Space for Auto-Orbit, M for Mute)
+    // Keyboard Shortcuts (Space for Auto-Orbit, M for Mute, F for Fullscreen)
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space') {
         e.preventDefault();
@@ -1192,6 +1303,11 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
       } else if (e.code === 'KeyF') {
         if (fullscreenBtn) fullscreenBtn.click();
       }
+    });
+
+    // Start Live Media Resolution & Set Build
+    resolveLiveMedia().finally(() => {
+      applySet(currentSet);
     });
 
     // Animation Loop
@@ -1232,6 +1348,7 @@ if (!$embedUrl && ($activeChannel['source_type'] ?? '') === 'youtube_embed' && !
 
       controls.update();
       renderer.render(scene, camera);
+      cssRenderer.render(cssScene, camera);
     }
     animate();
   })();

@@ -35,7 +35,9 @@ $fallbackNext = ['title'=>$channel['up_next'] ?? 'Next scheduled program'];
 $current = $schedule[$currentIndex] ?? $fallbackCurrent;
 $next = $schedule ? ($schedule[($currentIndex + 1) % count($schedule)] ?? $fallbackNext) : $fallbackNext;
 $embedUrl = null;
-if (($channel['source_type'] ?? '') === 'youtube_playlist_embed' && !empty($channel['youtube_playlist_id'])) {
+if (!empty($channel['embed_url'])) {
+    $embedUrl = (string)$channel['embed_url'];
+} elseif (($channel['source_type'] ?? '') === 'youtube_playlist_embed' && !empty($channel['youtube_playlist_id'])) {
     $query = [
         'list' => (string)$channel['youtube_playlist_id'],
         'autoplay' => 1,
@@ -46,8 +48,7 @@ if (($channel['source_type'] ?? '') === 'youtube_playlist_embed' && !empty($chan
         'enablejsapi' => 1,
     ];
     $embedUrl = 'https://www.youtube-nocookie.com/embed/videoseries?' . http_build_query($query);
-}
-if ($embedUrl === null && ($channel['source_type'] ?? '') === 'youtube_embed' && !empty($channel['youtube_id'])) {
+} elseif (($channel['source_type'] ?? '') === 'youtube_embed' && !empty($channel['youtube_id'])) {
     $youtubeId = (string)$channel['youtube_id'];
     $playlistId = trim((string)($channel['youtube_playlist_id'] ?? ''));
     $query = [
@@ -59,11 +60,12 @@ if ($embedUrl === null && ($channel['source_type'] ?? '') === 'youtube_embed' &&
         'enablejsapi'=>1,
     ];
     if ($playlistId !== '') $query['list'] = $playlistId;
-    $embedUrl = 'https://www.youtube-nocookie.com/embed/' . rawurlencode($youtubeId)
-        . '?' . http_build_query($query);
-}
-if ($embedUrl === null && !empty($channel['embed_url'])) {
-    $embedUrl = (string)$channel['embed_url'];
+    if (strpos($youtubeId, '?') !== false) {
+        $embedUrl = 'https://www.youtube-nocookie.com/embed/' . $youtubeId . '&' . http_build_query($query);
+    } else {
+        $embedUrl = 'https://www.youtube-nocookie.com/embed/' . rawurlencode($youtubeId)
+            . '?' . http_build_query($query);
+    }
 }
 
 echo json_encode([

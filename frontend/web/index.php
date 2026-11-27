@@ -1450,7 +1450,7 @@ $homeLiveControls = [
     'redbull-tv' => ['theme'=>'tattoo','endpoint'=>'/beyond-tv/api/schedule-live.php?slug=redbull-tv','icon'=>'pen-tool'],
     'beyond-mystery' => ['theme'=>'technology','endpoint'=>'/beyond-tv/api/schedule-live.php?slug=beyond-mystery','icon'=>'cpu'],
     'beyond-french' => ['theme'=>'french','endpoint'=>'/beyond-tv/api/channel-stream.php?slug=beyond-french','icon'=>'languages','now'=>'Français du Jour · Daily French of the Day','next'=>'Pronunciation Lab & Francophone Culture'],
-    'global-news' => ['theme'=>'news','endpoint'=>'/beyond-tv/api/schedule-live.php?slug=global-news','embed'=>'https://www.youtube-nocookie.com/embed/live_stream?channel=UChLtXXpo4Ge1ReTEboVvTDg&autoplay=1&mute=1&playsinline=1','icon'=>'newspaper','now'=>'Global News Morning · Live & Rotating Coverage','next'=>'Global National & Regional Broadcasts'],
+    'global-news' => ['theme'=>'news','endpoint'=>'/beyond-tv/api/schedule-live.php?slug=global-news','embed'=>'/beyond-tv/embed-player.php?slug=global-news','icon'=>'newspaper','now'=>'Global National & Regional Broadcasts','next'=>'Global News Morning · Live & Rotating Coverage'],
 ];
 $homeChannelIcons = [
     'newspaper' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>',
