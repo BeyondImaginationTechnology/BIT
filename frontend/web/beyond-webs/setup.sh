@@ -176,13 +176,31 @@ exec dbus-run-session -- bash -c '
   (
     sleep 1
     waydroid show-full-ui >/tmp/bitos-waydroid-ui.log 2>&1 &
-    for j in $(seq 1 30); do
+    for j in $(seq 1 40); do
       if grep -q "Android with user 0 is ready" /tmp/bitos-waydroid-ui.log 2>/dev/null; then
-        sleep 1
-        waydroid show-full-ui >/dev/null 2>&1 &
         break
       fi
       sleep 1
+    done
+
+    sleep 2
+    waydroid show-full-ui >/dev/null 2>&1 &
+
+    for k in $(seq 1 20); do
+      if waydroid shell svc power stayon true 2>/dev/null; then
+        waydroid shell settings put system screen_off_timeout 2147483647 2>/dev/null || true
+        waydroid shell settings put global stay_on_while_plugged_in 3 2>/dev/null || true
+        waydroid shell input keyevent KEYCODE_WAKEUP 2>/dev/null || true
+        waydroid shell input keyevent 82 2>/dev/null || true
+        break
+      fi
+      sleep 1
+    done
+
+    while true; do
+      sleep 30
+      waydroid shell svc power stayon true 2>/dev/null || true
+      waydroid shell input keyevent KEYCODE_WAKEUP 2>/dev/null || true
     done
   ) &
 
