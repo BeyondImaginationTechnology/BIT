@@ -164,9 +164,13 @@ try {
 
     $action = trim((string)($input['action'] ?? ''));
 
-    if ($action === 'voice_token') {
-        $token = telecom_telnyx_client_token($pdo, $userId);
-        telecom_reply(200, ['token' => $token]);
+    if ($action === 'voice_token' || $action === 'webrtc_token') {
+        $tok = telecom_telnyx_webrtc_token($userId);
+        if ($tok === null || empty($tok['token'])) {
+            $token = telecom_telnyx_client_token($pdo, $userId);
+            telecom_reply(200, ['token' => $token]);
+        }
+        telecom_reply(200, ['token' => $tok['token'], 'webrtc' => $tok]);
     }
 
     if ($action === 'generate_number' || $action === 'create_number') {

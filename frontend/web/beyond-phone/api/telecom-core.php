@@ -852,7 +852,11 @@ function telecom_telnyx_dispatch(string $endpoint, array $payload): ?array
 
 function telecom_telnyx_client_token(PDO $pdo, int $userId): string
 {
-    $connectionId = trim((string)telecom_config('telnyx_credential_connection_id'));
+    $tok = telecom_telnyx_webrtc_token($userId);
+    if (is_array($tok) && !empty($tok['token'])) {
+        return (string)$tok['token'];
+    }
+    $connectionId = trim((string)telecom_config('telnyx_credential_connection_id', BEYOND_TELNYX_DEFAULT_WEBRTC_CONNECTION_ID));
     if ($connectionId === '') {
         telecom_reply(503, ['error' => 'Telnyx WebRTC is not configured. Add a SIP Credential Connection to Beyond Phone settings.']);
     }
