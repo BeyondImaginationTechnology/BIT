@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Send,
   Square,
@@ -10,12 +10,18 @@ import {
   Trash2,
   Check,
   Copy,
-  Play,
-  FilePlus2,
-  Wand2,
   Layers,
   History,
   X,
+  ChevronDown,
+  AlertCircle,
+  ExternalLink,
+  Code2,
+  Hammer,
+  HelpCircle,
+  Zap,
+  MoreVertical,
+  Terminal,
 } from 'lucide-react';
 import {
   ChatMessage,
@@ -24,7 +30,11 @@ import {
   JaguarModelMeta,
   JaguarRuntimeMode,
 } from '../types/workspace';
-import { sendJaguarAiQuery } from '../services/jaguarAiService';
+import {
+  sendJaguarAiQuery,
+  checkJaguarRuntimeHealth,
+  RuntimeHealthStatus,
+} from '../services/jaguarAiService';
 
 interface AISidebarProps {
   activeFileName?: string;
@@ -34,7 +44,7 @@ interface AISidebarProps {
   onCreateFileFromCode: (code: string, language?: string) => void;
   onRunCommandInTerminal: (command: string) => void;
   isOpen: boolean;
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 export const FREE_LLM_MODELS: JaguarModelMeta[] = [
@@ -87,18 +97,6 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     status: 'Ready',
   },
   {
-    id: 'jaguar-runtime-cloud',
-    vendor: 'Beyond-1',
-    provider: 'Jaguar Runtime',
-    modelFamily: 'Jaguar',
-    modelName: 'Beyond-1 Cloud Runtime',
-    version: '0.5.2',
-    size: 'Cloud Direct',
-    license: 'Beyond-1 Terms',
-    capability: 'Beyond-1 Cloud / Instant',
-    status: 'Ready',
-  },
-  {
     id: 'jaguar-offline-assistant',
     vendor: 'Beyond-1',
     provider: 'Jaguar Offline Engine',
@@ -111,49 +109,61 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     status: 'Local',
   },
   {
+    id: 'jaguar-runtime-cloud',
+    vendor: 'Beyond-1',
+    provider: 'Jaguar Runtime',
+    modelFamily: 'Jaguar',
+    modelName: 'Beyond-1 Cloud Runtime',
+    version: '0.5.2',
+    size: 'Cloud Direct',
+    license: 'Beyond-1 Terms',
+    capability: 'Beyond-1 Cloud / Instant',
+    status: 'Ready',
+  },
+  {
     id: 'openrouter-deepseek/deepseek-r1:free',
     vendor: 'DeepSeek',
-    provider: 'Cloud',
+    provider: 'OpenRouter',
     modelFamily: 'DeepSeek',
     modelName: 'DeepSeek R1',
     version: '1.0.0',
     size: 'Reasoning',
     license: 'MIT',
-    capability: 'Cloud / Free Tier',
+    capability: 'Cloud / API Key',
     status: 'Ready',
   },
   {
     id: 'openrouter-meta-llama/llama-3.3-70b-instruct:free',
     vendor: 'Meta',
-    provider: 'Cloud',
+    provider: 'OpenRouter',
     modelFamily: 'Llama',
     modelName: 'Meta Llama 3.3 70B',
     version: '3.3.0',
-    size: '70B',
+    size: '70B Instruct',
     license: 'Meta Llama 3.3',
-    capability: 'Cloud / Free Tier',
+    capability: 'Cloud / API Key',
     status: 'Ready',
   },
   {
     id: 'openrouter-qwen/qwen-2.5-coder-32b-instruct:free',
     vendor: 'Alibaba',
-    provider: 'Cloud',
+    provider: 'OpenRouter',
     modelFamily: 'Qwen',
     modelName: 'Qwen 2.5 Coder 32B',
     version: '2.5.0',
-    size: '32B',
+    size: '32B Coder',
     license: 'Apache 2.0',
-    capability: 'Cloud / Free Tier',
+    capability: 'Cloud / API Key',
     status: 'Ready',
   },
   {
     id: 'groq-llama-3.3-70b-versatile',
     vendor: 'GroqCloud',
-    provider: 'Cloud',
+    provider: 'Groq API',
     modelFamily: 'Llama',
     modelName: 'Groq Llama 3.3',
     version: '3.3.0',
-    size: '70B Ultra-Fast',
+    size: '70B Ultra-Fast LPU',
     license: 'Meta Llama 3.3',
     capability: 'Cloud / API Key',
     status: 'Ready',
@@ -161,11 +171,11 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
   {
     id: 'groq-deepseek-r1-distill-llama-70b',
     vendor: 'GroqCloud',
-    provider: 'Cloud',
+    provider: 'Groq API',
     modelFamily: 'DeepSeek',
     modelName: 'Groq DeepSeek R1',
     version: '1.0.0',
-    size: '70B Reasoning',
+    size: '70B Reasoning LPU',
     license: 'MIT',
     capability: 'Cloud / API Key',
     status: 'Ready',
@@ -173,11 +183,11 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
   {
     id: 'mistral-mistral-small-latest',
     vendor: 'Mistral AI',
-    provider: 'Cloud',
+    provider: 'Mistral API',
     modelFamily: 'Phi',
     modelName: 'Mistral Small 3',
     version: '3.0.0',
-    size: '24B',
+    size: '24B Reasoning',
     license: 'Apache 2.0',
     capability: 'Cloud / API Key',
     status: 'Ready',
@@ -185,11 +195,11 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
   {
     id: 'nvidia-meta/llama-3.1-70b-instruct',
     vendor: 'Nvidia NIM',
-    provider: 'Cloud',
+    provider: 'Nvidia Cloud',
     modelFamily: 'Llama',
     modelName: 'Nvidia Llama 3.1 70B',
     version: '3.1.0',
-    size: '70B GPU',
+    size: '70B TensorRT',
     license: 'Nvidia License',
     capability: 'Cloud / API Key',
     status: 'Ready',
@@ -201,7 +211,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     modelFamily: 'Llama',
     modelName: 'Ollama Local (Llama 3.1)',
     version: '3.1.0',
-    size: '8B',
+    size: '8B Local GGUF',
     license: 'Meta Llama 3.1',
     capability: '100% Local On-Device',
     status: 'Local',
@@ -213,7 +223,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     modelFamily: 'Gemma',
     modelName: 'Ollama Local (Gemma 2)',
     version: '2.0.0',
-    size: '2B',
+    size: '2B Local GGUF',
     license: 'Gemma Terms of Use',
     capability: '100% Local On-Device',
     status: 'Local',
@@ -225,7 +235,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     modelFamily: 'OpenAI Format',
     modelName: 'LM Studio Local Server',
     version: '1.0.0',
-    size: 'Custom Local',
+    size: 'Custom Local Port 1234',
     license: 'Local',
     capability: 'Local Server',
     status: 'Ready',
@@ -243,6 +253,16 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     status: 'Local',
   },
 ];
+
+export type ModelAvailabilityStatus = 'ready' | 'needs_key' | 'needs_local';
+
+interface ModelWithAvailability extends JaguarModelMeta {
+  availability: ModelAvailabilityStatus;
+  statusBadge: string;
+  keyLabel?: string;
+  keyHelpUrl?: string;
+  storageKey?: string;
+}
 
 const SHELL_LANGS = new Set(['sh', 'bash', 'zsh', 'shell', 'cmd', 'bat', 'powershell', 'ps1', 'console']);
 
@@ -290,7 +310,8 @@ function createInitialWelcomeMessage(): ChatMessage {
     content:
       '👋 **Jaguar Adapter & Gemini Workspace Engine** ready.\n\n' +
       '• **Offline Ecosystem Ready**: Ask about the **BIT Ecosystem**, **Jaguar Adapter**, **Beyond ID**, **BIT$ Wallet**, or generate code.\n' +
-      '• **Live Google Cloud AI**: Click **Connect Key** above to link your free [Google AI Studio API Key](https://aistudio.google.com/app/apikey) for live Google Gemini 3.8 Flash & Gemini 4 Argon reasoning.',
+      '• **Live Google Cloud AI**: Select **Google Gemini 3.8 Flash** and connect your free [Google AI Studio API Key](https://aistudio.google.com/app/apikey) for cloud multi-turn reasoning.\n' +
+      '• **Available Models**: All ready engines appear at the top of the model selector. Greyed models automatically prompt for keys when chosen.',
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
   };
 }
@@ -316,12 +337,41 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   onCreateFileFromCode,
   onRunCommandInTerminal,
   isOpen,
+  onClose: _onClose,
 }) => {
   const [selectedModelId, setSelectedModelId] = useState<string>('gemini-3.8-flash');
   const [runtimeMode, setRuntimeMode] = useState<JaguarRuntimeMode>('code');
-  const [apiKey, setApiKey] = useState<string>('');
+
+  // Multi-provider API Keys state
+  const [keys, setKeys] = useState({
+    gemini: '',
+    openrouter: '',
+    groq: '',
+    mistral: '',
+    nvidia: '',
+    jaguarToken: '',
+  });
+
   const [runtimeUrl, setRuntimeUrl] = useState<string>('http://127.0.0.1:8088');
-  const [showApiKeyInput, setShowApiKeyInput] = useState<boolean>(false);
+  const [localHealth, setLocalHealth] = useState<RuntimeHealthStatus>({
+    jaguarLocal: { online: false },
+    ollamaLocal: { online: false, models: [] },
+    lmStudioLocal: { online: false },
+  });
+
+  // UI Dropdowns & Drawers
+  const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
+  const [isModeDropdownOpen, setIsModeDropdownOpen] = useState(false);
+  const [isQuickPromptsOpen, setIsQuickPromptsOpen] = useState(false);
+  const [isSettingsMenuOpen, setIsSettingsMenuOpen] = useState(false);
+  const [showKeyRequestDrawer, setShowKeyRequestDrawer] = useState(false);
+  const [keyRequestMessage, setKeyRequestMessage] = useState<string | null>(null);
+
+  const modelDropdownRef = useRef<HTMLDivElement>(null);
+  const modeDropdownRef = useRef<HTMLDivElement>(null);
+  const quickPromptsRef = useRef<HTMLDivElement>(null);
+  const settingsMenuRef = useRef<HTMLDivElement>(null);
+  const keyInputRef = useRef<HTMLInputElement>(null);
 
   const [sessions, setSessions] = useState<ChatSession[]>(() => {
     try {
@@ -329,7 +379,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Auto-migrate legacy deprecated Gemini model IDs if present in saved sessions
           return parsed.map((s: ChatSession) => {
             if (s.modelId === 'gemini-2.0-flash' || s.modelId === 'gemini-1.5-flash' || s.modelId === 'gemini-1.5-pro') {
               return { ...s, modelId: 'gemini-3.8-flash' };
@@ -339,7 +388,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         }
       }
     } catch {
-      // ignore parse errors
+      // ignore
     }
     return [createDefaultSession()];
   });
@@ -360,19 +409,49 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     sessions.find((s) => s.id === activeSessionId) || sessions[0] || createDefaultSession();
   const messages = activeSession.messages;
 
+  // Load saved API keys from localStorage
   useEffect(() => {
-    const savedKey =
-      localStorage.getItem('gemini_api_key') || localStorage.getItem('jaguar_ai_api_key');
-    if (savedKey) setApiKey(savedKey);
-    const savedUrl = localStorage.getItem('jaguar_runtime_url');
-    if (savedUrl) setRuntimeUrl(savedUrl);
+    const gemini = localStorage.getItem('gemini_api_key') || localStorage.getItem('jaguar_ai_api_key') || '';
+    const openrouter = localStorage.getItem('openrouter_api_key') || '';
+    const groq = localStorage.getItem('groq_api_key') || '';
+    const mistral = localStorage.getItem('mistral_api_key') || '';
+    const nvidia = localStorage.getItem('nvidia_api_key') || '';
+    const jaguarToken = localStorage.getItem('jaguar_runtime_token') || '';
+    const savedUrl = localStorage.getItem('jaguar_runtime_url') || 'http://127.0.0.1:8088';
+
+    setKeys({ gemini, openrouter, groq, mistral, nvidia, jaguarToken });
+    setRuntimeUrl(savedUrl);
+
+    // Initial check of local daemon health
+    checkJaguarRuntimeHealth(savedUrl).then(setLocalHealth).catch(() => {});
+  }, []);
+
+  // Close menus on click outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (modelDropdownRef.current && !modelDropdownRef.current.contains(target)) {
+        setIsModelDropdownOpen(false);
+      }
+      if (modeDropdownRef.current && !modeDropdownRef.current.contains(target)) {
+        setIsModeDropdownOpen(false);
+      }
+      if (quickPromptsRef.current && !quickPromptsRef.current.contains(target)) {
+        setIsQuickPromptsOpen(false);
+      }
+      if (settingsMenuRef.current && !settingsMenuRef.current.contains(target)) {
+        setIsSettingsMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_SESSIONS_KEY, JSON.stringify(sessions.slice(0, 20)));
     } catch {
-      // ignore storage quota errors
+      // ignore
     }
   }, [sessions]);
 
@@ -380,21 +459,171 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, isGenerating]);
 
-  const handleSaveApiKey = (key: string) => {
-    setApiKey(key);
-    localStorage.setItem('gemini_api_key', key);
-    localStorage.setItem('jaguar_ai_api_key', key);
+  // Save single key handler
+  const handleUpdateKey = (field: keyof typeof keys, val: string) => {
+    setKeys((prev) => ({ ...prev, [field]: val }));
+    const storageMap: Record<string, string> = {
+      gemini: 'gemini_api_key',
+      openrouter: 'openrouter_api_key',
+      groq: 'groq_api_key',
+      mistral: 'mistral_api_key',
+      nvidia: 'nvidia_api_key',
+      jaguarToken: 'jaguar_runtime_token',
+    };
+    if (storageMap[field]) {
+      localStorage.setItem(storageMap[field], val);
+    }
+    if (field === 'gemini') {
+      localStorage.setItem('jaguar_ai_api_key', val);
+    }
   };
 
   const handleSaveRuntimeUrl = (url: string) => {
     setRuntimeUrl(url);
     localStorage.setItem('jaguar_runtime_url', url);
+    checkJaguarRuntimeHealth(url).then(setLocalHealth).catch(() => {});
   };
 
-  if (!isOpen) return null;
+  // Compute model availability metadata
+  const modelsWithAvailability = useMemo<ModelWithAvailability[]>(() => {
+    return FREE_LLM_MODELS.map((model) => {
+      if (model.id === 'jaguar-offline-assistant') {
+        return {
+          ...model,
+          availability: 'ready',
+          statusBadge: 'Ready',
+        };
+      }
+      if (model.id === 'jaguar-runtime-cloud') {
+        return {
+          ...model,
+          availability: 'ready',
+          statusBadge: 'Ready',
+        };
+      }
+      if (model.id.startsWith('gemini-')) {
+        const hasKey = Boolean(keys.gemini && keys.gemini.trim().length > 0);
+        return {
+          ...model,
+          availability: hasKey ? 'ready' : 'needs_key',
+          statusBadge: hasKey ? 'Ready' : 'Key Required',
+          keyLabel: 'Google Gemini API Key',
+          keyHelpUrl: 'https://aistudio.google.com/app/apikey',
+          storageKey: 'gemini',
+        };
+      }
+      if (model.id.startsWith('openrouter-')) {
+        const hasKey = Boolean(keys.openrouter && keys.openrouter.trim().length > 0);
+        return {
+          ...model,
+          availability: hasKey ? 'ready' : 'needs_key',
+          statusBadge: hasKey ? 'Ready' : 'Key Required',
+          keyLabel: 'OpenRouter API Key',
+          keyHelpUrl: 'https://openrouter.ai/keys',
+          storageKey: 'openrouter',
+        };
+      }
+      if (model.id.startsWith('groq-')) {
+        const hasKey = Boolean(keys.groq && keys.groq.trim().length > 0);
+        return {
+          ...model,
+          availability: hasKey ? 'ready' : 'needs_key',
+          statusBadge: hasKey ? 'Ready' : 'Key Required',
+          keyLabel: 'Groq API Key',
+          keyHelpUrl: 'https://console.groq.com/keys',
+          storageKey: 'groq',
+        };
+      }
+      if (model.id.startsWith('mistral-')) {
+        const hasKey = Boolean(keys.mistral && keys.mistral.trim().length > 0);
+        return {
+          ...model,
+          availability: hasKey ? 'ready' : 'needs_key',
+          statusBadge: hasKey ? 'Ready' : 'Key Required',
+          keyLabel: 'Mistral API Key',
+          keyHelpUrl: 'https://console.mistral.ai/api-keys/',
+          storageKey: 'mistral',
+        };
+      }
+      if (model.id.startsWith('nvidia-')) {
+        const hasKey = Boolean(keys.nvidia && keys.nvidia.trim().length > 0);
+        return {
+          ...model,
+          availability: hasKey ? 'ready' : 'needs_key',
+          statusBadge: hasKey ? 'Ready' : 'Key Required',
+          keyLabel: 'Nvidia NIM API Key',
+          keyHelpUrl: 'https://build.nvidia.com',
+          storageKey: 'nvidia',
+        };
+      }
+      if (model.id.startsWith('ollama-')) {
+        const isOnline = Boolean(localHealth.ollamaLocal.online);
+        return {
+          ...model,
+          availability: isOnline ? 'ready' : 'needs_local',
+          statusBadge: isOnline ? 'Ready' : 'Offline Daemon',
+        };
+      }
+      if (model.id === 'lm-studio-local') {
+        const isOnline = Boolean(localHealth.lmStudioLocal.online);
+        return {
+          ...model,
+          availability: isOnline ? 'ready' : 'needs_local',
+          statusBadge: isOnline ? 'Ready' : 'Offline Port 1234',
+        };
+      }
+      if (model.id === 'jaguar-runtime-local') {
+        const isOnline = Boolean(localHealth.jaguarLocal.online);
+        return {
+          ...model,
+          availability: isOnline ? 'ready' : 'needs_local',
+          statusBadge: isOnline ? 'Ready' : 'Offline Port 8088',
+          keyLabel: 'JAGUAR_RUNTIME_TOKEN',
+          storageKey: 'jaguarToken',
+        };
+      }
+      return {
+        ...model,
+        availability: 'ready',
+        statusBadge: 'Ready',
+      };
+    });
+  }, [keys, localHealth]);
+
+  // Order models by availability: Ready first, then Key Required, then Local Daemons
+  const sortedModels = useMemo<ModelWithAvailability[]>(() => {
+    const readyGroup = modelsWithAvailability.filter((m) => m.availability === 'ready');
+    const keyGroup = modelsWithAvailability.filter((m) => m.availability === 'needs_key');
+    const localGroup = modelsWithAvailability.filter((m) => m.availability === 'needs_local');
+    return [...readyGroup, ...keyGroup, ...localGroup];
+  }, [modelsWithAvailability]);
 
   const currentModelMeta =
-    FREE_LLM_MODELS.find((m) => m.id === selectedModelId) || FREE_LLM_MODELS[0];
+    sortedModels.find((m) => m.id === selectedModelId) ||
+    sortedModels.find((m) => m.availability === 'ready') ||
+    sortedModels[0];
+
+  // Select model and open key request prompt if unavailable
+  const handleSelectModel = (model: ModelWithAvailability) => {
+    setSelectedModelId(model.id);
+    setIsModelDropdownOpen(false);
+
+    if (model.availability === 'needs_key') {
+      setShowKeyRequestDrawer(true);
+      setKeyRequestMessage(
+        `🔑 ${model.modelName} requires an API key to generate completions.`
+      );
+      setTimeout(() => keyInputRef.current?.focus(), 150);
+    } else if (model.availability === 'needs_local') {
+      setShowKeyRequestDrawer(false);
+      setKeyRequestMessage(
+        `🖥️ ${model.modelName} is not detected locally. Please verify your local daemon (Ollama / LM Studio / Jaguar :8088) is running.`
+      );
+    } else {
+      setShowKeyRequestDrawer(false);
+      setKeyRequestMessage(null);
+    }
+  };
 
   const attachedContextFiles = availableFiles.filter((f) =>
     selectedContextPaths.includes(f.path)
@@ -409,7 +638,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         if (s.id !== activeSession.id) return s;
         const nextMessages = updater(s.messages);
         const title =
-          s.title === 'New Jaguar Session' && newTitleCandidate
+          s.title === 'New Gemini Session' && newTitleCandidate
             ? newTitleCandidate.slice(0, 38)
             : s.title;
         return {
@@ -482,11 +711,19 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     if (!overrideText) setInputText('');
     setIsGenerating(true);
 
+    // Determine appropriate API key for the selected model
+    let effectiveKey = keys.gemini;
+    if (selectedModelId.startsWith('openrouter-')) effectiveKey = keys.openrouter || keys.gemini;
+    else if (selectedModelId.startsWith('groq-')) effectiveKey = keys.groq;
+    else if (selectedModelId.startsWith('mistral-')) effectiveKey = keys.mistral;
+    else if (selectedModelId.startsWith('nvidia-')) effectiveKey = keys.nvidia;
+    else if (selectedModelId === 'jaguar-runtime-local') effectiveKey = keys.jaguarToken;
+
     const responseText = await sendJaguarAiQuery({
       prompt: textToSend,
       modelId: selectedModelId,
       mode: runtimeMode,
-      apiKey,
+      apiKey: effectiveKey,
       runtimeUrl,
       activeFileName: includeActiveFile ? activeFileName : undefined,
       activeFileContent: includeActiveFile ? activeFileContent : undefined,
@@ -511,55 +748,140 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     setIsGenerating(false);
   };
 
-  const quickPrompts = [
-    'HTML5 Skeleton',
-    'BIT Ecosystem',
-    'Jaguar Adapter',
-    'Fix Bugs',
-    'Explain File',
+  const quickPromptsList = [
+    { label: '📄 HTML5 Skeleton', prompt: 'Generate an HTML5 Skeleton with responsive styling and dark theme' },
+    { label: '🌐 BIT Ecosystem', prompt: 'Explain the BIT Ecosystem architecture, products, and services' },
+    { label: '⚡ Jaguar Adapter', prompt: 'Explain the Jaguar Adapter offline architecture and LoRA support' },
+    { label: '🐛 Fix Bugs', prompt: 'Analyze active file and fix potential bugs, edge cases, and typing' },
+    { label: '💡 Explain File', prompt: 'Explain the structure, role, and architecture of the active file' },
+    { label: '🧪 Unit Tests', prompt: 'Write a comprehensive unit test suite for the active module' },
+    { label: '🔄 Refactor Code', prompt: 'Refactor this code with clean types, modular structure, and guard clauses' },
   ];
 
   const totalContextChars =
     (includeActiveFile && activeFileContent ? activeFileContent.length : 0) +
     attachedContextFiles.reduce((acc, f) => acc + f.content.length, 0);
 
+  if (!isOpen) return null;
+
   return (
-    <div className="w-96 bg-[#0d1322] border-l border-[#1e293b] flex flex-col h-full select-none shrink-0 z-10">
-      {/* Header */}
-      <div className="h-10 px-3 border-b border-[#1e293b] flex items-center justify-between">
+    <div className="w-96 bg-[#0d1322] border-l border-[#1e293b] flex flex-col h-full select-none shrink-0 z-10 font-sans">
+      {/* 1. Header with Mode Selector, History & Overflow Hamburger Menu */}
+      <div className="h-11 px-3 border-b border-[#1e293b] flex items-center justify-between bg-[#0b0f19]">
         <div className="flex items-center space-x-2">
           <Sparkles className="w-4 h-4 text-amber-400" />
           <span className="text-xs font-bold tracking-wider text-slate-100 uppercase">
-            Gemini AI Workspace
+            Gemini AI
           </span>
         </div>
 
         <div className="flex items-center space-x-1.5">
+          {/* Mode Dropdown Menu (Replaces bulky full-width mode tabs) */}
+          <div className="relative" ref={modeDropdownRef}>
+            <button
+              onClick={() => setIsModeDropdownOpen(!isModeDropdownOpen)}
+              className="flex items-center space-x-1 px-2 py-1 rounded bg-[#162032] hover:bg-[#1e2d47] text-amber-400 border border-[#2d3f5e] text-[11px] font-semibold uppercase tracking-wider transition-colors"
+              title="Change Thinking Mode"
+            >
+              {runtimeMode === 'code' && <Code2 className="w-3 h-3 text-amber-400" />}
+              {runtimeMode === 'build' && <Hammer className="w-3 h-3 text-sky-400" />}
+              {runtimeMode === 'explain' && <HelpCircle className="w-3 h-3 text-emerald-400" />}
+              <span>{runtimeMode}</span>
+              <ChevronDown className="w-3 h-3 text-slate-400" />
+            </button>
+
+            {isModeDropdownOpen && (
+              <div className="absolute right-0 top-8 w-44 bg-[#0d1322] border border-[#2d3f5e] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50">
+                <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-slate-500">
+                  Select Mode
+                </div>
+                {(['code', 'build', 'explain'] as JaguarRuntimeMode[]).map((mode) => (
+                  <button
+                    key={mode}
+                    onClick={() => {
+                      setRuntimeMode(mode);
+                      setIsModeDropdownOpen(false);
+                    }}
+                    className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#1e2d47] transition-colors ${
+                      runtimeMode === mode ? 'text-amber-400 font-bold bg-[#162032]' : 'text-slate-300'
+                    }`}
+                  >
+                    <span className="capitalize">{mode} Mode</span>
+                    {runtimeMode === mode && <Check className="w-3 h-3 text-amber-400" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Chat History Dropdown Toggle */}
           <button
             onClick={() => setShowHistoryDropdown(!showHistoryDropdown)}
-            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border border-[#2d3f5e] text-[10px]"
+            className="flex items-center space-x-1 px-1.5 py-1 rounded bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border border-[#2d3f5e] text-[11px]"
             title="Chat Sessions History"
           >
             <History className="w-3 h-3 text-amber-400" />
             <span>{sessions.length}</span>
           </button>
 
+          {/* New Chat Session */}
           <button
             onClick={handleNewSession}
             className="p-1 rounded bg-[#162032] hover:bg-[#1e2d47] text-amber-400 border border-[#2d3f5e]"
             title="New Chat Session"
           >
-            <Plus className="w-3 h-3" />
+            <Plus className="w-3.5 h-3.5" />
           </button>
 
-          <div className="flex items-center space-x-1 text-[10px] bg-gradient-to-r from-amber-500/15 to-sky-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded font-mono font-medium">
-            <Sparkles className="w-3 h-3 text-amber-400" />
-            <span>{currentModelMeta.modelName.includes('Gemini') ? currentModelMeta.modelName.replace('Google ', '') : currentModelMeta.modelFamily}</span>
+          {/* Settings & Keys Overflow Menu */}
+          <div className="relative" ref={settingsMenuRef}>
+            <button
+              onClick={() => setIsSettingsMenuOpen(!isSettingsMenuOpen)}
+              className="p-1 rounded bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border border-[#2d3f5e]"
+              title="More Actions & API Keys"
+            >
+              <MoreVertical className="w-3.5 h-3.5" />
+            </button>
+
+            {isSettingsMenuOpen && (
+              <div className="absolute right-0 top-8 w-56 bg-[#0d1322] border border-[#2d3f5e] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50">
+                <button
+                  onClick={() => {
+                    setIsSettingsMenuOpen(false);
+                    setShowKeyRequestDrawer(true);
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#1e2d47] text-amber-300"
+                >
+                  <Key className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Configure API Keys...</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setIsSettingsMenuOpen(false);
+                    handleNewSession();
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#1e2d47] text-slate-300"
+                >
+                  <Plus className="w-3.5 h-3.5 text-sky-400" />
+                  <span>New Chat Thread</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setIsSettingsMenuOpen(false);
+                    updateActiveSessionMessages(() => [createInitialWelcomeMessage()]);
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#1e2d47] text-rose-300"
+                >
+                  <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                  <span>Clear Current Conversation</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Chat Sessions Dropdown */}
+      {/* 2. Chat Sessions Dropdown Panel */}
       {showHistoryDropdown && (
         <div className="bg-[#080c14] border-b border-[#1e293b] p-2 space-y-1 max-h-44 overflow-y-auto text-xs">
           <div className="flex items-center justify-between text-[10px] text-slate-400 uppercase font-semibold px-1 pb-1">
@@ -603,227 +925,350 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         </div>
       )}
 
-      {/* Mode, Model Selector & Context Controls */}
-      <div className="p-2.5 border-b border-[#1e293b] bg-[#0b0f19] space-y-2 text-xs">
-        {/* Jaguar Thinking Mode Tabs (Explain / Build / Code) */}
-        <div className="grid grid-cols-3 gap-1 p-0.5 bg-[#121b2d] border border-[#23334d] rounded-lg">
-          {(['explain', 'build', 'code'] as JaguarRuntimeMode[]).map((mode) => (
-            <button
-              key={mode}
-              onClick={() => setRuntimeMode(mode)}
-              className={`py-1 rounded-md text-[11px] font-semibold uppercase tracking-wider transition-colors ${
-                runtimeMode === mode
-                  ? 'bg-amber-500 text-slate-950 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              {mode}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center justify-between text-slate-400">
-          <span className="flex items-center space-x-1 text-[11px]">
+      {/* 3. Model Selector (Ordered by Availability + Custom Dropdown with Grey/Request Key) */}
+      <div className="p-2.5 border-b border-[#1e293b] bg-[#0b0f19] space-y-2">
+        <div className="flex items-center justify-between text-slate-400 text-[11px]">
+          <span className="flex items-center space-x-1.5">
             <Globe className="w-3.5 h-3.5 text-sky-400" />
-            <span>Active Model</span>
+            <span className="font-semibold text-slate-300">Model Selector</span>
           </span>
+
           <button
-            onClick={() => setShowApiKeyInput(!showApiKeyInput)}
-            className="flex items-center space-x-1 text-amber-400 text-[11px] hover:text-amber-300"
-            title="Configure Gemini API Key"
+            onClick={() => setShowKeyRequestDrawer(!showKeyRequestDrawer)}
+            className="flex items-center space-x-1 text-amber-400 hover:text-amber-300 transition-colors"
+            title="Configure API Keys"
           >
             <Key className="w-3 h-3" />
-            <span>
-              {selectedModelId.startsWith('gemini')
-                ? apiKey
-                  ? 'Gemini Connected'
-                  : 'Connect Key'
-                : 'API Key'}
-            </span>
+            <span>{currentModelMeta.availability === 'ready' ? 'Keys Connected' : 'Request Key'}</span>
           </button>
         </div>
 
-        {/* Runtime Token / API Key Input Bar */}
-        {showApiKeyInput && (
-          <div className="p-2 bg-[#162032] border border-amber-500/40 rounded space-y-1.5">
-            {selectedModelId === 'jaguar-runtime-local' && (
+        {/* Custom Sleek Dropdown for Model Selection */}
+        <div className="relative" ref={modelDropdownRef}>
+          <button
+            onClick={() => setIsModelDropdownOpen(!isModelDropdownOpen)}
+            className="w-full bg-[#162032] hover:bg-[#1a263c] border border-[#2d3f5e] rounded-md px-2.5 py-1.5 text-xs text-left flex items-center justify-between transition-colors focus:outline-none focus:border-amber-400"
+          >
+            <div className="flex items-center space-x-2 truncate">
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  currentModelMeta.availability === 'ready'
+                    ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]'
+                    : currentModelMeta.availability === 'needs_key'
+                    ? 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)]'
+                    : 'bg-slate-500'
+                }`}
+              />
+              <span className="truncate font-medium text-slate-200">
+                {currentModelMeta.modelName}
+              </span>
+            </div>
+            <div className="flex items-center space-x-1.5 shrink-0 pl-1">
+              <span
+                className={`text-[9px] px-1.5 py-0.2 rounded font-mono ${
+                  currentModelMeta.availability === 'ready'
+                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : currentModelMeta.availability === 'needs_key'
+                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                    : 'bg-slate-700 text-slate-400'
+                }`}
+              >
+                {currentModelMeta.statusBadge}
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </div>
+          </button>
+
+          {/* Dropdown Menu Ordered by Availability */}
+          {isModelDropdownOpen && (
+            <div className="absolute left-0 top-9 w-full bg-[#0d1322] border border-[#2d3f5e] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50 max-h-72 overflow-y-auto">
+              {/* Ready / Available Models Section */}
+              <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-emerald-400 bg-emerald-950/20 flex items-center justify-between">
+                <span>● Available Now (Ready)</span>
+                <span className="text-[9px] font-mono">Instant Use</span>
+              </div>
+              {sortedModels
+                .filter((m) => m.availability === 'ready')
+                .map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => handleSelectModel(m)}
+                    className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#1e2d47] transition-colors ${
+                      m.id === selectedModelId ? 'bg-amber-500/15 text-amber-300 font-medium' : 'text-slate-200'
+                    }`}
+                  >
+                    <div className="truncate pr-1">
+                      <div className="truncate text-[11px] font-medium">{m.modelName}</div>
+                      <div className="text-[9px] text-slate-400 font-mono">
+                        {m.provider} · {m.size}
+                      </div>
+                    </div>
+                    <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.5 rounded font-mono shrink-0">
+                      Ready
+                    </span>
+                  </button>
+                ))}
+
+              {/* Requires API Key Section (Greyed out until key entered) */}
+              <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-amber-400 bg-amber-950/20 flex items-center justify-between mt-1 border-t border-[#1e293b]">
+                <span>🔑 Requires API Key (Click to Connect)</span>
+                <span className="text-[9px] font-mono">Free Tier Available</span>
+              </div>
+              {sortedModels
+                .filter((m) => m.availability === 'needs_key')
+                .map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => handleSelectModel(m)}
+                    className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#1a253a] transition-colors ${
+                      m.id === selectedModelId
+                        ? 'bg-amber-500/10 text-amber-300'
+                        : 'text-slate-400 opacity-75 hover:opacity-100 hover:text-slate-200'
+                    }`}
+                  >
+                    <div className="truncate pr-1">
+                      <div className="truncate text-[11px] flex items-center space-x-1">
+                        <Key className="w-2.5 h-2.5 text-amber-400 shrink-0" />
+                        <span>{m.modelName}</span>
+                      </div>
+                      <div className="text-[9px] text-slate-500 font-mono">
+                        {m.provider} · {m.keyLabel || 'API Key'}
+                      </div>
+                    </div>
+                    <span className="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono shrink-0">
+                      Request Key
+                    </span>
+                  </button>
+                ))}
+
+              {/* Local Daemons Section (Greyed out if offline) */}
+              <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-slate-400 bg-[#162032] flex items-center justify-between mt-1 border-t border-[#1e293b]">
+                <span>🖥️ Local Daemons (Requires Server)</span>
+                <span className="text-[9px] font-mono">Local Host</span>
+              </div>
+              {sortedModels
+                .filter((m) => m.availability === 'needs_local')
+                .map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => handleSelectModel(m)}
+                    className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#162032] transition-colors ${
+                      m.id === selectedModelId
+                        ? 'bg-slate-800 text-slate-300'
+                        : 'text-slate-500 opacity-60 hover:opacity-90 hover:text-slate-300'
+                    }`}
+                  >
+                    <div className="truncate pr-1">
+                      <div className="truncate text-[11px]">{m.modelName}</div>
+                      <div className="text-[9px] text-slate-500 font-mono">{m.size}</div>
+                    </div>
+                    <span className="text-[9px] bg-slate-800 text-slate-400 border border-slate-700 px-1.5 py-0.5 rounded font-mono shrink-0">
+                      Needs Setup
+                    </span>
+                  </button>
+                ))}
+            </div>
+          )}
+        </div>
+
+        {/* 4. Request Key / Setup Notification Box */}
+        {keyRequestMessage && !showKeyRequestDrawer && (
+          <div className="p-2 bg-amber-500/10 border border-amber-500/30 rounded text-xs text-amber-300 flex items-start justify-between space-x-2">
+            <div className="flex items-start space-x-1.5">
+              <AlertCircle className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
+              <div className="text-[11px] leading-snug">{keyRequestMessage}</div>
+            </div>
+            {currentModelMeta.availability === 'needs_key' && (
+              <button
+                onClick={() => setShowKeyRequestDrawer(true)}
+                className="px-2 py-0.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[9px] shrink-0"
+              >
+                Enter Key
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* 5. Key Input Drawer (Collapsible) */}
+        {showKeyRequestDrawer && (
+          <div className="p-2.5 bg-[#162032] border border-amber-500/40 rounded-lg space-y-2 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-amber-300 flex items-center space-x-1.5">
+                <Key className="w-3.5 h-3.5" />
+                <span>
+                  {currentModelMeta.keyLabel || 'Google Gemini API Key'}
+                </span>
+              </span>
+              {currentModelMeta.keyHelpUrl && (
+                <a
+                  href={currentModelMeta.keyHelpUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sky-400 hover:underline text-[10px] flex items-center space-x-0.5"
+                >
+                  <span>Get Free Key</span>
+                  <ExternalLink className="w-2.5 h-2.5" />
+                </a>
+              )}
+            </div>
+
+            {/* Input for the active key */}
+            {currentModelMeta.storageKey === 'openrouter' ? (
+              <input
+                ref={keyInputRef}
+                type="password"
+                value={keys.openrouter}
+                onChange={(e) => handleUpdateKey('openrouter', e.target.value)}
+                placeholder="Paste OpenRouter API Key (sk-or-...)"
+                className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+              />
+            ) : currentModelMeta.storageKey === 'groq' ? (
+              <input
+                ref={keyInputRef}
+                type="password"
+                value={keys.groq}
+                onChange={(e) => handleUpdateKey('groq', e.target.value)}
+                placeholder="Paste Groq API Key (gsk_...)"
+                className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+              />
+            ) : currentModelMeta.id === 'jaguar-runtime-local' ? (
               <>
-                <div className="text-[10px] text-amber-300 font-semibold">
-                  Local Jaguar Runtime URL:
-                </div>
                 <input
                   type="text"
                   value={runtimeUrl}
                   onChange={(e) => handleSaveRuntimeUrl(e.target.value)}
                   placeholder="http://127.0.0.1:8088"
+                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400 mb-1"
+                />
+                <input
+                  ref={keyInputRef}
+                  type="password"
+                  value={keys.jaguarToken}
+                  onChange={(e) => handleUpdateKey('jaguarToken', e.target.value)}
+                  placeholder="Paste JAGUAR_RUNTIME_TOKEN..."
                   className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
                 />
               </>
-            )}
-            <div className="text-[10px] text-amber-300 font-semibold flex items-center justify-between">
-              <span>
-                {selectedModelId.startsWith('gemini')
-                  ? 'Google Gemini API Key:'
-                  : selectedModelId === 'jaguar-runtime-local'
-                  ? 'JAGUAR_RUNTIME_TOKEN:'
-                  : 'Provider API Key:'}
-              </span>
-              {selectedModelId.startsWith('gemini') ? (
-                <a
-                  href="https://aistudio.google.com/app/apikey"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-sky-400 hover:underline text-[9px]"
-                  title="Get free API key at Google AI Studio"
-                >
-                  Get Free Key ↗
-                </a>
-              ) : (
-                <span className="text-slate-400 text-[9px]">Saved locally</span>
-              )}
-            </div>
-            <input
-              type="password"
-              value={apiKey}
-              onChange={(e) => handleSaveApiKey(e.target.value)}
-              placeholder={
-                selectedModelId.startsWith('gemini')
-                  ? 'Paste AIzaSy... (Gemini key)'
-                  : selectedModelId === 'jaguar-runtime-local'
-                  ? 'Paste JAGUAR_RUNTIME_TOKEN...'
-                  : 'Paste API Key here...'
-              }
-              className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
-            />
-          </div>
-        )}
-
-        <select
-          value={selectedModelId}
-          onChange={(e) => setSelectedModelId(e.target.value)}
-          aria-label="Select Active Model"
-          className="w-full bg-[#162032] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-sans"
-        >
-          {FREE_LLM_MODELS.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.modelName}
-            </option>
-          ))}
-        </select>
-
-        {selectedModelId.startsWith('gemini') && !apiKey && (
-          <div className="flex items-center justify-between px-2 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded text-[10px] text-amber-300">
-            <span className="truncate pr-1">⚡ Jaguar Adapter: Offline & Ecosystem Ready</span>
-            <button
-              onClick={() => setShowApiKeyInput(true)}
-              className="px-2 py-0.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[9px] transition-colors shrink-0"
-              title="Connect free Google Gemini API Key"
-            >
-              Connect Gemini Key
-            </button>
-          </div>
-        )}
-        {selectedModelId.startsWith('gemini') && apiKey && (
-          <div className="flex items-center justify-between px-2 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded text-[10px] text-emerald-300">
-            <span>✨ {currentModelMeta.modelName.replace('Google ', '')} Connected</span>
-            <span className="text-[9px] text-emerald-400 font-mono">Live Google Cloud API</span>
-          </div>
-        )}
-
-        {/* Active File + Multi-file Context Bar */}
-        <div className="space-y-1.5 pt-0.5">
-          <div className="flex items-center justify-between">
-            {activeFileName ? (
-              <label className="flex items-center space-x-1.5 text-slate-300 cursor-pointer truncate">
-                <input
-                  type="checkbox"
-                  checked={includeActiveFile}
-                  onChange={(e) => setIncludeActiveFile(e.target.checked)}
-                  className="rounded bg-[#162032] border-[#2d3f5e] text-amber-500 focus:ring-0"
-                />
-                <FileCode2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span className="truncate text-[11px]" title={activeFileName}>
-                  {activeFileName}
-                </span>
-              </label>
             ) : (
-              <span className="text-[11px] text-slate-500">No active editor file</span>
+              <input
+                ref={keyInputRef}
+                type="password"
+                value={keys.gemini}
+                onChange={(e) => handleUpdateKey('gemini', e.target.value)}
+                placeholder="Paste Google Gemini Key (AIzaSy...)"
+                className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+              />
             )}
 
-            <button
-              onClick={() => setShowContextPicker(!showContextPicker)}
-              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#1e2d47] border border-[#2d3f5e] text-[10px] text-amber-300 shrink-0"
-              title="Attach additional workspace files to prompt context"
-            >
-              <Layers className="w-3 h-3" />
-              <span>+ Files ({attachedContextFiles.length})</span>
-            </button>
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-[10px] text-slate-400 font-mono">
+                Saved securely in local storage
+              </span>
+              <button
+                onClick={() => {
+                  setShowKeyRequestDrawer(false);
+                  setKeyRequestMessage(null);
+                }}
+                className="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[10px] transition-colors"
+              >
+                Done
+              </button>
+            </div>
           </div>
+        )}
 
-          {/* Attached extra file chips */}
-          {attachedContextFiles.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {attachedContextFiles.map((f) => (
-                <span
-                  key={f.path}
-                  className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-amber-500/15 border border-amber-500/30 rounded text-[10px] text-amber-200 font-mono"
-                >
-                  <span className="truncate max-w-[120px]">{f.name}</span>
-                  <button
-                    onClick={() => toggleContextFile(f.path)}
-                    className="hover:text-rose-300"
-                    title="Remove file from context"
-                  >
-                    <X className="w-2.5 h-2.5" />
-                  </button>
-                </span>
-              ))}
-            </div>
+        {/* 6. Context Attachment Bar */}
+        <div className="flex items-center justify-between pt-0.5">
+          {activeFileName ? (
+            <label className="flex items-center space-x-1.5 text-slate-300 cursor-pointer truncate">
+              <input
+                type="checkbox"
+                checked={includeActiveFile}
+                onChange={(e) => setIncludeActiveFile(e.target.checked)}
+                className="rounded bg-[#162032] border-[#2d3f5e] text-amber-500 focus:ring-0"
+              />
+              <FileCode2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="truncate text-[11px]" title={activeFileName}>
+                {activeFileName}
+              </span>
+            </label>
+          ) : (
+            <span className="text-[11px] text-slate-500">No active editor file</span>
           )}
 
-          {/* Multi-file picker list */}
-          {showContextPicker && (
-            <div className="p-2 bg-[#080c14] border border-[#2d3f5e] rounded max-h-32 overflow-y-auto space-y-1">
-              <div className="text-[10px] text-slate-400 font-semibold flex items-center justify-between">
-                <span>Select workspace files for context:</span>
-                <span className="font-mono text-amber-400">
-                  {(totalContextChars / 1000).toFixed(1)}k chars
-                </span>
-              </div>
-              {availableFiles.length === 0 ? (
-                <div className="text-[10px] text-slate-500 py-1">
-                  Open files in the workspace to attach context.
-                </div>
-              ) : (
-                availableFiles.map((file) => {
-                  const checked = selectedContextPaths.includes(file.path);
-                  return (
-                    <label
-                      key={file.path}
-                      className="flex items-center justify-between px-1.5 py-1 hover:bg-[#162032] rounded cursor-pointer text-[11px]"
-                    >
-                      <div className="flex items-center space-x-1.5 truncate">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleContextFile(file.path)}
-                          className="rounded bg-[#162032] border-[#2d3f5e] text-amber-500"
-                        />
-                        <span className="text-slate-200 truncate">{file.name}</span>
-                      </div>
-                      <span className="text-[9px] text-slate-500 font-mono">
-                        {file.content.length}c
-                      </span>
-                    </label>
-                  );
-                })
-              )}
-            </div>
-          )}
+          <button
+            onClick={() => setShowContextPicker(!showContextPicker)}
+            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#1e2d47] border border-[#2d3f5e] text-[10px] text-amber-300 shrink-0"
+            title="Attach additional files to prompt context"
+          >
+            <Layers className="w-3 h-3" />
+            <span>+ Files ({attachedContextFiles.length})</span>
+          </button>
         </div>
+
+        {/* Multi-file context chips */}
+        {attachedContextFiles.length > 0 && (
+          <div className="flex flex-wrap gap-1 pt-1">
+            {attachedContextFiles.map((f) => (
+              <span
+                key={f.path}
+                className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-amber-500/15 border border-amber-500/30 rounded text-[10px] text-amber-200 font-mono"
+              >
+                <span className="truncate max-w-[120px]">{f.name}</span>
+                <button
+                  onClick={() => toggleContextFile(f.path)}
+                  className="hover:text-rose-300"
+                  title="Remove file"
+                >
+                  <X className="w-2.5 h-2.5" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Multi-file context picker popup */}
+        {showContextPicker && (
+          <div className="p-2 bg-[#080c14] border border-[#2d3f5e] rounded-md max-h-32 overflow-y-auto space-y-1 text-xs">
+            <div className="text-[10px] text-slate-400 font-semibold flex items-center justify-between">
+              <span>Select files for prompt context:</span>
+              <span className="font-mono text-amber-400">
+                {(totalContextChars / 1000).toFixed(1)}k chars
+              </span>
+            </div>
+            {availableFiles.length === 0 ? (
+              <div className="text-[10px] text-slate-500 py-1">
+                Open workspace files to attach.
+              </div>
+            ) : (
+              availableFiles.map((file) => {
+                const checked = selectedContextPaths.includes(file.path);
+                return (
+                  <label
+                    key={file.path}
+                    className="flex items-center justify-between px-1.5 py-1 hover:bg-[#162032] rounded cursor-pointer text-[11px]"
+                  >
+                    <div className="flex items-center space-x-1.5 truncate">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleContextFile(file.path)}
+                        className="rounded bg-[#162032] border-[#2d3f5e] text-amber-500"
+                      />
+                      <span className="text-slate-200 truncate">{file.name}</span>
+                    </div>
+                    <span className="text-[9px] text-slate-500 font-mono">
+                      {file.content.length}c
+                    </span>
+                  </label>
+                );
+              })
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Chat Messages */}
+      {/* 7. Chat Message Stream */}
       <div className="flex-1 overflow-y-auto p-3 space-y-3">
         {messages.map((msg) => {
           const segments =
@@ -842,7 +1287,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             >
               <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
                 <span className="font-semibold text-slate-300">
-                  {msg.role === 'user' ? 'You' : 'Jaguar Runtime'}
+                  {msg.role === 'user' ? 'You' : 'Beyond-1 Engine'}
                   {msg.mode && (
                     <span className="ml-1.5 px-1 py-0.2 bg-amber-500/10 text-amber-300 border border-amber-500/20 rounded uppercase text-[9px]">
                       {msg.mode}
@@ -855,79 +1300,83 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               {segments.map((seg, idx) => {
                 if (seg.type === 'text') {
                   return (
-                    <p
+                    <div
                       key={idx}
-                      className="whitespace-pre-wrap leading-relaxed font-sans text-xs"
+                      className="whitespace-pre-wrap leading-relaxed break-words font-sans text-slate-200 text-xs"
                     >
-                      {seg.content.trim()}
-                    </p>
+                      {seg.content}
+                    </div>
                   );
                 }
 
                 const blockKey = `${msg.id}-${idx}`;
-                const isShell = SHELL_LANGS.has(seg.language || '');
                 const isCopied = copiedBlockKey === blockKey;
                 const isApplied = appliedBlockKey === blockKey;
+                const isShell = SHELL_LANGS.has((seg.language || '').toLowerCase());
 
                 return (
                   <div
                     key={idx}
-                    className="rounded-md overflow-hidden border border-[#2d3f5e] bg-[#080c14] my-1.5"
+                    className="my-2 rounded-md bg-[#080c14] border border-[#2d3f5e] overflow-hidden"
                   >
-                    <div className="px-2 py-1 bg-[#0d1322] border-b border-[#1e293b] flex items-center justify-between gap-1 flex-wrap">
-                      <span className="text-[10px] font-mono text-amber-400 uppercase">
+                    <div className="h-7 px-2.5 bg-[#121927] border-b border-[#2d3f5e] flex items-center justify-between text-[10px]">
+                      <span className="text-amber-400 font-mono uppercase font-semibold">
                         {seg.language || 'code'}
                       </span>
-                      <div className="flex items-center space-x-1">
+                      <div className="flex items-center space-x-1.5">
                         <button
                           onClick={() => handleCopyCode(seg.content, blockKey)}
-                          className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#23334d] text-slate-300 text-[10px] transition-colors"
-                          title="Copy snippet"
+                          className="flex items-center space-x-1 px-1.5 py-0.5 rounded hover:bg-[#1e2d47] text-slate-300 transition-colors"
+                          title="Copy Code"
                         >
                           {isCopied ? (
-                            <Check className="w-3 h-3 text-emerald-400" />
+                            <>
+                              <Check className="w-3 h-3 text-emerald-400" />
+                              <span className="text-emerald-400">Copied</span>
+                            </>
                           ) : (
-                            <Copy className="w-3 h-3" />
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>Copy</span>
+                            </>
                           )}
-                          <span>{isCopied ? 'Copied' : 'Copy'}</span>
                         </button>
 
                         {isShell ? (
                           <button
                             onClick={() => onRunCommandInTerminal(seg.content)}
-                            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-[10px] transition-colors"
-                            title="Run command in Jaguar Terminal"
+                            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-colors"
+                            title="Run in Terminal"
                           >
-                            <Play className="w-3 h-3" />
+                            <Terminal className="w-3 h-3" />
                             <span>Run</span>
                           </button>
                         ) : (
                           <>
                             <button
                               onClick={() => handleApplyCode(seg.content, blockKey)}
-                              disabled={!activeFileName}
-                              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 text-amber-300 border border-amber-500/30 text-[10px] transition-colors"
-                              title={
-                                activeFileName
-                                  ? `Apply code to ${activeFileName}`
-                                  : 'Open a file tab to apply code'
-                              }
+                              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition-colors"
+                              title="Apply to Editor"
                             >
                               {isApplied ? (
-                                <Check className="w-3 h-3 text-emerald-400" />
+                                <>
+                                  <Check className="w-3 h-3 text-emerald-400" />
+                                  <span>Applied!</span>
+                                </>
                               ) : (
-                                <Wand2 className="w-3 h-3" />
+                                <>
+                                  <Sparkles className="w-3 h-3" />
+                                  <span>Apply</span>
+                                </>
                               )}
-                              <span>{isApplied ? 'Applied!' : 'Apply'}</span>
                             </button>
-
                             <button
                               onClick={() => onCreateFileFromCode(seg.content, seg.language)}
-                              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#23334d] text-sky-300 border border-sky-500/30 text-[10px] transition-colors"
-                              title="Open snippet in new editor tab"
+                              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#1e2d47] hover:bg-[#283d60] text-sky-300 border border-[#3b537d] transition-colors"
+                              title="New File from Code"
                             >
-                              <FilePlus2 className="w-3 h-3" />
-                              <span>New Tab</span>
+                              <Plus className="w-3 h-3" />
+                              <span>New File</span>
                             </button>
                           </>
                         )}
@@ -947,68 +1396,90 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           <div className="p-2.5 rounded-lg text-xs bg-[#162032] border border-amber-500/30 text-amber-300 flex items-center space-x-2 animate-pulse">
             <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
             <span>
-              Gemini ({runtimeMode.toUpperCase()}) is querying {currentModelMeta.modelName}...
+              Querying {currentModelMeta.modelName} ({runtimeMode.toUpperCase()})...
             </span>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Quick Prompts */}
-      <div className="p-2 border-t border-[#1e293b] bg-[#0b0f19]">
-        <div className="text-[10px] uppercase font-semibold text-slate-400 mb-1.5 flex items-center justify-between">
-          <span>Quick Actions ({runtimeMode})</span>
-          <Sparkles className="w-3 h-3 text-amber-400" />
-        </div>
-        <div className="flex flex-wrap gap-1">
-          {quickPrompts.map((prompt) => (
+      {/* 8. Decluttered Composer with Quick Prompts Dropdown */}
+      <div className="p-2.5 bg-[#0b0f19] border-t border-[#1e293b] space-y-1.5">
+        <div className="flex items-center justify-between">
+          {/* Quick Prompts Dropdown Menu (Replaces the large 5-button block) */}
+          <div className="relative" ref={quickPromptsRef}>
             <button
-              key={prompt}
-              onClick={() => handleSend(prompt)}
-              className="px-2 py-1 bg-[#162032] hover:bg-[#23334d] border border-[#2d3f5e] rounded text-[10px] text-slate-300 font-sans transition-colors"
+              onClick={() => setIsQuickPromptsOpen(!isQuickPromptsOpen)}
+              className="flex items-center space-x-1 px-2 py-0.5 rounded bg-[#162032] hover:bg-[#1e2d47] border border-[#2d3f5e] text-[10px] text-amber-300 transition-colors"
+              title="Quick Action Prompts"
             >
-              {prompt}
+              <Zap className="w-3 h-3 text-amber-400" />
+              <span>⚡ Quick Prompts</span>
+              <ChevronDown className="w-2.5 h-2.5 text-slate-400" />
             </button>
-          ))}
+
+            {isQuickPromptsOpen && (
+              <div className="absolute left-0 bottom-7 w-64 bg-[#0d1322] border border-[#2d3f5e] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50">
+                <div className="px-3 py-1 text-[10px] uppercase font-bold text-slate-500">
+                  1-Click Workspace Prompts
+                </div>
+                {quickPromptsList.map((item) => (
+                  <button
+                    key={item.label}
+                    onClick={() => {
+                      setIsQuickPromptsOpen(false);
+                      handleSend(item.prompt);
+                    }}
+                    className="w-full px-3 py-1.5 text-left hover:bg-[#1e2d47] text-slate-200 hover:text-amber-300 transition-colors text-[11px] flex items-center justify-between"
+                  >
+                    <span>{item.label}</span>
+                    <Send className="w-2.5 h-2.5 text-slate-500" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <span className="text-[10px] text-slate-500 font-mono">
+            {runtimeMode.toUpperCase()} Mode
+          </span>
         </div>
-      </div>
 
-      {/* Composer Input */}
-      <div className="p-2.5 bg-[#0b0f19] border-t border-[#1e293b] flex items-center space-x-2">
-        <textarea
-          rows={2}
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              handleSend();
-            }
-          }}
-          placeholder={`Ask Gemini (${runtimeMode}) or workspace assistant...`}
-          className="flex-1 bg-[#162032] border border-[#2d3f5e] rounded p-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none font-sans"
-        />
+        <div className="flex items-center space-x-2">
+          <textarea
+            rows={2}
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
+            placeholder={`Ask ${currentModelMeta.modelFamily} (${runtimeMode}) or workspace assistant...`}
+            className="flex-1 bg-[#162032] border border-[#2d3f5e] rounded p-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none font-sans"
+          />
 
-        {isGenerating ? (
-          <button
-            onClick={handleStop}
-            className="p-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded transition-colors"
-            title="Stop Generation"
-          >
-            <Square className="w-4 h-4" />
-          </button>
-        ) : (
-          <button
-            onClick={() => handleSend()}
-            disabled={!inputText.trim()}
-            className="p-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold rounded transition-colors"
-            title="Send Prompt"
-          >
-            <Send className="w-4 h-4" />
-          </button>
-        )}
+          {isGenerating ? (
+            <button
+              onClick={handleStop}
+              className="p-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded transition-colors"
+              title="Stop Generation"
+            >
+              <Square className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              onClick={() => handleSend()}
+              disabled={!inputText.trim()}
+              className="p-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold rounded transition-colors"
+              title="Send Prompt"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
 };
-

@@ -291,12 +291,50 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     return ecosystemAnswer;
   }
 
-  // 0. Greetings, Salutations & Assistant Identity
+  // 0. Greetings, "Hello World" & Assistant Identity
   if (
-    /^(hi|hello|hey|greetings|good\s*(morning|afternoon|evening)|yo|sup|who\s*are\s*you|what\s*are\s*you)[\s!.,?]*$/i.test(
+    lower.includes('hello world') ||
+    /^(hi|hello|hey|greetings|good\s*(morning|afternoon|evening)|yo|sup|who\s*are\s*you|what\s*are\s*you|welcome)[\s!.,?]*$/i.test(
       lower
     )
   ) {
+    if (lower.includes('hello world')) {
+      return (
+        `### 👋 Hello World from Beyond-1 Workspace!\n\n` +
+        `Welcome to your AI IDE. Here is a starter **Hello World** web app in modern HTML5 with responsive dark mode:\n\n` +
+        `\`\`\`html\n` +
+        `<!DOCTYPE html>\n` +
+        `<html lang="en">\n` +
+        `<head>\n` +
+        `  <meta charset="UTF-8">\n` +
+        `  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n` +
+        `  <title>Hello World — Beyond-1 Workspace</title>\n` +
+        `  <style>\n` +
+        `    * { box-sizing: border-box; margin: 0; padding: 0; }\n` +
+        `    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0b0f19; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; }\n` +
+        `    .card { background: #162032; border: 1px solid #2d3f5e; border-radius: 16px; padding: 2.5rem; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.6); max-width: 480px; }\n` +
+        `    h1 { color: #f59e0b; font-size: 2rem; margin-bottom: 0.75rem; }\n` +
+        `    p { color: #94a3b8; font-size: 1rem; line-height: 1.5; margin-bottom: 1.5rem; }\n` +
+        `    .btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b0f19; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer; transition: transform 0.15s ease; }\n` +
+        `    .btn:hover { transform: scale(1.04); }\n` +
+        `  </style>\n` +
+        `</head>\n` +
+        `<body>\n` +
+        `  <div class="card">\n` +
+        `    <h1>Hello, World! ✨</h1>\n` +
+        `    <p>Beyond-1 Workspace is active and ready for development.</p>\n` +
+        `    <button class="btn" onclick="alert('Hello from Beyond-1!')">Click Me</button>\n` +
+        `  </div>\n` +
+        `</body>\n` +
+        `</html>\n` +
+        `\`\`\`\n\n` +
+        `**Quick actions:**\n` +
+        `- Click **Apply to Editor** above to inject this directly into your active file tab.\n` +
+        `- Click **HTML Skeleton** in the top bar for a multi-card responsive dashboard.\n` +
+        `- Connect your free **Google Gemini API Key** above for unlimited live reasoning!`
+      );
+    }
+
     return (
       `👋 **Hello! I'm your Beyond-1 Gemini Workspace Assistant.**\n\n` +
       `I am built directly into your desktop IDE to help you write, debug, test, and scaffold code across your projects.\n\n` +
