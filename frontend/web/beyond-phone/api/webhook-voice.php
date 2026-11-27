@@ -45,7 +45,7 @@ function voice_gather(string $callControlId, string $prompt, int $attempt): void
         'payload' => $prompt,
         'voice' => 'female',
         'language' => 'en-US',
-        'minimum_digits' => 4,
+        'minimum_digits' => 1,
         'maximum_digits' => 4,
         'timeout_millis' => 10000,
         'valid_digits' => '0123456789',
@@ -117,20 +117,23 @@ try {
                 if (is_array($line)) {
                     voice_route_to_line($pdo, $callControlId, $from, $line, 'gateway_smart_match');
                 } else {
-                    voice_gather($callControlId, 'Welcome to Beyond Phone. Please enter the 4 digit extension of the person you are calling.', 1);
+                    voice_gather($callControlId, 'Welcome to Beyond Imagination Technology. For Customer Service, press 1. For Technical Support, press 2. Or enter your party\'s 4-digit extension.', 1);
                 }
                 break;
 
             case 'call.gather.ended':
                 $digits = preg_replace('/\D+/', '', (string)($telnyxData['digits'] ?? '')) ?? '';
                 $attempt = (int)substr($clientState, strlen('gather:'));
+                if ($digits === '1' || $digits === '2') {
+                    $digits = '0100'; // Route to customer service / main switchboard
+                }
                 $line = strlen($digits) === 4 ? telecom_lookup_destination($pdo, $digits) : null;
                 if (is_array($line)) {
                     voice_route_to_line($pdo, $callControlId, $from, $line, 'gateway_extension');
                 } elseif ($attempt < 3) {
-                    voice_gather($callControlId, 'Sorry, that extension was not found. Please enter the 4 digit extension again.', $attempt + 1);
+                    voice_gather($callControlId, 'Sorry, that option was not recognized. Please press 1 for Customer Service, 2 for Technical Support, or enter a 4-digit extension.', $attempt + 1);
                 } else {
-                    voice_speak($callControlId, 'Sorry, we could not find that extension. Goodbye.', 'goodbye');
+                    voice_speak($callControlId, 'Sorry, we could not connect your call at this time. Goodbye.', 'goodbye');
                 }
                 break;
 

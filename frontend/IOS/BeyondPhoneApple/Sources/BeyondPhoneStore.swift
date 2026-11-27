@@ -467,17 +467,28 @@ final class BeyondPhoneStore: ObservableObject {
         numbers = [
             VirtualPhoneNumber(
                 id: 1,
+                e164_number: "+16042586909",
+                formatted_number: "+1 (604) 258-6909",
+                area_code: "604",
+                ext: "6909",
+                label: "Head Office (Vancouver, BC)",
+                line_type: "standard",
+                is_primary: true,
+                gateway_display: "+1 (604) 258-6909"
+            ),
+            VirtualPhoneNumber(
+                id: 2,
                 e164_number: "+12364820613",
                 formatted_number: "+1 (236) 482-0613",
                 area_code: "236",
                 ext: "0613",
-                label: "BC Gateway & Direct Line",
+                label: "BC Direct & PSTN Gateway",
                 line_type: "standard",
-                is_primary: true,
-                gateway_display: "+1 (236) 482-0613"
+                is_primary: false,
+                gateway_display: "+1 (604) 258-6909"
             ),
             VirtualPhoneNumber(
-                id: 2,
+                id: 3,
                 e164_number: "+16133047810",
                 formatted_number: "+1 (613) 304-7810",
                 area_code: "613",
@@ -485,7 +496,7 @@ final class BeyondPhoneStore: ObservableObject {
                 label: "Personal Line (Porting Dec 2)",
                 line_type: "standard",
                 is_primary: false,
-                gateway_display: "+1 (236) 482-0613"
+                gateway_display: "+1 (604) 258-6909"
             )
         ]
         esimCatalogue = [

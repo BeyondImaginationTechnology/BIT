@@ -4,9 +4,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../beyond-id/includes/session.php';
 require_once __DIR__ . '/../../includes/ecosystem.php';
 
-const BEYOND_GATEWAY_E164 = '+12364820613';
-const BEYOND_GATEWAY_DISPLAY = '+1 (236) 482-0613';
-const BEYOND_GATEWAY_HYPHEN = '+1-236-482-0613';
+const BEYOND_HEAD_OFFICE_E164 = '+16042586909';
+const BEYOND_HEAD_OFFICE_DISPLAY = '+1 (604) 258-6909';
+const BEYOND_GATEWAY_E164 = '+16042586909';
+const BEYOND_GATEWAY_DISPLAY = '+1 (604) 258-6909';
+const BEYOND_GATEWAY_HYPHEN = '+1-604-258-6909';
 const BEYOND_MEGAESIM_DEFAULT_KEY = 'mx_test_ee19495100b43fef35a7c07e4206a1046faa22d9';
 const BEYOND_TELNYX_DEFAULT_KEY = 'KEY01A217F0395AD2C116B3E1020C50195A_ZBCt8a7am6czHAYZ7S43PO';
 const BEYOND_TELNYX_DEFAULT_CONNECTION_ID = '3101708124050949959';
@@ -304,6 +306,24 @@ function telecom_seed_system_lines(PDO $pdo): void
 {
     $now = gmdate('Y-m-d H:i:s');
     $systemLines = [
+        [
+            'user_id' => 0,
+            'e164' => '+16042586909',
+            'formatted' => '+1 (604) 258-6909',
+            'area_code' => '604',
+            'extension' => '6909',
+            'label' => 'Beyond Head Office (Vancouver, BC)',
+            'line_type' => 'system',
+        ],
+        [
+            'user_id' => 0,
+            'e164' => '+12364820613',
+            'formatted' => '+1 (236) 482-0613',
+            'area_code' => '236',
+            'extension' => '0613',
+            'label' => 'Beyond BC Direct Line',
+            'line_type' => 'system',
+        ],
         [
             'user_id' => 0,
             'e164' => '+16135550100',
