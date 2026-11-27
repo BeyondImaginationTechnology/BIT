@@ -102,4 +102,10 @@ return [
         'scheme' => 'beyondmessagesandroid',
         'scopes' => ['profile:read', 'email:read', 'telecom:use', 'account:delete'],
     ],
+    'beyond-math-ios' => [
+        'name' => 'Beyond Math for Apple',
+        'app_slug' => 'beyond-math',
+        'scheme' => 'beyondmath',
+        'scopes' => ['profile:read', 'email:read', 'progress:read', 'progress:write', 'wallet:read', 'wallet:write', 'account:delete'],
+    ],
 ];

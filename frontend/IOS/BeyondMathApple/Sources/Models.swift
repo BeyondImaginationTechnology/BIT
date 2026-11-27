@@ -97,10 +97,10 @@ enum BeyondMathContent {
     ]
 
     static let courses: [LearningCourse] = [
-        .init(id: "calculus-core", title: "Calculus I (MATH 121)", subtitle: "Limits, derivatives, tangent lines & backprop", track: .calculus, progress: 0.85, reward: 50, lessons: calculusLessons),
-        .init(id: "discrete-math", title: "Discrete Math (MATH 123)", subtitle: "Logic, induction proofs & graph structures", track: .coding, progress: 0.40, reward: 40, lessons: discreteLessons),
-        .init(id: "precalc-12", title: "Pre-Calculus 12 & MPT", subtitle: "VIU & BC CS University Admittance Track", track: .math, progress: 0.65, reward: 35, lessons: algebraLessons),
-        .init(id: "ai-study-skills", title: "AI Tutor & CS Math", subtitle: "Ask better questions & debug algorithms", track: .ai, progress: 0.15, reward: 40, lessons: calculusLessons)
+        .init(id: "calculus-core", title: "Calculus I (MATH 121)", subtitle: "Limits, derivatives, tangent lines & backprop", track: .calculus, progress: 0.0, reward: 50, lessons: calculusLessons),
+        .init(id: "discrete-math", title: "Discrete Math (MATH 123)", subtitle: "Logic, induction proofs & graph structures", track: .coding, progress: 0.0, reward: 40, lessons: discreteLessons),
+        .init(id: "precalc-12", title: "Pre-Calculus 12 & MPT", subtitle: "VIU & BC CS University Admittance Track", track: .math, progress: 0.0, reward: 35, lessons: algebraLessons),
+        .init(id: "ai-study-skills", title: "AI Tutor & CS Math", subtitle: "Ask better questions & debug algorithms", track: .ai, progress: 0.0, reward: 40, lessons: calculusLessons)
     ]
 
     static let scannerSteps: [ScannerStep] = [
@@ -126,10 +126,24 @@ final class LearningProgress: ObservableObject {
     private let bitsKey = "beyondMath.bits"
     private let xpKey = "beyondMath.xp"
 
+    var level: Int {
+        max(1, xp / 500 + 1)
+    }
+
+    var levelTitle: String {
+        switch level {
+        case 1: "Apprentice"
+        case 2: "Scholar"
+        case 3: "Problem Solver"
+        case 4: "Analyst"
+        default: "Explorer"
+        }
+    }
+
     init() {
         completed = Set(UserDefaults.standard.array(forKey: key) as? [Int] ?? [])
-        bits = UserDefaults.standard.object(forKey: bitsKey) as? Int ?? 2450
-        xp = UserDefaults.standard.object(forKey: xpKey) as? Int ?? 3250
+        bits = UserDefaults.standard.object(forKey: bitsKey) as? Int ?? 0
+        xp = UserDefaults.standard.object(forKey: xpKey) as? Int ?? 0
     }
 
     func complete(_ lesson: Int) {
@@ -141,5 +155,14 @@ final class LearningProgress: ObservableObject {
             UserDefaults.standard.set(bits, forKey: bitsKey)
             UserDefaults.standard.set(xp, forKey: xpKey)
         }
+    }
+
+    func resetProgress() {
+        completed.removeAll()
+        bits = 0
+        xp = 0
+        UserDefaults.standard.removeObject(forKey: key)
+        UserDefaults.standard.removeObject(forKey: bitsKey)
+        UserDefaults.standard.removeObject(forKey: xpKey)
     }
 }

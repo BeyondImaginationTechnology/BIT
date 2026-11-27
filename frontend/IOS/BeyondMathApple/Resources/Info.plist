@@ -47,5 +47,18 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>technology.beyondimagination.beyondmath.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>beyondmath</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
