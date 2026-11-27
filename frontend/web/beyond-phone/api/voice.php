@@ -158,6 +158,11 @@ try {
 
     $action = trim((string)($input['action'] ?? ''));
 
+    if ($action === 'voice_token') {
+        $token = telecom_telnyx_client_token($pdo, $userId);
+        telecom_reply(200, ['token' => $token]);
+    }
+
     if ($action === 'generate_number' || $action === 'create_number') {
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM beyond_telecom_numbers WHERE user_id = ? AND status = 'active'");
         $countStmt->execute([$userId]);
@@ -264,57 +269,11 @@ try {
         $matchedInternal = telecom_lookup_destination($pdo, $rawTarget);
         $now = gmdate('Y-m-d H:i:s');
         $callSid = 'CA' . bin2hex(random_bytes(10));
-        $sdpOffer = isset($input['sdp_offer']) ? (string)$input['sdp_offer'] : null;
-
         if (is_array($matchedInternal)) {
-            $toE164 = (string)$matchedInternal['e164_number'];
-            $calleeUserId = (int)$matchedInternal['user_id'];
-            $ext = (string)$matchedInternal['extension'];
-            $isSystemBot = ($calleeUserId === 0);
-            $initialStatus = $isSystemBot ? 'in_progress' : 'ringing';
-            $notes = $isSystemBot
-                ? 'Connected to ' . $matchedInternal['label'] . ' (HD WebRTC Audio Bridge)'
-                : 'Internal WebRTC call to EXT ' . $ext;
-
-            $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, sdp_offer, notes, started_at) VALUES (?, ?, ?, ?, ?, ?, 'internal_webrtc', ?, 0, ?, ?, ?)");
-            $ins->execute([
-                $callSid,
-                $userId,
-                $calleeUserId,
-                $selectedLine['e164_number'],
-                $toE164,
-                $ext,
-                $initialStatus,
-                $sdpOffer,
-                $notes,
-                $now,
-            ]);
-
-            telecom_reply(200, [
-                'message' => $notes,
-                'call' => [
-                    'call_sid' => $callSid,
-                    'from_number' => $selectedLine['e164_number'],
-                    'from_formatted' => $selectedLine['formatted_number'],
-                    'to_number' => $toE164,
-                    'to_formatted' => telecom_format_display($toE164),
-                    'gateway_extension' => $ext,
-                    'routing_mode' => 'internal_webrtc',
-                    'status' => $initialStatus,
-                    'duration_seconds' => 0,
-                    'is_bot_line' => $isSystemBot,
-                    'bot_greeting' => $isSystemBot
-                        ? ($ext === '0100'
-                            ? 'Welcome to the Beyond Phone Switchboard on Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . '. Your virtual line ' . $selectedLine['formatted_number'] . ' (Extension ' . $selectedLine['extension'] . ') is active and ready to route calls.'
-                            : 'Beyond Echo Audio Test Line connected. Microphone and WebRTC audio streams are operating normally.')
-                        : (string)$matchedInternal['ivr_greeting'],
-                    'notes' => $notes,
-                    'started_at' => $now,
-                ],
-            ]);
+            telecom_reply(501, ['error' => 'Internal extension calls are not available until SIP endpoints are provisioned.']);
         }
 
-        // External number routed via Beyond Vancouver Head Office Gateway (+1-604-258-6909)
+        // Outbound calls use the Telnyx WebRTC client for a two-way media path.
         $toE164 = telecom_normalize_e164($rawTarget);
         if ($toE164 === '') {
             telecom_reply(400, ['error' => 'Invalid phone number or extension format.']);
@@ -335,38 +294,14 @@ try {
             $outboundCallerId = $selectedLine['e164_number'];
         }
 
-        $connectionId = trim((string)telecom_config('telnyx_connection_id', BEYOND_TELNYX_DEFAULT_CONNECTION_ID));
-        if ($connectionId === '') {
-            telecom_reply(503, ['error' => 'Outbound calling is unavailable: Telnyx connection is not configured.']);
-        }
-        $telnyxCcid = '';
-        $telnyxResp = telecom_telnyx_dispatch('calls', [
-            'connection_id' => $connectionId,
-            'to' => $toE164,
-            'from' => $outboundCallerId,
-            'timeout_secs' => 28,
-        ]);
-        if ($telnyxResp === null || isset($telnyxResp['errors'])) {
-            $errDetail = (string)($telnyxResp['errors'][0]['detail'] ?? 'Telnyx carrier gateway rejected the call.');
-            telecom_reply(502, ['error' => 'Beyond Vancouver Gateway call failed: ' . $errDetail]);
-        }
-        $telnyxCcid = (string)($telnyxResp['data']['call_control_id'] ?? '');
-        if ($telnyxCcid === '') {
-            telecom_reply(502, ['error' => 'Beyond Vancouver Gateway did not return a call control ID; the call was not placed.']);
-        }
-        $callSid = 'CA' . substr(sha1($telnyxCcid), 0, 30);
-
-        $notes = 'Ringing via Beyond Vancouver Gateway (CAN West) ' . BEYOND_GATEWAY_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')';
-        $ccidMarker = $telnyxCcid !== '' ? 'telnyx_ccid:' . $telnyxCcid : null;
-        $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, sdp_offer, ice_candidates, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_gateway', 'ringing', 0, ?, ?, ?, ?)");
+        $notes = 'Calling via Telnyx WebRTC · Beyond Vancouver Gateway ' . BEYOND_GATEWAY_DISPLAY;
+        $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_webrtc', 'ringing', 0, ?, ?)");
         $ins->execute([
             $callSid,
             $userId,
             $outboundCallerId,
             $toE164,
             $selectedLine['extension'],
-            $sdpOffer,
-            $ccidMarker,
             $notes,
             $now,
         ]);
@@ -380,7 +315,7 @@ try {
                 'to_number' => $toE164,
                 'to_formatted' => telecom_format_display($toE164),
                 'gateway_extension' => $selectedLine['extension'],
-                'routing_mode' => 'outbound_gateway',
+                'routing_mode' => 'outbound_webrtc',
                 'status' => 'ringing',
                 'duration_seconds' => 0,
                 'is_bot_line' => false,
@@ -389,6 +324,35 @@ try {
                 'started_at' => $now,
             ],
         ]);
+    }
+
+    if ($action === 'update_call_state') {
+        $callSid = trim((string)($input['call_sid'] ?? ''));
+        $status = trim((string)($input['status'] ?? ''));
+        $duration = max(0, (int)($input['duration_seconds'] ?? 0));
+        $activeStatuses = ['queued', 'ringing', 'in_progress'];
+        $allowedStatuses = ['ringing', 'in_progress', 'completed', 'missed', 'failed'];
+        if ($callSid === '' || !in_array($status, $allowedStatuses, true)) {
+            telecom_reply(400, ['error' => 'A valid call ID and call status are required.']);
+        }
+
+        $find = $pdo->prepare('SELECT status, started_at FROM beyond_telecom_calls WHERE call_sid = ? AND caller_user_id = ? LIMIT 1');
+        $find->execute([$callSid, $userId]);
+        $call = $find->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($call)) {
+            telecom_reply(404, ['error' => 'Call not found.']);
+        }
+        if (!in_array((string)$call['status'], $activeStatuses, true)) {
+            telecom_reply(200, ['call_sid' => $callSid, 'status' => (string)$call['status']]);
+        }
+
+        if ($status === 'ringing' && (string)$call['status'] === 'in_progress') {
+            telecom_reply(200, ['call_sid' => $callSid, 'status' => 'in_progress']);
+        }
+        $endedAt = in_array($status, ['completed', 'missed', 'failed'], true) ? gmdate('Y-m-d H:i:s') : null;
+        $update = $pdo->prepare("UPDATE beyond_telecom_calls SET status = ?, duration_seconds = ?, ended_at = ? WHERE call_sid = ? AND caller_user_id = ? AND status IN ('queued', 'ringing', 'in_progress')");
+        $update->execute([$status, $duration, $endedAt, $callSid, $userId]);
+        telecom_reply(200, ['call_sid' => $callSid, 'status' => $status]);
     }
 
     if ($action === 'simulate_gateway_call') {
@@ -493,7 +457,7 @@ try {
         $stmt->execute([$callSid]);
         $call = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (is_array($call)) {
+        if (is_array($call) && in_array((string)$call['status'], ['queued', 'ringing', 'in_progress'], true)) {
             if (!empty($call['ice_candidates']) && str_starts_with((string)$call['ice_candidates'], 'telnyx_ccid:')) {
                 $ccid = substr((string)$call['ice_candidates'], strlen('telnyx_ccid:'));
                 if ($ccid !== '') {
@@ -507,7 +471,7 @@ try {
                 }
             }
             $finalStatus = $call['status'] === 'in_progress' ? 'completed' : 'missed';
-            $upd = $pdo->prepare("UPDATE beyond_telecom_calls SET status = ?, duration_seconds = ?, ended_at = ? WHERE call_sid = ?");
+            $upd = $pdo->prepare("UPDATE beyond_telecom_calls SET status = ?, duration_seconds = ?, ended_at = ? WHERE call_sid = ? AND status IN ('queued', 'ringing', 'in_progress')");
             $upd->execute([$finalStatus, $duration, $now, $callSid]);
         }
 
