@@ -900,6 +900,7 @@ html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-w
 }
 
 /* Color underlined primary navigation links */
+:is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="phone.beyondimagination"] { border-bottom-color: #ef4444 !important; }
 :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="/academy/"] { border-bottom-color: #ffd16b !important; }
 :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="/beyond-tv/"] { border-bottom-color: #f2469d !important; }
 :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="/beyond-games/"] { border-bottom-color: #a855f7 !important; }
@@ -909,6 +910,7 @@ html[data-theme="light"] .investor-banner p{color:#4b5269!important}@media(max-w
 :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="/beyond-market/"] { border-bottom-color: #448cff !important; }
 :is(.nav-dropdown .nav-trigger, .vps-dropdown .vps-nav-link, .site-header .nav > a)[href*="release-notes.php"] { border-bottom-color: #51db78 !important; }
 
+:is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="phone.beyondimagination"]:hover { box-shadow: 0 3px 8px rgba(239, 68, 68, 0.4) !important; }
 :is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="/academy/"]:hover { box-shadow: 0 3px 8px rgba(255, 209, 107, 0.4) !important; }
 :is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="/beyond-tv/"]:hover { box-shadow: 0 3px 8px rgba(242, 70, 157, 0.4) !important; }
 :is(.nav-dropdown .nav-trigger, .site-header .nav > a)[href*="/beyond-games/"]:hover { box-shadow: 0 3px 8px rgba(168, 85, 247, 0.4) !important; }
@@ -1180,6 +1182,18 @@ html[data-theme="light"] .bg-particle-light {
 <header class="top wrap site-header">
     <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20261102-orbit-2" alt="" width="34" height="34"></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
     <nav class="nav" aria-label="Primary navigation">
+          <!-- 0. Phone -->
+          <div class="nav-dropdown align-left">
+            <a href="https://phone.beyondimagination.co.technology/" class="nav-trigger" aria-haspopup="true">Phone <span class="nav-arrow" aria-hidden="true">▾</span></a>
+            <div class="nav-dropdown-menu" role="menu">
+              <a href="https://phone.beyondimagination.co.technology/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📞</span><span class="nav-item-text"><strong>Beyond Phone Softphone</strong><small>CAN West Gateway · +1 (604) 258-6909</small></span></a>
+              <a href="/beyond-messages/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💬</span><span class="nav-item-text"><strong>Beyond Messages (SMS)</strong><small>2-way carrier texting &amp; inbox</small></span></a>
+              <a href="/beyond-market/numbers/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🔢</span><span class="nav-item-text"><strong>Virtual Numbers ($1/mo)</strong><small>604 CAN West &amp; regional expansion</small></span></a>
+              <a href="/beyond-market/esim/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🌐</span><span class="nav-item-text"><strong>MegaeSIM Data Plans</strong><small>Instant 5G travel eSIMs</small></span></a>
+              <a href="/beyond-market/phones/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📱</span><span class="nav-item-text"><strong>Buy &amp; Sell Phones</strong><small>Certified iPhones &amp; Androids</small></span></a>
+            </div>
+          </div>
+
           <!-- 1. Academy -->
           <div class="nav-dropdown align-left">
             <a href="/academy/" class="nav-trigger" aria-haspopup="true">Academy <span class="nav-arrow" aria-hidden="true">▾</span></a>
@@ -1278,6 +1292,8 @@ html[data-theme="light"] .bg-particle-light {
 <aside class="mobile-drawer" id="mobileNavigation" aria-label="Mobile navigation" aria-hidden="true">
     <div class="mobile-drawer-head"><strong>BEYOND IMAGINATION</strong><button class="drawer-close" type="button" aria-label="Close navigation menu">×</button></div>
     <nav aria-label="Primary navigation">
+      <a href="https://phone.beyondimagination.co.technology/">📞 Phone (CAN West)</a>
+      <a href="/beyond-messages/">💬 Messages (SMS)</a>
       <a href="/academy/">🎓 Academy</a>
       <a href="/beyond-tv/">📺 TV</a>
       <a href="/beyond-games/">🕹️ Games</a>

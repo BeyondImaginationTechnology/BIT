@@ -477,6 +477,10 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
 
   var catalog = [
     { title: "Beyond Apps", desc: "Official directory of 30+ apps", url: "' . e(beyond_url('beyond-apps/')) . '", icon: "🛍️", k: "apps directory store catalog download" },
+    { title: "Beyond Phone", desc: "CAN West Gateway +1 (604) · VoIP & calls", url: "https://phone.beyondimagination.co.technology/", icon: "📞", k: "phone beyond phone voip call dialer gateway vancouver 604 can west" },
+    { title: "Beyond Messages", desc: "2-way carrier SMS & texting inbox", url: "' . e(beyond_url('beyond-messages/')) . '", icon: "💬", k: "messages sms text messaging carrier inbox" },
+    { title: "Virtual Phone Numbers", desc: "Dedicated CA/US & toll-free lines ($1/mo)", url: "' . e(beyond_url('beyond-market/numbers/')) . '", icon: "🔢", k: "virtual numbers phone number 604 613 toll free" },
+    { title: "MegaeSIM Roaming", desc: "Instant 5G global travel data eSIMs", url: "' . e(beyond_url('beyond-market/esim/')) . '", icon: "🌐", k: "esim megaesim travel data 5g roaming" },
     { title: "Beyond TV", desc: "24/7 continuous stream & guides", url: "' . e(beyond_url('beyond-tv/')) . '", icon: "📺", k: "television tv video stream cartoons movies" },
     { title: "Live TV Channels", desc: "Free streaming channels & feeds", url: "' . e(beyond_url('beyond-tv/live-tv.php')) . '", icon: "🔴", k: "channels live tv broadcast" },
     { title: "Browse Shows & Movies", desc: "Cinema stream & on-demand", url: "' . e(beyond_url('beyond-tv/browse.php')) . '", icon: "🎬", k: "shows movies cinema series" },
