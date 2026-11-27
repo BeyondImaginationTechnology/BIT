@@ -1318,7 +1318,7 @@ html[data-theme="light"] .bg-particle-light {
         <div class="hero-actions">
             <div class="hero-action-buttons">
                 <a class="primary" href="https://host.beyondimagination.co.technology/">Open Desktop &nbsp;→</a>
-                <a class="ghost" href="/beyond-tv/">Watch TV ▶</a>
+                <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;">Dialer <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
             </div>
         </div>
         <div class="benefits"><span><b>∞</b> Every possibility, connected</span></div>
