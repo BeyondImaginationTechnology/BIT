@@ -473,22 +473,31 @@ function telecom_resolve_user(PDO $pdo, bool $allowGuestFallback = true): array
 
     $name = trim((string)($_SESSION['name'] ?? ''));
     $email = trim((string)($_SESSION['email'] ?? ''));
-    if ($name === '' || $email === '') {
+    $role = trim((string)($_SESSION['role'] ?? ''));
+    if ($name === '' || $email === '' || $role === '') {
         try {
-            $stmt = $pdo->prepare('SELECT name, email FROM users WHERE id = ? LIMIT 1');
+            $stmt = $pdo->prepare('SELECT name, email, role FROM users WHERE id = ? LIMIT 1');
             $stmt->execute([$userId]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             if (is_array($row)) {
                 $name = trim((string)($row['name'] ?? '')) ?: 'Beyond Operator';
                 $email = trim((string)($row['email'] ?? ''));
+                $role = trim((string)($row['role'] ?? ''));
             }
         } catch (Throwable $e) {}
+    }
+
+    if ($isBearer) {
+        $_SESSION['user_id'] = $userId;
+        if ($email !== '') $_SESSION['email'] = $email;
+        if ($role !== '') $_SESSION['role'] = $role;
     }
 
     return [
         'user_id' => $userId,
         'name' => $name !== '' ? $name : 'Beyond Operator',
         'email' => $email,
+        'role' => $role,
         'is_bearer' => $isBearer,
     ];
 }

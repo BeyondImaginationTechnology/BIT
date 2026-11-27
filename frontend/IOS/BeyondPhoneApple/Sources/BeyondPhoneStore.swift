@@ -880,6 +880,18 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             ),
             VirtualPhoneNumber(
                 id: 3,
+                e164_number: "+12364820613",
+                formatted_number: "+1 (236) 482-0613",
+                area_code: "236",
+                ext: "0613",
+                label: "Personal Main Line (BC Direct)",
+                line_type: "direct",
+                port_status: "active",
+                is_primary: false,
+                gateway_display: "+1 (236) 482-0613"
+            ),
+            VirtualPhoneNumber(
+                id: 4,
                 e164_number: "+16133047810",
                 formatted_number: "+1 (613) 304-7810",
                 area_code: "613",
