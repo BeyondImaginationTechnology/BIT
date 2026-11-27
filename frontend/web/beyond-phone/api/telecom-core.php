@@ -361,7 +361,7 @@ function telecom_seed_system_lines(PDO $pdo): void
             'e164' => '+16042586909',
             'formatted' => '+1 (604) 258-6909',
             'area_code' => '604',
-            'extension' => '6909',
+            'extension' => '1604',
             'label' => 'Beyond Vancouver Gateway (CAN/US West)',
             'line_type' => 'system',
         ],
@@ -640,7 +640,7 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
     $stmt->execute([$userId]);
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    $userExt = !empty($rows) && !empty($rows[0]['extension']) ? (string)$rows[0]['extension'] : '6909';
+    $userExt = !empty($rows) && !empty($rows[0]['extension']) ? (string)$rows[0]['extension'] : '1604';
     $realRows = [];
     $seenE164 = [];
 
