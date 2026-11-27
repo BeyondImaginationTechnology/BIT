@@ -149,25 +149,79 @@ start_session() {
   chown -R "${MOBILE_USER}:${MOBILE_USER}" "$RUNTIME_DIR"
   chmod 700 "$RUNTIME_DIR"
 
-  echo "[3/4] Starting headless Wayland mobile compositor + WayVNC (${VNC_HOST}:${VNC_PORT}) + Waydroid..."
-  rm -f "${RUNTIME_DIR}/wayland-0" "${RUNTIME_DIR}/wayland-0.lock"
-  su - "$MOBILE_USER" -c "
-    export XDG_RUNTIME_DIR=${RUNTIME_DIR}
-    export LIBSEAT_BACKEND=noop
-    export WLR_BACKENDS=headless
-    export WLR_LIBINPUT_NO_DEVICES=1
-    export WLR_RENDERER=pixman
-    export WAYLAND_DISPLAY=wayland-0
-    export XDG_SESSION_TYPE=wayland
-    export GDK_BACKEND=wayland
-    nohup dbus-run-session -- sh -c '
-      phoc -C /etc/phosh/phoc.ini >/tmp/bitos-phosh.log 2>&1 &
-      sleep 2
-      wayvnc --render-cursor ${VNC_HOST} ${VNC_PORT} >/tmp/bitos-wayvnc.log 2>&1 &
-      waydroid show-full-ui >/tmp/bitos-waydroid-ui.log 2>&1 &
-      wait
-    ' >/tmp/bitos-mobile-session.log 2>&1 &
-  "
+  echo "[3/4] Installing clean mobile session scripts and starting compositor..."
+  cat >/opt/run-mobile-session.sh <<'RUN_EOF'
+#!/bin/bash
+export XDG_RUNTIME_DIR=/tmp/bitmobile-runtime
+export LIBSEAT_BACKEND=noop
+export WLR_BACKENDS=headless
+export WLR_LIBINPUT_NO_DEVICES=1
+export WLR_RENDERER=pixman
+export WAYLAND_DISPLAY=wayland-0
+
+exec dbus-run-session -- bash -c '
+  phoc -C /etc/phosh/phoc.ini >/tmp/bitos-phoc.log 2>&1 &
+  PHOC_PID=$!
+
+  for i in $(seq 1 25); do
+    if [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]; then
+      break
+    fi
+    sleep 0.2
+  done
+
+  wayvnc --render-cursor 127.0.0.1 5900 >/tmp/bitos-wayvnc.log 2>&1 &
+  WAYVNC_PID=$!
+
+  (
+    sleep 1
+    waydroid show-full-ui >/tmp/bitos-waydroid-ui.log 2>&1 &
+    for j in $(seq 1 30); do
+      if grep -q "Android with user 0 is ready" /tmp/bitos-waydroid-ui.log 2>/dev/null; then
+        sleep 1
+        waydroid show-full-ui >/dev/null 2>&1 &
+        break
+      fi
+      sleep 1
+    done
+  ) &
+
+  wait $PHOC_PID
+'
+RUN_EOF
+  chmod 0755 /opt/run-mobile-session.sh
+
+  cat >/opt/start-bitos-mobile.sh <<'START_EOF'
+#!/bin/bash
+pkill -f qemu-system-x86_64 2>/dev/null || true
+pkill -x phosh 2>/dev/null || true
+pkill -x wayvnc 2>/dev/null || true
+pkill -x phoc 2>/dev/null || true
+sleep 0.5
+
+modprobe binder_linux devices=binder,hwbinder,vndbinder 2>/dev/null || true
+chmod 666 /dev/binder* 2>/dev/null || true
+systemctl start waydroid-container 2>/dev/null || true
+
+id -u bitmobile >/dev/null 2>&1 || useradd -m -s /bin/bash -G video,render bitmobile
+mkdir -p /tmp/bitmobile-runtime/pulse /etc/phosh && touch /tmp/bitmobile-runtime/pulse/native
+chown -R bitmobile:bitmobile /tmp/bitmobile-runtime
+chmod 700 /tmp/bitmobile-runtime
+
+cat > /etc/phosh/phoc.ini <<EOF
+[core]
+xwayland=true
+
+[output:HEADLESS-1]
+mode=540x1170@60Hz
+scale=1
+EOF
+
+exec su - bitmobile -s /bin/bash /opt/run-mobile-session.sh
+START_EOF
+  chmod 0755 /opt/start-bitos-mobile.sh
+
+  systemctl restart bitos-mobile.service 2>/dev/null || exec /opt/start-bitos-mobile.sh &
 
   for _ in {1..20}; do
     if ss -ltn | grep -q ":${VNC_PORT} "; then
