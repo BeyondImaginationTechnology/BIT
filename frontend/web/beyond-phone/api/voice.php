@@ -276,11 +276,12 @@ try {
             telecom_reply(400, ['error' => 'Enter a 10-digit number or 4-digit extension to dial.']);
         }
 
-        $matchedInternal = telecom_lookup_destination($pdo, $rawTarget);
+        $rawDigits = preg_replace('/\D+/', '', $rawTarget) ?? '';
+        $matchedInternal = (strlen($rawDigits) === 4) ? telecom_lookup_destination($pdo, $rawTarget) : null;
         $now = gmdate('Y-m-d H:i:s');
         $callSid = 'CA' . bin2hex(random_bytes(10));
         if (is_array($matchedInternal)) {
-            telecom_reply(501, ['error' => 'Internal extension calls are not available until SIP endpoints are provisioned.']);
+            telecom_reply(501, ['error' => 'Internal 4-digit extension calls are not available until SIP endpoints are provisioned.']);
         }
 
         // Outbound calls use the Telnyx WebRTC client for a two-way media path.
