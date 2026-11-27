@@ -2,6 +2,7 @@ import AVFoundation
 import AudioToolbox
 import Combine
 import Foundation
+import TelnyxRTC
 import UIKit
 
 struct VirtualPhoneNumber: Identifiable, Codable, Equatable {
@@ -90,64 +91,8 @@ struct SmsMessageItem: Identifiable, Codable, Equatable {
     let created_at: String
 }
 
-private final class RingbackTonePlayer {
-    private var engine: AVAudioEngine?
-    private var isPlaying = false
-
-    func start() {
-        stop()
-        let engine = AVAudioEngine()
-        let sampleRate = 44100.0
-        var sampleIndex: UInt64 = 0
-        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else {
-            return
-        }
-
-        let sourceNode = AVAudioSourceNode { _, _, frameCount, audioBufferList -> OSStatus in
-            let ablPointer = UnsafeMutableAudioBufferListPointer(audioBufferList)
-            let cycleSamples = UInt64(6.0 * sampleRate)
-            let onSamples = UInt64(2.0 * sampleRate)
-
-            for frame in 0..<Int(frameCount) {
-                let posInCycle = sampleIndex % cycleSamples
-                let sampleValue: Float
-                if posInCycle < onSamples {
-                    let t = Double(sampleIndex) / sampleRate
-                    let tone = sin(2.0 * Double.pi * 440.0 * t) + sin(2.0 * Double.pi * 480.0 * t)
-                    sampleValue = Float(tone * 0.08)
-                } else {
-                    sampleValue = 0.0
-                }
-                for buffer in ablPointer {
-                    let buf = buffer.mData?.assumingMemoryBound(to: Float.self)
-                    buf?[frame] = sampleValue
-                }
-                sampleIndex &+= 1
-            }
-            return noErr
-        }
-
-        engine.attach(sourceNode)
-        engine.connect(sourceNode, to: engine.mainMixerNode, format: format)
-        do {
-            try engine.start()
-            self.engine = engine
-            self.isPlaying = true
-        } catch {
-            engine.stop()
-        }
-    }
-
-    func stop() {
-        guard isPlaying || engine != nil else { return }
-        engine?.stop()
-        engine = nil
-        isPlaying = false
-    }
-}
-
 @MainActor
-final class BeyondPhoneStore: ObservableObject {
+final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     @Published var numbers: [VirtualPhoneNumber] = []
     @Published var esims: [EsimProfile] = []
     @Published var esimCatalogue: [EsimPlanOption] = []
@@ -164,11 +109,16 @@ final class BeyondPhoneStore: ObservableObject {
 
     private let voiceEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/voice.php")!
     private let smsEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-messages/api/messages.php")!
-    private let speechSynthesizer = AVSpeechSynthesizer()
-    private let ringbackPlayer = RingbackTonePlayer()
     private var callTimerTask: Task<Void, Never>?
-    private var callPollTask: Task<Void, Never>?
     private var lastRequestError: String?
+    private var telnyxClient: TxClient?
+    private var telnyxCall: Call?
+    private var telnyxCallId: UUID?
+    private var telnyxIsReady = false
+    private var telnyxReadyContinuation: CheckedContinuation<Void, Error>?
+    private var activeCallAuth: BeyondPhoneAuth?
+    private var isFinishingCall = false
+    private var isPlacingCall = false
 
     private static let dtmfSoundIds: [String: SystemSoundID] = [
         "0": 1200, "1": 1201, "2": 1202, "3": 1203,
@@ -179,6 +129,9 @@ final class BeyondPhoneStore: ObservableObject {
     func playKeypadTone(_ digit: String) {
         if let soundId = Self.dtmfSoundIds[digit] {
             AudioServicesPlaySystemSound(soundId)
+        }
+        if activeCall?.status == "in_progress" {
+            telnyxCall?.dtmf(dtmf: digit)
         }
         let generator = UIImpactFeedbackGenerator(style: .light)
         generator.impactOccurred()
@@ -191,6 +144,11 @@ final class BeyondPhoneStore: ObservableObject {
 
     func toggleMute() {
         isMuted.toggle()
+        if isMuted {
+            telnyxCall?.muteAudio()
+        } else {
+            telnyxCall?.unmuteAudio()
+        }
         statusBanner = isMuted ? "Microphone muted" : "Microphone live"
     }
 
@@ -205,18 +163,216 @@ final class BeyondPhoneStore: ObservableObject {
         try? session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .defaultToSpeaker])
         try? session.setActive(true)
         try? session.overrideOutputAudioPort(speaker ? .speaker : .none)
+        if speaker {
+            telnyxClient?.setSpeaker()
+        } else {
+            telnyxClient?.setEarpiece()
+        }
     }
 
-    private func speakPrompt(_ text: String) {
-        guard !text.isEmpty else { return }
-        configureAudioSession(speaker: isSpeakerOn)
-        if speechSynthesizer.isSpeaking {
-            speechSynthesizer.stopSpeaking(at: .immediate)
+    private func ensureTelnyxReady(auth: BeyondPhoneAuth) async throws {
+        if telnyxIsReady { return }
+        guard let tokenResponse = await authorizedData(
+            url: voiceEndpoint,
+            method: "POST",
+            payload: ["action": "voice_token"],
+            auth: auth
+        ), let token = tokenResponse["token"] as? String, !token.isEmpty else {
+            throw NSError(
+                domain: "BeyondPhone",
+                code: 1,
+                userInfo: [NSLocalizedDescriptionKey: lastRequestError ?? "Could not obtain a Telnyx WebRTC session token."]
+            )
         }
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
-        utterance.rate = 0.51
-        speechSynthesizer.speak(utterance)
+
+        let client = TxClient()
+        client.delegate = self
+        telnyxClient = client
+        let config = TxConfig(token: token)
+
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            telnyxReadyContinuation = continuation
+            do {
+                try client.connect(txConfig: config)
+            } catch {
+                completeTelnyxReady(.failure(error))
+                return
+            }
+
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 20_000_000_000)
+                guard let self, self.telnyxReadyContinuation != nil else { return }
+                self.completeTelnyxReady(.failure(NSError(
+                    domain: "BeyondPhone",
+                    code: 2,
+                    userInfo: [NSLocalizedDescriptionKey: "Timed out connecting to Telnyx WebRTC."]
+                )))
+            }
+        }
+    }
+
+    private func completeTelnyxReady(_ result: Result<Void, Error>) {
+        guard let continuation = telnyxReadyContinuation else { return }
+        telnyxReadyContinuation = nil
+        switch result {
+        case .success:
+            telnyxIsReady = true
+            continuation.resume()
+        case .failure(let error):
+            telnyxIsReady = false
+            telnyxClient?.disconnect()
+            telnyxClient = nil
+            continuation.resume(throwing: error)
+        }
+    }
+
+    @discardableResult
+    private func updateCallState(_ status: String, auth: BeyondPhoneAuth) async -> Bool {
+        guard let current = activeCall else { return false }
+        let payload: [String: Any] = [
+            "action": "update_call_state",
+            "call_sid": current.call_sid,
+            "status": status,
+            "duration_seconds": status == "completed" ? callElapsedSeconds : 0
+        ]
+        return await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) != nil
+    }
+
+    private func handleTelnyxCallState(_ status: String, callId: UUID) {
+        guard callId == telnyxCallId, let current = activeCall else { return }
+        switch status {
+        case "active":
+            guard current.status != "in_progress" else { return }
+            activeCall = CallRecord(
+                call_sid: current.call_sid,
+                from_number: current.from_number,
+                from_formatted: current.from_formatted,
+                to_number: current.to_number,
+                to_formatted: current.to_formatted,
+                gateway_extension: current.gateway_extension,
+                routing_mode: current.routing_mode,
+                direction: current.direction,
+                status: "in_progress",
+                duration_seconds: 0,
+                bot_greeting: nil,
+                notes: current.notes,
+                started_at: current.started_at
+            )
+            startCallTimer()
+            statusBanner = "Connected to \(current.to_formatted) through Telnyx WebRTC"
+            if let auth = activeCallAuth {
+                Task { await updateCallState("in_progress", auth: auth) }
+            }
+        case "held":
+            statusBanner = "Call on hold"
+        case "done":
+            let finalStatus = current.status == "in_progress" ? "completed" : "missed"
+            if let auth = activeCallAuth {
+                Task { await finishTelnyxCall(finalStatus, auth: auth) }
+            }
+        case "dropped":
+            if let auth = activeCallAuth {
+                Task { await finishTelnyxCall("failed", auth: auth) }
+            }
+        default:
+            break
+        }
+    }
+
+    private func finishTelnyxCall(_ status: String, auth: BeyondPhoneAuth) async {
+        guard !isFinishingCall, activeCall != nil else { return }
+        isFinishingCall = true
+        if status == "failed" {
+            telnyxCall?.hangup()
+        }
+        let stateSaved = await updateCallState(status, auth: auth)
+        let elapsed = callElapsedSeconds
+        stopCallTimerAndAudio()
+        telnyxCall = nil
+        telnyxCallId = nil
+        activeCall = nil
+        activeCallAuth = nil
+        isFinishingCall = false
+        let finalMessage = status == "completed"
+            ? "Call ended (\(formattedElapsed(elapsed)))"
+            : (status == "missed" ? "No answer" : "Call failed")
+        statusBanner = stateSaved ? finalMessage : "\(finalMessage). \(lastRequestError ?? "Call status could not be saved.")"
+        await refreshVoice(auth: auth)
+    }
+
+    nonisolated func onSocketConnected() {}
+
+    nonisolated func onSocketDisconnected() {
+        Task { @MainActor [weak self] in
+            self?.telnyxIsReady = false
+        }
+    }
+
+    nonisolated func onClientError(error: Error) {
+        let message = error.localizedDescription
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.completeTelnyxReady(.failure(NSError(
+                domain: "BeyondPhone",
+                code: 3,
+                userInfo: [NSLocalizedDescriptionKey: message]
+            )))
+            if let auth = self.activeCallAuth {
+                self.statusBanner = message
+                Task { await self.finishTelnyxCall("failed", auth: auth) }
+            } else {
+                self.statusBanner = message
+            }
+        }
+    }
+
+    nonisolated func onClientReady() {
+        Task { @MainActor [weak self] in
+            self?.completeTelnyxReady(.success(()))
+        }
+    }
+
+    nonisolated func onPushDisabled(success: Bool, message: String) {}
+
+    nonisolated func onSessionUpdated(sessionId: String) {}
+
+    nonisolated func onCallStateUpdated(callState: CallState, callId: UUID) {
+        let state: String
+        switch callState {
+        case .ACTIVE:
+            state = "active"
+        case .HELD:
+            state = "held"
+        case .DONE:
+            state = "done"
+        case .DROPPED:
+            state = "dropped"
+        default:
+            state = "other"
+        }
+        Task { @MainActor [weak self] in
+            self?.handleTelnyxCallState(state, callId: callId)
+        }
+    }
+
+    nonisolated func onIncomingCall(call: Call) {
+        call.hangup()
+        Task { @MainActor [weak self] in
+            self?.statusBanner = "Incoming calls are not enabled for this WebRTC connection."
+        }
+    }
+
+    nonisolated func onRemoteCallEnded(callId: UUID, reason: CallTerminationReason?) {
+        Task { @MainActor [weak self] in
+            self?.handleTelnyxCallState("done", callId: callId)
+        }
+    }
+
+    nonisolated func onPushCall(call: Call) {
+        call.hangup()
+        Task { @MainActor [weak self] in
+            self?.statusBanner = "Incoming calls are not enabled for this WebRTC connection."
+        }
     }
 
     private func startCallTimer() {
@@ -234,62 +390,9 @@ final class BeyondPhoneStore: ObservableObject {
     private func stopCallTimerAndAudio() {
         callTimerTask?.cancel()
         callTimerTask = nil
-        callPollTask?.cancel()
-        callPollTask = nil
-        ringbackPlayer.stop()
         callElapsedSeconds = 0
         isMuted = false
-        if speechSynthesizer.isSpeaking {
-            speechSynthesizer.stopSpeaking(at: .immediate)
-        }
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-    }
-
-    private func startCallPolling(callSid: String, auth: BeyondPhoneAuth) {
-        callPollTask?.cancel()
-        let pollStart = Date()
-        callPollTask = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 2_000_000_000)
-                guard let self, !Task.isCancelled, self.activeCall?.call_sid == callSid else { break }
-
-                if self.activeCall?.status == "ringing" && Date().timeIntervalSince(pollStart) >= 48 {
-                    self.ringbackPlayer.stop()
-                    await self.endActiveCall(auth: auth)
-                    self.statusBanner = "No answer — timed out on CAN West Gateway"
-                    break
-                }
-
-                guard let json = await self.authorizedData(url: self.voiceEndpoint, auth: auth) else {
-                    continue
-                }
-                if let activeData = try? JSONSerialization.data(withJSONObject: json["active_calls"] ?? []),
-                   let decodedActive = try? JSONDecoder().decode([CallRecord].self, from: activeData),
-                   let match = decodedActive.first(where: { $0.call_sid == callSid }) {
-                    let wasRinging = self.activeCall?.status == "ringing"
-                    self.activeCall = match
-                    if match.status == "in_progress" && wasRinging {
-                        self.ringbackPlayer.stop()
-                        self.startCallTimer()
-                        self.statusBanner = "Connected to \(match.to_formatted) via Beyond Vancouver Gateway"
-                    }
-                    continue
-                }
-
-                if let histData = try? JSONSerialization.data(withJSONObject: json["call_history"] ?? []),
-                   let decodedHist = try? JSONDecoder().decode([CallRecord].self, from: histData) {
-                    self.callHistory = decodedHist
-                    if let finished = decodedHist.first(where: { $0.call_sid == callSid }) {
-                        self.stopCallTimerAndAudio()
-                        self.activeCall = nil
-                        self.statusBanner = finished.notes.isEmpty
-                            ? (finished.status == "missed" ? "No answer" : "Call ended")
-                            : finished.notes
-                        break
-                    }
-                }
-            }
-        }
     }
 
     func refresh(auth: BeyondPhoneAuth) async {
@@ -404,92 +507,74 @@ final class BeyondPhoneStore: ObservableObject {
     }
 
     func placeCall(fromNumber: String, toNumber: String, auth: BeyondPhoneAuth) async {
+        guard activeCall == nil, !isPlacingCall else { return }
+        isPlacingCall = true
+        defer { isPlacingCall = false }
         stopCallTimerAndAudio()
-        let payload: [String: Any] = [
-            "action": "start_call",
-            "from_number": fromNumber,
-            "to_number": toNumber
-        ]
         configureAudioSession(speaker: isSpeakerOn)
-        statusBanner = "Dialing \(toNumber) via Beyond Vancouver Gateway..."
-
-        if let resp = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth),
-           let callDict = resp["call"],
-           let callData = try? JSONSerialization.data(withJSONObject: callDict),
-           let decoded = try? JSONDecoder().decode(CallRecord.self, from: callData) {
-            activeCall = decoded
-            if decoded.status == "ringing" {
-                callTimerTask?.cancel()
-                callElapsedSeconds = 0
-                statusBanner = "Ringing \(decoded.to_formatted) via CAN West Gateway..."
-                ringbackPlayer.start()
-                startCallPolling(callSid: decoded.call_sid, auth: auth)
-            } else {
-                ringbackPlayer.stop()
-                startCallTimer()
-                statusBanner = (resp["message"] as? String) ?? "Call active"
-                if let greeting = decoded.bot_greeting, !greeting.isEmpty {
-                    speakPrompt(greeting)
-                }
-                if decoded.routing_mode == "outbound_gateway" {
-                    startCallPolling(callSid: decoded.call_sid, auth: auth)
-                }
+        statusBanner = "Connecting to Telnyx WebRTC..."
+        do {
+            try await ensureTelnyxReady(auth: auth)
+            let payload: [String: Any] = [
+                "action": "start_call",
+                "transport": "webrtc_client",
+                "from_number": fromNumber,
+                "to_number": toNumber
+            ]
+            guard let response = await authorizedData(
+                url: voiceEndpoint,
+                method: "POST",
+                payload: payload,
+                auth: auth
+            ), let callDict = response["call"],
+               let callData = try? JSONSerialization.data(withJSONObject: callDict),
+               let decoded = try? JSONDecoder().decode(CallRecord.self, from: callData) else {
+                throw NSError(
+                    domain: "BeyondPhone",
+                    code: 4,
+                    userInfo: [NSLocalizedDescriptionKey: lastRequestError ?? "Could not create the call."]
+                )
             }
-            await refreshVoice(auth: auth)
-        } else if let serverErr = lastRequestError, !serverErr.isEmpty {
-            stopCallTimerAndAudio()
-            activeCall = nil
-            statusBanner = serverErr
-        } else {
-            let fallback = CallRecord(
-                call_sid: "CA-LOCAL-\(Int.random(in: 1000...9999))",
-                from_number: fromNumber,
-                from_formatted: fromNumber,
-                to_number: toNumber,
-                to_formatted: toNumber,
-                gateway_extension: "0100",
-                routing_mode: "beyond_gateway",
-                direction: "outbound",
-                status: "in_progress",
-                duration_seconds: 0,
-                bot_greeting: "Connecting call via Beyond Vancouver Gateway (CAN West) +1 (604) 258-6909 to \(toNumber).",
-                notes: "Offline · Beyond Vancouver Gateway (CAN West) +1 (604) 258-6909",
-                started_at: "Now"
+
+            activeCall = decoded
+            activeCallAuth = auth
+            isFinishingCall = false
+            let callId = UUID()
+            telnyxCallId = callId
+            telnyxCall = try telnyxClient?.newCall(
+                callerName: "Beyond Phone",
+                callerNumber: decoded.from_number.filter(\.isNumber),
+                destinationNumber: decoded.to_number.filter(\.isNumber),
+                callId: callId
             )
-            activeCall = fallback
-            startCallTimer()
-            statusBanner = "Offline · Beyond Vancouver Gateway +1 (604) 258-6909"
-            speakPrompt(fallback.bot_greeting ?? "")
+            guard telnyxCall != nil else {
+                throw NSError(
+                    domain: "BeyondPhone",
+                    code: 5,
+                    userInfo: [NSLocalizedDescriptionKey: "Telnyx could not start the WebRTC call."]
+                )
+            }
+            statusBanner = "Calling \(decoded.to_formatted) through Telnyx WebRTC..."
+            await refreshVoice(auth: auth)
+        } catch {
+            isFinishingCall = true
+            telnyxCall?.hangup()
+            if activeCall != nil {
+                await updateCallState("failed", auth: auth)
+            }
+            stopCallTimerAndAudio()
+            telnyxCall = nil
+            telnyxCallId = nil
+            activeCall = nil
+            activeCallAuth = nil
+            isFinishingCall = false
+            statusBanner = error.localizedDescription
         }
     }
 
     func answerIncomingCall(auth: BeyondPhoneAuth) async {
-        guard let ringing = incomingCall else { return }
-        let payload: [String: Any] = [
-            "action": "answer_call",
-            "call_sid": ringing.call_sid
-        ]
-        _ = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth)
-        activeCall = CallRecord(
-            call_sid: ringing.call_sid,
-            from_number: ringing.from_number,
-            from_formatted: ringing.from_formatted,
-            to_number: ringing.to_number,
-            to_formatted: ringing.to_formatted,
-            gateway_extension: ringing.gateway_extension,
-            routing_mode: ringing.routing_mode,
-            direction: "inbound",
-            status: "in_progress",
-            duration_seconds: 0,
-            bot_greeting: nil,
-            notes: ringing.notes,
-            started_at: ringing.started_at
-        )
-        incomingCall = nil
-        configureAudioSession(speaker: isSpeakerOn)
-        startCallTimer()
-        statusBanner = "Inbound call bridged via WebRTC"
-        await refreshVoice(auth: auth)
+        guard incomingCall != nil else { return }
+        statusBanner = "This incoming call is not routed to a Telnyx WebRTC client yet."
     }
 
     func declineIncomingCall(auth: BeyondPhoneAuth) async {
@@ -522,15 +607,20 @@ final class BeyondPhoneStore: ObservableObject {
     func endActiveCall(auth: BeyondPhoneAuth) async {
         guard let current = activeCall else { return }
         let elapsed = callElapsedSeconds
+        let finalStatus = current.status == "in_progress" ? "completed" : "missed"
+        isFinishingCall = true
+        telnyxCall?.hangup()
+        let stateSaved = await updateCallState(finalStatus, auth: auth)
         stopCallTimerAndAudio()
-        let payload: [String: Any] = [
-            "action": "end_call",
-            "call_sid": current.call_sid,
-            "duration_seconds": elapsed
-        ]
-        _ = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth)
+        telnyxCall = nil
+        telnyxCallId = nil
         activeCall = nil
-        statusBanner = "Call ended (\(formattedElapsed(elapsed)))"
+        activeCallAuth = nil
+        isFinishingCall = false
+        let finalMessage = finalStatus == "completed"
+            ? "Call ended (\(formattedElapsed(elapsed)))"
+            : "No answer"
+        statusBanner = stateSaved ? finalMessage : "\(finalMessage). \(lastRequestError ?? "Call status could not be saved.")"
         await refreshVoice(auth: auth)
     }
 

@@ -86,7 +86,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
         <input type="text" id="dialInput" class="dial-input" placeholder="+1 (604) 258-6909 or EXT 0199" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
-      <div class="dial-hint" id="dialHint">Dial any 10-digit E.164 number or 4-digit internal extension (try <code>0100</code> or <code>0199</code>).</div>
+      <div class="dial-hint" id="dialHint">Dial an external phone number in E.164 format. Internal extensions are not available until SIP endpoints are provisioned.</div>
 
       <!-- Active Call HUD -->
       <div id="activeCallHud" class="active-call-hud hidden">
@@ -272,9 +272,8 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
     </div>
   </main>
 
-  <div id="toastNotice" class="toast hidden" role="status"></div>
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
-  <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.2.1"></script>
+  <div id="toastNotice" class="toast hidden" role="status"></div>
+  <script src="assets/app.bundle.js?v=1.2.2"></script>
 </body>
 </html>

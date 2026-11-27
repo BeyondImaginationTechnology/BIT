@@ -1,3 +1,5 @@
+import { TelnyxRTC } from '@telnyx/webrtc';
+
 (() => {
   'use strict';
 
@@ -12,19 +14,17 @@
     callHistory: [],
     gatewaySessions: [],
     currentCall: null,
+    isPlacingCall: false,
     callTimerId: null,
     callStartedMs: 0,
     isMuted: false,
     isOnHold: false,
     isSpeakerOn: true,
-    peerConnection: null,
-    localStream: null,
     telnyxClient: null,
-    telnyxReady: false,
+    telnyxReadyPromise: null,
+    isTelnyxReady: false,
     telnyxCall: null,
-    telnyxIncomingCall: null,
-    telnyxCallerId: '+16042586909',
-    pollTimerId: null,
+    isFinishingCall: false,
   };
 
   function normalizeE164Client(raw) {
@@ -41,118 +41,6 @@
     const e164 = normalizeE164Client(raw);
     if (/^\+1\d{3}555\d{4}$/.test(e164)) return false;
     return e164.length >= 11;
-  }
-
-  async function initTelnyxWebRtc() {
-    if (!window.TelnyxWebRTC || typeof window.TelnyxWebRTC.TelnyxRTC !== 'function') {
-      return;
-    }
-    try {
-      const data = await apiPost({ action: 'webrtc_token' });
-      const webrtc = data && data.webrtc ? data.webrtc : null;
-      if (!webrtc || !webrtc.token) return;
-      if (webrtc.caller_id) state.telnyxCallerId = webrtc.caller_id;
-
-      const client = new window.TelnyxWebRTC.TelnyxRTC({
-        login_token: webrtc.token,
-      });
-      client.remoteElement = 'remoteAudio';
-
-      client.on('telnyx.ready', () => {
-        state.telnyxReady = true;
-        const pill = document.getElementById('gatewayStatusPill');
-        if (pill) pill.textContent = 'CAN West WebRTC: +1 (604) 258-6909 · LIVE 2-WAY';
-      });
-
-      client.on('telnyx.error', (err) => {
-        state.telnyxReady = false;
-        console.warn('Telnyx WebRTC error:', err);
-      });
-
-      client.on('telnyx.socket.close', () => {
-        state.telnyxReady = false;
-      });
-
-      client.on('telnyx.notification', (notification) => {
-        if (!notification || notification.type !== 'callUpdate' || !notification.call) return;
-        const call = notification.call;
-        const callState = String(call.state || '');
-
-        if (callState === 'ringing' && call.direction === 'inbound') {
-          state.telnyxIncomingCall = call;
-          playDtmfTone('5', 160);
-          updateCallUi();
-          return;
-        }
-
-        if (callState === 'active') {
-          state.telnyxIncomingCall = null;
-          state.telnyxCall = call;
-          const remoteAudio = document.getElementById('remoteAudio');
-          if (remoteAudio && call.remoteStream && remoteAudio.srcObject !== call.remoteStream) {
-            remoteAudio.srcObject = call.remoteStream;
-            remoteAudio.play().catch(() => {});
-          }
-          if (!state.currentCall) {
-            const remoteNum = (call.options && (call.options.remoteCallerNumber || call.options.destinationNumber)) || 'Caller';
-            state.currentCall = {
-              call_sid: 'WEBRTC-' + (call.id || Date.now()),
-              from_formatted: remoteNum,
-              to_formatted: remoteNum,
-              routing_mode: 'live_webrtc',
-              status: 'in_progress',
-              notes: 'Live 2-Way WebRTC Audio Connected · CAN West +1 (604) 258-6909',
-            };
-          } else {
-            state.currentCall.status = 'in_progress';
-            state.currentCall.notes = 'Live 2-Way WebRTC Audio Connected · CAN West +1 (604) 258-6909';
-          }
-          if (!state.callTimerId) startCallTimer();
-          updateCallUi();
-          if (state.currentCall.call_sid && !state.currentCall.call_sid.startsWith('WEBRTC-')) {
-            apiPost({
-              action: 'update_call_status',
-              call_sid: state.currentCall.call_sid,
-              status: 'in_progress',
-              notes: state.currentCall.notes,
-            }).catch(() => {});
-          }
-          return;
-        }
-
-        if (callState === 'hangup' || (['destroy', 'purge'].includes(callState) && state.telnyxCall && state.telnyxCall.id === call.id)) {
-          if (state.telnyxCall && state.telnyxCall.id && call.id && call.id !== state.telnyxCall.id) {
-            return;
-          }
-          const endedSid = state.currentCall ? state.currentCall.call_sid : '';
-          const wasConnected = state.currentCall && state.currentCall.status === 'in_progress';
-          const elapsedSec = wasConnected && state.callStartedMs
-            ? Math.max(1, Math.floor((Date.now() - state.callStartedMs) / 1000))
-            : 0;
-          state.telnyxCall = null;
-          state.telnyxIncomingCall = null;
-          if (state.currentCall) {
-            stopCallTimer();
-            cleanupWebRtc();
-            state.currentCall = null;
-            updateCallUi();
-            showToast(wasConnected ? 'Call ended.' : 'Call ended or not answered.');
-          } else {
-            updateCallUi();
-          }
-          if (endedSid && !endedSid.startsWith('WEBRTC-')) {
-            apiPost({ action: 'end_call', call_sid: endedSid, duration_seconds: elapsedSec })
-              .then(() => scheduleNextPoll(500))
-              .catch(() => {});
-          }
-        }
-      });
-
-      state.telnyxClient = client;
-      client.connect();
-    } catch (err) {
-      console.warn('Telnyx WebRTC init skipped:', err);
-    }
   }
 
   let audioCtx = null;
@@ -194,16 +82,6 @@
         osc.start(now);
         osc.stop(now + durationMs / 1000);
       });
-    } catch (_) {}
-  }
-
-  function speakAutomatedPrompt(text) {
-    if (!('speechSynthesis' in window) || !text) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 1.02;
-      window.speechSynthesis.speak(utter);
     } catch (_) {}
   }
 
@@ -250,46 +128,133 @@
     return data;
   }
 
-  async function prepareWebRtcOffer() {
-    if (!window.RTCPeerConnection) return null;
-    try {
-      const pc = new RTCPeerConnection({
-        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+  async function ensureTelnyxClient() {
+    if (state.telnyxReadyPromise) return state.telnyxReadyPromise;
+
+    const tokenResponse = await apiPost({ action: 'voice_token' });
+    if (!tokenResponse.token) throw new Error('Telnyx did not return a WebRTC session token.');
+
+    const client = new TelnyxRTC({ login_token: tokenResponse.token });
+    state.telnyxClient = client;
+    state.telnyxReadyPromise = new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Timed out connecting to Telnyx WebRTC.')), 20000);
+      client.on('telnyx.ready', () => {
+        clearTimeout(timeout);
+        state.isTelnyxReady = true;
+        resolve();
       });
-      state.peerConnection = pc;
-
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-          state.localStream = stream;
-          stream.getTracks().forEach((track) => pc.addTrack(track, stream));
-        } catch (_) {
-          pc.addTransceiver('audio');
+      client.on('telnyx.error', (error) => {
+        clearTimeout(timeout);
+        const message = error?.message || 'Telnyx WebRTC connection failed.';
+        if (state.currentCall) {
+          showToast(message);
+          finishTelnyxCall('failed');
+        } else if (state.isTelnyxReady) {
+          showToast(message);
+          client.disconnect().catch((disconnectError) => showToast(disconnectError.message));
+          state.telnyxClient = null;
+          state.telnyxReadyPromise = null;
+          state.isTelnyxReady = false;
+        } else {
+          reject(new Error(message));
         }
-      } else {
-        pc.addTransceiver('audio');
-      }
+      });
+      client.on('telnyx.notification', handleTelnyxNotification);
+      client.connect().catch((error) => {
+        clearTimeout(timeout);
+        reject(new Error(error?.message || 'Telnyx WebRTC connection failed.'));
+      });
+    });
 
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      return JSON.stringify(offer);
-    } catch (_) {
-      return null;
+    try {
+      await state.telnyxReadyPromise;
+    } catch (error) {
+      state.telnyxClient = null;
+      state.telnyxReadyPromise = null;
+      state.isTelnyxReady = false;
+      throw error;
     }
   }
 
-  function cleanupWebRtc() {
-    if (state.localStream) {
-      state.localStream.getTracks().forEach((t) => t.stop());
-      state.localStream = null;
+  async function cleanupWebRtc(hangup = true) {
+    const call = state.telnyxCall;
+    state.telnyxCall = null;
+    try {
+      if (hangup && call) await call.hangup();
+    } finally {
+      state.isMuted = false;
+      state.isOnHold = false;
+      const muteButton = document.getElementById('btnToggleMute');
+      const holdButton = document.getElementById('btnToggleHold');
+      if (muteButton) {
+        muteButton.classList.remove('active-toggle');
+        muteButton.textContent = '🎤 Mute';
+      }
+      if (holdButton) {
+        holdButton.classList.remove('active-toggle');
+        holdButton.textContent = '⏸ Hold';
+      }
     }
-    if (state.peerConnection) {
-      try { state.peerConnection.close(); } catch (_) {}
-      state.peerConnection = null;
+  }
+
+  async function reportCallState(status) {
+    if (!state.currentCall) return;
+    const duration = state.currentCall.status === 'in_progress' && state.callStartedMs
+      ? Math.max(1, Math.floor((Date.now() - state.callStartedMs) / 1000))
+      : 0;
+    await apiPost({
+      action: 'update_call_state',
+      call_sid: state.currentCall.call_sid,
+      status,
+      duration_seconds: duration,
+    });
+  }
+
+  function handleTelnyxNotification(notification) {
+    if (notification?.type !== 'callUpdate') return;
+    if (!state.currentCall) {
+      if (notification.call?.state === 'ringing') {
+        notification.call.hangup().catch((error) => showToast(error.message));
+        showToast('Incoming calls are not enabled for this WebRTC connection.');
+      }
+      return;
     }
-    if ('speechSynthesis' in window) {
-      try { window.speechSynthesis.cancel(); } catch (_) {}
+    if (state.isFinishingCall) return;
+    const callState = String(notification.call?.state || notification.callState || '').toLowerCase();
+    if (callState === 'active') {
+      if (state.currentCall.status !== 'in_progress') {
+        state.currentCall.status = 'in_progress';
+        startCallTimer();
+        updateCallUi();
+        reportCallState('in_progress').catch((error) => showToast(error.message));
+      }
+    } else if (callState === 'ringing') {
+      state.currentCall.status = 'ringing';
+      updateCallUi();
+    } else if (['hangup', 'destroy', 'purge', 'ended'].includes(callState)) {
+      finishTelnyxCall(state.currentCall.status === 'in_progress' ? 'completed' : 'missed');
     }
+  }
+
+  async function finishTelnyxCall(status) {
+    if (!state.currentCall || state.isFinishingCall) return;
+    state.isFinishingCall = true;
+    try {
+      await reportCallState(status);
+    } catch (error) {
+      showToast(error.message);
+    }
+    stopCallTimer();
+    try {
+      await cleanupWebRtc(status === 'failed');
+    } catch (error) {
+      showToast(error.message);
+    }
+    state.currentCall = null;
+    state.isFinishingCall = false;
+    updateCallUi();
+    if (status === 'missed') showToast('Call was not connected.');
+    await refreshState();
   }
 
   function renderAreaCodes() {
@@ -547,18 +512,11 @@
     const stateBadge = document.getElementById('callStateBadge');
 
     const inboundRinging = state.activeCalls.find((c) => c.status === 'ringing' && c.direction === 'inbound');
-    if ((state.telnyxIncomingCall || inboundRinging) && (!state.currentCall || state.currentCall.status !== 'in_progress')) {
+    if (inboundRinging && (!state.currentCall || state.currentCall.status !== 'in_progress')) {
       incomingBanner.classList.remove('hidden');
-      if (state.telnyxIncomingCall) {
-        const callerNum = (state.telnyxIncomingCall.options && (state.telnyxIncomingCall.options.remoteCallerNumber || state.telnyxIncomingCall.options.remoteCallerName)) || (inboundRinging ? inboundRinging.from_formatted : 'Outside Caller');
-        incomingCallerLabel.textContent = `Incoming Live Call from ${callerNum}`;
-        incomingRouteSub.textContent = 'Live 2-Way WebRTC via Beyond Vancouver Gateway (+1-604-258-6909 · CAN West)';
-        incomingBanner.dataset.callSid = inboundRinging ? inboundRinging.call_sid : '';
-      } else {
-        incomingCallerLabel.textContent = `Incoming Call from ${inboundRinging.from_formatted}`;
-        incomingRouteSub.textContent = `${inboundRinging.notes || 'Routed via Beyond Gateway'} → ${inboundRinging.to_formatted} (EXT ${inboundRinging.gateway_extension})`;
-        incomingBanner.dataset.callSid = inboundRinging.call_sid;
-      }
+      incomingCallerLabel.textContent = `Incoming Call from ${inboundRinging.from_formatted}`;
+      incomingRouteSub.textContent = `${inboundRinging.notes || 'Routed via Beyond Gateway'} → ${inboundRinging.to_formatted} (EXT ${inboundRinging.gateway_extension})`;
+      incomingBanner.dataset.callSid = inboundRinging.call_sid;
     } else {
       incomingBanner.classList.add('hidden');
     }
@@ -572,10 +530,12 @@
 
       document.getElementById('hudRoutingBadge').textContent = (state.currentCall.routing_mode || 'WEBRTC').toUpperCase();
       document.getElementById('hudRemoteNumber').textContent = state.currentCall.to_formatted || state.currentCall.from_formatted;
-      document.getElementById('hudNotes').textContent = state.currentCall.notes || 'WebRTC Audio Channel Connected';
+      document.getElementById('hudNotes').textContent = state.currentCall.notes || 'Connecting through Telnyx WebRTC';
     } else {
       hud.classList.add('hidden');
       btnPlace.classList.remove('hidden');
+      btnPlace.disabled = state.isPlacingCall;
+      btnPlace.textContent = state.isPlacingCall ? 'Connecting…' : '📞 Place Voice Call';
       btnHangup.classList.add('hidden');
       stateBadge.textContent = 'READY';
       stateBadge.className = 'status-badge status-ready';
@@ -600,11 +560,12 @@
     state.callStartedMs = 0;
   }
 
-  function syncCurrentCall() {
+  async function syncCurrentCall() {
     if (!state.currentCall) return;
 
     const active = state.activeCalls.find((call) => call.call_sid === state.currentCall.call_sid);
     if (active) {
+      if (state.currentCall.status === 'in_progress' && active.status === 'ringing') return;
       const wasInProgress = state.currentCall.status === 'in_progress';
       state.currentCall = active;
       if (active.status === 'in_progress' && !wasInProgress) {
@@ -618,7 +579,7 @@
     const finished = state.callHistory.find((call) => call.call_sid === state.currentCall.call_sid);
     if (finished && !['queued', 'ringing', 'in_progress'].includes(finished.status)) {
       stopCallTimer();
-      cleanupWebRtc();
+      await cleanupWebRtc();
       state.currentCall = null;
       showToast(finished.status === 'missed' ? 'Call was not connected.' : finished.notes || 'Call ended.');
     }
@@ -634,7 +595,7 @@
       state.activeCalls = data.active_calls || [];
       state.callHistory = data.call_history || [];
       state.gatewaySessions = data.gateway_sessions || [];
-      syncCurrentCall();
+      await syncCurrentCall();
 
       renderAreaCodes();
       renderNumbers();
@@ -648,6 +609,7 @@
   }
 
   async function placeOutboundCall(targetOverride) {
+    if (state.currentCall || state.isPlacingCall) return;
     const dialInput = document.getElementById('dialInput');
     const outboundSelect = document.getElementById('outboundLineSelect');
     const toNumber = (targetOverride ?? dialInput.value).trim();
@@ -656,58 +618,58 @@
       return;
     }
 
+    state.isPlacingCall = true;
+    updateCallUi();
+    let createdCallSid = '';
     try {
+      if (!isExternalPstnTarget(toNumber)) {
+        throw new Error('Enter a valid external phone number. Internal extensions are not available yet.');
+      }
       ensureAudioContext();
       playDtmfTone('#', 90);
-
-      if (state.telnyxReady && state.telnyxClient && isExternalPstnTarget(toNumber)) {
-        const toE164 = normalizeE164Client(toNumber);
-        const res = await apiPost({
-          action: 'start_call',
-          transport: 'webrtc_client',
-          from_number: outboundSelect ? outboundSelect.value : '',
-          to_number: toE164,
-        });
-        state.currentCall = res.call;
-        updateCallUi();
-        showToast('Dialing ' + (res.call?.to_formatted || toE164) + ' via Live 2-Way WebRTC...');
-
-        const callerId = (res.call && res.call.from_number) ? res.call.from_number : state.telnyxCallerId;
-        state.telnyxCall = state.telnyxClient.newCall({
-          destinationNumber: toE164,
-          callerNumber: callerId,
-          callerName: 'Beyond Vancouver Gateway',
-          audio: true,
-          video: false,
-        });
-        scheduleNextPoll(1500);
-        return;
-      }
-
-      const sdpOffer = await prepareWebRtcOffer();
+      await ensureTelnyxClient();
       const res = await apiPost({
         action: 'start_call',
+        transport: 'webrtc_client',
         from_number: outboundSelect ? outboundSelect.value : '',
-        to_number: toNumber,
-        sdp_offer: sdpOffer,
+        to_number: normalizeE164Client(toNumber),
       });
 
       state.currentCall = res.call;
-      if (res.call.status === 'in_progress') startCallTimer();
+      createdCallSid = res.call.call_sid;
+      state.isFinishingCall = false;
+      state.telnyxCall = state.telnyxClient.newCall({
+        callerNumber: res.call.from_number.replace(/\D/g, ''),
+        destinationNumber: res.call.to_number.replace(/\D/g, ''),
+        callerName: 'Beyond Phone',
+        audio: true,
+        remoteElement: document.getElementById('remoteAudio'),
+      });
       updateCallUi();
-      showToast(res.message);
-
-      if (res.call && res.call.bot_greeting) {
-        speakAutomatedPrompt(res.call.bot_greeting);
-      }
+      showToast(`Calling ${res.call.to_formatted} through Telnyx WebRTC.`);
       await refreshState();
     } catch (err) {
-      if (state.telnyxCall) {
-        try { state.telnyxCall.hangup(); } catch (_) {}
-        state.telnyxCall = null;
+      state.isFinishingCall = true;
+      try {
+        await cleanupWebRtc();
+      } catch (cleanupError) {
+        showToast(cleanupError.message);
       }
-      cleanupWebRtc();
+      stopCallTimer();
+      if (createdCallSid && state.currentCall) {
+        try {
+          await reportCallState('failed');
+        } catch (reportError) {
+          showToast(reportError.message);
+        }
+      }
+      state.currentCall = null;
+      state.isFinishingCall = false;
       showToast(err.message);
+      updateCallUi();
+    } finally {
+      state.isPlacingCall = false;
+      updateCallUi();
     }
   }
 
@@ -719,18 +681,26 @@
       ? Math.max(1, Math.floor((Date.now() - state.callStartedMs) / 1000))
       : 0;
 
-    if (state.telnyxCall) {
-      try { state.telnyxCall.hangup(); } catch (_) {}
-      state.telnyxCall = null;
-    }
-    if (state.telnyxIncomingCall) {
-      try { state.telnyxIncomingCall.hangup(); } catch (_) {}
-      state.telnyxIncomingCall = null;
+    if (state.currentCall) {
+      const finalStatus = state.currentCall.status === 'in_progress' ? 'completed' : 'missed';
+      state.isFinishingCall = true;
+      await cleanupWebRtc();
+      try {
+        await reportCallState(finalStatus);
+      } catch (err) {
+        showToast(err.message);
+      }
+      stopCallTimer();
+      state.currentCall = null;
+      state.isFinishingCall = false;
+      updateCallUi();
+      showToast(finalStatus === 'missed' ? 'Call was not connected.' : 'Call ended.');
+      await refreshState();
+      return;
     }
 
     stopCallTimer();
-    cleanupWebRtc();
-    state.currentCall = null;
+    await cleanupWebRtc();
     updateCallUi();
 
     if (sid && !sid.startsWith('WEBRTC-')) {
@@ -754,6 +724,10 @@
     document.querySelectorAll('.key-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const digit = btn.dataset.digit || '';
+        if (state.currentCall?.status === 'in_progress' && state.telnyxCall) {
+          state.telnyxCall.dtmf(digit);
+          return;
+        }
         playDtmfTone(digit);
         if (state.telnyxCall && typeof state.telnyxCall.dtmf === 'function') {
           try { state.telnyxCall.dtmf(digit); } catch (_) {}
@@ -779,18 +753,22 @@
 
     document.getElementById('btnToggleMute')?.addEventListener('click', (e) => {
       state.isMuted = !state.isMuted;
+      if (state.telnyxCall) {
+        if (state.isMuted) state.telnyxCall.muteAudio();
+        else state.telnyxCall.unmuteAudio();
+      }
       e.currentTarget.classList.toggle('active-toggle', state.isMuted);
       e.currentTarget.textContent = state.isMuted ? '🔇 Muted' : '🎤 Mute';
-      if (state.telnyxCall) {
-        try { state.isMuted ? state.telnyxCall.muteAudio() : state.telnyxCall.unmuteAudio(); } catch (_) {}
-      }
-      if (state.localStream) {
-        state.localStream.getAudioTracks().forEach((t) => { t.enabled = !state.isMuted; });
-      }
     });
 
     document.getElementById('btnToggleHold')?.addEventListener('click', (e) => {
       state.isOnHold = !state.isOnHold;
+      if (state.telnyxCall) {
+        const holdRequest = state.isOnHold
+          ? state.telnyxCall.hold()
+          : state.telnyxCall.unhold();
+        holdRequest.catch((error) => showToast(error.message));
+      }
       e.currentTarget.classList.toggle('active-toggle', state.isOnHold);
       e.currentTarget.textContent = state.isOnHold ? '▶ Resume' : '⏸ Hold';
       if (state.telnyxCall) {
@@ -799,34 +777,14 @@
     });
 
     document.getElementById('btnToggleSpeaker')?.addEventListener('click', (e) => {
-      state.isSpeakerOn = !state.isSpeakerOn;
-      e.currentTarget.classList.toggle('active-toggle', !state.isSpeakerOn);
-      e.currentTarget.textContent = state.isSpeakerOn ? '🔊 Speaker' : '🔈 Earpiece';
+      showToast('Audio output is controlled by your browser and operating system.');
     });
 
     document.getElementById('btnAnswerIncoming')?.addEventListener('click', async () => {
       const banner = document.getElementById('incomingCallBanner');
-      const sid = banner?.dataset.callSid || '';
-      const incoming = sid ? state.activeCalls.find((c) => c.call_sid === sid) : null;
-      try {
-        if (state.telnyxIncomingCall) {
-          state.telnyxCall = state.telnyxIncomingCall;
-          state.telnyxIncomingCall = null;
-          state.telnyxCall.answer();
-        }
-        if (sid) {
-          await apiPost({ action: 'answer_call', call_sid: sid });
-          state.currentCall = incoming ? { ...incoming, status: 'in_progress' } : { call_sid: sid, status: 'in_progress' };
-        }
-        if (!state.callTimerId) startCallTimer();
-        updateCallUi();
-        if (!state.telnyxCall) {
-          speakAutomatedPrompt('Beyond Gateway WebRTC call connected. Outside caller is now on the line.');
-        }
-        await refreshState();
-      } catch (err) {
-        showToast(err.message);
-      }
+      const sid = banner?.dataset.callSid;
+      if (!sid) return;
+      showToast('This incoming route is not connected to a Telnyx WebRTC client yet.');
     });
 
     document.getElementById('btnDeclineIncoming')?.addEventListener('click', () => hangupCurrentCall());
@@ -947,6 +905,5 @@
   document.addEventListener('DOMContentLoaded', () => {
     bindEvents();
     refreshState().finally(() => scheduleNextPoll());
-    initTelnyxWebRtc();
   });
 })();

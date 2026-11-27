@@ -394,6 +394,7 @@ return array (
     'telnyx_number_id' => 'YOUR_TELNYX_NUMBER_ID',
     'telnyx_api_key' => 'YOUR_TELNYX_API_KEY',
     'telnyx_connection_id' => 'YOUR_TELNYX_CONNECTION_ID',
+    'telnyx_credential_connection_id' => 'YOUR_TELNYX_SIP_CREDENTIAL_CONNECTION_ID',
     'telnyx_outbound_voice_profile_id' => 'YOUR_TELNYX_OUTBOUND_VOICE_PROFILE_ID',
     'telnyx_messaging_profile_id' => 'YOUR_TELNYX_MESSAGING_PROFILE_ID',
     'megaesim_api_key' => 'YOUR_MEGAESIM_API_KEY',
