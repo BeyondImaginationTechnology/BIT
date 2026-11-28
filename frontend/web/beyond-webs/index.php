@@ -66,12 +66,12 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
   <link rel="apple-touch-icon" href="/assets/images/default-astronaut-avatar.png">
   <link rel="icon" type="image/png" href="/assets/images/icon-192.png">
   <link rel="stylesheet" href="assets/app.css?v=0.0.1">
-  <link rel="stylesheet" href="assets/overrides.css?v=0.2.0">
+  <link rel="stylesheet" href="assets/overrides.css?v=0.2.2">
 </head>
 <body data-request-token="<?= htmlspecialchars((string)($_SESSION['beyond_webs_csrf'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
   <header class="site-header">
     <a class="brand" href="<?= $websOrigin !== '' ? '/' : '/beyond-webs/' ?>" aria-label="Beyond Webs home"><span class="brand-mark">B</span><span>BEYOND <b>WEBS</b><small>VPS SESSION CONTROL</small></span></a>
-    <nav aria-label="Primary navigation">
+    <nav class="desktop-nav" aria-label="Primary navigation">
       <a href="https://beyondimagination.co.technology/" class="nav-home-link" title="Back to Beyond Imagination Home"><span>🏠</span> Home</a>
       <a href="https://os.beyondimagination.co.technology/" title="Explore All BIT OS Editions">OS</a>
       <a href="#flavours">Flavours</a>
@@ -100,8 +100,40 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
       <a href="#vpn">VPN</a>
       <a href="#flavours">Workstations</a>
     </nav>
-    <?php if ($signedIn): ?><a class="account" href="#requests"><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?> <span>↗</span></a><?php else: ?><a class="account" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID <span>↗</span></a><?php endif; ?>
+    <div class="header-right">
+      <?php if ($signedIn): ?><a class="account" href="#requests"><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?> <span>↗</span></a><?php else: ?><a class="account" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID <span>↗</span></a><?php endif; ?>
+      <button class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="Toggle Navigation Menu" type="button">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
   </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation Drawer">
+    <div class="mobile-drawer-header">
+      <div class="brand"><span class="brand-mark">B</span><span>BEYOND <b>WEBS</b></span></div>
+      <button class="mobile-drawer-close" id="mobileDrawerClose" aria-label="Close Navigation Menu" type="button">✕</button>
+    </div>
+    <nav class="mobile-drawer-nav">
+      <a href="https://beyondimagination.co.technology/" class="drawer-link"><span>🏠</span> Home</a>
+      <a href="https://os.beyondimagination.co.technology/" class="drawer-link"><span>💻</span> OS Editions</a>
+      <a href="#flavours" class="drawer-link"><span>🎨</span> Flavours</a>
+      <a href="#plans" class="drawer-link"><span>⚡</span> Session Sizes</a>
+      <a href="#launch" class="drawer-link drawer-highlight"><span>☁️</span> VPS Cloud Desktop</a>
+      <a href="#vpn" class="drawer-link drawer-highlight"><span>🛡️</span> Beyond VPN Tunnel</a>
+      <a href="#how" class="drawer-link"><span>ℹ️</span> How it Works</a>
+      <div class="drawer-account-section">
+        <?php if ($signedIn): ?>
+          <a class="account" href="#requests" style="width:100%;justify-content:center;"><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?> <span>↗</span></a>
+        <?php else: ?>
+          <a class="button primary" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>" style="width:100%;justify-content:center;">Sign in with Beyond ID <span>↗</span></a>
+        <?php endif; ?>
+      </div>
+    </nav>
+  </aside>
 
   <main>
     <section class="hero wrap">
