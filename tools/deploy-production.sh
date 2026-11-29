@@ -25,8 +25,15 @@ cd "${REPOSITORY_ROOT}"
 git config pull.rebase false 2>/dev/null || true
 git config pull.ff only 2>/dev/null || true
 
-# Set a credential-free public origin URL
-TARGET_REPO_URL="https://github.com/BeyondImaginationTechnology/BIT.git"
+# Use SSH deploy key when GitHub SSH auth is available; otherwise fall back to HTTPS
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new}"
+SSH_REPO_URL="git@github.com:BeyondImaginationTechnology/BIT.git"
+HTTPS_REPO_URL="https://github.com/BeyondImaginationTechnology/BIT.git"
+if ${GIT_SSH_COMMAND} -o ConnectTimeout=5 -T git@github.com 2>&1 | grep -qi "successfully authenticated"; then
+  TARGET_REPO_URL="${SSH_REPO_URL}"
+else
+  TARGET_REPO_URL="${HTTPS_REPO_URL}"
+fi
 git remote set-url origin "${TARGET_REPO_URL}" 2>/dev/null || git remote add origin "${TARGET_REPO_URL}"
 
 CURRENT_BRANCH="$(git symbolic-ref --quiet --short HEAD || true)"
