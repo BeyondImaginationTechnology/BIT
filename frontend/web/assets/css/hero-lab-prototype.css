@@ -66,50 +66,48 @@ main, .hero {
   transition: background 0.25s ease;
 }
 
-/* Mobile Media Query: Move Open Desktop & Dialer below Orbit */
+/* Action button placement: Desktop vs Mobile */
+.hero-actions.mobile-actions {
+  display: none !important;
+}
+
 @media (max-width: 850px) {
-  .hero-intro {
-    display: contents !important;
+  .hero-actions.desktop-actions {
+    display: none !important;
   }
 
-  .hero-copy-text {
-    order: 1 !important;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .hero .orbit {
-    order: 2 !important;
-    margin: 12px auto !important;
-  }
-
-  .hero .hero-actions {
+  .home-page .hero-actions.mobile-actions,
+  .hero .hero-actions.mobile-actions {
+    display: flex !important;
     order: 3 !important;
     width: 100% !important;
-    margin-top: 18px !important;
-    margin-bottom: 6px !important;
+    max-width: 440px !important;
+    margin: 14px auto 6px !important;
     z-index: 5 !important;
   }
 
-  .hero .hero-action-buttons {
+  .home-page .hero-actions.mobile-actions .hero-action-buttons,
+  .hero .hero-actions.mobile-actions .hero-action-buttons {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    gap: 12px !important;
+    gap: 10px !important;
     width: 100% !important;
     align-items: center !important;
   }
 
-  .hero .hero-action-buttons .primary {
+  .home-page .hero-actions.mobile-actions .hero-action-buttons .primary,
+  .hero .hero-actions.mobile-actions .hero-action-buttons .primary {
     flex: 1 1 auto !important;
-    min-height: 48px !important;
+    min-height: 44px !important;
     justify-content: center !important;
     text-align: center !important;
   }
 
-  .hero .hero-action-buttons .ghost {
+  .home-page .hero-actions.mobile-actions .hero-action-buttons .ghost,
+  .hero .hero-actions.mobile-actions .hero-action-buttons .ghost {
     flex: 0 0 auto !important;
-    min-height: 48px !important;
+    min-height: 44px !important;
     padding: 0 18px !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -117,12 +115,16 @@ main, .hero {
     white-space: nowrap !important;
   }
 
-  .hero .benefits {
-    order: 4 !important;
-    margin-top: 8px !important;
-    justify-content: center !important;
-    text-align: center !important;
-    width: 100% !important;
+  /* Fine-tune mobile orbit copy clearance so it never overlaps Education */
+  .orbit-copy {
+    top: -6px !important;
+  }
+  .orbit-copy strong {
+    font-size: 10px !important;
+  }
+  .orbit-copy span {
+    font-size: 9px !important;
+    margin-top: 2px !important;
   }
 }
 
