@@ -29,15 +29,9 @@ header('Surrogate-Control: no-store');
 header('Pragma: no-cache');
 header('Expires: 0');
 require_once __DIR__ . '/includes/ecosystem.php';
-require_once __DIR__ . '/beyond-tv/includes/classic-schedule.php';
-require_once __DIR__ . '/beyond-tv/includes/beyond-cartoons-schedule.php';
-require_once __DIR__ . '/beyond-tv/includes/public-channel-catalog.php';
 beyond_nav_bootstrap('Beyond Imagination Technology');
 $signedIn = isset($_SESSION['user_id']);
 $homeJaguarCsrf = csrf_token();
-$homeTvRelease = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/data/release.json'), true) ?: [];
-$homeTvVersion = (string)($homeTvRelease['web']['version'] ?? $homeTvRelease['version'] ?? '1.0');
-$homeTvBuild = (int)($homeTvRelease['web']['build'] ?? $homeTvRelease['build'] ?? 2001);
 
 $homeVerse = [
     'text' => 'Be still, and know that I am God.',
@@ -255,14 +249,6 @@ if (is_file($frenchLessonsPath)) {
 <link rel="stylesheet" href="/assets/css/bit-fonts.css?v=1.2">
 <link rel="stylesheet" href="/assets/css/stylesheet-1-31.css?v=20261102-orbit-2">
 <link rel="stylesheet" href="/assets/css/bit-3d-glass.css?v=20261102-orbit-2">
-
-
-<link rel="preload" href="/beyond-tv/assets/css/video-ads.css?v=1.0.0" as="style" onload="this.onload=null;this.rel='stylesheet'">
-
-<noscript>
-  <link rel="stylesheet" href="/beyond-tv/assets/css/video-ads.css?v=1.0.0">
-
-</noscript>
 <style>
 :root{--bg:#030611;--panel:#09101f;--line:rgba(255,255,255,.13);--text:#f7f8ff;--muted:#b8bed2;--pink:#f2469d;--violet:#7057ff;--green:#51db78;--gold:#ffbf32;--blue:#448cff}
 *{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}body{margin:0;color:var(--text);font:17px/1.62 var(--font-ui);background:radial-gradient(circle at 75% 10%,rgba(73,54,204,.18),transparent 28%),linear-gradient(180deg,#050817,#02040d 72%);overflow-x:hidden}p{font-size:17px;line-height:1.62}a{color:inherit}.wrap{width:min(1180px,calc(100% - 32px));margin-inline:auto}.top{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{text-decoration:none;font-weight:1000;font-size:23px;letter-spacing:-.045em;font-family:var(--font-heading)}.brand span{background:linear-gradient(100deg,#7667ff,#ec4caa);background-clip:text;color:transparent}.brand small{display:block;margin-top:5px;font-size:9px;letter-spacing:.13em;color:#c7c9d5;font-weight:700}.nav{display:flex;align-items:center;gap:29px}.nav>a:not(.primary){text-decoration:none;font-size:13px;color:#f6f7ff;padding:12px 0;border-bottom:2px solid transparent}.nav a[href="#health"]{border-color:var(--green)}.nav a[href="#education"]{border-color:var(--gold)}.nav a[href="#finance"]{border-color:var(--blue)}.primary{display:inline-flex;align-items:center;justify-content:center;min-height:47px;padding:0 23px;border-radius:9px;text-decoration:none;font-weight:850;font-size:13px;background:linear-gradient(100deg,#586cff,#ef4897);box-shadow:0 12px 34px rgba(106,74,255,.28)}.menu{display:none;background:none;border:0;color:#fff;font-size:29px}.hero{min-height:600px;display:grid;grid-template-columns:.88fr 1.12fr;align-items:center;gap:45px;padding:46px 0 55px}.hero h1{font-family:var(--font-heading);font-size:clamp(58px,7.3vw,102px);line-height:.83;letter-spacing:-.075em;margin:0 0 26px}.hero h1 span{display:block}.hero .h{color:var(--green)}.hero .e{color:var(--gold)}.hero .f{color:var(--blue)}.hero .x{color:var(--pink)}.tagline{font-size:25px;font-weight:850;margin:0 0 20px;font-family:var(--font-heading)}.intro{max-width:430px;color:var(--muted);line-height:1.65;font-size:16px}.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}.ghost{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 23px;border:1px solid rgba(255,255,255,.24);border-radius:12px;text-decoration:none;font-weight:800;background:rgba(255,255,255,.025)}.benefits{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px;color:#c9cedd;font-size:12px}.benefits span{display:flex;align-items:center;gap:8px}.benefits b{font-size:16px;color:#fff}.orbit{position:relative;aspect-ratio:1.18/1;display:grid;place-items:center;isolation:isolate}.orbit:before{content:"";position:absolute;inset:5%;background:radial-gradient(circle,rgba(99,78,255,.22),transparent 50%);filter:blur(15px);z-index:-1}.ring{position:absolute;border:1px solid rgba(117,158,255,.42);border-radius:50%;width:70%;aspect-ratio:1}.ring.r2{width:91%;border-color:rgba(255,188,86,.34)}.core{width:170px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:74px;font-weight:1000;background:radial-gradient(circle at 40% 35%,#251b55,#090919 58%);border:2px solid #9a52ff;box-shadow:0 0 0 12px rgba(92,88,255,.09),0 0 55px #6c51ff88,inset 0 0 45px #2f225f}.core span{background:linear-gradient(145deg,#516fff,#e745a3);background-clip:text;color:transparent}.planet{position:absolute;width:112px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;font-size:12px;border:1px solid currentColor;background:rgba(6,11,25,.9);box-shadow:0 0 33px currentColor}.planet i{font-style:normal;font-size:38px;display:block;line-height:1.1}.ph{left:13%;top:14%;color:var(--green)}.pe{right:8%;top:18%;color:var(--gold)}.pf{bottom:3%;left:24%;color:var(--blue)}.px{bottom:3%;right:8%;color:var(--pink)}.ps{right:0;top:43%;color:#a78bfa}.welcome{margin-bottom:18px;padding:20px 26px;border:1px solid rgba(255,255,255,.12);border-radius:17px;background:linear-gradient(100deg,rgba(82,52,217,.9),rgba(201,36,125,.86));display:flex;align-items:center;justify-content:space-between;gap:18px}.welcome-copy{display:flex;align-items:center;gap:17px}.gift{font-size:38px}.welcome strong{display:block;font-size:16px}.welcome p{margin:5px 0 0;color:#e6def4;font-size:13px}.welcome .primary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);box-shadow:none}.world{--accent:var(--green);position:relative;margin:0 auto 18px;min-height:380px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:20px;overflow:hidden;background:#08121b}.world:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 72% 40%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 38%),linear-gradient(90deg,rgba(2,7,14,.97) 0%,rgba(3,8,17,.78) 38%,rgba(3,8,17,.18) 75%,rgba(3,8,17,.65) 100%)}.world.health{--accent:var(--green);background:radial-gradient(ellipse at 72% 26%,#2bb6a055 0,transparent 28%),linear-gradient(130deg,#06170f,#052b30 55%,#06141d)}.world.education{--accent:var(--gold);background:radial-gradient(circle at 62% 32%,#7f3ad466 0,transparent 30%),linear-gradient(130deg,#1b0f08,#1d1030 56%,#2c1608)}.world.finance{--accent:var(--blue);background:radial-gradient(ellipse at 75% 30%,#2f62c555 0,transparent 34%),linear-gradient(130deg,#061328,#081d45 58%,#190c37)}.world-inner{position:relative;z-index:1;min-height:380px;padding:31px 31px 26px;display:grid;grid-template-columns:320px 1fr;align-items:end;gap:26px}.world-copy{align-self:start}.world-title{display:flex;align-items:center;gap:15px;color:var(--accent)}.world-icon{width:56px;height:56px;border-radius:15px;display:grid;place-items:center;font-size:28px;background:color-mix(in srgb,var(--accent) 18%,rgba(255,255,255,.04));border:1px solid color-mix(in srgb,var(--accent) 48%,transparent)}.world h2{font-size:32px;margin:0;letter-spacing:-.035em;font-family:var(--font-heading)}.world h3{font-size:17px;margin:22px 0 9px;font-family:var(--font-heading)}.world p{max-width:290px;color:#c0c6d4;line-height:1.5;font-size:14px}.explore{display:inline-flex;margin-top:8px;min-height:42px;padding:0 16px;border:1px solid color-mix(in srgb,var(--accent) 72%,transparent);border-radius:12px;align-items:center;text-decoration:none;color:var(--accent);font-weight:850;font-size:13px}.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;align-self:end}.app{position:relative;min-height:104px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(5,10,22,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;text-decoration:none;font-size:11px;font-weight:780;padding:8px;backdrop-filter:blur(10px);transition:.2s}.app:hover{transform:translateY(-4px);border-color:var(--accent)}.app b{font-size:25px;color:var(--accent)}.app-icon{width:48px;height:48px;border-radius:13px;object-fit:cover;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 22px rgba(0,0,0,.34)}.soon{position:absolute;right:6px;top:-8px;padding:3px 6px;border-radius:8px;background:#dedfe8;color:#202333;font-size:8px}.all{border-style:dashed}.identity{margin:18px auto 0;padding:24px 30px;border:1px solid rgba(207,107,255,.32);border-radius:18px;background:linear-gradient(100deg,rgba(61,30,151,.76),rgba(192,35,123,.72));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px}.shield{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;font-size:38px;overflow:hidden;background:linear-gradient(145deg,#6a57ff,#ed47a2);box-shadow:0 0 35px #8a50ff66}.shield img{width:100%;height:100%;object-fit:cover}.identity h2{font-size:24px;line-height:1.05;margin:0 0 8px;font-family:var(--font-heading)}.identity p{margin:0;color:#d7d2e6;font-size:13px;line-height:1.5}.id-action{text-align:center}.id-action small{display:block;margin-top:10px;color:#ece8f4}.footer{margin-top:25px;padding:36px 0 50px;border-top:1px solid rgba(255,255,255,.09);display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:28px;color:#8f96aa;font-size:12px}.footer h4{margin:0 0 12px;color:#d7dbe8;font-size:11px;letter-spacing:.08em;font-family:var(--font-heading)}.footer a{display:block;text-decoration:none;margin:7px 0}.footer .brand{color:#fff;font-size:18px}.copyright{margin-top:15px}.mobile-links{display:none}
@@ -1437,114 +1423,6 @@ html[data-theme="light"] .bg-particle-light {
         <a class="planet ps" href="beyond-id/" aria-label="Protection: Beyond ID"><span><i>♢</i>PROTECTION</span></a>
     </div>
 </section>
-<?php
-$classicSchedule = beyond_classic_schedule_state();
-$classicCurrent = $classicSchedule['current'];
-$classicNext = $classicSchedule['next'];
-$cartoonSchedule = beyond_cartoons_schedule_state();
-$cartoonCurrent = $cartoonSchedule['current'];
-$cartoonNext = $cartoonSchedule['next'];
-$homeLiveCatalogue = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/data/channels.json'), true) ?: [];
-$homeLiveFeatured = json_decode((string)@file_get_contents(__DIR__ . '/beyond-tv/data/featured-channels.json'), true) ?: [];
-$homeLiveChannels = beyond_tv_public_channels($homeLiveCatalogue, $homeLiveFeatured);
-$homeLiveControls = [
-    // Playback details belong here; button names always come from channels.json.
-    // That makes a lineup rename visible on the homepage without a second edit.
-    'beyond-after-dark' => ['theme'=>'after-dark','endpoint'=>'/beyond-tv/api/channel-stream.php?slug=beyond-after-dark','embed'=>'/beyond-tv/embed-player.php?slug=beyond-after-dark','icon'=>'moon-star','now'=>'Loading the live program...','next'=>'Live schedule connecting'],
-    'beyond-cartoons' => ['theme'=>'cartoons','endpoint'=>'/beyond-tv/api/beyond-cartoons-live.php','icon'=>'tv'],
-    'yugioh-tv' => ['theme'=>'anime','endpoint'=>'/beyond-tv/api/anime-live.php','icon'=>'zap'],
-    'classic-cinema' => ['theme'=>'cinema','endpoint'=>'/beyond-tv/api/movies-live.php','embed'=>'/beyond-tv/movie-player.php','icon'=>'clapperboard','now'=>'Loading the live feature...','next'=>'Next movie loading','sync'=>'7200000'],
-    'beyond-comedy' => ['theme'=>'comedy','endpoint'=>'/beyond-tv/api/channel-stream.php?slug=beyond-comedy','embed'=>'/beyond-tv/embed-player.php?slug=beyond-comedy','icon'=>'laugh','now'=>'Loading the live program...','next'=>'Live schedule connecting'],
-    'beyond-family' => ['theme'=>'family','endpoint'=>'/beyond-tv/api/channel-stream.php?slug=beyond-family','embed'=>'/beyond-tv/embed-player.php?slug=beyond-family','icon'=>'sparkles','now'=>'Loading the live program...','next'=>'Live schedule connecting'],
-    'bubble-guppies' => ['theme'=>'preschool','endpoint'=>'/beyond-tv/api/bluey-live.php','icon'=>'paw-print','now'=>'Loading the preschool schedule...','next'=>'Next preschool program loading'],
-    'preschool-francais' => ['theme'=>'preschool-fr','endpoint'=>'/beyond-tv/api/channel-stream.php?slug=preschool-francais','embed'=>'/beyond-tv/embed-player.php?slug=preschool-francais','icon'=>'languages','now'=>'Caillou en francais','next'=>'Histoires educatives en francais'],
-    'space-tv' => ['theme'=>'space','endpoint'=>'/beyond-tv/api/space-live.php','icon'=>'satellite','now'=>'NASA space programming','next'=>'See the daily schedule'],
-    'beyond-health' => ['theme'=>'health','endpoint'=>'/beyond-tv/api/schedule-live.php?slug=beyond-health','icon'=>'heart-pulse'],
-    'mrbeast-tv' => ['theme'=>'daily-breath','endpoint'=>'/beyond-tv/api/channel-stream.php?slug=mrbeast-tv','icon'=>'leaf'],
-    'daily-breath-torah' => ['theme'=>'daily-breath','endpoint'=>'/beyond-tv/api/channel-stream.php?slug=daily-breath-torah','icon'=>'book-open'],
-    'daily-breath-quran' => ['theme'=>'daily-breath','endpoint'=>'/beyond-tv/api/channel-stream.php?slug=daily-breath-quran','icon'=>'book-open'],
-    'redbull-tv' => ['theme'=>'tattoo','endpoint'=>'/beyond-tv/api/schedule-live.php?slug=redbull-tv','icon'=>'pen-tool'],
-    'beyond-mystery' => ['theme'=>'technology','endpoint'=>'/beyond-tv/api/schedule-live.php?slug=beyond-mystery','icon'=>'cpu'],
-    'beyond-french' => ['theme'=>'french','endpoint'=>'/beyond-tv/api/channel-stream.php?slug=beyond-french','icon'=>'languages','now'=>'Français du Jour · Daily French of the Day','next'=>'Pronunciation Lab & Francophone Culture'],
-    'global-news' => ['theme'=>'news','endpoint'=>'/beyond-tv/api/schedule-live.php?slug=global-news','embed'=>'/beyond-tv/embed-player.php?slug=global-news','icon'=>'newspaper','now'=>'Global National & Regional Broadcasts','next'=>'Global News Morning · Live & Rotating Coverage'],
-];
-$homeChannelIcons = [
-    'newspaper' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>',
-    'moon-star' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>',
-    'tv' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>',
-    'zap' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>',
-    'clapperboard' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
-    'laugh' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M18 13a6 6 0 0 1-6 5 6 6 0 0 1-6-5h12Z"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>',
-    'sparkles' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>',
-    'paw-print' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>',
-    'languages' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>',
-    'satellite' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/><path d="m16 8 3-3"/><path d="M9 21a6 6 0 0 0-6-6"/></svg>',
-    'heart-pulse' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>',
-    'leaf' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
-    'book-open' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>',
-    'pen-tool' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg>',
-    'cpu' => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>',
-];
-
-?>
-
-<section class="home-live-stage" data-channel-theme="after-dark" data-sync-owner="page" data-tv-version="<?=htmlspecialchars($homeTvVersion)?>" data-tv-build="<?=$homeTvBuild?>" aria-labelledby="homeLiveHeading">
-  <div class="home-live-stage__background" aria-hidden="true"></div>
-  <div class="home-live-stage__inner">
-    <header class="home-live-stage__top">
-      <div>
-        <span class="home-live-kicker" id="homeLiveKicker"><i></i> Beyond TV <?=htmlspecialchars($homeTvVersion)?> Demo · Channel 1 live</span>
-        <h2 id="homeLiveHeading">Beyond After Dark is playing now.</h2>
-        <p id="homeLiveDescription"><strong>🌙 Connecting to the live program…</strong> · Synchronized premium channel preview · Vancouver time</p>
-      </div>
-      <div class="home-live-actions">
-        <a class="home-live-button secondary" href="/beyond-tv/#guide">TV Guide</a>
-        <a class="home-live-button" href="/beyond-tv/channel.php?slug=beyond-after-dark" id="homeLiveOpen">Watch full channel →</a>
-      </div>
-    </header>
-
-    <div class="home-live-player">
-      <iframe id="homeBeyondTvPlayer" src="/beyond-tv/embed-player.php?slug=beyond-after-dark" title="Beyond After Dark live on Beyond TV" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
-      <img id="homeBeyondTvImage" style="display:none;width:100%;height:100%;object-fit:cover;" alt="Daily Breath TV artwork">
-      <div id="homeBeyondTvFallbackSlate" class="home-fallback-slate" hidden aria-live="polite">
-        <div class="fallback-slate-card">
-          <span class="fallback-badge" id="fallbackBadge">Verse of the Day</span>
-          <h3 class="fallback-reference" id="fallbackReference">Proverbs 18:10</h3>
-          <blockquote class="fallback-verse" id="fallbackVerse">“The LORD’s name is a strong tower: the righteous run to him, and are safe.”</blockquote>
-          <div class="fallback-divider" aria-hidden="true"></div>
-          <h4 class="fallback-devotional-title" id="fallbackDevotionalTitle">A Strong Tower</h4>
-          <p class="fallback-devotional-text" id="fallbackDevotionalText">A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty.</p>
-          <div class="fallback-source" id="fallbackSource">Daily Breath TV · Original broadcast fallback</div>
-        </div>
-      </div>
-      <video id="homeBeyondTvVideo" controls autoplay muted playsinline preload="metadata" hidden></video>
-      <div id="homeLivePlayerStatus" role="status" hidden style="position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#090b16;color:#fff;font-weight:700">Connecting to the live program…</div>
-    </div>
-
-    <div class="home-live-meta">
-      <div><span class="live-dot"></span><b id="homeLiveChannelName">Beyond After Dark</b><span id="homeLiveNow">Loading live schedule…</span></div>
-      <span class="home-live-clock">Live schedule · America/Vancouver</span>
-    </div>
-
-    <div class="home-live-switch" role="group" aria-label="Choose a Beyond TV channel">
-      <?php foreach ($homeLiveChannels as $homeLiveIndex => $homeLiveChannel):
-        $homeLiveSlug = (string)($homeLiveChannel['slug'] ?? '');
-        $homeLiveControl = $homeLiveControls[$homeLiveSlug] ?? [
-            'theme' => $homeLiveSlug,
-            'endpoint' => '/beyond-tv/api/schedule-live.php?slug=' . rawurlencode($homeLiveSlug),
-            // Replace the current player even when a newly listed channel has
-            // no active source yet; never leave the previous channel playing.
-            'embed' => '/beyond-tv/embed-player.php?slug=' . rawurlencode($homeLiveSlug),
-            'icon' => 'tv',
-        ];
-        $homeLiveLabel = (string)($homeLiveChannel['short_name'] ?? $homeLiveChannel['name'] ?? 'Channel');
-        $homeIconSlug = (string)($homeLiveControl['icon'] ?? 'tv');
-      ?>
-      <button type="button"<?=$homeLiveIndex === 0 ? ' class="active"' : ''?> data-home-channel="<?=htmlspecialchars((string)$homeLiveControl['theme'])?>" data-channel-slug="<?=htmlspecialchars($homeLiveSlug)?>" data-channel-number="<?=htmlspecialchars((string)($homeLiveChannel['display_number'] ?? ($homeLiveIndex + 1)))?>" data-channel-name="<?=htmlspecialchars((string)($homeLiveChannel['name'] ?? 'Beyond TV'))?>" data-endpoint="<?=htmlspecialchars((string)$homeLiveControl['endpoint'])?>"<?php if (!empty($homeLiveControl['embed'])): ?> data-embed="<?=htmlspecialchars((string)$homeLiveControl['embed'])?>"<?php endif; ?><?php if (!empty($homeLiveControl['sync'])): ?> data-sync-ms="<?=htmlspecialchars((string)$homeLiveControl['sync'])?>"<?php endif; ?> data-now="<?=htmlspecialchars((string)($homeLiveControl['now'] ?? $homeLiveChannel['now'] ?? 'Loading the live program...'))?>" data-next="<?=htmlspecialchars((string)($homeLiveControl['next'] ?? $homeLiveChannel['up_next'] ?? 'Live schedule connecting'))?>" data-icon-name="<?=htmlspecialchars($homeIconSlug)?>" data-open="/beyond-tv/channel.php?slug=<?=urlencode($homeLiveSlug)?>"><span class="home-live-switch__icon" aria-hidden="true"><?=$homeChannelIcons[$homeIconSlug] ?? '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2"/></svg>'?></span><span class="home-live-switch__number"><?=str_pad((string)($homeLiveChannel['display_number'] ?? ($homeLiveIndex + 1)), 2, '0', STR_PAD_LEFT)?></span><span class="home-live-switch__label"><?=htmlspecialchars($homeLiveLabel)?></span></button>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
 
 <section class="home-featured-carousel" id="homeFeaturedCarousel" aria-label="Featured Beyond Ecosystem Highlights">
   <div class="featured-carousel-viewport">
@@ -1750,39 +1628,20 @@ $homeChannelIcons = [
 </nav>
 
 <style>
-.home-live-stage{position:relative;isolation:isolate;width:min(1600px,calc(100vw - 24px));margin:4px auto 42px;overflow:hidden;border:1px solid rgba(151,112,255,.48);border-radius:32px;background:#080a18;box-shadow:0 30px 90px rgba(0,0,0,.48)}
-.home-live-stage__background{position:absolute;inset:-18px;z-index:-2;background-image:url('/beyond-tv/assets/img/channel-backgrounds-sprite.webp');background-repeat:no-repeat;background-size:400% 200%;background-position:var(--channel-bg,33.333% 0);filter:blur(9px) saturate(1.34) contrast(1.08) hue-rotate(var(--channel-hue,0deg));transform:scale(1.035);opacity:1;transition:background-position .35s ease,filter .35s ease}
-.home-live-stage:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(3,5,13,.12),rgba(3,5,13,.48) 82%,rgba(5,7,18,.72));pointer-events:none}
-.home-live-stage[data-channel-theme="after-dark"]{--channel-bg:0 0;--channel-hue:-18deg}.home-live-stage[data-channel-theme="cartoons"]{--channel-bg:33.333% 0;--channel-hue:0deg}.home-live-stage[data-channel-theme="anime"]{--channel-bg:100% 0;--channel-hue:22deg}.home-live-stage[data-channel-theme="classic"]{--channel-bg:0 0}.home-live-stage[data-channel-theme="preschool"]{--channel-bg:66.666% 0}.home-live-stage[data-channel-theme="preschool-fr"]{--channel-bg:66.666% 100%}.home-live-stage[data-channel-theme="space"]{--channel-bg:100% 0}.home-live-stage[data-channel-theme="ancient"]{--channel-bg:0 100%}.home-live-stage[data-channel-theme="cinema"]{--channel-bg:33.333% 100%}.home-live-stage[data-channel-theme="french"]{--channel-bg:66.666% 100%}.home-live-stage[data-channel-theme="health"]{--channel-bg:100% 100%}.home-live-stage[data-channel-theme="comedy"]{--channel-bg:33.333% 100%}.home-live-stage[data-channel-theme="family"]{--channel-bg:66.666% 0}.home-live-stage[data-channel-theme="trailers"]{--channel-bg:33.333% 100%;--channel-hue:32deg}.home-live-stage[data-channel-theme="sports"]{--channel-bg:100% 0;--channel-hue:160deg}.home-live-stage[data-channel-theme="mystery"]{--channel-bg:0 100%;--channel-hue:-40deg}
-.home-live-stage__inner{padding:clamp(18px,3vw,42px)}.home-live-stage__top{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:20px}.home-live-stage h2{margin:5px 0 0;font-size:clamp(34px,5vw,68px);line-height:.96;letter-spacing:-.055em}.home-live-stage__top p{max-width:850px;margin:12px 0 0;color:#d0d4e2;line-height:1.55}.home-live-description__icon{display:inline-grid;width:24px;height:24px;margin-right:7px;place-items:center;vertical-align:-7px;color:var(--channel-accent,#c6baff)}.home-live-description__icon svg{width:21px;height:21px}.home-live-kicker{display:inline-flex;align-items:center;gap:9px;color:#c6baff;font-size:11px;font-weight:950;letter-spacing:.14em;text-transform:uppercase}.home-live-kicker i,.live-dot{width:9px;height:9px;border-radius:50%;background:#ff365f;box-shadow:0 0 0 5px rgba(255,54,95,.16)}.home-live-actions{display:flex;gap:10px;flex:0 0 auto}.home-live-button{display:inline-flex;min-height:46px;align-items:center;justify-content:center;padding:0 17px;border-radius:12px;text-decoration:none;font-size:12px;font-weight:900;background:linear-gradient(100deg,#6857ff,#e946a0);box-shadow:0 12px 30px rgba(95,73,255,.28)}.home-live-button.secondary{border:1px solid rgba(255,255,255,.24);background:rgba(6,8,18,.48);box-shadow:none}.home-live-player{width:100%;aspect-ratio:16/8.4;min-height:540px;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:25px;background:#000;box-shadow:0 25px 70px rgba(0,0,0,.58)}.home-live-player iframe{display:block;width:100%;height:100%;border:0}.home-live-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 3px 13px}.home-live-meta>div{display:flex;align-items:center;gap:11px;flex-wrap:wrap}.home-live-meta span{color:#c3c8d8}.home-live-clock{font-size:11px}.home-live-switch{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px}.home-live-switch button{--channel-accent:#a994ff;position:relative;min-width:0;min-height:90px;overflow:hidden;padding:12px 8px 10px;border:1px solid rgba(255,255,255,.15);border-radius:16px;color:#fff;background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(4,7,17,.7) 62%);font:800 11px/1.15 inherit;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.08),0 10px 25px rgba(0,0,0,.18);transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease}.home-live-switch button:before{content:"";position:absolute;inset:auto -30% -65% 10%;height:90%;border-radius:50%;background:var(--channel-accent);filter:blur(22px);opacity:.11;pointer-events:none}.home-live-switch button[data-home-channel="after-dark"]{--channel-accent:#b59cff}.home-live-switch button[data-home-channel="cartoons"]{--channel-accent:#57d8ff}.home-live-switch button[data-home-channel="anime"]{--channel-accent:#ffd45c}.home-live-switch button[data-home-channel="cinema"]{--channel-accent:#ff628f}.home-live-switch button[data-home-channel="classic"]{--channel-accent:#f0b66e}.home-live-switch button[data-home-channel="preschool"]{--channel-accent:#74e79b}.home-live-switch button[data-home-channel="preschool-fr"]{--channel-accent:#719cff}.home-live-switch button[data-home-channel="space"]{--channel-accent:#7fe6ff}.home-live-switch button[data-home-channel="ancient"]{--channel-accent:#d9ad63}.home-live-switch button[data-home-channel="comedy"]{--channel-accent:#ffca57}.home-live-switch button[data-home-channel="family"]{--channel-accent:#ff89cc}.home-live-switch button[data-home-channel="french"]{--channel-accent:#7ca7ff}.home-live-switch button[data-home-channel="health"]{--channel-accent:#7df0b0}.home-live-switch button[data-home-channel="trailers"]{--channel-accent:#ff9a57}.home-live-switch button[data-home-channel="sports"]{--channel-accent:#54d4ff}.home-live-switch button[data-home-channel="mystery"]{--channel-accent:#d0a6ff}.home-live-switch__icon{position:relative;display:grid;width:40px;height:40px;margin:0 auto 8px;place-items:center;border:1px solid color-mix(in srgb,var(--channel-accent) 48%,transparent);border-radius:13px;color:var(--channel-accent);background:color-mix(in srgb,var(--channel-accent) 12%,rgba(255,255,255,.025));box-shadow:inset 0 1px rgba(255,255,255,.1),0 7px 18px color-mix(in srgb,var(--channel-accent) 13%,transparent)}.home-live-switch__icon svg{width:21px;height:21px;stroke-width:2}.home-live-switch__number{position:absolute;right:8px;top:7px;color:rgba(255,255,255,.36);font:750 8px/1 "Space Grotesk",Inter,sans-serif;letter-spacing:.1em}.home-live-switch__label{position:relative;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}.home-live-switch button:hover,.home-live-switch button:focus-visible{transform:translateY(-3px);border-color:color-mix(in srgb,var(--channel-accent) 68%,transparent);background:linear-gradient(155deg,color-mix(in srgb,var(--channel-accent) 13%,rgba(255,255,255,.06)),rgba(5,7,17,.78));box-shadow:0 15px 30px rgba(0,0,0,.25)}.home-live-switch button:focus-visible{outline:2px solid #fff;outline-offset:2px}.home-live-switch button.active{border-color:var(--channel-accent);background:linear-gradient(150deg,color-mix(in srgb,var(--channel-accent) 28%,#17162c),rgba(17,14,38,.94));box-shadow:0 12px 30px color-mix(in srgb,var(--channel-accent) 25%,transparent),inset 0 1px rgba(255,255,255,.15)}.home-live-switch button.active .home-live-switch__icon{color:#090b16;background:var(--channel-accent);border-color:var(--channel-accent);box-shadow:0 8px 24px color-mix(in srgb,var(--channel-accent) 36%,transparent)}
+.home-page .hero{min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px);align-items:center}
+@media(min-width:851px){.home-page .hero{min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px);padding:36px 0 48px}}
+@media(max-width:850px){.home-page .hero{min-height:calc(100vh - 140px);min-height:calc(100dvh - 140px);justify-content:center}}
+@media(max-width:560px){.home-page .hero{min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px);justify-content:center}}
 .home-shortcuts{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:45px}.home-shortcuts a{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;flex:1 1 230px;min-width:0;padding:18px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(10,14,29,.72);text-decoration:none}.home-shortcuts span{grid-row:1/3;font-size:29px}.home-shortcuts strong{font-size:15px}.home-shortcuts small{margin-top:3px;color:#aeb5c9}
-@media(max-width:1100px){.home-live-player{min-height:0;aspect-ratio:16/9}.home-live-switch{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:800px){.home-live-stage{width:calc(100vw - 12px);border-radius:23px;margin-bottom:32px}.home-live-stage__inner{padding:14px}.home-live-stage__top{align-items:flex-start;flex-direction:column;margin-bottom:14px}.home-live-actions{width:100%}.home-live-button{flex:1}.home-live-player{aspect-ratio:16/9;border-radius:16px}.home-live-meta{align-items:flex-start;flex-direction:column}.home-live-switch{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 1px 8px}.home-live-switch button{min-width:102px;scroll-snap-align:start}.home-shortcuts a{flex-basis:calc(50% - 6px)}}
+@media(max-width:800px){.home-shortcuts a{flex-basis:calc(50% - 6px)}}
 @media(max-width:520px){.home-shortcuts a{flex-basis:100%}}
-@media(max-width:480px){.home-live-stage h2{font-size:34px}.home-live-stage__top p{font-size:13px}.home-live-actions{display:grid;grid-template-columns:1fr 1fr}.home-live-button{padding:0 10px}.home-live-player{aspect-ratio:16/10}.home-live-clock{display:none}}
-html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .home-shortcuts a{background:rgba(255,255,255,.82);border-color:rgba(26,31,54,.14)}html[data-theme="light"] .home-shortcuts small{color:#5e667a}
-.home-live-player video{display:block;width:100%;height:100%;border:0;background:#000}.home-live-player iframe[hidden],.home-live-player video[hidden]{display:none}
-.home-live-player{position:relative}
-#homeLivePlayerStatus[hidden]{display:none!important}
-.home-fallback-slate{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(12px,2.5vw,32px);z-index:3;pointer-events:none;box-sizing:border-box}
-.home-fallback-slate[hidden]{display:none!important}
-.fallback-slate-card{max-width:min(680px,86%);width:100%;background:rgba(7,24,16,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(226,188,99,.4);border-radius:18px;padding:clamp(14px,2.5vw,28px) clamp(16px,3.2vw,36px);text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.65),inset 0 0 20px rgba(226,188,99,.08);color:#fffdf7;pointer-events:auto;animation:fallbackSlateFadeIn .4s ease-out}
-[data-channel-tradition="torah"] .fallback-slate-card{background:rgba(10,24,50,.84);border-color:rgba(217,180,90,.45)}
-[data-channel-tradition="quran"] .fallback-slate-card{background:rgba(12,55,46,.84);border-color:rgba(218,179,90,.45)}
-[data-channel-tradition="french"] .fallback-slate-card{background:rgba(6,22,51,.9);border-color:rgba(79,142,247,.55);box-shadow:0 20px 50px rgba(0,0,0,.75),inset 0 0 30px rgba(35,115,255,.14)}
-[data-channel-tradition="french"] .fallback-badge{background:rgba(23,104,255,.24);border-color:rgba(79,142,247,.6);color:#92beff}
-[data-channel-tradition="french"] .fallback-reference{color:#ffffff}
-[data-channel-tradition="french"] .fallback-verse{color:#92beff}
-[data-channel-tradition="french"] .fallback-devotional-title{color:#ffcf40}
-[data-channel-tradition="french"] .fallback-source{color:rgba(146,190,255,.8)}
-@keyframes fallbackSlateFadeIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-.fallback-badge{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(226,188,99,.18);border:1px solid rgba(226,188,99,.45);color:#f5d77f;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
-.fallback-reference{margin:0 0 8px 0;font-family:Georgia,serif;font-size:clamp(17px,2.1vw,24px);font-weight:700;color:#f5d77f;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.9)}
-.fallback-verse{margin:0 0 10px 0;padding:0;border:none;font-family:Georgia,serif;font-size:clamp(13.5px,1.6vw,18px);font-style:italic;line-height:1.48;color:#fffdf7;text-shadow:0 2px 8px rgba(0,0,0,.95)}
-.fallback-divider{width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(226,188,99,.65),transparent);margin:8px auto}
-.fallback-devotional-title{margin:0 0 5px 0;font-size:clamp(13px,1.3vw,15.5px);font-weight:700;color:#f5d77f;letter-spacing:.03em}
-.fallback-devotional-text{margin:0 0 8px 0;font-size:clamp(11px,1.1vw,13px);line-height:1.48;color:#dde4d7;text-shadow:0 1px 6px rgba(0,0,0,.85);max-height:85px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.fallback-source{font-size:10px;color:rgba(245,215,127,.75);letter-spacing:.08em;text-transform:uppercase}
+html[data-theme="light"] .home-shortcuts a{background:rgba(255,255,255,.82);border-color:rgba(26,31,54,.14)}html[data-theme="light"] .home-shortcuts small{color:#5e667a}
+.site-footer-band{width:100%;margin-top:48px;background:#000 !important;color:#a6adc2 !important;border-top:1px solid rgba(255,255,255,.12)}
+.site-footer-band .footer{margin-top:0 !important;padding:48px 0 56px !important;border-top:0 !important;background:transparent !important;color:#a6adc2 !important}
+.site-footer-band .footer h4{color:#fff !important}
+.site-footer-band .footer .brand{color:#fff !important}
+.site-footer-band .footer a{color:#cbd2e6 !important;transition:color .18s ease}
+.site-footer-band .footer a:hover{color:#fff !important}
 </style>
 
 <script>
@@ -1914,232 +1773,6 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
 
 <script>
 (function(){
- const frame=document.getElementById('homeBeyondTvPlayer');
- const video=document.getElementById('homeBeyondTvVideo');
- const stage=document.querySelector('.home-live-stage');
- if(!frame||!video||!stage)return;
- const buttons=[...stage.querySelectorAll('[data-home-channel]')];
- const name=document.getElementById('homeLiveChannelName');
- const now=document.getElementById('homeLiveNow');
- const open=document.getElementById('homeLiveOpen');
- const kicker=document.getElementById('homeLiveKicker');
- const heading=document.getElementById('homeLiveHeading');
- const description=document.getElementById('homeLiveDescription');
- const clock=stage.querySelector('.home-live-clock');
- const playerStatus=document.getElementById('homeLivePlayerStatus');
- const sound=null;
-   const tvVersion=stage.dataset.tvVersion||'1.1.1';
- const EPISODE_SYNC_MS=30*60*1000;
- const LONG_FORM_SYNC_MS=2*60*60*1000;
- const longFormChannels=new Set(['space','ancient','cinema','health','comedy','family']);
- let syncTimer=0;
- let nextSyncAt=0;
- let soundOn=false;
- function setSound(enabled){
-   soundOn=enabled;
-   video.muted=!enabled;
-   if(enabled){video.volume=1;video.play().catch(()=>{});}
-   frame.contentWindow?.postMessage({type:'beyond-tv:sound',enabled},window.location.origin);
-   if(sound){sound.setAttribute('aria-pressed',String(enabled));sound.innerHTML=enabled?'<span aria-hidden="true">🔊</span> Sound on':'<span aria-hidden="true">🔇</span> Sound off';}
- }
- const clean=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
- function syncInterval(button){
-   const explicit=Number(button?.dataset.syncMs||0);
-   if(Number.isFinite(explicit)&&explicit>=60000)return explicit;
-   return longFormChannels.has(button?.dataset.homeChannel||'')?LONG_FORM_SYNC_MS:EPISODE_SYNC_MS;
- }
- function updateClock(button){
-   if(!clock)return;
-   clock.textContent=(syncInterval(button)===LONG_FORM_SYNC_MS?'Long-form sync · every 2 hours':'Episode sync · every 30 minutes')+' · America/Vancouver';
- }
- function render(button,state={}){
-   stage.dataset.channelTheme=button.dataset.homeChannel||'cartoons';
-   const channelName=button.dataset.channelName||'Beyond TV';
-   const channelNumber=button.dataset.channelNumber||'';
-    const channelState=state.channel||{};
-    const current=state.current||state.playing||{};
-    const next=state.next||{};
-    const source=Array.isArray(state.sources)?state.sources[0]:null;
-    const block=current.title||state.episode_title||channelState.programme||state.programme||button.dataset.now||'Live now';
-    const lineup=current.lineup||state.episode_title||'';
-    const upNext=next.title||channelState.up_next||state.up_next||button.dataset.next||'';
-    const iconName=button.dataset.iconName||'tv';
-    const sourceType=String(source?.type||'').toLowerCase();
-    let embed=sourceType==='youtube'?source.url:(state.player_url||state.embed_url||button.dataset.embed||'');
-    if(sourceType==='youtube'&&embed){
-      const scheduledUrl=new URL(embed,window.location.href);
-      const offset=Math.max(0,Math.floor(Number(state.start_offset||0)));
-      if(offset)scheduledUrl.searchParams.set('start',String(offset));
-      embed=scheduledUrl.href;
-    }
-    const playerOwnsEmbed=Boolean(button.dataset.embed);
-    const directVideo=!playerOwnsEmbed&&source&&sourceType!=='youtube'?source.url:'';
-    const imageEl=document.getElementById('homeBeyondTvImage');
-    const fallbackSlate=document.getElementById('homeBeyondTvFallbackSlate');
-    const isImageSource=source&&(/\.(png|jpe?g|webp)$/i.test(source.url||'')||source.type==='image'||source.is_fallback);
-
-    if(isImageSource){
-      frame.hidden=true;
-      if(imageEl){imageEl.src=source.url;imageEl.style.display='block';}
-      if(playerStatus)playerStatus.hidden=true;
-      const audioUrl=source.audio_url||'/dailybreath/assets/audio/ambient-calm.mp3';
-      const nextAudio=new URL(audioUrl,window.location.href).href;
-      if(video.src!==nextAudio)video.src=nextAudio;
-      video.hidden=true;
-      video.play().catch(()=>{});
-
-      if(fallbackSlate){
-        const ref=source.verse_reference||current.verse_reference||'Proverbs 18:10';
-        const verse=source.verse_text||current.verse_text||'The LORD’s name is a strong tower: the righteous run to him, and are safe.';
-        const devTitle=source.devotional_title||current.devotional_title||'A Strong Tower';
-        const devText=source.devotional_text||current.devotional_text||'A tower does not make the storm imaginary. It offers shelter while the storm is real. Faith can be like that: not denial, but a trusted place to bring fear, grief, and uncertainty.';
-        const badge=source.badge_label||current.badge_label||(button.dataset.homeChannel==='french'?'Français du Jour · French of the Day':(button.dataset.homeChannel==='daily-breath'?'Sacred Verse of the Day':'Fallback Programming'));
-        const sourceLabel=source.creator||'Daily Breath TV · Original broadcast fallback';
-
-        const badgeEl=document.getElementById('fallbackBadge');
-        const refEl=document.getElementById('fallbackReference');
-        const verseEl=document.getElementById('fallbackVerse');
-        const devTitleEl=document.getElementById('fallbackDevotionalTitle');
-        const devTextEl=document.getElementById('fallbackDevotionalText');
-        const sourceEl=document.getElementById('fallbackSource');
-
-        if(badgeEl)badgeEl.textContent=badge;
-        if(refEl)refEl.textContent=ref;
-        if(verseEl)verseEl.textContent=verse.startsWith('“')?verse:`“${verse}”`;
-        if(devTitleEl)devTitleEl.textContent=devTitle;
-        if(devTextEl)devTextEl.textContent=devText;
-        if(sourceEl)sourceEl.textContent=sourceLabel;
-        stage.dataset.channelTradition=source.tradition||(button.dataset.homeChannel==='french'?'french':'bible');
-        fallbackSlate.hidden=false;
-      }
-    }else if(directVideo){
-      if(fallbackSlate)fallbackSlate.hidden=true;
-      if(imageEl)imageEl.style.display='none';
-      frame.hidden=true;
-      video.hidden=false;
-      if(playerStatus)playerStatus.hidden=true;
-      const nextSrc=new URL(directVideo,window.location.href).href;
-      if(video.src!==nextSrc){
-        video.src=nextSrc;
-        video.addEventListener('loadedmetadata',()=>{
-          const offset=Math.max(0,Number(state.start_offset||0));
-          if(offset&&Number.isFinite(video.duration)&&offset<video.duration)video.currentTime=offset;
-        },{once:true});
-      }
-      video.play().catch(()=>{});
-    }else if(embed){
-      if(fallbackSlate)fallbackSlate.hidden=true;
-      if(imageEl)imageEl.style.display='none';
-      video.pause();
-      video.hidden=true;
-      frame.hidden=false;
-      if(playerStatus)playerStatus.hidden=true;
-      const withApi=/youtube(?:-nocookie)?\.com/.test(embed)&&!embed.includes('enablejsapi=1')?embed+(embed.includes('?')?'&':'?')+'enablejsapi=1':embed;
-      const nextSrc=new URL(withApi,window.location.href).href;
-      if(frame.src!==nextSrc)frame.src=nextSrc;
-    }
-    if(source?.duration){
-      const remaining=Math.max(60,Number(source.duration)-Math.max(0,Number(state.start_offset||0)));
-      button.dataset.syncMs=String(remaining*1000);
-      button.dataset.adBreak='1';
-    }
-   const sourceKey=String(state.source_key||current.source_key||'');
-   if(sourceKey)button.dataset.streamKey=sourceKey;
-   const homeChannelIcons = <?=json_encode($homeChannelIcons, JSON_UNESCAPED_SLASHES)?>;
-   const descIcon = homeChannelIcons[iconName] || '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="15" x="2" y="7" rx="2"/></svg>';
-   name.textContent=channelName;
-   now.textContent=block;
-   kicker.innerHTML='<i></i> Beyond TV '+clean(tvVersion)+' Demo · Channel '+clean(channelNumber)+' live';
-   heading.textContent=channelName+' is playing now.';
-   description.innerHTML='<strong><span class="home-live-description__icon" aria-hidden="true">'+descIcon+'</span>'+clean(block)+'</strong>'+(lineup&&lineup!==block?' · '+clean(lineup):'')+(upNext?' · Up next: '+clean(upNext):'')+' · Vancouver time';
-   open.href=button.dataset.open||'/beyond-tv/';
- }
- function schedule(button){
-   if(syncTimer)window.clearTimeout(syncTimer);
-   const delay=syncInterval(button);
-   nextSyncAt=Date.now()+delay;
-   syncTimer=window.setTimeout(()=>{
-     const refresh=()=>{if(button.classList.contains('active'))tune(button)};
-     if(button.dataset.adBreak==='1'&&window.BeyondTVAds?.playBreak){
-       window.BeyondTVAds.playBreak({container:stage.querySelector('.home-live-player'),contentVideo:video,duration:300}).then(refresh);
-     }else refresh();
-   },delay);
-   updateClock(button);
- }
- async function tune(button,{refreshState=true}={}){
-   const previous=stage.querySelector('[data-home-channel].active');
-   if(previous!==button){
-     video.pause();
-     video.removeAttribute('src');
-     video.load();
-     video.hidden=true;
-     if(!button.dataset.embed){
-       frame.src='about:blank';
-       frame.hidden=true;
-     }
-     if(playerStatus){playerStatus.textContent='Connecting to the live program…';playerStatus.hidden=false;}
-   }
-   buttons.forEach(item=>{
-     const isActive=item===button;
-     item.classList.toggle('active',isActive);
-     item.setAttribute('aria-pressed',String(isActive));
-   });
-   render(button);
-   const playerOwnsSchedule=String(button.dataset.embed||'').startsWith('/beyond-tv/embed-player.php');
-   if(!refreshState||playerOwnsSchedule||!button.dataset.endpoint){schedule(button);return;}
-   const requestedEndpoint=button.dataset.endpoint;
-   try{
-     const response=await fetch(requestedEndpoint,{cache:'no-store'});
-     if(!response.ok)throw new Error('HTTP '+response.status);
-     const data=await response.json();
-     if(button.classList.contains('active')){
-       const playbackState={...(data.state||data)};
-       if(Array.isArray(data.sources))playbackState.sources=data.sources;
-       if(data.start_offset!==undefined)playbackState.start_offset=data.start_offset;
-       if(data.player_url)playbackState.player_url=data.player_url;
-       render(button,playbackState);
-     }
-   }catch(error){
-     console.warn('Beyond TV channel refresh unavailable',error);
-     if(button.classList.contains('active')&&frame.hidden&&video.hidden&&playerStatus){
-       playerStatus.textContent='Preview unavailable. Open the full channel to watch.';
-       playerStatus.hidden=false;
-     }
-   }
-   finally{if(button.classList.contains('active'))schedule(button);}
- }
- buttons.forEach(button=>button.addEventListener('click',()=>tune(button)));
- if(sound)sound.addEventListener('click',()=>setSound(!soundOn));
- video.addEventListener('ended',()=>{
-   const active=stage.querySelector('[data-home-channel].active');
-   if(!active)return;
-   if(syncTimer)window.clearTimeout(syncTimer);
-   const refresh=()=>{if(active.classList.contains('active'))tune(active)};
-   if(window.BeyondTVAds?.playBreak){
-     window.BeyondTVAds.playBreak({container:stage.querySelector('.home-live-player'),contentVideo:video,duration:300}).then(refresh);
-   }else refresh();
- });
- window.addEventListener('message',event=>{
-   if(event.origin!==window.location.origin||event.source!==frame.contentWindow)return;
-   if(event.data?.type!=='beyond-tv:state'||typeof event.data.slug!=='string')return;
-   const active=stage.querySelector('[data-home-channel].active');
-   if(active?.dataset.channelSlug===event.data.slug)render(active,event.data.state||{});
- });
- window.addEventListener('beyond-tv:change-channel',()=>{
-   const active=stage.querySelector('[data-home-channel].active');
-   const index=Math.max(0,buttons.indexOf(active));
-   const next=buttons[(index+1)%buttons.length];
-   if(next)tune(next);
- });
- const initial=stage.querySelector('[data-home-channel].active');
- if(initial)tune(initial,{refreshState:false});
- document.addEventListener('visibilitychange',()=>{
-   if(document.hidden||!nextSyncAt||Date.now()<nextSyncAt)return;
-   const active=stage.querySelector('[data-home-channel].active');
-   if(active)tune(active);
- });
-})();
-(function(){
  const listen=document.getElementById('homeFrenchListen');
  if(!listen)return;
  listen.addEventListener('click',()=>{
@@ -2196,14 +1829,15 @@ html[data-theme="light"] .home-live-stage{color:#fff}html[data-theme="light"] .h
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&drawer.classList.contains('is-open'))setOpen(false);});
 })();
 </script>
-<script src="/beyond-tv/assets/js/video-ads.js?v=1.1.1" defer></script>
 </main>
-<footer class="footer wrap">
+<footer class="site-footer-band">
+<div class="footer wrap">
     <div><a class="brand" href="./">BEYOND <span>IMAGINATION</span></a><p>Technology for the connected imagination ecosystem.</p><p class="copyright">© 2026 Beyond Imagination Technology.</p></div>
     <div><h4>DISCOVER</h4><a href="beyond-apps/">Beyond Apps</a><a href="release-notes.php">What’s New</a><a href="beyond-id/dashboard/wallet.php">Wallet</a><a href="academy/">Learn</a><a href="beyond-tv/">Beyond TV</a><a href="https://os.beyondimagination.co.technology/">BIT OS</a></div>
     <div><h4>COMPANY</h4><a href="about.php">About</a><a href="investors.php">Investors</a><a href="blog.php">Blog</a><a href="contact.php">Contact</a></div>
     <div><h4>SUPPORT</h4><a href="help-center.php">Help Center</a><a href="legal/privacy.php">Privacy Policy</a><a href="legal/terms.php">Terms of Service</a></div>
     <div><h4>FOLLOW US</h4><a href="https://x.com/beyondimaginationtech" target="_blank" rel="noopener noreferrer">X @beyondimaginationtech</a><a href="https://github.com/BeyondImaginationTechnology" target="_blank" rel="noopener noreferrer">GitHub Beyond Imagination Technology</a><a href="https://www.instagram.com/beyondimaginationtech/" target="_blank" rel="noopener noreferrer">Instagram @beyondimaginationtech</a><a href="https://www.snapchat.com/add/beyondapp" target="_blank" rel="noopener noreferrer">Snapchat @beyondapp</a><a href="https://www.youtube.com/@beyondimaginationtech" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:9px;margin:9px 0"><img src="/assets/img/beyond-imagination-youtube-profile.webp" alt="Beyond Imagination YouTube profile" width="30" height="30" loading="lazy" decoding="async" style="border-radius:50%;border:1px solid rgba(255,255,255,.24);box-shadow:0 5px 14px rgba(72,82,255,.22)"><span>YouTube @beyondimaginationtech</span></a></div>
+</div>
 </footer>
 <script>
 (function(){
