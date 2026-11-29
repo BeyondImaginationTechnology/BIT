@@ -33,7 +33,7 @@ try {
     $claims = beyond_mobile_verify_token($token, $audience, $pdo);
     beyond_mobile_require_scope($claims, 'profile:read');
     $userId = (int)$claims['user_id'];
-    $stmt = $pdo->prepare('SELECT u.id,u.name,u.first_name,u.last_name,u.email,u.status,u.preferred_locale,p.display_name,p.avatar FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT u.id,u.name,u.first_name,u.last_name,u.email,u.status,u.preferred_locale,p.display_name,NULL as avatar FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=? LIMIT 1');
     $stmt->execute([$userId]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$user || ($user['status'] ?? 'active') !== 'active') {

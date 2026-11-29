@@ -16,16 +16,33 @@ function beyond_private_root(): string
     if (is_string($configured) && $configured !== '') {
         return rtrim($configured, DIRECTORY_SEPARATOR);
     }
-    if (defined('BIT_ROOT')) {
-        $accountVar = dirname(BIT_ROOT) . DIRECTORY_SEPARATOR . 'var';
-        if (is_dir($accountVar)) {
-            return $accountVar;
+
+    $bitRoot = defined('BIT_ROOT') ? BIT_ROOT : dirname(__DIR__, 3);
+    $candidates = [
+        dirname($bitRoot) . DIRECTORY_SEPARATOR . 'var',
+        $bitRoot . DIRECTORY_SEPARATOR . 'beyondimagination.co.technology' . DIRECTORY_SEPARATOR . 'var',
+        dirname($bitRoot) . DIRECTORY_SEPARATOR . 'beyondimagination.co.technology' . DIRECTORY_SEPARATOR . 'var',
+        $bitRoot . DIRECTORY_SEPARATOR . 'var',
+        '/home/sites/42b/a/a9823859bb/beyondimagination.co.technology/var',
+        '/home/sites/42b/a/a9823859bb/var',
+    ];
+
+    foreach ($candidates as $candidate) {
+        if (is_dir($candidate) && (is_file($candidate . '/config/live.php') || is_file($candidate . '/db/beyond-os.sqlite'))) {
+            return $candidate;
         }
     }
+
+    foreach ($candidates as $candidate) {
+        if (is_dir($candidate)) {
+            return $candidate;
+        }
+    }
+
     if (defined('BIT_BACKEND') && is_dir(BIT_BACKEND)) {
         return BIT_BACKEND;
     }
-    return (defined('BIT_ROOT') ? BIT_ROOT : dirname(__DIR__, 3)) . DIRECTORY_SEPARATOR . 'backend';
+    return $bitRoot . DIRECTORY_SEPARATOR . 'backend';
 }
 
 /** Keep the private storage layout stable for the lifetime of each request. */

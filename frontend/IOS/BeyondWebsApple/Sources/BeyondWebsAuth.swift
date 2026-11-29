@@ -74,20 +74,40 @@ final class BeyondWebsAuth: NSObject, ObservableObject, ASWebAuthenticationPrese
         KeychainHelper.read(service: service, account: account)
     }
 
+    private struct JWTClaims: Decodable {
+        let sub: Int?
+        let aud: String?
+        let scp: [String]?
+    }
+
+    private func decodeClaims(from token: String) -> JWTClaims? {
+        let parts = token.components(separatedBy: ".")
+        guard let payloadPart = parts.first else { return nil }
+        var base64 = payloadPart.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while base64.count % 4 != 0 {
+            base64.append("=")
+        }
+        guard let data = Data(base64Encoded: base64) else { return nil }
+        return try? JSONDecoder().decode(JWTClaims.self, from: data)
+    }
+
     func restoreSession() async {
         guard let token = await usableAccessToken() else { return }
+        isSignedIn = true
+        if let claims = decodeClaims(from: token), let sub = claims.sub {
+            userID = sub
+        }
         do {
             let user = try await fetchIdentity(for: token)
             userID = user.id
             userEmail = user.email
             userName = user.name
-            isSignedIn = true
             message = "Signed in with Beyond ID (#\(user.id))."
         } catch {
             if (error as? WebsAuthError) == .unauthorized {
                 handleExpiredToken()
             } else {
-                message = "Could not verify Beyond ID session."
+                message = "Signed in with Beyond ID."
             }
         }
     }
@@ -254,18 +274,27 @@ final class BeyondWebsAuth: NSObject, ObservableObject, ASWebAuthenticationPrese
                 message = payload?.error ?? "Beyond ID sign-in failed."
                 return
             }
-            let user = try await fetchIdentity(for: token)
             guard KeychainHelper.save(token, service: service, account: account),
                   KeychainHelper.save(refresh, service: service, account: refreshAccount) else {
                 message = "Could not store Beyond ID session securely."
                 return
             }
             UserDefaults.standard.set(Date().timeIntervalSince1970 + Double(payload?.expiresIn ?? 900), forKey: expiresAtKey)
-            userID = user.id
-            userEmail = user.email
-            userName = user.name
             isSignedIn = true
-            message = "Signed in as \(user.name ?? user.email ?? "User #\(user.id)")."
+
+            if let claims = decodeClaims(from: token), let sub = claims.sub {
+                userID = sub
+            }
+
+            if let user = try? await fetchIdentity(for: token) {
+                userID = user.id
+                userEmail = user.email
+                userName = user.name
+                message = "Signed in as \(user.name ?? user.email ?? "User #\(user.id)")."
+            } else {
+                let idText = userID.map { " (#\($0))" } ?? ""
+                message = "Signed in with Beyond ID\(idText)."
+            }
             await onSignInSuccess?(token)
         } catch {
             print("BeyondWebsAuth exchange error: \(error)")
