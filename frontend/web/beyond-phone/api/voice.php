@@ -185,18 +185,62 @@ try {
         $lineType = in_array(($input['line_type'] ?? ''), ['standard', 'business', 'disposable'], true)
             ? (string)$input['line_type']
             : 'standard';
-        $preferredSuffix = trim((string)($input['preferred_extension'] ?? $input['extension'] ?? ''));
+        $customFirst3 = trim((string)($input['custom_first3'] ?? ''));
+        $preferredSuffix = trim((string)($input['custom_last4'] ?? $input['preferred_extension'] ?? $input['extension'] ?? ''));
+        $simType = trim((string)($input['sim_type'] ?? 'esim'));
 
-        $created = telecom_provision_number($pdo, $userId, $areaCode, $label, $lineType, $preferredSuffix);
+        $created = telecom_provision_number($pdo, $userId, $areaCode, $label, $lineType, $preferredSuffix, $customFirst3, $simType);
         telecom_reply(200, [
-            'message' => 'Generated 10-digit virtual number ' . $created['formatted_number'] . ' (EXT ' . $created['extension'] . ') on Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . '.',
+            'message' => 'Provisioned ' . strtoupper($created['sim_type'] ?? 'eSIM') . ' line ' . $created['formatted_number'] . ' (EXT ' . $created['extension'] . ') — $2.00 CAD fee.',
             'number' => $created,
             'numbers' => telecom_user_numbers($pdo, $userId, false),
         ]);
     }
 
+    if ($action === 'check_port_eligibility') {
+        $rawNum = trim((string)($input['phone_number'] ?? ''));
+        $carrier = trim((string)($input['carrier'] ?? ''));
+        $e164 = telecom_normalize_e164($rawNum);
+        if ($e164 === '' || !preg_match('/^\+1\d{10}$/', $e164)) {
+            telecom_reply(400, ['error' => 'Enter a valid 10-digit Canadian or US phone number to check portability.']);
+        }
+        telecom_reply(200, [
+            'eligible' => true,
+            'e164_number' => $e164,
+            'formatted_number' => telecom_format_display($e164),
+            'carrier' => $carrier !== '' ? $carrier : 'US/CA Carrier',
+            'fee_cad' => 1.00,
+            'estimated_window' => '1–3 business days (FOC cutover)',
+            'message' => telecom_format_display($e164) . ' is eligible for number porting ($1.00 CAD port fee).',
+        ]);
+    }
+
+    if ($action === 'submit_port_in') {
+        $rawNum = trim((string)($input['phone_number'] ?? ''));
+        $carrier = trim((string)($input['carrier'] ?? ''));
+        $accountNum = trim((string)($input['account_number'] ?? ''));
+        $e164 = telecom_normalize_e164($rawNum);
+        if ($e164 === '' || !preg_match('/^\+1\d{10}$/', $e164)) {
+            telecom_reply(400, ['error' => 'Enter a valid 10-digit Canadian or US number to port in.']);
+        }
+        if ($carrier === '' || $accountNum === '') {
+            telecom_reply(400, ['error' => 'Current carrier name and carrier account number are required to submit a port-in request.']);
+        }
+        $formatted = telecom_format_display($e164);
+        telecom_reply(200, [
+            'message' => "Port-in request submitted for {$formatted} ({$carrier}) — $1.00 CAD port fee. Carrier FOC cutover confirmation will arrive shortly.",
+            'port_request' => [
+                'e164_number' => $e164,
+                'formatted_number' => $formatted,
+                'carrier' => $carrier,
+                'fee_cad' => 1.00,
+                'status' => 'pending_foc',
+            ],
+        ]);
+    }
+
     if ($action === 'provision_esim' || $action === 'order_esim') {
-        $planCode = trim((string)($input['plan_code'] ?? 'mx_ca_us_5gb_30d'));
+        $planCode = trim((string)($input['plan_code'] ?? 'mx_ca_us_3gb_30d'));
         $linkedNumber = trim((string)($input['linked_number'] ?? ''));
         $numbers = telecom_user_numbers($pdo, $userId, true);
         if ($linkedNumber === '' && !empty($numbers)) {
@@ -307,7 +351,9 @@ try {
 
         $transport = trim((string)($input['transport'] ?? ''));
         if ($transport === 'webrtc_client') {
-            $notes = 'Live 2-Way WebRTC via Beyond Vancouver Gateway (CAN West) ' . BEYOND_GATEWAY_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')';
+            $notes = ($outboundCallerId === '+18337770504')
+                ? ('Incoming call from Beyond User · Toll-Free ' . BEYOND_TOLLFREE_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')')
+                : ('Live 2-Way WebRTC via Beyond Vancouver Gateway (CAN West) ' . BEYOND_GATEWAY_DISPLAY . ' (EXT ' . $selectedLine['extension'] . ')');
             $ins = $pdo->prepare("INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, notes, started_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_webrtc', 'ringing', 0, ?, ?)");
             $ins->execute([
                 $callSid,

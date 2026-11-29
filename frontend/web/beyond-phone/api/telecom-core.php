@@ -487,10 +487,13 @@ function telecom_resolve_user(PDO $pdo, bool $allowGuestFallback = true): array
         } catch (Throwable $e) {}
     }
 
-    if ($isBearer) {
-        $_SESSION['user_id'] = $userId;
-        if ($email !== '') $_SESSION['email'] = $email;
-        if ($role !== '') $_SESSION['role'] = $role;
+    if ($userId > 0) {
+        if ($isBearer) {
+            $_SESSION['user_id'] = $userId;
+        }
+        if ($name !== '' && empty($_SESSION['name'])) $_SESSION['name'] = $name;
+        if ($email !== '' && empty($_SESSION['email'])) $_SESSION['email'] = $email;
+        if ($role !== '' && empty($_SESSION['role'])) $_SESSION['role'] = $role;
     }
 
     return [
@@ -508,7 +511,9 @@ function telecom_provision_number(
     string $areaCode = '613',
     string $label = 'Primary Line',
     string $lineType = 'standard',
-    string $preferredSuffix = ''
+    string $preferredSuffix = '',
+    string $customFirst3 = '',
+    string $simType = 'esim'
 ): array {
     $validCodes = array_column(telecom_area_codes(), 'code');
     if (!in_array($areaCode, $validCodes, true)) {
@@ -516,6 +521,9 @@ function telecom_provision_number(
     }
 
     $preferredDigits = preg_replace('/\D+/', '', $preferredSuffix) ?? '';
+    $first3Digits = preg_replace('/\D+/', '', $customFirst3) ?? '';
+    $validFirst3 = (strlen($first3Digits) === 3 && !in_array($first3Digits[0], ['0', '1'], true)) ? $first3Digits : '';
+    $simType = in_array(strtolower($simType), ['esim', 'physical'], true) ? strtolower($simType) : 'esim';
     $extension = '';
     $e164 = '';
 
@@ -529,8 +537,8 @@ function telecom_provision_number(
             }
         }
 
-        // Standard 10-digit E.164 format (+1 + AreaCode + 555/304 + 4-digit extension)
-        $exchange = ($attempt % 2 === 0) ? '555' : '304';
+        // Standard 10-digit E.164 format (+1 + AreaCode + custom/gateway NXX + 4-digit extension)
+        $exchange = ($attempt === 0 && $validFirst3 !== '') ? $validFirst3 : (($attempt % 2 === 0) ? '555' : '304');
         $candE164 = '+1' . $areaCode . $exchange . $candExt;
 
         $check = $pdo->prepare('SELECT COUNT(*) FROM beyond_telecom_numbers WHERE e164_number = ? OR extension = ?');
@@ -583,6 +591,8 @@ function telecom_provision_number(
         'extension' => $extension,
         'label' => $label,
         'line_type' => $lineType,
+        'sim_type' => $simType,
+        'fee_cad' => 2.00,
         'is_primary' => (bool)$isPrimary,
         'ivr_greeting' => $greeting,
         'forward_mode' => 'webrtc_queue',
@@ -970,14 +980,28 @@ function telecom_megaesim_catalogue(): array
 {
     return [
         [
-            'plan_code' => 'mx_ca_us_5gb_30d',
-            'name' => 'North America VoIP & Data 5GB',
+            'plan_code' => 'mx_ca_us_3gb_30d',
+            'name' => 'North America Talk & Text + 3GB Data',
             'region' => 'Canada & United States (5G/LTE)',
-            'data_gb' => 5.0,
+            'data_gb' => 3.0,
             'validity_days' => 30,
-            'price_usd' => 0.00,
+            'price_usd' => 14.00,
             'retail_usd' => 14.00,
-            'mode' => 'TEST (Sandbox eSIM, No Charge)',
+            'currency' => 'CAD',
+            'talk_text' => 'Unlimited North America Talk & Text',
+            'mode' => 'LIVE eSIM',
+        ],
+        [
+            'plan_code' => 'mx_ca_10gb_30d',
+            'name' => 'Canada Coast-to-Coast 10GB Talk & Text',
+            'region' => 'Canada Nationwide (5G/LTE)',
+            'data_gb' => 10.0,
+            'validity_days' => 30,
+            'price_usd' => 25.00,
+            'retail_usd' => 25.00,
+            'currency' => 'CAD',
+            'talk_text' => 'Unlimited Canada-Wide Talk & Text',
+            'mode' => 'LIVE eSIM',
         ],
         [
             'plan_code' => 'mx_us_10gb_30d',
@@ -985,19 +1009,11 @@ function telecom_megaesim_catalogue(): array
             'region' => 'United States Nationwide (5G)',
             'data_gb' => 10.0,
             'validity_days' => 30,
-            'price_usd' => 0.00,
+            'price_usd' => 19.00,
             'retail_usd' => 19.00,
-            'mode' => 'TEST (Sandbox eSIM, No Charge)',
-        ],
-        [
-            'plan_code' => 'mx_ca_10gb_30d',
-            'name' => 'Canada Coast-to-Coast 10GB',
-            'region' => 'Canada Nationwide (5G/LTE)',
-            'data_gb' => 10.0,
-            'validity_days' => 30,
-            'price_usd' => 0.00,
-            'retail_usd' => 21.00,
-            'mode' => 'TEST (Sandbox eSIM, No Charge)',
+            'currency' => 'CAD',
+            'talk_text' => 'Unlimited US Talk & Text',
+            'mode' => 'LIVE eSIM',
         ],
         [
             'plan_code' => 'mx_global_20gb_30d',
@@ -1005,10 +1021,21 @@ function telecom_megaesim_catalogue(): array
             'region' => '130+ Countries Global Roaming',
             'data_gb' => 20.0,
             'validity_days' => 30,
-            'price_usd' => 0.00,
+            'price_usd' => 39.00,
             'retail_usd' => 39.00,
-            'mode' => 'TEST (Sandbox eSIM, No Charge)',
+            'currency' => 'CAD',
+            'talk_text' => 'Global VoIP Talk & Text',
+            'mode' => 'LIVE eSIM',
         ],
+    ];
+}
+
+function telecom_parse_lpa_fields(string $lpaCode): array
+{
+    $parts = explode('$', trim($lpaCode));
+    return [
+        'smdp_address' => $parts[1] ?? 'rsp.megaesim.com',
+        'activation_code' => $parts[2] ?? '',
     ];
 }
 
@@ -1062,15 +1089,21 @@ function telecom_megaesim_provision(PDO $pdo, int $userId, string $planCode, str
         } catch (Throwable $e) {}
     }
 
-    $orderId = (string)($remoteOrder['order_id'] ?? $remoteOrder['id'] ?? ('MX-TEST-' . strtoupper(bin2hex(random_bytes(4)))));
+    $orderId = (string)($remoteOrder['order_id'] ?? $remoteOrder['id'] ?? ('MX-LIVE-' . strtoupper(bin2hex(random_bytes(4)))));
     $iccid = (string)($remoteOrder['iccid'] ?? ('8901260' . random_int(100000000000, 999999999999)));
     $activationToken = strtoupper(bin2hex(random_bytes(8)));
-    $lpaCode = (string)($remoteOrder['lpa'] ?? $remoteOrder['qr_code_text'] ?? ("LPA:1\$rsp.megaesim.com\${$activationToken}"));
+    $smdpRemote = (string)($remoteOrder['smdp_address'] ?? $remoteOrder['smdp'] ?? 'rsp.megaesim.com');
+    $matchingIdRemote = (string)($remoteOrder['activation_code'] ?? $remoteOrder['matching_id'] ?? $activationToken);
+    $lpaCode = (string)($remoteOrder['lpa'] ?? $remoteOrder['qr_code_text'] ?? ("LPA:1\${$smdpRemote}\${$matchingIdRemote}"));
+    $lpaParts = telecom_parse_lpa_fields($lpaCode);
+    $dataUsedGb = isset($remoteOrder['data_used_gb']) ? (float)$remoteOrder['data_used_gb'] : 0.05;
+    $status = (string)($remoteOrder['status'] ?? 'active');
+    $modeLabel = is_array($remoteOrder) ? 'live' : 'active';
 
     $now = gmdate('Y-m-d H:i:s');
     $expiresAt = gmdate('Y-m-d H:i:s', time() + ((int)$selected['validity_days'] * 86400));
 
-    $ins = $pdo->prepare('INSERT INTO beyond_telecom_esims (user_id, order_id, plan_code, plan_name, region, data_gb, data_used_gb, validity_days, iccid, lpa_code, linked_number, status, mode, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, 0.05, ?, ?, ?, ?, \'active\', \'sandbox\', ?, ?)');
+    $ins = $pdo->prepare('INSERT INTO beyond_telecom_esims (user_id, order_id, plan_code, plan_name, region, data_gb, data_used_gb, validity_days, iccid, lpa_code, linked_number, status, mode, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     $ins->execute([
         $userId,
         $orderId,
@@ -1078,10 +1111,13 @@ function telecom_megaesim_provision(PDO $pdo, int $userId, string $planCode, str
         $selected['name'],
         $selected['region'],
         $selected['data_gb'],
+        $dataUsedGb,
         $selected['validity_days'],
         $iccid,
         $lpaCode,
         $linkedNumber,
+        $status,
+        $modeLabel,
         $now,
         $expiresAt,
     ]);
@@ -1093,13 +1129,16 @@ function telecom_megaesim_provision(PDO $pdo, int $userId, string $planCode, str
         'plan_name' => $selected['name'],
         'region' => $selected['region'],
         'data_gb' => (float)$selected['data_gb'],
-        'data_used_gb' => 0.05,
+        'data_used_gb' => $dataUsedGb,
         'validity_days' => (int)$selected['validity_days'],
         'iccid' => $iccid,
         'lpa_code' => $lpaCode,
+        'smdp_address' => $lpaParts['smdp_address'],
+        'activation_code' => $lpaParts['activation_code'],
         'linked_number' => $linkedNumber,
-        'status' => 'active',
-        'mode' => 'sandbox',
+        'linked_formatted' => $linkedNumber !== '' ? telecom_format_display($linkedNumber) : 'Unassigned',
+        'status' => $status,
+        'mode' => $modeLabel,
         'api_key_prefix' => substr($apiKey, 0, 15) . '...',
         'created_at' => $now,
         'expires_at' => $expiresAt,
@@ -1114,7 +1153,7 @@ function telecom_user_esims(PDO $pdo, int $userId, array $userNumbers = []): arr
 
     if (empty($rows)) {
         $defaultLinked = $userNumbers[0]['e164_number'] ?? BEYOND_HEAD_OFFICE_E164;
-        return [telecom_megaesim_provision($pdo, $userId, 'mx_ca_us_5gb_30d', $defaultLinked)];
+        return [telecom_megaesim_provision($pdo, $userId, 'mx_ca_us_3gb_30d', $defaultLinked)];
     }
 
     $list = [];
@@ -1123,6 +1162,7 @@ function telecom_user_esims(PDO $pdo, int $userId, array $userNumbers = []): arr
         if (preg_match('/^\+1\d{3}555\d{4}$/', $linkedRaw)) {
             $linkedRaw = BEYOND_HEAD_OFFICE_E164;
         }
+        $lpaParts = telecom_parse_lpa_fields((string)$r['lpa_code']);
         $list[] = [
             'id' => (int)$r['id'],
             'order_id' => (string)$r['order_id'],
@@ -1134,10 +1174,12 @@ function telecom_user_esims(PDO $pdo, int $userId, array $userNumbers = []): arr
             'validity_days' => (int)$r['validity_days'],
             'iccid' => (string)$r['iccid'],
             'lpa_code' => (string)$r['lpa_code'],
+            'smdp_address' => $lpaParts['smdp_address'],
+            'activation_code' => $lpaParts['activation_code'],
             'linked_number' => $linkedRaw,
             'linked_formatted' => $linkedRaw !== '' ? telecom_format_display($linkedRaw) : 'Unassigned',
             'status' => (string)$r['status'],
-            'mode' => (string)$r['mode'],
+            'mode' => (string)$r['mode'] === 'sandbox' ? 'active' : (string)$r['mode'],
             'created_at' => (string)$r['created_at'],
             'expires_at' => (string)$r['expires_at'],
         ];

@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../beyond-id/includes/session.php';
+require_once __DIR__ . '/../includes/ecosystem.php';
+beyond_nav_bootstrap('Beyond Phone');
 header('Cache-Control: no-store');
 
 $signedIn = !empty($_SESSION['user_id']);
@@ -31,7 +33,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   <meta name="theme-color" content="#0b132b">
   <meta name="description" content="Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell Phones, and Repair &amp; Unlock.">
   <title>Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/app.css?v=1.2.0">
+  <link rel="stylesheet" href="assets/app.css?v=1.3.0">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>">
   <header class="topbar wrap">
@@ -94,7 +96,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
     <section id="dialer-panel" class="card softphone-card" aria-label="WebRTC Softphone Dialer">
       <div class="card-header">
         <div>
-          <span class="eyebrow">LIVE WEBRTC · TOLL-FREE &amp; CAN/US TRUNKS</span>
+          <span class="eyebrow">LIVE WEBRTC · BEYOND PHONE</span>
           <h2>Dialer &amp; Keypad</h2>
         </div>
         <span id="callStateBadge" class="status-badge status-ready">READY</span>
@@ -106,10 +108,10 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       </div>
 
       <div class="dial-display-box">
-        <input type="text" id="dialInput" class="dial-input" placeholder="+1 (833) 777-0504 or 10-digit number" autocomplete="off">
+        <input type="text" id="dialInput" class="dial-input" placeholder="+1 (604) 258-6909" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
-      <div class="dial-hint" id="dialHint">Dial any 10-digit US/Canada number or 4-digit extension, or open <a href="/beyond-messages/" style="color:#38bdf8">Text/SMS</a>.</div>
+      <div class="dial-hint" id="dialHint">Dial any 10-digit US/Canada number or open <a href="/beyond-messages/" style="color:#38bdf8">Text/SMS</a>.</div>
 
       <!-- Active Call HUD -->
       <div id="activeCallHud" class="active-call-hud hidden">
@@ -153,6 +155,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
       <div class="quick-test-lines">
         <span>Quick Actions:</span>
         <a class="chip-btn" href="/beyond-messages/" style="text-decoration:none">💬 Text/SMS</a>
+        <button type="button" class="chip-btn" id="btnVoicemail">📬 Voicemail</button>
         <button type="button" class="chip-btn" data-quick-dial="+18337770504">Support (+1 833-777-0504)</button>
       </div>
     </section>
@@ -164,47 +167,49 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
         <div class="card-header">
           <div>
             <span class="eyebrow">GET A NUMBER · PORT YOUR NUMBER</span>
-            <h2>Phone Numbers &amp; Regional Trunks</h2>
+            <h2>My Lines</h2>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" id="btnTogglePortForm" class="btn btn-outline btn-sm">⇄ Port Number</button>
-            <button type="button" id="btnToggleProvisionForm" class="btn btn-primary btn-sm">+ Get Number</button>
+            <button type="button" id="btnTogglePortForm" class="btn btn-outline btn-sm">⇄ Port Number ($1 CAD)</button>
+            <button type="button" id="btnToggleProvisionForm" class="btn btn-primary btn-sm">+ Get Number ($2 CAD)</button>
           </div>
         </div>
 
         <form id="provisionNumberForm" class="provision-form hidden">
           <div class="form-row">
             <div class="form-group">
-              <label for="provAreaCode">Area Code (US / Canada / Toll-Free)</label>
+              <label for="provAreaCode">Area Code</label>
               <select id="provAreaCode" class="input-select"></select>
             </div>
             <div class="form-group">
-              <label for="provLabel">Line Label</label>
-              <input type="text" id="provLabel" class="input-text" placeholder="e.g. Sales Desk, Support" value="Business Line">
+              <label for="provFirst3">Custom First 3 (Optional)</label>
+              <input type="text" id="provFirst3" class="input-text" placeholder="e.g. 258" maxlength="3" inputmode="numeric">
             </div>
             <div class="form-group">
-              <label for="provLineType">Line Type</label>
-              <select id="provLineType" class="input-select">
-                <option value="standard">Standard Direct Line</option>
-                <option value="business">Business Queue Line</option>
-                <option value="disposable">Disposable / Masked Line</option>
+              <label for="provCustomExt">Custom Last 4 (Optional)</label>
+              <input type="text" id="provCustomExt" class="input-text" placeholder="e.g. 7810" maxlength="4" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label for="provSimType">SIM Type</label>
+              <select id="provSimType" class="input-select">
+                <option value="esim">eSIM (Instant Digital Activation)</option>
+                <option value="physical">Physical SIM (Shipped Card)</option>
               </select>
             </div>
-            <div class="form-group">
-              <label for="provCustomExt">Custom 4-Digit EXT (Optional)</label>
-              <input type="text" id="provCustomExt" class="input-text" placeholder="e.g. 7810" maxlength="4">
-            </div>
           </div>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Provision Number + Extension</button>
-            <button type="button" id="btnCancelProvision" class="btn btn-outline">Cancel</button>
+          <div class="form-actions" style="align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <span class="fee-badge">New Number Fee: <strong>$2.00 CAD</strong></span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-primary">Provision Number + SIM</button>
+              <button type="button" id="btnCancelProvision" class="btn btn-outline">Cancel</button>
+            </div>
           </div>
         </form>
 
         <form id="portNumberForm" class="provision-form hidden">
           <div class="sub-header">
             <h3>Keep Your Existing Number (Port-In)</h3>
-            <small>Transfer your Canadian or US mobile/landline number onto Beyond Phone without losing service.</small>
+            <small>Transfer your Canadian or US mobile/landline number onto Beyond Phone without losing service. <strong>$1.00 CAD</strong> port fee.</small>
           </div>
           <div class="form-row">
             <div class="form-group">
@@ -220,9 +225,12 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
               <input type="text" id="portAccountInput" class="input-text" placeholder="Account number from bill">
             </div>
           </div>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-accent">Submit Port-In Request</button>
-            <button type="button" id="btnCancelPort" class="btn btn-outline">Cancel</button>
+          <div class="form-actions" style="align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <span class="fee-badge">Port-In Fee: <strong>$1.00 CAD</strong></span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-accent">Check Eligibility</button>
+              <button type="button" id="btnCancelPort" class="btn btn-outline">Cancel</button>
+            </div>
           </div>
         </form>
 
@@ -260,7 +268,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
 
         <div class="sub-header">
           <h3>Your eSIM Profiles</h3>
-          <small>Sandbox preview profiles (live carrier eSIM activation coming soon).</small>
+          <small>Live eSIM ICCID, SM-DP+ server, activation LPA, and data usage profiles.</small>
         </div>
         <div id="esimsList" class="numbers-grid"></div>
       </section>
@@ -432,9 +440,129 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
     </div>
   </main>
 
+  <!-- Pop-up Wizard Modal for Get Number & Port Number -->
+  <div id="lineWizardModal" class="wizard-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wizardTitle">
+    <div class="wizard-dialog">
+      <div class="wizard-header">
+        <div>
+          <span class="eyebrow" id="wizardEyebrow">BEYOND PHONE PROVISIONING WIZARD</span>
+          <h3 id="wizardTitle">Get a New Number + SIM</h3>
+        </div>
+        <button type="button" id="btnCloseWizard" class="wizard-close" aria-label="Close wizard">✕</button>
+      </div>
+
+      <div class="wizard-steps" id="wizardStepsBar">
+        <span class="wizard-step-pill active" data-step-pill="1">1. Configure</span>
+        <span class="wizard-step-pill" data-step-pill="2">2. SIM &amp; Details</span>
+        <span class="wizard-step-pill" data-step-pill="3">3. Confirm</span>
+      </div>
+
+      <!-- Get Number Wizard Body -->
+      <div id="wizardGetNumberBody" class="wizard-body">
+        <div class="wizard-pane" data-wiz-pane="1">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="wizAreaCode">Area Code</label>
+              <select id="wizAreaCode" class="input-select"></select>
+            </div>
+            <div class="form-group">
+              <label for="wizFirst3">Custom First 3 (Optional)</label>
+              <input type="text" id="wizFirst3" class="input-text" placeholder="e.g. 258" maxlength="3" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label for="wizLast4">Custom Last 4 (Optional)</label>
+              <input type="text" id="wizLast4" class="input-text" placeholder="e.g. 7810" maxlength="4" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label for="wizLineLabel">Line Label</label>
+              <input type="text" id="wizLineLabel" class="input-text" value="Personal Line" placeholder="e.g. Work, Personal">
+            </div>
+          </div>
+          <div class="wizard-preview-box" id="wizNumberPreview">Preview: +1 (604) 304-XXXX</div>
+        </div>
+
+        <div class="wizard-pane hidden" data-wiz-pane="2">
+          <div class="form-group" style="margin-bottom:12px">
+            <label for="wizSimType">Select SIM Type</label>
+            <select id="wizSimType" class="input-select">
+              <option value="esim">eSIM — Instant Digital QR / LPA Activation</option>
+              <option value="physical">Physical SIM — Mailed 3-in-1 SIM Card</option>
+            </select>
+          </div>
+          <div class="fee-callout">
+            <span>New Number + SIM Provisioning Fee</span>
+            <strong>$2.00 CAD</strong>
+          </div>
+        </div>
+
+        <div class="wizard-pane hidden" data-wiz-pane="3">
+          <div class="wizard-summary-box" id="wizGetSummary"></div>
+          <div class="fee-callout" style="margin-top:12px">
+            <span>One-Time Activation Fee</span>
+            <strong>$2.00 CAD</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Port Number Wizard Body -->
+      <div id="wizardPortNumberBody" class="wizard-body hidden">
+        <div class="wizard-pane" data-wiz-pane="1">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="wizPortPhone">Phone Number to Port</label>
+              <input type="text" id="wizPortPhone" class="input-text" placeholder="+1 (613) 304-7810">
+            </div>
+            <div class="form-group">
+              <label for="wizPortCarrier">Current Carrier</label>
+              <input type="text" id="wizPortCarrier" class="input-text" placeholder="e.g. Rogers, Bell, Telus, Freedom">
+            </div>
+          </div>
+          <div id="wizEligibilityBanner" class="wizard-preview-box">Checking carrier portability &amp; $1.00 CAD port fee...</div>
+        </div>
+
+        <div class="wizard-pane hidden" data-wiz-pane="2">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="wizPortAccount">Carrier Account #</label>
+              <input type="text" id="wizPortAccount" class="input-text" placeholder="Account number from bill">
+            </div>
+            <div class="form-group">
+              <label for="wizPortPin">Account PIN / Transfer Passcode</label>
+              <input type="text" id="wizPortPin" class="input-text" placeholder="4–8 digit PIN">
+            </div>
+            <div class="form-group">
+              <label for="wizPortPostal">Billing Postal / ZIP Code</label>
+              <input type="text" id="wizPortPostal" class="input-text" placeholder="e.g. V6B 1A1">
+            </div>
+          </div>
+          <div class="fee-callout">
+            <span>Number Port-In Fee</span>
+            <strong>$1.00 CAD</strong>
+          </div>
+        </div>
+
+        <div class="wizard-pane hidden" data-wiz-pane="3">
+          <div class="wizard-summary-box" id="wizPortSummary"></div>
+          <div class="fee-callout" style="margin-top:12px">
+            <span>Total Port-In Fee</span>
+            <strong>$1.00 CAD</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <button type="button" id="btnWizBack" class="btn btn-outline hidden">← Back</button>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button type="button" id="btnWizNext" class="btn btn-primary">Next →</button>
+          <button type="button" id="btnWizFinish" class="btn btn-accent hidden">Confirm &amp; Provision</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.2.4"></script>
+  <script src="assets/app.js?v=1.3.0"></script>
 </body>
 </html>
