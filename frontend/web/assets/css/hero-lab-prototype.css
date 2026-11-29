@@ -1,0 +1,151 @@
+/* Hero Lab Goo + Beyblade Atom Prototype Styles */
+.hero-lab-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hero-lab-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+main, .hero {
+  position: relative;
+  z-index: 1;
+}
+
+/* 3D Gyroscope perspective on the orbit & atom */
+.orbit {
+  perspective: 900px;
+}
+
+.orbit .ecosystem-svg {
+  overflow: visible;
+}
+
+.orbit .svg-gateway {
+  transform-box: fill-box;
+  transform-origin: center center;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.orbit .svg-gateway.is-charging {
+  cursor: grabbing;
+}
+
+.orbit .svg-atom {
+  transform-box: fill-box;
+  transform-origin: center center;
+  will-change: transform, filter;
+}
+
+.orbit .svg-nucleus {
+  transform-box: fill-box;
+  transform-origin: center center;
+  will-change: transform, filter;
+}
+
+.orbit .svg-orbits {
+  transform-box: fill-box;
+  transform-origin: 360px 306px;
+  will-change: transform, opacity;
+}
+
+.orbit .planet {
+  will-change: transform, filter, box-shadow;
+  transition: background 0.25s ease;
+}
+
+/* Subtle Prototype Engine Switcher & Tachometer HUD */
+.hero-lab-hud {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(8, 12, 28, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #e2e8f0;
+  font: 600 11px/1 var(--font-ui, system-ui, sans-serif);
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+}
+
+html[data-theme="light"] .hero-lab-hud {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(30, 41, 59, 0.16);
+  color: #0f172a;
+}
+
+.hero-lab-hud__label {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  padding-left: 4px;
+}
+
+.hero-lab-hud__btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.hero-lab-hud__btn:hover {
+  opacity: 1;
+}
+
+.hero-lab-hud__btn.is-active {
+  opacity: 1;
+  background: linear-gradient(100deg, rgba(88, 108, 255, 0.28), rgba(239, 72, 151, 0.26));
+  border-color: rgba(167, 139, 250, 0.55);
+}
+
+.hero-lab-hud__rpm {
+  min-width: 58px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #7dd3fc;
+  padding-right: 4px;
+}
+
+html[data-theme="light"] .hero-lab-hud__rpm {
+  color: #4f46e5;
+}
+
+@media (max-width: 640px) {
+  .hero-lab-hud {
+    right: 10px;
+    bottom: 10px;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .hero-lab-hud__label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-lab-stage,
+  .hero-lab-hud {
+    display: none !important;
+  }
+}
