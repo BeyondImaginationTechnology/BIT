@@ -1,0 +1,135 @@
+/* Hero Lab WebGL Wallpaper & Interactive Atom */
+.hero-lab-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hero-lab-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+main, .hero {
+  position: relative;
+  z-index: 1;
+}
+
+/* 3D Gyroscope perspective on the orbit & atom */
+.orbit {
+  perspective: 900px;
+}
+
+.orbit .ecosystem-svg {
+  overflow: visible;
+}
+
+.orbit .svg-gateway {
+  transform-box: fill-box;
+  transform-origin: center center;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.orbit .svg-gateway.is-charging {
+  cursor: grabbing;
+}
+
+.orbit .svg-atom {
+  transform-box: fill-box;
+  transform-origin: center center;
+  will-change: transform, filter;
+}
+
+.orbit .svg-nucleus {
+  transform-box: fill-box;
+  transform-origin: center center;
+  will-change: transform, filter;
+}
+
+.orbit .svg-orbits {
+  transform-box: fill-box;
+  transform-origin: 360px 306px;
+  will-change: transform, opacity;
+}
+
+.orbit .planet {
+  will-change: transform, filter, box-shadow;
+  transition: background 0.25s ease;
+}
+
+/* Action button placement: Desktop vs Mobile */
+.hero-actions.mobile-actions {
+  display: none !important;
+}
+
+@media (max-width: 850px) {
+  .hero-actions.desktop-actions {
+    display: none !important;
+  }
+
+  .home-page .hero-actions.mobile-actions,
+  .hero .hero-actions.mobile-actions {
+    display: flex !important;
+    order: 3 !important;
+    width: 100% !important;
+    max-width: 440px !important;
+    margin: 14px auto 6px !important;
+    z-index: 5 !important;
+  }
+
+  .home-page .hero-actions.mobile-actions .hero-action-buttons,
+  .hero .hero-actions.mobile-actions .hero-action-buttons {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    width: 100% !important;
+    align-items: center !important;
+  }
+
+  .home-page .hero-actions.mobile-actions .hero-action-buttons .primary,
+  .hero .hero-actions.mobile-actions .hero-action-buttons .primary {
+    flex: 1 1 auto !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  .home-page .hero-actions.mobile-actions .hero-action-buttons .ghost,
+  .hero .hero-actions.mobile-actions .hero-action-buttons .ghost {
+    flex: 0 0 auto !important;
+    min-height: 44px !important;
+    padding: 0 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+  }
+
+  /* Fine-tune mobile orbit copy clearance so it never overlaps Education */
+  .orbit-copy {
+    top: -6px !important;
+  }
+  .orbit-copy strong {
+    font-size: 10px !important;
+  }
+  .orbit-copy span {
+    font-size: 9px !important;
+    margin-top: 2px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-lab-stage {
+    display: none !important;
+  }
+}
