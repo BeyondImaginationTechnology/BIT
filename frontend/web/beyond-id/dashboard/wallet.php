@@ -16,7 +16,7 @@ $bankSyncInclude=__DIR__.'/../includes/bank-sync.php';
 $bankSyncAvailable=is_file($bankSyncInclude);
 if($bankSyncAvailable)require_once $bankSyncInclude;
 $wallet=beyond_app_bootstrap('Beyond Wallet');
-global $pdo;
+$pdo=beyond_db();
 $userId=(int)$_SESSION['user_id'];
 $bankMessage='';$bankError='';
 if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['bank_action'])){
