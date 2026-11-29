@@ -17,7 +17,7 @@
   var BASE_OMEGA = 0.35; // gentle idle spin
 
   var state = {
-    mode: 'canvas', // 'canvas' | 'webgl' | 'off'
+    mode: 'webgl',
     angle: 0,
     omega: BASE_OMEGA,
     lastDir: 1,
@@ -48,34 +48,15 @@
     return { cfg: p, el: orbitEl.querySelector(p.sel) };
   });
 
-  // Build stage & canvases
+  // Build stage & WebGL canvas
   var stage = document.createElement('div');
   stage.className = 'hero-lab-stage';
   stage.setAttribute('aria-hidden', 'true');
 
-  var canvas2d = document.createElement('canvas');
-  canvas2d.className = 'hero-lab-canvas';
   var canvasGL = document.createElement('canvas');
   canvasGL.className = 'hero-lab-canvas';
-  canvasGL.style.display = 'none';
-
-  stage.appendChild(canvas2d);
   stage.appendChild(canvasGL);
   document.body.insertBefore(stage, document.body.firstChild);
-
-  // Build HUD switcher
-  var hud = document.createElement('div');
-  hud.className = 'hero-lab-hud';
-  hud.innerHTML =
-    '<span class="hero-lab-hud__label">Lab Engine</span>' +
-    '<button type="button" class="hero-lab-hud__btn is-active" data-mode="canvas">Canvas 2D</button>' +
-    '<button type="button" class="hero-lab-hud__btn" data-mode="webgl">WebGL</button>' +
-    '<button type="button" class="hero-lab-hud__btn" data-mode="off">Off</button>' +
-    '<span class="hero-lab-hud__rpm" id="heroLabRpm">0 RPM</span>';
-  document.body.appendChild(hud);
-
-  var rpmReadout = document.getElementById('heroLabRpm');
-  var hudBtns = hud.querySelectorAll('.hero-lab-hud__btn');
 
   function isLightTheme() {
     return document.documentElement.getAttribute('data-theme') === 'light';
@@ -90,14 +71,13 @@
     }
   }
 
-  // --- Pointer / Beyblade Rip + Charge & Release ---
-  window.addEventListener('pointermove', function (e) {
-    var x = e.clientX;
-    var y = e.clientY;
+  // --- Pointer & Touch / Beyblade Rip + Charge & Release ---
+  function handlePointerDelta(x, y) {
     if (!state.hasPointer) {
       state.prevPointerX = x;
       state.prevPointerY = y;
       state.hasPointer = true;
+      return;
     }
 
     var vx = x - state.prevPointerX;
@@ -124,6 +104,16 @@
         state.lastDir = state.omega >= 0 ? 1 : -1;
       }
     }
+  }
+
+  window.addEventListener('pointermove', function (e) {
+    handlePointerDelta(e.clientX, e.clientY);
+  }, { passive: true });
+
+  window.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches[0]) {
+      handlePointerDelta(e.touches[0].clientX, e.touches[0].clientY);
+    }
   }, { passive: true });
 
   gatewayEl.addEventListener('pointerdown', function (e) {
@@ -148,172 +138,10 @@
 
   window.addEventListener('pointerup', releaseCharge);
   window.addEventListener('pointercancel', releaseCharge);
+  window.addEventListener('touchend', releaseCharge);
+  window.addEventListener('touchcancel', releaseCharge);
 
-  // --- Option A: Canvas 2D Lab Goo Engine ---
-  var ctx2d = canvas2d.getContext('2d');
-  var drops = [];
-  var bubbles = [];
-
-  function initCanvasParticles() {
-    drops = [];
-    bubbles = [];
-    for (var i = 0; i < 5; i++) {
-      for (var j = 0; j < 7; j++) {
-        drops.push({
-          pillar: i,
-          progress: j / 7,
-          speed: 0.09 + Math.random() * 0.08,
-          size: 16 + Math.random() * 24,
-          wobble: Math.random() * Math.PI * 2
-        });
-      }
-    }
-    for (var b = 0; b < 32; b++) {
-      bubbles.push({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        r: 1.5 + Math.random() * 3.5,
-        vy: 14 + Math.random() * 24,
-        pillar: b % 5,
-        alpha: 0.15 + Math.random() * 0.35
-      });
-    }
-  }
-
-  function getConduitOrigin(pillarIdx, w, h) {
-    switch (pillarIdx) {
-      case 0: return { x: w * 0.08, y: h * 0.06 };  // Health (top-left)
-      case 1: return { x: w * 0.94, y: h * 0.08 };  // Education (top-right)
-      case 2: return { x: w * 0.98, y: h * 0.52 };  // Protection (right)
-      case 3: return { x: w * 0.82, y: h * 0.96 };  // Entertainment (bottom-right)
-      default: return { x: w * 0.14, y: h * 0.94 }; // Wallet (bottom-left)
-    }
-  }
-
-  function renderCanvas2D(dt, rpmNorm) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = window.innerWidth;
-    var h = window.innerHeight;
-    if (canvas2d.width !== Math.floor(w * dpr) || canvas2d.height !== Math.floor(h * dpr)) {
-      canvas2d.width = Math.floor(w * dpr);
-      canvas2d.height = Math.floor(h * dpr);
-    }
-
-    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx2d.clearRect(0, 0, w, h);
-
-    var light = isLightTheme();
-
-    // 1. Subtle lab blueprint hex/grid lines
-    ctx2d.save();
-    ctx2d.strokeStyle = light ? 'rgba(79, 70, 229, 0.055)' : 'rgba(120, 150, 255, 0.055)';
-    ctx2d.lineWidth = 1;
-    var grid = 56;
-    ctx2d.beginPath();
-    for (var gx = 0; gx < w; gx += grid) {
-      ctx2d.moveTo(gx, 0);
-      ctx2d.lineTo(gx, h);
-    }
-    for (var gy = 0; gy < h; gy += grid) {
-      ctx2d.moveTo(0, gy);
-      ctx2d.lineTo(w, gy);
-    }
-    ctx2d.stroke();
-    ctx2d.restore();
-
-    // 2. Rising lab micro-bubbles
-    for (var b = 0; b < bubbles.length; b++) {
-      var bub = bubbles[b];
-      bub.y -= bub.vy * (1 + rpmNorm * 1.4) * dt;
-      if (bub.y < -12) {
-        bub.y = h + 12;
-        bub.x = Math.random() * w;
-      }
-      var col = PILLARS[bub.pillar].color;
-      ctx2d.beginPath();
-      ctx2d.arc(bub.x, bub.y, bub.r, 0, Math.PI * 2);
-      ctx2d.fillStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + (bub.alpha * (light ? 0.5 : 0.85)) + ')';
-      ctx2d.fill();
-    }
-
-    // 3. Five Pillar Goo Tendrils + Blobs oozing into the Atom
-    ctx2d.save();
-    ctx2d.globalCompositeOperation = light ? 'multiply' : 'screen';
-
-    for (var p = 0; p < 5; p++) {
-      var orig = getConduitOrigin(p, w, h);
-      var rgb = PILLARS[p].color;
-      var mx = (orig.x + state.atomX) * 0.5 + Math.sin(state.time * 0.9 + p * 1.3) * (45 - rpmNorm * 22);
-      var my = (orig.y + state.atomY) * 0.5 + Math.cos(state.time * 0.8 + p * 1.7) * (45 - rpmNorm * 22);
-
-      // Gooey conduit ribbon
-      var grad = ctx2d.createLinearGradient(orig.x, orig.y, state.atomX, state.atomY);
-      grad.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (light ? 0.14 : 0.24) + ')');
-      grad.addColorStop(0.65, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (0.16 + rpmNorm * 0.22) + ')');
-      grad.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
-
-      ctx2d.beginPath();
-      ctx2d.moveTo(orig.x, orig.y);
-      ctx2d.quadraticCurveTo(mx, my, state.atomX, state.atomY);
-      ctx2d.strokeStyle = grad;
-      ctx2d.lineWidth = 10 + rpmNorm * 10 + state.charge * 6;
-      ctx2d.lineCap = 'round';
-      ctx2d.stroke();
-    }
-
-    // Oozing metaball droplets along the conduits + swirling into vortex
-    for (var d = 0; d < drops.length; d++) {
-      var dr = drops[d];
-      dr.progress += dr.speed * (1 + rpmNorm * 2.8 + state.charge * 1.5) * dt;
-      if (dr.progress >= 1) dr.progress -= 1;
-
-      var t = dr.progress;
-      var o = getConduitOrigin(dr.pillar, w, h);
-      var cmx = (o.x + state.atomX) * 0.5 + Math.sin(state.time * 0.9 + dr.pillar * 1.3) * 40;
-      var cmy = (o.y + state.atomY) * 0.5 + Math.cos(state.time * 0.8 + dr.pillar * 1.7) * 40;
-
-      // Quadratic bezier position
-      var inv = 1 - t;
-      var px = inv * inv * o.x + 2 * inv * t * cmx + t * t * state.atomX;
-      var py = inv * inv * o.y + 2 * inv * t * cmy + t * t * state.atomY;
-
-      // Vortex swirl near atom when RPM is high
-      if (t > 0.55 && rpmNorm > 0.05) {
-        var swirlAmt = (t - 0.55) / 0.45;
-        var ang = swirlAmt * rpmNorm * 2.6 * state.lastDir;
-        var rx = px - state.atomX;
-        var ry = py - state.atomY;
-        px = state.atomX + rx * Math.cos(ang) - ry * Math.sin(ang);
-        py = state.atomY + rx * Math.sin(ang) + ry * Math.cos(ang);
-      }
-
-      var radius = dr.size * (1 - t * 0.55) * (1 + Math.sin(state.time * 3 + dr.wobble) * 0.15);
-      var dc = PILLARS[dr.pillar].color;
-      var blobGrad = ctx2d.createRadialGradient(px, py, radius * 0.1, px, py, radius);
-      blobGrad.addColorStop(0, 'rgba(' + dc[0] + ',' + dc[1] + ',' + dc[2] + ',' + (0.48 + rpmNorm * 0.3) + ')');
-      blobGrad.addColorStop(0.55, 'rgba(' + dc[0] + ',' + dc[1] + ',' + dc[2] + ',0.16)');
-      blobGrad.addColorStop(1, 'rgba(' + dc[0] + ',' + dc[1] + ',' + dc[2] + ',0)');
-
-      ctx2d.beginPath();
-      ctx2d.arc(px, py, radius, 0, Math.PI * 2);
-      ctx2d.fillStyle = blobGrad;
-      ctx2d.fill();
-    }
-
-    // Shockwave ring on charge release
-    if (state.shockwave > 0.01) {
-      var swR = state.atomRadius * (1 + (1 - state.shockwave) * 5.2);
-      ctx2d.beginPath();
-      ctx2d.arc(state.atomX, state.atomY, swR, 0, Math.PI * 2);
-      ctx2d.strokeStyle = 'rgba(167, 139, 250,' + (state.shockwave * 0.65) + ')';
-      ctx2d.lineWidth = 4 + state.shockwave * 10;
-      ctx2d.stroke();
-    }
-
-    ctx2d.restore();
-  }
-
-  // --- Option B: WebGL GLSL Fluid/Metaball Shader Engine ---
+  // --- WebGL GLSL Fluid/Metaball Shader Engine ---
   var gl = null;
   var glProgram = null;
   var glUniforms = {};
@@ -457,7 +285,6 @@
 
   function renderWebGL(rpmNorm) {
     if (!gl && !initWebGL()) {
-      setMode('canvas');
       return;
     }
 
@@ -487,45 +314,10 @@
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  // --- Mode Switching ---
-  function setMode(mode) {
-    state.mode = mode;
-    for (var i = 0; i < hudBtns.length; i++) {
-      hudBtns[i].classList.toggle('is-active', hudBtns[i].getAttribute('data-mode') === mode);
-    }
-
-    if (mode === 'off') {
-      canvas2d.style.display = 'none';
-      canvasGL.style.display = 'none';
-      atomEl.style.transform = '';
-      atomEl.style.filter = '';
-      if (nucleusEl) nucleusEl.style.transform = 'scale(0.7)';
-      if (orbitsEl) orbitsEl.style.transform = '';
-      planetEls.forEach(function (p) {
-        if (!p.el) return;
-        p.el.style.translate = '';
-        p.el.style.scale = '';
-        p.el.style.filter = '';
-      });
-    } else if (mode === 'webgl') {
-      canvas2d.style.display = 'none';
-      canvasGL.style.display = 'block';
-    } else {
-      canvas2d.style.display = 'block';
-      canvasGL.style.display = 'none';
-    }
-  }
-
-  for (var i = 0; i < hudBtns.length; i++) {
-    hudBtns[i].addEventListener('click', function () {
-      setMode(this.getAttribute('data-mode'));
-    });
-  }
-
   // --- Main Animation Loop ---
-  initCanvasParticles();
   updateAtomMetrics();
   window.addEventListener('resize', updateAtomMetrics, { passive: true });
+  window.addEventListener('scroll', updateAtomMetrics, { passive: true });
 
   var lastTime = performance.now();
 
@@ -590,18 +382,7 @@
         item.el.style.filter = 'brightness(' + (1 + lit * 0.48 + state.charge * 0.25).toFixed(2) + ')';
       }
 
-      if (rpmReadout) {
-        var displayRpm = Math.round(Math.abs(state.omega) * 180);
-        rpmReadout.textContent = state.isCharging
-          ? 'CHG ' + Math.round(state.charge * 100) + '%'
-          : displayRpm + ' RPM';
-      }
-
-      if (state.mode === 'webgl') {
-        renderWebGL(rpmNorm);
-      } else {
-        renderCanvas2D(dt, rpmNorm);
-      }
+      renderWebGL(rpmNorm);
     }
 
     requestAnimationFrame(tick);

@@ -1,4 +1,4 @@
-/* Hero Lab Goo + Beyblade Atom Prototype Styles */
+/* Hero Lab WebGL Wallpaper & Interactive Atom */
 .hero-lab-stage {
   position: fixed;
   inset: 0;
@@ -34,6 +34,9 @@ main, .hero {
   transform-origin: center center;
   cursor: grab;
   pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .orbit .svg-gateway.is-charging {
@@ -63,89 +66,68 @@ main, .hero {
   transition: background 0.25s ease;
 }
 
-/* Subtle Prototype Engine Switcher & Tachometer HUD */
-.hero-lab-hud {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 60;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(8, 12, 28, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #e2e8f0;
-  font: 600 11px/1 var(--font-ui, system-ui, sans-serif);
-  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
-}
-
-html[data-theme="light"] .hero-lab-hud {
-  background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(30, 41, 59, 0.16);
-  color: #0f172a;
-}
-
-.hero-lab-hud__label {
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.75;
-  padding-left: 4px;
-}
-
-.hero-lab-hud__btn {
-  appearance: none;
-  border: 1px solid transparent;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  padding: 5px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  opacity: 0.72;
-  transition: opacity 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-}
-
-.hero-lab-hud__btn:hover {
-  opacity: 1;
-}
-
-.hero-lab-hud__btn.is-active {
-  opacity: 1;
-  background: linear-gradient(100deg, rgba(88, 108, 255, 0.28), rgba(239, 72, 151, 0.26));
-  border-color: rgba(167, 139, 250, 0.55);
-}
-
-.hero-lab-hud__rpm {
-  min-width: 58px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  color: #7dd3fc;
-  padding-right: 4px;
-}
-
-html[data-theme="light"] .hero-lab-hud__rpm {
-  color: #4f46e5;
-}
-
-@media (max-width: 640px) {
-  .hero-lab-hud {
-    right: 10px;
-    bottom: 10px;
-    padding: 5px 8px;
-    gap: 4px;
+/* Mobile Media Query: Move Open Desktop & Dialer below Orbit */
+@media (max-width: 850px) {
+  .hero-intro {
+    display: contents !important;
   }
-  .hero-lab-hud__label {
-    display: none;
+
+  .hero-copy-text {
+    order: 1 !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero .orbit {
+    order: 2 !important;
+    margin: 12px auto !important;
+  }
+
+  .hero .hero-actions {
+    order: 3 !important;
+    width: 100% !important;
+    margin-top: 18px !important;
+    margin-bottom: 6px !important;
+    z-index: 5 !important;
+  }
+
+  .hero .hero-action-buttons {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 12px !important;
+    width: 100% !important;
+    align-items: center !important;
+  }
+
+  .hero .hero-action-buttons .primary {
+    flex: 1 1 auto !important;
+    min-height: 48px !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  .hero .hero-action-buttons .ghost {
+    flex: 0 0 auto !important;
+    min-height: 48px !important;
+    padding: 0 18px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+  }
+
+  .hero .benefits {
+    order: 4 !important;
+    margin-top: 8px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    width: 100% !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-lab-stage,
-  .hero-lab-hud {
+  .hero-lab-stage {
     display: none !important;
   }
 }
