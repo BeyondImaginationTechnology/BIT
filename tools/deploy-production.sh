@@ -29,7 +29,7 @@ git config pull.ff only 2>/dev/null || true
 export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new}"
 SSH_REPO_URL="git@github.com:BeyondImaginationTechnology/BIT.git"
 HTTPS_REPO_URL="https://github.com/BeyondImaginationTechnology/BIT.git"
-if ${GIT_SSH_COMMAND} -o ConnectTimeout=5 -T git@github.com 2>&1 | grep -qi "successfully authenticated"; then
+if SSH_CHECK="$(${GIT_SSH_COMMAND} -o ConnectTimeout=5 -T git@github.com 2>&1 || true)" && printf '%s' "${SSH_CHECK}" | grep -qi "successfully authenticated"; then
   TARGET_REPO_URL="${SSH_REPO_URL}"
 else
   TARGET_REPO_URL="${HTTPS_REPO_URL}"
