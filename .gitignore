@@ -57,3 +57,6 @@ backend/config/live.php
 server/config/live.php
 *.env
 .env.*
+
+homepage-design/
+
