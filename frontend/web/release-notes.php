@@ -376,7 +376,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
       <h2>One interface. Any model.</h2>
       <p>Jaguar Runtime routes prompts across local and cloud AI providers through a model-neutral architecture. Users can select third-party model families such as Gemma (Google), Qwen (Alibaba), Llama (Meta), DeepSeek, and Phi (Microsoft) with prompt suggestions and simulation routing.</p>
       <div class="bos-actions">
-        <a class="bos-btn" href="<?=e(beyond_url('index.php#homeJaguarForm'))?>">Try Jaguar Runtime demo</a>
+        <a class="bos-btn" href="<?=e(beyond_url('ai/'))?>">Explore Jaguar Runtime</a>
         <a class="bos-btn secondary" href="<?=e(beyond_url('ai/chat.php'))?>">Open Jaguar chat</a>
       </div>
     </div>
