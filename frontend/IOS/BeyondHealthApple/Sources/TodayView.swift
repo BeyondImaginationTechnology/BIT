@@ -942,7 +942,7 @@ struct TransitTaskInputSection: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("VIU ⇄ 19 Nicol St Transit")
+                    Text("VIU ⇄ Home Transit")
                         .font(.caption.weight(.black))
                         .foregroundStyle(Color.healthTeal)
                     Text(task.scheduledTime.formatted(date: .omitted, time: .shortened) == "4:00 PM" ? "Catch #40 Bus at VIU Exchange to arrive home for 4:30 PM." : "Catch bus on time to keep your daily rhythm.")

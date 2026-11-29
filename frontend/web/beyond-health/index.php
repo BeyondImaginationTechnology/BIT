@@ -456,8 +456,8 @@ if (isset($_GET['api'])) {
             ['time' => '113000', 'dur' => 'PT15M', 'title' => 'Midday Hydration & Posture Reset', 'desc' => 'Second 8 oz check-in from your Gatorade bottle.'],
             ['time' => '123000', 'dur' => 'PT30M', 'title' => 'Lunch & Midday Walk', 'desc' => 'Nourishment and step accumulation.'],
             ['time' => '154500', 'dur' => 'PT15M', 'title' => 'VIU Campus Pack Up Alert', 'desc' => 'Pack up at VIU campus to catch the 4:00 PM bus.'],
-            ['time' => '160000', 'dur' => 'PT45M', 'title' => 'Bus #40 Departure to 19 Nicol St', 'desc' => 'Take bus #40 to arrive home for 4:30 - 5:00 PM dinner.'],
-            ['time' => '170000', 'dur' => 'PT45M', 'title' => 'Dinner Anchor at 5:00 PM', 'desc' => 'Evening dinner baseline at 19 Nicol St.'],
+            ['time' => '160000', 'dur' => 'PT45M', 'title' => 'Bus #40 Departure for Home', 'desc' => 'Take bus #40 to arrive home for 4:30 - 5:00 PM dinner.'],
+            ['time' => '170000', 'dur' => 'PT45M', 'title' => 'Dinner Anchor at 5:00 PM', 'desc' => 'Evening dinner baseline.'],
             ['time' => '193000', 'dur' => 'PT30M', 'title' => 'Evening Walk & Step Milestone Check', 'desc' => 'Lock in 10,000 steps for +0.10 BIT$ reward.'],
             ['time' => '213000', 'dur' => 'PT15M', 'title' => 'Night Teeth Brushing & Floss', 'desc' => 'Oral hygiene check & maintain dental streak.'],
             ['time' => '220000', 'dur' => 'PT30M', 'title' => 'Wind Down & Sleep Preparation', 'desc' => 'Screens off, quiet reflection, and restorative rest.']
@@ -1190,7 +1190,7 @@ if (isset($_GET['api'])) {
             <div style="width:40px;height:40px;border-radius:10px;background:rgba(92,168,245,0.18);display:grid;place-items:center;font-size:20px;color:var(--sky);">🚌</div>
             <div>
               <span class="eyebrow" style="color:var(--sky);">VIU CAMPUS TRANSIT & DINNER ANCHOR</span>
-              <strong style="display:block;color:#fff;font-size:0.95rem;">Bus #40 Departure to 19 Nicol St: 4:00 PM</strong>
+              <strong style="display:block;color:#fff;font-size:0.95rem;">Bus #40 Departure for Home: 4:00 PM</strong>
               <div style="color:var(--muted);font-size:0.78rem;">Pack up at VIU campus by <strong>3:45 PM</strong> to make it home for <strong>4:30 – 5:00 PM</strong> dinner anchor.</div>
             </div>
           </div>
@@ -2737,8 +2737,8 @@ const SCHEDULE_MILESTONES = [
   { time: "12:30 PM", title: "Lunch & Midday Walk", detail: "Nutritious meal and outdoor walking steps.", cat: "Food" },
   { time: "02:00 PM", title: "Afternoon Hydration", detail: "Complete third 8 oz check-in (24 oz total).", cat: "Food" },
   { time: "03:45 PM", title: "VIU Campus Pack Up Alert", detail: "Pack up books and laptop at VIU campus to catch bus.", cat: "Care" },
-  { time: "04:00 PM", title: "Bus #40 Departure to 19 Nicol St", detail: "Board transit home for 4:30 - 5:00 PM arrival.", cat: "Care" },
-  { time: "04:45 PM", title: "Arrival at 19 Nicol St", detail: "Home arrival, transition into evening rest rhythm.", cat: "Care" },
+  { time: "04:00 PM", title: "Bus #40 Departure for Home", detail: "Board transit home for 4:30 - 5:00 PM arrival.", cat: "Care" },
+  { time: "04:45 PM", title: "Arrival at Home", detail: "Home arrival, transition into evening rest rhythm.", cat: "Care" },
   { time: "05:00 PM", title: "Dinner Anchor at 5:00 PM", detail: "Core evening meal baseline and nourishment.", cat: "Food" },
   { time: "06:00 PM", title: "Post-Dinner Digestive Walk", detail: "Light walk around the neighbourhood towards 10k steps.", cat: "Body" },
   { time: "07:30 PM", title: "Step Milestone Verification", detail: "Verify 10,000 steps reached for +0.10 BIT$ reward.", cat: "Body" },

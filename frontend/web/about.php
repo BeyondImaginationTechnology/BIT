@@ -38,7 +38,6 @@ beyond_nav_bootstrap('About Beyond');
     "logo": "https://beyondimagination.co.technology/assets/images/bos-logo-mark.svg",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "19 Nicol Street",
       "addressLocality": "Nanaimo",
       "addressRegion": "British Columbia",
       "addressCountry": "Canada"

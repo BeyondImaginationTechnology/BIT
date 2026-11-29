@@ -332,8 +332,8 @@ public final class MainActivity extends Activity implements SensorEventListener 
                     {"06:00", "First Water (8 oz Gatorade Bottle)", "Hydrate with first 8 oz from 32 oz bottle."},
                     {"07:00", "Morning Movement & Step Kickoff", "Start moving towards 10,000 steps."},
                     {"15:45", "VIU Campus Pack Up Alert", "Pack up at VIU campus for 4:00 PM bus."},
-                    {"16:00", "Bus #40 Departure to 19 Nicol St", "Board bus #40 to arrive home for 4:30 - 5:00 PM."},
-                    {"17:00", "Dinner Anchor at 5:00 PM", "Core evening dinner baseline at 19 Nicol St."},
+                    {"16:00", "Bus #40 Departure for Home", "Board bus #40 to arrive home for 4:30 - 5:00 PM."},
+                    {"17:00", "Dinner Anchor at 5:00 PM", "Core evening dinner baseline."},
                     {"21:30", "Night Teeth Brushing & Floss", "Oral hygiene check & dental streak."},
                     {"22:00", "Wind Down & Restorative Sleep", "Quiet reflection and sleep preparation."}
             };
