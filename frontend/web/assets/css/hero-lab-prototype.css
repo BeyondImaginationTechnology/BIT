@@ -66,6 +66,41 @@ main, .hero {
   transition: background 0.25s ease;
 }
 
+html[data-theme="winter"] .theme-animated-bg::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(ellipse at 18% 72%, rgba(32, 174, 218, 0.2), transparent 38%),
+    radial-gradient(ellipse at 78% 24%, rgba(111, 143, 255, 0.18), transparent 42%),
+    radial-gradient(ellipse at 54% 84%, rgba(122, 211, 255, 0.12), transparent 36%);
+  filter: blur(38px);
+  opacity: 0.9;
+  animation: winter-aurora-drift 28s ease-in-out infinite alternate;
+}
+
+html[data-theme="winter"] .bg-particle-winter {
+  animation-name: winter-snow-drift !important;
+  color: #e7f8ff;
+  opacity: var(--snow-opacity, 0.65);
+  text-shadow: 0 0 5px rgba(181, 231, 255, 0.9), 0 0 16px rgba(64, 174, 255, 0.52);
+  will-change: transform, opacity;
+}
+
+@keyframes winter-aurora-drift {
+  from { transform: translate3d(-2%, 1%, 0) scale(1); }
+  to { transform: translate3d(2%, -2%, 0) scale(1.08); }
+}
+
+@keyframes winter-snow-drift {
+  0% { transform: translate3d(0, -8vh, 0) rotate(0deg) scale(0.7); opacity: 0; }
+  14% { opacity: var(--snow-opacity, 0.65); }
+  42% { transform: translate3d(var(--snow-mid-drift, -12px), 42vh, 0) rotate(95deg) scale(0.9); }
+  72% { transform: translate3d(0, 76vh, 0) rotate(190deg) scale(0.82); }
+  88% { opacity: var(--snow-opacity, 0.65); }
+  100% { transform: translate3d(var(--snow-drift, -40px), 108vh, 0) rotate(300deg) scale(1.05); opacity: 0; }
+}
+
 /* Action button placement: Desktop vs Mobile */
 .hero-actions.mobile-actions {
   display: none !important;
@@ -131,5 +166,9 @@ main, .hero {
 @media (prefers-reduced-motion: reduce) {
   .hero-lab-stage {
     display: none !important;
+  }
+
+  html[data-theme="winter"] .theme-animated-bg::before {
+    animation: none !important;
   }
 }
