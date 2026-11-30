@@ -12,7 +12,11 @@ else
   REPOSITORY_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 fi
 ACCOUNT_ROOT="$(cd -- "${REPOSITORY_ROOT}/.." && pwd)"
-DEFAULT_PUBLIC_ROOT="${REPOSITORY_ROOT}/frontend/web"
+if [[ "$(basename -- "${REPOSITORY_ROOT}")" == "public_html" ]]; then
+  DEFAULT_PUBLIC_ROOT="${REPOSITORY_ROOT}"
+else
+  DEFAULT_PUBLIC_ROOT="${REPOSITORY_ROOT}/frontend/web"
+fi
 PUBLIC_ROOT="${BEYOND_PUBLIC_ROOT:-${DEFAULT_PUBLIC_ROOT}}"
 PRIVATE_ROOT="${BEYOND_VAR_PATH:-${ACCOUNT_ROOT}/var}"
 

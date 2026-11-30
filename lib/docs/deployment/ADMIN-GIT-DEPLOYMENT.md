@@ -49,13 +49,17 @@ For the site's Vancouver publishing day, add:
 
 ## StartCP deployment shortcut
 
-The StartCP repository checkout is `BIT`, and the live document root is `BIT/frontend/web`. Use this Deployment Script:
+Set the StartCP Git Deployment Script to:
 
 ```sh
-bash tools/deploy-production.sh
+/bin/bash tools/deploy-production.sh
 ```
 
-The script switches the checkout to `main`, fetches `origin/main`, and resets the tracked files to that revision. Because the live document root is inside the checkout, the script updates `BIT` in place and skips copying `frontend/web` into itself. Its default public root is `frontend/web`; set `BEYOND_PUBLIC_ROOT` only for a separate document root. Both StartCP-triggered and cron-triggered deployments write the protected deployment status used by the admin card.
+The same script is declared in `.cpanel.yml`. It updates the checkout from
+`origin/main` and publishes `frontend/web`. If the checkout itself is named
+`public_html`, it copies the web files into that document root; otherwise the
+default document root is `frontend/web`. Set `BEYOND_PUBLIC_ROOT` to override
+that default.
 
 ## Preserved content
 
