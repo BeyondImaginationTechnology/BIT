@@ -33,6 +33,8 @@
     prevPointerX: 0,
     prevPointerY: 0,
     hasPointer: false,
+    planetPoints: new Float32Array(PILLARS.length * 4),
+    shaderPlanets: new Float32Array(PILLARS.length * 4),
     time: 0
   };
 
@@ -68,6 +70,25 @@
       state.atomX = rect.left + rect.width * 0.5;
       state.atomY = rect.top + rect.height * 0.5;
       state.atomRadius = Math.max(48, rect.width * 0.5);
+
+      for (var i = 0; i < planetEls.length; i++) {
+        var planet = planetEls[i].el;
+        if (!planet) continue;
+
+        var planetRect = planet.getBoundingClientRect();
+        var dx = planetRect.left + planetRect.width * 0.5 - state.atomX;
+        var dy = planetRect.top + planetRect.height * 0.5 - state.atomY;
+        var distance = Math.max(1, Math.hypot(dx, dy));
+        var directionX = dx / distance;
+        var directionY = dy / distance;
+        var startOffset = Math.min(state.atomRadius * 0.72, distance * 0.35);
+        var endOffset = Math.min(planetRect.width * 0.5, distance * 0.35);
+
+        state.planetPoints[i * 4] = state.atomX + directionX * startOffset;
+        state.planetPoints[i * 4 + 1] = state.atomY + directionY * startOffset;
+        state.planetPoints[i * 4 + 2] = state.atomX + dx - directionX * endOffset;
+        state.planetPoints[i * 4 + 3] = state.atomY + dy - directionY * endOffset;
+      }
     }
   }
 
@@ -164,22 +185,26 @@
       'varying vec2 v_uv;',
       'uniform vec2 u_res;',
       'uniform vec2 u_atom;',
-      'uniform float u_time;',
-      'uniform float u_rpm;',
-      'uniform float u_dir;',
-      'uniform float u_charge;',
-      'uniform float u_shock;',
+      'uniform vec4 u_anim;',
       'uniform float u_light;',
+      'uniform vec2 u_planets[10];',
       '',
-      'float smin(float a, float b, float k) {',
-      '  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);',
-      '  return mix(b, a, h) - k * h * (1.0 - h);',
+      'float energyDistance(vec2 p, vec2 a, vec2 b, float phase) {',
+      '  vec2 axis = b - a;',
+      '  float len = max(length(axis), 0.001);',
+      '  vec2 direction = axis / len;',
+      '  vec2 normal = vec2(-direction.y, direction.x);',
+      '  float t = clamp(dot(p - a, direction) / len, 0.0, 1.0);',
+      '  float envelope = sin(3.14159 * t);',
+      '  float wave = envelope * (sin(t * 8.0 - u_anim.x * 1.8 + phase) * (0.008 + u_anim.y * 0.012 + u_anim.z * 0.012) + sin(t * 19.0 - u_anim.x * 2.7 + phase) * 0.003);',
+      '  vec2 center = a + direction * (t * len) + normal * wave;',
+      '  return length(p - center);',
       '}',
       '',
-      'float sdSegment(vec2 p, vec2 a, vec2 b) {',
-      '  vec2 pa = p - a, ba = b - a;',
-      '  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);',
-      '  return length(pa - ba * h);',
+      'float energyProgress(vec2 p, vec2 a, vec2 b) {',
+      '  vec2 axis = b - a;',
+      '  float len = max(length(axis), 0.001);',
+      '  return clamp(dot(p - a, axis / len) / len, 0.0, 1.0);',
       '}',
       '',
       'void main() {',
@@ -187,40 +212,22 @@
       '  float minDim = min(u_res.x, u_res.y);',
       '  vec2 p = (frag - u_atom) / minDim;',
       '',
-      '  // Vortex swirl around atom driven by Beyblade RPM',
       '  float r = length(p);',
-      '  float swirl = u_rpm * u_dir * 2.2 * exp(-r * 2.6);',
-      '  float cs = cos(swirl), sn = sin(swirl);',
-      '  vec2 ps = mat2(cs, -sn, sn, cs) * p;',
       '',
       '  // Subtle lab grid',
       '  vec2 grid = abs(fract(frag / 56.0 - 0.5) - 0.5) / (1.0 / 56.0);',
       '  float gridLine = 1.0 - smoothstep(0.0, 1.5, min(grid.x, grid.y));',
       '',
-      '  // Five pillar origins normalized around atom',
-      '  vec2 o0 = (vec2(u_res.x * 0.08, u_res.y * 0.06) - u_atom) / minDim;',
-      '  vec2 o1 = (vec2(u_res.x * 0.94, u_res.y * 0.08) - u_atom) / minDim;',
-      '  vec2 o2 = (vec2(u_res.x * 0.98, u_res.y * 0.52) - u_atom) / minDim;',
-      '  vec2 o3 = (vec2(u_res.x * 0.82, u_res.y * 0.96) - u_atom) / minDim;',
-      '  vec2 o4 = (vec2(u_res.x * 0.14, u_res.y * 0.94) - u_atom) / minDim;',
-      '',
-      '  // Organic goo wave wobble',
-      '  vec2 pw = ps + 0.025 * vec2(sin(ps.y * 8.0 + u_time * 1.8), cos(ps.x * 8.0 - u_time * 1.5));',
-      '  float d0 = sdSegment(pw, o0, vec2(0.0));',
-      '  float d1 = sdSegment(pw, o1, vec2(0.0));',
-      '  float d2 = sdSegment(pw, o2, vec2(0.0));',
-      '  float d3 = sdSegment(pw, o3, vec2(0.0));',
-      '  float d4 = sdSegment(pw, o4, vec2(0.0));',
-      '',
-      '  // Moving goo pulses along each tendril',
-      '  float f0 = exp(-d0 * 9.5) * (0.65 + 0.35 * sin(length(pw - o0) * 14.0 - u_time * (2.5 + u_rpm * 6.0)));',
-      '  float f1 = exp(-d1 * 9.5) * (0.65 + 0.35 * sin(length(pw - o1) * 14.0 - u_time * (2.3 + u_rpm * 6.0) + 1.2));',
-      '  float f2 = exp(-d2 * 9.5) * (0.65 + 0.35 * sin(length(pw - o2) * 14.0 - u_time * (2.6 + u_rpm * 6.0) + 2.4));',
-      '  float f3 = exp(-d3 * 9.5) * (0.65 + 0.35 * sin(length(pw - o3) * 14.0 - u_time * (2.4 + u_rpm * 6.0) + 3.6));',
-      '  float f4 = exp(-d4 * 9.5) * (0.65 + 0.35 * sin(length(pw - o4) * 14.0 - u_time * (2.7 + u_rpm * 6.0) + 4.8));',
-      '',
-      '  float field = smin(d0, smin(d1, smin(d2, smin(d3, d4, 0.14), 0.14), 0.14), 0.14);',
-      '  float gooMask = smoothstep(0.14 + u_rpm * 0.06, 0.015, field);',
+      '  vec2 o0 = (u_planets[0] - u_atom) / minDim;',
+      '  vec2 o1 = (u_planets[1] - u_atom) / minDim;',
+      '  vec2 o2 = (u_planets[2] - u_atom) / minDim;',
+      '  vec2 o3 = (u_planets[3] - u_atom) / minDim;',
+      '  vec2 o4 = (u_planets[4] - u_atom) / minDim;',
+      '  vec2 o5 = (u_planets[5] - u_atom) / minDim;',
+      '  vec2 o6 = (u_planets[6] - u_atom) / minDim;',
+      '  vec2 o7 = (u_planets[7] - u_atom) / minDim;',
+      '  vec2 o8 = (u_planets[8] - u_atom) / minDim;',
+      '  vec2 o9 = (u_planets[9] - u_atom) / minDim;',
       '',
       '  vec3 c0 = vec3(0.31, 0.88, 0.59); // Health',
       '  vec3 c1 = vec3(1.00, 0.82, 0.40); // Education',
@@ -228,14 +235,28 @@
       '  vec3 c3 = vec3(0.95, 0.27, 0.62); // Entertainment',
       '  vec3 c4 = vec3(0.34, 0.57, 1.00); // Wallet',
       '',
-      '  vec3 gooCol = c0 * f0 + c1 * f1 + c2 * f2 + c3 * f3 + c4 * f4;',
-      '  gooCol *= (0.45 + u_rpm * 0.75 + u_charge * 0.5);',
+      '  float d0 = energyDistance(p, o0, o1, 0.0);',
+      '  float d1 = energyDistance(p, o2, o3, 1.2);',
+      '  float d2 = energyDistance(p, o4, o5, 2.4);',
+      '  float d3 = energyDistance(p, o6, o7, 3.6);',
+      '  float d4 = energyDistance(p, o8, o9, 4.8);',
+      '  float pulse0 = 0.5 + 0.5 * sin(energyProgress(p, o0, o1) * 24.0 - u_anim.x * 5.0);',
+      '  float pulse1 = 0.5 + 0.5 * sin(energyProgress(p, o2, o3) * 24.0 - u_anim.x * 5.0 + 1.2);',
+      '  float pulse2 = 0.5 + 0.5 * sin(energyProgress(p, o4, o5) * 24.0 - u_anim.x * 5.0 + 2.4);',
+      '  float pulse3 = 0.5 + 0.5 * sin(energyProgress(p, o6, o7) * 24.0 - u_anim.x * 5.0 + 3.6);',
+      '  float pulse4 = 0.5 + 0.5 * sin(energyProgress(p, o8, o9) * 24.0 - u_anim.x * 5.0 + 4.8);',
+      '  float energy0 = exp(-d0 * 180.0) * (0.34 + 0.18 * pulse0 + u_anim.z * 0.16) + exp(-d0 * 26.0) * 0.12;',
+      '  float energy1 = exp(-d1 * 180.0) * (0.34 + 0.18 * pulse1 + u_anim.z * 0.16) + exp(-d1 * 26.0) * 0.12;',
+      '  float energy2 = exp(-d2 * 180.0) * (0.34 + 0.18 * pulse2 + u_anim.z * 0.16) + exp(-d2 * 26.0) * 0.12;',
+      '  float energy3 = exp(-d3 * 180.0) * (0.34 + 0.18 * pulse3 + u_anim.z * 0.16) + exp(-d3 * 26.0) * 0.12;',
+      '  float energy4 = exp(-d4 * 180.0) * (0.34 + 0.18 * pulse4 + u_anim.z * 0.16) + exp(-d4 * 26.0) * 0.12;',
       '',
       '  // Core vortex glow + shockwave',
-      '  float coreGlow = exp(-r * (4.5 - u_rpm * 1.6)) * (0.28 + u_rpm * 0.55 + u_charge * 0.4);',
-      '  float shockRing = exp(-abs(r - (0.12 + (1.0 - u_shock) * 0.65)) * 42.0) * u_shock;',
+      '  float coreGlow = exp(-r * (4.5 - u_anim.y * 1.6)) * (0.28 + u_anim.y * 0.55 + u_anim.z * 0.4);',
+      '  float shockRing = exp(-abs(r - (0.12 + (1.0 - u_anim.w) * 0.65)) * 42.0) * u_anim.w;',
       '',
-      '  vec3 col = gooCol * (0.55 + 0.65 * gooMask) + vec3(0.55, 0.42, 0.98) * (coreGlow + shockRing);',
+      '  vec3 col = c0 * energy0 + c1 * energy1 + c2 * energy2 + c3 * energy3 + c4 * energy4;',
+      '  col += vec3(0.55, 0.42, 0.98) * (coreGlow + shockRing);',
       '  col += vec3(0.45, 0.58, 1.0) * gridLine * 0.045;',
       '',
       '  float alpha = clamp(length(col) * (u_light > 0.5 ? 0.55 : 0.92), 0.0, 0.92);',
@@ -272,11 +293,8 @@
     glUniforms = {
       res: gl.getUniformLocation(glProgram, 'u_res'),
       atom: gl.getUniformLocation(glProgram, 'u_atom'),
-      time: gl.getUniformLocation(glProgram, 'u_time'),
-      rpm: gl.getUniformLocation(glProgram, 'u_rpm'),
-      dir: gl.getUniformLocation(glProgram, 'u_dir'),
-      charge: gl.getUniformLocation(glProgram, 'u_charge'),
-      shock: gl.getUniformLocation(glProgram, 'u_shock'),
+      planets: gl.getUniformLocation(glProgram, 'u_planets[0]'),
+      anim: gl.getUniformLocation(glProgram, 'u_anim'),
       light: gl.getUniformLocation(glProgram, 'u_light')
     };
 
@@ -304,11 +322,12 @@
     gl.uniform2f(glUniforms.res, w, h);
     // WebGL Y is bottom-up
     gl.uniform2f(glUniforms.atom, state.atomX * dpr, h - state.atomY * dpr);
-    gl.uniform1f(glUniforms.time, state.time);
-    gl.uniform1f(glUniforms.rpm, rpmNorm);
-    gl.uniform1f(glUniforms.dir, state.lastDir);
-    gl.uniform1f(glUniforms.charge, state.charge);
-    gl.uniform1f(glUniforms.shock, state.shockwave);
+    for (var i = 0; i < state.planetPoints.length; i += 2) {
+      state.shaderPlanets[i] = state.planetPoints[i] * dpr;
+      state.shaderPlanets[i + 1] = h - state.planetPoints[i + 1] * dpr;
+    }
+    gl.uniform2fv(glUniforms.planets, state.shaderPlanets);
+    gl.uniform4f(glUniforms.anim, state.time, rpmNorm, state.charge, state.shockwave);
     gl.uniform1f(glUniforms.light, isLightTheme() ? 1.0 : 0.0);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
