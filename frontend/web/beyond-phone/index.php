@@ -33,7 +33,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   <meta name="theme-color" content="#0b132b">
   <meta name="description" content="Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell Phones, and Repair &amp; Unlock.">
   <title>Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/app.css?v=1.3.0">
+  <link rel="stylesheet" href="assets/app.css?v=1.4.0">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>">
   <header class="topbar wrap">
@@ -46,8 +46,8 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
     </a>
 
     <nav class="primary-nav" aria-label="Beyond Phone Navigation">
-      <a href="#dialer-panel" class="active">Dialer</a>
-      <a href="/beyond-messages/" class="companion-link" title="Open Text &amp; SMS Inbox">Text/SMS</a>
+      <a href="#dialer-panel" class="phone-mode-link active">📞 Dialer</a>
+      <a href="/beyond-messages/" class="phone-mode-link companion-link" title="Open Text &amp; SMS Inbox">💬 Text/SMS</a>
       <a href="#numbers-panel">Numbers</a>
       <a href="#plans-esim-panel">Plans &amp; eSIM</a>
       <a href="#buy-sell-panel">Buy/Sell</a>

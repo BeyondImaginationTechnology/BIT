@@ -107,6 +107,18 @@ body {
   border: 1px solid rgba(56, 189, 248, 0.35);
 }
 
+.phone-mode-link {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+}
+
+.phone-mode-link.active {
+  border-color: rgba(16, 185, 129, 0.38);
+  box-shadow: inset 0 0 18px rgba(16, 185, 129, 0.08);
+}
+
 .user-controls {
   display: flex;
   align-items: center;
@@ -432,6 +444,63 @@ body {
 @media (max-width: 860px) {
   .sim-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .wrap {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-text small,
+  .gateway-pill {
+    display: none;
+  }
+
+  .primary-nav {
+    grid-column: 1 / -1;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding: 2px 0;
+    scrollbar-width: none;
+  }
+
+  .primary-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .primary-nav a {
+    flex: 0 0 auto;
+  }
+
+  .chat-header,
+  .chat-composer {
+    align-items: stretch;
+  }
+
+  .chat-composer {
+    flex-direction: column;
+  }
+
+  .chat-composer .btn {
+    width: 100%;
+  }
+
+  .chat-header-actions {
+    flex: 0 0 auto;
+  }
+
+  .card {
+    padding: 16px;
   }
 }
 

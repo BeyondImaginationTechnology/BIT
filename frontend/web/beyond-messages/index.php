@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../beyond-id/includes/session.php';
+require_once __DIR__ . '/../includes/ecosystem.php';
+beyond_nav_bootstrap('Beyond Messages');
 header('Cache-Control: no-store');
 
 $signedIn = !empty($_SESSION['user_id']);
@@ -21,7 +23,7 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta name="theme-color" content="#06141f">
   <meta name="description" content="Beyond Messages — Multi-Line Cloud SMS Inbox, Telnyx Single-Gateway Keyword & Session Router (+1-236-482-0613).">
   <title>Beyond Messages — Cloud SMS &amp; Telnyx Gateway Inbox</title>
-  <link rel="stylesheet" href="assets/app.css?v=1.1.0">
+  <link rel="stylesheet" href="assets/app.css?v=1.2.0">
 </head>
 <body data-prefill-to="<?= $prefillTo ?>" data-prefill-line="<?= $prefillLine ?>">
   <header class="topbar wrap">
@@ -34,9 +36,9 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </a>
 
     <nav class="primary-nav" aria-label="Beyond Messages Navigation">
-      <a href="#inbox-workspace" class="active">SMS Threads</a>
+      <a href="#inbox-workspace" class="phone-mode-link active">💬 SMS Threads</a>
       <a href="#gateway-sms-simulator">Telnyx SMS Simulator</a>
-      <a href="/beyond-phone/" class="voice-companion-link" title="Open Separate Voice Softphone App">📞 Beyond Phone (Voice &amp; eSIM App) ↗</a>
+      <a href="/beyond-phone/" class="phone-mode-link voice-companion-link" title="Open the Dialer and Voice Softphone">📞 Dialer</a>
     </nav>
 
     <div class="user-controls">
