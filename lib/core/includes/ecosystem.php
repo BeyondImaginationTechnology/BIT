@@ -353,19 +353,29 @@ function beyond_shell_markup(string $appName, array $wallet): string {
     $siteNavigation = '';
     if (strcasecmp(trim($appName), 'Beyond Imagination Technology') === 0) {
         $siteNavItems = [
-            ['Phone', 'https://phone.beyondimagination.co.technology/', 'phone'],
-            ['Academy', beyond_url('academy/'), 'academy'],
-            ['TV', beyond_url('beyond-tv/'), 'tv'],
-            ['Games', beyond_url('beyond-games/'), 'games'],
-            ['VPN', 'https://host.beyondimagination.co.technology/vpn.php', 'vpn'],
-            ['AI', beyond_url('ai/'), 'ai'],
-            ['OS', 'https://os.beyondimagination.co.technology/', 'os'],
-            ['Market', beyond_url('beyond-market/'), 'market'],
-            ['What’s New', beyond_url('release-notes.php'), 'news'],
+            ['Phone', 'https://phone.beyondimagination.co.technology/', 'phone', true],
+            ['Academy', beyond_url('academy/'), 'academy', true],
+            ['TV', beyond_url('beyond-tv/'), 'tv', true],
+            ['Games', beyond_url('beyond-games/'), 'games', true],
+            ['VPN', 'https://host.beyondimagination.co.technology/vpn.php', 'vpn', true],
+            ['AI', beyond_url('ai/'), 'ai', true],
+            ['OS', 'https://os.beyondimagination.co.technology/', 'os', true],
+            ['Market', beyond_url('beyond-market/'), 'market', true],
+            ['What’s New', beyond_url('release-notes.php'), 'news', false],
         ];
         $siteNavLinks = '';
-        foreach ($siteNavItems as [$label, $href, $section]) {
-            $siteNavLinks .= '<a class="bos-site-nav-link bos-site-nav-' . e($section) . '" href="' . e($href) . '">' . e($label) . '</a>';
+        foreach ($siteNavItems as [$label, $href, $section, $hasDropdown]) {
+            $linkClass = 'bos-site-nav-link bos-site-nav-' . e($section);
+            if ($hasDropdown) {
+                $menuId = 'bos-nav-menu-' . e($section);
+                $link = '<div class="bos-nav-dropdown bos-site-nav-' . e($section) . '" data-section="' . e($section) . '"><div class="bos-nav-heading">'
+                    . '<a class="' . $linkClass . '" href="' . e($href) . '" aria-haspopup="true" aria-controls="' . $menuId . '">' . e($label) . '</a>'
+                    . '<button class="bos-nav-toggle" type="button" aria-label="Show ' . e($label) . ' links" aria-haspopup="true" aria-controls="' . $menuId . '" aria-expanded="false"><span aria-hidden="true">▾</span></button>'
+                    . '</div><div class="bos-nav-menu" id="' . $menuId . '" role="menu" aria-label="' . e($label) . ' links"></div></div>';
+            } else {
+                $link = '<a class="' . $linkClass . '" href="' . e($href) . '">' . e($label) . '</a>';
+            }
+            $siteNavLinks .= $link;
         }
         $siteNavigation = '<nav class="bos-site-nav" aria-label="Beyond Imagination sections">' . $siteNavLinks . '</nav>';
     }
@@ -425,11 +435,26 @@ function beyond_shell_markup(string $appName, array $wallet): string {
 #beyond-os-shell .bos-row{width:100%;max-width:none;min-width:0;margin:auto;display:flex;align-items:center;gap:12px}
 #beyond-os-shell .bos-home{color:#a5b4fc;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap}
 #beyond-os-shell .bos-home-label{display:inline-flex;font-size:15px;line-height:1;font-weight:700;letter-spacing:-.045em;background:linear-gradient(100deg,#fff 0 52%,#f05ab8 76%,#9b82ff);background-clip:text;-webkit-background-clip:text;color:transparent}
-#beyond-os-shell .bos-home-label{text-decoration:underline;text-decoration-color:#b68cff;text-decoration-thickness:1px;text-underline-offset:5px}
-#beyond-os-shell .bos-site-nav{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-#beyond-os-shell .bos-site-nav::-webkit-scrollbar{display:none}
+#beyond-os-shell .bos-site-nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;min-width:0;margin-left:auto}
+#beyond-os-shell .bos-nav-dropdown{position:relative;flex:0 0 auto}
+#beyond-os-shell .bos-nav-heading{display:flex;align-items:center}
 #beyond-os-shell .bos-site-nav-link{flex:0 0 auto;padding:8px 3px;color:#eef0ff!important;font-size:11px;font-weight:800;white-space:nowrap;text-decoration:underline!important;text-decoration-color:var(--bos-site-nav-underline,#a78bfa)!important;text-decoration-thickness:2px!important;text-underline-offset:5px!important;text-decoration-skip-ink:auto}
 #beyond-os-shell .bos-site-nav-link:hover,#beyond-os-shell .bos-site-nav-link:focus-visible{color:#fff!important;text-decoration-thickness:3px!important}
+#beyond-os-shell .bos-nav-toggle{display:inline-grid;width:20px;height:30px;place-items:center;padding:0;border:0;background:transparent;color:var(--bos-site-nav-underline,#a78bfa);font:700 11px/1 "Space Grotesk",Inter,system-ui,sans-serif;cursor:pointer}
+#beyond-os-shell .bos-nav-toggle:hover,#beyond-os-shell .bos-nav-toggle:focus-visible{color:#fff}
+#beyond-os-shell .bos-nav-toggle:focus-visible{outline:2px solid #fff;outline-offset:1px;border-radius:4px}
+#beyond-os-shell .bos-nav-menu{position:absolute;top:calc(100% + 5px);left:0;z-index:1001;display:none;width:min(310px,calc(100vw - 24px));max-height:min(65vh,480px);overflow-y:auto;padding:7px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(12,13,25,.98);color:#fff;box-shadow:0 18px 45px rgba(0,0,0,.5);backdrop-filter:blur(20px);flex-direction:column;gap:3px}
+#beyond-os-shell .bos-nav-menu:before{content:"";position:absolute;top:-7px;left:0;right:0;height:8px}
+#beyond-os-shell .bos-nav-dropdown.is-open .bos-nav-menu{display:flex}
+@media(hover:hover){#beyond-os-shell .bos-nav-dropdown:hover .bos-nav-menu{display:flex}}
+#beyond-os-shell .bos-nav-menu .nav-dropdown-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid transparent;border-radius:9px;color:#fff;text-decoration:none}
+#beyond-os-shell .bos-nav-menu .nav-dropdown-item:hover,#beyond-os-shell .bos-nav-menu .nav-dropdown-item:focus-visible{background:rgba(148,115,255,.18);border-color:rgba(190,170,255,.3);transform:translateX(2px)}
+#beyond-os-shell .bos-nav-menu .nav-item-icon{flex:0 0 24px;text-align:center;font-size:17px}
+#beyond-os-shell .bos-nav-menu .nav-item-text{display:flex;min-width:0;flex-direction:column;gap:2px}
+#beyond-os-shell .bos-nav-menu .nav-item-text strong{font-size:11px;line-height:1.25}
+#beyond-os-shell .bos-nav-menu .nav-item-text small{color:rgba(255,255,255,.62);font-size:10px;line-height:1.3}
+#beyond-os-shell .bos-site-nav-phone .bos-nav-menu{left:0}
+#beyond-os-shell .bos-site-nav-market .bos-nav-menu{left:auto;right:0}
 #beyond-os-shell .bos-site-nav-phone{--bos-site-nav-underline:#ef4444}
 #beyond-os-shell .bos-site-nav-academy{--bos-site-nav-underline:#ffd16b}
 #beyond-os-shell .bos-site-nav-tv{--bos-site-nav-underline:#f2469d}
@@ -494,7 +519,7 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
 #beyond-os-shell .bos-account-menu{position:absolute;right:0;top:48px;z-index:1000;width:250px;padding:9px;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:rgba(12,13,25,.97);backdrop-filter:blur(24px);box-shadow:0 24px 70px rgba(0,0,0,.52)}#beyond-os-shell .bos-account-identity{display:flex;align-items:center;gap:11px;padding:9px 9px 13px;margin-bottom:5px;border-bottom:1px solid rgba(255,255,255,.09)}#beyond-os-shell .bos-account-identity span:last-child{min-width:0}#beyond-os-shell .bos-account-identity strong,#beyond-os-shell .bos-account-identity small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#beyond-os-shell .bos-account-identity small{margin-top:3px;color:#969eb4;font-size:10px}#beyond-os-shell .bos-account-menu>a{display:flex;align-items:center;justify-content:space-between;padding:10px 11px;border-radius:11px;font-size:11px}#beyond-os-shell .bos-account-menu>a:hover{background:rgba(255,255,255,.07)}#beyond-os-shell .bos-account-menu .bos-signout{margin-top:5px;color:#ff9bb3;border-top:1px solid rgba(255,255,255,.08);border-radius:0 0 11px 11px}
 @media(max-width:1180px){#beyond-os-shell .bos-row{gap:6px}#beyond-os-shell .bos-site-nav{gap:4px}#beyond-os-shell .bos-site-nav-link{font-size:10px;padding-left:2px;padding-right:2px}#beyond-os-shell .bos-actions{gap:5px}#beyond-os-shell .bos-search-wrap{width:145px}#beyond-os-shell .bos-search-wrap:focus-within{width:175px}#beyond-os-shell .bos-app-store{padding-left:9px;padding-right:9px}}
 @media(max-width:920px){#beyond-os-shell .bos-account-name,#beyond-os-shell .bos-app-store b{display:none}#beyond-os-shell .bos-search-wrap{width:110px}#beyond-os-shell .bos-search-wrap:focus-within{width:145px}#beyond-os-shell .bos-site-nav{gap:3px}#beyond-os-shell .bos-site-nav-link{font-size:9px}}
-@media(max-width:760px){#beyond-os-shell{width:100%;max-width:100vw;padding-left:7px;padding-right:7px}#beyond-os-shell .bos-row{gap:5px}#beyond-os-shell .bos-home-label,#beyond-os-shell .bos-app-label,#beyond-os-shell .bos-app{display:none}#beyond-os-shell .bos-current-icon{display:block;flex:0 0 30px}#beyond-os-shell .bos-action{min-height:38px;padding:6px 8px}#beyond-os-shell .bos-actions{gap:5px}#beyond-os-shell .bos-app-store{width:auto;padding:6px 12px;justify-content:center}#beyond-os-shell .bos-app-store-label{display:inline;font-size:12px}#beyond-os-shell .bos-account summary{padding-right:2px}#beyond-os-shell .bos-search-wrap{width:38px;transition:width .2s ease}#beyond-os-shell .bos-search-wrap.is-expanded,#beyond-os-shell .bos-search-wrap:focus-within{width:160px}#beyond-os-shell .bos-search-pill{min-height:38px;padding:0 10px;justify-content:center}#beyond-os-shell .bos-search-input{width:0;opacity:0;transition:width .2s ease,opacity .2s ease}#beyond-os-shell .bos-search-wrap.is-expanded .bos-search-input,#beyond-os-shell .bos-search-wrap:focus-within .bos-search-input{width:100%;opacity:1}#beyond-os-shell .bos-search-kbd{display:none}#beyond-os-shell .bos-search-dropdown{width:260px;right:0;left:auto}#beyond-os-shell .bos-site-nav{order:3;flex:1 0 100%;justify-content:flex-start;padding:2px 2px 4px}#beyond-os-shell .bos-site-nav-link{font-size:11px;padding:8px 5px}}
+@media(max-width:760px){#beyond-os-shell{width:100%;max-width:100vw;padding-left:7px;padding-right:7px}#beyond-os-shell .bos-row{gap:5px}#beyond-os-shell .bos-home-label,#beyond-os-shell .bos-app-label,#beyond-os-shell .bos-app{display:none}#beyond-os-shell .bos-current-icon{display:block;flex:0 0 30px}#beyond-os-shell .bos-action{min-height:38px;padding:6px 8px}#beyond-os-shell .bos-actions{gap:5px}#beyond-os-shell .bos-app-store{width:auto;padding:6px 12px;justify-content:center}#beyond-os-shell .bos-app-store-label{display:inline;font-size:12px}#beyond-os-shell .bos-account summary{padding-right:2px}#beyond-os-shell .bos-search-wrap{width:38px;transition:width .2s ease}#beyond-os-shell .bos-search-wrap.is-expanded,#beyond-os-shell .bos-search-wrap:focus-within{width:160px}#beyond-os-shell .bos-search-pill{min-height:38px;padding:0 10px;justify-content:center}#beyond-os-shell .bos-search-input{width:0;opacity:0;transition:width .2s ease,opacity .2s ease}#beyond-os-shell .bos-search-wrap.is-expanded .bos-search-input,#beyond-os-shell .bos-search-wrap:focus-within .bos-search-input{width:100%;opacity:1}#beyond-os-shell .bos-search-kbd{display:none}#beyond-os-shell .bos-search-dropdown{width:260px;right:0;left:auto}#beyond-os-shell .bos-site-nav{order:3;flex:1 0 100%;flex-wrap:wrap;justify-content:flex-start;overflow:visible;padding:2px 2px 4px}#beyond-os-shell .bos-site-nav-link{font-size:11px;padding:8px 5px}}
 @media(max-width:560px){#beyond-os-shell .bos-home,#beyond-os-shell .bos-action{min-height:44px}#beyond-os-shell .bos-tool-cluster-direct{display:none}#beyond-os-shell .bos-utility-menu{position:relative;display:block}#beyond-os-shell .bos-utility-menu summary{display:grid;width:44px;height:44px;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.055);color:#e9ebf5;cursor:pointer;list-style:none}#beyond-os-shell .bos-utility-menu summary::-webkit-details-marker{display:none}#beyond-os-shell .bos-utility-menu summary:hover,#beyond-os-shell .bos-utility-menu summary:focus-visible{background:rgba(255,255,255,.12);color:#fff}#beyond-os-shell .bos-utility-menu summary svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#beyond-os-shell .bos-utility-menu>.bos-tool-cluster{position:absolute;right:0;top:50px;display:none;gap:5px;padding:4px;background:rgba(12,13,25,.98);border-color:rgba(255,255,255,.16);box-shadow:0 18px 45px rgba(0,0,0,.42)}#beyond-os-shell .bos-utility-menu[open]>.bos-tool-cluster{display:flex}#beyond-os-shell .bos-utility-menu .bos-locale,#beyond-os-shell .bos-utility-menu .bos-theme-toggle{width:44px;height:44px;flex-basis:44px}}
 @media(max-width:520px){#beyond-os-shell .bos-bits{display:none}#beyond-os-shell .bos-tool-cluster,#beyond-os-shell .bos-account-cluster{gap:2px;padding:2px}#beyond-os-shell .bos-search-wrap.is-expanded,#beyond-os-shell .bos-search-wrap:focus-within{width:130px}#beyond-os-shell .bos-search-dropdown{width:min(calc(100vw - 20px),260px);right:-40px}}
 @media(max-width:430px){#beyond-os-shell .bos-row{gap:4px}#beyond-os-shell .bos-current-icon{display:none}#beyond-os-shell .bos-home img{width:28px;height:28px}#beyond-os-shell .bos-locale,#beyond-os-shell .bos-theme-toggle{display:grid;width:34px;height:34px;flex-basis:34px}#beyond-os-shell .bos-utility-menu .bos-locale,#beyond-os-shell .bos-utility-menu .bos-theme-toggle{width:44px;height:44px;flex-basis:44px}#beyond-os-shell .bos-app-store{width:auto;min-width:58px;min-height:44px;padding:6px 9px;justify-content:center}#beyond-os-shell .bos-app-store-label{display:inline;font-size:11px}#beyond-os-shell .bos-avatar{width:32px;height:32px;flex-basis:32px}}
@@ -506,6 +531,89 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
 #beyond-os-shell .bos-action:active,#beyond-os-shell .bos-account summary:active{transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(2,3,12,.42),0 2px 0 rgba(2,3,12,.25)}
 @media(prefers-reduced-motion:reduce){#beyond-os-shell .bos-action,#beyond-os-shell .bos-account summary{transition:none}}
 </style><nav id="beyond-os-shell" aria-label="Beyond Imagination Technology navigation"><div class="bos-row"><a class="bos-home" href="' . $home . '" aria-label="Beyond Imagination Technology" title="Beyond Imagination Technology">' . $homeIcon . '<span class="bos-home-label">BEYOND IMAGINATION</span></a>' . $appIdentity . $siteNavigation . '<div class="bos-actions">' . $searchAction . $appStoreAction . $navTools . $accountActions . '</div></div></nav>'
+    . '<script>
+(function(){
+  var shell = document.getElementById("beyond-os-shell");
+  if (!shell) return;
+
+  function initializeSiteMenus() {
+    var sourceNav = document.querySelector("body.home-page > .top.site-header .nav");
+    var nav = shell.querySelector(".bos-site-nav");
+    if (!sourceNav || !nav) return;
+
+    var sourceMenus = {};
+    sourceNav.querySelectorAll(".nav-dropdown").forEach(function(source) {
+      var trigger = source.querySelector(".nav-trigger");
+      var menu = source.querySelector(".nav-dropdown-menu");
+      if (!trigger || !menu) return;
+      var label = trigger.textContent.replace("▾", "").trim().toLowerCase();
+      sourceMenus[label] = menu;
+    });
+
+    function setExpanded(item, expanded) {
+      item.classList.toggle("is-open", expanded);
+      var toggle = item.querySelector(".bos-nav-toggle");
+      var link = item.querySelector(".bos-site-nav-link");
+      if (toggle) toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+      if (link) link.setAttribute("aria-expanded", expanded ? "true" : "false");
+    }
+
+    nav.querySelectorAll(".bos-nav-dropdown").forEach(function(item) {
+      var link = item.querySelector(".bos-site-nav-link");
+      var toggle = item.querySelector(".bos-nav-toggle");
+      var menu = item.querySelector(".bos-nav-menu");
+      var sourceMenu = link && sourceMenus[link.textContent.trim().toLowerCase()];
+      if (!sourceMenu || !toggle || !menu) {
+        if (toggle) toggle.remove();
+        if (menu) menu.remove();
+        if (link) {
+          link.removeAttribute("aria-haspopup");
+          link.removeAttribute("aria-controls");
+        }
+        return;
+      }
+
+      sourceMenu.querySelectorAll(".nav-dropdown-item").forEach(function(entry) {
+        menu.appendChild(entry.cloneNode(true));
+      });
+
+      toggle.addEventListener("click", function(event) {
+        event.stopPropagation();
+        var opening = !item.classList.contains("is-open");
+        nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(function(openItem) {
+          setExpanded(openItem, false);
+        });
+        setExpanded(item, opening);
+      });
+      menu.addEventListener("click", function(event) {
+        if (event.target.closest("a")) setExpanded(item, false);
+      });
+    });
+
+    document.addEventListener("click", function(event) {
+      if (!nav.contains(event.target)) {
+        nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(function(item) {
+          setExpanded(item, false);
+        });
+      }
+    });
+    document.addEventListener("keydown", function(event) {
+      if (event.key !== "Escape") return;
+      var openItem = nav.querySelector(".bos-nav-dropdown.is-open");
+      if (!openItem) return;
+      setExpanded(openItem, false);
+      var toggle = openItem.querySelector(".bos-nav-toggle");
+      if (toggle) toggle.focus();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeSiteMenus, { once: true });
+  } else {
+    initializeSiteMenus();
+  }
+})();
+</script>'
     . '<script>
 (function(){
   var wrap = document.getElementById("bosSearchWrap");
