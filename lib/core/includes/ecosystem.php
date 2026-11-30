@@ -432,6 +432,12 @@ function beyond_shell_markup(string $appName, array $wallet): string {
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap");
 #beyond-os-shell{position:relative;top:auto;z-index:100;min-height:64px;padding:max(9px,env(safe-area-inset-top)) 16px 9px;background:rgba(7,8,16,.9);color:#fff;border-bottom:1px solid rgba(255,255,255,.12);backdrop-filter:blur(24px) saturate(1.3);font:600 13px/1.3 "Space Grotesk",Inter,system-ui,sans-serif;box-shadow:0 10px 35px rgba(0,0,0,.18)}
 #beyond-os-shell *{box-sizing:border-box}#beyond-os-shell a{color:inherit;text-decoration:none}
+.bos-development-notice{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 16px;border-bottom:1px solid rgba(251,191,36,.3);background:linear-gradient(90deg,rgba(251,191,36,.1),rgba(245,158,11,.17),rgba(251,191,36,.1));color:#fde68a;font:600 12px/1.4 "Space Grotesk",Inter,system-ui,sans-serif;text-align:center}
+.bos-development-notice strong{color:#fff1b8;font-weight:800}
+.bos-development-icon{flex:0 0 auto;font-size:13px}
+html[data-theme="light"] .bos-development-notice{border-color:rgba(180,83,9,.24);background:linear-gradient(90deg,#fffbeb,#fef3c7,#fffbeb);color:#78350f}
+html[data-theme="light"] .bos-development-notice strong{color:#7c2d12}
+@media(max-width:560px){.bos-development-notice{font-size:11px;padding:8px 12px}}
 #beyond-os-shell .bos-row{width:100%;max-width:none;min-width:0;margin:auto;display:flex;align-items:center;gap:12px}
 #beyond-os-shell .bos-home{color:#a5b4fc;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap}
 #beyond-os-shell .bos-home-label{display:inline-flex;font-size:15px;line-height:1;font-weight:700;letter-spacing:-.045em;background:linear-gradient(100deg,#fff 0 52%,#f05ab8 76%,#9b82ff);background-clip:text;-webkit-background-clip:text;color:transparent}
@@ -531,6 +537,7 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
 #beyond-os-shell .bos-action:active,#beyond-os-shell .bos-account summary:active{transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(2,3,12,.42),0 2px 0 rgba(2,3,12,.25)}
 @media(prefers-reduced-motion:reduce){#beyond-os-shell .bos-action,#beyond-os-shell .bos-account summary{transition:none}}
 </style><nav id="beyond-os-shell" aria-label="Beyond Imagination Technology navigation"><div class="bos-row"><a class="bos-home" href="' . $home . '" aria-label="Beyond Imagination Technology" title="Beyond Imagination Technology">' . $homeIcon . '<span class="bos-home-label">BEYOND IMAGINATION</span></a>' . $appIdentity . $siteNavigation . '<div class="bos-actions">' . $searchAction . $appStoreAction . $navTools . $accountActions . '</div></div></nav>'
+    . '<div class="bos-development-notice" role="status" aria-live="polite"><span class="bos-development-icon" aria-hidden="true">⚠</span><span><strong>Under development:</strong> Some pages and features may be incomplete or change while we work on updates. Thanks for your patience.</span></div>'
     . '<script>
 (function(){
   var shell = document.getElementById("beyond-os-shell");
