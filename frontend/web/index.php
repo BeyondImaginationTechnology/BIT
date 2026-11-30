@@ -319,42 +319,41 @@ a.planet:visited,
   border-bottom: none !important;
 }
 
+.home-page .orbit:before {
+  display: none !important;
+}
+
 .orbit .planet {
   user-select: none;
   -webkit-user-select: none;
-  backdrop-filter: blur(18px) saturate(190%);
-  -webkit-backdrop-filter: blur(18px) saturate(190%);
-  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.16), rgba(13, 20, 38, 0.92) 55%, rgba(6, 10, 24, 0.98) 95%) !important;
-  border: 1.5px solid color-mix(in srgb, currentColor 65%, rgba(255, 255, 255, 0.22)) !important;
-  border-top: 2px solid rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(8px) saturate(115%);
+  -webkit-backdrop-filter: blur(8px) saturate(115%);
+  background: radial-gradient(circle at 50% 45%, rgba(25, 33, 57, 0.96), rgba(9, 13, 28, 0.98)) !important;
+  border: 1px solid color-mix(in srgb, currentColor 68%, rgba(255, 255, 255, 0.18)) !important;
   box-shadow:
-    inset 0 2px 3px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -4px 6px 0 rgba(0, 0, 0, 0.65),
-    inset 0 0 16px 0 color-mix(in srgb, currentColor 25%, transparent),
-    0 16px 36px -6px rgba(0, 0, 0, 0.7),
-    0 0 28px -3px currentColor !important;
-  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+    0 12px 24px -8px rgba(0, 0, 0, 0.68),
+    0 0 12px -4px color-mix(in srgb, currentColor 22%, transparent) !important;
+  transition: transform 0.24s ease,
               box-shadow 0.28s ease,
               background 0.28s ease,
               border-color 0.28s ease !important;
 }
 
-.orbit .planet.ph { color: #51db78 !important; }
-.orbit .planet.pe { color: #ffbe38 !important; }
-.orbit .planet.pf { color: #4da2ff !important; }
-.orbit .planet.px { color: #ff5c98 !important; }
-.orbit .planet.ps { color: #b89eff !important; }
+.orbit .planet.ph { color: #51db78 !important; --pillar-accent: #51db78; }
+.orbit .planet.pe { color: #ffbe38 !important; --pillar-accent: #ffbe38; }
+.orbit .planet.pf { color: #4da2ff !important; --pillar-accent: #4da2ff; }
+.orbit .planet.px { color: #ff5c98 !important; --pillar-accent: #ff5c98; }
+.orbit .planet.ps { color: #b89eff !important; --pillar-accent: #b89eff; }
 
 .orbit .planet:hover,
-.orbit .planet:focus-visible {
-  transform: translate(-50%, -50%) translateY(-7px) scale(1.1) !important;
-  background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.24), rgba(20, 30, 56, 0.94) 55%, rgba(10, 16, 36, 0.98) 95%) !important;
+.orbit .planet:focus-visible,
+.orbit .planet:active {
+  transform: translate(-50%, -50%) translateY(-5px) scale(1.07) !important;
+  background: radial-gradient(circle at 50% 40%, rgba(39, 49, 78, 0.98), rgba(12, 17, 34, 0.99)) !important;
   box-shadow:
-    inset 0 3px 4px 0 #ffffff,
-    inset 0 -4px 6px 0 rgba(0, 0, 0, 0.5),
-    inset 0 0 22px 0 color-mix(in srgb, currentColor 40%, transparent),
-    0 24px 54px -8px rgba(0, 0, 0, 0.8),
-    0 0 46px 2px currentColor !important;
+    0 16px 28px -8px rgba(0, 0, 0, 0.76),
+    0 0 0 2px color-mix(in srgb, currentColor 22%, transparent),
+    0 0 28px 1px color-mix(in srgb, currentColor 65%, transparent) !important;
   z-index: 10;
 }
 
@@ -375,7 +374,7 @@ a.planet:visited,
   font-size: 11px !important;
   letter-spacing: 0.1em !important;
   text-transform: uppercase !important;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 10px currentColor !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72) !important;
 }
 
 .orbit .planet .division-icon {
@@ -383,12 +382,24 @@ a.planet:visited,
   width: 36px !important;
   height: 36px !important;
   margin: 0 auto 4px !important;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 8px currentColor) !important;
+  color: var(--pillar-accent, currentColor) !important;
+  filter: none !important;
   transition: transform 0.28s ease;
 }
 
-.orbit .planet:hover .division-icon {
+.orbit .planet:hover .division-icon,
+.orbit .planet:focus-visible .division-icon,
+.orbit .planet:active .division-icon {
   transform: scale(1.1);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 55%, transparent)) !important;
+}
+
+.home-page:has(.planet.ph:hover, .planet.ph:focus-visible, .planet.ph:active) .hero h1 .h,
+.home-page:has(.planet.pe:hover, .planet.pe:focus-visible, .planet.pe:active) .hero h1 .e,
+.home-page:has(.planet.pf:hover, .planet.pf:focus-visible, .planet.pf:active) .hero h1 .f,
+.home-page:has(.planet.px:hover, .planet.px:focus-visible, .planet.px:active) .hero h1 .x,
+.home-page:has(.planet.ps:hover, .planet.ps:focus-visible, .planet.ps:active) .hero h1 .s {
+  filter: drop-shadow(0 0 14px currentColor);
 }
 
 .orbit .planet em {
@@ -1166,6 +1177,9 @@ body.home-page > .mobile-drawer,
 body.home-page > .mobile-drawer-backdrop {
   display: none !important;
 }
+body.home-page > .top.site-header {
+  display: none !important;
+}
 </style>
 </head>
 <body class="home-page">
@@ -1356,34 +1370,35 @@ body.home-page > .mobile-drawer-backdrop {
                     <feGaussianBlur stdDeviation="13" result="blur"/><feFlood flood-color="#7657ff" flood-opacity=".78"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
                 </filter>
                 <filter id="particleGlow" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-                <path id="orbitA" d="M86 304 C92 126 628 110 638 304 C648 496 99 487 86 304Z"/>
-                <path id="orbitB" d="M151 128 C324 56 594 179 566 345 C541 500 252 573 121 416 C18 292 42 174 151 128Z"/>
-                <path id="orbitC" d="M122 418 C58 273 237 109 430 122 C608 134 681 309 564 435 C451 558 188 567 122 418Z"/>
-                <path id="orbitD" d="M105 228 C214 76 518 70 625 226 C729 378 557 548 357 544 C160 541 3 374 105 228Z"/>
                 <path id="heroAtomTrack" d="M -72,0 a 72,31 0 1,0 144,0 a 72,31 0 1,0 -144,0 Z"/>
             </defs>
-            <g class="svg-ambient" aria-hidden="true">
-                <circle cx="360" cy="306" r="150" fill="#775cff" opacity=".08"/>
-                <circle cx="360" cy="306" r="112" fill="#4b8cff" opacity=".06"/>
-            </g>
-            <g class="svg-orbits" fill="none" aria-hidden="true">
-                <use href="#orbitA" stroke="#5792ff" stroke-opacity=".36"/>
-                <use href="#orbitB" stroke="#ffbd49" stroke-opacity=".27"/>
-                <use href="#orbitC" stroke="#54df83" stroke-opacity=".26"/>
-                <use href="#orbitD" stroke="#f2469d" stroke-opacity=".30"/>
-            </g>
             <g class="svg-particles" aria-hidden="true">
                 <g class="svg-orbit-track track-1"><circle cx="100" cy="304" r="11" fill="#70a7ff" opacity=".35"/><circle cx="100" cy="304" r="6" fill="#70a7ff" opacity=".95"/><circle cx="100" cy="304" r="2.8" fill="#fff"/></g>
                 <g class="svg-orbit-track track-2"><circle cx="566" cy="240" r="11" fill="#ffd16b" opacity=".35"/><circle cx="566" cy="240" r="6" fill="#ffd16b" opacity=".95"/><circle cx="566" cy="240" r="2.8" fill="#fff"/></g>
                 <g class="svg-orbit-track track-3"><circle cx="180" cy="220" r="11" fill="#70e99a" opacity=".35"/><circle cx="180" cy="220" r="6" fill="#70e99a" opacity=".95"/><circle cx="180" cy="220" r="2.8" fill="#fff"/></g>
                 <g class="svg-orbit-track track-4"><circle cx="540" cy="390" r="11" fill="#ff6fba" opacity=".35"/><circle cx="540" cy="390" r="6" fill="#ff6fba" opacity=".95"/><circle cx="540" cy="390" r="2.8" fill="#fff"/></g>
             </g>
-            <g class="svg-connections" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M313 267 C255 215 185 180 122 152" stroke="#51db78" stroke-opacity=".32"/>
-                <path d="M407 267 C460 215 510 165 554 128" stroke="#ffbf32" stroke-opacity=".30"/>
-                <path d="M335 372 C285 415 225 455 173 488" stroke="#448cff" stroke-opacity=".34"/>
-                <path d="M389 370 C410 420 440 465 461 506" stroke="#f2469d" stroke-opacity=".34"/>
-                <path d="M414 306 C490 310 565 320 648 329" stroke="#a78bfa" stroke-opacity=".38"/>
+            <g class="svg-connections" fill="none" stroke-linecap="round" aria-hidden="true">
+                <g class="pipeline">
+                    <path class="pipe-rail" d="M0 38 C90 28 106 88 149 126 S250 235 313 267"/>
+                    <path class="pipe-flow" d="M0 38 C90 28 106 88 149 126 S250 235 313 267" stroke="#51db78"/>
+                </g>
+                <g class="pipeline">
+                    <path class="pipe-rail" d="M720 34 C635 45 625 82 579 111 S460 225 407 267"/>
+                    <path class="pipe-flow" d="M720 34 C635 45 625 82 579 111 S460 225 407 267" stroke="#ffbf32"/>
+                </g>
+                <g class="pipeline">
+                    <path class="pipe-rail" d="M0 560 C70 540 110 526 173 488 S280 400 335 372"/>
+                    <path class="pipe-flow" d="M0 560 C70 540 110 526 173 488 S280 400 335 372" stroke="#448cff"/>
+                </g>
+                <g class="pipeline">
+                    <path class="pipe-rail" d="M550 610 C515 555 495 530 461 506 S410 430 389 370"/>
+                    <path class="pipe-flow" d="M550 610 C515 555 495 530 461 506 S410 430 389 370" stroke="#f2469d"/>
+                </g>
+                <g class="pipeline">
+                    <path class="pipe-rail" d="M720 320 C685 322 670 330 648 329 S500 320 414 306"/>
+                    <path class="pipe-flow" d="M720 320 C685 322 670 330 648 329 S500 320 414 306" stroke="#a78bfa"/>
+                </g>
             </g>
             <g class="svg-gateway" transform="translate(360 306)">
                 <g class="svg-atom" fill="none" stroke="url(#atomStroke)" stroke-width="8" stroke-linecap="round">
@@ -1439,6 +1454,81 @@ body.home-page > .mobile-drawer-backdrop {
 
 <style>
 /* Layout: Home hero stage with off-screen footer */
+@media (max-width: 760px) {
+  #beyond-os-shell .bos-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 850px) {
+  .home-page .desktop-actions {
+    display: none !important;
+  }
+  .home-page .hero > .hero-actions.mobile-actions {
+    order: 1 !important;
+  }
+  .home-page .orbit {
+    order: 2 !important;
+  }
+}
+
+@media (max-width: 430px) {
+  #beyond-os-shell .bos-app-store-label {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+}
+
+html[data-theme] body.home-page {
+  background: linear-gradient(
+    180deg,
+    var(--bg) 0%,
+    color-mix(in srgb, var(--bg) 72%, #000) 100%
+  ) !important;
+}
+
+.home-page .svg-connections .pipe-rail {
+  stroke: #1b2940 !important;
+  stroke-width: 8 !important;
+  opacity: 0.9 !important;
+}
+
+.home-page .svg-connections .pipe-flow {
+  stroke-width: 2.5 !important;
+  stroke-dasharray: 6 22 !important;
+  stroke-dashoffset: 0;
+  opacity: 0.82;
+  animation: pipeline-energy-in 3s linear infinite;
+}
+
+.home-page .svg-connections .pipeline:nth-child(2) .pipe-flow { animation-delay: -0.6s; }
+.home-page .svg-connections .pipeline:nth-child(3) .pipe-flow { animation-delay: -1.2s; }
+.home-page .svg-connections .pipeline:nth-child(4) .pipe-flow { animation-delay: -1.8s; }
+.home-page .svg-connections .pipeline:nth-child(5) .pipe-flow { animation-delay: -2.4s; }
+
+@keyframes pipeline-energy-in {
+  to { stroke-dashoffset: -56; }
+}
+
+@media (max-width: 560px) and (prefers-reduced-motion: no-preference) {
+  .home-page .svg-connections .pipe-flow {
+    animation: pipeline-energy-in 3s linear infinite !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .svg-connections .pipe-flow {
+    animation: none !important;
+  }
+}
+
 @media (min-width: 851px) {
   .home-page main {
     min-height: calc(100vh - 84px) !important;
@@ -1542,6 +1632,10 @@ body.home-page > .mobile-drawer-backdrop {
 }
 
 @media (max-width: 560px) {
+  .home-page .wrap {
+    width: calc(100% - 20px) !important;
+    max-width: 1280px !important;
+  }
   .home-page .hero {
     min-height: calc(100vh - 68px) !important;
     min-height: calc(100dvh - 68px) !important;
@@ -1561,7 +1655,7 @@ body.home-page > .mobile-drawer-backdrop {
     width: 100% !important;
   }
   .home-page .hero-kicker {
-    font-size: 9.5px !important;
+    font-size: clamp(10px, 3vw, 11.5px) !important;
     letter-spacing: 0.12em !important;
     margin-bottom: 3px !important;
   }
@@ -1570,8 +1664,8 @@ body.home-page > .mobile-drawer-backdrop {
     height: 6px !important;
   }
   .home-page .hero h1 {
-    font-size: clamp(20px, 5.8vw, 27px) !important;
-    line-height: 0.94 !important;
+    font-size: clamp(28px, 8.5vw, 36px) !important;
+    line-height: 0.96 !important;
     letter-spacing: -0.04em !important;
     margin: 0 0 5px !important;
   }
@@ -1579,15 +1673,15 @@ body.home-page > .mobile-drawer-backdrop {
     display: block !important;
   }
   .home-page .tagline {
-    font-size: clamp(12.5px, 3.4vw, 14.5px) !important;
-    line-height: 1.2 !important;
+    font-size: clamp(15px, 4.5vw, 18px) !important;
+    line-height: 1.25 !important;
     margin: 0 0 4px !important;
     font-weight: 850 !important;
   }
   .home-page .intro {
-    font-size: clamp(10.5px, 2.9vw, 12px) !important;
-    line-height: 1.35 !important;
-    max-width: 320px !important;
+    font-size: clamp(13px, 3.8vw, 15px) !important;
+    line-height: 1.45 !important;
+    max-width: none !important;
     margin: 0 0 8px !important;
   }
   .home-page .hero-actions {
@@ -1619,58 +1713,58 @@ body.home-page > .mobile-drawer-backdrop {
   .home-page .orbit {
     order: 2 !important;
     width: 100% !important;
-    max-width: min(315px, 88vw) !important;
-    max-height: 42vh !important;
+    max-width: min(360px, 94vw) !important;
+    max-height: 45vh !important;
     aspect-ratio: 1.18 / 1 !important;
     margin: 2px auto 0 !important;
     transform: none !important;
   }
   .home-page .core {
-    width: clamp(66px, 18vw, 78px) !important;
-    height: clamp(66px, 18vw, 78px) !important;
-    font-size: 32px !important;
+    width: clamp(72px, 20vw, 86px) !important;
+    height: clamp(72px, 20vw, 86px) !important;
+    font-size: 35px !important;
   }
   .home-page .core .atom {
-    width: clamp(56px, 16vw, 68px) !important;
-    height: clamp(56px, 16vw, 68px) !important;
+    width: clamp(62px, 18vw, 76px) !important;
+    height: clamp(62px, 18vw, 76px) !important;
   }
   .home-page .core .atom b {
     width: 32px !important;
     height: 32px !important;
   }
   .home-page .planet {
-    width: clamp(50px, 14.5vw, 62px) !important;
-    height: clamp(50px, 14.5vw, 62px) !important;
+    width: clamp(78px, 22vw, 88px) !important;
+    height: clamp(78px, 22vw, 88px) !important;
   }
   .home-page .planet .division-icon {
-    width: 19px !important;
-    height: 19px !important;
+    width: 22px !important;
+    height: 22px !important;
     margin: 0 auto 2px !important;
   }
   .home-page .planet span,
   .home-page .planet .label {
-    font-size: 7.5px !important;
+    font-size: 9px !important;
     line-height: 1 !important;
   }
   .home-page .planet.px span,
   .home-page .planet.px .label {
-    font-size: 6.2px !important;
+    font-size: 7.5px !important;
   }
-  .home-page .planet.ph { left: 10% !important; top: 15% !important; }
-  .home-page .planet.pe { right: 6% !important; top: 18% !important; }
-  .home-page .planet.pf { bottom: 4% !important; left: 20% !important; }
-  .home-page .planet.px { bottom: 4% !important; right: 8% !important; }
-  .home-page .planet.ps { right: 1% !important; top: 44% !important; }
+  .home-page .planet.ph { left: 14% !important; top: 20% !important; right: auto !important; bottom: auto !important; }
+  .home-page .planet.pe { left: 75% !important; top: 22% !important; right: auto !important; bottom: auto !important; }
+  .home-page .planet.pf { left: 24% !important; top: 78% !important; right: auto !important; bottom: auto !important; }
+  .home-page .planet.px { left: 64% !important; top: 80% !important; right: auto !important; bottom: auto !important; }
+  .home-page .planet.ps { left: 87% !important; top: 54% !important; right: auto !important; bottom: auto !important; }
   .home-page .orbit-copy {
     top: -2px !important;
     max-width: 260px !important;
   }
   .home-page .orbit-copy strong {
-    font-size: 8.5px !important;
+    font-size: 9.5px !important;
     letter-spacing: 0.05em !important;
   }
   .home-page .orbit-copy span {
-    font-size: 7.5px !important;
+    font-size: 8.5px !important;
     letter-spacing: 0.08em !important;
     margin-top: 2px !important;
   }
@@ -1682,9 +1776,18 @@ body.home-page > .mobile-drawer-backdrop {
 
 @media (max-height: 650px) and (max-width: 850px) {
   .home-page .hero { padding: 4px 0 8px !important; gap: 4px !important; }
-  .home-page .hero h1 { font-size: 19px !important; margin-bottom: 2px !important; }
+  .home-page .hero h1 { font-size: clamp(24px, 7vw, 30px) !important; margin-bottom: 2px !important; }
   .home-page .intro { display: none !important; }
-  .home-page .orbit { max-height: 35vh !important; max-width: 260px !important; }
+  .home-page .orbit { max-height: 35vh !important; max-width: 290px !important; }
+}
+
+@media (max-width: 430px) and (max-height: 900px) {
+  .home-page .hero {
+    min-height: auto !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 14px 0 18px !important;
+  }
 }
 
 .site-footer-band {
