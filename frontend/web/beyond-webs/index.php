@@ -299,9 +299,9 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
             </div>
             <div class="vpn-quick-pills">
               <span style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;">Quick 1-Click:</span>
-              <a href="api/vpn-proxy.php?url=https://www.playnow.com" target="_blank" class="vpn-quick-pill">🎲 PlayNow.com</a>
-              <a href="api/vpn-proxy.php?url=https://api.ipify.org?format=json" target="_blank" class="vpn-quick-pill">🔍 Check VPN IP</a>
-              <a href="api/vpn-proxy.php?url=https://duckduckgo.com" target="_blank" class="vpn-quick-pill">🌐 DuckDuckGo</a>
+              <a href="api/vpn-proxy.php?url=https://www.playnow.com" class="vpn-quick-pill">🎲 PlayNow.com</a>
+              <a href="api/vpn-proxy.php?url=https://api.ipify.org?format=json" class="vpn-quick-pill">🔍 Check VPN IP</a>
+              <a href="api/vpn-proxy.php?url=https://duckduckgo.com" class="vpn-quick-pill">🌐 DuckDuckGo</a>
               <a href="vpn.php" class="vpn-quick-pill" style="border-color:var(--terracotta);color:var(--terracotta);">📱 Standalone Web App ↗</a>
             </div>
           </div>
@@ -329,9 +329,9 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
 
           <div class="vpn-saas-download-card" style="margin-top:14px;">
             <h4>📱 iOS & Android Instant Connect</h4>
-            <p>Scan with WireGuard mobile app to connect in 1 second.</p>
+            <p>Import a private WireGuard profile into the WireGuard mobile app.</p>
             <button type="button" class="button ghost" id="showQrBtn" style="width:100%;justify-content:center;">
-              📱 Show Mobile QR Code <span>→</span>
+              📱 Get Mobile VPN Profile <span>→</span>
             </button>
           </div>
 
@@ -346,22 +346,20 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
     <section class="how" id="how"><div class="wrap"><p class="eyebrow">1-Click Cloud Workstations</p><div class="how-grid"><h2>Choose. Connect. Work.</h2><div><b>01</b><h3>Select Edition</h3><p>Pick Home, Gaming, Creator, Cyber, Core, Academy, or Sentinel.</p></div><div><b>02</b><h3>1-Click Launch</h3><p>Instantly connect to your dedicated cloud workstation in Montreal.</p></div><div><b>03</b><h3>Full Control</h3><p>Enjoy low-latency high-performance compute directly in your browser.</p></div></div></div></section>
   </main>
   <footer class="wrap"><span>© <?= date('Y') ?> Beyond Imagination Technology</span><span>Beyond Webs v0.0.1 · BIT OS VPS sessions</span><nav class="app-legal-links" aria-label="Beyond Webs legal information"><a href="/legal/privacy.php?app=Beyond%20Webs">Privacy</a><a href="/legal/terms.php?app=Beyond%20Webs">Terms</a></nav></footer>
-  <script src="assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>"></script>
 
-  <!-- Mobile QR Code Modal -->
+  <!-- Mobile VPN setup -->
   <div class="qr-modal-backdrop" id="qrModal">
     <div class="qr-modal-content">
       <button class="qr-modal-close" id="closeQrBtn" type="button">✖</button>
-      <h3>Scan with WireGuard Mobile</h3>
-      <p>Open WireGuard on your iPhone or Android, tap <b>+</b> ➔ <b>Scan from QR code</b>, and you're instantly protected.</p>
-      <div style="background:#fff;padding:12px;border:1px solid #e7e5e4;border-radius:12px;display:inline-block;margin-bottom:16px;">
-        <img id="qrImage" src="" alt="WireGuard Mobile QR Code" style="width:220px;height:220px;display:block;">
-      </div>
+      <h3>Mobile VPN Setup</h3>
+      <p id="vpnConfigMessage" role="status" aria-live="polite">Load your profile to copy or import it into WireGuard.</p>
+      <pre id="vpnConfigText" hidden style="max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;background:#080518;padding:12px;border-radius:10px;"></pre>
       <div>
-        <a href="api/session.php?action=vpn-config&format=wireguard" class="button ghost" download style="font-size:13px;">Download .conf instead</a>
+        <a href="api/session.php?action=vpn-config&format=wireguard" class="button ghost" download style="font-size:13px;">Download WireGuard .conf</a>
       </div>
     </div>
   </div>
 
+  <script src="assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>"></script>
 </body>
 </html>

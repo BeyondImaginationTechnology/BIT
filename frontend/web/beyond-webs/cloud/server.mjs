@@ -235,9 +235,11 @@ if [ "\$FLAVOUR" = "Mobile" ]; then
   modprobe ashmem_linux || true
 
   id -u bitmobile >/dev/null 2>&1 || useradd -m -s /bin/bash -G video,render bitmobile
-  mkdir -p /run/user/1000 /etc/phosh
-  chown -R bitmobile:bitmobile /run/user/1000
-  chmod 700 /run/user/1000
+  MOBILE_UID="$(id -u bitmobile)"
+  MOBILE_RUNTIME_DIR="/run/user/\${MOBILE_UID}"
+  mkdir -p "\$MOBILE_RUNTIME_DIR" /etc/phosh
+  chown -R bitmobile:bitmobile "\$MOBILE_RUNTIME_DIR"
+  chmod 700 "\$MOBILE_RUNTIME_DIR"
 
   cat >/etc/phosh/phoc.ini <<'EOF'
 [core]
@@ -250,18 +252,24 @@ EOF
 
   if ! pgrep -f "phoc.*phosh" >/dev/null 2>&1; then
     su - bitmobile -c '
-      export XDG_RUNTIME_DIR=/run/user/1000
+      export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+      export LIBSEAT_BACKEND=noop
       export WLR_BACKENDS=headless
       export WLR_LIBINPUT_NO_DEVICES=1
       export WLR_RENDERER=pixman
       export WAYLAND_DISPLAY=wayland-0
-      dbus-run-session -- sh -c "
+      export XDG_SESSION_TYPE=wayland
+      export GDK_BACKEND=wayland
+      rm -f "\$XDG_RUNTIME_DIR/wayland-0" "\$XDG_RUNTIME_DIR/wayland-0.lock"
+      nohup dbus-run-session -- sh -c "
         phoc -C /etc/phosh/phoc.ini -E phosh >/tmp/bitos-phosh.log 2>&1 &
         sleep 2
         wayvnc --output=HEADLESS-1 127.0.0.1 5900 >/tmp/bitos-wayvnc.log 2>&1 &
         waydroid session start >/tmp/bitos-waydroid.log 2>&1 &
+        sleep 6
+        waydroid show-full-ui >/tmp/bitos-waydroid-ui.log 2>&1 &
         wait
-      "
+      " >/tmp/bitos-mobile-session.log 2>&1 &
     ' >/var/log/bitos-mobile.log 2>&1 &
   fi
 else
@@ -318,6 +326,11 @@ for _ in $(seq 1 30); do
   ss -ltn | grep -q ':5900 ' && break
   sleep 1
 done
+
+if ! ss -ltn | grep -q ':5900 '; then
+  echo "The BIT OS desktop VNC service did not start" >&2
+  exit 1
+fi
 
 if ! pgrep -f "websockify.*:6080" >/dev/null 2>&1; then
   nohup websockify --web /usr/share/novnc 0.0.0.0:6080 127.0.0.1:5900 >/var/log/bitos-novnc.log 2>&1 &

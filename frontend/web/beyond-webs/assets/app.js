@@ -264,24 +264,6 @@
     const feedback = $('#quickLaunchMessage') || $('#requestMessage');
     if (feedback) feedback.textContent = `🚀 Launching BIT OS ${targetFlavour} Cloud Desktop...`;
 
-    const windowName = `BeyondWebs_${Date.now()}`;
-    const desktopWindow = window.open('about:blank', windowName);
-    if (!desktopWindow) {
-      alert('Please allow pop-ups to open the BIT OS Cloud Desktop.');
-      if (feedback) feedback.textContent = 'Pop-up blocked. Please allow pop-ups for this site.';
-      return;
-    }
-    desktopWindow.document.title = `Connecting to BIT OS ${targetFlavour}...`;
-    desktopWindow.document.body.innerHTML = `
-      <div style="background:#080518;color:#fbf8ff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;">
-        <div style="background:#130e28;border:1px solid rgba(192,86,33,0.3);border-radius:20px;padding:40px;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
-          <div style="font-size:42px;margin-bottom:14px;">🚀</div>
-          <h2 style="font-size:22px;margin-bottom:10px;">Connecting to BIT OS ${targetFlavour}</h2>
-          <p style="color:#9faecb;font-size:14px;line-height:1.5;margin-bottom:0;">Connecting directly to Google Cloud VM in Montreal (10.188.0.x)...</p>
-        </div>
-      </div>
-    `;
-
     try {
       const response = await fetch(`api/session.php?action=access-ticket&flavour=${encodeURIComponent(targetFlavour)}`, {
         credentials: 'same-origin',
@@ -292,9 +274,8 @@
 
       if (feedback) feedback.textContent = `✅ Connected! Opening ${targetFlavour} desktop...`;
 
-      // If server-side exchange generated a direct player_url with mobile keyboard, load it directly
       if (data.player_url) {
-        desktopWindow.location.replace(data.player_url);
+        window.location.assign(data.player_url);
         return;
       }
 
@@ -302,7 +283,6 @@
       const form = document.createElement('form');
       form.method = 'post';
       form.action = `${data.gateway_origin}/auth/exchange`;
-      form.target = windowName;
       const ticket = document.createElement('input');
       ticket.type = 'hidden';
       ticket.name = 'ticket';
@@ -313,15 +293,6 @@
       form.remove();
     } catch (error) {
       if (feedback) feedback.textContent = `Connection failed: ${error.message}`;
-      desktopWindow.document.body.innerHTML = `
-        <div style="background:#080518;color:#ff6b7b;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;">
-          <div style="background:#1c1328;border:1px solid rgba(255,107,123,0.4);border-radius:20px;padding:40px;max-width:440px;">
-            <h2 style="font-size:20px;margin-bottom:10px;">Connection Error</h2>
-            <p style="color:#fbf8ff;font-size:14px;line-height:1.5;">${error.message}</p>
-            <button onclick="location.reload()" style="margin-top:20px;padding:10px 22px;border-radius:10px;background:#c05621;color:#fff;border:0;cursor:pointer;font-weight:700;">Retry</button>
-          </div>
-        </div>
-      `;
     }
   }
 
@@ -343,20 +314,30 @@
     const input = $('#vpnSurferUrl');
     let url = input ? input.value.trim() : 'https://www.playnow.com';
     if (!url) url = 'https://www.playnow.com';
-    window.open(`api/vpn-proxy.php?url=${encodeURIComponent(url)}`, '_blank');
+    window.location.assign(`api/vpn-proxy.php?url=${encodeURIComponent(url)}`);
   });
 
   const qrModal = $('#qrModal');
-  const qrImg = $('#qrImage');
+  const vpnConfigText = $('#vpnConfigText');
+  const vpnConfigMessage = $('#vpnConfigMessage');
   $('#showQrBtn')?.addEventListener('click', async () => {
-    if (!qrModal || !qrImg) return;
+    if (!qrModal || !vpnConfigText || !vpnConfigMessage) return;
     qrModal.classList.add('active');
+    vpnConfigText.hidden = true;
+    vpnConfigMessage.textContent = 'Loading your mobile VPN profile…';
     try {
-      const res = await fetch('api/session.php?action=vpn-config&format=raw');
+      const res = await fetch('api/session.php?action=vpn-config&format=raw', {
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
       const data = await res.json();
-      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(data.config || '')}`;
-    } catch (_) {
-      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent('https://host.beyondimagination.co.technology/api/session.php?action=vpn-config')}`;
+      if (!res.ok) throw new Error(data.error || 'Could not load a mobile VPN profile.');
+      if (!data.config) throw new Error('The VPN service did not return a profile.');
+      vpnConfigText.textContent = data.config;
+      vpnConfigText.hidden = false;
+      vpnConfigMessage.textContent = 'Keep this profile private. You can also download the .conf file below.';
+    } catch (error) {
+      vpnConfigMessage.textContent = error.message;
     }
   });
   $('#closeQrBtn')?.addEventListener('click', () => qrModal?.classList.remove('active'));

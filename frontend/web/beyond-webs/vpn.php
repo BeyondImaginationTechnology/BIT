@@ -165,9 +165,9 @@ $csrf = (string)$_SESSION['beyond_webs_csrf'];
 
         <div class="vpn-quick-pills">
           <span style="font-size:12px;color:#8da3bf;display:inline-flex;align-items:center;">Quick 1-Click:</span>
-          <a href="api/vpn-proxy.php?url=https://www.playnow.com" target="_blank" class="vpn-quick-pill" style="background:rgba(255,255,255,0.05);color:#d8cbbd;">🎲 PlayNow.com</a>
-          <a href="api/vpn-proxy.php?url=https://api.ipify.org?format=json" target="_blank" class="vpn-quick-pill" style="background:rgba(255,255,255,0.05);color:#d8cbbd;">🔍 Check VPN IP</a>
-          <a href="api/vpn-proxy.php?url=https://duckduckgo.com" target="_blank" class="vpn-quick-pill" style="background:rgba(255,255,255,0.05);color:#d8cbbd;">🌐 DuckDuckGo</a>
+          <a href="api/vpn-proxy.php?url=https://www.playnow.com" class="vpn-quick-pill" style="background:rgba(255,255,255,0.05);color:#d8cbbd;">🎲 PlayNow.com</a>
+          <a href="api/vpn-proxy.php?url=https://api.ipify.org?format=json" class="vpn-quick-pill" style="background:rgba(255,255,255,0.05);color:#d8cbbd;">🔍 Check VPN IP</a>
+          <a href="api/vpn-proxy.php?url=https://duckduckgo.com" class="vpn-quick-pill" style="background:rgba(255,255,255,0.05);color:#d8cbbd;">🌐 DuckDuckGo</a>
         </div>
       </div>
 
@@ -181,7 +181,7 @@ $csrf = (string)$_SESSION['beyond_webs_csrf'];
             🪟 Download 1-Click Windows (.cmd) <span>→</span>
           </a>
           <button type="button" class="button ghost" id="appShowQrBtn" style="justify-content:center;color:#fff;border-color:rgba(255,255,255,0.15);">
-            📱 Show Mobile QR Code (iOS / Android) <span>→</span>
+            📱 Get Mobile VPN Profile (iOS / Android) <span>→</span>
           </button>
           <a href="api/session.php?action=vpn-config&format=wireguard" class="button ghost" style="justify-content:center;color:#a89f91;border-color:rgba(255,255,255,0.1);" download>
             📥 Download WireGuard (.conf)
@@ -191,17 +191,15 @@ $csrf = (string)$_SESSION['beyond_webs_csrf'];
     </div>
   </main>
 
-  <!-- Mobile QR Code Modal -->
+  <!-- Mobile VPN setup -->
   <div class="qr-modal-backdrop" id="appQrModal">
     <div class="qr-modal-content" style="background:#17122b;color:#fff;">
       <button class="qr-modal-close" id="appCloseQrBtn" type="button" style="color:#fff;">✖</button>
-      <h3 style="color:#fff;">Scan with WireGuard Mobile</h3>
-      <p style="color:#a89f91;">Open WireGuard on your iPhone or Android, tap <b>+</b> ➔ <b>Scan from QR code</b>.</p>
-      <div style="background:#fff;padding:12px;border-radius:12px;display:inline-block;margin-bottom:16px;">
-        <img id="appQrImg" src="" alt="WireGuard Mobile QR Code" style="width:220px;height:220px;display:block;">
-      </div>
+      <h3 style="color:#fff;">Mobile VPN Setup</h3>
+      <p id="appVpnConfigMessage" role="status" aria-live="polite" style="color:#a89f91;">Load your profile to copy or import it into WireGuard.</p>
+      <pre id="appVpnConfigText" hidden style="max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;background:#080518;padding:12px;border-radius:10px;"></pre>
       <div>
-        <a href="api/session.php?action=vpn-config&format=wireguard" class="button ghost" download style="font-size:13px;color:#fff;border-color:rgba(255,255,255,0.2);">Download .conf instead</a>
+        <a href="api/session.php?action=vpn-config&format=wireguard" class="button ghost" download style="font-size:13px;color:#fff;border-color:rgba(255,255,255,0.2);">Download WireGuard .conf</a>
       </div>
     </div>
   </div>
@@ -239,19 +237,29 @@ $csrf = (string)$_SESSION['beyond_webs_csrf'];
 
     document.getElementById('appSurferBtn').addEventListener('click', () => {
       let url = document.getElementById('appSurferInput').value.trim() || 'https://www.playnow.com';
-      window.open(`api/vpn-proxy.php?url=${encodeURIComponent(url)}`, '_blank');
+      window.location.assign(`api/vpn-proxy.php?url=${encodeURIComponent(url)}`);
     });
 
     const qrModal = document.getElementById('appQrModal');
-    const qrImg = document.getElementById('appQrImg');
+    const vpnConfigText = document.getElementById('appVpnConfigText');
+    const vpnConfigMessage = document.getElementById('appVpnConfigMessage');
     document.getElementById('appShowQrBtn').addEventListener('click', async () => {
       qrModal.classList.add('active');
+      vpnConfigText.hidden = true;
+      vpnConfigMessage.textContent = 'Loading your mobile VPN profile…';
       try {
-        const res = await fetch('api/session.php?action=vpn-config&format=raw');
+        const res = await fetch('api/session.php?action=vpn-config&format=raw', {
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
         const data = await res.json();
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(data.config || '')}`;
-      } catch (_) {
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent('https://host.beyondimagination.co.technology/api/session.php?action=vpn-config')}`;
+        if (!res.ok) throw new Error(data.error || 'Could not load a mobile VPN profile.');
+        if (!data.config) throw new Error('The VPN service did not return a profile.');
+        vpnConfigText.textContent = data.config;
+        vpnConfigText.hidden = false;
+        vpnConfigMessage.textContent = 'Keep this profile private. You can also download the .conf file below.';
+      } catch (error) {
+        vpnConfigMessage.textContent = error.message;
       }
     });
     document.getElementById('appCloseQrBtn').addEventListener('click', () => qrModal.classList.remove('active'));

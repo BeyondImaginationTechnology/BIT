@@ -510,10 +510,15 @@ try {
                 }
             } catch (Throwable $e) {}
 
-            $hostOrigin = 'https://host.beyondimagination.co.technology';
-            if (!empty($_SERVER['HTTP_HOST'])) {
+            $hostOrigin = rtrim((string)getenv('BEYOND_WEBS_ORIGIN'), '/');
+            if ($hostOrigin === '') {
                 $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-                $hostOrigin = $proto . '://' . $_SERVER['HTTP_HOST'];
+                $hostOrigin = $proto . '://' . (string)($_SERVER['HTTP_HOST'] ?? 'host.beyondimagination.co.technology');
+                $scriptPath = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+                $websPath = rtrim(dirname(dirname($scriptPath)), '/.');
+                if ($websPath !== '' && $websPath !== '/') {
+                    $hostOrigin .= $websPath;
+                }
             }
 
             if ($sessionToken !== '') {
