@@ -6,8 +6,8 @@
   var labels = { fall: 'Fall', winter: 'Winter', forest: 'Forest', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Light' };
   function validTheme(theme) { return themes.indexOf(theme) !== -1; }
   function defaultTheme() { var preferred = root.getAttribute('data-default-theme'); return validTheme(preferred) ? preferred : 'dark'; }
-  // Pages may opt into a deliberate default without overwriting the visitor's global choice.
-  function savedTheme() { if (root.hasAttribute('data-default-theme')) return defaultTheme(); try { var saved = localStorage.getItem('beyond-theme'); return validTheme(saved) ? saved : defaultTheme(); } catch (error) { return defaultTheme(); } }
+  // A page default is only a fallback; a visitor's saved choice takes precedence.
+  function savedTheme() { try { var saved = localStorage.getItem('beyond-theme'); if (validTheme(saved)) return saved; } catch (error) {} return defaultTheme(); }
   function each(selector, callback) { var nodes = document.querySelectorAll(selector); for (var index = 0; index < nodes.length; index += 1) callback(nodes[index]); }
   function applyTheme(theme) {
     if (!validTheme(theme)) theme = defaultTheme();

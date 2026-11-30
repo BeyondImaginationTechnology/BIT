@@ -406,6 +406,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
 #beyond-os-shell .bos-row{width:100%;max-width:none;min-width:0;margin:auto;display:flex;align-items:center;gap:12px}
 #beyond-os-shell .bos-home{color:#a5b4fc;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap}
 #beyond-os-shell .bos-home-label{display:inline-flex;font-size:15px;line-height:1;font-weight:700;letter-spacing:-.045em;background:linear-gradient(100deg,#fff 0 52%,#f05ab8 76%,#9b82ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+#beyond-os-shell .bos-home-label{text-decoration:underline;text-decoration-color:#b68cff;text-decoration-thickness:1px;text-underline-offset:5px}
 #beyond-os-shell .bos-home img,#beyond-os-shell .bos-current-icon{width:30px;height:30px;border-radius:99px;object-fit:cover;border:1px solid rgba(255,255,255,.18)}
 #beyond-os-shell .bos-logo-mark{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;min-width:38px;overflow:visible;background:transparent!important;border:none!important;box-shadow:none!important}
 #beyond-os-shell .bos-logo-mark img{display:block;width:36px;height:36px;border:0;border-radius:0;object-fit:contain;filter:drop-shadow(0 0 10px rgba(154,109,255,.45))}
@@ -429,6 +430,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
 #beyond-os-shell .bos-search-dropdown[hidden]{display:none!important}
 #beyond-os-shell .bos-search-group-title{padding:7px 9px 4px;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45)}
 #beyond-os-shell .bos-search-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:#fff;text-decoration:none;cursor:pointer;font-size:12px;transition:background .15s ease,color .15s ease}
+#beyond-os-shell .bos-search-item-title,#beyond-os-shell .bos-search-footer,#beyond-os-shell .bos-account-menu>a{text-decoration:underline;text-decoration-color:#a78bfa;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-skip-ink:auto}
 #beyond-os-shell .bos-search-item:hover,#beyond-os-shell .bos-search-item.is-selected{background:rgba(148,115,255,.18);color:#fff}
 #beyond-os-shell .bos-search-item-icon{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.07);font-size:13px;flex:0 0 24px}
 #beyond-os-shell .bos-search-item-info{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
