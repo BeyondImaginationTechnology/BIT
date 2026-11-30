@@ -51,16 +51,38 @@ PREV_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo "000000000000")"
 git fetch --prune origin main
 git reset --hard origin/main
 
-if [[ "${PUBLIC_ROOT}" != "${REPOSITORY_ROOT}/frontend/web" ]]; then
-  if [[ -d "${PUBLIC_ROOT}" && -d "${REPOSITORY_ROOT}/frontend/web" ]]; then
-    cp -r "${REPOSITORY_ROOT}/frontend/web/." "${PUBLIC_ROOT}/" 2>/dev/null || true
-    chmod -R a+rX "${PUBLIC_ROOT}" 2>/dev/null || true
+# Auto-detect all live public_html destinations on StackCP / StartCP
+TARGET_PUBLIC_DIRS=()
+if [[ -n "${PUBLIC_ROOT:-}" && "${PUBLIC_ROOT}" != "${REPOSITORY_ROOT}/frontend/web" ]]; then
+  TARGET_PUBLIC_DIRS+=("${PUBLIC_ROOT}")
+fi
+
+for CANDIDATE in \
+  "${ACCOUNT_ROOT}/public_html" \
+  "${ACCOUNT_ROOT}/../public_html" \
+  "${HOME:-}/public_html" \
+  "${ACCOUNT_ROOT}/www" \
+  "${ACCOUNT_ROOT}/../domains/www" \
+  "/home/sites/42b/a/a9823859bb/public_html"
+do
+  if [[ -d "${CANDIDATE}" && "${CANDIDATE}" != "${REPOSITORY_ROOT}/frontend/web" ]]; then
+    TARGET_PUBLIC_DIRS+=("$(cd -- "${CANDIDATE}" && pwd)")
   fi
-  if [[ -d "${PUBLIC_ROOT}" && -d "${REPOSITORY_ROOT}/backend/server" ]]; then
-    rm -rf "${PUBLIC_ROOT}/server"
-    cp -r "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server" 2>/dev/null || true
-    chmod -R a+rX "${PUBLIC_ROOT}/server" 2>/dev/null || true
-  fi
+done
+
+# Copy web files to all detected live web roots
+if [[ ${#TARGET_PUBLIC_DIRS[@]} -gt 0 ]]; then
+  for DEST in $(printf "%s\n" "${TARGET_PUBLIC_DIRS[@]}" | sort -u); do
+    if [[ -d "${DEST}" && -d "${REPOSITORY_ROOT}/frontend/web" ]]; then
+      cp -r "${REPOSITORY_ROOT}/frontend/web/." "${DEST}/" 2>/dev/null || true
+      chmod -R a+rX "${DEST}" 2>/dev/null || true
+    fi
+    if [[ -d "${DEST}" && -d "${REPOSITORY_ROOT}/backend/server" ]]; then
+      rm -rf "${DEST}/server" 2>/dev/null || true
+      cp -r "${REPOSITORY_ROOT}/backend/server" "${DEST}/server" 2>/dev/null || true
+      chmod -R a+rX "${DEST}/server" 2>/dev/null || true
+    fi
+  done
 fi
 
 NEW_COMMIT="$(git rev-parse HEAD)"

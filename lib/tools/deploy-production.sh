@@ -25,8 +25,15 @@ cd "${REPOSITORY_ROOT}"
 git config pull.rebase false 2>/dev/null || true
 git config pull.ff only 2>/dev/null || true
 
-# Set a credential-free public origin URL
-TARGET_REPO_URL="https://github.com/BeyondImaginationTechnology/BIT.git"
+# Use SSH deploy key when GitHub SSH auth is available; otherwise fall back to HTTPS
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new}"
+SSH_REPO_URL="git@github.com:BeyondImaginationTechnology/BIT.git"
+HTTPS_REPO_URL="https://github.com/BeyondImaginationTechnology/BIT.git"
+if SSH_CHECK="$(${GIT_SSH_COMMAND} -o ConnectTimeout=5 -T git@github.com 2>&1 || true)" && printf '%s' "${SSH_CHECK}" | grep -qi "successfully authenticated"; then
+  TARGET_REPO_URL="${SSH_REPO_URL}"
+else
+  TARGET_REPO_URL="${HTTPS_REPO_URL}"
+fi
 git remote set-url origin "${TARGET_REPO_URL}" 2>/dev/null || git remote add origin "${TARGET_REPO_URL}"
 
 CURRENT_BRANCH="$(git symbolic-ref --quiet --short HEAD || true)"
@@ -44,17 +51,38 @@ PREV_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo "000000000000")"
 git fetch --prune origin main
 git reset --hard origin/main
 
-# Ensure frontend/web contents are copied to public web root
-if [[ "${PUBLIC_ROOT}" != "${REPOSITORY_ROOT}/frontend/web" && -d "${REPOSITORY_ROOT}/frontend/web" && -d "${PUBLIC_ROOT}" ]]; then
-  cp -r "${REPOSITORY_ROOT}/frontend/web/." "${PUBLIC_ROOT}/" 2>/dev/null || true
-  chmod -R a+rX "${PUBLIC_ROOT}" 2>/dev/null || true
+# Auto-detect all live public_html destinations on StackCP / StartCP
+TARGET_PUBLIC_DIRS=()
+if [[ -n "${PUBLIC_ROOT:-}" && "${PUBLIC_ROOT}" != "${REPOSITORY_ROOT}/frontend/web" ]]; then
+  TARGET_PUBLIC_DIRS+=("${PUBLIC_ROOT}")
 fi
 
-# Ensure backend/server is copied to public server/ directory
-if [[ "${PUBLIC_ROOT}" != "${REPOSITORY_ROOT}/frontend/web" && -d "${REPOSITORY_ROOT}/backend/server" && -d "${PUBLIC_ROOT}" ]]; then
-  rm -rf "${PUBLIC_ROOT}/server"
-  cp -r "${REPOSITORY_ROOT}/backend/server" "${PUBLIC_ROOT}/server" 2>/dev/null || true
-  chmod -R a+rX "${PUBLIC_ROOT}/server" 2>/dev/null || true
+for CANDIDATE in \
+  "${ACCOUNT_ROOT}/public_html" \
+  "${ACCOUNT_ROOT}/../public_html" \
+  "${HOME:-}/public_html" \
+  "${ACCOUNT_ROOT}/www" \
+  "${ACCOUNT_ROOT}/../domains/www" \
+  "/home/sites/42b/a/a9823859bb/public_html"
+do
+  if [[ -d "${CANDIDATE}" && "${CANDIDATE}" != "${REPOSITORY_ROOT}/frontend/web" ]]; then
+    TARGET_PUBLIC_DIRS+=("$(cd -- "${CANDIDATE}" && pwd)")
+  fi
+done
+
+# Copy web files to all detected live web roots
+if [[ ${#TARGET_PUBLIC_DIRS[@]} -gt 0 ]]; then
+  for DEST in $(printf "%s\n" "${TARGET_PUBLIC_DIRS[@]}" | sort -u); do
+    if [[ -d "${DEST}" && -d "${REPOSITORY_ROOT}/frontend/web" ]]; then
+      cp -r "${REPOSITORY_ROOT}/frontend/web/." "${DEST}/" 2>/dev/null || true
+      chmod -R a+rX "${DEST}" 2>/dev/null || true
+    fi
+    if [[ -d "${DEST}" && -d "${REPOSITORY_ROOT}/backend/server" ]]; then
+      rm -rf "${DEST}/server" 2>/dev/null || true
+      cp -r "${REPOSITORY_ROOT}/backend/server" "${DEST}/server" 2>/dev/null || true
+      chmod -R a+rX "${DEST}/server" 2>/dev/null || true
+    fi
+  done
 fi
 
 NEW_COMMIT="$(git rev-parse HEAD)"

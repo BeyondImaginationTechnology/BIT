@@ -1,0 +1,5 @@
+# Ensure shell scripts always have Unix line endings (LF)
+*.sh text eol=lf
+*.bash text eol=lf
+*.yml text eol=lf
+.cpanel.yml text eol=lf
