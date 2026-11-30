@@ -13,8 +13,8 @@ The main site entry point is `frontend/web/index.php`.
 
 ## Recent website notes
 
-- The homepage VPS navigation menu is labeled VPN and opens the Beyond VPN page; its dropdown retains the separate VPS Cloud Desktop link.
-- The shared OS shell restores accent-colored underlines for navigational links. Homepage theme initialization now respects a visitor's saved theme before applying a page default.
+- Homepage section links (Phone, Academy, TV, Games, VPN, AI, OS, Market, and What’s New) live in the shared OS shell with colored underlines; the duplicate homepage header navigation is hidden.
+- Homepage theme initialization respects a visitor's saved theme before applying a page default.
 - Beyond Phone and Beyond Messages share the OS shell, with responsive Dialer and SMS mode links.
 
 ## Active handoff: Beyond Tattoo stencil library

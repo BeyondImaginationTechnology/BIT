@@ -1161,6 +1161,11 @@ html[data-theme="light"] .bg-particle-light {
 @media (prefers-reduced-motion: reduce) {
   .theme-animated-bg { display: none !important; }
 }
+body.home-page > .site-header,
+body.home-page > .mobile-drawer,
+body.home-page > .mobile-drawer-backdrop {
+  display: none !important;
+}
 </style>
 </head>
 <body class="home-page">
