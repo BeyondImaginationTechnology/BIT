@@ -261,7 +261,6 @@ if (is_file($frenchLessonsPath)) {
 
 /* Beyond OS 2.1 vector hero: additive overrides preserve the existing page CSS. */
 .ecosystem-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;contain:paint}.orbit>.planet,.orbit>.orbit-copy{z-index:2}.svg-orbits use{vector-effect:non-scaling-stroke}.svg-gateway{transform-box:fill-box;transform-origin:center;animation:gateway-breathe 8s ease-in-out infinite;will-change:opacity}.svg-atom{transform-box:fill-box;transform-origin:center;animation:atom-drift 44s linear infinite;will-change:transform}.svg-atom-particles{will-change:transform}.svg-sheen{animation:sheen-pulse 6.8s ease-in-out infinite;will-change:opacity}.svg-connections path{stroke-dasharray:7 13;animation:connection-glow 6s ease-in-out infinite alternate;will-change:opacity}.svg-connections path:nth-child(2){animation-delay:-1.5s}.svg-connections path:nth-child(3){animation-delay:-3s}.svg-connections path:nth-child(4){animation-delay:-4.5s}.svg-connections path:nth-child(5){animation-delay:-6s}@keyframes gateway-breathe{0%,100%{opacity:.92}50%{opacity:1}}@keyframes atom-drift{to{transform:rotate(360deg)}}@keyframes sheen-pulse{0%,65%,100%{opacity:.13}78%{opacity:.34}}@keyframes connection-glow{0%{opacity:.22}100%{opacity:.78}}.svg-orbit-track{transform-box:view-box;transform-origin:360px 306px;will-change:transform}.track-1{animation:orbit-spin-1 22s linear infinite}.track-2{animation:orbit-spin-2 28s linear infinite reverse}.track-3{animation:orbit-spin-3 34s linear infinite}.track-4{animation:orbit-spin-4 40s linear infinite reverse}@keyframes orbit-spin-1{to{transform:rotate(360deg)}}@keyframes orbit-spin-2{to{transform:rotate(-360deg)}}@keyframes orbit-spin-3{to{transform:rotate(360deg)}}@keyframes orbit-spin-4{to{transform:rotate(-360deg)}}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:first-child{stop-color:#ffffff}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:nth-child(2){stop-color:#eceefe}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:last-child{stop-color:#dfe3f7}html[data-theme="light"] .svg-ambient circle{opacity:.05}html[data-theme="light"] .svg-nucleus{animation:nucleusPulse 4s ease-in-out infinite;transform-origin:center;will-change:transform}.svg-nucleus circle{filter:drop-shadow(0 0 10px rgba(168,85,247,.55))}html[data-theme="light"] .svg-nucleus circle{filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}@keyframes nucleusPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.svg-gateway,.svg-atom,.svg-atom-particles,.svg-sheen,.svg-connections path,.svg-orbit-track{animation:none!important}.svg-particles{display:none}}@media(max-width:560px){.ecosystem-svg{inset:2% -2% -2%;width:104%;height:100%}.svg-connections path{animation:none!important;opacity:.65}.svg-particles{display:block!important}.theme-bg-particle{filter:none!important}}
-.svg-connections{display:none!important}
 .root-live-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:stretch;margin:10px 0 4px}.root-live-guide>div,.root-live-guide>a{display:flex;flex-direction:column;justify-content:center;min-height:82px;padding:13px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);text-decoration:none;color:#fff}.root-live-guide b{font-size:12px}.root-live-guide span{margin-top:5px;font-weight:850}.root-live-guide small{margin-top:3px;color:#aeb4c7}.root-live-guide>a{font-weight:850;color:#d7caff}@media(max-width:760px){.root-live-guide{grid-template-columns:1fr}.root-live-guide>a{min-height:52px}}
 
 /* 2.2 hero scale refinement */
@@ -1379,28 +1378,6 @@ body.home-page > .top.site-header {
                 <g class="svg-orbit-track track-3"><circle cx="180" cy="220" r="11" fill="#70e99a" opacity=".35"/><circle cx="180" cy="220" r="6" fill="#70e99a" opacity=".95"/><circle cx="180" cy="220" r="2.8" fill="#fff"/></g>
                 <g class="svg-orbit-track track-4"><circle cx="540" cy="390" r="11" fill="#ff6fba" opacity=".35"/><circle cx="540" cy="390" r="6" fill="#ff6fba" opacity=".95"/><circle cx="540" cy="390" r="2.8" fill="#fff"/></g>
             </g>
-            <g class="svg-connections" fill="none" stroke-linecap="round" aria-hidden="true">
-                <g class="pipeline">
-                    <path class="pipe-rail" d="M0 38 C90 28 106 88 149 126 S250 235 313 267"/>
-                    <path class="pipe-flow" d="M0 38 C90 28 106 88 149 126 S250 235 313 267" stroke="#51db78"/>
-                </g>
-                <g class="pipeline">
-                    <path class="pipe-rail" d="M720 34 C635 45 625 82 579 111 S460 225 407 267"/>
-                    <path class="pipe-flow" d="M720 34 C635 45 625 82 579 111 S460 225 407 267" stroke="#ffbf32"/>
-                </g>
-                <g class="pipeline">
-                    <path class="pipe-rail" d="M0 560 C70 540 110 526 173 488 S280 400 335 372"/>
-                    <path class="pipe-flow" d="M0 560 C70 540 110 526 173 488 S280 400 335 372" stroke="#448cff"/>
-                </g>
-                <g class="pipeline">
-                    <path class="pipe-rail" d="M550 610 C515 555 495 530 461 506 S410 430 389 370"/>
-                    <path class="pipe-flow" d="M550 610 C515 555 495 530 461 506 S410 430 389 370" stroke="#f2469d"/>
-                </g>
-                <g class="pipeline">
-                    <path class="pipe-rail" d="M720 320 C685 322 670 330 648 329 S500 320 414 306"/>
-                    <path class="pipe-flow" d="M720 320 C685 322 670 330 648 329 S500 320 414 306" stroke="#a78bfa"/>
-                </g>
-            </g>
             <g class="svg-gateway" transform="translate(360 306)">
                 <g class="svg-atom" fill="none" stroke="url(#atomStroke)" stroke-width="8" stroke-linecap="round">
                     <ellipse rx="72" ry="31" transform="rotate(0)"/>
@@ -1493,41 +1470,6 @@ html[data-theme] body.home-page {
     var(--bg) 0%,
     color-mix(in srgb, var(--bg) 72%, #000) 100%
   ) !important;
-}
-
-.home-page .svg-connections .pipe-rail {
-  stroke: #1b2940 !important;
-  stroke-width: 8 !important;
-  opacity: 0.9 !important;
-}
-
-.home-page .svg-connections .pipe-flow {
-  stroke-width: 2.5 !important;
-  stroke-dasharray: 6 22 !important;
-  stroke-dashoffset: 0;
-  opacity: 0.82;
-  animation: pipeline-energy-in 3s linear infinite;
-}
-
-.home-page .svg-connections .pipeline:nth-child(2) .pipe-flow { animation-delay: -0.6s; }
-.home-page .svg-connections .pipeline:nth-child(3) .pipe-flow { animation-delay: -1.2s; }
-.home-page .svg-connections .pipeline:nth-child(4) .pipe-flow { animation-delay: -1.8s; }
-.home-page .svg-connections .pipeline:nth-child(5) .pipe-flow { animation-delay: -2.4s; }
-
-@keyframes pipeline-energy-in {
-  to { stroke-dashoffset: -56; }
-}
-
-@media (max-width: 560px) and (prefers-reduced-motion: no-preference) {
-  .home-page .svg-connections .pipe-flow {
-    animation: pipeline-energy-in 3s linear infinite !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-page .svg-connections .pipe-flow {
-    animation: none !important;
-  }
 }
 
 @media (min-width: 851px) {
@@ -2071,6 +2013,6 @@ const orbit=document.querySelector('.orbit');if(orbit){const copy=document.creat
   }
 })();
 </script>
-<script src="/assets/js/hero-lab-prototype.js?v=20261130-lab-5" defer></script>
+<script src="/assets/js/hero-lab-prototype.js?v=20261130-lab-6" defer></script>
 </body>
 </html>
