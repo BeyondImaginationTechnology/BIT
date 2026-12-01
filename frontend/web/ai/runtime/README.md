@@ -168,8 +168,9 @@ secrets. One command deploys all four:
 python -m modal deploy modal_app.py
 ```
 
-Modal publishes each function at
-`https://<workspace>--llama-jaguar-v0-2-<function-name-with-dashes>.modal.run`.
+The new functions set explicit labels (Modal hostnames are limited to 63
+characters), so they publish at
+`https://<workspace>--llama-jaguar-v0-2-{gemma,nemotron,llama70b}.modal.run`.
 Beyond-1 Workspace uses these URLs as defaults for its `jaguar-modal-*` models.
 Override them under **⋮ → Beyond-1 Cloud Endpoints...**. Clients send the same
 `JAGUAR_RUNTIME_TOKEN` bearer token as the 8B runtime.
@@ -184,8 +185,11 @@ deploying, sign in to huggingface.co as the account that owns the `HF_TOKEN` in
 endpoint fails at startup with a 401/403 from the Hub.
 
 Nemotron 3 Nano is a hybrid Mamba-Transformer MoE that ships custom modeling
-code, so its function sets `JAGUAR_TRUST_REMOTE_CODE=1`. Other models keep remote
-code disabled. The 70B weights are about 140 GB, so the first cold start mostly
+code, so its function sets `JAGUAR_TRUST_REMOTE_CODE=1` and pins
+`JAGUAR_MODEL_REVISION` to a reviewed Hub commit. Other models keep remote code
+disabled. The cloud functions set `JAGUAR_ALLOWED_ORIGINS` to the Workspace
+origins (`tauri://localhost`, `http://tauri.localhost`, `https://tauri.localhost`,
+`http://localhost:1420`) so the desktop app can call them directly. The 70B weights are about 140 GB, so the first cold start mostly
 downloads into the shared volume; later starts read from the cache.
 
 ### Local Nemotron 3 30B (port 8089)
@@ -193,8 +197,11 @@ downloads into the shared volume; later starts read from the cache.
 Run a second local runtime next to the 8B instance on `:8088`:
 
 ```bash
-JAGUAR_MODEL_ID=nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 JAGUAR_TRUST_REMOTE_CODE=1 JAGUAR_ADAPTER_PATH= uvicorn app:app --host 127.0.0.1 --port 8089
+JAGUAR_MODEL_ID=nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 JAGUAR_MODEL_REVISION=bf77c3174f68ad409e1c2aa60daeb46e32d1c606 JAGUAR_TRUST_REMOTE_CODE=1 JAGUAR_ADAPTER_PATH= uvicorn app:app --host 127.0.0.1 --port 8089
 ```
+
+When the Workspace calls a local runtime directly, also set
+`JAGUAR_ALLOWED_ORIGINS` to the Workspace origins listed above.
 
 Beyond-1 Workspace lists it as **Nemotron 3 30B Local (:8089)**
 (`jaguar-runtime-local-30b`).

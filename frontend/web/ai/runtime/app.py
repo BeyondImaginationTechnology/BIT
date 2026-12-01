@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 MODEL_ID = os.getenv("JAGUAR_MODEL_ID", "meta-llama/Llama-3.1-8B-Instruct")
+MODEL_REVISION = os.getenv("JAGUAR_MODEL_REVISION", "").strip() or None
 ADAPTER_PATH = os.getenv("JAGUAR_ADAPTER_PATH", "").strip()
 HF_TOKEN = os.getenv("HF_TOKEN")
 DEVICE_MAP = os.getenv("JAGUAR_DEVICE_MAP", "auto")
@@ -94,7 +95,9 @@ class ChatResponse(BaseModel):
 def load_model():
     if not HF_TOKEN:
         raise RuntimeError("HF_TOKEN is not configured")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, token=HF_TOKEN, trust_remote_code=TRUST_REMOTE_CODE)
+    tokenizer = AutoTokenizer.from_pretrained(
+        MODEL_ID, token=HF_TOKEN, revision=MODEL_REVISION, trust_remote_code=TRUST_REMOTE_CODE
+    )
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
@@ -102,6 +105,7 @@ def load_model():
         "token": HF_TOKEN,
         "device_map": DEVICE_MAP,
         "low_cpu_mem_usage": True,
+        "revision": MODEL_REVISION,
         "trust_remote_code": TRUST_REMOTE_CODE,
     }
     if LOAD_IN_4BIT and torch.cuda.is_available():
@@ -131,7 +135,7 @@ def require_runtime_token(authorization: str | None = Header(default=None)) -> N
 app = FastAPI(title="Llama-Jaguar Runtime", version="0.2.0")
 origins = [origin.strip() for origin in os.getenv("JAGUAR_ALLOWED_ORIGINS", "").split(",") if origin.strip()]
 if origins:
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["POST"], allow_headers=["Content-Type"])
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["POST"], allow_headers=["Content-Type", "Authorization"])
 
 @app.get("/health")
 def health() -> dict[str, object]:

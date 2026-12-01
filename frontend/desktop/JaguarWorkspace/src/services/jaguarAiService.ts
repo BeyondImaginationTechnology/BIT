@@ -29,9 +29,9 @@ export const JAGUAR_LOCAL_RUNTIME_DEFAULTS: Record<string, string> = {
 // Default Beyond-1 Cloud (Modal) endpoints deployed by frontend/web/ai/runtime/modal_app.py.
 // Override per model with localStorage key `jaguar_modal_url_<modelId>`.
 export const JAGUAR_MODAL_ENDPOINTS: Record<string, string> = {
-  'jaguar-modal-gemma-12b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-jaguar-gemma-api.modal.run',
-  'jaguar-modal-nemotron-30b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-jaguar-nemotron-api.modal.run',
-  'jaguar-modal-llama-70b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-jaguar-llama70b-api.modal.run',
+  'jaguar-modal-gemma-12b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-gemma.modal.run',
+  'jaguar-modal-nemotron-30b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-nemotron.modal.run',
+  'jaguar-modal-llama-70b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-llama70b.modal.run',
 };
 
 export const JAGUAR_MODAL_URL_STORAGE_PREFIX = 'jaguar_modal_url_';
@@ -700,7 +700,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     const port = baseUrl.match(/:(\d+)$/)?.[1] || defaultUrl.split(':').pop();
     const startCommand =
       modelId === 'jaguar-runtime-local-30b'
-        ? `JAGUAR_MODEL_ID=nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 JAGUAR_TRUST_REMOTE_CODE=1 JAGUAR_ADAPTER_PATH= uvicorn app:app --host 127.0.0.1 --port ${port}`
+        ? `JAGUAR_MODEL_ID=nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 JAGUAR_MODEL_REVISION=bf77c3174f68ad409e1c2aa60daeb46e32d1c606 JAGUAR_TRUST_REMOTE_CODE=1 JAGUAR_ADAPTER_PATH= uvicorn app:app --host 127.0.0.1 --port ${port}`
         : `uvicorn app:app --host 127.0.0.1 --port ${port}`;
 
     try {

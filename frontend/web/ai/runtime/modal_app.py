@@ -90,6 +90,9 @@ def jaguar_api():
 
 # Beyond-1 Cloud models. Each serves the same app.py runtime with a different
 # JAGUAR_MODEL_ID and no adapter, sharing the image and HF cache volume.
+# Beyond-1 Workspace calls these endpoints directly from its Tauri webview / Vite dev server.
+WORKSPACE_ORIGINS = "tauri://localhost,http://tauri.localhost,https://tauri.localhost,http://localhost:1420"
+
 RUNTIME_SECRETS = [
     modal.Secret.from_name("huggingface-secret"),
     modal.Secret.from_name("jaguar-runtime-secret"),
@@ -101,7 +104,7 @@ def cloud_model_options(gpu: str, model_env: dict[str, str]) -> dict:
     return {
         "image": image,
         "gpu": gpu,
-        "env": {"JAGUAR_ADAPTER_PATH": "", **model_env},
+        "env": {"JAGUAR_ADAPTER_PATH": "", "JAGUAR_ALLOWED_ORIGINS": WORKSPACE_ORIGINS, **model_env},
         "volumes": {HF_CACHE_DIR: model_cache},
         "secrets": RUNTIME_SECRETS,
         "min_containers": 0,
@@ -124,7 +127,8 @@ def load_runtime():
 
 @app.function(**cloud_model_options("L4", {"JAGUAR_MODEL_ID": "google/gemma-3-12b-it"}))
 @modal.concurrent(max_inputs=1)
-@modal.asgi_app()
+# Explicit labels keep URLs under Modal's 63-character hostname limit.
+@modal.asgi_app(label="llama-jaguar-v0-2-gemma")
 def jaguar_gemma_api():
     return load_runtime()
 
@@ -134,19 +138,21 @@ def jaguar_gemma_api():
         "A100-40GB",
         {
             "JAGUAR_MODEL_ID": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
-            # Nemotron-H (hybrid Mamba-Transformer MoE) ships custom modeling code.
+            # Nemotron-H (hybrid Mamba-Transformer MoE) ships custom modeling code;
+            # pin the reviewed Hub revision so remote code cannot change underneath us.
             "JAGUAR_TRUST_REMOTE_CODE": "1",
+            "JAGUAR_MODEL_REVISION": "bf77c3174f68ad409e1c2aa60daeb46e32d1c606",
         },
     )
 )
 @modal.concurrent(max_inputs=1)
-@modal.asgi_app()
+@modal.asgi_app(label="llama-jaguar-v0-2-nemotron")
 def jaguar_nemotron_api():
     return load_runtime()
 
 
 @app.function(**cloud_model_options("A100-80GB", {"JAGUAR_MODEL_ID": "meta-llama/Llama-3.3-70B-Instruct"}))
 @modal.concurrent(max_inputs=1)
-@modal.asgi_app()
+@modal.asgi_app(label="llama-jaguar-v0-2-llama70b")
 def jaguar_llama70b_api():
     return load_runtime()
