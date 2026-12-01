@@ -494,7 +494,7 @@ html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:first-child { fill: #
 html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #ec4899 !important; opacity: .08 !important; }
 
 html[data-theme="light"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeLight) !important; filter: drop-shadow(0 0 2px #475d70) drop-shadow(0 0 8px rgba(212, 243, 255, .75)) !important; }
-html[data-theme="light"] .ecosystem-svg .svg-nucleus path {
+html[data-theme="light"] .home-page .ecosystem-svg .svg-nucleus path {
   fill: none;
   stroke: #fff !important;
   filter: drop-shadow(0 0 2px #354b5d) drop-shadow(0 0 6px rgba(236, 249, 255, .8)) !important;
@@ -1552,6 +1552,15 @@ html[data-theme="light"] .home-page .theme-animated-bg {
       linear-gradient(180deg, #fafbfd 16%, rgba(250, 251, 253, .4) 60%),
       url("/assets/img/bit-os-core-jaguar.webp") right bottom / cover no-repeat;
   }
+}
+
+.home-page .bos-home-theme-gem {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  background: conic-gradient(from 45deg, #20b984 0 25%, #087452 25% 50%, #36d7a0 50% 75%, #a6ffdc 75%);
+  clip-path: polygon(25% 8%, 75% 8%, 100% 39%, 50% 96%, 0 39%);
 }
 
 html[data-theme="forest"] .home-page #beyond-os-shell {

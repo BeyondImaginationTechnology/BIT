@@ -21,6 +21,12 @@
     var next = themes[(themes.indexOf(theme) + 1) % themes.length];
     each('.theme-toggle', function (button) {
       button.textContent = icons[theme];
+      if (isHomepage && theme === 'forest') {
+        var gem = document.createElement('span');
+        gem.className = 'bos-home-theme-gem';
+        gem.setAttribute('aria-hidden', 'true');
+        button.replaceChildren(gem);
+      }
       var title = labels[theme] + ' theme - switch to ' + labels[next];
       var ariaLabel = 'Current theme ' + labels[theme] + '. Switch to ' + labels[next] + ' theme';
       button.title = title;
