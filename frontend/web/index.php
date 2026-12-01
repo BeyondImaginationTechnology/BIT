@@ -1437,7 +1437,7 @@ body.home-page > .top.site-header {
     display: none !important;
   }
   .home-page .hero > .hero-actions.mobile-actions {
-    order: 1 !important;
+    order: 3 !important;
   }
   .home-page .orbit {
     order: 2 !important;
@@ -1467,6 +1467,14 @@ html[data-theme] body.home-page {
 }
 
 @media (min-width: 851px) {
+  .home-page .hero .desktop-actions { display: none !important; }
+  .home-page .hero > .hero-actions.mobile-actions {
+    display: flex !important;
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: center;
+    margin: 0 !important;
+  }
   .home-page main {
     min-height: calc(100vh - 84px) !important;
     min-height: calc(100dvh - 84px) !important;
@@ -1480,8 +1488,11 @@ html[data-theme] body.home-page {
     width: min(1660px, calc(100% - clamp(48px, 7vw, 144px))) !important;
     display: grid !important;
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) !important;
+    grid-template-rows: auto auto !important;
+    align-content: center !important;
     align-items: center !important;
     gap: clamp(36px, 4vw, 80px) !important;
+    row-gap: 12px !important;
     padding: 12px 0 16px !important;
     min-height: 0 !important;
   }

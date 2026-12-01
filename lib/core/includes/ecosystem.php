@@ -377,7 +377,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
             }
             $siteNavLinks .= $link;
         }
-        $siteNavigation = '<nav class="bos-site-nav" aria-label="Beyond Imagination sections">' . $siteNavLinks . '</nav>';
+        $siteNavigation = '<button class="bos-sections-toggle" type="button" aria-label="Open sections menu" aria-controls="bos-sections" aria-expanded="false"><span aria-hidden="true">&#9776;</span></button><nav id="bos-sections" class="bos-site-nav" aria-label="Beyond Imagination sections">' . $siteNavLinks . '</nav>';
     }
 
     if ($signedIn) {
@@ -541,6 +541,20 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
 /* Keep section links readable in one swipeable row at every viewport width. */
 #beyond-os-shell .bos-site-nav{gap:12px;scroll-padding-inline:8px}
 #beyond-os-shell .bos-site-nav-link{font-size:12px;padding:10px 4px}
+/* Replace the section row with a menu whenever its links no longer fit. */
+.bos-development-notice{display:none!important}
+#beyond-os-shell .bos-row{flex-wrap:nowrap!important}
+#beyond-os-shell .bos-site-nav{justify-content:flex-end;overflow:visible;flex:1 1 0;margin-left:auto}
+#beyond-os-shell .bos-sections-toggle{display:none;flex:0 0 44px;width:44px;height:44px;margin-left:auto;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.055);color:#fff;font-size:21px;cursor:pointer}
+#beyond-os-shell .bos-sections-toggle:focus-visible{outline:2px solid #c6b7ff;outline-offset:2px}
+#beyond-os-shell.bos-nav-compact .bos-sections-toggle{display:grid;place-items:center}
+#beyond-os-shell.bos-nav-compact .bos-site-nav{display:none;position:absolute;top:calc(100% - 1px);right:8px;left:auto;width:min(360px,calc(100vw - 16px));max-height:min(75vh,600px);overflow-y:auto;padding:10px;margin:0;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:#0c0d19;box-shadow:0 18px 45px rgba(0,0,0,.5);z-index:1002}
+#beyond-os-shell.bos-nav-compact.bos-sections-open .bos-site-nav{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+#beyond-os-shell.bos-nav-compact .bos-nav-heading{justify-content:space-between}
+#beyond-os-shell.bos-nav-compact .bos-site-nav-link{display:block;flex:1;padding:11px 10px;font-size:13px}
+#beyond-os-shell.bos-nav-compact .bos-nav-toggle{width:44px;height:44px}
+#beyond-os-shell.bos-nav-compact .bos-nav-menu{position:static!important;width:100%;max-height:none;margin:0 0 5px;padding:4px;border:0;box-shadow:none;background:rgba(255,255,255,.04)}
+@media(hover:hover){#beyond-os-shell.bos-nav-compact .bos-nav-dropdown:not(.is-open):hover .bos-nav-menu{display:none}}
 </style><nav id="beyond-os-shell" aria-label="Beyond Imagination Technology navigation"><div class="bos-row"><a class="bos-home" href="' . $home . '" aria-label="Beyond Imagination Technology" title="Beyond Imagination Technology">' . $homeIcon . '<span class="bos-home-label">BEYOND IMAGINATION</span></a>' . $appIdentity . $siteNavigation . '<div class="bos-actions">' . $searchAction . $appStoreAction . $navTools . $accountActions . '</div></div></nav>'
     . '<div class="bos-development-notice" role="status" aria-live="polite"><span class="bos-development-icon" aria-hidden="true">⚠</span><span><strong>Under development:</strong> Some pages and features may be incomplete or change while we work on updates. Thanks for your patience.</span></div>'
     . '<script>
@@ -552,6 +566,32 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
     var sourceNav = document.querySelector("body.home-page > .top.site-header .nav");
     var nav = shell.querySelector(".bos-site-nav");
     if (!sourceNav || !nav) return;
+    var sectionsToggle = shell.querySelector(".bos-sections-toggle");
+
+    function closeSections() {
+      shell.classList.remove("bos-sections-open");
+      sectionsToggle.setAttribute("aria-expanded", "false");
+      nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(function(item) { setExpanded(item, false); });
+    }
+
+    function fitSections() {
+      var wasCompact = shell.classList.contains("bos-nav-compact");
+      shell.classList.remove("bos-nav-compact");
+      var gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
+      var items = Array.prototype.slice.call(nav.children);
+      var required = items.reduce(function(total, item) { return total + item.getBoundingClientRect().width; }, 0) + Math.max(0, items.length - 1) * gap;
+      var compact = required > nav.clientWidth + 1;
+      shell.classList.toggle("bos-nav-compact", compact);
+      if (wasCompact !== compact) closeSections();
+    }
+
+    sectionsToggle.addEventListener("click", function(event) {
+      event.stopPropagation();
+      var opening = !shell.classList.contains("bos-sections-open");
+      if (!opening) { closeSections(); return; }
+      shell.classList.add("bos-sections-open");
+      sectionsToggle.setAttribute("aria-expanded", "true");
+    });
 
     var sourceMenus = {};
     sourceNav.querySelectorAll(".nav-dropdown").forEach(function(source) {
@@ -629,7 +669,7 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
           setExpanded(openItem, false);
         });
         setExpanded(item, opening);
-        if (opening && window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
+        if (opening && !shell.classList.contains("bos-nav-compact") && window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
           positionMobileMenu(item, menu);
         }
       });
@@ -642,6 +682,7 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
       nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(function(item) { setExpanded(item, false); });
     }, { passive: true });
     window.addEventListener("resize", function() {
+      fitSections();
       nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(function(item) {
         if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
           positionMobileMenu(item, item.querySelector(".bos-nav-menu"));
@@ -653,6 +694,7 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
 
     document.addEventListener("click", function(event) {
       if (!nav.contains(event.target)) {
+        closeSections();
         nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(function(item) {
           setExpanded(item, false);
         });
@@ -661,11 +703,20 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
     document.addEventListener("keydown", function(event) {
       if (event.key !== "Escape") return;
       var openItem = nav.querySelector(".bos-nav-dropdown.is-open");
-      if (!openItem) return;
+      if (!openItem) {
+        if (shell.classList.contains("bos-sections-open")) { closeSections(); sectionsToggle.focus(); }
+        return;
+      }
       setExpanded(openItem, false);
       var toggle = openItem.querySelector(".bos-nav-toggle");
       if (toggle) toggle.focus();
     });
+    fitSections();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSections);
+    if (window.ResizeObserver) {
+      var actions = shell.querySelector(".bos-actions");
+      if (actions) new ResizeObserver(fitSections).observe(actions);
+    }
   }
 
   if (document.readyState === "loading") {
