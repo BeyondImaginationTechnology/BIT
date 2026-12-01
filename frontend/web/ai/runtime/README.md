@@ -195,7 +195,7 @@ Nemotron 3 Nano is a hybrid Mamba-Transformer MoE that ships custom modeling
 code, so its function sets `JAGUAR_TRUST_REMOTE_CODE=1` and pins
 `JAGUAR_MODEL_REVISION` to a reviewed Hub commit. That code requires
 `mamba-ssm`, so `jaguar_nemotron_api` runs on its own image: torch 2.6.0,
-transformers 4.55.4 (the version the pinned revision targets), and the prebuilt
+transformers 4.53.3 (newer releases made `DynamicCache.key_cache` read-only, which the Nemotron-H cache assigns), and the prebuilt
 CUDA 12 wheels for `mamba-ssm` 2.2.4 and `causal-conv1d` 1.5.0.post8, so no
 kernels compile during the image build. Other models keep remote code
 disabled. The cloud functions set `JAGUAR_ALLOWED_ORIGINS` to the Workspace

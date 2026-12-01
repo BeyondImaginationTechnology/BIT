@@ -102,7 +102,8 @@ nemotron_image = (
     .apt_install("build-essential")
     .pip_install(
         "fastapi[standard]>=0.115,<1",
-        "transformers==4.55.4",
+        # 4.54+ made DynamicCache.key_cache read-only; Nemotron-H assigns it.
+        "transformers==4.53.3",
         "accelerate>=0.33,<2",
         "bitsandbytes>=0.44,<1",
         "peft>=0.12,<1",
