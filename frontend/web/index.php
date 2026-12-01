@@ -1506,6 +1506,11 @@ html[data-theme="light"] body.home-page {
   background: #fafbfd !important;
 }
 
+html[data-theme="light"] .home-page #beyond-os-shell {
+  background: linear-gradient(110deg, #fbfdff, #e6edf4 65%, #f5f9fc);
+  border-bottom-color: #bdcbd9;
+}
+
 html[data-theme="light"] .home-page #beyond-os-shell :is(.bos-site-nav-link, .bos-nav-toggle, .bos-sections-toggle) {
   color: #203246 !important;
 }
@@ -1563,6 +1568,15 @@ html[data-theme="light"] .home-page .theme-animated-bg {
   clip-path: polygon(25% 8%, 75% 8%, 100% 39%, 50% 96%, 0 39%);
 }
 
+.home-page .bos-sentinel-theme-shield {
+  display: inline-block;
+  width: 16px;
+  height: 18px;
+  vertical-align: middle;
+  background: linear-gradient(135deg, #ffb0b8, #f43755 50%, #9d1432);
+  clip-path: polygon(50% 0, 95% 18%, 89% 66%, 50% 100%, 11% 66%, 5% 18%);
+}
+
 html[data-theme="forest"] .home-page #beyond-os-shell {
   background: linear-gradient(110deg, #0b1713, #10251d 65%, #0b1915);
   border-bottom-color: rgba(102, 215, 167, .27);
@@ -1593,35 +1607,53 @@ html[data-theme="fall"] .home-page {
   --edition-wallpaper: url("/assets/img/bit-os-academy-jaguar.webp");
   --edition-accent: #ffc674;
   --edition-flux: rgba(245, 163, 76, .25);
+  --edition-shell-base: #180f09;
+  --edition-shell-highlight: #352116;
 }
 
 html[data-theme="ocean"] .home-page {
-  --edition-wallpaper: url("/assets/img/bit-os-cyber-jaguar.webp");
+  --edition-wallpaper: url("/assets/img/bit-os-cyber-jaguar-v2.webp");
   --edition-accent: #72ead9;
   --edition-flux: rgba(45, 208, 183, .24);
+  --edition-shell-base: #081919;
+  --edition-shell-highlight: #103235;
+  --edition-wallpaper-position: 70% 18%;
 }
 
 html[data-theme="sunset"] .home-page {
-  --edition-wallpaper: url("/assets/img/bit-os-creator-jaguar.webp");
+  --edition-wallpaper: url("/assets/img/bit-os-creator-jaguar-v2.webp");
   --edition-accent: #ffab9d;
   --edition-flux: rgba(247, 90, 160, .24);
+  --edition-shell-base: #1d0d1a;
+  --edition-shell-highlight: #381825;
+  --edition-wallpaper-position: 70% 18%;
 }
 
 html[data-theme="dark"] .home-page {
-  --edition-wallpaper: url("/assets/img/bit-os-gaming-jaguar.webp");
+  --edition-wallpaper: url("/assets/img/bit-os-gaming-jaguar-v2.webp");
   --edition-accent: #c4b5ff;
   --edition-flux: rgba(120, 108, 255, .28);
+  --edition-shell-base: #110d21;
+  --edition-shell-highlight: #24204a;
 }
 
 html[data-theme="sentinel"] .home-page {
-  --edition-wallpaper: url("/assets/img/bit-os-sentinel-jaguar.webp");
+  --edition-wallpaper: url("/assets/img/bit-os-sentinel-jaguar-v2.webp");
   --edition-accent: #ff8591;
   --edition-flux: rgba(239, 49, 71, .24);
+  --edition-shell-base: #10090b;
+  --edition-shell-highlight: #2b1018;
 }
 
-html[data-theme="sentinel"] .home-page #beyond-os-shell {
-  background: linear-gradient(110deg, #10090b, #241016);
-  border-bottom-color: rgba(255, 86, 105, .3);
+html[data-theme="winter"] .home-page {
+  --edition-accent: #9df4ff;
+  --edition-shell-base: #091524;
+  --edition-shell-highlight: #102d47;
+}
+
+html:is([data-theme="fall"], [data-theme="winter"], [data-theme="ocean"], [data-theme="sunset"], [data-theme="dark"], [data-theme="sentinel"]) .home-page #beyond-os-shell {
+  background: linear-gradient(110deg, var(--edition-shell-base), var(--edition-shell-highlight) 65%, var(--edition-shell-base));
+  border-bottom-color: color-mix(in srgb, var(--edition-accent) 30%, transparent);
 }
 
 html[data-theme="sentinel"] .home-page .svg-atom {
@@ -1652,7 +1684,7 @@ html:is([data-theme="fall"], [data-theme="ocean"], [data-theme="sunset"], [data-
   background:
     radial-gradient(ellipse at 75% 60%, var(--edition-flux), transparent 44%) 50% 50% / 140% 135% no-repeat,
     linear-gradient(90deg, rgba(6, 8, 14, .85), rgba(6, 8, 14, .30)),
-    var(--edition-wallpaper) 70% center / cover no-repeat #080a11;
+    var(--edition-wallpaper) var(--edition-wallpaper-position, 70% center) / cover no-repeat #080a11;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1662,8 +1694,8 @@ html:is([data-theme="fall"], [data-theme="ocean"], [data-theme="sunset"], [data-
 }
 
 @keyframes edition-wallpaper-drift {
-  from { background-position: 35% 25%, center, 70% center; }
-  to { background-position: 75% 70%, center, 70% center; }
+  from { background-position: 35% 25%, center, var(--edition-wallpaper-position, 70% center); }
+  to { background-position: 75% 70%, center, var(--edition-wallpaper-position, 70% center); }
 }
 
 html[data-theme="winter"] .home-page .hero .hero-touche-button {
@@ -1687,7 +1719,7 @@ html[data-theme="winter"] body.home-page::before {
     radial-gradient(ellipse at 68% 78%, rgba(108, 75, 241, .35), transparent 46%),
     radial-gradient(ellipse at 93% 75%, rgba(74, 224, 155, .20), transparent 38%),
     linear-gradient(90deg, rgba(8, 18, 33, .84), rgba(8, 18, 33, .26)),
-    url("/assets/img/bit-os-touche-frost-jaguar.webp") 70% center / cover no-repeat #081221;
+    url("/assets/img/bit-os-touche-frost-jaguar-v2.webp") 70% center / cover no-repeat #081221;
   background-size: 140% 135%, 140% 135%, 140% 135%, cover, cover;
 }
 

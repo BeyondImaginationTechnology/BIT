@@ -8,7 +8,7 @@
   if (isHomepage) {
     themes.push('sentinel');
     Object.assign(labels, { fall: 'Academy', winter: 'Touché', forest: 'Home', ocean: 'Cyber', sunset: 'Creator', dark: 'Gaming', light: 'Core', sentinel: 'Sentinel' });
-    Object.assign(icons, { fall: '▤', winter: '📱', forest: '⌂', ocean: '◇', sunset: '✦', dark: '⌁', light: '◌', sentinel: '⛊' });
+    Object.assign(icons, { fall: '📚', winter: '📱', forest: '⌂', ocean: '🔐', sunset: '🎨', dark: '🎮', light: '🧊', sentinel: '⛊' });
   }
   function validTheme(theme) { return themes.indexOf(theme) !== -1; }
   function defaultTheme() { var preferred = root.getAttribute('data-default-theme'); return validTheme(preferred) ? preferred : 'dark'; }
@@ -21,11 +21,11 @@
     var next = themes[(themes.indexOf(theme) + 1) % themes.length];
     each('.theme-toggle', function (button) {
       button.textContent = icons[theme];
-      if (isHomepage && theme === 'forest') {
-        var gem = document.createElement('span');
-        gem.className = 'bos-home-theme-gem';
-        gem.setAttribute('aria-hidden', 'true');
-        button.replaceChildren(gem);
+      if (isHomepage && (theme === 'forest' || theme === 'sentinel')) {
+        var mark = document.createElement('span');
+        mark.className = theme === 'forest' ? 'bos-home-theme-gem' : 'bos-sentinel-theme-shield';
+        mark.setAttribute('aria-hidden', 'true');
+        button.replaceChildren(mark);
       }
       var title = labels[theme] + ' theme - switch to ' + labels[next];
       var ariaLabel = 'Current theme ' + labels[theme] + '. Switch to ' + labels[next] + ' theme';
