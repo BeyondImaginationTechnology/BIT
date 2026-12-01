@@ -394,6 +394,7 @@ a.planet:visited,
   filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 55%, transparent)) !important;
 }
 
+.home-page .hero h1 > span:hover,
 .home-page:has(.planet.ph:hover, .planet.ph:focus-visible, .planet.ph:active) .hero h1 .h,
 .home-page:has(.planet.pe:hover, .planet.pe:focus-visible, .planet.pe:active) .hero h1 .e,
 .home-page:has(.planet.pf:hover, .planet.pf:focus-visible, .planet.pf:active) .hero h1 .f,
@@ -1466,6 +1467,24 @@ html[data-theme] body.home-page {
   ) !important;
 }
 
+html[data-theme="forest"] body.home-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 15, 11, .90), rgba(5, 15, 11, .60)),
+    url("/assets/img/bit-os-home-wallpaper.webp") center / cover no-repeat;
+}
+
+html[data-theme="forest"] .home-page .hero-lab-canvas {
+  opacity: .35;
+}
+
+html[data-theme="forest"] .home-page .theme-animated-bg {
+  display: none;
+}
+
 @media (min-width: 851px) {
   .home-page .hero .desktop-actions { display: none !important; }
   .home-page .hero > .hero-actions.mobile-actions {
@@ -1695,9 +1714,8 @@ html[data-theme] body.home-page {
     font-size: 9px !important;
     line-height: 1 !important;
   }
-  .home-page .planet.px span,
-  .home-page .planet.px .label {
-    font-size: 7.5px !important;
+  .home-page .hero .orbit .planet.px .label {
+    font-size: 0 !important;
   }
   .home-page .planet.ph { left: 14% !important; top: 20% !important; right: auto !important; bottom: auto !important; }
   .home-page .planet.pe { left: 75% !important; top: 22% !important; right: auto !important; bottom: auto !important; }
@@ -1705,17 +1723,17 @@ html[data-theme] body.home-page {
   .home-page .planet.px { left: 64% !important; top: 80% !important; right: auto !important; bottom: auto !important; }
   .home-page .planet.ps { left: 87% !important; top: 54% !important; right: auto !important; bottom: auto !important; }
   .home-page .orbit-copy {
-    top: -2px !important;
-    max-width: 260px !important;
+    top: 0 !important;
+    width: 100%;
+    max-width: none !important;
   }
   .home-page .orbit-copy strong {
-    font-size: 9.5px !important;
-    letter-spacing: 0.05em !important;
+    display: none;
   }
   .home-page .orbit-copy span {
     font-size: 8.5px !important;
     letter-spacing: 0.08em !important;
-    margin-top: 2px !important;
+    margin-top: 0 !important;
   }
   .home-featured-carousel {
     width: min(100% - 20px, 1180px) !important;

@@ -549,7 +549,8 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
 #beyond-os-shell .bos-sections-toggle:focus-visible{outline:2px solid #c6b7ff;outline-offset:2px}
 #beyond-os-shell.bos-nav-compact .bos-sections-toggle{display:grid;place-items:center}
 #beyond-os-shell.bos-nav-compact .bos-site-nav{display:none;position:absolute;top:calc(100% - 1px);right:8px;left:auto;width:min(360px,calc(100vw - 16px));max-height:min(75vh,600px);overflow-y:auto;padding:10px;margin:0;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:#0c0d19;box-shadow:0 18px 45px rgba(0,0,0,.5);z-index:1002}
-#beyond-os-shell.bos-nav-compact.bos-sections-open .bos-site-nav{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+/* Start the scrollable column at the top so expanded sections cannot clip its first link. */
+#beyond-os-shell.bos-nav-compact.bos-sections-open .bos-site-nav{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:2px}
 #beyond-os-shell.bos-nav-compact .bos-nav-heading{justify-content:space-between}
 #beyond-os-shell.bos-nav-compact .bos-site-nav-link{display:block;flex:1;padding:11px 10px;font-size:13px}
 #beyond-os-shell.bos-nav-compact .bos-nav-toggle{width:44px;height:44px}
@@ -733,6 +734,22 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
   var input = document.getElementById("bosSearchInput");
   var dropdown = document.getElementById("bosSearchDropdown");
   if (!input || !dropdown) return;
+
+  var fullPlaceholder = input.placeholder;
+  var textMeasure = document.createElement("canvas").getContext("2d");
+  function updatePlaceholder() {
+    var style = getComputedStyle(input);
+    textMeasure.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+    var fullWidth = textMeasure.measureText(fullPlaceholder).width;
+    var placeholder = input.clientWidth >= Math.ceil(fullWidth) + 2 ? fullPlaceholder : "Beyond...";
+    if (input.placeholder !== placeholder) input.placeholder = placeholder;
+  }
+  if (textMeasure) {
+    updatePlaceholder();
+    if (window.ResizeObserver) new ResizeObserver(updatePlaceholder).observe(input);
+    else window.addEventListener("resize", updatePlaceholder);
+    if (document.fonts) document.fonts.ready.then(updatePlaceholder);
+  }
 
   var catalog = [
     { title: "Beyond Apps", desc: "Official directory of 30+ apps", url: "' . e(beyond_url('beyond-apps/')) . '", icon: "🛍️", k: "apps directory store catalog download" },
