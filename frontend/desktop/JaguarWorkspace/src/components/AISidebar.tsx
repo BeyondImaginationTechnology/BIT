@@ -488,7 +488,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
     // Initial check of local daemon health
     checkJaguarRuntimeHealth(savedUrl).then(setLocalHealth).catch(() => {});
-    checkJaguarLocalHealth(savedUrl30b).then(setLocal30bHealth).catch(() => {});
+    refreshLocal30bHealth(savedUrl30b);
   }, []);
 
   // Close menus on click outside
@@ -549,10 +549,21 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     checkJaguarRuntimeHealth(url).then(setLocalHealth).catch(() => {});
   };
 
+  const local30bHealthRequestRef = useRef(0);
+  const refreshLocal30bHealth = (url: string) => {
+    const requestId = ++local30bHealthRequestRef.current;
+    checkJaguarLocalHealth(url)
+      .then((health) => {
+        // Ignore slower probes for URLs typed before the latest one.
+        if (requestId === local30bHealthRequestRef.current) setLocal30bHealth(health);
+      })
+      .catch(() => {});
+  };
+
   const handleSaveRuntimeUrl30b = (url: string) => {
     setRuntimeUrl30b(url);
     localStorage.setItem('jaguar_runtime_url_30b', url);
-    checkJaguarLocalHealth(url).then(setLocal30bHealth).catch(() => {});
+    refreshLocal30bHealth(url);
   };
 
   const handleSaveModalUrl = (modelId: string, url: string) => {
