@@ -459,8 +459,8 @@ html[data-theme="light"] .bos-development-notice strong{color:#7c2d12}
 #beyond-os-shell .bos-nav-menu .nav-dropdown-item:hover,#beyond-os-shell .bos-nav-menu .nav-dropdown-item:focus-visible{background:rgba(148,115,255,.18);border-color:rgba(190,170,255,.3);transform:translateX(2px)}
 #beyond-os-shell .bos-nav-menu .nav-item-icon{flex:0 0 24px;text-align:center;font-size:17px}
 #beyond-os-shell .bos-nav-menu .nav-item-text{display:flex;min-width:0;flex-direction:column;gap:2px}
-#beyond-os-shell .bos-nav-menu .nav-item-text strong{font-size:11px;line-height:1.25}
-#beyond-os-shell .bos-nav-menu .nav-item-text small{color:rgba(255,255,255,.62);font-size:10px;line-height:1.3}
+#beyond-os-shell .bos-nav-menu .nav-item-text strong{color:#fff!important;font-size:11px;line-height:1.25}
+#beyond-os-shell .bos-nav-menu .nav-item-text small{color:rgba(255,255,255,.75)!important;font-size:10px;line-height:1.3}
 #beyond-os-shell .bos-site-nav-phone{--bos-site-nav-underline:#ef4444}
 #beyond-os-shell .bos-site-nav-academy{--bos-site-nav-underline:#ffd16b}
 #beyond-os-shell .bos-site-nav-tv{--bos-site-nav-underline:#f2469d}
@@ -541,7 +541,6 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
 /* Keep section links readable in one swipeable row at every viewport width. */
 #beyond-os-shell .bos-site-nav{gap:12px;scroll-padding-inline:8px}
 #beyond-os-shell .bos-site-nav-link{font-size:12px;padding:10px 4px}
-@media(max-width:760px){#beyond-os-shell .bos-row{flex-wrap:wrap}#beyond-os-shell .bos-site-nav{order:3;flex:1 0 100%;width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:12px;padding:2px 2px 5px}#beyond-os-shell .bos-site-nav-link{font-size:12px;padding:10px 5px}}
 </style><nav id="beyond-os-shell" aria-label="Beyond Imagination Technology navigation"><div class="bos-row"><a class="bos-home" href="' . $home . '" aria-label="Beyond Imagination Technology" title="Beyond Imagination Technology">' . $homeIcon . '<span class="bos-home-label">BEYOND IMAGINATION</span></a>' . $appIdentity . $siteNavigation . '<div class="bos-actions">' . $searchAction . $appStoreAction . $navTools . $accountActions . '</div></div></nav>'
     . '<div class="bos-development-notice" role="status" aria-live="polite"><span class="bos-development-icon" aria-hidden="true">⚠</span><span><strong>Under development:</strong> Some pages and features may be incomplete or change while we work on updates. Thanks for your patience.</span></div>'
     . '<script>
@@ -643,7 +642,13 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
       nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(function(item) { setExpanded(item, false); });
     }, { passive: true });
     window.addEventListener("resize", function() {
-      nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(positionMenu);
+      nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(function(item) {
+        if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
+          positionMobileMenu(item, item.querySelector(".bos-nav-menu"));
+        } else {
+          positionMenu(item);
+        }
+      });
     });
 
     document.addEventListener("click", function(event) {
