@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     // Honeypot check
     if (!empty($_POST['newsletter_website'] ?? '')) {
         $subscriptionStatus = 'success';
-        $subscriptionMessage = "Thank you! You're on the list for our monthly newsletter. Next dispatch arrives December 1, 2026.";
+        $subscriptionMessage = "Thank you! You're on the list for our monthly newsletter. Next dispatch arrives January 1, 2027.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $subscriptionStatus = 'error';
         $subscriptionMessage = 'Please provide a valid email address.';
@@ -37,10 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 ]);
             }
             $subscriptionStatus = 'success';
-            $subscriptionMessage = "You're subscribed! You will receive our next monthly newsletter on December 1, 2026.";
+            $subscriptionMessage = "You're subscribed! You will receive our next monthly newsletter on January 1, 2027.";
         } catch (Throwable $e) {
             $subscriptionStatus = 'success';
-            $subscriptionMessage = "Thank you! You've been added to the monthly newsletter dispatch list starting December 1, 2026.";
+            $subscriptionMessage = "Thank you! You've been added to the monthly newsletter dispatch list starting January 1, 2027.";
         }
     }
 }
@@ -60,19 +60,19 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050817">
-  <title>What’s New · Daily Breath iOS 2.4 on App Store &amp; November 2026 Dispatch · Beyond Imagination Technology</title>
-  <meta name="description" content="Daily Breath 2.4 is officially approved and live on the Apple App Store for iPhone and iPad! Plus explore the November 2026 Dispatch: Jaguar Workspace v1.0.0, Winter dynamic theme, Beyond Health, 100 tattoo stencils, and 7 Cloud OS VM flavors.">
+  <title>What’s New · December 2026 Dispatch &amp; BIT OS Edition Themes · Beyond Imagination Technology</title>
+  <meta name="description" content="Explore the December 1, 2026 Dispatch (Vol. 1, Issue 2): BIT OS homepage edition themes &amp; Jaguar wallpapers, Beyond Phone WebRTC calling &amp; Vancouver Gateway, Beyond TV Grand Cinema 3D Theater, Numbers &amp; MegaeSIM in Beyond Market, and Daily Breath 2.4 on the Apple App Store.">
   <link rel="canonical" href="https://beyondimagination.co.technology/release-notes.php">
   <meta property="og:site_name" content="Beyond Imagination Technology">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="What’s New · Daily Breath iOS 2.4 on App Store &amp; November 2026 Dispatch · Beyond Imagination Technology">
-  <meta property="og:description" content="Daily Breath 2.4 is officially approved and live on the Apple App Store for iPhone and iPad! Plus explore Jaguar Workspace v1.0.0, Winter dynamic theme, Beyond Health, 100 tattoo stencils, and 7 Cloud OS VM flavors.">
+  <meta property="og:title" content="What’s New · December 2026 Dispatch &amp; BIT OS Edition Themes · Beyond Imagination Technology">
+  <meta property="og:description" content="Explore the December 1, 2026 Dispatch (Vol. 1, Issue 2): BIT OS homepage edition themes &amp; Jaguar wallpapers, Beyond Phone WebRTC calling &amp; Vancouver Gateway, Beyond TV Grand Cinema 3D Theater, Numbers &amp; MegaeSIM in Beyond Market, and Daily Breath 2.4 on the Apple App Store.">
   <meta property="og:url" content="https://beyondimagination.co.technology/release-notes.php">
   <meta property="og:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@beyondimaginationtech">
-  <meta name="twitter:title" content="What’s New · Daily Breath iOS 2.4 on App Store &amp; November 2026 Dispatch · Beyond Imagination Technology">
-  <meta name="twitter:description" content="Daily Breath 2.4 is officially approved and live on the Apple App Store for iPhone and iPad! Plus explore Jaguar Workspace v1.0.0, Winter dynamic theme, Beyond Health, 100 tattoo stencils, and 7 Cloud OS VM flavors.">
+  <meta name="twitter:title" content="What’s New · December 2026 Dispatch &amp; BIT OS Edition Themes · Beyond Imagination Technology">
+  <meta name="twitter:description" content="Explore the December 1, 2026 Dispatch (Vol. 1, Issue 2): BIT OS homepage edition themes &amp; Jaguar wallpapers, Beyond Phone WebRTC calling &amp; Vancouver Gateway, Beyond TV Grand Cinema 3D Theater, Numbers &amp; MegaeSIM in Beyond Market, and Daily Breath 2.4 on the Apple App Store.">
   <meta name="twitter:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
   <link rel="manifest" href="<?=e(beyond_url('manifest.webmanifest'))?>">
   <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
@@ -83,26 +83,26 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <section class="bos-hero whats-new-hero">
     <div class="newsletter-announcement-pill">
       <span class="pill-dot"></span>
-      <span>Updated November 26, 2026 · Daily Breath 2.4 Approved on the Apple App Store</span>
+      <span>Vol. 1, Issue 2 · Published December 1, 2026 · BIT OS Edition Themes &amp; Beyond Phone</span>
     </div>
-    <h1>What’s New: Daily Breath 2.4 Live on iOS &amp; November Releases.</h1>
-    <p>Big milestone across the Beyond Imagination ecosystem: <strong>Daily Breath 2.4</strong> is officially approved and live on the Apple App Store for iPhone and iPad! Read the full v2.4 release breakdown below alongside our November 2026 platform dispatch featuring Jaguar Workspace desktop v1.0.0, Beyond Phone SMS telecom, cross-platform health tracking, 100 tattoo stencil drops, 24/7 Global News on Beyond TV, and 7 independent BIT OS cloud VM flavors.</p>
+    <h1>What’s New: December 2026 Dispatch &amp; BIT OS Edition Themes.</h1>
+    <p>Our December 1, 2026 monthly dispatch is live! Explore the new <strong>BIT OS homepage edition themes and Jaguar wallpapers</strong> (Touché Frost, Home emerald, Core, Creator, Cyber, Gaming, and Sentinel), <strong>Beyond Phone</strong> browser and iOS WebRTC calling with the Vancouver Head Office gateway, the <strong>Grand Cinema 3D Theater</strong> on Beyond TV, <strong>Numbers &amp; MegaeSIM</strong> in Beyond Market, and <strong>Daily Breath 2.4</strong> live on the Apple App Store.</p>
     
     <div class="newsletter-meta-grid">
       <div class="newsletter-meta-item">
-        <span class="meta-label">LATEST MILESTONE</span>
-        <strong>November 26, 2026</strong>
-        <small>Daily Breath iOS 2.4 · App Store</small>
+        <span class="meta-label">MONTHLY ISSUE</span>
+        <strong>December 1, 2026</strong>
+        <small>Vol. 1, Issue 2 · Live Now</small>
       </div>
       <div class="newsletter-meta-item">
-        <span class="meta-label">MONTHLY ISSUE</span>
-        <strong>November 2026</strong>
-        <small>Vol. 1, Issue 1 · Live Now</small>
+        <span class="meta-label">FEATURED RELEASES</span>
+        <strong>BIT OS &amp; Beyond Phone</strong>
+        <small>Edition Themes, WebRTC &amp; 3D Cinema</small>
       </div>
       <div class="newsletter-meta-item">
         <span class="meta-label">NEXT DISPATCH</span>
-        <strong>December 1, 2026</strong>
-        <small>Vol. 1, Issue 2 Schedule</small>
+        <strong>January 1, 2027</strong>
+        <small>Vol. 1, Issue 3 Schedule</small>
       </div>
       <div class="newsletter-meta-item">
         <span class="meta-label">DELIVERY</span>
@@ -112,10 +112,57 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     </div>
 
     <div class="bos-actions">
-      <a class="bos-btn" href="https://apps.apple.com/app/id6796850352" target="_blank" rel="noopener">Get Daily Breath 2.4 on App Store</a>
-      <a class="bos-btn secondary" href="#dailybreath-ios-24">Read v2.4 Release Notes</a>
-      <a class="bos-btn secondary" href="#nov1-edition">Nov 1 Dispatch</a>
-      <a class="bos-btn secondary" href="#newsletter-signup">Subscribe for Dec 1</a>
+      <a class="bos-btn" href="#dec1-edition">Read Dec 1 Dispatch</a>
+      <a class="bos-btn secondary" href="#dailybreath-ios-24">Daily Breath 2.4 iOS</a>
+      <a class="bos-btn secondary" href="#nov1-edition">Nov 1 Archive</a>
+      <a class="bos-btn secondary" href="#newsletter-signup">Subscribe for Jan 1</a>
+    </div>
+  </section>
+
+  <!-- December 1, 2026 Edition (Vol. 1, Issue 2) -->
+  <section class="bos-section" id="dec1-edition">
+    <span class="bos-kicker">Monthly Dispatch · Vol. 1, Issue 2 · Published December 1, 2026</span>
+    <h2>December 1, 2026 Platform Releases.</h2>
+    <p>Closing out the year with a major visual, telecom, and cloud upgrade across the Beyond Imagination ecosystem: every BIT OS edition now ships with a dedicated homepage theme and Jaguar wallpaper, Beyond Phone brings live two-way WebRTC calling and interactive IVR to web and iOS, and Beyond TV debuts the 3D Grand Cinema Theater.</p>
+
+    <div class="progress-grid">
+      <article class="progress-card complete">
+        <span>HOMEPAGE &amp; OS SHELL</span>
+        <h3>BIT OS Edition Themes &amp; Jaguars</h3>
+        <p>Introduced dedicated edition themes and v2 Jaguar wallpapers across Touché Frost, Home emerald, Core, Creator, Cyber, Gaming, and Sentinel, paired with energy flux backgrounds and unified OS shell navigation.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>TELECOM &amp; WEBRTC</span>
+        <h3>Beyond Phone &amp; CAN West IVR</h3>
+        <p>Live two-way Telnyx WebRTC calling with an in-call DTMF keypad, My Lines, eSIM data plans (3GB &amp; 10GB), Vancouver Head Office IVR (+1 604-258-6909, ext. 1604), Toll-Free (+1 833-777-0504), and BC SMS (+1 236-482-0613).</p>
+      </article>
+      <article class="progress-card complete">
+        <span>3D STREAMING</span>
+        <h3>Grand Cinema 3D Theater</h3>
+        <p>Added the interactive 3D Grand Cinema Theater to Beyond TV with Orbit Views, smooth camera flight controls, and stabilized 24/7 Global News playback.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>STOREFRONT</span>
+        <h3>Numbers &amp; MegaeSIM in Market</h3>
+        <p>Launched dedicated Numbers and MegaeSIM storefronts inside Beyond Market with unified subnavigation alongside digital listings and creator tools.</p>
+      </article>
+      <article class="progress-card complete">
+        <span>CLOUD INFRASTRUCTURE</span>
+        <h3>Mobile + 12GB KVM &amp; Cloud Run</h3>
+        <p>Unified the Mobile and 12GB KVM switcher in Beyond Webs, bumped the Cloud Run seat gateway to v0.2.0, and expanded the hosting dashboard to full-width layout.</p>
+      </article>
+      <article class="progress-card active">
+        <span>AI, MATH &amp; IDENTITY</span>
+        <h3>Jaguar Runtime &amp; Guest Wallet</h3>
+        <p>Standardized Jaguar Runtime branding with native math evaluation, added Beyond Math onboarding and user progress tracking, and surfaced guest wallet and notifications in the site header.</p>
+      </article>
+    </div>
+
+    <div class="bos-grid" style="margin-top:20px;">
+      <?=whats_new_card('Explore BIT OS Edition Themes','Switch between Gaming, Core, Home, Creator, Academy, Cyber, Sentinel, and Touché Frost on the updated fullscreen homepage.','/','Open BIT OS Homepage','BIT OS HOMEPAGE')?>
+      <?=whats_new_card('Beyond Phone Softphone & Dialer','Place live WebRTC calls, manage My Lines, use the in-call DTMF keypad, or reach the Vancouver Gateway at +1 (604) 258-6909.','https://phone.beyondimagination.co.technology/','Open Beyond Phone','WEBRTC TELECOM')?>
+      <?=whats_new_card('Beyond TV Grand Cinema Theater','Experience live channels inside the new 3D Grand Cinema Theater with Orbit Views and stabilized Global News 24/7 streaming.','beyond-tv/','Watch Beyond TV','3D STREAMING')?>
+      <?=whats_new_card('Beyond Market: Numbers & MegaeSIM','Browse phone numbers, MegaeSIM data plans, and creator products in the unified Beyond Market storefront.','beyond-market/','Explore Beyond Market','MARKETPLACE')?>
     </div>
   </section>
 
@@ -220,7 +267,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
       <div class="newsletter-signup-content">
         <span class="bos-kicker">Stay In The Loop · Next Monthly Dispatch</span>
         <h2>Subscribe to the Beyond Imagination Newsletter.</h2>
-        <p>Receive our next curated monthly edition directly in your inbox on December 1, 2026 at 00:00 UTC. Zero clutter, no promotional spam—just engineering breakthroughs, OS release files, and app drops.</p>
+        <p>Receive our next curated monthly edition directly in your inbox on January 1, 2027 at 00:00 UTC. Zero clutter, no promotional spam—just engineering breakthroughs, OS release files, and app drops.</p>
 
         <?php if ($subscriptionStatus === 'success'): ?>
           <div class="newsletter-feedback success" role="alert">
@@ -240,7 +287,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
           <div class="newsletter-form-fields">
             <input type="text" name="name" class="newsletter-input" placeholder="Your name (optional)" autocomplete="name">
             <input type="email" name="email" class="newsletter-input" placeholder="name@domain.com" required autocomplete="email">
-            <button type="submit" class="bos-btn newsletter-submit-btn">Subscribe for Dec 1</button>
+            <button type="submit" class="bos-btn newsletter-submit-btn">Subscribe for Jan 1</button>
           </div>
           <p class="newsletter-disclaimer">Published once a month on the 1st. Unsubscribe anytime with 1 click. You can also bookmark this page to read past and future editions online.</p>
         </form>
@@ -258,8 +305,8 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
         <div class="schedule-step">
           <div class="schedule-step-num">02</div>
           <div>
-            <strong>December 1, 2026</strong>
-            <p>Next scheduled monthly dispatch (Vol. 1, Issue 2).</p>
+            <strong>January 1, 2027</strong>
+            <p>Next scheduled monthly dispatch (Vol. 1, Issue 3).</p>
           </div>
         </div>
         <div class="schedule-step">
