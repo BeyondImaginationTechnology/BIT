@@ -88,7 +88,7 @@ if (is_file($frenchLessonsPath)) {
   var root = document.documentElement;
   var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light'];
   var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF07', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
-  var labels = { fall: 'Fall', winter: 'Winter', forest: 'Forest', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Light' };
+  var labels = { fall: 'Fall', winter: 'Winter', forest: 'Home', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Light' };
   var colors = { fall: '#24140d', winter: '#0e1d33', forest: '#101C16', ocean: '#071E2E', sunset: '#32113d', dark: '#050817', light: '#f4f6fc' };
 
   function themeForCurrentTime() {
@@ -375,6 +375,13 @@ a.planet:visited,
   letter-spacing: 0.1em !important;
   text-transform: uppercase !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72) !important;
+}
+
+@media (min-width: 561px) {
+  .orbit .planet.px > span {
+    font-size: clamp(8px, 1vw, 9.5px) !important;
+    letter-spacing: .035em !important;
+  }
 }
 
 .orbit .planet .division-icon {
@@ -1325,7 +1332,7 @@ body.home-page > .top.site-header {
         </div>
         <div class="hero-actions desktop-actions">
             <div class="hero-action-buttons">
-                <a class="primary" href="https://host.beyondimagination.co.technology/">Open Desktop &nbsp;→</a>
+                <a class="primary hero-home-button" href="https://host.beyondimagination.co.technology/">Open BIT OS Home &nbsp;→</a>
                 <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
             </div>
         </div>
@@ -1419,7 +1426,7 @@ body.home-page > .top.site-header {
     </div>
     <div class="hero-actions mobile-actions">
         <div class="hero-action-buttons">
-            <a class="primary" href="https://host.beyondimagination.co.technology/">Open Desktop &nbsp;→</a>
+            <a class="primary hero-home-button" href="https://host.beyondimagination.co.technology/">Open BIT OS Home &nbsp;→</a>
             <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
         </div>
     </div>
@@ -1474,7 +1481,19 @@ html[data-theme="forest"] body.home-page::before {
   pointer-events: none;
   background:
     linear-gradient(90deg, rgba(5, 15, 11, .90), rgba(5, 15, 11, .60)),
-    url("/assets/img/bit-os-home-wallpaper.webp") center / cover no-repeat;
+    url("/assets/img/bit-os-home-emerald-jaguar.webp") center / cover no-repeat;
+}
+
+.home-page .hero .hero-home-button {
+  color: #fff !important;
+  background: linear-gradient(135deg, #087651, #07533d) !important;
+  border-color: #63d9ae !important;
+  box-shadow: 0 10px 28px rgba(12, 145, 97, .3) !important;
+}
+
+.home-page .hero .hero-home-button:hover,
+.home-page .hero .hero-home-button:focus-visible {
+  background: linear-gradient(135deg, #0b8059, #096448) !important;
 }
 
 html[data-theme="forest"] .home-page .hero-lab-canvas {
