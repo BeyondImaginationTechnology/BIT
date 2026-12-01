@@ -133,6 +133,15 @@ def load_model():
     return tokenizer, model
 
 
+def strip_reasoning(text: str) -> str:
+    if "</think>" not in text:
+        return text
+    text = text.rsplit("</think>", 1)[1].strip()
+    if text.startswith("<think>"):
+        text = text[len("<think>"):].strip()
+    return text
+
+
 def require_runtime_token(authorization: str | None = Header(default=None)) -> None:
     """Require a configured shared secret for every runtime request."""
     if not RUNTIME_TOKEN:
@@ -223,7 +232,7 @@ def chat(request: ChatRequest) -> ChatResponse:
         model=MODEL_ID,
         adapter=ADAPTER_PATH or None,
         mode=request.mode,
-        message=tokenizer.decode(generated, skip_special_tokens=True).strip(),
+        message=strip_reasoning(tokenizer.decode(generated, skip_special_tokens=True).strip()),
         context_truncated=context_truncated,
         usage={
             "input_tokens": int(inputs.shape[-1]),
