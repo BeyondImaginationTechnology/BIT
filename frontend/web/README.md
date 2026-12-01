@@ -99,6 +99,13 @@ served document root.
 
 ## Configuration
 
+Deployment API token authentication requires a private `BEYOND_DEPLOY_TOKEN`
+environment variable. Admin sessions can still use the deployment controls
+without a token. GitHub deployment webhooks require a separate private
+`BEYOND_GITHUB_WEBHOOK_SECRET`, also configured in GitHub. When either secret is
+missing, its corresponding automated authentication is disabled. Rotate any
+previously published values; never commit production secrets to this repository.
+
 Runtime configuration is loaded from:
 
 ```text

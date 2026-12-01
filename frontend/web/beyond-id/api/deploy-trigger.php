@@ -8,10 +8,14 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
 $token = trim((string)($_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? $_GET['token'] ?? $_POST['token'] ?? ''));
-$expectedToken = getenv('BEYOND_DEPLOY_TOKEN') ?: 'beyond-startcp-deploy-2026';
+$expectedToken = (string)(getenv('BEYOND_DEPLOY_TOKEN') ?: '');
+// A previously published default must remain invalid even if configured explicitly.
+if ($expectedToken !== '' && hash_equals('b1997efab0652bfab96f39bf175fe43ab03a5fd86ca779fad915f883dafebfdc', hash('sha256', $expectedToken))) {
+    $expectedToken = '';
+}
 
 $isAdmin = !empty($_SESSION['user_id']) && in_array(strtolower((string)($_SESSION['role'] ?? '')), ['admin', 'super_admin'], true);
-$hasValidToken = $token !== '' && hash_equals($expectedToken, $token);
+$hasValidToken = $expectedToken !== '' && $token !== '' && hash_equals($expectedToken, $token);
 
 if (!$isAdmin && !$hasValidToken) {
     http_response_code(401);

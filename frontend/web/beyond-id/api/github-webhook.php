@@ -8,7 +8,13 @@ if (is_file($deployInclude)) require_once $deployInclude;
 
 header('Content-Type: application/json; charset=utf-8');
 
-$secret = (string)(getenv('BEYOND_GITHUB_WEBHOOK_SECRET') ?: 'beyond-webhook-secret-2026');
+$secret = (string)(getenv('BEYOND_GITHUB_WEBHOOK_SECRET') ?: '');
+// Reject the previously published default even if it is still configured.
+if ($secret === '' || hash_equals('67f2596b2391307cdf3961319fa1cb74870c70ca80ec45907e272a9ae12f328d', hash('sha256', $secret))) {
+    http_response_code(503);
+    echo json_encode(['ok' => false, 'error' => 'GitHub webhook is not configured']);
+    exit;
+}
 $signature = (string)($_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? '');
 if ($signature === '') {
     http_response_code(401);
