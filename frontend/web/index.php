@@ -493,8 +493,8 @@ html[data-theme="dark"] .ecosystem-svg .svg-nucleus path { stroke: #e0e7ff !impo
 html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:first-child { fill: #8b5cf6 !important; opacity: .12 !important; }
 html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #ec4899 !important; opacity: .08 !important; }
 
-html[data-theme="light"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeLight) !important; filter: drop-shadow(0 0 8px rgba(79, 70, 229, 0.55)) !important; }
-html[data-theme="light"] .ecosystem-svg .svg-nucleus path { stroke: #4338ca !important; filter: drop-shadow(0 0 8px rgba(67, 56, 202, 0.45)) !important; }
+html[data-theme="light"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeLight) !important; filter: drop-shadow(0 0 2px #475d70) drop-shadow(0 0 8px rgba(212, 243, 255, .75)) !important; }
+html[data-theme="light"] .ecosystem-svg .svg-nucleus path { stroke: #f7fcff !important; filter: drop-shadow(0 0 2px #475d70) !important; }
 html[data-theme="light"] .ecosystem-svg .svg-ambient circle:first-child { fill: #6366f1 !important; opacity: .10 !important; }
 html[data-theme="light"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #db2777 !important; opacity: .06 !important; }
 
@@ -1377,7 +1377,7 @@ body.home-page > .top.site-header {
                     <stop offset="0" stop-color="#c084fc"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#f472b6"/>
                 </linearGradient>
                 <linearGradient id="atomStrokeLight" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#4f46e5"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/>
+                    <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#eef7fc"/><stop offset="1" stop-color="#a9bdcc"/>
                 </linearGradient>
                 <filter id="gatewayGlow" x="-80%" y="-80%" width="260%" height="260%">
                     <feGaussianBlur stdDeviation="13" result="blur"/><feFlood flood-color="#7657ff" flood-opacity=".78"/><feComposite in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -1493,6 +1493,23 @@ html[data-theme] body.home-page {
 
 html[data-theme="light"] body.home-page {
   background: #fafbfd !important;
+}
+
+html[data-theme="light"] .home-page #beyond-os-shell :is(.bos-site-nav-link, .bos-nav-toggle, .bos-sections-toggle) {
+  color: #203246 !important;
+}
+
+html[data-theme="light"] .home-page #beyond-os-shell.bos-nav-compact .bos-site-nav {
+  background: #f7f9fc;
+  border-color: #c7d2de;
+}
+
+html[data-theme="light"] .home-page #beyond-os-shell.bos-nav-compact .bos-nav-menu {
+  background: #e8eef4;
+}
+
+html[data-theme="light"] .home-page #beyond-os-shell.bos-nav-compact .bos-nav-menu .nav-item-text :is(strong, small) {
+  color: #203246 !important;
 }
 
 html[data-theme="light"] body.home-page::before {
@@ -1841,6 +1858,8 @@ html[data-theme="forest"] .home-page .theme-animated-bg {
 }
 
 .site-footer-band {
+  position: relative;
+  z-index: 1;
   width: 100%;
   margin-top: 48px;
   background: #000 !important;
