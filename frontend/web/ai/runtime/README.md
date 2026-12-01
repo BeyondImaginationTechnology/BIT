@@ -146,3 +146,55 @@ python -m modal deploy draw_modal_app.py
 ```
 
 Deployment builds the container and publishes the endpoint but does not load a model onto a GPU. Copy the resulting Modal URL into `JAGUAR_PRIVATE_RUNTIME_URL` on the PHP host, and configure the matching `JAGUAR_PRIVATE_RUNTIME_TOKEN` there. The runtime defaults to Llama 3.1 8B, but its `JAGUAR_MODEL_ID` is deployment configuration rather than a PHP routing assumption. The first authenticated `/v1/chat` request is the first GPU-backed model invocation.
+
+## Multi-model deployment (Beyond-1 Cloud)
+
+`modal_app.py` publishes four web endpoints under the same `llama-jaguar-v0-2`
+Modal app. Every function serves this `app.py` runtime from the same image and
+`jaguar-hf-cache` volume, with its own `JAGUAR_MODEL_ID`:
+
+| Function | GPU | Model | Adapter |
+| --- | --- | --- | --- |
+| `jaguar_api` | L4 | `meta-llama/Llama-3.1-8B-Instruct` | existing Jaguar config |
+| `jaguar_gemma_api` | L4 | `google/gemma-3-12b-it` | none |
+| `jaguar_nemotron_api` | A100-40GB | `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16` | none |
+| `jaguar_llama70b_api` | A100-80GB | `meta-llama/Llama-3.3-70B-Instruct` | none |
+
+All four use `min_containers=0`, `max_containers=1`, `scaledown_window=60`, one
+prompt per container, and the `huggingface-secret` and `jaguar-runtime-secret`
+secrets. One command deploys all four:
+
+```bash
+python -m modal deploy modal_app.py
+```
+
+Modal publishes each function at
+`https://<workspace>--llama-jaguar-v0-2-<function-name-with-dashes>.modal.run`.
+Beyond-1 Workspace uses these URLs as defaults for its `jaguar-modal-*` models.
+Override them under **⋮ → Beyond-1 Cloud Endpoints...**. Clients send the same
+`JAGUAR_RUNTIME_TOKEN` bearer token as the 8B runtime.
+
+**Gated models:** Llama 3.3 70B and Gemma 3 are gated on Hugging Face. Before
+deploying, sign in to huggingface.co as the account that owns the `HF_TOKEN` in
+`huggingface-secret`, and accept the license on each model page:
+[Llama-3.3-70B-Instruct](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct),
+[gemma-3-12b-it](https://huggingface.co/google/gemma-3-12b-it), and
+[NVIDIA-Nemotron-3-Nano-30B-A3B-BF16](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16)
+(NVIDIA Open Model License). If the token has not accepted a license, that
+endpoint fails at startup with a 401/403 from the Hub.
+
+Nemotron 3 Nano is a hybrid Mamba-Transformer MoE that ships custom modeling
+code, so its function sets `JAGUAR_TRUST_REMOTE_CODE=1`. Other models keep remote
+code disabled. The 70B weights are about 140 GB, so the first cold start mostly
+downloads into the shared volume; later starts read from the cache.
+
+### Local Nemotron 3 30B (port 8089)
+
+Run a second local runtime next to the 8B instance on `:8088`:
+
+```bash
+JAGUAR_MODEL_ID=nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 JAGUAR_TRUST_REMOTE_CODE=1 JAGUAR_ADAPTER_PATH= uvicorn app:app --host 127.0.0.1 --port 8089
+```
+
+Beyond-1 Workspace lists it as **Nemotron 3 30B Local (:8089)**
+(`jaguar-runtime-local-30b`).

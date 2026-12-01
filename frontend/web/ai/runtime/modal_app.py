@@ -1,6 +1,12 @@
-"""Serverless Modal deployment for Llama-Jaguar v0.2.
+"""Serverless Modal deployment for Llama-Jaguar v0.2 and Beyond-1 Cloud models.
 
-Deploy from this directory without invoking the model:
+One deploy publishes four web endpoints under the same Modal app:
+    jaguar_api          L4         Llama 3.1 8B (+ Jaguar adapter config)
+    jaguar_gemma_api    L4         google/gemma-3-12b-it
+    jaguar_nemotron_api A100-40GB  nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+    jaguar_llama70b_api A100-80GB  meta-llama/Llama-3.3-70B-Instruct
+
+Deploy from this directory without invoking any model:
     python -m modal deploy modal_app.py
 """
 from pathlib import Path
@@ -80,3 +86,67 @@ def jaguar_api():
     # ready model instead of spending its HTTP timeout downloading weights.
     load_model()
     return runtime_app
+
+
+# Beyond-1 Cloud models. Each serves the same app.py runtime with a different
+# JAGUAR_MODEL_ID and no adapter, sharing the image and HF cache volume.
+RUNTIME_SECRETS = [
+    modal.Secret.from_name("huggingface-secret"),
+    modal.Secret.from_name("jaguar-runtime-secret"),
+]
+
+
+def cloud_model_options(gpu: str, model_env: dict[str, str]) -> dict:
+    """Return @app.function options for a scale-to-zero Beyond-1 Cloud model."""
+    return {
+        "image": image,
+        "gpu": gpu,
+        "env": {"JAGUAR_ADAPTER_PATH": "", **model_env},
+        "volumes": {HF_CACHE_DIR: model_cache},
+        "secrets": RUNTIME_SECRETS,
+        "min_containers": 0,
+        "max_containers": 1,
+        "scaledown_window": 60,
+        "timeout": 180,
+        "startup_timeout": 900,
+    }
+
+
+def load_runtime():
+    import sys
+
+    sys.path.insert(0, RUNTIME_DIR)
+    from app import app as runtime_app, load_model
+
+    load_model()
+    return runtime_app
+
+
+@app.function(**cloud_model_options("L4", {"JAGUAR_MODEL_ID": "google/gemma-3-12b-it"}))
+@modal.concurrent(max_inputs=1)
+@modal.asgi_app()
+def jaguar_gemma_api():
+    return load_runtime()
+
+
+@app.function(
+    **cloud_model_options(
+        "A100-40GB",
+        {
+            "JAGUAR_MODEL_ID": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+            # Nemotron-H (hybrid Mamba-Transformer MoE) ships custom modeling code.
+            "JAGUAR_TRUST_REMOTE_CODE": "1",
+        },
+    )
+)
+@modal.concurrent(max_inputs=1)
+@modal.asgi_app()
+def jaguar_nemotron_api():
+    return load_runtime()
+
+
+@app.function(**cloud_model_options("A100-80GB", {"JAGUAR_MODEL_ID": "meta-llama/Llama-3.3-70B-Instruct"}))
+@modal.concurrent(max_inputs=1)
+@modal.asgi_app()
+def jaguar_llama70b_api():
+    return load_runtime()

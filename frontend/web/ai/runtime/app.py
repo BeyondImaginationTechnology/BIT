@@ -22,6 +22,8 @@ LOAD_IN_4BIT = os.getenv("JAGUAR_LOAD_IN_4BIT", "1").strip().lower() not in {"0"
 MAX_NEW_TOKENS = min(max(int(os.getenv("JAGUAR_MAX_NEW_TOKENS", "512")), 1), 1024)
 MAX_INPUT_TOKENS = min(max(int(os.getenv("JAGUAR_MAX_INPUT_TOKENS", "4096")), 512), 8192)
 RUNTIME_TOKEN = os.getenv("JAGUAR_RUNTIME_TOKEN", "").strip()
+# Opt-in only for base models that ship custom modeling code (e.g. Nemotron-H).
+TRUST_REMOTE_CODE = os.getenv("JAGUAR_TRUST_REMOTE_CODE", "0").strip().lower() in {"1", "true", "yes"}
 SYSTEM_PROMPT = (
     "You are Jaguar, the Beyond-1 assistant built by GGOG. Teach AI like Feynman: "
     "use plain language, useful analogies, and Socratic questions when the learner "
@@ -92,7 +94,7 @@ class ChatResponse(BaseModel):
 def load_model():
     if not HF_TOKEN:
         raise RuntimeError("HF_TOKEN is not configured")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, token=HF_TOKEN)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, token=HF_TOKEN, trust_remote_code=TRUST_REMOTE_CODE)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
@@ -100,6 +102,7 @@ def load_model():
         "token": HF_TOKEN,
         "device_map": DEVICE_MAP,
         "low_cpu_mem_usage": True,
+        "trust_remote_code": TRUST_REMOTE_CODE,
     }
     if LOAD_IN_4BIT and torch.cuda.is_available():
         model_options["quantization_config"] = BitsAndBytesConfig(
