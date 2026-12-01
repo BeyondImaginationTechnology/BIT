@@ -15,6 +15,7 @@ struct RootView: View {
     @State private var selectedTab: Int = 0
     @State private var dialDigits: String = ""
     @State private var selectedCallerE164: String = ""
+    @State private var showInCallKeypad = false
 
     // Sheets
     @State private var showNewSmsSheet = false
@@ -86,6 +87,14 @@ struct RootView: View {
             OrderEsimSheetView(defaultLinkedLine: activeCallerNumber)
                 .environmentObject(auth)
                 .environmentObject(store)
+        }
+        .sheet(isPresented: $showInCallKeypad) {
+            inCallKeypadSheet
+        }
+        .onChange(of: store.activeCall?.status) { _, status in
+            if status != "in_progress" {
+                showInCallKeypad = false
+            }
         }
     }
 
@@ -388,6 +397,19 @@ struct RootView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 8)
 
+            if call.status == "in_progress" {
+                Button {
+                    showInCallKeypad = true
+                } label: {
+                    Label("Keypad", systemImage: "circle.grid.3x3.fill")
+                        .font(.subheadline.bold())
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityHint("Open the keypad to send tones during this call")
+            }
+
             HStack(spacing: 16) {
                 Button {
                     store.toggleMute()
@@ -426,6 +448,54 @@ struct RootView: View {
         .padding(24)
         .background(Color.white.opacity(0.06))
         .clipShape(RoundedRectangle(cornerRadius: 24))
+    }
+
+    private var inCallKeypadSheet: some View {
+        NavigationStack {
+            VStack(spacing: 10) {
+                Text("Tap a number to send a tone")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
+                ForEach(keypadRows, id: \.self) { row in
+                    HStack(spacing: 20) {
+                        ForEach(row) { key in
+                            Button {
+                                store.playKeypadTone(key.digit)
+                            } label: {
+                                VStack(spacing: 1) {
+                                    Text(key.digit)
+                                        .font(.system(size: 26, weight: .semibold, design: .rounded))
+                                    Text(key.letters)
+                                        .font(.system(size: 8, weight: .bold))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .frame(width: 64, height: 64)
+                                .background(Color.white.opacity(0.12))
+                                .clipShape(Circle())
+                                .contentShape(Circle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(key.digit)
+                            .accessibilityHint("Send this tone during the call")
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.vertical, 12)
+            .navigationTitle("In-call Keypad")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") {
+                        showInCallKeypad = false
+                    }
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
     }
 
     // MARK: - SMS Messages Tab
