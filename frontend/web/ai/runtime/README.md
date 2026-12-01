@@ -126,12 +126,15 @@ concurrent prompts per container: 1
 
 This is request-driven scheduling: no GPU stays warm when Jaguar has no traffic. The first request after scale-to-zero will have a cold start while the container and model load.
 
-Create the two Modal secrets before deploying. Never commit either value:
+Create the three Modal secrets before deploying. Never commit any value, and use a different random token for each runtime secret:
 
 ```powershell
 python -m modal secret create huggingface-secret HF_TOKEN=YOUR_READ_TOKEN
 python -m modal secret create jaguar-runtime-secret JAGUAR_RUNTIME_TOKEN=YOUR_LONG_RANDOM_RUNTIME_TOKEN
+python -m modal secret create jaguar-cloud-secret JAGUAR_RUNTIME_TOKEN=A_DIFFERENT_LONG_RANDOM_CLOUD_TOKEN
 ```
+
+`jaguar-runtime-secret` authorizes the PHP-metered 8B runtime and the Draw worker; only the PHP host holds it. `jaguar-cloud-secret` authorizes the Beyond-1 Cloud endpoints that Workspace clients call directly. `modal deploy modal_app.py` fails until `jaguar-cloud-secret` exists.
 
 Then deploy from `ai/runtime`:
 
@@ -161,8 +164,9 @@ Modal app. Every function serves this `app.py` runtime from the same image and
 | `jaguar_llama70b_api` | A100-80GB | `meta-llama/Llama-3.3-70B-Instruct` | none |
 
 All four use `min_containers=0`, `max_containers=1`, `scaledown_window=60`, one
-prompt per container, and the `huggingface-secret` and `jaguar-runtime-secret`
-secrets. One command deploys all four:
+prompt per container, and `huggingface-secret`. `jaguar_api` keeps
+`jaguar-runtime-secret`; the three cloud functions use `jaguar-cloud-secret`.
+One command deploys all four:
 
 ```bash
 python -m modal deploy modal_app.py
@@ -172,8 +176,11 @@ The new functions set explicit labels (Modal hostnames are limited to 63
 characters), so they publish at
 `https://<workspace>--llama-jaguar-v0-2-{gemma,nemotron,llama70b}.modal.run`.
 Beyond-1 Workspace uses these URLs as defaults for its `jaguar-modal-*` models.
-Override them under **⋮ → Beyond-1 Cloud Endpoints...**. Clients send the same
-`JAGUAR_RUNTIME_TOKEN` bearer token as the 8B runtime.
+Override them under **⋮ → Beyond-1 Cloud Endpoints...**. Clients send the
+`jaguar-cloud-secret` token as the bearer token; Workspace stores it in the same
+Jaguar token field it uses for Jaguar Local, so start local runtimes with that
+value as `JAGUAR_RUNTIME_TOKEN` too. Never give Workspace users the
+`jaguar-runtime-secret` token, which would bypass PHP billing.
 
 **Gated models:** Llama 3.3 70B and Gemma 3 are gated on Hugging Face. Before
 deploying, sign in to huggingface.co as the account that owns the `HF_TOKEN` in
@@ -186,7 +193,11 @@ endpoint fails at startup with a 401/403 from the Hub.
 
 Nemotron 3 Nano is a hybrid Mamba-Transformer MoE that ships custom modeling
 code, so its function sets `JAGUAR_TRUST_REMOTE_CODE=1` and pins
-`JAGUAR_MODEL_REVISION` to a reviewed Hub commit. Other models keep remote code
+`JAGUAR_MODEL_REVISION` to a reviewed Hub commit. That code requires
+`mamba-ssm`, so `jaguar_nemotron_api` runs on its own image: torch 2.6.0,
+transformers 4.55.4 (the version the pinned revision targets), and the prebuilt
+CUDA 12 wheels for `mamba-ssm` 2.2.4 and `causal-conv1d` 1.5.0.post8, so no
+kernels compile during the image build. Other models keep remote code
 disabled. The cloud functions set `JAGUAR_ALLOWED_ORIGINS` to the Workspace
 origins (`tauri://localhost`, `http://tauri.localhost`, `https://tauri.localhost`,
 `http://localhost:1420`) so the desktop app can call them directly. The 70B weights are about 140 GB, so the first cold start mostly
