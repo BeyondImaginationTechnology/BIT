@@ -79,7 +79,7 @@ if (is_file($frenchLessonsPath)) {
 
 ?>
 <!doctype html>
-<html lang="en" data-default-theme="fall" data-beyond-splash="off">
+<html lang="en" data-default-theme="light" data-beyond-splash="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -90,15 +90,6 @@ if (is_file($frenchLessonsPath)) {
   var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF07', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
   var labels = { fall: 'Academy', winter: 'Touché', forest: 'Home', ocean: 'Cyber', sunset: 'Creator', dark: 'Gaming', light: 'Core', sentinel: 'Sentinel' };
   var colors = { fall: '#24140d', winter: '#0e1d33', forest: '#101C16', ocean: '#071E2E', sunset: '#32113d', dark: '#050817', light: '#f4f6fc' };
-
-  function themeForCurrentTime() {
-    var now = new Date();
-    var month = now.getMonth(); // 0 = Jan, 9 = Oct, 10 = Nov, 11 = Dec
-    var date = now.getDate();
-    // Default to Fall until November 1st, then Winter takes effect
-    var isWinterEffective = (month >= 10 || month < 2);
-    return isWinterEffective ? 'winter' : 'fall';
-  }
 
   function updateTheme(theme) {
     root.dataset.theme = theme;
@@ -115,8 +106,12 @@ if (is_file($frenchLessonsPath)) {
     if (window.renderThemeBgAnimations) window.renderThemeBgAnimations(theme);
   }
 
-  var scheduledTheme = themeForCurrentTime();
-  updateTheme(scheduledTheme);
+  var initialTheme = 'light';
+  try {
+    var savedTheme = localStorage.getItem('beyond-theme');
+    if (themes.indexOf(savedTheme) !== -1) initialTheme = savedTheme;
+  } catch (error) {}
+  updateTheme(initialTheme);
 
   try {
     var currency = localStorage.getItem('beyond-currency');
