@@ -136,7 +136,12 @@ def cloud_model_options(gpu: str, model_env: dict[str, str], function_image: mod
     return {
         "image": function_image,
         "gpu": gpu,
-        "env": {"JAGUAR_ADAPTER_PATH": "", "JAGUAR_ALLOWED_ORIGINS": WORKSPACE_ORIGINS, **model_env},
+        "env": {
+            "JAGUAR_ADAPTER_PATH": "",
+            "JAGUAR_ALLOWED_ORIGINS": WORKSPACE_ORIGINS,
+            "JAGUAR_TORCH_DTYPE": "bfloat16",
+            **model_env,
+        },
         "volumes": {HF_CACHE_DIR: model_cache},
         "secrets": CLOUD_SECRETS,
         "min_containers": 0,

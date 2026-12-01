@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import secrets
+import threading
 import time
 from functools import lru_cache
 from typing import Literal
@@ -18,6 +19,7 @@ MODEL_ID = os.getenv("JAGUAR_MODEL_ID", "meta-llama/Llama-3.1-8B-Instruct")
 MODEL_REVISION = os.getenv("JAGUAR_MODEL_REVISION", "").strip() or None
 ADAPTER_PATH = os.getenv("JAGUAR_ADAPTER_PATH", "").strip()
 HF_TOKEN = os.getenv("HF_TOKEN")
+TORCH_DTYPE = os.getenv("JAGUAR_TORCH_DTYPE", "").strip().lower()
 DEVICE_MAP = os.getenv("JAGUAR_DEVICE_MAP", "auto")
 LOAD_IN_4BIT = os.getenv("JAGUAR_LOAD_IN_4BIT", "1").strip().lower() not in {"0", "false", "no"}
 MAX_NEW_TOKENS = min(max(int(os.getenv("JAGUAR_MAX_NEW_TOKENS", "512")), 1), 1024)
@@ -25,6 +27,7 @@ MAX_INPUT_TOKENS = min(max(int(os.getenv("JAGUAR_MAX_INPUT_TOKENS", "4096")), 51
 RUNTIME_TOKEN = os.getenv("JAGUAR_RUNTIME_TOKEN", "").strip()
 # Opt-in only for base models that ship custom modeling code (e.g. Nemotron-H).
 TRUST_REMOTE_CODE = os.getenv("JAGUAR_TRUST_REMOTE_CODE", "0").strip().lower() in {"1", "true", "yes"}
+GENERATION_LOCK = threading.Lock()
 SYSTEM_PROMPT = (
     "You are Jaguar, the Beyond-1 assistant built by GGOG. Teach AI like Feynman: "
     "use plain language, useful analogies, and Socratic questions when the learner "
@@ -93,6 +96,10 @@ class ChatResponse(BaseModel):
 
 @lru_cache(maxsize=1)
 def load_model():
+    if TORCH_DTYPE and TORCH_DTYPE not in {"bfloat16", "float16", "float32"}:
+        raise RuntimeError(
+            f"Invalid JAGUAR_TORCH_DTYPE {TORCH_DTYPE!r}; expected bfloat16, float16, or float32"
+        )
     if not HF_TOKEN:
         raise RuntimeError("HF_TOKEN is not configured")
     tokenizer = AutoTokenizer.from_pretrained(
@@ -117,6 +124,8 @@ def load_model():
         )
     else:
         model_options["torch_dtype"] = dtype
+    if TORCH_DTYPE and torch.cuda.is_available():
+        model_options["torch_dtype"] = getattr(torch, TORCH_DTYPE)
     model = AutoModelForCausalLM.from_pretrained(MODEL_ID, **model_options)
     if ADAPTER_PATH:
         model = PeftModel.from_pretrained(model, ADAPTER_PATH, is_trainable=False)
@@ -194,20 +203,21 @@ def chat(request: ChatRequest) -> ChatResponse:
             max_length=MAX_INPUT_TOKENS,
         )
     inputs = inputs.to(model.device)
-    inference_started = time.perf_counter()
-    with torch.inference_mode():
-        output = model.generate(
-            inputs,
-            max_new_tokens=request.max_new_tokens or MAX_NEW_TOKENS,
-            do_sample=True,
-            temperature=0.7,
-            top_p=0.9,
-            pad_token_id=tokenizer.pad_token_id,
-            eos_token_id=tokenizer.eos_token_id,
-        )
-    if torch.cuda.is_available():
-        torch.cuda.synchronize()
-    inference_seconds = time.perf_counter() - inference_started
+    with GENERATION_LOCK:
+        inference_started = time.perf_counter()
+        with torch.inference_mode():
+            output = model.generate(
+                inputs,
+                max_new_tokens=request.max_new_tokens or MAX_NEW_TOKENS,
+                do_sample=True,
+                temperature=0.7,
+                top_p=0.9,
+                pad_token_id=tokenizer.pad_token_id,
+                eos_token_id=tokenizer.eos_token_id,
+            )
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        inference_seconds = time.perf_counter() - inference_started
     generated = output[0][inputs.shape[-1]:]
     return ChatResponse(
         model=MODEL_ID,

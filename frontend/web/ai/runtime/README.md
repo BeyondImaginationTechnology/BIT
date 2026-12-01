@@ -4,6 +4,8 @@ Jaguar runs `meta-llama/Llama-3.1-8B-Instruct` locally through Transformers. A H
 
 The v0.2 runtime uses 4-bit inference by default. This keeps Llama-Jaguar practical on a Modal L4 while retaining a bfloat16 fallback for environments where quantization is disabled.
 
+Cloud models set `JAGUAR_TORCH_DTYPE=bfloat16` to prevent fp16 overflow (NaN logits) in Gemma 3 and Nemotron under 4-bit loading.
+
 Copy `.env.example` to an untracked `.env`, set `HF_TOKEN`, then run:
 
 ```powershell
@@ -208,7 +210,7 @@ downloads into the shared volume; later starts read from the cache.
 Run a second local runtime next to the 8B instance on `:8088`:
 
 ```bash
-JAGUAR_MODEL_ID=nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 JAGUAR_MODEL_REVISION=bf77c3174f68ad409e1c2aa60daeb46e32d1c606 JAGUAR_TRUST_REMOTE_CODE=1 JAGUAR_ADAPTER_PATH= uvicorn app:app --host 127.0.0.1 --port 8089
+JAGUAR_MODEL_ID=nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 JAGUAR_MODEL_REVISION=bf77c3174f68ad409e1c2aa60daeb46e32d1c606 JAGUAR_TRUST_REMOTE_CODE=1 JAGUAR_TORCH_DTYPE=bfloat16 JAGUAR_ADAPTER_PATH= uvicorn app:app --host 127.0.0.1 --port 8089
 ```
 
 When the Workspace calls a local runtime directly, also set
