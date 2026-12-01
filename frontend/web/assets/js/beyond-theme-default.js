@@ -11,6 +11,7 @@
   function each(selector, callback) { var nodes = document.querySelectorAll(selector); for (var index = 0; index < nodes.length; index += 1) callback(nodes[index]); }
   function applyTheme(theme) {
     labels.forest = document.body && document.body.classList.contains('home-page') ? 'Home' : 'Forest';
+    labels.light = document.body && document.body.classList.contains('home-page') ? 'Core' : 'Light';
     if (!validTheme(theme)) theme = defaultTheme();
     root.setAttribute('data-theme', theme);
     var next = themes[(themes.indexOf(theme) + 1) % themes.length];

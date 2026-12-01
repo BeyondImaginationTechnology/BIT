@@ -97,7 +97,7 @@
     remember();
   };
 
-  const showRequest = (request) => {
+  const showRequest = (request, keepEdition = false) => {
     savedRequest = request;
     if (!request) {
       setText('#accountStatus', 'No request yet');
@@ -108,7 +108,7 @@
       render();
       return;
     }
-    select(flavourButtons, 'flavour', request.flavour);
+    if (!keepEdition) select(flavourButtons, 'flavour', request.flavour);
     select(planButtons, 'plan', request.plan);
     state.work_mode = modeNames[request.work_mode] ? request.work_mode : 'developer';
     select(modeButtons, 'mode', state.work_mode);
@@ -181,6 +181,8 @@
       select(modeButtons, 'mode', state.work_mode);
     }
   } catch (_) { /* Use the default configuration. */ }
+  const requestedEdition = new URLSearchParams(window.location.search).get('edition');
+  const hasRequestedEdition = select(flavourButtons, 'flavour', requestedEdition);
   render();
 
   // Load initial session state in background (non-blocking)
@@ -188,7 +190,7 @@
     .then(async (response) => {
       const data = await response.json();
       if (!response.ok) return;
-      if (data.request) showRequest(data.request);
+      if (data.request) showRequest(data.request, hasRequestedEdition);
       if (data.vpn) renderVpn(data.vpn);
     })
     .catch((error) => {

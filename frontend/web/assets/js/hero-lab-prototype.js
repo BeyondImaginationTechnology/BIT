@@ -127,7 +127,14 @@
     }
   }
 
+  var lastMouseMove = -Infinity;
+  var wallpaperLight = 0;
+  var appliedWallpaperLight = '';
+
   window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse' && document.documentElement.dataset.theme === 'forest') {
+      lastMouseMove = performance.now();
+    }
     handlePointerDelta(e.clientX, e.clientY);
   }, { passive: true });
 
@@ -405,6 +412,21 @@
       }
 
       renderWebGL(rpmNorm);
+    }
+
+    if (document.documentElement.dataset.theme === 'forest') {
+      var motionLight = now - lastMouseMove < 160 ? 0.35 : 0;
+      var targetLight = motionLight + state.charge * (1 - motionLight);
+      wallpaperLight += (targetLight - wallpaperLight) * (1 - Math.exp(-dt * (targetLight > wallpaperLight ? 7 : 2)));
+      var lightValue = wallpaperLight.toFixed(3);
+      if (lightValue !== appliedWallpaperLight) {
+        document.body.style.setProperty('--home-wallpaper-light', lightValue);
+        appliedWallpaperLight = lightValue;
+      }
+    } else if (appliedWallpaperLight !== '') {
+      wallpaperLight = 0;
+      appliedWallpaperLight = '';
+      document.body.style.removeProperty('--home-wallpaper-light');
     }
 
     requestAnimationFrame(tick);

@@ -88,7 +88,7 @@ if (is_file($frenchLessonsPath)) {
   var root = document.documentElement;
   var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light'];
   var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF07', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
-  var labels = { fall: 'Fall', winter: 'Winter', forest: 'Home', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Light' };
+  var labels = { fall: 'Fall', winter: 'Winter', forest: 'Home', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Core' };
   var colors = { fall: '#24140d', winter: '#0e1d33', forest: '#101C16', ocean: '#071E2E', sunset: '#32113d', dark: '#050817', light: '#f4f6fc' };
 
   function themeForCurrentTime() {
@@ -1332,11 +1332,16 @@ body.home-page > .top.site-header {
         </div>
         <div class="hero-actions desktop-actions">
             <div class="hero-action-buttons">
-                <a class="primary hero-home-button" href="https://host.beyondimagination.co.technology/">Open BIT OS Home &nbsp;→</a>
+                <a class="primary hero-home-button" href="/beyond-webs/?edition=Home#home-workstation">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/?edition=Core#home-workstation">Open BIT OS Core &nbsp;→</a>
                 <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
             </div>
         </div>
         <div class="benefits"><span><b>∞</b> Every possibility, connected</span></div>
+    </div>
+    <div class="orbit-layout">
+    <div class="orbit-copy">
+        <strong>Live &bull; Learn &bull; Earn &bull; Explore &bull; Protect</strong>
+        <span>Five pillars · one BIT ecosystem</span>
     </div>
     <div class="orbit" aria-label="Health, education, wallet, entertainment and protection orbit Beyond Imagination Technology">
         <svg class="ecosystem-svg" viewBox="0 0 720 610" role="img" aria-labelledby="ecosystemTitle ecosystemDesc">
@@ -1424,9 +1429,10 @@ body.home-page > .top.site-header {
         <a class="planet px" href="beyond-tv/" aria-label="Entertainment"><span class="label"><i>▶</i>ENTERTAIN<br>MENT</span></a>
         <a class="planet ps" href="beyond-id/" aria-label="Protection: Beyond ID"><span><i>♢</i>PROTECTION</span></a>
     </div>
+    </div>
     <div class="hero-actions mobile-actions">
         <div class="hero-action-buttons">
-            <a class="primary hero-home-button" href="https://host.beyondimagination.co.technology/">Open BIT OS Home &nbsp;→</a>
+            <a class="primary hero-home-button" href="/beyond-webs/?edition=Home#home-workstation">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/?edition=Core#home-workstation">Open BIT OS Core &nbsp;→</a>
             <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
         </div>
     </div>
@@ -1434,6 +1440,17 @@ body.home-page > .top.site-header {
 
 <style>
 /* Layout: Home hero stage with off-screen footer */
+.home-page .orbit-layout {
+  width: 100%;
+  min-width: 0;
+  order: 2;
+}
+.home-page .orbit-layout > .orbit-copy {
+  position: static;
+  transform: none;
+  width: 100%;
+  margin: 0 auto 16px;
+}
 @media (max-width: 760px) {
   #beyond-os-shell .bos-row {
     flex-wrap: wrap;
@@ -1474,14 +1491,61 @@ html[data-theme] body.home-page {
   ) !important;
 }
 
+html[data-theme="light"] body.home-page {
+  background: #fafbfd !important;
+}
+
+html[data-theme="light"] body.home-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .60), transparent 75%),
+    url("/assets/img/bit-os-core-jaguar.webp") 70% center / cover no-repeat;
+}
+
+html[data-theme="light"] .home-page :is(.hero-lab-canvas, .theme-animated-bg) {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  html[data-theme="light"] body.home-page::before {
+    background:
+      linear-gradient(180deg, #fafbfd 16%, rgba(250, 251, 253, .4) 60%),
+      url("/assets/img/bit-os-core-jaguar.webp") right bottom / cover no-repeat;
+  }
+}
+
+html[data-theme="forest"] .home-page #beyond-os-shell {
+  background: linear-gradient(110deg, #0b1713, #10251d 65%, #0b1915);
+  border-bottom-color: rgba(102, 215, 167, .27);
+}
+
 html[data-theme="forest"] body.home-page::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(5, 15, 11, .90), rgba(5, 15, 11, .60)),
+    linear-gradient(
+      90deg,
+      rgb(5 15 11 / calc(.90 - .10 * var(--home-wallpaper-light, 0))),
+      rgb(5 15 11 / calc(.60 - .36 * var(--home-wallpaper-light, 0)))
+    ),
     url("/assets/img/bit-os-home-emerald-jaguar.webp") center / cover no-repeat;
+}
+
+.home-page .hero .hero-core-button,
+html[data-theme="light"] .home-page .hero .hero-home-button {
+  display: none !important;
+}
+
+html[data-theme="light"] .home-page .hero .hero-core-button {
+  display: inline-flex !important;
+  color: #192633 !important;
+  background: linear-gradient(145deg, #fff, #cbd6df) !important;
+  border: 1px solid #8b9ba9;
 }
 
 .home-page .hero .hero-home-button {
@@ -1961,7 +2025,6 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
   startAutoSlide();
 })();
 
-const orbit=document.querySelector('.orbit');if(orbit){const copy=document.createElement('div');copy.className='orbit-copy';copy.innerHTML='<strong>Live &bull; Learn &bull; Earn &bull; Explore &bull; Protect</strong><span>Five pillars · one BIT ecosystem</span>';orbit.appendChild(copy);}
 })();
 </script>
 <script src="assets/js/pwa-install.js" defer></script><script src="/assets/js/visitor-analytics.js" defer></script>
@@ -2065,6 +2128,6 @@ const orbit=document.querySelector('.orbit');if(orbit){const copy=document.creat
   }
 })();
 </script>
-<script src="/assets/js/hero-lab-prototype.js?v=20261130-lab-7" defer></script>
+<script src="/assets/js/hero-lab-prototype.js?v=20261201-wallpaper-light" defer></script>
 </body>
 </html>

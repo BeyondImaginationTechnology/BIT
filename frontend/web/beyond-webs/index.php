@@ -203,7 +203,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
             </div>
 
       <!-- 1-Click Cloud Desktop Launch Bar -->
-      <div class="vps-1click-bar">
+      <div class="vps-1click-bar" id="home-workstation">
         <div class="vps-1click-info">
           <strong>Selected Workstation: <span id="chosenFlavour" style="color:var(--terracotta);">Home</span> <span style="font-size:14px;color:var(--muted);font-weight:normal;">(12 GB RAM · 6 KVM vCPUs · VirtIO-VGA · 50 GB SSD)</span></strong>
           <p id="flavourDescription">A comfortable personal desktop for everyday life.</p>
