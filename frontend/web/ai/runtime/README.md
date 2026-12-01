@@ -199,8 +199,10 @@ code, so its function sets `JAGUAR_TRUST_REMOTE_CODE=1` and pins
 `mamba-ssm`, so `jaguar_nemotron_api` runs on its own image: torch 2.6.0,
 transformers 4.53.3 (newer releases made `DynamicCache.key_cache` read-only, which the Nemotron-H cache assigns), and the prebuilt
 CUDA 12 wheels for `mamba-ssm` 2.2.4 and `causal-conv1d` 1.5.0.post8, so no
-kernels compile during the image build. Other models keep remote code
-disabled. The cloud functions set `JAGUAR_ALLOWED_ORIGINS` to the Workspace
+kernels compile during the image build. The runtime bridges the remote model's
+`past_key_values` generation input to its `cache_params` forward/output name so
+the initialized hybrid cache is reused on subsequent tokens. Other models keep
+remote code disabled. The cloud functions set `JAGUAR_ALLOWED_ORIGINS` to the Workspace
 origins (`tauri://localhost`, `http://tauri.localhost`, `https://tauri.localhost`,
 `http://localhost:1420`) so the desktop app can call them directly. The 70B weights are about 140 GB, so the first cold start mostly
 downloads into the shared volume; later starts read from the cache.

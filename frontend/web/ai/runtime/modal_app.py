@@ -19,6 +19,7 @@ HF_CACHE_DIR = "/root/.cache/huggingface"
 RUNTIME_DIR = "/opt/jaguar"
 
 runtime_source = Path(__file__).with_name("app.py")
+runtime_cache_source = Path(__file__).with_name("generation_cache.py")
 
 image = (
     modal.Image.from_registry(
@@ -51,6 +52,7 @@ image = (
         }
     )
     .add_local_file(runtime_source, f"{RUNTIME_DIR}/app.py", copy=True)
+    .add_local_file(runtime_cache_source, f"{RUNTIME_DIR}/generation_cache.py", copy=True)
 )
 
 app = modal.App(APP_NAME)
@@ -117,6 +119,7 @@ nemotron_image = (
     )
     .env(image_env)
     .add_local_file(runtime_source, f"{RUNTIME_DIR}/app.py", copy=True)
+    .add_local_file(runtime_cache_source, f"{RUNTIME_DIR}/generation_cache.py", copy=True)
 )
 
 # Beyond-1 Workspace calls these endpoints directly from its Tauri webview / Vite dev server.

@@ -15,6 +15,8 @@ from peft import PeftModel
 from pydantic import BaseModel, Field
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
+from generation_cache import enable_nemotron_generation_cache
+
 MODEL_ID = os.getenv("JAGUAR_MODEL_ID", "meta-llama/Llama-3.1-8B-Instruct")
 MODEL_REVISION = os.getenv("JAGUAR_MODEL_REVISION", "").strip() or None
 ADAPTER_PATH = os.getenv("JAGUAR_ADAPTER_PATH", "").strip()
@@ -129,6 +131,7 @@ def load_model():
     model = AutoModelForCausalLM.from_pretrained(MODEL_ID, **model_options)
     if ADAPTER_PATH:
         model = PeftModel.from_pretrained(model, ADAPTER_PATH, is_trainable=False)
+    enable_nemotron_generation_cache(model)
     model.eval()
     return tokenizer, model
 
