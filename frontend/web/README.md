@@ -75,6 +75,19 @@ web-root map and production deployment constraints.
 
 Example using PHP's built-in server for local development:
 
+On Windows, the repository includes a launcher that enables PDO SQLite and uses
+an isolated local database. From the repository root run:
+
+```powershell
+./tools/start-local-web.ps1
+```
+
+The site is available at `http://127.0.0.1:8080`; use `-Port 8081` to choose a
+different port. The SQLite file is created under `backend/db` and is ignored by
+Git. PHP must include the PDO SQLite extension.
+
+Alternatively, with PHP and its database driver already configured:
+
 ```sh
 export BEYOND_VAR_PATH="/absolute/path/to/beyond-var"
 php -S localhost:8080

@@ -1540,15 +1540,16 @@ html[data-theme] body.home-page {
   }
   .home-page .hero {
     flex: 1 1 auto !important;
+    width: min(1660px, calc(100% - clamp(48px, 7vw, 144px))) !important;
     display: grid !important;
-    grid-template-columns: 0.95fr 1.05fr !important;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) !important;
     align-items: center !important;
-    gap: 36px !important;
+    gap: clamp(36px, 4vw, 80px) !important;
     padding: 12px 0 16px !important;
     min-height: 0 !important;
   }
   .home-page .hero h1 {
-    font-size: clamp(38px, 4.3vw, 68px) !important;
+    font-size: clamp(38px, min(5vw, 10vh), 88px) !important;
     line-height: 0.92 !important;
     letter-spacing: -0.05em !important;
     margin: 0 0 16px !important;
@@ -1568,8 +1569,8 @@ html[data-theme] body.home-page {
   }
   .home-page .orbit {
     width: 100% !important;
-    max-width: min(520px, 45vw) !important;
-    max-height: 48vh !important;
+    max-width: min(700px, 100%, 72vh) !important;
+    max-height: none !important;
     aspect-ratio: 1.18 / 1 !important;
     margin: 0 auto !important;
   }

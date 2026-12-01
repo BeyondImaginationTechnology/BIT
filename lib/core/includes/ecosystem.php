@@ -441,15 +441,17 @@ html[data-theme="light"] .bos-development-notice strong{color:#7c2d12}
 #beyond-os-shell .bos-row{width:100%;max-width:none;min-width:0;margin:auto;display:flex;align-items:center;gap:12px}
 #beyond-os-shell .bos-home{color:#a5b4fc;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap}
 #beyond-os-shell .bos-home-label{display:inline-flex;font-size:15px;line-height:1;font-weight:700;letter-spacing:-.045em;background:linear-gradient(100deg,#fff 0 52%,#f05ab8 76%,#9b82ff);background-clip:text;-webkit-background-clip:text;color:transparent}
-#beyond-os-shell .bos-site-nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;min-width:0;margin-left:auto}
-#beyond-os-shell .bos-nav-dropdown{position:relative;flex:0 0 auto}
+#beyond-os-shell .bos-site-nav{display:flex;align-items:center;justify-content:flex-start;flex:1 1 0;flex-wrap:nowrap;gap:12px;min-width:0;margin-left:auto;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:rgba(190,170,255,.55) transparent}
+#beyond-os-shell .bos-site-nav::-webkit-scrollbar{height:3px}
+#beyond-os-shell .bos-site-nav::-webkit-scrollbar-thumb{background:rgba(190,170,255,.55);border-radius:3px}
+#beyond-os-shell .bos-nav-dropdown{flex:0 0 auto}
 #beyond-os-shell .bos-nav-heading{display:flex;align-items:center}
 #beyond-os-shell .bos-site-nav-link{flex:0 0 auto;padding:8px 3px;color:#eef0ff!important;font-size:11px;font-weight:800;white-space:nowrap;text-decoration:underline!important;text-decoration-color:var(--bos-site-nav-underline,#a78bfa)!important;text-decoration-thickness:2px!important;text-underline-offset:5px!important;text-decoration-skip-ink:auto}
 #beyond-os-shell .bos-site-nav-link:hover,#beyond-os-shell .bos-site-nav-link:focus-visible{color:#fff!important;text-decoration-thickness:3px!important}
 #beyond-os-shell .bos-nav-toggle{display:inline-grid;width:20px;height:30px;place-items:center;padding:0;border:0;background:transparent;color:var(--bos-site-nav-underline,#a78bfa);font:700 11px/1 "Space Grotesk",Inter,system-ui,sans-serif;cursor:pointer}
 #beyond-os-shell .bos-nav-toggle:hover,#beyond-os-shell .bos-nav-toggle:focus-visible{color:#fff}
 #beyond-os-shell .bos-nav-toggle:focus-visible{outline:2px solid #fff;outline-offset:1px;border-radius:4px}
-#beyond-os-shell .bos-nav-menu{position:absolute;top:calc(100% + 5px);left:0;z-index:1001;display:none;width:min(310px,calc(100vw - 24px));max-height:min(65vh,480px);overflow-y:auto;padding:7px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(12,13,25,.98);color:#fff;box-shadow:0 18px 45px rgba(0,0,0,.5);backdrop-filter:blur(20px);flex-direction:column;gap:3px}
+#beyond-os-shell .bos-nav-menu{position:absolute;top:100%;left:0;z-index:1001;display:none;width:min(310px,calc(100vw - 24px));max-height:min(65vh,480px);overflow-y:auto;padding:7px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(12,13,25,.98);color:#fff;box-shadow:0 18px 45px rgba(0,0,0,.5);backdrop-filter:blur(20px);flex-direction:column;gap:3px}
 #beyond-os-shell .bos-nav-menu:before{content:"";position:absolute;top:-7px;left:0;right:0;height:8px}
 #beyond-os-shell .bos-nav-dropdown.is-open .bos-nav-menu{display:flex}
 @media(hover:hover){#beyond-os-shell .bos-nav-dropdown:hover .bos-nav-menu{display:flex}}
@@ -459,8 +461,6 @@ html[data-theme="light"] .bos-development-notice strong{color:#7c2d12}
 #beyond-os-shell .bos-nav-menu .nav-item-text{display:flex;min-width:0;flex-direction:column;gap:2px}
 #beyond-os-shell .bos-nav-menu .nav-item-text strong{font-size:11px;line-height:1.25}
 #beyond-os-shell .bos-nav-menu .nav-item-text small{color:rgba(255,255,255,.62);font-size:10px;line-height:1.3}
-#beyond-os-shell .bos-site-nav-phone .bos-nav-menu{left:0}
-#beyond-os-shell .bos-site-nav-market .bos-nav-menu{left:auto;right:0}
 #beyond-os-shell .bos-site-nav-phone{--bos-site-nav-underline:#ef4444}
 #beyond-os-shell .bos-site-nav-academy{--bos-site-nav-underline:#ffd16b}
 #beyond-os-shell .bos-site-nav-tv{--bos-site-nav-underline:#f2469d}
@@ -536,6 +536,10 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
 #beyond-os-shell .bos-action:hover,#beyond-os-shell .bos-action:focus-visible,#beyond-os-shell .bos-account summary:hover{transform:translateY(-2px);box-shadow:inset 0 1px rgba(255,255,255,.4),inset 0 -2px 4px rgba(2,3,12,.24),0 7px 0 rgba(2,3,12,.22),0 17px 28px rgba(75,58,181,.32)}
 #beyond-os-shell .bos-action:active,#beyond-os-shell .bos-account summary:active{transform:translateY(3px);box-shadow:inset 0 3px 6px rgba(2,3,12,.42),0 2px 0 rgba(2,3,12,.25)}
 @media(prefers-reduced-motion:reduce){#beyond-os-shell .bos-action,#beyond-os-shell .bos-account summary{transition:none}}
+/* Keep section links readable in one swipeable row at every viewport width. */
+#beyond-os-shell .bos-site-nav{gap:12px;scroll-padding-inline:8px}
+#beyond-os-shell .bos-site-nav-link{font-size:12px;padding:10px 4px}
+@media(max-width:760px){#beyond-os-shell .bos-row{flex-wrap:wrap}#beyond-os-shell .bos-site-nav{order:3;flex:1 0 100%;width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:12px;padding:2px 2px 5px}#beyond-os-shell .bos-site-nav-link{font-size:12px;padding:10px 5px}}
 </style><nav id="beyond-os-shell" aria-label="Beyond Imagination Technology navigation"><div class="bos-row"><a class="bos-home" href="' . $home . '" aria-label="Beyond Imagination Technology" title="Beyond Imagination Technology">' . $homeIcon . '<span class="bos-home-label">BEYOND IMAGINATION</span></a>' . $appIdentity . $siteNavigation . '<div class="bos-actions">' . $searchAction . $appStoreAction . $navTools . $accountActions . '</div></div></nav>'
     . '<div class="bos-development-notice" role="status" aria-live="polite"><span class="bos-development-icon" aria-hidden="true">⚠</span><span><strong>Under development:</strong> Some pages and features may be incomplete or change while we work on updates. Thanks for your patience.</span></div>'
     . '<script>
@@ -558,11 +562,22 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
     });
 
     function setExpanded(item, expanded) {
+      if (expanded) positionMenu(item);
       item.classList.toggle("is-open", expanded);
       var toggle = item.querySelector(".bos-nav-toggle");
       var link = item.querySelector(".bos-site-nav-link");
       if (toggle) toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
       if (link) link.setAttribute("aria-expanded", expanded ? "true" : "false");
+    }
+
+    function positionMenu(item) {
+      var menu = item.querySelector(".bos-nav-menu");
+      if (!menu) return;
+      var shellRect = shell.getBoundingClientRect();
+      var itemRect = item.getBoundingClientRect();
+      var width = Math.min(310, window.innerWidth - 24);
+      menu.style.top = (itemRect.bottom - shellRect.top) + "px";
+      menu.style.left = (Math.max(12, Math.min(itemRect.left, window.innerWidth - width - 12)) - shellRect.left) + "px";
     }
 
     nav.querySelectorAll(".bos-nav-dropdown").forEach(function(item) {
@@ -584,6 +599,9 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
         menu.appendChild(entry.cloneNode(true));
       });
 
+      item.addEventListener("mouseenter", function() { positionMenu(item); });
+      toggle.addEventListener("focus", function() { positionMenu(item); });
+
       toggle.addEventListener("click", function(event) {
         event.stopPropagation();
         var opening = !item.classList.contains("is-open");
@@ -595,6 +613,13 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
       menu.addEventListener("click", function(event) {
         if (event.target.closest("a")) setExpanded(item, false);
       });
+    });
+
+    nav.addEventListener("scroll", function() {
+      nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(function(item) { setExpanded(item, false); });
+    }, { passive: true });
+    window.addEventListener("resize", function() {
+      nav.querySelectorAll(".bos-nav-dropdown.is-open").forEach(positionMenu);
     });
 
     document.addEventListener("click", function(event) {
