@@ -10,6 +10,9 @@
   function savedTheme() { try { var saved = localStorage.getItem('beyond-theme'); if (validTheme(saved)) return saved; } catch (error) {} return defaultTheme(); }
   function each(selector, callback) { var nodes = document.querySelectorAll(selector); for (var index = 0; index < nodes.length; index += 1) callback(nodes[index]); }
   function applyTheme(theme) {
+    var isHomepage = document.body && document.body.classList.contains('home-page');
+    labels.winter = isHomepage ? 'Touché' : 'Winter';
+    icons.winter = isHomepage ? '\uD83D\uDCF1' : '\u2744\uFE0F';
     labels.forest = document.body && document.body.classList.contains('home-page') ? 'Home' : 'Forest';
     labels.light = document.body && document.body.classList.contains('home-page') ? 'Core' : 'Light';
     if (!validTheme(theme)) theme = defaultTheme();

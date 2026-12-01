@@ -88,7 +88,7 @@ if (is_file($frenchLessonsPath)) {
   var root = document.documentElement;
   var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light'];
   var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF07', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
-  var labels = { fall: 'Fall', winter: 'Winter', forest: 'Home', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Core' };
+  var labels = { fall: 'Fall', winter: 'Touché', forest: 'Home', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Core' };
   var colors = { fall: '#24140d', winter: '#0e1d33', forest: '#101C16', ocean: '#071E2E', sunset: '#32113d', dark: '#050817', light: '#f4f6fc' };
 
   function themeForCurrentTime() {
@@ -494,7 +494,11 @@ html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:first-child { fill: #
 html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #ec4899 !important; opacity: .08 !important; }
 
 html[data-theme="light"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeLight) !important; filter: drop-shadow(0 0 2px #475d70) drop-shadow(0 0 8px rgba(212, 243, 255, .75)) !important; }
-html[data-theme="light"] .ecosystem-svg .svg-nucleus path { stroke: #f7fcff !important; filter: drop-shadow(0 0 2px #475d70) !important; }
+html[data-theme="light"] .ecosystem-svg .svg-nucleus path {
+  fill: #f4f9ff;
+  stroke: #fff !important;
+  filter: drop-shadow(0 0 2px #354b5d) drop-shadow(0 0 6px rgba(236, 249, 255, .8)) !important;
+}
 html[data-theme="light"] .ecosystem-svg .svg-ambient circle:first-child { fill: #6366f1 !important; opacity: .10 !important; }
 html[data-theme="light"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: #db2777 !important; opacity: .06 !important; }
 
@@ -1332,7 +1336,7 @@ body.home-page > .top.site-header {
         </div>
         <div class="hero-actions desktop-actions">
             <div class="hero-action-buttons">
-                <a class="primary hero-home-button" href="/beyond-webs/?edition=Home#home-workstation">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/?edition=Core#home-workstation">Open BIT OS Core &nbsp;→</a>
+                <a class="primary hero-home-button" href="/beyond-webs/?edition=Home#home-workstation">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/?edition=Core#home-workstation">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/?edition=Mobile#home-workstation">Open BIT OS Touché &nbsp;→</a>
                 <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
             </div>
         </div>
@@ -1432,7 +1436,7 @@ body.home-page > .top.site-header {
     </div>
     <div class="hero-actions mobile-actions">
         <div class="hero-action-buttons">
-            <a class="primary hero-home-button" href="/beyond-webs/?edition=Home#home-workstation">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/?edition=Core#home-workstation">Open BIT OS Core &nbsp;→</a>
+            <a class="primary hero-home-button" href="/beyond-webs/?edition=Home#home-workstation">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/?edition=Core#home-workstation">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/?edition=Mobile#home-workstation">Open BIT OS Touché &nbsp;→</a>
             <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
         </div>
     </div>
@@ -1522,8 +1526,17 @@ html[data-theme="light"] body.home-page::before {
     url("/assets/img/bit-os-core-jaguar.webp") 70% center / cover no-repeat;
 }
 
-html[data-theme="light"] .home-page :is(.hero-lab-canvas, .theme-animated-bg) {
+html[data-theme="light"] .home-page .theme-animated-bg {
   display: none;
+}
+
+/* Wallpaper, energy, and page content paint in that order. */
+html:is([data-theme="forest"], [data-theme="light"], [data-theme="winter"]) .home-page .hero-lab-stage {
+  z-index: 1;
+}
+
+html:is([data-theme="forest"], [data-theme="light"], [data-theme="winter"]) .home-page :is(main, .site-footer-band) {
+  z-index: 2;
 }
 
 @media (max-width: 850px) {
@@ -1553,9 +1566,51 @@ html[data-theme="forest"] body.home-page::before {
     url("/assets/img/bit-os-home-emerald-jaguar.webp") center / cover no-repeat;
 }
 
+.home-page .hero .hero-touche-button,
 .home-page .hero .hero-core-button,
+html[data-theme="winter"] .home-page .hero .hero-home-button,
 html[data-theme="light"] .home-page .hero .hero-home-button {
   display: none !important;
+}
+
+html[data-theme="winter"] .home-page .hero .hero-touche-button {
+  display: inline-flex !important;
+  color: #071923 !important;
+  background: linear-gradient(130deg, #affcf4, #58cffa) !important;
+  border: 1px solid #9df4ff;
+}
+
+html[data-theme="winter"] body.home-page {
+  background: #081221 !important;
+}
+
+html[data-theme="winter"] body.home-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 78% 44%, rgba(30, 199, 218, .32), transparent 40%),
+    radial-gradient(ellipse at 68% 78%, rgba(108, 75, 241, .35), transparent 46%),
+    radial-gradient(ellipse at 93% 75%, rgba(74, 224, 155, .20), transparent 38%),
+    #081221;
+  background-size: 140% 135%;
+  background-position: 50% 50%;
+}
+
+html[data-theme="winter"] .home-page .hero-lab-canvas {
+  opacity: .9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="winter"] body.home-page::before {
+    animation: touche-wallpaper-drift 20s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes touche-wallpaper-drift {
+  from { background-position: 45% 30%, 35% 75%, 80% 45%, center; }
+  to { background-position: 75% 65%, 70% 35%, 48% 70%, center; }
 }
 
 html[data-theme="light"] .home-page .hero .hero-core-button {
@@ -1578,7 +1633,7 @@ html[data-theme="light"] .home-page .hero .hero-core-button {
 }
 
 html[data-theme="forest"] .home-page .hero-lab-canvas {
-  opacity: .35;
+  opacity: .9;
 }
 
 html[data-theme="forest"] .home-page .theme-animated-bg {
@@ -2062,7 +2117,6 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
 
     var particleConfigs = {
       fall: { items: ['🍂', '🍁', '🍃'], count: isMobile ? 6 : 14, class: 'bg-particle-fall' },
-      winter: { items: ['❄', '❅', '❆', '✧'], count: isMobile ? 6 : 16, class: 'bg-particle-winter' },
       forest: {
         trees: isMobile ? ['🌲', '🌲', '🌲'] : ['🌲', '🌲', '🌲', '🌲', '🌲', '🌲'],
         spores: ['✨', '🍃', '🌱'],

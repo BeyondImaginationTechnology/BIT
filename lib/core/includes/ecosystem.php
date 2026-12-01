@@ -309,7 +309,7 @@ function beyond_nav_bootstrap(string $appName, ?array $wallet = null): array {
                 $html = preg_replace('/<\/head>/i', $tag . '</head>', $html, 1) ?? $html;
             }
             if (!str_contains($html, 'beyond-theme-default.js')) {
-                $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261201-2')) . '" defer></script>'
+                $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261201-3')) . '" defer></script>'
                     . '<script src="' . e(beyond_url('assets/js/beyond-locales.js?v=20261127-1')) . '" defer></script>'
                     . '<link rel="stylesheet" href="' . e(beyond_url('assets/css/beyond-dark-default.css?v=20261011-5')) . '">';
                 $html = preg_replace('/<\/head>/i', $themeAssets . '</head>', $html, 1) ?? $html;
@@ -529,7 +529,16 @@ html[data-theme="light"] #beyond-os-shell{background:rgba(255,255,255,.94);color
 @media(max-width:560px){#beyond-os-shell .bos-home,#beyond-os-shell .bos-action{min-height:44px}#beyond-os-shell .bos-tool-cluster-direct{display:none}#beyond-os-shell .bos-utility-menu{position:relative;display:block}#beyond-os-shell .bos-utility-menu summary{display:grid;width:44px;height:44px;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.055);color:#e9ebf5;cursor:pointer;list-style:none}#beyond-os-shell .bos-utility-menu summary::-webkit-details-marker{display:none}#beyond-os-shell .bos-utility-menu summary:hover,#beyond-os-shell .bos-utility-menu summary:focus-visible{background:rgba(255,255,255,.12);color:#fff}#beyond-os-shell .bos-utility-menu summary svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#beyond-os-shell .bos-utility-menu>.bos-tool-cluster{position:absolute;right:0;top:50px;display:none;gap:5px;padding:4px;background:rgba(12,13,25,.98);border-color:rgba(255,255,255,.16);box-shadow:0 18px 45px rgba(0,0,0,.42)}#beyond-os-shell .bos-utility-menu[open]>.bos-tool-cluster{display:flex}#beyond-os-shell .bos-utility-menu .bos-locale,#beyond-os-shell .bos-utility-menu .bos-theme-toggle{width:44px;height:44px;flex-basis:44px}}
 @media(max-width:520px){#beyond-os-shell .bos-bits{display:none}#beyond-os-shell .bos-tool-cluster,#beyond-os-shell .bos-account-cluster{gap:2px;padding:2px}#beyond-os-shell .bos-search-wrap.is-expanded,#beyond-os-shell .bos-search-wrap:focus-within{width:130px}#beyond-os-shell .bos-search-dropdown{width:min(calc(100vw - 20px),260px);right:-40px}}
 @media(max-width:430px){#beyond-os-shell .bos-row{gap:4px}#beyond-os-shell .bos-current-icon{display:none}#beyond-os-shell .bos-home img{width:28px;height:28px}#beyond-os-shell .bos-locale,#beyond-os-shell .bos-theme-toggle{display:grid;width:34px;height:34px;flex-basis:34px}#beyond-os-shell .bos-utility-menu .bos-locale,#beyond-os-shell .bos-utility-menu .bos-theme-toggle{width:44px;height:44px;flex-basis:44px}#beyond-os-shell .bos-app-store{width:auto;min-width:58px;min-height:44px;padding:6px 9px;justify-content:center}#beyond-os-shell .bos-app-store-label{display:inline;font-size:11px}#beyond-os-shell .bos-avatar{width:32px;height:32px;flex-basis:32px}}
-@media(max-width:760px){#beyond-os-shell .bos-search-wrap,#beyond-os-shell .bos-tool-cluster-direct,#beyond-os-shell .bos-utility-menu{display:none!important}}
+@media(max-width:760px){#beyond-os-shell .bos-search-wrap{display:none!important}}
+html[data-theme="light"] #beyond-os-shell .bos-utility-menu summary{
+  color:#203246;
+  background:#eef2f6;
+  border-color:#bdc9d5;
+}
+html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
+  background:#f7f9fc;
+  border-color:#bdc9d5;
+}
 @media(max-width:760px){#beyond-os-shell .bos-row{flex-wrap:nowrap}#beyond-os-shell .bos-site-nav{order:0;flex:1 1 0%;min-width:0;margin-left:0;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding:2px 0 5px;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain}#beyond-os-shell .bos-site-nav::-webkit-scrollbar{display:none}#beyond-os-shell .bos-site-nav+.bos-actions{flex:0 0 auto;margin-left:0}#beyond-os-shell .bos-app-store{width:42px;min-width:42px;padding:6px;justify-content:center}#beyond-os-shell .bos-app-store-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#beyond-os-shell .bos-nav-menu{position:fixed;top:auto;left:0;right:auto}}
 /* Raised, tactile controls for the global top bar. */
 #beyond-os-shell .bos-action,#beyond-os-shell .bos-search-pill,#beyond-os-shell .bos-tool-cluster,#beyond-os-shell .bos-account summary{border-color:rgba(255,255,255,.24);box-shadow:inset 0 1px rgba(255,255,255,.28),inset 0 -3px 5px rgba(2,3,12,.32),0 5px 0 rgba(2,3,12,.28),0 12px 22px rgba(0,0,0,.2)}
