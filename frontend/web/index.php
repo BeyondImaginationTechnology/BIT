@@ -86,9 +86,9 @@ if (is_file($frenchLessonsPath)) {
 <script>
 (function () {
   var root = document.documentElement;
-  var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light'];
+  var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light', 'sentinel'];
   var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF07', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
-  var labels = { fall: 'Fall', winter: 'Touché', forest: 'Home', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Core' };
+  var labels = { fall: 'Academy', winter: 'Touché', forest: 'Home', ocean: 'Cyber', sunset: 'Creator', dark: 'Gaming', light: 'Core', sentinel: 'Sentinel' };
   var colors = { fall: '#24140d', winter: '#0e1d33', forest: '#101C16', ocean: '#071E2E', sunset: '#32113d', dark: '#050817', light: '#f4f6fc' };
 
   function themeForCurrentTime() {
@@ -495,7 +495,7 @@ html[data-theme="dark"] .ecosystem-svg .svg-ambient circle:nth-child(2) { fill: 
 
 html[data-theme="light"] .ecosystem-svg .svg-atom { stroke: url(#atomStrokeLight) !important; filter: drop-shadow(0 0 2px #475d70) drop-shadow(0 0 8px rgba(212, 243, 255, .75)) !important; }
 html[data-theme="light"] .ecosystem-svg .svg-nucleus path {
-  fill: #f4f9ff;
+  fill: none;
   stroke: #fff !important;
   filter: drop-shadow(0 0 2px #354b5d) drop-shadow(0 0 6px rgba(236, 249, 255, .8)) !important;
 }
@@ -1326,6 +1326,7 @@ body.home-page > .top.site-header {
     </div>
 </aside>
 <main>
+<?php $additionalHeroEditions = ['fall' => 'Academy', 'ocean' => 'Cyber', 'sunset' => 'Creator', 'dark' => 'Gaming', 'sentinel' => 'Sentinel']; ?>
 <section class="hero wrap">
     <div class="hero-intro">
         <div class="hero-copy-text">
@@ -1337,6 +1338,9 @@ body.home-page > .top.site-header {
         <div class="hero-actions desktop-actions">
             <div class="hero-action-buttons">
                 <a class="primary hero-home-button" href="/beyond-webs/?edition=Home#home-workstation">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/?edition=Core#home-workstation">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/?edition=Mobile#home-workstation">Open BIT OS Touché &nbsp;→</a>
+            <?php foreach ($additionalHeroEditions as $themeKey => $edition): ?>
+                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" href="/beyond-webs/?edition=<?= $edition ?>#home-workstation">Open BIT OS <?= $edition ?> &nbsp;→</a>
+            <?php endforeach; ?>
                 <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
             </div>
         </div>
@@ -1437,6 +1441,9 @@ body.home-page > .top.site-header {
     <div class="hero-actions mobile-actions">
         <div class="hero-action-buttons">
             <a class="primary hero-home-button" href="/beyond-webs/?edition=Home#home-workstation">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/?edition=Core#home-workstation">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/?edition=Mobile#home-workstation">Open BIT OS Touché &nbsp;→</a>
+            <?php foreach ($additionalHeroEditions as $themeKey => $edition): ?>
+                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" href="/beyond-webs/?edition=<?= $edition ?>#home-workstation">Open BIT OS <?= $edition ?> &nbsp;→</a>
+            <?php endforeach; ?>
             <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
         </div>
     </div>
@@ -1531,11 +1538,11 @@ html[data-theme="light"] .home-page .theme-animated-bg {
 }
 
 /* Wallpaper, energy, and page content paint in that order. */
-html:is([data-theme="forest"], [data-theme="light"], [data-theme="winter"]) .home-page .hero-lab-stage {
+.home-page .hero-lab-stage {
   z-index: 1;
 }
 
-html:is([data-theme="forest"], [data-theme="light"], [data-theme="winter"]) .home-page :is(main, .site-footer-band) {
+.home-page :is(main, .site-footer-band) {
   z-index: 2;
 }
 
@@ -1566,11 +1573,88 @@ html[data-theme="forest"] body.home-page::before {
     url("/assets/img/bit-os-home-emerald-jaguar.webp") center / cover no-repeat;
 }
 
+.home-page .hero .hero-edition-button,
 .home-page .hero .hero-touche-button,
 .home-page .hero .hero-core-button,
-html[data-theme="winter"] .home-page .hero .hero-home-button,
-html[data-theme="light"] .home-page .hero .hero-home-button {
+html[data-theme]:not([data-theme="forest"]) .home-page .hero .hero-home-button {
   display: none !important;
+}
+
+html[data-theme="fall"] .home-page {
+  --edition-wallpaper: url("/assets/img/bit-os-academy-jaguar.webp");
+  --edition-accent: #ffc674;
+  --edition-flux: rgba(245, 163, 76, .25);
+}
+
+html[data-theme="ocean"] .home-page {
+  --edition-wallpaper: url("/assets/img/bit-os-cyber-jaguar.webp");
+  --edition-accent: #72ead9;
+  --edition-flux: rgba(45, 208, 183, .24);
+}
+
+html[data-theme="sunset"] .home-page {
+  --edition-wallpaper: url("/assets/img/bit-os-creator-jaguar.webp");
+  --edition-accent: #ffab9d;
+  --edition-flux: rgba(247, 90, 160, .24);
+}
+
+html[data-theme="dark"] .home-page {
+  --edition-wallpaper: url("/assets/img/bit-os-gaming-jaguar.webp");
+  --edition-accent: #c4b5ff;
+  --edition-flux: rgba(120, 108, 255, .28);
+}
+
+html[data-theme="sentinel"] .home-page {
+  --edition-wallpaper: url("/assets/img/bit-os-sentinel-jaguar.webp");
+  --edition-accent: #ff8591;
+  --edition-flux: rgba(239, 49, 71, .24);
+}
+
+html[data-theme="sentinel"] .home-page #beyond-os-shell {
+  background: linear-gradient(110deg, #10090b, #241016);
+  border-bottom-color: rgba(255, 86, 105, .3);
+}
+
+html[data-theme="sentinel"] .home-page .svg-atom {
+  stroke: #ff6078 !important;
+  filter: drop-shadow(0 0 8px #c72040) !important;
+}
+
+html[data-theme="sentinel"] .home-page .svg-nucleus path {
+  stroke: #ffe7eb !important;
+}
+
+html[data-theme="fall"] .home-page .hero [data-hero-edition="fall"],
+html[data-theme="ocean"] .home-page .hero [data-hero-edition="ocean"],
+html[data-theme="sunset"] .home-page .hero [data-hero-edition="sunset"],
+html[data-theme="dark"] .home-page .hero [data-hero-edition="dark"],
+html[data-theme="sentinel"] .home-page .hero [data-hero-edition="sentinel"] {
+  display: inline-flex !important;
+  color: #111321 !important;
+  background: var(--edition-accent) !important;
+  border: 1px solid var(--edition-accent);
+}
+
+html:is([data-theme="fall"], [data-theme="ocean"], [data-theme="sunset"], [data-theme="dark"], [data-theme="sentinel"]) body.home-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 75% 60%, var(--edition-flux), transparent 44%) 50% 50% / 140% 135% no-repeat,
+    linear-gradient(90deg, rgba(6, 8, 14, .85), rgba(6, 8, 14, .30)),
+    var(--edition-wallpaper) 70% center / cover no-repeat #080a11;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-theme="fall"], [data-theme="ocean"], [data-theme="sunset"], [data-theme="dark"], [data-theme="sentinel"]) body.home-page::before {
+    animation: edition-wallpaper-drift 20s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes edition-wallpaper-drift {
+  from { background-position: 35% 25%, center, 70% center; }
+  to { background-position: 75% 70%, center, 70% center; }
 }
 
 html[data-theme="winter"] .home-page .hero .hero-touche-button {
@@ -1593,9 +1677,9 @@ html[data-theme="winter"] body.home-page::before {
     radial-gradient(ellipse at 78% 44%, rgba(30, 199, 218, .32), transparent 40%),
     radial-gradient(ellipse at 68% 78%, rgba(108, 75, 241, .35), transparent 46%),
     radial-gradient(ellipse at 93% 75%, rgba(74, 224, 155, .20), transparent 38%),
-    #081221;
-  background-size: 140% 135%;
-  background-position: 50% 50%;
+    linear-gradient(90deg, rgba(8, 18, 33, .84), rgba(8, 18, 33, .26)),
+    url("/assets/img/bit-os-touche-frost-jaguar.webp") 70% center / cover no-repeat #081221;
+  background-size: 140% 135%, 140% 135%, 140% 135%, cover, cover;
 }
 
 html[data-theme="winter"] .home-page .hero-lab-canvas {
@@ -1609,8 +1693,8 @@ html[data-theme="winter"] .home-page .hero-lab-canvas {
 }
 
 @keyframes touche-wallpaper-drift {
-  from { background-position: 45% 30%, 35% 75%, 80% 45%, center; }
-  to { background-position: 75% 65%, 70% 35%, 48% 70%, center; }
+  from { background-position: 45% 30%, 35% 75%, 80% 45%, center, 70% center; }
+  to { background-position: 75% 65%, 70% 35%, 48% 70%, center, 70% center; }
 }
 
 html[data-theme="light"] .home-page .hero .hero-core-button {
@@ -2113,6 +2197,8 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
       return;
     }
 
+    // Edition wallpapers and the WebGL layer now supply the ambient motion.
+    if (['fall', 'ocean', 'sunset', 'dark', 'sentinel'].includes(theme)) return;
     var isMobile = (window.innerWidth || document.documentElement.clientWidth) <= 768;
 
     var particleConfigs = {

@@ -4,27 +4,32 @@
   var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light'];
   var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF07', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
   var labels = { fall: 'Fall', winter: 'Winter', forest: 'Forest', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Light' };
+  var isHomepage = document.body && document.body.classList.contains('home-page');
+  if (isHomepage) {
+    themes.push('sentinel');
+    Object.assign(labels, { fall: 'Academy', winter: 'Touché', forest: 'Home', ocean: 'Cyber', sunset: 'Creator', dark: 'Gaming', light: 'Core', sentinel: 'Sentinel' });
+    Object.assign(icons, { fall: '▤', winter: '📱', forest: '⌂', ocean: '◇', sunset: '✦', dark: '⌁', light: '◌', sentinel: '⛊' });
+  }
   function validTheme(theme) { return themes.indexOf(theme) !== -1; }
   function defaultTheme() { var preferred = root.getAttribute('data-default-theme'); return validTheme(preferred) ? preferred : 'dark'; }
   // A page default is only a fallback; a visitor's saved choice takes precedence.
   function savedTheme() { try { var saved = localStorage.getItem('beyond-theme'); if (validTheme(saved)) return saved; } catch (error) {} return defaultTheme(); }
   function each(selector, callback) { var nodes = document.querySelectorAll(selector); for (var index = 0; index < nodes.length; index += 1) callback(nodes[index]); }
   function applyTheme(theme) {
-    var isHomepage = document.body && document.body.classList.contains('home-page');
-    labels.winter = isHomepage ? 'Touché' : 'Winter';
-    icons.winter = isHomepage ? '\uD83D\uDCF1' : '\u2744\uFE0F';
-    labels.forest = document.body && document.body.classList.contains('home-page') ? 'Home' : 'Forest';
-    labels.light = document.body && document.body.classList.contains('home-page') ? 'Core' : 'Light';
     if (!validTheme(theme)) theme = defaultTheme();
     root.setAttribute('data-theme', theme);
     var next = themes[(themes.indexOf(theme) + 1) % themes.length];
     each('.theme-toggle', function (button) {
       button.textContent = icons[theme];
-      button.title = labels[theme] + ' theme - switch to ' + labels[next];
-      button.setAttribute('aria-label', 'Current theme ' + labels[theme] + '. Switch to ' + labels[next] + ' theme');
+      var title = labels[theme] + ' theme - switch to ' + labels[next];
+      var ariaLabel = 'Current theme ' + labels[theme] + '. Switch to ' + labels[next] + ' theme';
+      button.title = title;
+      button.setAttribute('aria-label', ariaLabel);
+      button.setAttribute('data-i18n-title', title);
+      button.setAttribute('data-i18n-aria-label', ariaLabel);
     });
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'fall' ? '#24140d' : theme === 'winter' ? '#0e1d33' : theme === 'light' ? '#f4f6fc' : theme === 'sunset' ? '#32113d' : theme === 'ocean' ? '#071E2E' : theme === 'forest' ? '#101C16' : '#050817');
+    if (meta) meta.setAttribute('content', theme === 'sentinel' ? '#16090e' : theme === 'fall' ? '#24140d' : theme === 'winter' ? '#0e1d33' : theme === 'light' ? '#f4f6fc' : theme === 'sunset' ? '#32113d' : theme === 'ocean' ? '#071E2E' : theme === 'forest' ? '#101C16' : '#050817');
     if (window.renderThemeBgAnimations) window.renderThemeBgAnimations(theme);
   }
   function closestByClass(node, className) { while (node && node !== document) { if (node.classList && node.classList.contains(className)) return node; node = node.parentNode; } return null; }
