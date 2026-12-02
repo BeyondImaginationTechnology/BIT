@@ -86,10 +86,10 @@ if (is_file($frenchLessonsPath)) {
 <script>
 (function () {
   var root = document.documentElement;
-  var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light', 'sentinel'];
-  var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF07', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
+  var themes = ['light', 'fall', 'forest', 'winter', 'ocean', 'sunset', 'dark', 'sentinel'];
+  var icons = { fall: '\uD83D\uDCDA', winter: '\uD83D\uDCF1', forest: '\u2302', ocean: '\uD83D\uDD10', sunset: '\uD83C\uDFA8', dark: '\uD83C\uDFAE', light: '\uD83E\uDDCA', sentinel: '\u26CA' };
   var labels = { fall: 'Academy', winter: 'Touché', forest: 'Home', ocean: 'Cyber', sunset: 'Creator', dark: 'Gaming', light: 'Core', sentinel: 'Sentinel' };
-  var colors = { fall: '#24140d', winter: '#0e1d33', forest: '#101C16', ocean: '#071E2E', sunset: '#32113d', dark: '#050817', light: '#f4f6fc' };
+  var colors = { fall: '#24140d', winter: '#0e1d33', forest: '#101C16', ocean: '#071E2E', sunset: '#32113d', dark: '#050817', light: '#f4f6fc', sentinel: '#16090e' };
 
   function updateTheme(theme) {
     root.dataset.theme = theme;
@@ -112,6 +112,19 @@ if (is_file($frenchLessonsPath)) {
     if (themes.indexOf(savedTheme) !== -1) initialTheme = savedTheme;
   } catch (error) {}
   updateTheme(initialTheme);
+
+  var cycleDelay = 5000;
+  var idleDelay = 12000;
+  var lastInteraction = Date.now();
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (eventName) {
+    window.addEventListener(eventName, function () { lastInteraction = Date.now(); }, { passive: true });
+  });
+  setInterval(function () {
+    if (document.hidden) return;
+    if (Date.now() - lastInteraction < idleDelay) return;
+    var index = themes.indexOf(root.dataset.theme);
+    updateTheme(themes[(index + 1) % themes.length]);
+  }, cycleDelay);
 
   try {
     var currency = localStorage.getItem('beyond-currency');
