@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const API_URL = 'api/messages.php';
+  const API_URL = '/beyond-messages/api/messages.php';
 
   let state = {
     numbers: [],
@@ -190,6 +190,8 @@
       renderActiveChat();
     });
 
+    document.getElementById('btnRefreshSms')?.addEventListener('click', refreshState);
+
     document.getElementById('btnStartThread')?.addEventListener('click', () => {
       const input = document.getElementById('newRecipientInput');
       const val = (input?.value || '').trim();
@@ -228,20 +230,22 @@
       }
 
       try {
-        bodyInput.value = '';
+        if (state.sending) return;
+        state.sending = true;
         const res = await apiPost({
           action: 'send_sms',
           from_number: fromLine,
           to_number: toNumber,
           body,
         });
+        if (bodyInput.value.trim() === body) bodyInput.value = '';
         state.selectedThreadKey = res.thread_key || state.selectedThreadKey;
         state.selectedPeer = res.peer_number || toNumber;
         showToast(res.message);
         await refreshState();
       } catch (err) {
         showToast(err.message);
-      }
+      } finally { state.sending = false; }
     });
 
     document.getElementById('simulateSmsForm')?.addEventListener('submit', async (e) => {

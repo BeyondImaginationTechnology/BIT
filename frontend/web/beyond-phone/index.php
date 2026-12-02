@@ -34,6 +34,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   <meta name="description" content="Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell Phones, and Repair &amp; Unlock.">
   <title>Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell, Repair &amp; Unlock</title>
   <link rel="stylesheet" href="assets/app.css?v=1.4.0">
+<link rel="stylesheet" href="/beyond-phone/assets/device.css?v=1">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>">
   <header class="topbar wrap">
@@ -47,7 +48,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
 
     <nav class="primary-nav" aria-label="Beyond Phone Navigation">
       <a href="#dialer-panel" class="phone-mode-link active">📞 Dialer</a>
-      <a href="/beyond-messages/" class="phone-mode-link companion-link" title="Open Text &amp; SMS Inbox">💬 Text/SMS</a>
+      <a href="#sms" class="phone-mode-link companion-link" title="Open Text &amp; SMS Inbox">💬 Text/SMS</a>
       <a href="#numbers-panel">Numbers</a>
       <a href="#plans-esim-panel">Plans &amp; eSIM</a>
       <a href="#buy-sell-panel">Buy/Sell</a>
@@ -94,6 +95,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   <main class="wrap main-grid">
     <!-- Left Column: Dialer & Keypad -->
     <section id="dialer-panel" class="card softphone-card" aria-label="WebRTC Softphone Dialer">
+<div class="device-modes" role="group" aria-label="Phone mode"><button type="button" data-device-mode="dialer" aria-pressed="true">Dialer</button><button type="button" data-device-mode="sms" aria-pressed="false">Text / SMS</button></div><div id="device-dialer">
       <div class="card-header">
         <div>
           <span class="eyebrow">LIVE WEBRTC · BEYOND PHONE</span>
@@ -111,7 +113,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
         <input type="text" id="dialInput" class="dial-input" placeholder="+1 (604) 258-6909" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
-      <div class="dial-hint" id="dialHint">Dial any 10-digit US/Canada number or open <a href="/beyond-messages/" style="color:#38bdf8">Text/SMS</a>.</div>
+      <div class="dial-hint" id="dialHint">Dial any 10-digit US/Canada number or open <a href="#sms" style="color:#38bdf8">Text/SMS</a>.</div>
 
       <!-- Active Call HUD -->
       <div id="activeCallHud" class="active-call-hud hidden">
@@ -154,11 +156,22 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
 
       <div class="quick-test-lines">
         <span>Quick Actions:</span>
-        <a class="chip-btn" href="/beyond-messages/" style="text-decoration:none">💬 Text/SMS</a>
+        <a class="chip-btn" href="#sms" style="text-decoration:none">💬 Text/SMS</a>
         <button type="button" class="chip-btn" id="btnVoicemail">📬 Voicemail</button>
         <button type="button" class="chip-btn" data-quick-dial="+18337770504">Support (+1 833-777-0504)</button>
       </div>
-    </section>
+</div><div id="device-sms" hidden>
+<h2>Text / SMS</h2>
+<label for="activeLineSelect">Send from</label><select id="activeLineSelect" class="input-select"></select>
+<label for="newRecipientInput">Recipient</label>
+<div class="device-recipient"><input id="newRecipientInput" type="tel" class="input-text" placeholder="Phone number or extension"><button id="btnStartThread" type="button" class="btn btn-secondary">Open</button></div>
+<div class="device-log-heading"><h3>Conversations</h3><button id="btnRefreshSms" type="button" class="chip-btn">Refresh</button></div>
+<div id="threadsList" aria-label="Conversations"></div>
+<small id="chatLineEyebrow"></small><h3 id="chatPeerTitle">Select a conversation</h3>
+<a id="btnCallPeerInPhone" href="/beyond-phone/" class="chip-btn">Call this number</a>
+<div id="chatMessagesBox" role="log" aria-label="Message history" aria-live="polite"></div>
+<form id="sendSmsForm"><label for="smsBodyInput">Message</label><textarea id="smsBodyInput" rows="3" class="input-text" placeholder="Write a message"></textarea><button type="submit" class="btn btn-primary">Send SMS</button></form>
+</div>    </section>
 
     <!-- Right Column: Numbers, Plans & eSIM, Buy/Sell, Repair & Unlock -->
     <div class="workspace-col">
@@ -564,5 +577,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
   <script src="assets/app.js?v=1.3.1"></script>
+<script src="/beyond-messages/assets/app.js?v=phone-device-1"></script>
+<script src="/beyond-phone/assets/device.js?v=1"></script>
 </body>
 </html>
