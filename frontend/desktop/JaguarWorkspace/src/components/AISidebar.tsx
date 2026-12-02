@@ -16,11 +16,7 @@ import {
   ChevronDown,
   AlertCircle,
   ExternalLink,
-  Code2,
-  Hammer,
-  HelpCircle,
   Zap,
-  Cpu,
   MoreVertical,
   Terminal,
 } from 'lucide-react';
@@ -28,11 +24,14 @@ import {
   ChatMessage,
   ChatSession,
   ContextFile,
+  FileNode,
   JaguarModelMeta,
   JaguarRuntimeMode,
+  getLanguageFromPath,
 } from '../types/workspace';
 import {
   sendJaguarAiQuery,
+  buildWorkspaceProjectOverview,
   checkJaguarRuntimeHealth,
   checkJaguarLocalHealth,
   resolveJaguarModalUrl,
@@ -41,8 +40,38 @@ import {
   JAGUAR_MODAL_URL_STORAGE_PREFIX,
   RuntimeHealthStatus,
 } from '../services/jaguarAiService';
+import { readTextFile } from '../services/tauriFs';
+
+const SENSITIVE_FILE_RE = /(live\.php|\.env|secret|credential|private|\.pem$|\.key$|\.pfx$)/i;
+const ROOT_MANIFEST_NAMES = new Set([
+  'readme.md',
+  'package.json',
+  'composer.json',
+  'cargo.toml',
+  'codemagic.yaml',
+  'content_rights.md',
+  'deploy-production.sh',
+]);
+
+function flattenWorkspaceFiles(nodes: FileNode[] = [], limit = 150): FileNode[] {
+  const files: FileNode[] = [];
+  const walk = (list: FileNode[]) => {
+    for (const node of list) {
+      if (files.length >= limit) return;
+      if (node.isFolder) {
+        if (node.children) walk(node.children);
+      } else {
+        files.push(node);
+      }
+    }
+  };
+  walk(nodes);
+  return files;
+}
 
 interface AISidebarProps {
+  currentFolder?: string;
+  fileTree?: FileNode[];
   activeFileName?: string;
   activeFileContent?: string;
   availableFiles: ContextFile[];
@@ -63,43 +92,7 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     version: '3.8.0',
     size: 'Ultra-Fast / High-Intelligence API',
     license: 'Google AI Terms',
-    capability: 'Cloud / API Key',
-    status: 'Ready',
-  },
-  {
-    id: 'gemini-4-argon',
-    vendor: 'Google',
-    provider: 'Gemini Cloud API',
-    modelFamily: 'Gemini',
-    modelName: 'Google Gemini 4 Argon (Frontier Reasoning)',
-    version: '4.0.0',
-    size: 'Frontier Flagship API',
-    license: 'Google AI Terms',
-    capability: 'Cloud / API Key',
-    status: 'Ready',
-  },
-  {
-    id: 'gemini-3.5-flash-lite',
-    vendor: 'Google',
-    provider: 'Gemini Cloud API',
-    modelFamily: 'Gemini',
-    modelName: 'Google Gemini 3.5 Flash-Lite (Speed)',
-    version: '3.5.0',
-    size: 'Lightweight Fast API',
-    license: 'Google AI Terms',
-    capability: 'Cloud / API Key',
-    status: 'Ready',
-  },
-  {
-    id: 'gemini-2.5-flash',
-    vendor: 'Google',
-    provider: 'Gemini Cloud API',
-    modelFamily: 'Gemini',
-    modelName: 'Google Gemini 2.5 Flash',
-    version: '2.5.0',
-    size: 'Fast API (Transition)',
-    license: 'Google AI Terms',
-    capability: 'Cloud / API Key',
+    capability: 'Cloud / Free Tier',
     status: 'Ready',
   },
   {
@@ -119,9 +112,9 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     vendor: 'Beyond-1',
     provider: 'Jaguar Runtime',
     modelFamily: 'Jaguar',
-    modelName: 'Beyond-1 Cloud Runtime',
+    modelName: 'Beyond-1 Cloud Runtime (8B)',
     version: '0.5.2',
-    size: 'Cloud Direct',
+    size: 'Llama 3.1 8B + LoRA / L4',
     license: 'Beyond-1 Terms',
     capability: 'Beyond-1 Cloud / Instant',
     status: 'Ready',
@@ -384,6 +377,8 @@ function createDefaultSession(modelId = 'gemini-3.8-flash', mode: JaguarRuntimeM
 const STORAGE_SESSIONS_KEY = 'jaguar_workspace_chat_sessions_v2';
 
 export const AISidebar: React.FC<AISidebarProps> = ({
+  currentFolder,
+  fileTree,
   activeFileName,
   activeFileContent,
   availableFiles,
@@ -394,7 +389,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   onClose: _onClose,
 }) => {
   const [selectedModelId, setSelectedModelId] = useState<string>('gemini-3.8-flash');
-  const [runtimeMode, setRuntimeMode] = useState<JaguarRuntimeMode>('code');
+  const runtimeMode: JaguarRuntimeMode = 'code';
 
   // Multi-provider API Keys state
   const [keys, setKeys] = useState({
@@ -421,14 +416,12 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
   // UI Dropdowns & Drawers
   const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
-  const [isModeDropdownOpen, setIsModeDropdownOpen] = useState(false);
   const [isQuickPromptsOpen, setIsQuickPromptsOpen] = useState(false);
   const [isSettingsMenuOpen, setIsSettingsMenuOpen] = useState(false);
   const [showKeyRequestDrawer, setShowKeyRequestDrawer] = useState(false);
   const [keyRequestMessage, setKeyRequestMessage] = useState<string | null>(null);
 
   const modelDropdownRef = useRef<HTMLDivElement>(null);
-  const modeDropdownRef = useRef<HTMLDivElement>(null);
   const quickPromptsRef = useRef<HTMLDivElement>(null);
   const settingsMenuRef = useRef<HTMLDivElement>(null);
   const keyInputRef = useRef<HTMLInputElement>(null);
@@ -458,7 +451,10 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   const [inputText, setInputText] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [includeActiveFile, setIncludeActiveFile] = useState(true);
+  const [includeProjectOverview, setIncludeProjectOverview] = useState(true);
   const [selectedContextPaths, setSelectedContextPaths] = useState<string[]>([]);
+  const [loadedContextCache, setLoadedContextCache] = useState<Record<string, ContextFile>>({});
+  const [contextFilter, setContextFilter] = useState('');
   const [showContextPicker, setShowContextPicker] = useState(false);
   const [copiedBlockKey, setCopiedBlockKey] = useState<string | null>(null);
   const [appliedBlockKey, setAppliedBlockKey] = useState<string | null>(null);
@@ -497,9 +493,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       const target = e.target as Node;
       if (modelDropdownRef.current && !modelDropdownRef.current.contains(target)) {
         setIsModelDropdownOpen(false);
-      }
-      if (modeDropdownRef.current && !modeDropdownRef.current.contains(target)) {
-        setIsModeDropdownOpen(false);
       }
       if (quickPromptsRef.current && !quickPromptsRef.current.contains(target)) {
         setIsQuickPromptsOpen(false);
@@ -682,13 +675,10 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         };
       }
       if (model.id.startsWith('jaguar-modal-')) {
-        const hasKey = Boolean(keys.jaguarToken && keys.jaguarToken.trim().length > 0);
         return {
           ...model,
-          availability: hasKey ? 'ready' : 'needs_key',
-          statusBadge: hasKey ? 'Ready' : 'Key Required',
-          keyLabel: 'JAGUAR_RUNTIME_TOKEN (Beyond-1 Cloud)',
-          storageKey: 'jaguarToken',
+          availability: 'ready',
+          statusBadge: 'Ready',
         };
       }
       return {
@@ -734,9 +724,44 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     }
   };
 
-  const attachedContextFiles = availableFiles.filter((f) =>
-    selectedContextPaths.includes(f.path)
+  const workspaceFileNodes = useMemo(
+    () => flattenWorkspaceFiles(fileTree, 150),
+    [fileTree]
   );
+
+  const attachedContextFiles = useMemo(() => {
+    const byPath = new Map<string, ContextFile>();
+    for (const f of availableFiles) byPath.set(f.path, f);
+    for (const f of Object.values(loadedContextCache)) {
+      if (!byPath.has(f.path)) byPath.set(f.path, f);
+    }
+    return selectedContextPaths
+      .map((p) => byPath.get(p))
+      .filter((f): f is ContextFile => Boolean(f));
+  }, [availableFiles, loadedContextCache, selectedContextPaths]);
+
+  const selectableWorkspaceFiles = useMemo(() => {
+    const q = contextFilter.trim().toLowerCase();
+    const map = new Map<string, { path: string; name: string; loadedChars?: number }>();
+    for (const f of availableFiles) {
+      map.set(f.path, { path: f.path, name: f.name, loadedChars: f.content.length });
+    }
+    for (const node of workspaceFileNodes) {
+      if (!map.has(node.path)) {
+        const cached = loadedContextCache[node.path];
+        map.set(node.path, {
+          path: node.path,
+          name: node.name,
+          loadedChars: cached?.content.length,
+        });
+      }
+    }
+    const items = Array.from(map.values());
+    if (!q) return items;
+    return items.filter(
+      (i) => i.name.toLowerCase().includes(q) || i.path.toLowerCase().includes(q)
+    );
+  }, [availableFiles, workspaceFileNodes, loadedContextCache, contextFilter]);
 
   const updateActiveSessionMessages = (
     updater: (prev: ChatMessage[]) => ChatMessage[],
@@ -785,10 +810,27 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     });
   };
 
-  const toggleContextFile = (path: string) => {
+  const toggleContextFile = async (path: string, fallbackName?: string) => {
+    const isRemoving = selectedContextPaths.includes(path);
     setSelectedContextPaths((prev) =>
       prev.includes(path) ? prev.filter((p) => p !== path) : [...prev, path]
     );
+    if (!isRemoving) {
+      const alreadyLoaded =
+        availableFiles.some((f) => f.path === path) || Boolean(loadedContextCache[path]);
+      if (!alreadyLoaded) {
+        try {
+          const content = await readTextFile(path);
+          const name = fallbackName || path.split(/[\\/]/).pop() || path;
+          setLoadedContextCache((prev) => ({
+            ...prev,
+            [path]: { path, name, content, language: getLanguageFromPath(path) },
+          }));
+        } catch {
+          // ignore unreadable/binary file
+        }
+      }
+    }
   };
 
   const handleCopyCode = (code: string, key: string) => {
@@ -833,6 +875,50 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     )
       effectiveKey = keys.jaguarToken;
 
+    const isWholeProjectQuery =
+      /\b(whole\s+project|entire\s+project|project\s+as\s+a\s+whole|full\s+project|review\s+(the\s+)?(bit|project|repo|repository|codebase|workspace|monorepo)|project\s+(review|audit|overview|architecture|structure)|monorepo)\b/i.test(
+        textToSend
+      );
+
+    const projectOverview =
+      currentFolder && fileTree && fileTree.length > 0 && (includeProjectOverview || isWholeProjectQuery)
+        ? buildWorkspaceProjectOverview(currentFolder, fileTree)
+        : undefined;
+
+    let effectiveContextFiles = attachedContextFiles;
+    if (isWholeProjectQuery && fileTree && fileTree.length > 0) {
+      const candidates = flattenWorkspaceFiles(fileTree, 300).filter(
+        (node) =>
+          ROOT_MANIFEST_NAMES.has(node.name.toLowerCase()) &&
+          !SENSITIVE_FILE_RE.test(node.path) &&
+          !effectiveContextFiles.some((c) => c.path === node.path)
+      );
+      const sampled: ContextFile[] = [];
+      for (const node of candidates.slice(0, 6)) {
+        try {
+          const cached = loadedContextCache[node.path];
+          if (cached) {
+            sampled.push(cached);
+          } else {
+            const content = await readTextFile(node.path);
+            if (content) {
+              sampled.push({
+                path: node.path,
+                name: node.name,
+                content,
+                language: getLanguageFromPath(node.path),
+              });
+            }
+          }
+        } catch {
+          // ignore unreadable manifest
+        }
+      }
+      if (sampled.length > 0) {
+        effectiveContextFiles = [...effectiveContextFiles, ...sampled];
+      }
+    }
+
     const responseText = await sendJaguarAiQuery({
       prompt: textToSend,
       modelId: selectedModelId,
@@ -841,7 +927,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       runtimeUrl: selectedModelId === 'jaguar-runtime-local-30b' ? runtimeUrl30b : runtimeUrl,
       activeFileName: includeActiveFile ? activeFileName : undefined,
       activeFileContent: includeActiveFile ? activeFileContent : undefined,
-      contextFiles: attachedContextFiles,
+      contextFiles: effectiveContextFiles,
+      projectOverview,
       history: currentHistory,
     });
 
@@ -863,6 +950,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   };
 
   const quickPromptsList = [
+    { label: '🏗️ Review Whole Project', prompt: 'Review the entire project architecture, modules, tech stack, and key recommendations' },
     { label: '📄 HTML5 Skeleton', prompt: 'Generate an HTML5 Skeleton with responsive styling and dark theme' },
     { label: '🌐 BIT Ecosystem', prompt: 'Explain the BIT Ecosystem architecture, products, and services' },
     { label: '⚡ Jaguar Adapter', prompt: 'Explain the Jaguar Adapter offline architecture and LoRA support' },
@@ -879,69 +967,35 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="w-96 bg-[#0d1322] border-l border-[#1e293b] flex flex-col h-full select-none shrink-0 z-10 font-sans">
+    <div className="w-96 bg-[#0d0a1a] border-l border-[#261e42] flex flex-col h-full select-none shrink-0 z-10 font-sans">
       {/* 1. Header with Mode Selector, History & Overflow Hamburger Menu */}
-      <div className="h-11 px-3 border-b border-[#1e293b] flex items-center justify-between bg-[#0b0f19]">
+      <div className="h-11 px-3 border-b border-[#261e42] flex items-center justify-between bg-[#090714]">
         <div className="flex items-center space-x-2">
-          <Cpu className="w-4 h-4 text-amber-400" />
+          <img
+            src="/beyond-ai-logo.png"
+            alt="Jaguar Runtime"
+            className="w-4 h-4 rounded-sm object-cover border border-purple-500/40"
+          />
           <span className="text-xs font-bold tracking-wider text-slate-100 uppercase">
             Jaguar Runtime
           </span>
         </div>
 
         <div className="flex items-center space-x-1.5">
-          {/* Mode Dropdown Menu (Replaces bulky full-width mode tabs) */}
-          <div className="relative" ref={modeDropdownRef}>
-            <button
-              onClick={() => setIsModeDropdownOpen(!isModeDropdownOpen)}
-              className="flex items-center space-x-1 px-2 py-1 rounded bg-[#162032] hover:bg-[#1e2d47] text-amber-400 border border-[#2d3f5e] text-[11px] font-semibold uppercase tracking-wider transition-colors"
-              title="Change Thinking Mode"
-            >
-              {runtimeMode === 'code' && <Code2 className="w-3 h-3 text-amber-400" />}
-              {runtimeMode === 'build' && <Hammer className="w-3 h-3 text-sky-400" />}
-              {runtimeMode === 'explain' && <HelpCircle className="w-3 h-3 text-emerald-400" />}
-              <span>{runtimeMode}</span>
-              <ChevronDown className="w-3 h-3 text-slate-400" />
-            </button>
-
-            {isModeDropdownOpen && (
-              <div className="absolute right-0 top-8 w-44 bg-[#0d1322] border border-[#2d3f5e] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50">
-                <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-slate-500">
-                  Select Mode
-                </div>
-                {(['code', 'build', 'explain'] as JaguarRuntimeMode[]).map((mode) => (
-                  <button
-                    key={mode}
-                    onClick={() => {
-                      setRuntimeMode(mode);
-                      setIsModeDropdownOpen(false);
-                    }}
-                    className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#1e2d47] transition-colors ${
-                      runtimeMode === mode ? 'text-amber-400 font-bold bg-[#162032]' : 'text-slate-300'
-                    }`}
-                  >
-                    <span className="capitalize">{mode} Mode</span>
-                    {runtimeMode === mode && <Check className="w-3 h-3 text-amber-400" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
           {/* Chat History Dropdown Toggle */}
           <button
             onClick={() => setShowHistoryDropdown(!showHistoryDropdown)}
-            className="flex items-center space-x-1 px-1.5 py-1 rounded bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border border-[#2d3f5e] text-[11px]"
+            className="flex items-center space-x-1 px-1.5 py-1 rounded bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border border-[#382b63] text-[11px]"
             title="Chat Sessions History"
           >
-            <History className="w-3 h-3 text-amber-400" />
+            <History className="w-3 h-3 text-purple-400" />
             <span>{sessions.length}</span>
           </button>
 
           {/* New Chat Session */}
           <button
             onClick={handleNewSession}
-            className="p-1 rounded bg-[#162032] hover:bg-[#1e2d47] text-amber-400 border border-[#2d3f5e]"
+            className="p-1 rounded bg-[#17122b] hover:bg-[#221a3f] text-purple-400 border border-[#382b63]"
             title="New Chat Session"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -951,22 +1005,22 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           <div className="relative" ref={settingsMenuRef}>
             <button
               onClick={() => setIsSettingsMenuOpen(!isSettingsMenuOpen)}
-              className="p-1 rounded bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border border-[#2d3f5e]"
+              className="p-1 rounded bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border border-[#382b63]"
               title="More Actions & API Keys"
             >
               <MoreVertical className="w-3.5 h-3.5" />
             </button>
 
             {isSettingsMenuOpen && (
-              <div className="absolute right-0 top-8 w-56 bg-[#0d1322] border border-[#2d3f5e] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50">
+              <div className="absolute right-0 top-8 w-56 bg-[#0d0a1a] border border-[#382b63] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50">
                 <button
                   onClick={() => {
                     setIsSettingsMenuOpen(false);
                     setShowKeyRequestDrawer(true);
                   }}
-                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#1e2d47] text-amber-300"
+                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#221a3f] text-purple-300"
                 >
-                  <Key className="w-3.5 h-3.5 text-amber-400" />
+                  <Key className="w-3.5 h-3.5 text-purple-400" />
                   <span>Configure API Keys...</span>
                 </button>
                 <button
@@ -974,9 +1028,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                     setIsSettingsMenuOpen(false);
                     setShowModalEndpointsPanel(true);
                   }}
-                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#1e2d47] text-sky-300"
+                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#221a3f] text-purple-300"
                 >
-                  <Globe className="w-3.5 h-3.5 text-sky-400" />
+                  <Globe className="w-3.5 h-3.5 text-purple-400" />
                   <span>Beyond-1 Cloud Endpoints...</span>
                 </button>
                 <button
@@ -984,9 +1038,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                     setIsSettingsMenuOpen(false);
                     handleNewSession();
                   }}
-                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#1e2d47] text-slate-300"
+                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#221a3f] text-slate-300"
                 >
-                  <Plus className="w-3.5 h-3.5 text-sky-400" />
+                  <Plus className="w-3.5 h-3.5 text-purple-400" />
                   <span>New Chat Thread</span>
                 </button>
                 <button
@@ -994,7 +1048,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                     setIsSettingsMenuOpen(false);
                     updateActiveSessionMessages(() => [createInitialWelcomeMessage()]);
                   }}
-                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#1e2d47] text-rose-300"
+                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#221a3f] text-rose-300"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                   <span>Clear Current Conversation</span>
@@ -1007,12 +1061,12 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
       {/* 2. Chat Sessions Dropdown Panel */}
       {showHistoryDropdown && (
-        <div className="bg-[#080c14] border-b border-[#1e293b] p-2 space-y-1 max-h-44 overflow-y-auto text-xs">
+        <div className="bg-[#07060e] border-b border-[#261e42] p-2 space-y-1 max-h-44 overflow-y-auto text-xs">
           <div className="flex items-center justify-between text-[10px] text-slate-400 uppercase font-semibold px-1 pb-1">
             <span>Saved Chat Threads</span>
             <button
               onClick={handleNewSession}
-              className="text-amber-400 hover:underline flex items-center space-x-0.5"
+              className="text-purple-400 hover:underline flex items-center space-x-0.5"
             >
               <Plus className="w-3 h-3" />
               <span>New</span>
@@ -1027,14 +1081,14 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               }}
               className={`flex items-center justify-between px-2 py-1.5 rounded cursor-pointer ${
                 s.id === activeSession.id
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                  : 'hover:bg-[#162032] text-slate-300'
+                  ? 'bg-purple-500/20 text-purple-200 border border-purple-500/35'
+                  : 'hover:bg-[#17122b] text-slate-300'
               }`}
             >
               <div className="truncate pr-2">
                 <div className="font-medium truncate text-[11px]">{s.title}</div>
                 <div className="text-[9px] text-slate-500 font-mono">
-                  {s.mode.toUpperCase()} · {s.messages.length} msgs · {s.updatedAt}
+                  {s.messages.length} msgs · {s.updatedAt}
                 </div>
               </div>
               <button
@@ -1050,16 +1104,16 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       )}
 
       {/* 3. Model Selector (Ordered by Availability + Custom Dropdown with Grey/Request Key) */}
-      <div className="p-2.5 border-b border-[#1e293b] bg-[#0b0f19] space-y-2">
+      <div className="p-2.5 border-b border-[#261e42] bg-[#090714] space-y-2">
         <div className="flex items-center justify-between text-slate-400 text-[11px]">
           <span className="flex items-center space-x-1.5">
-            <Globe className="w-3.5 h-3.5 text-sky-400" />
+            <Globe className="w-3.5 h-3.5 text-purple-400" />
             <span className="font-semibold text-slate-300">Model Selector</span>
           </span>
 
           <button
             onClick={() => setShowKeyRequestDrawer(!showKeyRequestDrawer)}
-            className="flex items-center space-x-1 text-amber-400 hover:text-amber-300 transition-colors"
+            className="flex items-center space-x-1 text-purple-400 hover:text-purple-300 transition-colors"
             title="Configure API Keys"
           >
             <Key className="w-3 h-3" />
@@ -1071,7 +1125,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         <div className="relative" ref={modelDropdownRef}>
           <button
             onClick={() => setIsModelDropdownOpen(!isModelDropdownOpen)}
-            className="w-full bg-[#162032] hover:bg-[#1a263c] border border-[#2d3f5e] rounded-md px-2.5 py-1.5 text-xs text-left flex items-center justify-between transition-colors focus:outline-none focus:border-amber-400"
+            className="w-full bg-[#17122b] hover:bg-[#1e1738] border border-[#382b63] rounded-md px-2.5 py-1.5 text-xs text-left flex items-center justify-between transition-colors focus:outline-none focus:border-purple-400"
           >
             <div className="flex items-center space-x-2 truncate">
               <span
@@ -1093,7 +1147,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   currentModelMeta.availability === 'ready'
                     ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                     : currentModelMeta.availability === 'needs_key'
-                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                    ? 'bg-amber-500/15 text-purple-300 border border-amber-500/30'
                     : 'bg-slate-700 text-slate-400'
                 }`}
               >
@@ -1105,7 +1159,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
           {/* Dropdown Menu Ordered by Availability */}
           {isModelDropdownOpen && (
-            <div className="absolute left-0 top-9 w-full bg-[#0d1322] border border-[#2d3f5e] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50 max-h-72 overflow-y-auto">
+            <div className="absolute left-0 top-9 w-full bg-[#0d0a1a] border border-[#382b63] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50 max-h-72 overflow-y-auto">
               {/* Ready / Available Models Section */}
               <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-emerald-400 bg-emerald-950/20 flex items-center justify-between">
                 <span>● Available Now (Ready)</span>
@@ -1117,8 +1171,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   <button
                     key={m.id}
                     onClick={() => handleSelectModel(m)}
-                    className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#1e2d47] transition-colors ${
-                      m.id === selectedModelId ? 'bg-amber-500/15 text-amber-300 font-medium' : 'text-slate-200'
+                    className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#221a3f] transition-colors ${
+                      m.id === selectedModelId ? 'bg-purple-500/20 text-purple-200 font-medium' : 'text-slate-200'
                     }`}
                   >
                     <div className="truncate pr-1">
@@ -1134,7 +1188,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 ))}
 
               {/* Requires API Key Section (Greyed out until key entered) */}
-              <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-amber-400 bg-amber-950/20 flex items-center justify-between mt-1 border-t border-[#1e293b]">
+              <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-purple-400 bg-amber-950/20 flex items-center justify-between mt-1 border-t border-[#261e42]">
                 <span>🔑 Requires API Key (Click to Connect)</span>
                 <span className="text-[9px] font-mono">Free Tier Available</span>
               </div>
@@ -1146,27 +1200,27 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                     onClick={() => handleSelectModel(m)}
                     className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#1a253a] transition-colors ${
                       m.id === selectedModelId
-                        ? 'bg-amber-500/10 text-amber-300'
+                        ? 'bg-amber-500/10 text-purple-300'
                         : 'text-slate-400 opacity-75 hover:opacity-100 hover:text-slate-200'
                     }`}
                   >
                     <div className="truncate pr-1">
                       <div className="truncate text-[11px] flex items-center space-x-1">
-                        <Key className="w-2.5 h-2.5 text-amber-400 shrink-0" />
+                        <Key className="w-2.5 h-2.5 text-purple-400 shrink-0" />
                         <span>{m.modelName}</span>
                       </div>
                       <div className="text-[9px] text-slate-500 font-mono">
                         {m.provider} · {m.keyLabel || 'API Key'}
                       </div>
                     </div>
-                    <span className="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono shrink-0">
+                    <span className="text-[9px] bg-amber-500/15 text-purple-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono shrink-0">
                       Request Key
                     </span>
                   </button>
                 ))}
 
               {/* Local Daemons Section (Greyed out if offline) */}
-              <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-slate-400 bg-[#162032] flex items-center justify-between mt-1 border-t border-[#1e293b]">
+              <div className="px-2.5 py-1 text-[10px] uppercase font-bold text-slate-400 bg-[#17122b] flex items-center justify-between mt-1 border-t border-[#261e42]">
                 <span>🖥️ Local Daemons (Requires Server)</span>
                 <span className="text-[9px] font-mono">Local Host</span>
               </div>
@@ -1176,7 +1230,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   <button
                     key={m.id}
                     onClick={() => handleSelectModel(m)}
-                    className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#162032] transition-colors ${
+                    className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#17122b] transition-colors ${
                       m.id === selectedModelId
                         ? 'bg-slate-800 text-slate-300'
                         : 'text-slate-500 opacity-60 hover:opacity-90 hover:text-slate-300'
@@ -1197,9 +1251,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
         {/* 4. Request Key / Setup Notification Box */}
         {keyRequestMessage && !showKeyRequestDrawer && (
-          <div className="p-2 bg-amber-500/10 border border-amber-500/30 rounded text-xs text-amber-300 flex items-start justify-between space-x-2">
+          <div className="p-2 bg-amber-500/10 border border-amber-500/30 rounded text-xs text-purple-300 flex items-start justify-between space-x-2">
             <div className="flex items-start space-x-1.5">
-              <AlertCircle className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
+              <AlertCircle className="w-3.5 h-3.5 text-purple-400 mt-0.5 shrink-0" />
               <div className="text-[11px] leading-snug">{keyRequestMessage}</div>
             </div>
             {currentModelMeta.availability === 'needs_key' && (
@@ -1215,9 +1269,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
         {/* 5. Key Input Drawer (Collapsible) */}
         {showKeyRequestDrawer && (
-          <div className="p-2.5 bg-[#162032] border border-amber-500/40 rounded-lg space-y-2 text-xs">
+          <div className="p-2.5 bg-[#17122b] border border-purple-500/45 rounded-lg space-y-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-amber-300 flex items-center space-x-1.5">
+              <span className="font-semibold text-purple-300 flex items-center space-x-1.5">
                 <Key className="w-3.5 h-3.5" />
                 <span>
                   {currentModelMeta.keyLabel || 'Google Gemini API Key'}
@@ -1228,7 +1282,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   href={currentModelMeta.keyHelpUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sky-400 hover:underline text-[10px] flex items-center space-x-0.5"
+                  className="text-purple-400 hover:underline text-[10px] flex items-center space-x-0.5"
                 >
                   <span>Get Free Key</span>
                   <ExternalLink className="w-2.5 h-2.5" />
@@ -1244,7 +1298,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 value={keys.openrouter}
                 onChange={(e) => handleUpdateKey('openrouter', e.target.value)}
                 placeholder="Paste OpenRouter API Key (sk-or-...)"
-                className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+                className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
               />
             ) : currentModelMeta.storageKey === 'groq' ? (
               <input
@@ -1253,7 +1307,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 value={keys.groq}
                 onChange={(e) => handleUpdateKey('groq', e.target.value)}
                 placeholder="Paste Groq API Key (gsk_...)"
-                className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+                className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
               />
             ) : currentModelMeta.id === 'jaguar-runtime-local' ? (
               <>
@@ -1262,7 +1316,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   value={runtimeUrl}
                   onChange={(e) => handleSaveRuntimeUrl(e.target.value)}
                   placeholder="http://127.0.0.1:8088"
-                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400 mb-1"
+                  className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400 mb-1"
                 />
                 <input
                   ref={keyInputRef}
@@ -1270,7 +1324,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   value={keys.jaguarToken}
                   onChange={(e) => handleUpdateKey('jaguarToken', e.target.value)}
                   placeholder="Paste JAGUAR_RUNTIME_TOKEN..."
-                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+                  className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
                 />
               </>
             ) : currentModelMeta.id === 'jaguar-runtime-local-30b' ? (
@@ -1280,7 +1334,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   value={runtimeUrl30b}
                   onChange={(e) => handleSaveRuntimeUrl30b(e.target.value)}
                   placeholder={JAGUAR_LOCAL_RUNTIME_DEFAULTS['jaguar-runtime-local-30b']}
-                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400 mb-1"
+                  className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400 mb-1"
                 />
                 <input
                   ref={keyInputRef}
@@ -1288,7 +1342,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   value={keys.jaguarToken}
                   onChange={(e) => handleUpdateKey('jaguarToken', e.target.value)}
                   placeholder="Paste JAGUAR_RUNTIME_TOKEN..."
-                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+                  className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
                 />
               </>
             ) : currentModelMeta.id.startsWith('jaguar-modal-') ? (
@@ -1298,7 +1352,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   value={modalUrls[currentModelMeta.id] || ''}
                   onChange={(e) => handleSaveModalUrl(currentModelMeta.id, e.target.value)}
                   placeholder={JAGUAR_MODAL_ENDPOINTS[currentModelMeta.id] || 'https://<workspace>--<app>-<function>.modal.run'}
-                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400 mb-1"
+                  className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400 mb-1"
                 />
                 <input
                   ref={keyInputRef}
@@ -1306,7 +1360,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   value={keys.jaguarToken}
                   onChange={(e) => handleUpdateKey('jaguarToken', e.target.value)}
                   placeholder="Paste JAGUAR_RUNTIME_TOKEN..."
-                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+                  className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
                 />
               </>
             ) : (
@@ -1316,7 +1370,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 value={keys.gemini}
                 onChange={(e) => handleUpdateKey('gemini', e.target.value)}
                 placeholder="Paste Google Gemini Key (AIzaSy...)"
-                className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+                className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
               />
             )}
 
@@ -1329,7 +1383,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   setShowKeyRequestDrawer(false);
                   setKeyRequestMessage(null);
                 }}
-                className="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[10px] transition-colors"
+                className="px-2.5 py-1 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded text-[10px] transition-colors"
               >
                 Done
               </button>
@@ -1339,8 +1393,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
         {/* 5B. Beyond-1 Cloud (Modal) Endpoint Settings */}
         {showModalEndpointsPanel && (
-          <div className="p-2.5 bg-[#162032] border border-sky-500/40 rounded-lg space-y-2 text-xs">
-            <span className="font-semibold text-sky-300 flex items-center space-x-1.5">
+          <div className="p-2.5 bg-[#17122b] border border-purple-500/40 rounded-lg space-y-2 text-xs">
+            <span className="font-semibold text-purple-300 flex items-center space-x-1.5">
               <Globe className="w-3.5 h-3.5" />
               <span>Beyond-1 Cloud Endpoints (Modal)</span>
             </span>
@@ -1352,7 +1406,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   value={modalUrls[m.id] || ''}
                   onChange={(e) => handleSaveModalUrl(m.id, e.target.value)}
                   placeholder={JAGUAR_MODAL_ENDPOINTS[m.id]}
-                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-sky-400"
+                  className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
                 />
               </label>
             ))}
@@ -1360,7 +1414,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               <span className="text-[10px] text-slate-400 font-mono">Empty = default endpoint</span>
               <button
                 onClick={() => setShowModalEndpointsPanel(false)}
-                className="px-2.5 py-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded text-[10px] transition-colors"
+                className="px-2.5 py-1 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded text-[10px] transition-colors"
               >
                 Done
               </button>
@@ -1369,28 +1423,45 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         )}
 
         {/* 6. Context Attachment Bar */}
-        <div className="flex items-center justify-between pt-0.5">
-          {activeFileName ? (
-            <label className="flex items-center space-x-1.5 text-slate-300 cursor-pointer truncate">
-              <input
-                type="checkbox"
-                checked={includeActiveFile}
-                onChange={(e) => setIncludeActiveFile(e.target.checked)}
-                className="rounded bg-[#162032] border-[#2d3f5e] text-amber-500 focus:ring-0"
-              />
-              <FileCode2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span className="truncate text-[11px]" title={activeFileName}>
-                {activeFileName}
-              </span>
-            </label>
-          ) : (
-            <span className="text-[11px] text-slate-500">No active editor file</span>
-          )}
+        <div className="flex items-center justify-between pt-0.5 space-x-1.5">
+          <div className="flex items-center space-x-2 min-w-0 truncate">
+            {activeFileName ? (
+              <label className="flex items-center space-x-1.5 text-slate-300 cursor-pointer truncate">
+                <input
+                  type="checkbox"
+                  checked={includeActiveFile}
+                  onChange={(e) => setIncludeActiveFile(e.target.checked)}
+                  className="rounded bg-[#17122b] border-[#382b63] text-purple-500 focus:ring-0"
+                />
+                <FileCode2 className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span className="truncate text-[11px]" title={activeFileName}>
+                  {activeFileName}
+                </span>
+              </label>
+            ) : (
+              <span className="text-[11px] text-slate-500">No active file</span>
+            )}
+
+            {currentFolder && (
+              <label
+                className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#17122b] border border-[#382b63] text-[10px] text-purple-300 cursor-pointer shrink-0"
+                title="Include full workspace directory tree & language breakdown in prompts"
+              >
+                <input
+                  type="checkbox"
+                  checked={includeProjectOverview}
+                  onChange={(e) => setIncludeProjectOverview(e.target.checked)}
+                  className="rounded bg-[#0d0a1a] border-[#382b63] text-purple-500 focus:ring-0 w-2.5 h-2.5"
+                />
+                <span>Project Map</span>
+              </label>
+            )}
+          </div>
 
           <button
             onClick={() => setShowContextPicker(!showContextPicker)}
-            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#162032] hover:bg-[#1e2d47] border border-[#2d3f5e] text-[10px] text-amber-300 shrink-0"
-            title="Attach additional files to prompt context"
+            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#17122b] hover:bg-[#221a3f] border border-[#382b63] text-[10px] text-purple-300 shrink-0"
+            title="Attach additional workspace files to prompt context"
           >
             <Layers className="w-3 h-3" />
             <span>+ Files ({attachedContextFiles.length})</span>
@@ -1403,11 +1474,11 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             {attachedContextFiles.map((f) => (
               <span
                 key={f.path}
-                className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-amber-500/15 border border-amber-500/30 rounded text-[10px] text-amber-200 font-mono"
+                className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-purple-500/15 border border-purple-500/35 rounded text-[10px] text-purple-200 font-mono"
               >
                 <span className="truncate max-w-[120px]">{f.name}</span>
                 <button
-                  onClick={() => toggleContextFile(f.path)}
+                  onClick={() => toggleContextFile(f.path, f.name)}
                   className="hover:text-rose-300"
                   title="Remove file"
                 >
@@ -1420,36 +1491,45 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
         {/* Multi-file context picker popup */}
         {showContextPicker && (
-          <div className="p-2 bg-[#080c14] border border-[#2d3f5e] rounded-md max-h-32 overflow-y-auto space-y-1 text-xs">
+          <div className="p-2 bg-[#07060e] border border-[#382b63] rounded-md max-h-44 overflow-y-auto space-y-1.5 text-xs">
             <div className="text-[10px] text-slate-400 font-semibold flex items-center justify-between">
-              <span>Select files for prompt context:</span>
-              <span className="font-mono text-amber-400">
+              <span>Attach files from workspace:</span>
+              <span className="font-mono text-purple-400">
                 {(totalContextChars / 1000).toFixed(1)}k chars
               </span>
             </div>
-            {availableFiles.length === 0 ? (
+            <input
+              type="text"
+              value={contextFilter}
+              onChange={(e) => setContextFilter(e.target.value)}
+              placeholder="Filter workspace files..."
+              className="w-full bg-[#17122b] border border-[#382b63] rounded px-2 py-1 text-[11px] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-400"
+            />
+            {selectableWorkspaceFiles.length === 0 ? (
               <div className="text-[10px] text-slate-500 py-1">
-                Open workspace files to attach.
+                Open a workspace folder or files to attach.
               </div>
             ) : (
-              availableFiles.map((file) => {
+              selectableWorkspaceFiles.map((file) => {
                 const checked = selectedContextPaths.includes(file.path);
                 return (
                   <label
                     key={file.path}
-                    className="flex items-center justify-between px-1.5 py-1 hover:bg-[#162032] rounded cursor-pointer text-[11px]"
+                    className="flex items-center justify-between px-1.5 py-1 hover:bg-[#17122b] rounded cursor-pointer text-[11px]"
                   >
                     <div className="flex items-center space-x-1.5 truncate">
                       <input
                         type="checkbox"
                         checked={checked}
-                        onChange={() => toggleContextFile(file.path)}
-                        className="rounded bg-[#162032] border-[#2d3f5e] text-amber-500"
+                        onChange={() => toggleContextFile(file.path, file.name)}
+                        className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
                       />
-                      <span className="text-slate-200 truncate">{file.name}</span>
+                      <span className="text-slate-200 truncate" title={file.path}>
+                        {file.name}
+                      </span>
                     </div>
                     <span className="text-[9px] text-slate-500 font-mono">
-                      {file.content.length}c
+                      {file.loadedChars !== undefined ? `${file.loadedChars}c` : 'disk'}
                     </span>
                   </label>
                 );
@@ -1472,18 +1552,13 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               key={msg.id}
               className={`p-2.5 rounded-lg text-xs space-y-2 ${
                 msg.role === 'user'
-                  ? 'bg-amber-500/15 border border-amber-500/30 text-amber-100 ml-4'
-                  : 'bg-[#162032] border border-[#2d3f5e] text-slate-200 mr-1'
+                  ? 'bg-purple-500/15 border border-purple-500/35 text-purple-100 ml-4'
+                  : 'bg-[#17122b] border border-[#382b63] text-slate-200 mr-1'
               }`}
             >
               <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
                 <span className="font-semibold text-slate-300">
                   {msg.role === 'user' ? 'You' : 'Beyond-1 Engine'}
-                  {msg.mode && (
-                    <span className="ml-1.5 px-1 py-0.2 bg-amber-500/10 text-amber-300 border border-amber-500/20 rounded uppercase text-[9px]">
-                      {msg.mode}
-                    </span>
-                  )}
                 </span>
                 <span>{msg.timestamp}</span>
               </div>
@@ -1508,16 +1583,16 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 return (
                   <div
                     key={idx}
-                    className="my-2 rounded-md bg-[#080c14] border border-[#2d3f5e] overflow-hidden"
+                    className="my-2 rounded-md bg-[#07060e] border border-[#382b63] overflow-hidden"
                   >
-                    <div className="h-7 px-2.5 bg-[#121927] border-b border-[#2d3f5e] flex items-center justify-between text-[10px]">
-                      <span className="text-amber-400 font-mono uppercase font-semibold">
+                    <div className="h-7 px-2.5 bg-[#120e24] border-b border-[#382b63] flex items-center justify-between text-[10px]">
+                      <span className="text-purple-400 font-mono uppercase font-semibold">
                         {seg.language || 'code'}
                       </span>
                       <div className="flex items-center space-x-1.5">
                         <button
                           onClick={() => handleCopyCode(seg.content, blockKey)}
-                          className="flex items-center space-x-1 px-1.5 py-0.5 rounded hover:bg-[#1e2d47] text-slate-300 transition-colors"
+                          className="flex items-center space-x-1 px-1.5 py-0.5 rounded hover:bg-[#221a3f] text-slate-300 transition-colors"
                           title="Copy Code"
                         >
                           {isCopied ? (
@@ -1536,7 +1611,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                         {isShell ? (
                           <button
                             onClick={() => onRunCommandInTerminal(seg.content)}
-                            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-colors"
+                            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 transition-colors"
                             title="Run in Terminal"
                           >
                             <Terminal className="w-3 h-3" />
@@ -1563,7 +1638,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                             </button>
                             <button
                               onClick={() => onCreateFileFromCode(seg.content, seg.language)}
-                              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#1e2d47] hover:bg-[#283d60] text-sky-300 border border-[#3b537d] transition-colors"
+                              className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#221a3f] hover:bg-[#2b214d] text-purple-300 border border-[#4c3a85] transition-colors"
                               title="New File from Code"
                             >
                               <Plus className="w-3 h-3" />
@@ -1584,33 +1659,31 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         })}
 
         {isGenerating && (
-          <div className="p-2.5 rounded-lg text-xs bg-[#162032] border border-amber-500/30 text-amber-300 flex items-center space-x-2 animate-pulse">
-            <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
-            <span>
-              Querying {currentModelMeta.modelName} ({runtimeMode.toUpperCase()})...
-            </span>
+          <div className="p-2.5 rounded-lg text-xs bg-[#17122b] border border-purple-500/35 text-purple-300 flex items-center space-x-2 animate-pulse">
+            <Sparkles className="w-4 h-4 text-purple-400 animate-spin" />
+            <span>Querying {currentModelMeta.modelName}...</span>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
       {/* 8. Decluttered Composer with Quick Prompts Dropdown */}
-      <div className="p-2.5 bg-[#0b0f19] border-t border-[#1e293b] space-y-1.5">
+      <div className="p-2.5 bg-[#090714] border-t border-[#261e42] space-y-1.5">
         <div className="flex items-center justify-between">
           {/* Quick Prompts Dropdown Menu (Replaces the large 5-button block) */}
           <div className="relative" ref={quickPromptsRef}>
             <button
               onClick={() => setIsQuickPromptsOpen(!isQuickPromptsOpen)}
-              className="flex items-center space-x-1 px-2 py-0.5 rounded bg-[#162032] hover:bg-[#1e2d47] border border-[#2d3f5e] text-[10px] text-amber-300 transition-colors"
+              className="flex items-center space-x-1 px-2 py-0.5 rounded bg-[#17122b] hover:bg-[#221a3f] border border-[#382b63] text-[10px] text-purple-300 transition-colors"
               title="Quick Action Prompts"
             >
-              <Zap className="w-3 h-3 text-amber-400" />
+              <Zap className="w-3 h-3 text-purple-400" />
               <span>⚡ Quick Prompts</span>
               <ChevronDown className="w-2.5 h-2.5 text-slate-400" />
             </button>
 
             {isQuickPromptsOpen && (
-              <div className="absolute left-0 bottom-7 w-64 bg-[#0d1322] border border-[#2d3f5e] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50">
+              <div className="absolute left-0 bottom-7 w-64 bg-[#0d0a1a] border border-[#382b63] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50">
                 <div className="px-3 py-1 text-[10px] uppercase font-bold text-slate-500">
                   1-Click Workspace Prompts
                 </div>
@@ -1621,7 +1694,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                       setIsQuickPromptsOpen(false);
                       handleSend(item.prompt);
                     }}
-                    className="w-full px-3 py-1.5 text-left hover:bg-[#1e2d47] text-slate-200 hover:text-amber-300 transition-colors text-[11px] flex items-center justify-between"
+                    className="w-full px-3 py-1.5 text-left hover:bg-[#221a3f] text-slate-200 hover:text-purple-300 transition-colors text-[11px] flex items-center justify-between"
                   >
                     <span>{item.label}</span>
                     <Send className="w-2.5 h-2.5 text-slate-500" />
@@ -1630,10 +1703,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               </div>
             )}
           </div>
-
-          <span className="text-[10px] text-slate-500 font-mono">
-            {runtimeMode.toUpperCase()} Mode
-          </span>
         </div>
 
         <div className="flex items-center space-x-2">
@@ -1647,8 +1716,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 handleSend();
               }
             }}
-            placeholder={`Ask ${currentModelMeta.modelFamily} (${runtimeMode}) or workspace assistant...`}
-            className="flex-1 bg-[#162032] border border-[#2d3f5e] rounded p-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none font-sans"
+            placeholder={`Ask ${currentModelMeta.modelFamily} or workspace assistant...`}
+            className="flex-1 bg-[#17122b] border border-[#382b63] rounded p-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-400 resize-none font-sans"
           />
 
           {isGenerating ? (
@@ -1663,7 +1732,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             <button
               onClick={() => handleSend()}
               disabled={!inputText.trim()}
-              className="p-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-bold rounded transition-colors"
+              className="p-2.5 bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-bold rounded transition-colors"
               title="Send Prompt"
             >
               <Send className="w-4 h-4" />

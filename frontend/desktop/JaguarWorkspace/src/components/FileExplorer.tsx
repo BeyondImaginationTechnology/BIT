@@ -103,7 +103,7 @@ const TreeItem: React.FC<TreeItemProps> = ({
       <div>
         <div
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center space-x-1.5 px-2 py-1 hover:bg-[#162032] cursor-pointer text-slate-300 text-xs rounded transition-colors group"
+          className="flex items-center space-x-1.5 px-2 py-1 hover:bg-[#17122b] cursor-pointer text-slate-300 text-xs rounded transition-colors group"
           style={{ paddingLeft: `${depth * 12 + 8}px` }}
         >
           {isOpen ? (
@@ -112,9 +112,9 @@ const TreeItem: React.FC<TreeItemProps> = ({
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           )}
           {isOpen ? (
-            <FolderOpen className="w-4 h-4 text-amber-400 shrink-0" />
+            <FolderOpen className="w-4 h-4 text-purple-400 shrink-0" />
           ) : (
-            <Folder className="w-4 h-4 text-amber-500/80 shrink-0" />
+            <Folder className="w-4 h-4 text-purple-400/80 shrink-0" />
           )}
           <span className="truncate font-medium">{node.name}</span>
         </div>
@@ -143,8 +143,8 @@ const TreeItem: React.FC<TreeItemProps> = ({
       onClick={() => onSelectFile(node)}
       className={`flex items-center space-x-2 px-2 py-1 cursor-pointer text-xs rounded transition-colors ${
         isActive
-          ? 'bg-amber-500/20 text-amber-300 font-medium border-l-2 border-amber-400'
-          : 'text-slate-300 hover:bg-[#162032]'
+          ? 'bg-purple-500/20 text-purple-200 font-medium border-l-2 border-purple-400'
+          : 'text-slate-300 hover:bg-[#17122b]'
       }`}
       style={{ paddingLeft: `${depth * 12 + 20}px` }}
     >
@@ -189,27 +189,27 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
   };
 
   return (
-    <div className="w-64 bg-[#0d1322] border-r border-[#1e293b] flex flex-col h-full select-none shrink-0">
-      <div className="h-9 px-3 border-b border-[#1e293b] flex items-center justify-between text-xs text-slate-400 font-semibold tracking-wider uppercase">
+    <div className="w-64 bg-[#0d0a1a] border-r border-[#261e42] flex flex-col h-full select-none shrink-0">
+      <div className="h-9 px-3 border-b border-[#261e42] flex items-center justify-between text-xs text-slate-400 font-semibold tracking-wider uppercase">
         <span>Explorer</span>
         <div className="flex items-center space-x-1">
           <button
             onClick={() => setIsCreatingFile(!isCreatingFile)}
-            className="p-1 hover:bg-[#1e2d47] hover:text-amber-400 rounded transition-colors"
+            className="p-1 hover:bg-[#221a3f] hover:text-purple-400 rounded transition-colors"
             title="New File (Ctrl+N)"
           >
             <FilePlus className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={onOpenFolder}
-            className="p-1 hover:bg-[#1e2d47] hover:text-amber-400 rounded transition-colors"
+            className="p-1 hover:bg-[#221a3f] hover:text-purple-400 rounded transition-colors"
             title="Open Folder (Ctrl+O)"
           >
             <FolderPlus className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={onRefreshTree}
-            className="p-1 hover:bg-[#1e2d47] hover:text-slate-200 rounded transition-colors"
+            className="p-1 hover:bg-[#221a3f] hover:text-slate-200 rounded transition-colors"
             title="Refresh Tree"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -219,8 +219,8 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
 
       {/* Search / Filter Bar */}
       {tree.length > 0 && (
-        <div className="px-2 py-1.5 border-b border-[#1e293b] bg-[#0b0f19]">
-          <div className="flex items-center bg-[#162032] border border-[#2d3f5e] rounded px-2 py-1 space-x-1.5">
+        <div className="px-2 py-1.5 border-b border-[#261e42] bg-[#090714]">
+          <div className="flex items-center bg-[#17122b] border border-[#382b63] rounded px-2 py-1 space-x-1.5">
             <Search className="w-3 h-3 text-slate-400 shrink-0" />
             <input
               type="text"
@@ -243,8 +243,8 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
 
       {/* Inline New File Creator */}
       {isCreatingFile && (
-        <div className="p-2 border-b border-amber-500/30 bg-[#162032] space-y-1">
-          <div className="text-[10px] text-amber-300 font-semibold">New File Name:</div>
+        <div className="p-2 border-b border-purple-500/35 bg-[#17122b] space-y-1">
+          <div className="text-[10px] text-purple-300 font-semibold">New File Name:</div>
           <div className="flex items-center space-x-1">
             <input
               type="text"
@@ -256,11 +256,11 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                 if (e.key === 'Escape') setIsCreatingFile(false);
               }}
               placeholder="e.g. main.ts"
-              className="flex-1 bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+              className="flex-1 bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
             />
             <button
               onClick={handleConfirmNewFile}
-              className="px-2 py-1 bg-amber-500 text-slate-950 font-bold text-[10px] rounded hover:bg-amber-400 transition-colors"
+              className="px-2 py-1 bg-purple-600 text-white font-bold text-[10px] rounded hover:bg-purple-500 transition-colors"
             >
               Add
             </button>
@@ -274,13 +274,13 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
             <p className="text-slate-400">No project folder opened.</p>
             <button
               onClick={onOpenFolder}
-              className="w-full py-2 px-3 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded font-medium transition-colors flex items-center justify-center space-x-1.5 shadow-sm"
+              className="w-full py-2 px-3 bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/40 rounded font-medium transition-colors flex items-center justify-center space-x-1.5 shadow-sm"
             >
               <FolderOpen className="w-3.5 h-3.5" />
               <span>Open Local Folder</span>
             </button>
 
-            <div className="pt-2 border-t border-[#1e293b] text-left space-y-1.5">
+            <div className="pt-2 border-t border-[#261e42] text-left space-y-1.5">
               <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">
                 Or enter local directory:
               </span>
@@ -293,11 +293,11 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleOpenManualPath();
                   }}
-                  className="flex-1 bg-[#162032] border border-[#2d3f5e] rounded px-2 py-1 text-[11px] text-slate-200 font-mono focus:outline-none focus:border-amber-400"
+                  className="flex-1 bg-[#17122b] border border-[#382b63] rounded px-2 py-1 text-[11px] text-slate-200 font-mono focus:outline-none focus:border-purple-400"
                 />
                 <button
                   onClick={handleOpenManualPath}
-                  className="px-2 py-1 bg-amber-500 text-slate-950 font-bold text-[10px] rounded hover:bg-amber-400 transition-colors"
+                  className="px-2 py-1 bg-purple-600 text-white font-bold text-[10px] rounded hover:bg-purple-500 transition-colors"
                   title="Open directory"
                 >
                   <ArrowRight className="w-3 h-3" />

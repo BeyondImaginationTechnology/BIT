@@ -130,7 +130,7 @@ WORKSPACE_ORIGINS = "tauri://localhost,http://tauri.localhost,https://tauri.loca
 # PHP-metered jaguar_api and the Draw worker.
 CLOUD_SECRETS = [
     modal.Secret.from_name("huggingface-secret"),
-    modal.Secret.from_name("jaguar-cloud-secret"),
+    modal.Secret.from_name("jaguar-runtime-secret"),
 ]
 
 
@@ -143,6 +143,7 @@ def cloud_model_options(gpu: str, model_env: dict[str, str], function_image: mod
             "JAGUAR_ADAPTER_PATH": "",
             "JAGUAR_ALLOWED_ORIGINS": WORKSPACE_ORIGINS,
             "JAGUAR_TORCH_DTYPE": "bfloat16",
+            "JAGUAR_MAX_NEW_TOKENS": "512",
             **model_env,
         },
         "volumes": {HF_CACHE_DIR: model_cache},
@@ -165,7 +166,20 @@ def load_runtime():
     return runtime_app
 
 
-@app.function(**cloud_model_options("L4", {"JAGUAR_MODEL_ID": "google/gemma-3-12b-it"}))
+@app.function(
+    **cloud_model_options(
+        "L4",
+        {
+            "JAGUAR_MODEL_ID": "google/gemma-3-12b-it",
+            "JAGUAR_SYSTEM_PROMPT": (
+                "You are Gemma 3 (12B), Google's open-weights model running on Beyond-1 Cloud "
+                "(Jaguar Runtime) inside Beyond-1 Workspace by Beyond Imagination Technology (BIT). "
+                "Greet naturally when greeted, identify yourself accurately as Gemma 3 12B on "
+                "Beyond-1 Cloud when asked, and provide clear, accurate explanations and well-structured code."
+            ),
+        },
+    )
+)
 @modal.concurrent(max_inputs=1)
 # Explicit labels keep URLs under Modal's 63-character hostname limit.
 @modal.asgi_app(label="llama-jaguar-v0-2-gemma")
@@ -182,6 +196,12 @@ def jaguar_gemma_api():
             # pin the reviewed Hub revision so remote code cannot change underneath us.
             "JAGUAR_TRUST_REMOTE_CODE": "1",
             "JAGUAR_MODEL_REVISION": "bf77c3174f68ad409e1c2aa60daeb46e32d1c606",
+            "JAGUAR_SYSTEM_PROMPT": (
+                "You are NVIDIA Nemotron 3 (30B-A3B), running on Beyond-1 Cloud (Jaguar Runtime) "
+                "inside Beyond-1 Workspace by Beyond Imagination Technology (BIT). Greet naturally "
+                "when greeted, identify yourself accurately as Nemotron 3 30B on Beyond-1 Cloud when asked, "
+                "and excel at reasoning, architecture, and clean code."
+            ),
         },
         function_image=nemotron_image,
     )
@@ -192,7 +212,20 @@ def jaguar_nemotron_api():
     return load_runtime()
 
 
-@app.function(**cloud_model_options("A100-80GB", {"JAGUAR_MODEL_ID": "meta-llama/Llama-3.3-70B-Instruct"}))
+@app.function(
+    **cloud_model_options(
+        "A100-80GB",
+        {
+            "JAGUAR_MODEL_ID": "meta-llama/Llama-3.3-70B-Instruct",
+            "JAGUAR_SYSTEM_PROMPT": (
+                "You are Meta Llama 3.3 (70B Instruct), the flagship open-weights model running on "
+                "Beyond-1 Cloud (Jaguar Runtime) inside Beyond-1 Workspace by Beyond Imagination Technology (BIT). "
+                "Greet naturally when greeted, identify yourself accurately as Llama 3.3 70B on "
+                "Beyond-1 Cloud when asked, and provide clear, high-precision engineering and coding help."
+            ),
+        },
+    )
+)
 @modal.concurrent(max_inputs=1)
 @modal.asgi_app(label="llama-jaguar-v0-2-llama70b")
 def jaguar_llama70b_api():

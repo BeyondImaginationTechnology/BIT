@@ -44,16 +44,16 @@ export const SaveAsModal: React.FC<SaveAsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center z-50 p-4 select-none">
-      <div className="bg-[#0d1322] border border-[#2d3f5e] rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
-        <div className="h-10 px-4 bg-[#111827] border-b border-[#1e293b] flex items-center justify-between">
+    <div className="fixed inset-0 bg-[#040308]/85 backdrop-blur-xs flex items-center justify-center z-50 p-4 select-none">
+      <div className="bg-[#0d0a1a] border border-[#382b63] rounded-xl shadow-2xl shadow-purple-950/50 w-full max-w-md overflow-hidden">
+        <div className="h-10 px-4 bg-[#120e24] border-b border-[#261e42] flex items-center justify-between">
           <div className="flex items-center space-x-2 text-slate-200 text-xs font-semibold">
-            <Save className="w-4 h-4 text-amber-400" />
+            <Save className="w-4 h-4 text-purple-400" />
             <span>Save File As</span>
           </div>
           <button
             onClick={onCancel}
-            className="p-1 text-slate-400 hover:text-slate-200 hover:bg-[#1e2d47] rounded transition-colors"
+            className="p-1 text-slate-400 hover:text-slate-200 hover:bg-[#221a3f] rounded transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -62,7 +62,7 @@ export const SaveAsModal: React.FC<SaveAsModalProps> = ({
         <form onSubmit={handleSubmit} className="p-4 space-y-4 text-xs">
           <div className="space-y-1">
             <label className="text-slate-400">Target Folder</label>
-            <div className="p-2 bg-[#0b0f19] border border-[#1e293b] rounded text-slate-300 font-mono truncate">
+            <div className="p-2 bg-[#07060e] border border-[#261e42] rounded text-slate-300 font-mono truncate">
               📁 {directory}
             </div>
           </div>
@@ -77,7 +77,7 @@ export const SaveAsModal: React.FC<SaveAsModalProps> = ({
                 setShowOverwriteWarning(false);
               }}
               autoFocus
-              className="w-full bg-[#162032] border border-[#2d3f5e] focus:border-amber-400 rounded p-2 text-slate-200 text-xs font-mono focus:outline-none"
+              className="w-full bg-[#17122b] border border-[#382b63] focus:border-purple-400 rounded p-2 text-slate-200 text-xs font-mono focus:outline-none"
             />
           </div>
 
@@ -93,11 +93,11 @@ export const SaveAsModal: React.FC<SaveAsModalProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[#1e293b]">
+          <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[#261e42]">
             <button
               type="button"
               onClick={onCancel}
-              className="px-3 py-1.5 bg-[#162032] hover:bg-[#1e2d47] text-slate-300 rounded transition-colors"
+              className="px-3 py-1.5 bg-[#17122b] hover:bg-[#221a3f] text-slate-300 rounded transition-colors"
             >
               Cancel
             </button>
@@ -106,7 +106,7 @@ export const SaveAsModal: React.FC<SaveAsModalProps> = ({
               className={`px-4 py-1.5 rounded font-semibold transition-colors flex items-center space-x-1.5 ${
                 showOverwriteWarning
                   ? 'bg-rose-500 hover:bg-rose-400 text-white'
-                  : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                  : 'bg-purple-600 hover:bg-purple-500 text-white'
               }`}
             >
               <Save className="w-3.5 h-3.5" />

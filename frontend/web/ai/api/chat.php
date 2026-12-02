@@ -139,17 +139,29 @@ $signedIn = $mobileClaims !== null || !empty($_SESSION['user_id']);
 $payload = json_decode((string) file_get_contents('php://input'), true);
 if (!is_array($payload)) { http_response_code(400); echo json_encode(['error' => 'Invalid request.']); exit; }
 $mode = is_string($payload['mode'] ?? null) ? strtolower(trim($payload['mode'])) : 'core';
+$requestedModel = is_string($payload['model'] ?? null) ? strtolower(trim($payload['model'])) : '';
+$isExplicitCloudModel = $isDesktopClient && in_array($requestedModel, [
+    'jaguar-runtime-cloud',
+    'jaguar-modal-gemma-12b',
+    'jaguar-modal-nemotron-30b',
+    'jaguar-modal-llama-70b',
+], true);
 // Public chat defaults to the fast-lane-first core conversation. Draw is the
 // one explicit public generation request: it requires sign-in, a wallet hold,
 // and a monthly GPU reservation before the image worker is contacted.
-if (!in_array($mode, ['core', 'build', 'draw'], true)) {
+$allowedModes = $isDesktopClient ? ['core', 'build', 'code', 'draw'] : ['core', 'build', 'draw'];
+if (!in_array($mode, $allowedModes, true)) {
     http_response_code(403);
     echo json_encode(['error' => 'This Jaguar capability is available only through its authenticated backend workflow.']);
     exit;
 }
-$modeDefinition = jaguar_mode($mode);
-if ($modeDefinition === null) { http_response_code(422); echo json_encode(['error' => 'Choose a valid Jaguar Thinking mode.']); exit; }
-if (!jaguar_mode_is_enabled($mode)) { http_response_code(501); echo json_encode(['error' => 'Jaguar Thinking ' . $modeDefinition['label'] . ' is planned, not available in this preview yet.']); exit; }
+if ($isDesktopClient && $mode === 'code') {
+    $modeDefinition = ['label' => 'Code', 'runtime' => 'code', 'status' => 'live'];
+} else {
+    $modeDefinition = jaguar_mode($mode);
+    if ($modeDefinition === null) { http_response_code(422); echo json_encode(['error' => 'Choose a valid Jaguar Thinking mode.']); exit; }
+    if (!jaguar_mode_is_enabled($mode)) { http_response_code(501); echo json_encode(['error' => 'Jaguar Thinking ' . $modeDefinition['label'] . ' is planned, not available in this preview yet.']); exit; }
+}
 if (in_array($mode, ['draw', 'video'], true)) {
     if ($mode === 'draw') {
         if (!$signedIn) { http_response_code(401); echo json_encode(['error' => 'Sign in to use Draw. A successful image uses 10 BIT$ from your Beyond wallet.']); exit; }
@@ -305,6 +317,7 @@ if ($isDailyBreathChat) {
     echo json_encode(['model' => 'jaguar-dailybreath-fast-lane', 'adapter' => 'local-scope', 'mode' => $mode, 'message' => dailybreath_chat_scope_reply($guide, $language)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
+if (!$isExplicitCloudModel) {
 $simpleReply = null;
 $simpleCopy = [
     'en' => ['hello' => 'Hello! I’m Jaguar. What would you like to explore?', 'thanks' => 'You’re welcome. What should we explore next?', 'acknowledgement' => 'I’m here when you’re ready. What should we explore?', 'help' => 'I’m Jaguar, Beyond’s AI assistant. Explain teaches ideas; Build preview turns product ideas into scoped plans. Build cannot inspect repositories or change files. Draw is intended for Jaguar image generation; the stencil editor has separate canvas drawing tools.', 'jaguar_animal' => 'A jaguar is a large spotted wild cat native to the Americas. It is the largest cat in the Americas and is known for its powerful bite, climbing, and swimming.', 'version' => 'You’re using Jaguar v0.5.2 Preview.'],
@@ -545,7 +558,8 @@ if ($providerAnswer !== null) {
     echo json_encode(['provider' => $providerAnswer['provider'], 'model' => $providerAnswer['model'], 'adapter' => null, 'mode' => $mode, 'message' => $providerAnswer['message'], 'citations' => $providerAnswer['citations']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
-$runtimeEndpoint = jaguar_private_runtime_endpoint();
+}
+$runtimeEndpoint = jaguar_cloud_model_endpoint($isDesktopClient ? $requestedModel : '');
 $runtimeUrl = rtrim($runtimeEndpoint['url'], '/');
 $runtimeToken = $runtimeEndpoint['token'];
 if ($runtimeUrl === '' || !filter_var($runtimeUrl, FILTER_VALIDATE_URL) || $runtimeToken === '' || !function_exists('curl_init')) {
@@ -556,10 +570,18 @@ if ($runtimeUrl === '' || !filter_var($runtimeUrl, FILTER_VALIDATE_URL) || $runt
 $headers = ['Content-Type: application/json'];
 $headers[] = 'Authorization: Bearer ' . $runtimeToken;
 $request = curl_init($runtimeUrl . '/v1/chat');
-// Leave enough time for a warm runtime, but return a usable error before the
-// browser can appear permanently stuck while a cold runtime is unavailable.
+// Leave enough time for a warm runtime, and give desktop clients enough time
+// for scale-to-zero Modal containers to cold-start cleanly.
 $runtimeMode = (string)($modeDefinition['runtime'] ?? 'explain');
 $runtimePayload = ['mode' => $runtimeMode, 'language' => $language, 'messages' => $messages];
+if ($isDesktopClient) {
+    $runtimePayload['max_new_tokens'] = 512;
+    $projectContext = is_string($payload['project_context'] ?? null) ? trim($payload['project_context']) : '';
+    if ($projectContext !== '') {
+        $runtimePayload['mode'] = 'code';
+        $runtimePayload['project_context'] = mb_substr($projectContext, 0, 24000);
+    }
+}
 try {
     $usageIdentity = jaguar_usage_identity($signedIn);
     $usageReservation = jaguar_usage_reserve(beyond_db(), $usageIdentity);
@@ -582,7 +604,9 @@ $releaseUsageReservation = static function () use ($usageIdentity, $usageReserva
     try { jaguar_usage_release(beyond_db(), $usageIdentity, (string)$usageReservation['period']); }
     catch (Throwable $exception) { error_log('Jaguar monthly usage reservation release failed: ' . $exception->getMessage()); }
 };
-curl_setopt_array($request, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_TIMEOUT => 18, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => json_encode($runtimePayload, JSON_THROW_ON_ERROR)]);
+$connectTimeout = $isDesktopClient ? 10 : 6;
+$requestTimeout = $isDesktopClient ? 85 : 18;
+curl_setopt_array($request, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => $connectTimeout, CURLOPT_TIMEOUT => $requestTimeout, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => json_encode($runtimePayload, JSON_THROW_ON_ERROR)]);
 $response = curl_exec($request); $status = (int) curl_getinfo($request, CURLINFO_RESPONSE_CODE); curl_close($request);
 if (!is_string($response) || $status < 200 || $status >= 300) {
     $releaseUsageReservation();
@@ -596,7 +620,7 @@ if (!is_array($runtimeResult) || $runtimeUsage === null
     || !isset($runtimeUsage['input_tokens'], $runtimeUsage['output_tokens'], $runtimeUsage['gpu_seconds'])
     || !is_numeric($runtimeUsage['input_tokens']) || !is_numeric($runtimeUsage['output_tokens']) || !is_numeric($runtimeUsage['gpu_seconds'])
     || !is_finite((float)$runtimeUsage['gpu_seconds'])
-    || (float)$runtimeUsage['gpu_seconds'] < 0 || (float)$runtimeUsage['gpu_seconds'] > 105
+    || (float)$runtimeUsage['gpu_seconds'] < 0 || (float)$runtimeUsage['gpu_seconds'] > 180
     || (float)$runtimeUsage['input_tokens'] < 0 || (float)$runtimeUsage['input_tokens'] > 8192
     || (float)$runtimeUsage['output_tokens'] < 0 || (float)$runtimeUsage['output_tokens'] > 1024) {
     try { jaguar_usage_consume_unmetered(beyond_db(), $usageIdentity, (string)$usageReservation['period']); }

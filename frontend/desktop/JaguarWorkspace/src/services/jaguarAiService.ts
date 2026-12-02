@@ -1,7 +1,7 @@
 // Jaguar Workspace — Multi-Provider AI Engine & Beyond-1 Jaguar Runtime Bridge
 // Supports Beyond-1 Jaguar Runtime (Local :8088 / :8089, Cloud & Modal), Google Gemini, OpenRouter, GroqCloud, Mistral AI, Nvidia NIM, Ollama & LM Studio
 
-import { ChatMessage, ContextFile, JaguarRuntimeMode, HTML5_SKELETON } from '../types/workspace';
+import { ChatMessage, ContextFile, FileNode, JaguarRuntimeMode, HTML5_SKELETON } from '../types/workspace';
 
 export interface JaguarAiQueryOptions {
   prompt: string;
@@ -12,6 +12,7 @@ export interface JaguarAiQueryOptions {
   activeFileName?: string;
   activeFileContent?: string;
   contextFiles?: ContextFile[];
+  projectOverview?: string;
   history?: ChatMessage[];
 }
 
@@ -107,27 +108,152 @@ export async function checkJaguarRuntimeHealth(
   return status;
 }
 
+export interface ContextLimits {
+  activeMax: number;
+  attachedMax: number;
+  totalMax: number;
+}
+
+const DIRECT_CLOUD_CONTEXT_LIMITS: ContextLimits = {
+  activeMax: 120000,
+  attachedMax: 60000,
+  totalMax: 240000,
+};
+
+const LOCAL_OLLAMA_CONTEXT_LIMITS: ContextLimits = {
+  activeMax: 24000,
+  attachedMax: 12000,
+  totalMax: 48000,
+};
+
+const JAGUAR_RUNTIME_CONTEXT_LIMITS: ContextLimits = {
+  activeMax: 14000,
+  attachedMax: 8000,
+  totalMax: 22000,
+};
+
+const PHP_PROXY_CONTEXT_LIMITS: ContextLimits = {
+  activeMax: 5000,
+  attachedMax: 2000,
+  totalMax: 6000,
+};
+
+function sliceWithTruncationMarker(content: string, maxChars: number, label: string): string {
+  if (content.length <= maxChars) return content;
+  const omitted = content.length - maxChars;
+  return (
+    content.slice(0, maxChars) +
+    `\n/* [...truncated ${omitted} chars of ${label} (total ${content.length} chars) to fit model context budget — file on disk is COMPLETE and NOT truncated...] */`
+  );
+}
+
+export function buildWorkspaceProjectOverview(rootFolder: string, tree: FileNode[]): string {
+  if (!rootFolder || !tree || tree.length === 0) return '';
+
+  let totalFolders = 0;
+  let totalFiles = 0;
+  const extCounts: Record<string, number> = {};
+  const treeLines: string[] = [];
+  let hiddenLines = 0;
+  const MAX_TREE_LINES = 120;
+
+  const walk = (nodes: FileNode[], depth: number) => {
+    for (const node of nodes) {
+      if (node.isFolder) {
+        totalFolders++;
+        if (depth <= 3) {
+          if (treeLines.length < MAX_TREE_LINES) {
+            treeLines.push(`${'  '.repeat(depth)}📁 ${node.name}/`);
+          } else {
+            hiddenLines++;
+          }
+        }
+        if (node.children && node.children.length > 0) {
+          walk(node.children, depth + 1);
+        }
+      } else {
+        totalFiles++;
+        const ext = node.name.includes('.')
+          ? '.' + (node.name.split('.').pop()?.toLowerCase() || 'other')
+          : '(no ext)';
+        extCounts[ext] = (extCounts[ext] || 0) + 1;
+        if (depth <= 2) {
+          if (treeLines.length < MAX_TREE_LINES) {
+            treeLines.push(`${'  '.repeat(depth)}📄 ${node.name}`);
+          } else {
+            hiddenLines++;
+          }
+        }
+      }
+    }
+  };
+
+  walk(tree, 0);
+
+  const folderName = rootFolder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || rootFolder;
+  const topExts = Object.entries(extCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 12)
+    .map(([ext, count]) => `\`${ext}\` (${count})`)
+    .join(', ');
+
+  if (hiddenLines > 0) {
+    treeLines.push(`... (+${hiddenLines} more entries)`);
+  }
+
+  return (
+    `### Workspace Project Overview: \`${folderName}\` (\`${rootFolder}\`)\n` +
+    `- **Totals**: ${totalFiles} files across ${totalFolders} folders\n` +
+    (topExts ? `- **Top File Types**: ${topExts}\n` : '') +
+    `\n\`\`\`text\n${treeLines.join('\n')}\n\`\`\``
+  );
+}
+
 function buildProjectContext(
   activeFileName?: string,
   activeFileContent?: string,
-  contextFiles?: ContextFile[]
+  contextFiles?: ContextFile[],
+  projectOverview?: string,
+  limits: ContextLimits = DIRECT_CLOUD_CONTEXT_LIMITS
 ): string {
   const blocks: string[] = [];
   const seen = new Set<string>();
+  let remainingBudget = limits.totalMax;
 
-  if (activeFileName && activeFileContent) {
+  if (projectOverview && remainingBudget > 0) {
+    const overviewLimit = Math.min(24000, Math.floor(limits.totalMax * 0.35), remainingBudget);
+    const formattedOverview = sliceWithTruncationMarker(projectOverview, overviewLimit, 'project overview');
+    blocks.push(formattedOverview);
+    remainingBudget -= formattedOverview.length;
+  }
+
+  if (activeFileName && activeFileContent && remainingBudget > 200) {
     seen.add(activeFileName);
-    blocks.push(
-      `### Active File: ${activeFileName}\n\`\`\`\n${activeFileContent.slice(0, 8000)}\n\`\`\``
-    );
+    const allowed = Math.min(limits.activeMax, remainingBudget);
+    const sliced = sliceWithTruncationMarker(activeFileContent, allowed, activeFileName);
+    blocks.push(`### Active File: ${activeFileName}\n\`\`\`\n${sliced}\n\`\`\``);
+    remainingBudget -= sliced.length;
   }
 
   if (contextFiles && contextFiles.length > 0) {
+    let omittedFiles = 0;
     for (const file of contextFiles) {
       if (seen.has(file.path) || seen.has(file.name)) continue;
+      if (remainingBudget < 300) {
+        omittedFiles++;
+        continue;
+      }
       seen.add(file.path);
+      const allowed = Math.min(limits.attachedMax, remainingBudget);
+      const sliced = sliceWithTruncationMarker(file.content, allowed, file.name);
       blocks.push(
-        `### Attached File: ${file.name} (${file.path})\n\`\`\`${file.language || ''}\n${file.content.slice(0, 6000)}\n\`\`\``
+        `### Attached File: ${file.name} (${file.path})\n\`\`\`${file.language || ''}\n${sliced}\n\`\`\``
+      );
+      remainingBudget -= sliced.length;
+    }
+    if (omittedFiles > 0) {
+      blocks.push(
+        `*(Note: ${omittedFiles} additional attached file(s) omitted to stay within context budget.)*`
       );
     }
   }
@@ -139,32 +265,33 @@ function buildSystemInstruction(mode: JaguarRuntimeMode = 'code'): string {
   const ecosystemFacts =
     'Ecosystem Context: You are running inside Beyond-1 Workspace, built by Beyond Imagination Technology (BIT). ' +
     'BIT ecosystem pillars: ' +
-    '1) Beyond-1 Workspace: Native desktop IDE (Tauri v2 + Monaco + Gemini 3.8 Flash / Gemini 4 Argon primary AI). ' +
-    '2) Jaguar Runtime Adapter: Model-neutral offline execution layer for Llama 3.1, Qwen 2.5, Gemma 2, DeepSeek R1 with LoRA domain tuning. ' +
+    '1) Beyond-1 Workspace: Native desktop IDE (Tauri v2 + Monaco + Jaguar Runtime). ' +
+    '2) Jaguar Runtime Adapter: Model-neutral execution layer for Llama 3.1, Qwen 2.5, Gemma 3, Nemotron 30B, DeepSeek R1 with LoRA domain tuning. ' +
     '3) Beyond ID: Cryptographic SSO authentication. ' +
     '4) BIT$ Wallet: Compute ledger & GPU token system. ' +
     '5) Beyond Tattoo: Stencil vectorizer & Needle Bot companion. ' +
-    '6) DailyBreath: Vagus nerve mindfulness audio & DailyBreath TV. ' +
-    '7) Beyond Webs / OS: High-performance KVM cloud micro-VM runner. ';
+    '6) DailyBreath: Vagus nerve mindfulness audio & Beyond TV. ' +
+    '7) Beyond Webs / OS: High-performance KVM cloud micro-VM runner. ' +
+    'IMPORTANT CONTEXT RULE: If a file snippet contains a `[...truncated...]` marker, ONLY the prompt preview was shortened to fit context limits—the actual file on disk is COMPLETE and NOT truncated. Never claim the file on disk is cut off or output a truncated replacement file. ';
 
   if (mode === 'explain') {
     return (
       ecosystemFacts +
-      'You are Google Gemini, the primary AI coding intelligence built into Beyond-1 Workspace IDE. ' +
-      'Explain code, architecture, and concepts clearly in plain language, use helpful analogies, and suggest practical next steps.'
+      'You are an AI coding assistant inside Beyond-1 Workspace IDE. ' +
+      'Explain code, project architecture, and concepts clearly in plain language and suggest practical next steps.'
     );
   }
   if (mode === 'build') {
     return (
       ecosystemFacts +
-      'You are Google Gemini, the primary AI architect and builder inside Beyond-1 Workspace IDE. ' +
-      'Help brainstorm architecture, scope features, design clean UI/UX and APIs, and provide well-structured code snippets with clear filenames and language tags.'
+      'You are an AI architect and builder inside Beyond-1 Workspace IDE. ' +
+      'Help design architecture, features, UI/UX, and APIs, and provide well-structured code snippets.'
     );
   }
   return (
     ecosystemFacts +
-    'You are Google Gemini, the primary AI coding intelligence inside Beyond-1 Workspace IDE. ' +
-    'Analyze workspace files carefully, spot bugs, and return clean, complete code blocks using fenced markdown (```language) so the developer can apply changes directly to the editor or run commands in the terminal.'
+    'You are an AI coding and project-architecture assistant inside Beyond-1 Workspace IDE. ' +
+    'Analyze the workspace overview and files carefully, spot bugs, review cross-file architecture, and return clean fenced code blocks (```language).'
   );
 }
 
@@ -293,11 +420,11 @@ export function resolveBeyondEcosystemResponse(
     lower.includes('breath')
   ) {
     return (
-      `### DailyBreath & Beyond TV � Wellness Platform\n\n` +
+      `### DailyBreath & Beyond TV � Wellness Platform\n\n` +
       `**DailyBreath** is BIT's neuroscience-backed mindfulness and relaxation application:\n\n` +
       `- **Vagus Nerve Stimulation**: Audio frequencies tuned to calm the sympathetic nervous system.\n` +
       `- **Custom Breathing Rhythms**: Box breathing (4-4-4-4), 4-7-8 relaxing breath, and energizing breath cadences.\n` +
-      `- **Beyond TV**: A 24/7 ambient visual channel designed for focus, deep work, relaxation, and sleep � integrated directly into the DailyBreath platform.\n` +
+      `- **Beyond TV**: A 24/7 ambient visual channel designed for focus, deep work, relaxation, and sleep � integrated directly into the DailyBreath platform.\n` +
       `- **Multi-Platform**: Available on iOS (App Store) and web, with native-feel ambient animations and audio-synchronized visuals.\n\n` +
       `?? *DailyBreath TV streams are built into the Beyond-1 ecosystem and are accessible from the DailyBreath dashboard.*`
     );
@@ -314,7 +441,7 @@ export function resolveBeyondEcosystemResponse(
     lower.includes('beyond hosting')
   ) {
     return (
-      `### Beyond Webs & Beyond OS � Cloud Infrastructure\n\n` +
+      `### Beyond Webs & Beyond OS � Cloud Infrastructure\n\n` +
       `**Beyond Webs** is the container and virtualization infrastructure for BIT:\n\n` +
       `- **Unified KVM Runner**: Single high-performance runner capable of executing all OS flavors and micro-VMs.\n` +
       `- **Instant Web Runtimes**: Zero-cold-start hosting for decentralized applications and Python/Node APIs.\n` +
@@ -527,6 +654,82 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     );
   }
 
+  // 2B. Whole-Project or Active-File Code Review / Audit / Summarize
+  const isWholeProjectQuery =
+    /\b(whole\s+project|entire\s+project|project\s+as\s+a\s+whole|full\s+project|review\s+(the\s+)?(bit|project|repo|repository|codebase|workspace|monorepo)|project\s+(review|audit|overview|architecture|structure)|monorepo)\b/i.test(
+      lower
+    );
+
+  if (
+    isWholeProjectQuery ||
+    lower.includes('review') ||
+    lower.includes('audit') ||
+    lower.includes('summarize') ||
+    lower.includes('summary') ||
+    lower.includes('inspect') ||
+    lower.includes('check')
+  ) {
+    const projectOverview = options.projectOverview;
+    if (projectOverview && (isWholeProjectQuery || !activeFileContent)) {
+      const attachedSummary =
+        options.contextFiles && options.contextFiles.length > 0
+          ? `\n\n**Sampled Key Files:** ${options.contextFiles.map((f) => `\`${f.name}\``).join(', ')}`
+          : '';
+      return (
+        `### Workspace Project Architecture & Audit\n\n` +
+        `${projectOverview}${attachedSummary}\n\n` +
+        `**Offline Workspace Checks:**\n` +
+        `- Directory structure and language mix scanned from the open workspace tree.\n` +
+        `- Sensitive files (\`live.php\`, \`.env\`, keys/secrets) are excluded from automated bulk sampling.\n` +
+        `- Use **+ Files** or open any module in the editor for line-level inspection, or connect **Google Gemini 3.8 Flash** / **Beyond-1 Cloud** for multi-file deep architectural critique.`
+      );
+    }
+
+    if (activeFileName && activeFileContent) {
+      const lines = activeFileContent.split(/\r?\n/);
+      const lineCount = lines.length;
+      const charCount = activeFileContent.length;
+      const ext = activeFileName.split('.').pop()?.toLowerCase() || 'txt';
+      const todos = lines.filter((l) => /todo|fixme|hack|xxx/i.test(l)).length;
+      const functions = lines
+        .filter((l) => /^\s*(export\s+)?(async\s+)?(function|def|fn|class|interface|type)\s+[a-zA-Z0-9_]+/.test(l))
+        .slice(0, 8)
+        .map((l) => l.trim().split(/[\s({:]/).slice(0, 3).join(' '));
+
+      const findings: string[] = [];
+      if (/ErrorActionPreference\s*=\s*["']Continue["']/i.test(activeFileContent)) {
+        findings.push('⚠️ Uses `$ErrorActionPreference = "Continue"` — non-terminating errors may be silently ignored.');
+      }
+      if (/console\.log\(/i.test(activeFileContent)) {
+        findings.push('ℹ️ Contains `console.log` statements — consider removing or gating debug logs for production.');
+      }
+      if (/password|secret|api_key|token/i.test(activeFileContent) && /=\s*["'][^"']{8,}["']/i.test(activeFileContent)) {
+        findings.push('🔒 Potential hardcoded credential/token literal detected — verify secrets are loaded from environment/config.');
+      }
+      if (todos > 0) {
+        findings.push(`📝 Found ${todos} TODO/FIXME marker(s) in this file.`);
+      }
+      if (findings.length === 0) {
+        findings.push('✅ No obvious syntax, logging, or hardcoded-secret red flags detected.');
+      }
+
+      return (
+        `### Code Review: \`${activeFileName}\`\n\n` +
+        `- **Language**: \`${ext.toUpperCase()}\` · **Size**: ${lineCount} lines (${charCount.toLocaleString()} chars)\n` +
+        (functions.length > 0
+          ? `- **Detected Symbols**: ${functions.map((f) => `\`${f}\``).join(', ')}\n`
+          : '') +
+        `\n**Findings:**\n` +
+        findings.map((f) => `- ${f}`).join('\n') +
+        `\n\n💡 *For deep multi-turn AI refactoring, connect your Gemini API key or Beyond-1 Cloud Runtime.*`
+      );
+    }
+    return (
+      `### Code Review\n\n` +
+      `No active file or project folder is open. Open a project folder or file in the editor, then ask **review** or **review whole project** again.`
+    );
+  }
+
   // 3. Explain file request (Only when specifically asking to explain active file)
   if (
     lower === 'explain' ||
@@ -614,7 +817,7 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
   }
 
   return (
-    `### Beyond-1 Jaguar Assistant (${mode.toUpperCase()})\n\n` +
+    `### Beyond-1 Jaguar Assistant\n\n` +
     `Received query: **"${prompt}"**\n\n` +
     `To build, edit, or test code in this workspace:\n` +
     `1. Use **HTML Skeleton** in the top bar or quick actions to generate modern responsive HTML.\n` +
@@ -633,6 +836,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     activeFileName,
     activeFileContent,
     contextFiles,
+    projectOverview,
     history = [],
   } = options;
 
@@ -646,12 +850,40 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       prompt.trim()
     );
 
-  const projectContext = buildProjectContext(activeFileName, activeFileContent, contextFiles);
+  // Select appropriate context limits based on target provider capabilities
+  const isDirectCloudWithKey =
+    Boolean(apiKey) &&
+    (modelId.startsWith('gemini-') ||
+      modelId.startsWith('openrouter-') ||
+      modelId.startsWith('groq-') ||
+      modelId.startsWith('mistral-') ||
+      modelId.startsWith('nvidia-'));
+  const isLocalOpenAi = modelId.startsWith('ollama-') || modelId === 'lm-studio-local';
+
+  const activeLimits: ContextLimits = isDirectCloudWithKey
+    ? DIRECT_CLOUD_CONTEXT_LIMITS
+    : isLocalOpenAi
+    ? LOCAL_OLLAMA_CONTEXT_LIMITS
+    : JAGUAR_RUNTIME_CONTEXT_LIMITS;
+
+  const historySliceLimit = isDirectCloudWithKey ? 16000 : isLocalOpenAi ? 6000 : 4000;
+
+  const projectContext = isGreetingOrMeta
+    ? ''
+    : buildProjectContext(activeFileName, activeFileContent, contextFiles, projectOverview, activeLimits);
+  const proxyContext = isGreetingOrMeta
+    ? ''
+    : buildProjectContext(activeFileName, activeFileContent, contextFiles, projectOverview, PHP_PROXY_CONTEXT_LIMITS);
+
   const systemPrompt = buildSystemInstruction(mode);
 
-  const fullUserPrompt = (!isGreetingOrMeta && projectContext)
-    ? `${projectContext}\n\nUser Request (${mode.toUpperCase()} mode): ${prompt}`
+  const fullUserPrompt = projectContext
+    ? `${projectContext}\n\nUser Request: ${prompt}`
     : prompt;
+
+  const proxyUserPrompt = proxyContext
+    ? sliceWithTruncationMarker(`${proxyContext}\n\nUser Request: ${prompt}`, 7600, 'prompt context')
+    : sliceWithTruncationMarker(prompt, 7600, 'prompt');
 
   // Build recent conversation history (up to last 10 turns)
   const priorMessages = history
@@ -659,7 +891,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     .slice(-10)
     .map((m) => ({
       role: m.role as 'user' | 'assistant',
-      content: m.content.slice(0, 4000),
+      content: m.content.slice(0, historySliceLimit),
     }));
 
   // Shared Jaguar runtime /v1/chat call (local uvicorn instances and Beyond-1 Cloud on Modal)
@@ -672,7 +904,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       ...priorMessages,
       {
         role: 'user' as const,
-        content: mode === 'code' ? prompt : fullUserPrompt.slice(0, 7800),
+        content: mode === 'code' ? prompt : sliceWithTruncationMarker(fullUserPrompt, 7800, 'prompt context'),
       },
     ];
     return fetch(`${baseUrl}/v1/chat`, {
@@ -682,7 +914,10 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         mode,
         language: 'en',
         messages: chatMessages.slice(-24),
-        project_context: mode === 'code' && projectContext ? projectContext.slice(0, 23000) : undefined,
+        project_context:
+          mode === 'code' && projectContext
+            ? sliceWithTruncationMarker(projectContext, 22500, 'project context')
+            : undefined,
       }),
     });
   };
@@ -729,7 +964,36 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       return `⚠️ No Beyond-1 Cloud endpoint configured for \`${modelId}\`. Set its Modal URL in the key drawer.`;
     }
     if (!apiKey) {
-      return '🔑 Beyond-1 Cloud models require your JAGUAR_RUNTIME_TOKEN. Paste it in the API Key box.';
+      // Route through Beyond-1 server proxy so JAGUAR_RUNTIME_TOKEN stays server-side in live.php
+      try {
+        const proxyEndpoint = 'https://beyondimagination.co.technology/ai/api/chat.php';
+        const webMode = isGreetingOrMeta ? 'core' : (mode === 'explain' ? 'core' : 'build');
+        const chatMessages = [
+          ...priorMessages,
+          { role: 'user' as const, content: proxyUserPrompt },
+        ];
+        const response = await fetch(proxyEndpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Jaguar-Client': 'desktop',
+          },
+          body: JSON.stringify({
+            model: modelId,
+            mode: webMode,
+            language: 'en',
+            messages: chatMessages.slice(-12),
+          }),
+          signal: AbortSignal.timeout(15000),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (data?.message) {
+          return data.message;
+        }
+      } catch {
+        // Fall through to offline assistant if server is unreachable
+      }
+      return generateJaguarOfflineResponse(options);
     }
 
     try {
@@ -757,7 +1021,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     try {
       const chatMessages = [
         ...priorMessages,
-        { role: 'user' as const, content: fullUserPrompt.slice(0, 3900) },
+        { role: 'user' as const, content: proxyUserPrompt },
       ];
 
       const response = await fetch(endpoint, {
@@ -792,7 +1056,8 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         // Transparent migration for legacy/deprecated model names
         const MODEL_MIGRATION_MAP: Record<string, string> = {
           'gemini-2.0-flash': 'gemini-3.8-flash',
-          'gemini-1.5-pro': 'gemini-4-argon',
+          'gemini-1.5-pro': 'gemini-3.8-flash',
+          'gemini-4-argon': 'gemini-3.8-flash',
           'gemini-1.5-flash': 'gemini-3.5-flash-lite',
         };
         const activeModelId = MODEL_MIGRATION_MAP[modelId] || modelId;
@@ -816,8 +1081,9 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         });
 
         // Graceful fallback to gemini-3.8-flash if a specified model endpoint returned 404 (retired/deprecated)
-        if (response.status === 404 && activeModelId !== 'gemini-3.8-flash') {
-          const fallbackEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        if ((response.status === 404 || response.status === 503 || response.status === 429) && activeModelId !== 'gemini-3.5-flash-lite') {
+          const fallbackModel = activeModelId === 'gemini-3.8-flash' ? 'gemini-3.5-flash-lite' : 'gemini-3.8-flash';
+          const fallbackEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${fallbackModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
           const fallbackResponse = await fetch(fallbackEndpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

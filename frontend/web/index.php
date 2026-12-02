@@ -1256,6 +1256,47 @@ body.home-page > .top.site-header {
   display: none !important;
 }
 </style>
+
+<style>
+/* Edition materials for the five pillar planets. */
+html[data-theme="forest"] .home-page {
+  --planet-surface: radial-gradient(ellipse at 28% 16%, #809b754a, transparent 48%), linear-gradient(145deg, #25473b, #0b241d 65%, #071b15);
+  --planet-trim: #c4a96b; --planet-reflection: #d3e6cb;
+}
+html[data-theme="winter"] .home-page {
+  --planet-surface: radial-gradient(ellipse at 26% 14%, #ecfcff80, transparent 52%), linear-gradient(145deg, #406d87, #173b59 60%, #122a43);
+  --planet-trim: #a9edff; --planet-reflection: #e8fcff;
+}
+html[data-theme="ocean"] .home-page {
+  --planet-surface: repeating-linear-gradient(0deg, transparent 0 18px, #46dbd90b 19px 20px), repeating-linear-gradient(90deg, transparent 0 18px, #46dbd90b 19px 20px), linear-gradient(145deg, #154d55, #072932 65%, #041b24);
+  --planet-trim: #42d9d0; --planet-reflection: #9af5ef;
+}
+html[data-theme="sunset"] .home-page {
+  --planet-surface: linear-gradient(135deg, #df9b792e, transparent 40%, #dc70ad1a 70%), radial-gradient(ellipse at 30% 20%, #693f60, #301a36 65%, #211025);
+  --planet-trim: #df9b87; --planet-reflection: #ffd0bc;
+}
+html[data-theme="dark"] .home-page {
+  --planet-surface: linear-gradient(150deg, #b6a5ef30, transparent 30%, #00000080 48%, #7767b522 53%, transparent 75%), radial-gradient(circle at 35% 20%, #323047, #11101b 65%, #07080f);
+  --planet-trim: #a584ff; --planet-reflection: #dbcfff;
+}
+html[data-theme="sentinel"] .home-page {
+  --planet-surface: repeating-linear-gradient(135deg, #ffffff04 0 1px, transparent 1px 5px), linear-gradient(145deg, #3e3036, #17191f 50%, #101116);
+  --planet-trim: #cf4056; --planet-reflection: #e4b5bb;
+}
+html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [data-theme="sunset"], [data-theme="dark"], [data-theme="sentinel"]) .home-page .orbit .planet {
+  background: var(--planet-surface) !important;
+  border: 1px solid var(--pillar-accent) !important;
+  box-shadow: inset 0 2px 2px color-mix(in srgb, var(--planet-reflection) 32%, transparent),
+    inset 0 -8px 18px #00000040, inset 0 0 0 4px color-mix(in srgb, var(--planet-trim) 18%, transparent),
+    0 10px 22px -8px #000000a0 !important;
+}
+html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [data-theme="sunset"], [data-theme="dark"], [data-theme="sentinel"]) .home-page .orbit .planet:is(:hover, :focus-visible, :active) {
+  box-shadow: inset 0 2px 3px color-mix(in srgb, var(--planet-reflection) 52%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--planet-trim) 32%, transparent),
+    0 12px 26px -8px #000000b0,
+    0 0 22px color-mix(in srgb, var(--pillar-accent) 48%, transparent) !important;
+}
+</style>
 </head>
 <body class="home-page">
 <div id="theme-animated-bg" class="theme-animated-bg" aria-hidden="true"></div>
@@ -2143,6 +2184,8 @@ html[data-theme="forest"] .home-page .theme-animated-bg {
   background: transparent !important;
   color: #a6adc2 !important;
 }
+.site-footer-band .footer p { font-size: 14px; line-height: 1.6; margin: 12px 0; }
+.site-footer-band .footer a { overflow-wrap: anywhere; }
 .site-footer-band .footer h4 { color: #fff !important; }
 .site-footer-band .footer .brand { color: #fff !important; }
 .site-footer-band .footer a { color: #cbd2e6 !important; transition: color .18s ease; }
@@ -2220,11 +2263,11 @@ html[data-theme="light"] .orbit-copy span {
 </main>
 <footer class="site-footer-band">
 <div class="footer wrap">
-    <div><a class="brand" href="./">BEYOND <span>IMAGINATION</span></a><p>Technology for the connected imagination ecosystem.</p><p class="copyright">© 2026 Beyond Imagination Technology.</p></div>
+    <div><a class="brand" href="./">BEYOND <span>IMAGINATION</span></a><p>Technology for the connected imagination ecosystem.</p><p class="copyright">© <?= date('Y') ?> Beyond Imagination Technology.</p></div>
     <div><h4>DISCOVER</h4><a href="beyond-apps/">Beyond Apps</a><a href="release-notes.php">What’s New</a><a href="beyond-id/dashboard/wallet.php">Wallet</a><a href="academy/">Learn</a><a href="beyond-tv/">Beyond TV</a><a href="https://os.beyondimagination.co.technology/">BIT OS</a></div>
     <div><h4>COMPANY</h4><a href="about.php">About</a><a href="investors.php">Investors</a><a href="blog.php">Blog</a><a href="contact.php">Contact</a></div>
-    <div><h4>SUPPORT</h4><a href="help-center.php">Help Center</a><a href="legal/privacy.php">Privacy Policy</a><a href="legal/terms.php">Terms of Service</a></div>
-    <div><h4>FOLLOW US</h4><a href="https://x.com/beyondimaginationtech" target="_blank" rel="noopener noreferrer">X @beyondimaginationtech</a><a href="https://github.com/BeyondImaginationTechnology" target="_blank" rel="noopener noreferrer">GitHub Beyond Imagination Technology</a><a href="https://www.instagram.com/beyondimaginationtech/" target="_blank" rel="noopener noreferrer">Instagram @beyondimaginationtech</a><a href="https://www.snapchat.com/add/beyondapp" target="_blank" rel="noopener noreferrer">Snapchat @beyondapp</a><a href="https://www.youtube.com/@beyondimaginationtech" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:9px;margin:9px 0"><img src="/assets/img/beyond-imagination-youtube-profile.webp" alt="Beyond Imagination YouTube profile" width="30" height="30" loading="lazy" decoding="async" style="border-radius:50%;border:1px solid rgba(255,255,255,.24);box-shadow:0 5px 14px rgba(72,82,255,.22)"><span>YouTube @beyondimaginationtech</span></a></div>
+    <div><h4>SUPPORT</h4><a href="help-center.php">Help Center</a><a href="/beyond-id/auth/privacy.php">Privacy Policy</a><a href="/beyond-id/auth/terms.php">Terms of Service</a></div>
+    <div><h4>FOLLOW US</h4><a href="https://x.com/beyondimaginationtech" target="_blank" rel="noopener noreferrer">X @beyondimaginationtech</a><a href="https://github.com/BeyondImaginationTechnology" target="_blank" rel="noopener noreferrer">GitHub Beyond Imagination Technology</a><a href="https://www.instagram.com/beyondimaginationtech/" target="_blank" rel="noopener noreferrer">Instagram @beyondimaginationtech</a><a href="https://www.snapchat.com/add/beyondapp" target="_blank" rel="noopener noreferrer">Snapchat @beyondapp</a><a href="https://www.youtube.com/@beyondimaginationtech" target="_blank" rel="noopener noreferrer">YouTube @beyondimaginationtech</a></div>
 </div>
 </footer>
 <script>

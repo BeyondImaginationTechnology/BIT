@@ -486,7 +486,7 @@ export const App: React.FC = () => {
   }, [tabs, fileTree]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#0b0f19] text-[#e2e8f0] overflow-hidden font-sans select-none">
+    <div className="h-screen w-screen flex flex-col bg-[#07060e] text-[#e2e8f0] overflow-hidden font-sans select-none">
       {/* Top Bar */}
       <TopBar
         currentFolder={currentFolder}
@@ -538,6 +538,8 @@ export const App: React.FC = () => {
         </div>
 
         <AISidebar
+          currentFolder={currentFolder}
+          fileTree={fileTree}
           activeFileName={activeTab?.isOverview ? undefined : activeTab?.name}
           activeFileContent={activeTab?.isOverview ? undefined : activeTab?.content}
           availableFiles={availableFiles}
