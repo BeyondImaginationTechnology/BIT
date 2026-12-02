@@ -2,6 +2,20 @@
   'use strict';
 
   const API_URL = 'api/voice.php';
+  const PHONE_SUBDOMAIN = location.hostname.toLowerCase() === 'phone.beyondimagination.co.technology';
+
+  function messagesHref(params = {}) {
+    const base = PHONE_SUBDOMAIN
+      ? 'https://beyondimagination.co.technology/beyond-messages/'
+      : '/beyond-messages/';
+    const url = new URL(base, location.href);
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && String(value) !== '') {
+        url.searchParams.set(key, String(value));
+      }
+    });
+    return PHONE_SUBDOMAIN ? url.href : `${url.pathname}${url.search}`;
+  }
 
   let state = {
     numbers: [],
@@ -398,7 +412,7 @@
 
   function syncSmsModeLinks() {
     const line = document.getElementById('outboundLineSelect')?.value || '';
-    const href = line ? `/beyond-messages/?line=${encodeURIComponent(line)}` : '/beyond-messages/';
+    const href = messagesHref(line ? {line} : {});
     document.querySelectorAll('[data-sms-mode-link]').forEach((link) => {
       link.href = href;
     });
@@ -467,7 +481,7 @@
         </div>
         <div class="number-actions">
           ${!isPendingPort && !isSystemManaged && !n.is_primary ? `<button type="button" class="btn btn-outline btn-sm" data-set-primary="${n.id}">Set Primary</button>` : ''}
-          ${!isPendingPort ? `<a class="btn btn-secondary btn-sm" href="/beyond-messages/?line=${encodeURIComponent(n.e164_number)}">💬 Text/SMS</a>` : ''}
+          ${!isPendingPort ? `<a class="btn btn-secondary btn-sm" href="${messagesHref({line: n.e164_number})}">💬 Text/SMS</a>` : ''}
           ${!isSystemManaged && state.numbers.length > 1 ? `<button type="button" class="btn btn-outline btn-sm" data-release-number="${n.id}">Release</button>` : ''}
         </div>
       </article>
@@ -561,7 +575,7 @@
                 <td>${formatDuration(c.duration_seconds)}</td>
                 <td>
                   <button type="button" class="btn btn-outline btn-sm" data-redial="${escapeHtml(peerNumber)}">📞 Call</button>
-                  <a class="btn btn-secondary btn-sm" href="/beyond-messages/?to=${encodeURIComponent(peerNumber)}">💬 SMS</a>
+                  <a class="btn btn-secondary btn-sm" href="${messagesHref({to: peerNumber})}">💬 SMS</a>
                 </td>
               </tr>
             `;

@@ -6,6 +6,11 @@ require_once __DIR__ . '/../includes/ecosystem.php';
 beyond_nav_bootstrap('Beyond Phone');
 header('Cache-Control: no-store');
 
+$requestHost = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')) ?? '');
+$isPhoneSubdomain = $requestHost === 'phone.beyondimagination.co.technology';
+$phoneHomeUrl = $isPhoneSubdomain ? '/' : '/beyond-phone/';
+$messagesAppUrl = $isPhoneSubdomain ? 'https://beyondimagination.co.technology/beyond-messages/' : '/beyond-messages/';
+
 $signedIn = !empty($_SESSION['user_id']);
 $userName = trim((string)($_SESSION['name'] ?? ''));
 if ($userName === '') {
@@ -22,7 +27,8 @@ $isAdmin = $signedIn && (
         'support@beyondimagination.co.technology',
     ], true)
 );
-$loginUrl = '/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode('/beyond-phone/');
+$loginPath = '/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode($phoneHomeUrl);
+$loginUrl = $isPhoneSubdomain ? 'https://beyondimagination.co.technology' . $loginPath : $loginPath;
 $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES, 'UTF-8');
 $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES, 'UTF-8');
 ?>
@@ -34,12 +40,12 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta name="theme-color" content="#0b132b">
   <meta name="description" content="Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell Phones, and Repair &amp; Unlock.">
   <title>Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/app.css?v=1.5.0">
-  <link rel="stylesheet" href="/beyond-phone/assets/device.css?v=1">
+  <link rel="stylesheet" href="assets/app.css?v=1.5.1">
+  <link rel="stylesheet" href="assets/device.css?v=2">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>">
   <header class="topbar wrap">
-    <a class="brand" href="/beyond-phone/" aria-label="Beyond Phone Home">
+    <a class="brand" href="<?= htmlspecialchars($phoneHomeUrl, ENT_QUOTES, 'UTF-8') ?>" aria-label="Beyond Phone Home">
       <span class="brand-icon">📞</span>
       <span class="brand-text">
         <strong>BEYOND <b>PHONE</b></strong>
@@ -48,9 +54,9 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </a>
 
     <nav class="primary-nav" aria-label="Beyond Phone Navigation">
-      <div class="phone-mode-switch" role="group" aria-label="Switch between phone and SMS">
-        <a href="#dialer-panel" class="phone-mode-link" aria-current="page">📞 Phone</a>
-        <a href="/beyond-messages/" class="phone-mode-link" data-sms-mode-link title="Open Text &amp; SMS Inbox">💬 SMS</a>
+      <div class="phone-mode-switch" role="group" aria-label="Switch between the dialer and SMS messages">
+        <a href="#dialer-panel" class="phone-mode-link" aria-current="page">📞 Dialer</a>
+        <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" class="phone-mode-link" data-sms-mode-link title="Open the Messages app">💬 Messages</a>
       </div>
       <a href="#numbers-panel">Numbers</a>
       <a href="#plans-esim-panel">Plans &amp; eSIM</a>
@@ -116,7 +122,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <input type="text" id="dialInput" class="dial-input" placeholder="+1 (604) 258-6909" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
-      <div class="dial-hint" id="dialHint">Dial any 10-digit US/Canada number or open <a href="/beyond-messages/" data-sms-mode-link style="color:#38bdf8">SMS messages</a>.</div>
+      <div class="dial-hint" id="dialHint">Dial any 10-digit US/Canada number or open <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" data-sms-mode-link style="color:#38bdf8">SMS messages</a>.</div>
 
       <!-- Active Call HUD -->
       <div id="activeCallHud" class="active-call-hud hidden">
@@ -159,7 +165,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
 
       <div class="quick-test-lines">
         <span>Quick Actions:</span>
-        <a class="chip-btn" href="/beyond-messages/" data-sms-mode-link style="text-decoration:none">💬 Open SMS</a>
+        <a class="chip-btn" href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" data-sms-mode-link style="text-decoration:none">💬 Open Messages</a>
         <button type="button" class="chip-btn" id="btnVoicemail">📬 Voicemail</button>
         <button type="button" class="chip-btn" data-quick-dial="+18337770504">Support (+1 833-777-0504)</button>
       </div>
@@ -171,7 +177,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
 <div class="device-log-heading"><h3>Conversations</h3><button id="btnRefreshSms" type="button" class="chip-btn">Refresh</button></div>
 <div id="threadsList" aria-label="Conversations"></div>
 <small id="chatLineEyebrow"></small><h3 id="chatPeerTitle">Select a conversation</h3>
-<a id="btnCallPeerInPhone" href="/beyond-phone/" class="chip-btn">Call this number</a>
+<a id="btnCallPeerInPhone" href="<?= htmlspecialchars($phoneHomeUrl, ENT_QUOTES, 'UTF-8') ?>" class="chip-btn">Call this number</a>
 <div id="chatMessagesBox" role="log" aria-label="Message history" aria-live="polite"></div>
 <form id="sendSmsForm"><label for="smsBodyInput">Message</label><textarea id="smsBodyInput" rows="3" class="input-text" placeholder="Write a message"></textarea><button type="submit" class="btn btn-primary">Send SMS</button></form>
 </div>    </section>
@@ -507,8 +513,10 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.4.1"></script>
+  <script src="assets/app.js?v=1.4.2"></script>
+  <?php if (!$isPhoneSubdomain): ?>
   <script src="/beyond-messages/assets/app.js?v=phone-device-1"></script>
-  <script src="/beyond-phone/assets/device.js?v=1.1"></script>
+  <?php endif; ?>
+  <script src="assets/device.js?v=1.2"></script>
 </body>
 </html>
