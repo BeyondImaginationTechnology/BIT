@@ -9,7 +9,10 @@ header('Cache-Control: no-store');
 $requestHost = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')) ?? '');
 $isPhoneSubdomain = $requestHost === 'phone.beyondimagination.co.technology';
 $phoneHomeUrl = $isPhoneSubdomain ? '/' : '/beyond-phone/';
-$messagesAppUrl = $isPhoneSubdomain ? 'https://beyondimagination.co.technology/beyond-messages/' : '/beyond-messages/';
+$messagesAppUrl = $isPhoneSubdomain ? '#sms' : '/beyond-messages/';
+$messagesApiUrl = $isPhoneSubdomain ? '/api/messages.php' : '/beyond-messages/api/messages.php';
+$messagesScriptUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '')
+    . '/beyond-messages/assets/app.js?v=phone-device-3';
 
 $signedIn = !empty($_SESSION['user_id']);
 $userName = trim((string)($_SESSION['name'] ?? ''));
@@ -43,7 +46,9 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <link rel="stylesheet" href="assets/app.css?v=1.5.1">
   <link rel="stylesheet" href="assets/device.css?v=2">
 </head>
-<body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>">
+<body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>"
+  data-prefill-to="<?= $dialPrefill ?>" data-prefill-line="<?= $linePrefill ?>"
+  data-messages-api-url="<?= htmlspecialchars($messagesApiUrl, ENT_QUOTES, 'UTF-8') ?>">
   <header class="topbar wrap">
     <a class="brand" href="<?= htmlspecialchars($phoneHomeUrl, ENT_QUOTES, 'UTF-8') ?>" aria-label="Beyond Phone Home">
       <span class="brand-icon">📞</span>
@@ -513,10 +518,8 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.4.2"></script>
-  <?php if (!$isPhoneSubdomain): ?>
-  <script src="/beyond-messages/assets/app.js?v=phone-device-1"></script>
-  <?php endif; ?>
-  <script src="assets/device.js?v=1.2"></script>
+  <script src="assets/app.js?v=1.4.3"></script>
+  <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
+  <script src="assets/device.js?v=1.3"></script>
 </body>
 </html>

@@ -3,24 +3,9 @@
   const dialer = document.getElementById('device-dialer');
   const recipient = document.getElementById('newRecipientInput');
   const dial = document.getElementById('dialInput');
-  const isPhoneSubdomain = location.hostname.toLowerCase() === 'phone.beyondimagination.co.technology';
-
-  function openMessagesApp(params = new URLSearchParams()) {
-    const url = new URL('https://beyondimagination.co.technology/beyond-messages/');
-    params.forEach((value, key) => url.searchParams.set(key, value));
-    const line = params.get('line') || document.getElementById('outboundLineSelect')?.value;
-    const peer = params.get('to') || recipient?.value.trim() || dial?.value.trim();
-    if (line) url.searchParams.set('line', line);
-    if (peer) url.searchParams.set('to', peer);
-    location.assign(url.href);
-  }
 
   function switchMode(mode, params = new URLSearchParams()) {
     const messaging = mode === 'sms';
-    if (messaging && isPhoneSubdomain) {
-      openMessagesApp(params);
-      return;
-    }
     sms.hidden = !messaging;
     dialer.hidden = messaging;
     document.querySelectorAll('[data-device-mode]').forEach(button => {
@@ -36,12 +21,11 @@
     });
     if (messaging) {
       recipient.value = params.get('to') || recipient.value || dial.value;
-      const line = document.getElementById('activeLineSelect');
-      const selected = params.get('line') || document.getElementById('outboundLineSelect').value;
-      if ([...line.options].some(option => option.value === selected)) {
-        line.value = selected;
-        line.dispatchEvent(new Event('change'));
-      }
+      const selected = params.get('line') || document.getElementById('outboundLineSelect')?.value || '';
+      const prefill = {line: selected, to: recipient.value};
+      if (selected) document.body.dataset.prefillLine = selected;
+      if (recipient.value) document.body.dataset.prefillTo = recipient.value;
+      document.dispatchEvent(new CustomEvent('beyond:messages-prefill', {detail: prefill}));
     } else if (params.has('dial')) {
       dial.value = params.get('dial');
       dial.dispatchEvent(new Event('input', {bubbles: true}));

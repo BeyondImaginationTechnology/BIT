@@ -5,16 +5,16 @@
   const PHONE_SUBDOMAIN = location.hostname.toLowerCase() === 'phone.beyondimagination.co.technology';
 
   function messagesHref(params = {}) {
-    const base = PHONE_SUBDOMAIN
-      ? 'https://beyondimagination.co.technology/beyond-messages/'
-      : '/beyond-messages/';
-    const url = new URL(base, location.href);
+    const url = new URL(PHONE_SUBDOMAIN ? location.pathname : '/beyond-messages/', location.href);
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null && String(value) !== '') {
         url.searchParams.set(key, String(value));
       }
     });
-    return PHONE_SUBDOMAIN ? url.href : `${url.pathname}${url.search}`;
+    if (PHONE_SUBDOMAIN) {
+      url.hash = 'sms';
+    }
+    return PHONE_SUBDOMAIN ? `${url.pathname}${url.search}${url.hash}` : `${url.pathname}${url.search}`;
   }
 
   let state = {

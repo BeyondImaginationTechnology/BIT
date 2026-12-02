@@ -25,7 +25,8 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <title>Beyond Messages — Cloud SMS &amp; Telnyx Gateway Inbox</title>
   <link rel="stylesheet" href="assets/app.css?v=1.3.0">
 </head>
-<body data-prefill-to="<?= $prefillTo ?>" data-prefill-line="<?= $prefillLine ?>">
+<body data-prefill-to="<?= $prefillTo ?>" data-prefill-line="<?= $prefillLine ?>"
+  data-messages-api-url="/beyond-messages/api/messages.php">
   <header class="topbar wrap">
     <a class="brand" href="/beyond-messages/" aria-label="Beyond Messages Home">
       <span class="brand-icon">💬</span>
@@ -131,6 +132,6 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   </main>
 
   <div id="toastNotice" class="toast hidden" role="status"></div>
-  <script src="assets/app.js?v=1.2.0"></script>
+  <script src="assets/app.js?v=1.2.1"></script>
 </body>
 </html>
