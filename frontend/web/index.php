@@ -1530,7 +1530,7 @@ html[data-theme="light"] body.home-page::before {
   pointer-events: none;
   background:
     linear-gradient(90deg, rgba(255, 255, 255, .60), transparent 75%),
-    url("/assets/img/bit-os-core-jaguar.webp") 70% center / cover no-repeat;
+    var(--mobile-wallpaper, url("/assets/img/bit-os-core-signature.webp")) 70% center / cover no-repeat;
 }
 
 html[data-theme="light"] .home-page .theme-animated-bg {
@@ -1546,11 +1546,21 @@ html[data-theme="light"] .home-page .theme-animated-bg {
   z-index: 2;
 }
 
+@media (max-width: 850px) and (orientation: portrait) {
+  html[data-theme="light"] { --mobile-wallpaper: url("/assets/img/bit-os-core-signature-mobile.webp"); }
+  html[data-theme="ocean"] { --mobile-wallpaper: url("/assets/img/bit-os-cyber-signature-mobile.webp"); }
+  html[data-theme="fall"] { --mobile-wallpaper: url("/assets/img/bit-os-academy-signature-mobile.webp"); }
+  html[data-theme="sentinel"] { --mobile-wallpaper: url("/assets/img/bit-os-sentinel-signature-mobile.webp"); }
+  html[data-theme="forest"] { --mobile-wallpaper: url("/assets/img/bit-os-home-signature-mobile.webp"); }
+  html[data-theme="winter"] { --mobile-wallpaper: url("/assets/img/bit-os-touche-signature-mobile.webp"); }
+  html[data-theme="dark"] { --mobile-wallpaper: url("/assets/img/bit-os-gaming-signature-mobile.webp"); }
+  html[data-theme="sunset"] { --mobile-wallpaper: url("/assets/img/bit-os-creator-signature-mobile.webp"); }
+}
 @media (max-width: 850px) {
   html[data-theme="light"] body.home-page::before {
     background:
       linear-gradient(180deg, #fafbfd 16%, rgba(250, 251, 253, .4) 60%),
-      url("/assets/img/bit-os-core-jaguar.webp") right bottom / cover no-repeat;
+      var(--mobile-wallpaper, url("/assets/img/bit-os-core-signature.webp")) right bottom / cover no-repeat;
   }
 }
 
@@ -1588,7 +1598,7 @@ html[data-theme="forest"] body.home-page::before {
       rgb(5 15 11 / calc(.90 - .10 * var(--home-wallpaper-light, 0))),
       rgb(5 15 11 / calc(.60 - .36 * var(--home-wallpaper-light, 0)))
     ),
-    url("/assets/img/bit-os-home-emerald-jaguar.webp") center / cover no-repeat;
+    var(--mobile-wallpaper, url("/assets/img/bit-os-home-signature.webp")) center / cover no-repeat;
 }
 
 .home-page .hero .hero-edition-button,
@@ -1599,7 +1609,7 @@ html[data-theme]:not([data-theme="forest"]) .home-page .hero .hero-home-button {
 }
 
 html[data-theme="fall"] .home-page {
-  --edition-wallpaper: url("/assets/img/bit-os-academy-jaguar.webp");
+  --edition-wallpaper: var(--mobile-wallpaper, url("/assets/img/bit-os-academy-signature.webp"));
   --edition-accent: #ffc674;
   --edition-flux: rgba(245, 163, 76, .25);
   --edition-shell-base: #180f09;
@@ -1607,7 +1617,7 @@ html[data-theme="fall"] .home-page {
 }
 
 html[data-theme="ocean"] .home-page {
-  --edition-wallpaper: url("/assets/img/bit-os-cyber-jaguar-v2.webp");
+  --edition-wallpaper: var(--mobile-wallpaper, url("/assets/img/bit-os-cyber-signature.webp"));
   --edition-accent: #72ead9;
   --edition-flux: rgba(45, 208, 183, .24);
   --edition-shell-base: #081919;
@@ -1616,7 +1626,7 @@ html[data-theme="ocean"] .home-page {
 }
 
 html[data-theme="sunset"] .home-page {
-  --edition-wallpaper: url("/assets/img/bit-os-creator-jaguar-v2.webp");
+  --edition-wallpaper: var(--mobile-wallpaper, url("/assets/img/bit-os-creator-signature.webp"));
   --edition-accent: #ffab9d;
   --edition-flux: rgba(247, 90, 160, .24);
   --edition-shell-base: #1d0d1a;
@@ -1625,7 +1635,7 @@ html[data-theme="sunset"] .home-page {
 }
 
 html[data-theme="dark"] .home-page {
-  --edition-wallpaper: url("/assets/img/bit-os-gaming-jaguar-v2.webp");
+  --edition-wallpaper: var(--mobile-wallpaper, url("/assets/img/bit-os-gaming-signature.webp"));
   --edition-accent: #c4b5ff;
   --edition-flux: rgba(120, 108, 255, .28);
   --edition-shell-base: #110d21;
@@ -1633,7 +1643,7 @@ html[data-theme="dark"] .home-page {
 }
 
 html[data-theme="sentinel"] .home-page {
-  --edition-wallpaper: url("/assets/img/bit-os-sentinel-jaguar-v2.webp");
+  --edition-wallpaper: var(--mobile-wallpaper, url("/assets/img/bit-os-sentinel-signature.webp"));
   --edition-accent: #ff8591;
   --edition-flux: rgba(239, 49, 71, .24);
   --edition-shell-base: #10090b;
@@ -1714,7 +1724,7 @@ html[data-theme="winter"] body.home-page::before {
     radial-gradient(ellipse at 68% 78%, rgba(108, 75, 241, .35), transparent 46%),
     radial-gradient(ellipse at 93% 75%, rgba(74, 224, 155, .20), transparent 38%),
     linear-gradient(90deg, rgba(8, 18, 33, .84), rgba(8, 18, 33, .26)),
-    url("/assets/img/bit-os-touche-frost-jaguar-v2.webp") 70% center / cover no-repeat #081221;
+    var(--mobile-wallpaper, url("/assets/img/bit-os-touche-signature.webp")) 70% center / cover no-repeat #081221;
   background-size: 140% 135%, 140% 135%, 140% 135%, cover, cover;
 }
 
