@@ -13,7 +13,7 @@ $updated = 'August 2, 2026';
 </head>
 <body>
 <main class="page">
-<a class="app-back" href="register.php">Back to registration</a>
+<nav aria-label="Legal navigation"><a class="app-back" href="/">Home</a> <a class="app-back" href="register.php">Registration</a></nav>
 <h1>Terms of Service</h1>
 <p class="muted">Effective <?= $updated ?></p>
 <p>These Terms govern your use of Beyond OS, Beyond ID, Beyond Wallet, and connected Beyond Imagination Technology apps, websites, beta features, marketplaces, communities, and services. By creating an account or using the services, you agree to these Terms and our <a href="privacy.php">Privacy Policy</a>.</p>
@@ -32,6 +32,9 @@ $updated = 'August 2, 2026';
 
 <h2>Payments, subscriptions, refunds, and payouts</h2>
 <p>Paid features, subscriptions, marketplace purchases, task payments, and payouts may be handled by third-party payment providers and may require identity, fraud, tax, or eligibility checks. Prices, billing periods, refund windows, fees, holds, payout timing, and taxes may vary by feature or provider and will be presented where applicable.</p>
+
+<h2>Changes to prices and service access</h2>
+<p>Prices, service availability, features, and access requirements are subject to change without notice, except where notice or consent is required by applicable law or an existing purchase or subscription agreement. Changes do not override rights or commitments that apply to purchases already completed. Where required, we will provide advance notice of changes affecting an active paid subscription.</p>
 
 <h2>Marketplace, creator, and task activity</h2>
 <p>Sellers, creators, studios, tutors, contributors, and task participants are responsible for lawful, accurate, original submissions and for honoring any commitments they make. We may review, reject, remove, withhold payment for, or limit content, listings, orders, or tasks that appear infringing, deceptive, unsafe, incomplete, abusive, or otherwise inconsistent with these Terms.</p>
@@ -56,7 +59,8 @@ $updated = 'August 2, 2026';
 <p>The services are provided "as is" and "as available" to the fullest extent permitted by law. We disclaim implied warranties of merchantability, fitness for a particular purpose, and non-infringement. To the fullest extent permitted by law, Beyond Imagination Technology will not be liable for indirect, incidental, special, consequential, punitive, or lost-profit damages.</p>
 
 <h2>Changes and contact</h2>
-<p>We may update these Terms as the ecosystem evolves. Questions about these Terms may be sent through the official support contact published by Beyond Imagination Technology.</p>
+<p>We may update these Terms as the ecosystem evolves. Questions about these Terms may be sent through our <a href="/contact.php">Contact page</a>.</p>
+<nav aria-label="Related legal pages"><a href="privacy.php">Privacy Policy</a> · <a href="/contact.php">Contact</a> · <a href="/">Home</a></nav>
 </main>
 <script src="/assets/js/visitor-analytics.js" defer></script>
 </body>

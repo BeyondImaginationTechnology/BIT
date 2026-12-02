@@ -74,15 +74,28 @@ function telecom_reply(int $status, array $body): never
     exit;
 }
 
+function telecom_line_caller_name(array $line, bool $isAdmin, string $userName = ''): string
+{
+    $lineType = strtolower(trim((string)($line['line_type'] ?? '')));
+    if (in_array($lineType, ['personal', 'direct'], true)) {
+        if ($isAdmin) {
+            return "Gr\u{00E9}goire Rosier";
+        }
+        $clean = trim($userName);
+        return $clean !== '' ? $clean : 'Beyond Phone';
+    }
+    return 'Beyond Phone';
+}
+
 function telecom_area_codes(): array
 {
     return [
         ['code' => '833', 'region' => 'Customer Service Toll-Free · US & Canada (Active)', 'country' => 'US'],
         ['code' => '604', 'region' => 'Vancouver Gateway · CAN/US West (Active)', 'country' => 'CA'],
-        ['code' => '236', 'region' => 'British Columbia Direct · CAN/US West (Active)', 'country' => 'CA'],
-        ['code' => '613', 'region' => 'Ottawa / CAN/US East (+1 613-304-7810 Pending Port)', 'country' => 'CA'],
-        ['code' => '778', 'region' => 'Metro Vancouver & BC · CAN West, CA', 'country' => 'CA'],
+        ['code' => '613', 'region' => 'Ottawa / CAN/US East (+1 613-304-7810 Active)', 'country' => 'CA'],
         ['code' => '250', 'region' => 'Victoria & BC Interior · CAN West, CA', 'country' => 'CA'],
+        ['code' => '236', 'region' => 'British Columbia · CAN/US West', 'country' => 'CA'],
+        ['code' => '778', 'region' => 'Metro Vancouver & BC · CAN West, CA', 'country' => 'CA'],
         ['code' => '416', 'region' => 'Toronto Metro / Canada East, ON, CA', 'country' => 'CA'],
         ['code' => '514', 'region' => 'Montreal / Canada East, QC, CA', 'country' => 'CA'],
         ['code' => '403', 'region' => 'Calgary / CAN West, AB, CA', 'country' => 'CA'],
@@ -367,20 +380,11 @@ function telecom_seed_system_lines(PDO $pdo): void
         ],
         [
             'user_id' => 0,
-            'e164' => '+12364820613',
-            'formatted' => '+1 (236) 482-0613',
-            'area_code' => '236',
-            'extension' => '0613',
-            'label' => 'Personal Main Line (BC Direct)',
-            'line_type' => 'system',
-        ],
-        [
-            'user_id' => 0,
             'e164' => '+16133047810',
             'formatted' => '+1 (613) 304-7810',
             'area_code' => '613',
             'extension' => '7810',
-            'label' => 'CAN/US East Gateway (Pending Port)',
+            'label' => 'CAN/US East Gateway',
             'line_type' => 'system',
         ],
     ];
@@ -665,7 +669,7 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
 
     foreach ($rows as $row) {
         $e164 = (string)$row['e164_number'];
-        if (preg_match('/^\+1\d{3}555\d{4}$/', $e164)) {
+        if ($e164 === BEYOND_PERSONAL_MAIN_E164 || preg_match('/^\+1\d{3}555\d{4}$/', $e164)) {
             continue;
         }
         $seenE164[$e164] = true;
@@ -673,6 +677,7 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
     }
 
     $isAdmin = telecom_is_admin();
+    $userName = trim((string)($_SESSION['name'] ?? ''));
     $carrierGateways = [
         [
             'id' => 900001,
@@ -698,29 +703,15 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
         ],
     ];
 
-    if ($isAdmin) {
-        $carrierGateways[] = [
-            'id' => 900003,
-            'e164_number' => BEYOND_PERSONAL_MAIN_E164,
-            'formatted_number' => BEYOND_PERSONAL_MAIN_DISPLAY,
-            'area_code' => '236',
-            'extension' => '0613',
-            'label' => 'Personal Main Line (BC Direct)',
-            'line_type' => 'direct',
-            'port_status' => 'active',
-            'is_primary' => false,
-        ];
-    }
-
     $carrierGateways[] = [
         'id' => 900004,
         'e164_number' => BEYOND_CAN_EAST_PENDING_E164,
         'formatted_number' => BEYOND_CAN_EAST_PENDING_DISPLAY,
         'area_code' => '613',
         'extension' => '7810',
-        'label' => 'CAN/US East Gateway (Pending Port)',
-        'line_type' => 'pending_port',
-        'port_status' => 'pending_port',
+        'label' => 'CAN/US East Gateway',
+        'line_type' => 'carrier',
+        'port_status' => 'active',
         'is_primary' => false,
     ];
 
@@ -738,6 +729,7 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
             'extension' => $gw['extension'],
             'label' => $gw['label'],
             'line_type' => $gw['line_type'],
+            'caller_name' => telecom_line_caller_name($gw, $isAdmin, $userName),
             'port_status' => $gw['port_status'],
             'is_primary' => $gw['is_primary'],
             'ivr_greeting' => 'Welcome to Beyond Phone on ' . $gw['formatted_number'] . '.',
@@ -762,7 +754,8 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
             'extension' => $ext,
             'label' => (string)$row['label'],
             'line_type' => (string)$row['line_type'],
-            'port_status' => ($e164 === BEYOND_CAN_EAST_PENDING_E164) ? 'pending_port' : 'active',
+            'caller_name' => telecom_line_caller_name($row, $isAdmin, $userName),
+            'port_status' => 'active',
             'is_primary' => (int)$row['is_primary'] === 1,
             'ivr_greeting' => (string)$row['ivr_greeting'],
             'forward_mode' => (string)$row['forward_mode'],

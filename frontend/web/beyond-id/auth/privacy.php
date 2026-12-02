@@ -12,7 +12,7 @@ $updated = 'September 16, 2026';
 </head>
 <body>
 <main class="page">
-<a class="app-back" href="register.php">Back to registration</a>
+<nav aria-label="Legal navigation"><a class="app-back" href="/">Home</a> <a class="app-back" href="register.php">Registration</a></nav>
 <h1>Privacy Policy</h1>
 <p class="muted">Effective <?= $updated ?></p>
 <p>This Privacy Policy explains how Beyond Imagination Technology collects, uses, shares, protects, and lets you manage information connected to Beyond OS, Beyond ID, Beyond Wallet, and connected apps.</p>
@@ -58,7 +58,8 @@ $updated = 'September 16, 2026';
 <p>The services may be operated from the United States and used in other regions. We may update this Privacy Policy as the ecosystem evolves and will take reasonable steps to provide notice when changes are material.</p>
 
 <h2>Contact</h2>
-<p>Privacy questions and requests may be sent through the official support contact published by Beyond Imagination Technology.</p>
+<p>Privacy questions and requests may be sent through our <a href="/contact.php">Contact page</a>.</p>
+<nav aria-label="Related legal pages"><a href="terms.php">Terms of Service</a> · <a href="/contact.php">Contact</a> · <a href="/">Home</a></nav>
 </main>
 <script src="/assets/js/visitor-analytics.js" defer></script>
 </body>

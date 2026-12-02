@@ -87,6 +87,29 @@ function jaguar_private_runtime_endpoint(): array
     ];
 }
 
+function jaguar_cloud_model_endpoint(string $requestedModel = ''): array
+{
+    $model = strtolower(trim($requestedModel));
+    $modalEndpoints = [
+        'jaguar-modal-gemma-12b' => jaguar_provider_config('modal-gemma', 'url')
+            ?: 'https://beyondimaginationtechnology--llama-jaguar-v0-2-gemma.modal.run',
+        'jaguar-modal-nemotron-30b' => jaguar_provider_config('modal-nemotron', 'url')
+            ?: 'https://beyondimaginationtechnology--llama-jaguar-v0-2-nemotron.modal.run',
+        'jaguar-modal-llama-70b' => jaguar_provider_config('modal-llama70b', 'url')
+            ?: 'https://beyondimaginationtechnology--llama-jaguar-v0-2-llama70b.modal.run',
+    ];
+    if (isset($modalEndpoints[$model])) {
+        $token = jaguar_provider_config('beyond-cloud', 'token')
+            ?: jaguar_provider_config('private-runtime', 'token', 'runtime_token');
+        return [
+            'url' => $modalEndpoints[$model],
+            'token' => $token,
+            'provider' => 'private-runtime',
+        ];
+    }
+    return jaguar_private_runtime_endpoint();
+}
+
 /** Provides synthesized contextual answers when external private runtime is unreachable or unconfigured. */
 function jaguar_synthesize_answer(string $prompt, string $mode, string $language): array
 {

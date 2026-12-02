@@ -21,7 +21,7 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#06141f">
-  <meta name="description" content="Beyond Messages — Multi-Line Cloud SMS Inbox, Telnyx Single-Gateway Keyword & Session Router (+1-236-482-0613).">
+  <meta name="description" content="Beyond Messages — Multi-Line Cloud SMS Inbox, Telnyx Single-Gateway Keyword & Session Router (+1-604-258-6909).">
   <title>Beyond Messages — Cloud SMS &amp; Telnyx Gateway Inbox</title>
   <link rel="stylesheet" href="assets/app.css?v=1.3.0">
 </head>
@@ -44,7 +44,7 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </nav>
 
     <div class="user-controls">
-      <span class="gateway-pill">Telnyx SMS Gateway: +1-236-482-0613</span>
+      <span class="gateway-pill">Telnyx SMS Gateway: +1-604-258-6909</span>
       <?php if ($signedIn): ?>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
       <?php else: ?>
@@ -94,7 +94,7 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <div id="chatMessagesBox" class="chat-messages"></div>
 
         <form id="sendSmsForm" class="chat-composer">
-          <input type="text" id="smsBodyInput" class="input-text" placeholder="Type an SMS message (routes via Internal Mesh or Telnyx +1-236-482-0613)..." autocomplete="off">
+          <input type="text" id="smsBodyInput" class="input-text" placeholder="Type an SMS message (routes via Internal Mesh or Telnyx +1-604-258-6909)..." autocomplete="off">
           <button type="submit" class="btn btn-primary">Send SMS ➤</button>
         </form>
       </section>
@@ -104,14 +104,14 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     <section id="gateway-sms-simulator" class="card simulator-section">
       <div class="card-header">
         <div>
-          <span class="eyebrow">SINGLE-NUMBER TELNYX SMS GATEWAY (+1-236-482-0613)</span>
+          <span class="eyebrow">SINGLE-NUMBER TELNYX SMS GATEWAY (+1-604-258-6909)</span>
           <h2>Test Incoming SMS Keyword &amp; Sticky Session Routing</h2>
         </div>
         <span class="gateway-tag">Webhook: /beyond-messages/api/webhook-sms.php</span>
       </div>
 
       <p class="sim-desc">
-        When an outside mobile phone texts your single Telnyx number <strong>+1 (236) 482-0613</strong>, Beyond Messages routes it to the right user's inbox using either a <strong>4-digit extension keyword</strong> (e.g. <code>@7810 Hello</code>) or <strong>Active Sticky Session matching</strong> (no code needed once a conversation is active).
+        When an outside mobile phone texts your single Telnyx number <strong>+1 (604) 258-6909</strong>, Beyond Messages routes it to the right user's inbox using either a <strong>4-digit extension keyword</strong> (e.g. <code>@7810 Hello</code>) or <strong>Active Sticky Session matching</strong> (no code needed once a conversation is active).
       </p>
 
       <form id="simulateSmsForm" class="sim-grid">
@@ -120,7 +120,7 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
           <input type="text" id="simSmsSender" class="input-text" value="+1 (416) 555-8290">
         </div>
         <div>
-          <label for="simSmsBody">Incoming SMS Body to +1-236-482-0613</label>
+          <label for="simSmsBody">Incoming SMS Body to +1-604-258-6909</label>
           <input type="text" id="simSmsBody" class="input-text" value="@7810 Hey! Testing incoming Telnyx Gateway SMS routing.">
         </div>
         <div class="sim-btn-col">

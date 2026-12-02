@@ -163,14 +163,14 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
   };
 
   return (
-    <div className="h-52 bg-[#080c14] border-t border-[#1e293b] flex flex-col select-none font-mono text-xs z-10 shrink-0">
+    <div className="h-52 bg-[#07060e] border-t border-[#261e42] flex flex-col select-none font-mono text-xs z-10 shrink-0">
       {/* Terminal Header */}
-      <div className="h-8 px-3 bg-[#0d1322] border-b border-[#1e293b] flex items-center justify-between text-slate-400">
+      <div className="h-8 px-3 bg-[#0d0a1a] border-b border-[#261e42] flex items-center justify-between text-slate-400">
         <div className="flex items-center space-x-2">
-          <TerminalIcon className="w-3.5 h-3.5 text-amber-400" />
+          <TerminalIcon className="w-3.5 h-3.5 text-purple-400" />
           <span className="font-semibold text-slate-300">Terminal</span>
           {workingDir && (
-            <span className="text-[10px] text-slate-500 bg-[#0b0f19] px-2 py-0.5 rounded border border-[#1e293b] truncate max-w-xs">
+            <span className="text-[10px] text-slate-500 bg-[#07060e] px-2 py-0.5 rounded border border-[#261e42] truncate max-w-xs">
               📁 {workingDir}
             </span>
           )}
@@ -179,7 +179,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
               <button
                 key={preset}
                 onClick={() => handleRunCommand(preset)}
-                className="px-1.5 py-0.5 bg-[#162032] hover:bg-[#1e2d47] text-slate-300 border border-[#2d3f5e] rounded text-[10px] transition-colors"
+                className="px-1.5 py-0.5 bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border border-[#382b63] rounded text-[10px] transition-colors"
                 title={`Run ${preset}`}
               >
                 {preset}
@@ -202,7 +202,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
 
           <button
             onClick={handleClear}
-            className="p-1 hover:bg-[#1e2d47] hover:text-slate-200 rounded transition-colors"
+            className="p-1 hover:bg-[#221a3f] hover:text-slate-200 rounded transition-colors"
             title="Clear Terminal"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -210,7 +210,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
 
           <button
             onClick={onToggle}
-            className="p-1 hover:bg-[#1e2d47] hover:text-slate-200 rounded transition-colors"
+            className="p-1 hover:bg-[#221a3f] hover:text-slate-200 rounded transition-colors"
             title="Collapse Terminal"
           >
             {isOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
@@ -225,11 +225,11 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
             key={entry.id}
             className={`whitespace-pre-wrap ${
               entry.type === 'cmd'
-                ? 'text-amber-300 font-semibold'
+                ? 'text-purple-300 font-semibold'
                 : entry.type === 'stderr'
                 ? 'text-rose-400'
                 : entry.type === 'info'
-                ? 'text-teal-400 italic'
+                ? 'text-violet-400 italic'
                 : 'text-slate-300'
             }`}
           >
@@ -240,8 +240,8 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
       </div>
 
       {/* Command Input Prompt */}
-      <div className="p-1.5 bg-[#0d1322] border-t border-[#1e293b] flex items-center space-x-2 px-3">
-        <span className="text-amber-400 font-bold">$</span>
+      <div className="p-1.5 bg-[#0d0a1a] border-t border-[#261e42] flex items-center space-x-2 px-3">
+        <span className="text-purple-400 font-bold">$</span>
         <input
           type="text"
           value={inputCommand}
