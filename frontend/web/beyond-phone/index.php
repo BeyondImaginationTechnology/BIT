@@ -160,7 +160,7 @@ $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES,
         <button type="button" class="chip-btn" id="btnVoicemail">📬 Voicemail</button>
         <button type="button" class="chip-btn" data-quick-dial="+18337770504">Support (+1 833-777-0504)</button>
       </div>
-</div><div id="device-sms" hidden>
+    </div><div id="device-sms" hidden>
 <h2>Text / SMS</h2>
 <label for="activeLineSelect">Send from</label><select id="activeLineSelect" class="input-select"></select>
 <label for="newRecipientInput">Recipient</label>
