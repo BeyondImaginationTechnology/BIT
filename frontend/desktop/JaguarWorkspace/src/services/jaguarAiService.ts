@@ -763,7 +763,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'text/plain',
           'X-Jaguar-Client': 'desktop',
         },
         body: JSON.stringify({
@@ -771,17 +771,20 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
           language: 'en',
           messages: chatMessages.slice(-12),
         }),
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.timeout(20000),
       });
 
-      const data = await response.json().catch(() => ({}));
-      if (data?.message) {
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        return `⚠️ Beyond-1 Cloud (${response.status}): ${data?.error || data?.message || response.statusText || 'Request was rejected.'}`;
+      }
+      if (typeof data?.message === 'string' && data.message.length > 0) {
         return data.message;
       }
-      return generateJaguarOfflineResponse(options);
-    } catch {
-      // Graceful offline assistant fallback instead of hanging or raw fetch failure
-      return generateJaguarOfflineResponse(options);
+      return '⚠️ Beyond-1 Cloud returned an empty or invalid response.';
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : 'Unknown network error.';
+      return `⚠️ Beyond-1 Cloud request failed: ${detail}`;
     }
   }
 
