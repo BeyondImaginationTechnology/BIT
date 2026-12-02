@@ -102,7 +102,13 @@ function beyond_base_path(): string {
     return rtrim(dirname($script), '/.');
 }
 
-function beyond_url(string $path = ''): string { return rtrim(beyond_base_path(), '/') . '/' . ltrim($path, '/'); }
+function beyond_url(string $path = ''): string {
+    $host = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')) ?? '');
+    if ($host === 'phone.beyondimagination.co.technology') {
+        return 'https://beyondimagination.co.technology/' . ltrim($path, '/');
+    }
+    return rtrim(beyond_base_path(), '/') . '/' . ltrim($path, '/');
+}
 function beyond_return_url(): string { $uri = $_SERVER['REQUEST_URI'] ?? beyond_url(); return str_starts_with($uri, '/') ? $uri : beyond_url(); }
 
 function beyond_app_icon(string $appName): string {
