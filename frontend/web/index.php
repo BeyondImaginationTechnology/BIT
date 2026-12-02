@@ -2083,30 +2083,14 @@ html[data-theme="forest"] .home-page .theme-animated-bg {
 .site-footer-band .footer a { color: #cbd2e6 !important; transition: color .18s ease; }
 .site-footer-band .footer a:hover { color: #fff !important; }
 
-/* Keep the orbit caption readable over every theme wallpaper. */
-.orbit-copy {
-  padding: 7px 12px 6px;
-  border: 1px solid rgba(255, 255, 255, .18);
-  border-radius: 12px;
-  background: rgba(5, 8, 20, .82);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 255, 255, .08);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
+/* Keep the orbit caption text white over every theme wallpaper. */
 .orbit-copy strong,
 html[data-theme="light"] .orbit-copy strong {
   color: #fff !important;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .95);
 }
 .orbit-copy span,
 html[data-theme="light"] .orbit-copy span {
   color: #fff !important;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .95);
-}
-@media (max-width: 560px) {
-  .orbit-copy {
-    padding: 5px 9px 4px;
-  }
 }
 </style>
 
