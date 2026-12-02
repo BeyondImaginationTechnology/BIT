@@ -144,6 +144,12 @@
     }
   }, { passive: true });
 
+  function suppressAtomCallout(event) {
+    event.preventDefault();
+  }
+  gatewayEl.addEventListener('contextmenu', suppressAtomCallout);
+  gatewayEl.addEventListener('selectstart', suppressAtomCallout);
+
   gatewayEl.addEventListener('pointerdown', function (e) {
     if (state.mode === 'off') return;
     e.preventDefault();
