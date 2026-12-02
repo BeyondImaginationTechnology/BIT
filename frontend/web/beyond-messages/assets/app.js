@@ -1,7 +1,8 @@
 (() => {
   'use strict';
 
-  const API_URL = '/beyond-messages/api/messages.php';
+  const API_URL = document.body.dataset.messagesApiUrl || '/beyond-messages/api/messages.php';
+  const embeddedSms = document.getElementById('device-sms');
 
   let state = {
     numbers: [],
@@ -97,8 +98,16 @@
     }
 
     if (!state.selectedThreadKey || !filtered.some((t) => t.thread_key === state.selectedThreadKey)) {
-      state.selectedThreadKey = filtered[0].thread_key;
-      state.selectedPeer = filtered[0].peer_number;
+      const matchingThread = filtered.find((t) => t.peer_number === state.selectedPeer);
+      if (matchingThread) {
+        state.selectedThreadKey = matchingThread.thread_key;
+        state.selectedPeer = matchingThread.peer_number;
+      } else if (!state.selectedPeer && filtered.length > 0) {
+        state.selectedThreadKey = filtered[0].thread_key;
+        state.selectedPeer = filtered[0].peer_number;
+      } else {
+        state.selectedThreadKey = '';
+      }
     }
 
     listEl.innerHTML = filtered.map((t) => `
@@ -165,6 +174,7 @@
   }
 
   async function refreshState() {
+    if (embeddedSms?.hidden) return;
     try {
       const data = await apiGet();
       state.numbers = data.numbers || [];
@@ -277,6 +287,28 @@
     });
 
     document.getElementById('btnRefreshSms')?.addEventListener('click', () => refreshState());
+
+    document.addEventListener('beyond:messages-prefill', (event) => {
+      const line = String(event.detail?.line || '').trim();
+      const to = String(event.detail?.to || '').trim();
+      if (line) {
+        state.selectedLine = line;
+        const select = document.getElementById('activeLineSelect');
+        if (select && [...select.options].some((option) => option.value === line)) {
+          select.value = line;
+        }
+      }
+      if (to) {
+        state.selectedPeer = to;
+        state.selectedThreadKey = '';
+        const input = document.getElementById('newRecipientInput');
+        if (input) input.value = to;
+      }
+      syncPhoneModeLinks();
+      renderThreads();
+      renderActiveChat();
+      refreshState();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
