@@ -14,6 +14,7 @@ struct VirtualPhoneNumber: Identifiable, Codable, Equatable {
     let ext: String
     let label: String
     let line_type: String
+    let caller_name: String?
     let port_status: String?
     let is_primary: Bool
     let gateway_display: String
@@ -25,7 +26,7 @@ struct VirtualPhoneNumber: Identifiable, Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case id, e164_number, formatted_number, area_code
         case ext = "extension"
-        case label, line_type, port_status, is_primary, gateway_display
+        case label, line_type, caller_name, port_status, is_primary, gateway_display
     }
 }
 
@@ -59,6 +60,7 @@ struct CallRecord: Identifiable, Codable, Equatable {
     let call_sid: String
     let from_number: String
     let from_formatted: String
+    let caller_name: String?
     let to_number: String
     let to_formatted: String
     let gateway_extension: String
@@ -675,7 +677,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             let callId = UUID()
             telnyxCallId = callId
             telnyxCall = try telnyxClient?.newCall(
-                callerName: "Beyond Phone",
+                callerName: decoded.caller_name ?? "Beyond Phone",
                 callerNumber: decoded.from_number.filter(\.isNumber),
                 destinationNumber: decoded.to_number.filter(\.isNumber),
                 callId: callId
@@ -862,6 +864,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                 ext: "1604",
                 label: "Beyond Vancouver Gateway (CAN/US West)",
                 line_type: "carrier",
+                caller_name: "Beyond Phone",
                 port_status: "active",
                 is_primary: true,
                 gateway_display: "+1 (604) 258-6909"
@@ -874,21 +877,10 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                 ext: "0504",
                 label: "Beyond Customer Service (Toll-Free)",
                 line_type: "toll_free",
+                caller_name: "Beyond Phone",
                 port_status: "active",
                 is_primary: false,
                 gateway_display: "+1 (833) 777-0504"
-            ),
-            VirtualPhoneNumber(
-                id: 3,
-                e164_number: "+12364820613",
-                formatted_number: "+1 (236) 482-0613",
-                area_code: "236",
-                ext: "0613",
-                label: "Personal Main Line (BC Direct)",
-                line_type: "direct",
-                port_status: "active",
-                is_primary: false,
-                gateway_display: "+1 (236) 482-0613"
             ),
             VirtualPhoneNumber(
                 id: 4,
@@ -896,9 +888,10 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                 formatted_number: "+1 (613) 304-7810",
                 area_code: "613",
                 ext: "7810",
-                label: "CAN/US East Gateway (Pending Port)",
-                line_type: "pending_port",
-                port_status: "pending_port",
+                label: "CAN/US East Gateway",
+                line_type: "carrier",
+                caller_name: "Beyond Phone",
+                port_status: "active",
                 is_primary: false,
                 gateway_display: "+1 (613) 304-7810"
             )

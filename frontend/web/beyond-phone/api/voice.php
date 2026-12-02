@@ -180,11 +180,16 @@ try {
             telecom_reply(400, ['error' => 'Maximum of 10 active virtual numbers reached per account.']);
         }
 
-        $areaCode = trim((string)($input['area_code'] ?? '236'));
+        $areaCode = trim((string)($input['area_code'] ?? '250'));
         $label = substr(trim((string)($input['label'] ?? 'Business Line')), 0, 60) ?: 'Virtual Line';
-        $lineType = in_array(($input['line_type'] ?? ''), ['standard', 'business', 'disposable'], true)
-            ? (string)$input['line_type']
-            : 'standard';
+        $rawLineType = strtolower(trim((string)($input['line_type'] ?? '')));
+        if (in_array($rawLineType, ['standard', 'business', 'disposable', 'personal'], true)) {
+            $lineType = $rawLineType;
+        } elseif (stripos($label, 'personal') !== false) {
+            $lineType = 'personal';
+        } else {
+            $lineType = 'standard';
+        }
         $customFirst3 = trim((string)($input['custom_first3'] ?? ''));
         $preferredSuffix = trim((string)($input['custom_last4'] ?? $input['preferred_extension'] ?? $input['extension'] ?? ''));
         $simType = trim((string)($input['sim_type'] ?? 'esim'));
@@ -345,9 +350,11 @@ try {
 
         $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+16042586909';
         $outboundCallerId = $officeE164;
-        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+16042586909', '+12364820613', '+18337770504', '+16133047810'], true)) {
-            $outboundCallerId = $selectedLine['e164_number'];
+        $candFrom = (string)($selectedLine['e164_number'] ?? '');
+        if ($candFrom !== '' && (in_array($candFrom, ['+16042586909', '+18337770504', '+16133047810'], true) || !preg_match('/^\+1\d{3}(?:555|304)\d{4}$/', $candFrom))) {
+            $outboundCallerId = $candFrom;
         }
+        $callerName = (string)($selectedLine['caller_name'] ?? telecom_line_caller_name($selectedLine, telecom_is_admin(), (string)($user['name'] ?? '')));
 
         $transport = trim((string)($input['transport'] ?? ''));
         if ($transport === 'webrtc_client') {
@@ -370,6 +377,7 @@ try {
                     'call_sid' => $callSid,
                     'from_number' => $outboundCallerId,
                     'from_formatted' => telecom_format_display($outboundCallerId),
+                    'caller_name' => $callerName,
                     'to_number' => $toE164,
                     'to_formatted' => telecom_format_display($toE164),
                     'gateway_extension' => $selectedLine['extension'],
@@ -393,6 +401,7 @@ try {
             'connection_id' => $connectionId,
             'to' => $toE164,
             'from' => $outboundCallerId,
+            'from_display_name' => mb_substr($callerName, 0, 15, 'UTF-8'),
             'timeout_secs' => 45,
             'client_state' => base64_encode('outbound:' . $userId),
         ]);
@@ -426,6 +435,7 @@ try {
                 'call_sid' => $callSid,
                 'from_number' => $outboundCallerId,
                 'from_formatted' => telecom_format_display($outboundCallerId),
+                'caller_name' => $callerName,
                 'to_number' => $toE164,
                 'to_formatted' => telecom_format_display($toE164),
                 'gateway_extension' => $selectedLine['extension'],

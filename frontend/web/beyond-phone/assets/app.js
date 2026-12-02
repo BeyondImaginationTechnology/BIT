@@ -408,7 +408,8 @@
         const isPendingPort = n.port_status === 'pending_port' || n.line_type === 'pending_port';
         const opt = document.createElement('option');
         opt.value = n.e164_number;
-        opt.textContent = `${n.formatted_number} · ${n.label}${isPendingPort ? ' [Pending Port]' : (n.is_primary ? ' ★' : '')}`;
+        const callerIdTag = (n.caller_name && n.caller_name !== 'Beyond Phone') ? ` [Caller ID: ${n.caller_name}]` : '';
+        opt.textContent = `${n.formatted_number} · ${n.label}${callerIdTag}${isPendingPort ? ' [Pending Port]' : (n.is_primary ? ' ★' : '')}`;
         if (isPendingPort) {
           opt.disabled = true;
         }
@@ -719,7 +720,7 @@
       state.telnyxCall = state.telnyxClient.newCall({
         callerNumber: res.call.from_number.replace(/\D/g, ''),
         destinationNumber: res.call.to_number.replace(/\D/g, ''),
-        callerName: 'Beyond Phone',
+        callerName: res.call.caller_name || 'Beyond Phone',
         audio: true,
         remoteElement: document.getElementById('remoteAudio'),
       });
