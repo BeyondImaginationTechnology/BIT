@@ -2352,6 +2352,6 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
   }
 })();
 </script>
-<script src="/assets/js/hero-lab-prototype.js?v=20261201-five-pillars" defer></script>
+<script src="/assets/js/hero-lab-prototype.js?v=69c8d0b-atom" defer></script>
 </body>
 </html>
