@@ -51,26 +51,22 @@ PREV_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo "000000000000")"
 git fetch --prune origin main
 git reset --hard origin/main
 
-# Auto-detect all live public_html destinations on StackCP / StartCP
+# Deploy to an explicitly configured document root only. This account has a
+# separate legacy domains/www checkout, so guessing destinations can publish
+# to the wrong site. Without an override, use the repository's web root.
 TARGET_PUBLIC_DIRS=()
-if [[ -n "${PUBLIC_ROOT:-}" && "${PUBLIC_ROOT}" != "${REPOSITORY_ROOT}/frontend/web" ]]; then
+if [[ -n "${BEYOND_PUBLIC_ROOT:-}" ]]; then
+  [[ -d "${PUBLIC_ROOT}" ]] || { echo "Configured public root does not exist: ${PUBLIC_ROOT}" >&2; exit 1; }
+  PUBLIC_ROOT="$(cd -- "${PUBLIC_ROOT}" && pwd)"
   TARGET_PUBLIC_DIRS+=("${PUBLIC_ROOT}")
+elif [[ -d "${DEFAULT_PUBLIC_ROOT}" ]]; then
+  TARGET_PUBLIC_DIRS+=("${DEFAULT_PUBLIC_ROOT}")
+else
+  echo "No public root found. Set BEYOND_PUBLIC_ROOT to the live document root." >&2
+  exit 1
 fi
 
-for CANDIDATE in \
-  "${ACCOUNT_ROOT}/public_html" \
-  "${ACCOUNT_ROOT}/../public_html" \
-  "${HOME:-}/public_html" \
-  "${ACCOUNT_ROOT}/www" \
-  "${ACCOUNT_ROOT}/../domains/www" \
-  "/home/sites/42b/a/a9823859bb/public_html"
-do
-  if [[ -d "${CANDIDATE}" && "${CANDIDATE}" != "${REPOSITORY_ROOT}/frontend/web" ]]; then
-    TARGET_PUBLIC_DIRS+=("$(cd -- "${CANDIDATE}" && pwd)")
-  fi
-done
-
-# Copy web files to all detected live web roots
+# Copy web files to the configured live web root.
 if [[ ${#TARGET_PUBLIC_DIRS[@]} -gt 0 ]]; then
   for DEST in $(printf "%s\n" "${TARGET_PUBLIC_DIRS[@]}" | sort -u); do
     if [[ -d "${DEST}" && -d "${REPOSITORY_ROOT}/frontend/web" ]]; then
@@ -117,7 +113,7 @@ if [[ "${PREV_COMMIT}" != "${NEW_COMMIT}" && "${PREV_COMMIT}" != "000000000000" 
   echo "Summary statistics:"
   git diff --stat "${PREV_COMMIT}" "${NEW_COMMIT}" || true
 else
-  echo "All files up to date with origin/main."
+echo "All files up to date with origin/main."
   echo "------------------------------------------------------------"
   git log -1 --stat || true
 fi

@@ -47,17 +47,40 @@ $keyFile = "$HOME\.ssh\id_ed25519"
 
 Write-Host "`nTesting SSH connection to $sshUser@$sshHost..." -ForegroundColor Cyan
 
-$remoteCmd = "bash -c 'ROOT=~/beyondimagination.co.technology; for D in `$ROOT/BIT `$ROOT/www; do if [ -d `$D/.git ]; then cd `$D && git remote set-url origin git@github.com:BeyondImaginationTechnology/BIT.git && git fetch origin main && git reset --hard origin/main; fi; done; if [ -f `$ROOT/www/tools/deploy-production.sh ]; then cd `$ROOT/www && bash tools/deploy-production.sh; elif [ -f `$ROOT/BIT/tools/deploy-production.sh ]; then cd `$ROOT/BIT && bash tools/deploy-production.sh; fi; WEB_SRC=`$ROOT/www/frontend/web; if [ ! -d `$WEB_SRC ]; then WEB_SRC=`$ROOT/BIT/frontend/web; fi; for DEST in ~/public_html `$ROOT/public_html ~/domains/www /home/sites/42b/a/a9823859bb/domains/www `$ROOT/www; do if [ -d `$DEST ] && [ -d `$WEB_SRC ]; then cp -r -d `$WEB_SRC/. `$DEST/ 2>/dev/null || true; chmod -R a+rX `$DEST 2>/dev/null || true; fi; done; mkdir -p `$ROOT/var/sessions && chmod 700 `$ROOT/var/sessions 2>/dev/null || true'"
+$remoteCmd = @'
+set -Eeuo pipefail
+ROOT="$HOME/beyondimagination.co.technology"
+REPO="$ROOT/public_html"
+
+if [ ! -d "$REPO/.git" ] || [ ! -f "$REPO/tools/deploy-production.sh" ]; then
+  echo "Expected BIT checkout or deployment script is missing: $REPO" >&2
+  exit 1
+fi
+
+cd "$REPO"
+git remote set-url origin https://github.com/BeyondImaginationTechnology/BIT.git
+GIT_TERMINAL_PROMPT=0 git fetch --prune origin main
+git checkout -f main
+git reset --hard origin/main
+
+BEYOND_PUBLIC_ROOT="$REPO" \
+BEYOND_VAR_PATH="$ROOT/var" \
+  bash "$REPO/tools/deploy-production.sh"
+
+mkdir -p "$ROOT/var/sessions"
+chmod 700 "$ROOT/var/sessions"
+'@
 
 $sshTest = ssh -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new -i $keyFile "$sshUser@$sshHost" "echo SSH_OK" 2>&1
 
 if ($sshTest -match "SSH_OK") {
     Write-Host "✅ SSH connection verified! Running remote deployment script..." -ForegroundColor Green
-    ssh -i $keyFile "$sshUser@$sshHost" $remoteCmd
+    ssh -o BatchMode=yes -o ConnectTimeout=10 -i $keyFile "$sshUser@$sshHost" $remoteCmd
     if ($LASTEXITCODE -eq 0) {
         Write-Host "`n✅ SSH Deployment completed successfully!" -ForegroundColor Green
     } else {
-        Write-Host "`n⚠️ SSH command exited with code $LASTEXITCODE." -ForegroundColor Yellow
+        Write-Host "`n❌ SSH deployment failed with exit code $LASTEXITCODE." -ForegroundColor Red
+        exit $LASTEXITCODE
     }
 } else {
     Write-Host "⚠️ Direct SSH is currently locked or timed out by StartCP firewall." -ForegroundColor Yellow
