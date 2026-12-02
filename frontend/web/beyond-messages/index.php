@@ -23,7 +23,7 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta name="theme-color" content="#06141f">
   <meta name="description" content="Beyond Messages — Multi-Line Cloud SMS Inbox, Telnyx Single-Gateway Keyword & Session Router (+1-236-482-0613).">
   <title>Beyond Messages — Cloud SMS &amp; Telnyx Gateway Inbox</title>
-  <link rel="stylesheet" href="assets/app.css?v=1.2.0">
+  <link rel="stylesheet" href="assets/app.css?v=1.3.0">
 </head>
 <body data-prefill-to="<?= $prefillTo ?>" data-prefill-line="<?= $prefillLine ?>">
   <header class="topbar wrap">
@@ -36,9 +36,11 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </a>
 
     <nav class="primary-nav" aria-label="Beyond Messages Navigation">
-      <a href="#inbox-workspace" class="phone-mode-link active">💬 SMS Threads</a>
+      <div class="phone-mode-switch" role="group" aria-label="Switch between phone and SMS">
+        <a href="/beyond-phone/" class="phone-mode-link" data-phone-mode-link title="Open Beyond Phone Dialer">📞 Phone</a>
+        <a href="#inbox-workspace" class="phone-mode-link" aria-current="page">💬 SMS</a>
+      </div>
       <a href="#gateway-sms-simulator">Telnyx SMS Simulator</a>
-      <a href="/beyond-phone/" class="phone-mode-link voice-companion-link" title="Open the Dialer and Voice Softphone">📞 Dialer</a>
     </nav>
 
     <div class="user-controls">
@@ -129,6 +131,6 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   </main>
 
   <div id="toastNotice" class="toast hidden" role="status"></div>
-  <script src="assets/app.js?v=1.1.0"></script>
+  <script src="assets/app.js?v=1.2.0"></script>
 </body>
 </html>

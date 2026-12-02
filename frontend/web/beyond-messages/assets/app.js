@@ -66,10 +66,19 @@
       if (state.selectedLine === n.e164_number) opt.selected = true;
       select.appendChild(opt);
     });
+    syncPhoneModeLinks();
 
     if (simBody && state.numbers.length > 0 && simBody.value.includes('@7810')) {
       simBody.value = `@${state.numbers[0].extension} Hey! Testing incoming Beyond Gateway (+1-604-258-6909) SMS routing to my virtual inbox.`;
     }
+  }
+
+  function syncPhoneModeLinks() {
+    const line = state.selectedLine;
+    const href = line ? `/beyond-phone/?line=${encodeURIComponent(line)}` : '/beyond-phone/';
+    document.querySelectorAll('[data-phone-mode-link]').forEach((link) => {
+      link.href = href;
+    });
   }
 
   function getFilteredThreads() {
@@ -125,7 +134,9 @@
     title.textContent = peerDisplay;
     eyebrow.textContent = `LINE: ${myLineDisplay} · VIA BEYOND GATEWAY +1-604-258-6909`;
     if (callBtn) {
-      callBtn.href = `/beyond-phone/?dial=${encodeURIComponent(peerRaw)}`;
+      const line = thread?.my_line || state.selectedLine;
+      const lineQuery = line ? `&line=${encodeURIComponent(line)}` : '';
+      callBtn.href = `/beyond-phone/?dial=${encodeURIComponent(peerRaw)}${lineQuery}`;
     }
 
     const threadMessages = state.messages.filter((m) =>
@@ -177,6 +188,7 @@
 
     document.getElementById('activeLineSelect')?.addEventListener('change', (e) => {
       state.selectedLine = e.target.value;
+      syncPhoneModeLinks();
       renderThreads();
       renderActiveChat();
     });

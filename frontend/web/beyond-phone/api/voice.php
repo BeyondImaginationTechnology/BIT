@@ -198,44 +198,14 @@ try {
     }
 
     if ($action === 'check_port_eligibility') {
-        $rawNum = trim((string)($input['phone_number'] ?? ''));
-        $carrier = trim((string)($input['carrier'] ?? ''));
-        $e164 = telecom_normalize_e164($rawNum);
-        if ($e164 === '' || !preg_match('/^\+1\d{10}$/', $e164)) {
-            telecom_reply(400, ['error' => 'Enter a valid 10-digit Canadian or US phone number to check portability.']);
-        }
-        telecom_reply(200, [
-            'eligible' => true,
-            'e164_number' => $e164,
-            'formatted_number' => telecom_format_display($e164),
-            'carrier' => $carrier !== '' ? $carrier : 'US/CA Carrier',
-            'fee_cad' => 1.00,
-            'estimated_window' => '1–3 business days (FOC cutover)',
-            'message' => telecom_format_display($e164) . ' is eligible for number porting ($1.00 CAD port fee).',
+        telecom_reply(501, [
+            'error' => 'Number port eligibility checks are not available yet. No check was performed and no fee was charged.',
         ]);
     }
 
     if ($action === 'submit_port_in') {
-        $rawNum = trim((string)($input['phone_number'] ?? ''));
-        $carrier = trim((string)($input['carrier'] ?? ''));
-        $accountNum = trim((string)($input['account_number'] ?? ''));
-        $e164 = telecom_normalize_e164($rawNum);
-        if ($e164 === '' || !preg_match('/^\+1\d{10}$/', $e164)) {
-            telecom_reply(400, ['error' => 'Enter a valid 10-digit Canadian or US number to port in.']);
-        }
-        if ($carrier === '' || $accountNum === '') {
-            telecom_reply(400, ['error' => 'Current carrier name and carrier account number are required to submit a port-in request.']);
-        }
-        $formatted = telecom_format_display($e164);
-        telecom_reply(200, [
-            'message' => "Port-in request submitted for {$formatted} ({$carrier}) — $1.00 CAD port fee. Carrier FOC cutover confirmation will arrive shortly.",
-            'port_request' => [
-                'e164_number' => $e164,
-                'formatted_number' => $formatted,
-                'carrier' => $carrier,
-                'fee_cad' => 1.00,
-                'status' => 'pending_foc',
-            ],
+        telecom_reply(501, [
+            'error' => 'Number port requests are not available yet. No request was submitted and no fee was charged.',
         ]);
     }
 

@@ -107,22 +107,39 @@ body {
   background: rgba(56, 189, 248, 0.12);
 }
 
-.primary-nav a.companion-link {
-  background: rgba(16, 185, 129, 0.14);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.35);
-}
-
-.phone-mode-link {
-  min-height: 38px;
+.phone-mode-switch {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  border: 1px solid transparent;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(16, 25, 45, 0.9);
 }
 
-.phone-mode-link.active {
-  border-color: rgba(56, 189, 248, 0.36);
-  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.08);
+.primary-nav .phone-mode-switch a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.primary-nav .phone-mode-switch a[aria-current="page"] {
+  color: #fff;
+  background: var(--accent-strong);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+}
+
+.primary-nav .phone-mode-switch a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .user-controls {
@@ -465,6 +482,11 @@ body {
 
 .btn:hover {
   opacity: 0.94;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
 }
 
 .btn-sm {
