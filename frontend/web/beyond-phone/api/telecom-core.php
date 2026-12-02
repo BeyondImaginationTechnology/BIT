@@ -380,7 +380,7 @@ function telecom_seed_system_lines(PDO $pdo): void
             'formatted' => '+1 (613) 304-7810',
             'area_code' => '613',
             'extension' => '7810',
-            'label' => 'CAN/US East Gateway (Pending Port)',
+            'label' => 'CAN/US East Gateway',
             'line_type' => 'system',
         ],
     ];
@@ -718,9 +718,9 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
         'formatted_number' => BEYOND_CAN_EAST_PENDING_DISPLAY,
         'area_code' => '613',
         'extension' => '7810',
-        'label' => 'CAN/US East Gateway (Pending Port)',
-        'line_type' => 'pending_port',
-        'port_status' => 'pending_port',
+        'label' => 'CAN/US East Gateway',
+        'line_type' => 'carrier',
+        'port_status' => 'active',
         'is_primary' => false,
     ];
 
@@ -762,7 +762,7 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
             'extension' => $ext,
             'label' => (string)$row['label'],
             'line_type' => (string)$row['line_type'],
-            'port_status' => ($e164 === BEYOND_CAN_EAST_PENDING_E164) ? 'pending_port' : 'active',
+            'port_status' => 'active',
             'is_primary' => (int)$row['is_primary'] === 1,
             'ivr_greeting' => (string)$row['ivr_greeting'],
             'forward_mode' => (string)$row['forward_mode'],

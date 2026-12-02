@@ -126,8 +126,8 @@ try {
                 'can_east_pending_e164' => BEYOND_CAN_EAST_PENDING_E164,
                 'can_east_pending_formatted' => BEYOND_CAN_EAST_PENDING_DISPLAY,
                 'status' => 'active',
-                'architecture' => 'Beyond Gateway · Toll-Free +1 (833) 777-0504 · CAN/US West +1 (604) 258-6909 · CAN/US East +1 (613) 304-7810 (Pending Port)',
-                'upcoming_regions' => ['CAN/US East +1 (613) 304-7810 (Pending Port)', 'US West', 'US East'],
+                'architecture' => 'Beyond Gateway · Toll-Free +1 (833) 777-0504 · CAN/US West +1 (604) 258-6909 · CAN/US East +1 (613) 304-7810',
+                'upcoming_regions' => ['US West', 'US East'],
                 'voice_webhook_url' => 'https://beyondimagination.co.technology/beyond-phone/api/webhook-voice.php',
                 'sms_webhook_url' => 'https://beyondimagination.co.technology/beyond-messages/api/webhook-sms.php',
                 'concurrent_capacity' => 'Unlimited WebRTC Channels',
@@ -345,7 +345,7 @@ try {
 
         $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+16042586909';
         $outboundCallerId = $officeE164;
-        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+16042586909', '+12364820613', '+18337770504'], true)) {
+        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+16042586909', '+12364820613', '+18337770504', '+16133047810'], true)) {
             $outboundCallerId = $selectedLine['e164_number'];
         }
 
