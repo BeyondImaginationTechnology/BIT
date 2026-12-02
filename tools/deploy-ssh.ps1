@@ -70,6 +70,7 @@ BEYOND_VAR_PATH="$ROOT/var" \
 mkdir -p "$ROOT/var/sessions"
 chmod 700 "$ROOT/var/sessions"
 '@
+$remoteCmd = $remoteCmd -replace "`r`n", "`n"
 
 $sshTest = ssh -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new -i $keyFile "$sshUser@$sshHost" "echo SSH_OK" 2>&1
 
