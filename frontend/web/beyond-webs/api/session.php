@@ -516,10 +516,34 @@ try {
                 $hostOrigin = $proto . '://' . $_SERVER['HTTP_HOST'];
             }
 
+            $appBase = '';
+            $scriptName = (string)($_SERVER['SCRIPT_NAME'] ?? '');
+            if ($scriptName !== '') {
+                $appBase = rtrim(str_replace('\\', '/', dirname(dirname($scriptName))), '/');
+            }
+
             if ($sessionToken !== '') {
-                $playerUrl = $hostOrigin . '/player.html?host=' . urlencode($gatewayHost)
+                $playerUrl = $hostOrigin . $appBase . '/player.html?host=' . urlencode($gatewayHost)
                     . '&token=' . urlencode($sessionToken)
                     . '&autoconnect=true&resize=scale&path=websockify&flavour=' . urlencode($flavour);
+            }
+
+            $redirectLaunch = in_array(strtolower(trim((string)($_GET['redirect'] ?? ''))), ['1', 'true', 'yes'], true);
+            if ($redirectLaunch) {
+                if ($playerUrl !== '') {
+                    header('Location: ' . $playerUrl, true, 302);
+                    exit;
+                }
+                header('Content-Type: text/html; charset=utf-8');
+                $gatewayAction = htmlspecialchars($gatewayOrigin . '/auth/exchange', ENT_QUOTES, 'UTF-8');
+                $ticketValue = htmlspecialchars($ticket, ENT_QUOTES, 'UTF-8');
+                $flavourLabel = htmlspecialchars($flavour, ENT_QUOTES, 'UTF-8');
+                echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Opening BIT OS ' . $flavourLabel . '</title></head>'
+                    . '<body onload="document.forms[0].submit()">'
+                    . '<form method="post" action="' . $gatewayAction . '"><input type="hidden" name="ticket" value="' . $ticketValue . '">'
+                    . '<noscript><button type="submit">Open BIT OS ' . $flavourLabel . '</button></noscript></form>'
+                    . '</body></html>';
+                exit;
             }
 
             webs_reply(200, [

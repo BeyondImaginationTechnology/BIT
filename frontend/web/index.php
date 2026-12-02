@@ -1441,9 +1441,9 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
         </div>
         <div class="hero-actions desktop-actions">
             <div class="hero-action-buttons">
-                <a class="primary hero-home-button" href="/beyond-webs/?edition=Home#home-workstation">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/?edition=Core#home-workstation">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/?edition=Mobile#home-workstation">Open BIT OS Touché &nbsp;→</a>
+                <a class="primary hero-home-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Home&amp;redirect=1">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Core&amp;redirect=1">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Mobile&amp;redirect=1">Open BIT OS Touché &nbsp;→</a>
             <?php foreach ($additionalHeroEditions as $themeKey => $edition): ?>
-                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" href="/beyond-webs/?edition=<?= $edition ?>#home-workstation">Open BIT OS <?= $edition ?> &nbsp;→</a>
+                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=<?= $edition ?>&amp;redirect=1">Open BIT OS <?= $edition ?> &nbsp;→</a>
             <?php endforeach; ?>
                 <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
             </div>
@@ -1561,9 +1561,9 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
     </div>
     <div class="hero-actions mobile-actions">
         <div class="hero-action-buttons">
-            <a class="primary hero-home-button" href="/beyond-webs/?edition=Home#home-workstation">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/?edition=Core#home-workstation">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/?edition=Mobile#home-workstation">Open BIT OS Touché &nbsp;→</a>
+            <a class="primary hero-home-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Home&amp;redirect=1">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Core&amp;redirect=1">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Mobile&amp;redirect=1">Open BIT OS Touché &nbsp;→</a>
             <?php foreach ($additionalHeroEditions as $themeKey => $edition): ?>
-                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" href="/beyond-webs/?edition=<?= $edition ?>#home-workstation">Open BIT OS <?= $edition ?> &nbsp;→</a>
+                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=<?= $edition ?>&amp;redirect=1">Open BIT OS <?= $edition ?> &nbsp;→</a>
             <?php endforeach; ?>
             <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
         </div>
