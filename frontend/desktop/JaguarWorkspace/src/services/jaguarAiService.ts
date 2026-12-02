@@ -1,5 +1,5 @@
 // Jaguar Workspace — Multi-Provider AI Engine & Beyond-1 Jaguar Runtime Bridge
-// Supports Beyond-1 Jaguar Runtime (Local :8088 & Cloud), Google Gemini, OpenRouter, GroqCloud, Mistral AI, Nvidia NIM, Ollama & LM Studio
+// Supports Beyond-1 Jaguar Runtime (Local :8088 / :8089, Cloud & Modal), Google Gemini, OpenRouter, GroqCloud, Mistral AI, Nvidia NIM, Ollama & LM Studio
 
 import { ChatMessage, ContextFile, JaguarRuntimeMode, HTML5_SKELETON } from '../types/workspace';
 
@@ -19,6 +19,44 @@ export interface RuntimeHealthStatus {
   jaguarLocal: { online: boolean; model?: string; adapter?: string | null; cuda?: boolean };
   ollamaLocal: { online: boolean; models: string[] };
   lmStudioLocal: { online: boolean };
+}
+
+export const JAGUAR_LOCAL_RUNTIME_DEFAULTS: Record<string, string> = {
+  'jaguar-runtime-local': 'http://127.0.0.1:8088',
+  'jaguar-runtime-local-30b': 'http://127.0.0.1:8089',
+};
+
+// Default Beyond-1 Cloud (Modal) endpoints deployed by frontend/web/ai/runtime/modal_app.py.
+// Override per model with localStorage key `jaguar_modal_url_<modelId>`.
+export const JAGUAR_MODAL_ENDPOINTS: Record<string, string> = {
+  'jaguar-modal-gemma-12b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-gemma.modal.run',
+  'jaguar-modal-nemotron-30b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-nemotron.modal.run',
+  'jaguar-modal-llama-70b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-llama70b.modal.run',
+};
+
+export const JAGUAR_MODAL_URL_STORAGE_PREFIX = 'jaguar_modal_url_';
+
+export function resolveJaguarModalUrl(modelId: string): string {
+  let override = '';
+  try {
+    override = localStorage.getItem(JAGUAR_MODAL_URL_STORAGE_PREFIX + modelId)?.trim() || '';
+  } catch {
+    // localStorage unavailable
+  }
+  return override || JAGUAR_MODAL_ENDPOINTS[modelId] || '';
+}
+
+export async function checkJaguarLocalHealth(
+  url: string
+): Promise<RuntimeHealthStatus['jaguarLocal']> {
+  try {
+    const res = await fetch(`${url.replace(/\/+$/, '')}/health`, { signal: AbortSignal.timeout(1800) });
+    if (!res.ok) return { online: false };
+    const data = await res.json();
+    return { online: Boolean(data?.ok), model: data?.model, adapter: data?.adapter, cuda: data?.cuda };
+  } catch {
+    return { online: false };
+  }
 }
 
 export async function checkJaguarRuntimeHealth(
@@ -624,48 +662,90 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       content: m.content.slice(0, 4000),
     }));
 
-  // 0A. Beyond-1 Local Jaguar Runtime (FastAPI /v1/chat on port 8088)
-  if (modelId === 'jaguar-runtime-local') {
-    const baseUrl = (runtimeUrl || 'http://127.0.0.1:8088').replace(/\/+$/, '');
+  // Shared Jaguar runtime /v1/chat call (local uvicorn instances and Beyond-1 Cloud on Modal)
+  const postJaguarRuntimeChat = (baseUrl: string): Promise<Response> => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (apiKey) {
       headers['Authorization'] = `Bearer ${apiKey}`;
     }
+    const chatMessages = [
+      ...priorMessages,
+      {
+        role: 'user' as const,
+        content: mode === 'code' ? prompt : fullUserPrompt.slice(0, 7800),
+      },
+    ];
+    return fetch(`${baseUrl}/v1/chat`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        mode,
+        language: 'en',
+        messages: chatMessages.slice(-24),
+        project_context: mode === 'code' && projectContext ? projectContext.slice(0, 23000) : undefined,
+      }),
+    });
+  };
+
+  const readJaguarRuntimeMessage = async (response: Response): Promise<string> => {
+    const data = await response.json();
+    const truncNotice = data?.context_truncated ? '\n\n*(Note: Project context was truncated to fit token budget.)*' : '';
+    return (data?.message || 'Empty response from Jaguar Runtime.') + truncNotice;
+  };
+
+  // 0A. Beyond-1 Local Jaguar Runtime (FastAPI /v1/chat on port 8088, Nemotron 30B on 8089)
+  if (modelId === 'jaguar-runtime-local' || modelId === 'jaguar-runtime-local-30b') {
+    const defaultUrl = JAGUAR_LOCAL_RUNTIME_DEFAULTS[modelId];
+    const baseUrl = (runtimeUrl || defaultUrl).replace(/\/+$/, '');
+    const port = baseUrl.match(/:(\d+)$/)?.[1] || defaultUrl.split(':').pop();
+    const startCommand =
+      modelId === 'jaguar-runtime-local-30b'
+        ? `JAGUAR_MODEL_ID=nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 JAGUAR_MODEL_REVISION=bf77c3174f68ad409e1c2aa60daeb46e32d1c606 JAGUAR_TRUST_REMOTE_CODE=1 JAGUAR_ADAPTER_PATH= uvicorn app:app --host 127.0.0.1 --port ${port}`
+        : `uvicorn app:app --host 127.0.0.1 --port ${port}`;
 
     try {
-      const chatMessages = [
-        ...priorMessages,
-        {
-          role: 'user' as const,
-          content: mode === 'code' ? prompt : fullUserPrompt.slice(0, 7800),
-        },
-      ];
-
-      const response = await fetch(`${baseUrl}/v1/chat`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          mode,
-          language: 'en',
-          messages: chatMessages.slice(-24),
-          project_context: mode === 'code' && projectContext ? projectContext.slice(0, 23000) : undefined,
-        }),
-      });
+      const response = await postJaguarRuntimeChat(baseUrl);
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        return `⚠️ Local Jaguar Runtime (${response.status}): ${err?.detail || response.statusText}.\nEnsure \`uvicorn app:app --host 127.0.0.1 --port 8088\` is running in \`frontend/web/ai/runtime\` and your JAGUAR_RUNTIME_TOKEN is set in the API Key box.`;
+        return `⚠️ Local Jaguar Runtime (${response.status}): ${err?.detail || response.statusText}.\nEnsure \`${startCommand}\` is running in \`frontend/web/ai/runtime\` and your JAGUAR_RUNTIME_TOKEN is set in the API Key box.`;
       }
 
-      const data = await response.json();
-      const truncNotice = data?.context_truncated ? '\n\n*(Note: Project context was truncated to fit token budget.)*' : '';
-      return (data?.message || 'Empty response from Jaguar Runtime.') + truncNotice;
+      return await readJaguarRuntimeMessage(response);
     } catch (e) {
       return (
         `⚡ Local Jaguar Runtime not detected at ${baseUrl}.\n\n` +
         `To start the local Beyond-1 runtime, run in terminal:\n` +
-        `\`\`\`powershell\ncd frontend/web/ai/runtime\nuvicorn app:app --host 127.0.0.1 --port 8088\n\`\`\`\n` +
+        `\`\`\`bash\ncd frontend/web/ai/runtime\n${startCommand}\n\`\`\`\n` +
         `Or switch to **Beyond-1 Cloud Runtime**, **Ollama Local**, or **Gemini / OpenRouter** above.`
+      );
+    }
+  }
+
+  // 0A-2. Beyond-1 Cloud models on Modal (same /v1/chat runtime, scale-to-zero GPUs)
+  if (modelId.startsWith('jaguar-modal-')) {
+    const baseUrl = resolveJaguarModalUrl(modelId).replace(/\/+$/, '');
+    if (!baseUrl) {
+      return `⚠️ No Beyond-1 Cloud endpoint configured for \`${modelId}\`. Set its Modal URL in the key drawer.`;
+    }
+    if (!apiKey) {
+      return '🔑 Beyond-1 Cloud models require your JAGUAR_RUNTIME_TOKEN. Paste it in the API Key box.';
+    }
+
+    try {
+      const response = await postJaguarRuntimeChat(baseUrl);
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        return `⚠️ Beyond-1 Cloud (${response.status}): ${err?.detail || response.statusText}.\nCheck the Modal endpoint URL (${baseUrl}) and that your JAGUAR_RUNTIME_TOKEN matches \`jaguar-runtime-secret\`.`;
+      }
+
+      return await readJaguarRuntimeMessage(response);
+    } catch {
+      return (
+        `⚡ Beyond-1 Cloud endpoint unreachable at ${baseUrl}.\n\n` +
+        `Deploy it with \`python -m modal deploy modal_app.py\` from \`frontend/web/ai/runtime\`, ` +
+        `or switch to **Beyond-1 Cloud Runtime** or **Jaguar Local** above. The first request after idle may take several minutes while the GPU cold-starts.`
       );
     }
   }

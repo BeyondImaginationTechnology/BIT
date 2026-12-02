@@ -34,6 +34,11 @@ import {
 import {
   sendJaguarAiQuery,
   checkJaguarRuntimeHealth,
+  checkJaguarLocalHealth,
+  resolveJaguarModalUrl,
+  JAGUAR_LOCAL_RUNTIME_DEFAULTS,
+  JAGUAR_MODAL_ENDPOINTS,
+  JAGUAR_MODAL_URL_STORAGE_PREFIX,
   RuntimeHealthStatus,
 } from '../services/jaguarAiService';
 
@@ -253,6 +258,54 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     capability: '100% Local GPU (:8088)',
     status: 'Local',
   },
+  {
+    id: 'jaguar-runtime-local-30b',
+    vendor: 'Beyond-1',
+    provider: 'Jaguar Runtime',
+    modelFamily: 'Nemotron',
+    modelName: 'Nemotron 3 30B Local (:8089)',
+    version: '3.0',
+    size: 'Nemotron 3 Nano 30B-A3B',
+    license: 'NVIDIA Open Model License',
+    capability: '100% Local GPU (:8089)',
+    status: 'Local',
+  },
+  {
+    id: 'jaguar-modal-gemma-12b',
+    vendor: 'Beyond-1',
+    provider: 'Jaguar Runtime',
+    modelFamily: 'Gemma',
+    modelName: 'Gemma 3 12B (Beyond-1 Cloud)',
+    version: '3.0',
+    size: 'Gemma 3 12B IT / L4',
+    license: 'Gemma Terms of Use',
+    capability: 'Beyond-1 Cloud / Modal',
+    status: 'Ready',
+  },
+  {
+    id: 'jaguar-modal-nemotron-30b',
+    vendor: 'Beyond-1',
+    provider: 'Jaguar Runtime',
+    modelFamily: 'Nemotron',
+    modelName: 'Nemotron 3 30B (Beyond-1 Cloud)',
+    version: '3.0',
+    size: 'Nemotron 3 Nano 30B-A3B / A100',
+    license: 'NVIDIA Open Model License',
+    capability: 'Beyond-1 Cloud / Modal',
+    status: 'Ready',
+  },
+  {
+    id: 'jaguar-modal-llama-70b',
+    vendor: 'Beyond-1',
+    provider: 'Jaguar Runtime',
+    modelFamily: 'Llama',
+    modelName: 'Llama 3.3 70B (Beyond-1 Cloud Flagship)',
+    version: '3.3',
+    size: 'Llama 3.3 70B Instruct / A100-80GB',
+    license: 'Llama 3.3 Community License',
+    capability: 'Beyond-1 Cloud / Modal',
+    status: 'Ready',
+  },
 ];
 
 export type ModelAvailabilityStatus = 'ready' | 'needs_key' | 'needs_local';
@@ -354,6 +407,12 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   });
 
   const [runtimeUrl, setRuntimeUrl] = useState<string>('http://127.0.0.1:8088');
+  const [runtimeUrl30b, setRuntimeUrl30b] = useState<string>(JAGUAR_LOCAL_RUNTIME_DEFAULTS['jaguar-runtime-local-30b']);
+  const [local30bHealth, setLocal30bHealth] = useState<RuntimeHealthStatus['jaguarLocal']>({ online: false });
+  const [modalUrls, setModalUrls] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.keys(JAGUAR_MODAL_ENDPOINTS).map((id) => [id, resolveJaguarModalUrl(id)]))
+  );
+  const [showModalEndpointsPanel, setShowModalEndpointsPanel] = useState(false);
   const [localHealth, setLocalHealth] = useState<RuntimeHealthStatus>({
     jaguarLocal: { online: false },
     ollamaLocal: { online: false, models: [] },
@@ -420,11 +479,16 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     const jaguarToken = localStorage.getItem('jaguar_runtime_token') || '';
     const savedUrl = localStorage.getItem('jaguar_runtime_url') || 'http://127.0.0.1:8088';
 
+    const savedUrl30b =
+      localStorage.getItem('jaguar_runtime_url_30b') || JAGUAR_LOCAL_RUNTIME_DEFAULTS['jaguar-runtime-local-30b'];
+
     setKeys({ gemini, openrouter, groq, mistral, nvidia, jaguarToken });
     setRuntimeUrl(savedUrl);
+    setRuntimeUrl30b(savedUrl30b);
 
     // Initial check of local daemon health
     checkJaguarRuntimeHealth(savedUrl).then(setLocalHealth).catch(() => {});
+    refreshLocal30bHealth(savedUrl30b);
   }, []);
 
   // Close menus on click outside
@@ -483,6 +547,30 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     setRuntimeUrl(url);
     localStorage.setItem('jaguar_runtime_url', url);
     checkJaguarRuntimeHealth(url).then(setLocalHealth).catch(() => {});
+  };
+
+  const local30bHealthRequestRef = useRef(0);
+  const refreshLocal30bHealth = (url: string) => {
+    const requestId = ++local30bHealthRequestRef.current;
+    checkJaguarLocalHealth(url)
+      .then((health) => {
+        // Ignore slower probes for URLs typed before the latest one.
+        if (requestId === local30bHealthRequestRef.current) setLocal30bHealth(health);
+      })
+      .catch(() => {});
+  };
+
+  const handleSaveRuntimeUrl30b = (url: string) => {
+    setRuntimeUrl30b(url);
+    localStorage.setItem('jaguar_runtime_url_30b', url);
+    refreshLocal30bHealth(url);
+  };
+
+  const handleSaveModalUrl = (modelId: string, url: string) => {
+    setModalUrls((prev) => ({ ...prev, [modelId]: url }));
+    const storageKey = JAGUAR_MODAL_URL_STORAGE_PREFIX + modelId;
+    if (url.trim()) localStorage.setItem(storageKey, url.trim());
+    else localStorage.removeItem(storageKey);
   };
 
   // Compute model availability metadata
@@ -583,13 +671,33 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           storageKey: 'jaguarToken',
         };
       }
+      if (model.id === 'jaguar-runtime-local-30b') {
+        const isOnline = Boolean(local30bHealth.online);
+        return {
+          ...model,
+          availability: isOnline ? 'ready' : 'needs_local',
+          statusBadge: isOnline ? 'Ready' : 'Offline Port 8089',
+          keyLabel: 'JAGUAR_RUNTIME_TOKEN',
+          storageKey: 'jaguarToken',
+        };
+      }
+      if (model.id.startsWith('jaguar-modal-')) {
+        const hasKey = Boolean(keys.jaguarToken && keys.jaguarToken.trim().length > 0);
+        return {
+          ...model,
+          availability: hasKey ? 'ready' : 'needs_key',
+          statusBadge: hasKey ? 'Ready' : 'Key Required',
+          keyLabel: 'JAGUAR_RUNTIME_TOKEN (Beyond-1 Cloud)',
+          storageKey: 'jaguarToken',
+        };
+      }
       return {
         ...model,
         availability: 'ready',
         statusBadge: 'Ready',
       };
     });
-  }, [keys, localHealth]);
+  }, [keys, localHealth, local30bHealth]);
 
   // Order models by availability: Ready first, then Key Required, then Local Daemons
   const sortedModels = useMemo<ModelWithAvailability[]>(() => {
@@ -618,7 +726,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     } else if (model.availability === 'needs_local') {
       setShowKeyRequestDrawer(false);
       setKeyRequestMessage(
-        `🖥️ ${model.modelName} is not detected locally. Please verify your local daemon (Ollama / LM Studio / Jaguar :8088) is running.`
+        `🖥️ ${model.modelName} is not detected locally. Please verify your local daemon (Ollama / LM Studio / Jaguar :8088 / :8089) is running.`
       );
     } else {
       setShowKeyRequestDrawer(false);
@@ -718,14 +826,19 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     else if (selectedModelId.startsWith('groq-')) effectiveKey = keys.groq;
     else if (selectedModelId.startsWith('mistral-')) effectiveKey = keys.mistral;
     else if (selectedModelId.startsWith('nvidia-')) effectiveKey = keys.nvidia;
-    else if (selectedModelId === 'jaguar-runtime-local') effectiveKey = keys.jaguarToken;
+    else if (
+      selectedModelId === 'jaguar-runtime-local' ||
+      selectedModelId === 'jaguar-runtime-local-30b' ||
+      selectedModelId.startsWith('jaguar-modal-')
+    )
+      effectiveKey = keys.jaguarToken;
 
     const responseText = await sendJaguarAiQuery({
       prompt: textToSend,
       modelId: selectedModelId,
       mode: runtimeMode,
       apiKey: effectiveKey,
-      runtimeUrl,
+      runtimeUrl: selectedModelId === 'jaguar-runtime-local-30b' ? runtimeUrl30b : runtimeUrl,
       activeFileName: includeActiveFile ? activeFileName : undefined,
       activeFileContent: includeActiveFile ? activeFileContent : undefined,
       contextFiles: attachedContextFiles,
@@ -855,6 +968,16 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 >
                   <Key className="w-3.5 h-3.5 text-amber-400" />
                   <span>Configure API Keys...</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setIsSettingsMenuOpen(false);
+                    setShowModalEndpointsPanel(true);
+                  }}
+                  className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#1e2d47] text-sky-300"
+                >
+                  <Globe className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Beyond-1 Cloud Endpoints...</span>
                 </button>
                 <button
                   onClick={() => {
@@ -1150,6 +1273,42 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
                 />
               </>
+            ) : currentModelMeta.id === 'jaguar-runtime-local-30b' ? (
+              <>
+                <input
+                  type="text"
+                  value={runtimeUrl30b}
+                  onChange={(e) => handleSaveRuntimeUrl30b(e.target.value)}
+                  placeholder={JAGUAR_LOCAL_RUNTIME_DEFAULTS['jaguar-runtime-local-30b']}
+                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400 mb-1"
+                />
+                <input
+                  ref={keyInputRef}
+                  type="password"
+                  value={keys.jaguarToken}
+                  onChange={(e) => handleUpdateKey('jaguarToken', e.target.value)}
+                  placeholder="Paste JAGUAR_RUNTIME_TOKEN..."
+                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+                />
+              </>
+            ) : currentModelMeta.id.startsWith('jaguar-modal-') ? (
+              <>
+                <input
+                  type="text"
+                  value={modalUrls[currentModelMeta.id] || ''}
+                  onChange={(e) => handleSaveModalUrl(currentModelMeta.id, e.target.value)}
+                  placeholder={JAGUAR_MODAL_ENDPOINTS[currentModelMeta.id] || 'https://<workspace>--<app>-<function>.modal.run'}
+                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400 mb-1"
+                />
+                <input
+                  ref={keyInputRef}
+                  type="password"
+                  value={keys.jaguarToken}
+                  onChange={(e) => handleUpdateKey('jaguarToken', e.target.value)}
+                  placeholder="Paste JAGUAR_RUNTIME_TOKEN..."
+                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-400"
+                />
+              </>
             ) : (
               <input
                 ref={keyInputRef}
@@ -1171,6 +1330,37 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   setKeyRequestMessage(null);
                 }}
                 className="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[10px] transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 5B. Beyond-1 Cloud (Modal) Endpoint Settings */}
+        {showModalEndpointsPanel && (
+          <div className="p-2.5 bg-[#162032] border border-sky-500/40 rounded-lg space-y-2 text-xs">
+            <span className="font-semibold text-sky-300 flex items-center space-x-1.5">
+              <Globe className="w-3.5 h-3.5" />
+              <span>Beyond-1 Cloud Endpoints (Modal)</span>
+            </span>
+            {FREE_LLM_MODELS.filter((m) => m.id.startsWith('jaguar-modal-')).map((m) => (
+              <label key={m.id} className="block space-y-0.5">
+                <span className="text-[10px] text-slate-400">{m.modelName}</span>
+                <input
+                  type="text"
+                  value={modalUrls[m.id] || ''}
+                  onChange={(e) => handleSaveModalUrl(m.id, e.target.value)}
+                  placeholder={JAGUAR_MODAL_ENDPOINTS[m.id]}
+                  className="w-full bg-[#0b0f19] border border-[#2d3f5e] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-sky-400"
+                />
+              </label>
+            ))}
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-[10px] text-slate-400 font-mono">Empty = default endpoint</span>
+              <button
+                onClick={() => setShowModalEndpointsPanel(false)}
+                className="px-2.5 py-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded text-[10px] transition-colors"
               >
                 Done
               </button>

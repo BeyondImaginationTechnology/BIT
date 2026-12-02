@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import secrets
+import threading
 import time
 from functools import lru_cache
 from typing import Literal
@@ -14,14 +15,21 @@ from peft import PeftModel
 from pydantic import BaseModel, Field
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
+from generation_cache import enable_nemotron_generation_cache
+
 MODEL_ID = os.getenv("JAGUAR_MODEL_ID", "meta-llama/Llama-3.1-8B-Instruct")
+MODEL_REVISION = os.getenv("JAGUAR_MODEL_REVISION", "").strip() or None
 ADAPTER_PATH = os.getenv("JAGUAR_ADAPTER_PATH", "").strip()
 HF_TOKEN = os.getenv("HF_TOKEN")
+TORCH_DTYPE = os.getenv("JAGUAR_TORCH_DTYPE", "").strip().lower()
 DEVICE_MAP = os.getenv("JAGUAR_DEVICE_MAP", "auto")
 LOAD_IN_4BIT = os.getenv("JAGUAR_LOAD_IN_4BIT", "1").strip().lower() not in {"0", "false", "no"}
 MAX_NEW_TOKENS = min(max(int(os.getenv("JAGUAR_MAX_NEW_TOKENS", "512")), 1), 1024)
 MAX_INPUT_TOKENS = min(max(int(os.getenv("JAGUAR_MAX_INPUT_TOKENS", "4096")), 512), 8192)
 RUNTIME_TOKEN = os.getenv("JAGUAR_RUNTIME_TOKEN", "").strip()
+# Opt-in only for base models that ship custom modeling code (e.g. Nemotron-H).
+TRUST_REMOTE_CODE = os.getenv("JAGUAR_TRUST_REMOTE_CODE", "0").strip().lower() in {"1", "true", "yes"}
+GENERATION_LOCK = threading.Lock()
 SYSTEM_PROMPT = (
     "You are Jaguar, the Beyond-1 assistant built by GGOG. Teach AI like Feynman: "
     "use plain language, useful analogies, and Socratic questions when the learner "
@@ -90,9 +98,15 @@ class ChatResponse(BaseModel):
 
 @lru_cache(maxsize=1)
 def load_model():
+    if TORCH_DTYPE and TORCH_DTYPE not in {"bfloat16", "float16", "float32"}:
+        raise RuntimeError(
+            f"Invalid JAGUAR_TORCH_DTYPE {TORCH_DTYPE!r}; expected bfloat16, float16, or float32"
+        )
     if not HF_TOKEN:
         raise RuntimeError("HF_TOKEN is not configured")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, token=HF_TOKEN)
+    tokenizer = AutoTokenizer.from_pretrained(
+        MODEL_ID, token=HF_TOKEN, revision=MODEL_REVISION, trust_remote_code=TRUST_REMOTE_CODE
+    )
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
@@ -100,6 +114,8 @@ def load_model():
         "token": HF_TOKEN,
         "device_map": DEVICE_MAP,
         "low_cpu_mem_usage": True,
+        "revision": MODEL_REVISION,
+        "trust_remote_code": TRUST_REMOTE_CODE,
     }
     if LOAD_IN_4BIT and torch.cuda.is_available():
         model_options["quantization_config"] = BitsAndBytesConfig(
@@ -110,11 +126,23 @@ def load_model():
         )
     else:
         model_options["torch_dtype"] = dtype
+    if TORCH_DTYPE and torch.cuda.is_available():
+        model_options["torch_dtype"] = getattr(torch, TORCH_DTYPE)
     model = AutoModelForCausalLM.from_pretrained(MODEL_ID, **model_options)
     if ADAPTER_PATH:
         model = PeftModel.from_pretrained(model, ADAPTER_PATH, is_trainable=False)
+    enable_nemotron_generation_cache(model)
     model.eval()
     return tokenizer, model
+
+
+def strip_reasoning(text: str) -> str:
+    if "</think>" not in text:
+        return text
+    text = text.rsplit("</think>", 1)[1].strip()
+    if text.startswith("<think>"):
+        text = text[len("<think>"):].strip()
+    return text
 
 
 def require_runtime_token(authorization: str | None = Header(default=None)) -> None:
@@ -128,7 +156,7 @@ def require_runtime_token(authorization: str | None = Header(default=None)) -> N
 app = FastAPI(title="Llama-Jaguar Runtime", version="0.2.0")
 origins = [origin.strip() for origin in os.getenv("JAGUAR_ALLOWED_ORIGINS", "").split(",") if origin.strip()]
 if origins:
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["POST"], allow_headers=["Content-Type"])
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["POST"], allow_headers=["Content-Type", "Authorization"])
 
 @app.get("/health")
 def health() -> dict[str, object]:
@@ -187,26 +215,27 @@ def chat(request: ChatRequest) -> ChatResponse:
             max_length=MAX_INPUT_TOKENS,
         )
     inputs = inputs.to(model.device)
-    inference_started = time.perf_counter()
-    with torch.inference_mode():
-        output = model.generate(
-            inputs,
-            max_new_tokens=request.max_new_tokens or MAX_NEW_TOKENS,
-            do_sample=True,
-            temperature=0.7,
-            top_p=0.9,
-            pad_token_id=tokenizer.pad_token_id,
-            eos_token_id=tokenizer.eos_token_id,
-        )
-    if torch.cuda.is_available():
-        torch.cuda.synchronize()
-    inference_seconds = time.perf_counter() - inference_started
+    with GENERATION_LOCK:
+        inference_started = time.perf_counter()
+        with torch.inference_mode():
+            output = model.generate(
+                inputs,
+                max_new_tokens=request.max_new_tokens or MAX_NEW_TOKENS,
+                do_sample=True,
+                temperature=0.7,
+                top_p=0.9,
+                pad_token_id=tokenizer.pad_token_id,
+                eos_token_id=tokenizer.eos_token_id,
+            )
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+        inference_seconds = time.perf_counter() - inference_started
     generated = output[0][inputs.shape[-1]:]
     return ChatResponse(
         model=MODEL_ID,
         adapter=ADAPTER_PATH or None,
         mode=request.mode,
-        message=tokenizer.decode(generated, skip_special_tokens=True).strip(),
+        message=strip_reasoning(tokenizer.decode(generated, skip_special_tokens=True).strip()),
         context_truncated=context_truncated,
         usage={
             "input_tokens": int(inputs.shape[-1]),
