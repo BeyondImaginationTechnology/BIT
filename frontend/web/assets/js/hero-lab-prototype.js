@@ -41,10 +41,10 @@
   var orbitEl = document.querySelector('.orbit');
   var gatewayEl = document.querySelector('.orbit .svg-gateway');
   var atomEl = document.querySelector('.orbit .svg-atom');
-  var nucleusEl = document.querySelector('.orbit .svg-nucleus');
+  var motionEl = document.querySelector('.orbit .hero-atom-motion');
   var orbitsEl = document.querySelector('.orbit .svg-orbits');
 
-  if (!orbitEl || !gatewayEl || !atomEl) return;
+  if (!orbitEl || !gatewayEl || !atomEl || !motionEl) return;
 
   var planetEls = PILLARS.map(function (p) {
     return { cfg: p, el: orbitEl.querySelector(p.sel) };
@@ -382,16 +382,11 @@
       var atomScale = 1 - state.charge * 0.14 + state.shockwave * 0.08;
       var deg = (state.angle * 180) / Math.PI;
 
+      motionEl.setAttribute('transform',
+        'translate(' + jitterX.toFixed(2) + ' ' + jitterY.toFixed(2) + ') scale(' + atomScale.toFixed(3) + ')');
       atomEl.style.transform =
-        'translate(' + jitterX.toFixed(2) + 'px,' + jitterY.toFixed(2) + 'px) ' +
-        'rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg) ' +
-        'rotate(' + deg.toFixed(2) + 'deg) scale(' + atomScale.toFixed(3) + ')';
+        'rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg) rotate(' + deg.toFixed(2) + 'deg)';
       atomEl.style.filter = 'drop-shadow(0 0 ' + (6 + rpmNorm * 20 + state.charge * 14).toFixed(1) + 'px rgba(139, 92, 246, ' + (0.45 + rpmNorm * 0.5).toFixed(2) + '))';
-
-      if (nucleusEl) {
-        var nucScale = 0.7 + state.charge * 0.14 + rpmNorm * 0.12;
-        nucleusEl.style.transform = 'scale(' + nucScale.toFixed(3) + ')';
-      }
 
       if (orbitsEl) {
         var ringScale = 1 - state.charge * 0.06 - rpmNorm * 0.04;
