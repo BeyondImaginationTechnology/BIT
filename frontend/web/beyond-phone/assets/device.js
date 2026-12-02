@@ -11,7 +11,12 @@
       button.setAttribute('aria-pressed', String(button.dataset.deviceMode === mode));
     });
     document.querySelectorAll('.primary-nav .phone-mode-link').forEach(link => {
-      link.classList.toggle('active', messaging === (link.hash === '#sms'));
+      const url = new URL(link.href, location.href);
+      const linkMode = url.pathname === '/beyond-messages/' || url.hash === '#sms' ? 'sms' : 'dialer';
+      const active = linkMode === mode;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     });
     if (messaging) {
       recipient.value = params.get('to') || recipient.value || dial.value;

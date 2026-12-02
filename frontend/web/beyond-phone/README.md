@@ -8,6 +8,8 @@ Set `telnyx_credential_connection_id` in the protected server configuration to a
 
 Internal extensions and incoming calls are not yet bridged to WebRTC; those controls report that limitation instead of displaying a false connected call.
 
+Number port eligibility checks and port submissions are not available yet. Beyond Phone does not currently contact carriers, create port requests, or charge a porting fee; do not enter carrier account credentials in the app.
+
 ## Browser bundle
 
-From this directory, run `npm ci` and `npm run build` after changing the browser client or its dependencies. The generated `assets/app.bundle.js` is loaded by `index.php` and must be deployed with the source.
+`index.php` currently loads `assets/app.js` directly. From this directory, run `node --check assets/app.js` after changing the browser client. `npm run build` generates `assets/app.bundle.js`, which is not currently loaded by the page.

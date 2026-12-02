@@ -396,6 +396,14 @@
     return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${rects}</svg>`;
   }
 
+  function syncSmsModeLinks() {
+    const line = document.getElementById('outboundLineSelect')?.value || '';
+    const href = line ? `/beyond-messages/?line=${encodeURIComponent(line)}` : '/beyond-messages/';
+    document.querySelectorAll('[data-sms-mode-link]').forEach((link) => {
+      link.href = href;
+    });
+  }
+
   function renderNumbers() {
     const outboundSelect = document.getElementById('outboundLineSelect');
     const simTargetExt = document.getElementById('simTargetExt');
@@ -403,6 +411,9 @@
 
     if (outboundSelect) {
       const prevVal = outboundSelect.value;
+      const requestedLine = document.body.dataset.linePrefill || '';
+      const hasRequestedLine = state.numbers.some((n) => n.e164_number === requestedLine);
+      const preferredLine = prevVal || (hasRequestedLine ? requestedLine : '');
       outboundSelect.innerHTML = '';
       state.numbers.forEach((n) => {
         const isPendingPort = n.port_status === 'pending_port' || n.line_type === 'pending_port';
@@ -413,11 +424,12 @@
         if (isPendingPort) {
           opt.disabled = true;
         }
-        if (!isPendingPort && (prevVal ? n.e164_number === prevVal : n.is_primary)) {
+        if (!isPendingPort && (preferredLine ? n.e164_number === preferredLine : n.is_primary)) {
           opt.selected = true;
         }
         outboundSelect.appendChild(opt);
       });
+      syncSmsModeLinks();
     }
 
     if (simTargetExt) {
@@ -465,15 +477,15 @@
         <div>
           <div class="number-top">
             <span class="number-e164">+ Add a Line</span>
-            <span class="ext-pill">$2 CAD New · $1 CAD Port</span>
+            <span class="ext-pill">$2 CAD New</span>
           </div>
           <div class="number-meta">
-            <div>Provision a new Canadian/US number with eSIM or Physical SIM, or port in your existing carrier number.</div>
+            <div>Provision a new Canadian/US number with eSIM or Physical SIM.</div>
           </div>
         </div>
         <div class="number-actions">
           <button type="button" class="btn btn-primary btn-sm" data-open-wizard="get">+ Get Number ($2 CAD)</button>
-          <button type="button" class="btn btn-outline btn-sm" data-open-wizard="port">⇄ Port Number ($1 CAD)</button>
+          <button type="button" class="btn btn-outline btn-sm" disabled>⇄ Port-In (Coming Soon)</button>
         </div>
       </article>
     `;
@@ -877,8 +889,8 @@
       showToast('Voicemail inbox: Dial +1 (833) 777-0504 or check missed call recordings in Call History.');
     });
 
-    // Pop-up Wizard State & Controller (Get Number + Port Number)
-    const wizardState = { mode: 'get', step: 1 };
+    // Pop-up Wizard State & Controller
+    const wizardState = { step: 1 };
 
     function updateWizardNumberPreview() {
       const area = document.getElementById('wizAreaCode')?.value || '604';
@@ -893,22 +905,18 @@
     function renderWizardStep() {
       const modal = document.getElementById('lineWizardModal');
       const getBody = document.getElementById('wizardGetNumberBody');
-      const portBody = document.getElementById('wizardPortNumberBody');
       const titleEl = document.getElementById('wizardTitle');
       const eyebrowEl = document.getElementById('wizardEyebrow');
       const btnBack = document.getElementById('btnWizBack');
       const btnNext = document.getElementById('btnWizNext');
       const btnFinish = document.getElementById('btnWizFinish');
-      if (!modal || !getBody || !portBody) return;
+      if (!modal || !getBody) return;
 
-      const isGet = wizardState.mode === 'get';
-      getBody.classList.toggle('hidden', !isGet);
-      portBody.classList.toggle('hidden', isGet);
-      if (eyebrowEl) eyebrowEl.textContent = isGet ? 'GET A NEW NUMBER · $2.00 CAD' : 'PORT YOUR EXISTING NUMBER · $1.00 CAD';
-      if (titleEl) titleEl.textContent = isGet ? 'Provision Number + SIM Wizard' : 'Port Number & Eligibility Wizard';
+      getBody.classList.remove('hidden');
+      if (eyebrowEl) eyebrowEl.textContent = 'GET A NEW NUMBER · $2.00 CAD';
+      if (titleEl) titleEl.textContent = 'Provision Number + SIM Wizard';
 
-      const activeBody = isGet ? getBody : portBody;
-      activeBody.querySelectorAll('.wizard-pane').forEach((pane) => {
+      getBody.querySelectorAll('.wizard-pane').forEach((pane) => {
         pane.classList.toggle('hidden', Number(pane.dataset.wizPane) !== wizardState.step);
       });
 
@@ -922,10 +930,10 @@
       if (btnNext) btnNext.classList.toggle('hidden', wizardState.step >= 3);
       if (btnFinish) {
         btnFinish.classList.toggle('hidden', wizardState.step < 3);
-        btnFinish.textContent = isGet ? 'Confirm & Provision ($2 CAD)' : 'Submit Port-In ($1 CAD)';
+        btnFinish.textContent = 'Confirm & Provision ($2 CAD)';
       }
 
-      if (isGet && wizardState.step === 3) {
+      if (wizardState.step === 3) {
         const area = document.getElementById('wizAreaCode')?.value || '604';
         const f3 = (document.getElementById('wizFirst3')?.value || '').replace(/\D/g, '') || 'Auto';
         const l4 = (document.getElementById('wizLast4')?.value || '').replace(/\D/g, '') || 'Auto';
@@ -935,36 +943,21 @@
         if (sumEl) {
           sumEl.innerHTML = `<div><strong>Area Code:</strong> +1 (${escapeHtml(area)})</div><div><strong>Custom First 3 / Last 4:</strong> ${escapeHtml(f3)} / ${escapeHtml(l4)}</div><div><strong>Line Label:</strong> ${escapeHtml(label)}</div><div><strong>SIM Type:</strong> ${escapeHtml(sim)}</div>`;
         }
-      } else if (!isGet && wizardState.step === 3) {
-        const phone = document.getElementById('wizPortPhone')?.value || '';
-        const carrier = document.getElementById('wizPortCarrier')?.value || 'Current Carrier';
-        const acct = document.getElementById('wizPortAccount')?.value || '';
-        const sumEl = document.getElementById('wizPortSummary');
-        if (sumEl) {
-          sumEl.innerHTML = `<div><strong>Number to Port:</strong> ${escapeHtml(phone)}</div><div><strong>Current Carrier:</strong> ${escapeHtml(carrier)}</div><div><strong>Account #:</strong> ${escapeHtml(acct)}</div><div><strong>Estimated Cutover:</strong> 1–3 business days (FOC)</div>`;
-        }
       }
     }
 
     function openLineWizard(mode, startStep = 1, prefill = {}) {
-      wizardState.mode = mode === 'port' ? 'port' : 'get';
+      if (mode !== 'get') {
+        showToast('Number porting is not available yet. No request or fee was processed.');
+        return;
+      }
       wizardState.step = startStep;
       renderAreaCodes();
-      if (wizardState.mode === 'get') {
-        if (prefill.area_code && document.getElementById('wizAreaCode')) document.getElementById('wizAreaCode').value = prefill.area_code;
-        if (prefill.first3 !== undefined && document.getElementById('wizFirst3')) document.getElementById('wizFirst3').value = prefill.first3;
-        if (prefill.last4 !== undefined && document.getElementById('wizLast4')) document.getElementById('wizLast4').value = prefill.last4;
-        if (prefill.sim_type && document.getElementById('wizSimType')) document.getElementById('wizSimType').value = prefill.sim_type;
-        updateWizardNumberPreview();
-      } else {
-        if (prefill.phone && document.getElementById('wizPortPhone')) document.getElementById('wizPortPhone').value = prefill.phone;
-        if (prefill.carrier && document.getElementById('wizPortCarrier')) document.getElementById('wizPortCarrier').value = prefill.carrier;
-        if (prefill.account && document.getElementById('wizPortAccount')) document.getElementById('wizPortAccount').value = prefill.account;
-        const banner = document.getElementById('wizEligibilityBanner');
-        if (banner) {
-          banner.textContent = prefill.eligibilityMsg || 'Enter your 10-digit number and carrier to verify portability ($1.00 CAD port fee).';
-        }
-      }
+      if (prefill.area_code && document.getElementById('wizAreaCode')) document.getElementById('wizAreaCode').value = prefill.area_code;
+      if (prefill.first3 !== undefined && document.getElementById('wizFirst3')) document.getElementById('wizFirst3').value = prefill.first3;
+      if (prefill.last4 !== undefined && document.getElementById('wizLast4')) document.getElementById('wizLast4').value = prefill.last4;
+      if (prefill.sim_type && document.getElementById('wizSimType')) document.getElementById('wizSimType').value = prefill.sim_type;
+      updateWizardNumberPreview();
       document.getElementById('lineWizardModal')?.classList.remove('hidden');
       renderWizardStep();
     }
@@ -985,19 +978,7 @@
       }
     });
 
-    document.getElementById('btnWizNext')?.addEventListener('click', async () => {
-      if (wizardState.mode === 'port' && wizardState.step === 1) {
-        const phone = (document.getElementById('wizPortPhone')?.value || '').trim();
-        const carrier = (document.getElementById('wizPortCarrier')?.value || '').trim();
-        try {
-          const check = await apiPost({ action: 'check_port_eligibility', phone_number: phone, carrier });
-          const banner = document.getElementById('wizEligibilityBanner');
-          if (banner) banner.textContent = `✓ ${check.message}`;
-        } catch (err) {
-          showToast(err.message);
-          return;
-        }
-      }
+    document.getElementById('btnWizNext')?.addEventListener('click', () => {
       if (wizardState.step < 3) {
         wizardState.step += 1;
         renderWizardStep();
@@ -1006,32 +987,18 @@
 
     document.getElementById('btnWizFinish')?.addEventListener('click', async () => {
       try {
-        if (wizardState.mode === 'get') {
-          const res = await apiPost({
-            action: 'generate_number',
-            area_code: document.getElementById('wizAreaCode')?.value || '604',
-            custom_first3: document.getElementById('wizFirst3')?.value || '',
-            custom_last4: document.getElementById('wizLast4')?.value || '',
-            label: document.getElementById('wizLineLabel')?.value || 'Personal Line',
-            sim_type: document.getElementById('wizSimType')?.value || 'esim',
-          });
-          document.getElementById('lineWizardModal')?.classList.add('hidden');
-          document.getElementById('provisionNumberForm')?.classList.add('hidden');
-          showToast(res.message);
-          await refreshState();
-        } else {
-          const res = await apiPost({
-            action: 'submit_port_in',
-            phone_number: document.getElementById('wizPortPhone')?.value || '',
-            carrier: document.getElementById('wizPortCarrier')?.value || '',
-            account_number: document.getElementById('wizPortAccount')?.value || '',
-            pin: document.getElementById('wizPortPin')?.value || '',
-            postal: document.getElementById('wizPortPostal')?.value || '',
-          });
-          document.getElementById('lineWizardModal')?.classList.add('hidden');
-          document.getElementById('portNumberForm')?.classList.add('hidden');
-          showToast(res.message);
-        }
+        const res = await apiPost({
+          action: 'generate_number',
+          area_code: document.getElementById('wizAreaCode')?.value || '604',
+          custom_first3: document.getElementById('wizFirst3')?.value || '',
+          custom_last4: document.getElementById('wizLast4')?.value || '',
+          label: document.getElementById('wizLineLabel')?.value || 'Personal Line',
+          sim_type: document.getElementById('wizSimType')?.value || 'esim',
+        });
+        document.getElementById('lineWizardModal')?.classList.add('hidden');
+        document.getElementById('provisionNumberForm')?.classList.add('hidden');
+        showToast(res.message);
+        await refreshState();
       } catch (err) {
         showToast(err.message);
       }
@@ -1137,42 +1104,14 @@
 
     document.getElementById('btnRefreshVoice')?.addEventListener('click', () => refreshState());
 
-    document.querySelectorAll('.primary-nav a[href^="#"]').forEach((link) => {
+    document.querySelectorAll('.primary-nav > a[href^="#"]').forEach((link) => {
       link.addEventListener('click', () => {
-        document.querySelectorAll('.primary-nav a').forEach((a) => a.classList.remove('active'));
+        document.querySelectorAll('.primary-nav > a[href^="#"]').forEach((a) => a.classList.remove('active'));
         link.classList.add('active');
       });
     });
 
-    document.getElementById('btnTogglePortForm')?.addEventListener('click', () => {
-      document.getElementById('portNumberForm')?.classList.toggle('hidden');
-    });
-
-    document.getElementById('btnCancelPort')?.addEventListener('click', () => {
-      document.getElementById('portNumberForm')?.classList.add('hidden');
-    });
-
-    document.getElementById('portNumberForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const num = (document.getElementById('portPhoneInput')?.value || '').trim();
-      const carrier = (document.getElementById('portCarrierInput')?.value || '').trim();
-      const acct = (document.getElementById('portAccountInput')?.value || '').trim();
-      if (!num) {
-        showToast('Enter the 10-digit number you want to port in.');
-        return;
-      }
-      try {
-        const check = await apiPost({ action: 'check_port_eligibility', phone_number: num, carrier });
-        openLineWizard('port', acct ? 2 : 1, {
-          phone: check.formatted_number || num,
-          carrier,
-          account: acct,
-          eligibilityMsg: `✓ ${check.message}`,
-        });
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
+    document.getElementById('outboundLineSelect')?.addEventListener('change', syncSmsModeLinks);
 
     document.getElementById('dataPlansGrid')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-select-plan]');
