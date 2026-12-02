@@ -2147,6 +2147,16 @@ html[data-theme="forest"] .home-page .theme-animated-bg {
 .site-footer-band .footer .brand { color: #fff !important; }
 .site-footer-band .footer a { color: #cbd2e6 !important; transition: color .18s ease; }
 .site-footer-band .footer a:hover { color: #fff !important; }
+
+/* Keep the orbit caption text white over every theme wallpaper. */
+.orbit-copy strong,
+html[data-theme="light"] .orbit-copy strong {
+  color: #fff !important;
+}
+.orbit-copy span,
+html[data-theme="light"] .orbit-copy span {
+  color: #fff !important;
+}
 </style>
 
 <script>
