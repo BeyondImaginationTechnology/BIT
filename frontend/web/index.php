@@ -113,18 +113,6 @@ if (is_file($frenchLessonsPath)) {
   } catch (error) {}
   updateTheme(initialTheme);
 
-  var cycleDelay = 5000;
-  var idleDelay = 12000;
-  var lastInteraction = Date.now();
-  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (eventName) {
-    window.addEventListener(eventName, function () { lastInteraction = Date.now(); }, { passive: true });
-  });
-  setInterval(function () {
-    if (document.hidden) return;
-    if (Date.now() - lastInteraction < idleDelay) return;
-    var index = themes.indexOf(root.dataset.theme);
-    updateTheme(themes[(index + 1) % themes.length]);
-  }, cycleDelay);
 
   try {
     var currency = localStorage.getItem('beyond-currency');
@@ -273,6 +261,13 @@ if (is_file($frenchLessonsPath)) {
 
 /* 2.2 hero scale refinement */
 @media(min-width:851px){.hero{min-height:640px;grid-template-columns:1fr 1fr;gap:48px;padding:52px 0 64px}.orbit{width:100%;max-width:580px;margin:0 auto}.hero h1{font-size:clamp(46px,5.4vw,76px);line-height:.95;max-width:100%;overflow-wrap:break-word}.core{width:170px}.planet{width:116px}}
+
+/* Give the hero message room to breathe beside the connected ecosystem. */
+@media (min-width: 851px) {
+  .home-page .hero-intro h1 { font-size: clamp(44px, 5vw, 70px); line-height: .98; margin-bottom: 20px; }
+  .home-page .hero-intro .tagline { font-size: clamp(19px, 2vw, 23px); }
+}
+.footer-notice { max-width: 34ch; color: #aeb6c9; font-size: 12px; line-height: 1.5; }
 
 
 html[data-theme="sunset"]{background:#1a0d24}html[data-theme="sunset"] body{color:#fff7f2;background:radial-gradient(circle at 76% 8%,rgba(255,111,97,.30),transparent 30%),radial-gradient(circle at 20% 34%,rgba(255,179,71,.18),transparent 35%),linear-gradient(180deg,#32113d 0%,#1d102b 46%,#0d1021 100%)}html[data-theme="sunset"] .brand small,html[data-theme="sunset"] .intro,html[data-theme="sunset"] .world p,html[data-theme="sunset"] .identity p{color:#f2c9c1}html[data-theme="sunset"] .login-btn,html[data-theme="sunset"] .ghost,html[data-theme="sunset"] .theme-toggle{border-color:rgba(255,220,190,.28);background:rgba(83,34,66,.48)}html[data-theme="sunset"] .core{background:radial-gradient(circle at 40% 35%,#fff0c6,#ff8a72 58%,#8f3b73);box-shadow:0 0 0 12px rgba(255,151,98,.09),0 0 52px rgba(255,96,108,.55),inset 0 0 35px rgba(255,222,170,.55)}html[data-theme="sunset"] .planet{background:rgba(70,25,60,.92);border-color:rgba(255,190,160,.30)}html[data-theme="sunset"] .world:before{background:linear-gradient(90deg,rgba(39,12,35,.95),rgba(54,17,46,.72) 42%,rgba(255,126,84,.12) 78%,rgba(36,14,44,.68))}html[data-theme="sunset"] .app{background:rgba(45,18,47,.78);border-color:rgba(255,207,176,.18)}html[data-theme="sunset"] .footer{border-color:rgba(255,210,183,.14);color:#d5aeb0}html[data-theme="sunset"] .footer h4{color:#ffe6dc}
@@ -1318,9 +1313,9 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
     <nav class="nav" aria-label="Primary navigation">
           <!-- 0. Phone -->
           <div class="nav-dropdown align-left">
-            <a href="https://phone.beyondimagination.co.technology/" class="nav-trigger" aria-haspopup="true">Phone <span class="nav-arrow" aria-hidden="true">▾</span></a>
+            <a href="/beyond-phone/" class="nav-trigger" aria-haspopup="true">Phone <span class="nav-arrow" aria-hidden="true">▾</span></a>
             <div class="nav-dropdown-menu" role="menu">
-              <a href="https://phone.beyondimagination.co.technology/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📞</span><span class="nav-item-text"><strong>Beyond Phone Softphone</strong><small>CAN West Gateway · +1 (604) 258-6909</small></span></a>
+              <a href="/beyond-phone/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📞</span><span class="nav-item-text"><strong>Beyond Phone Softphone</strong><small>CAN West Gateway · +1 (604) 258-6909</small></span></a>
               <a href="/beyond-messages/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💬</span><span class="nav-item-text"><strong>Beyond Messages (SMS)</strong><small>2-way carrier texting &amp; inbox</small></span></a>
               <a href="/beyond-market/numbers/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🔢</span><span class="nav-item-text"><strong>Virtual Numbers ($1/mo)</strong><small>604 CAN West &amp; regional expansion</small></span></a>
               <a href="/beyond-market/esim/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🌐</span><span class="nav-item-text"><strong>MegaeSIM Data Plans</strong><small>Instant 5G travel eSIMs</small></span></a>
@@ -1426,7 +1421,7 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
 <aside class="mobile-drawer" id="mobileNavigation" aria-label="Mobile navigation" aria-hidden="true">
     <div class="mobile-drawer-head"><strong>BEYOND IMAGINATION</strong><button class="drawer-close" type="button" aria-label="Close navigation menu">×</button></div>
     <nav aria-label="Primary navigation">
-      <a href="https://phone.beyondimagination.co.technology/">📞 Phone (CAN West)</a>
+      <a href="/beyond-phone/">📞 Phone (CAN West)</a>
       <a href="/beyond-messages/">💬 Messages (SMS)</a>
       <a href="/academy/">🎓 Academy</a>
       <a href="/beyond-tv/">📺 TV</a>
@@ -1455,11 +1450,8 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
         </div>
         <div class="hero-actions desktop-actions">
             <div class="hero-action-buttons">
-                <a class="primary hero-home-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Home&amp;redirect=1">Preview BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Core&amp;redirect=1">Preview BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Mobile&amp;redirect=1">Preview BIT OS Touché &nbsp;→</a>
-            <?php foreach ($additionalHeroEditions as $themeKey => $edition): ?>
-                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=<?= $edition ?>&amp;redirect=1">Preview BIT OS <?= $edition ?> &nbsp;→</a>
             <?php endforeach; ?>
-                <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
+                <a class="ghost" href="/beyond-phone/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
             </div>
         </div>
         <div class="benefits"><span><b>∞</b> Every possibility, connected</span></div>
@@ -1559,7 +1551,7 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
                             </g>
                         </g>
                         <g class="svg-nucleus" transform="scale(.7)">
-                            <path d="M0-25A17 17 0 0 0-9.5 6L-17 32H17L9.5 6A17 17 0 0 0 0-25Z" fill="none" stroke="#d7d1ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(181,172,255,.46))"/>
+            <path d="M0-25A17 17 0 0 0-9.5 6L-17 32H17L9.5 6A17 17 0 0 0 0-25Z" fill="none" stroke="#d7d1ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(181,172,255,.46))"/>
                         </g>
                         <circle class="svg-sheen" cx="-22" cy="-36" r="10" fill="#fff" opacity=".18"/>
                     </g>
@@ -1575,11 +1567,8 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
     </div>
     <div class="hero-actions mobile-actions">
         <div class="hero-action-buttons">
-            <a class="primary hero-home-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Home&amp;redirect=1">Preview BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Core&amp;redirect=1">Preview BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Mobile&amp;redirect=1">Preview BIT OS Touché &nbsp;→</a>
-            <?php foreach ($additionalHeroEditions as $themeKey => $edition): ?>
-                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=<?= $edition ?>&amp;redirect=1">Preview BIT OS <?= $edition ?> &nbsp;→</a>
             <?php endforeach; ?>
-            <a class="ghost" href="https://phone.beyondimagination.co.technology/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
+            <a class="ghost" href="/beyond-phone/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
         </div>
     </div>
 </section>
@@ -2462,11 +2451,6 @@ html[data-theme="light"] .home-discovery-card:hover {
 </main>
 <footer class="site-footer-band">
 <div class="footer wrap">
-    <div><a class="brand" href="./">BEYOND <span>IMAGINATION</span></a><p>Technology for the connected imagination ecosystem.</p><p class="copyright">© <?= date('Y') ?> Beyond Imagination Technology.</p></div>
-    <div><h4>DISCOVER</h4><a href="beyond-apps/">Beyond Apps</a><a href="release-notes.php">What’s New</a><a href="beyond-id/dashboard/wallet.php">Wallet</a><a href="academy/">Learn</a><a href="beyond-tv/">Beyond TV</a><a href="https://os.beyondimagination.co.technology/">BIT OS</a></div>
-    <div><h4>COMPANY</h4><a href="about.php">About</a><a href="investors.php">Investors</a><a href="blog.php">Blog</a><a href="contact.php">Contact</a></div>
-    <div><h4>SUPPORT</h4><a href="help-center.php">Help Center</a><a href="/beyond-id/auth/privacy.php">Privacy Policy</a><a href="/beyond-id/auth/terms.php">Terms of Service</a></div>
-    <div><h4>FOLLOW US</h4><a href="https://x.com/beyondimaginationtech" target="_blank" rel="noopener noreferrer">X @beyondimaginationtech</a><a href="https://github.com/BeyondImaginationTechnology" target="_blank" rel="noopener noreferrer">GitHub Beyond Imagination Technology</a><a href="https://www.instagram.com/beyondimaginationtech/" target="_blank" rel="noopener noreferrer">Instagram @beyondimaginationtech</a><a href="https://www.snapchat.com/add/beyondapp" target="_blank" rel="noopener noreferrer">Snapchat @beyondapp</a><a href="https://www.youtube.com/@beyondimaginationtech" target="_blank" rel="noopener noreferrer">YouTube @beyondimaginationtech</a></div>
 </div>
 </footer>
 <script>
