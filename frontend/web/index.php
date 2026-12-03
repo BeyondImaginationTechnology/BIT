@@ -1446,7 +1446,6 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
             <h1><span class="h">Health.</span><span class="e">Education.</span><span class="f">Wallet.</span><span class="x">Entertainment.</span><span class="s">Protection.</span></h1>
             <p class="tagline">Live. Learn. Earn. Explore. Protect.</p>
             <p class="intro">Useful apps for wellness, learning, creator commerce, entertainment and digital protection—connected through Beyond ID. BIT OS is the planned operating-environment layer for home, learning, creating and organizational work.</p>
-            <a class="home-explore-link" href="#home-discovery">Explore connected apps <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-actions desktop-actions">
             <div class="hero-action-buttons">
@@ -2249,20 +2248,10 @@ html[data-theme="forest"] .home-page .theme-animated-bg {
 html[data-theme="light"] .orbit-copy strong { color: #1e293b !important; }
 html[data-theme="light"] .orbit-copy span { color: #4338ca !important; }
 
-.home-explore-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 6px;
-  color: #5643c2;
-  font-size: 13px;
-  font-weight: 850;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.home-page main > .hero {
+  min-height: calc(100vh - 64px) !important;
+  min-height: calc(100svh - 64px) !important;
 }
-.home-explore-link:hover { color: #352391; }
-html:not([data-theme="light"]) .home-explore-link { color: #c4b5fd; }
-html:not([data-theme="light"]) .home-explore-link:hover { color: #fff; }
 
 .home-discovery {
   margin: 20px auto 10px;
