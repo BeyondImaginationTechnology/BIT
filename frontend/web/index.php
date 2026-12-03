@@ -113,6 +113,8 @@ if (is_file($frenchLessonsPath)) {
   } catch (error) {}
   updateTheme(initialTheme);
 
+
+
   try {
     var currency = localStorage.getItem('beyond-currency');
     root.dataset.currency = ['BITS', 'USD', 'CAD'].indexOf(currency) !== -1 ? currency : 'BITS';
@@ -258,15 +260,14 @@ if (is_file($frenchLessonsPath)) {
 .ecosystem-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;contain:paint}.orbit>.planet,.orbit>.orbit-copy{z-index:2}.svg-orbits use{vector-effect:non-scaling-stroke}.svg-gateway{transform-box:fill-box;transform-origin:center;animation:gateway-breathe 8s ease-in-out infinite;will-change:opacity}.svg-atom{transform-box:fill-box;transform-origin:center;animation:atom-drift 44s linear infinite;will-change:transform}.svg-atom-particles{will-change:transform}.svg-sheen{animation:sheen-pulse 6.8s ease-in-out infinite;will-change:opacity}.svg-connections path{stroke-dasharray:7 13;animation:connection-glow 6s ease-in-out infinite alternate;will-change:opacity}.svg-connections path:nth-child(2){animation-delay:-1.5s}.svg-connections path:nth-child(3){animation-delay:-3s}.svg-connections path:nth-child(4){animation-delay:-4.5s}.svg-connections path:nth-child(5){animation-delay:-6s}@keyframes gateway-breathe{0%,100%{opacity:.92}50%{opacity:1}}@keyframes atom-drift{to{transform:rotate(360deg)}}@keyframes sheen-pulse{0%,65%,100%{opacity:.13}78%{opacity:.34}}@keyframes connection-glow{0%{opacity:.22}100%{opacity:.78}}.svg-orbit-track{transform-box:view-box;transform-origin:360px 306px;will-change:transform}.track-1{animation:orbit-spin-1 22s linear infinite}.track-2{animation:orbit-spin-2 28s linear infinite reverse}.track-3{animation:orbit-spin-3 34s linear infinite}.track-4{animation:orbit-spin-4 40s linear infinite reverse}@keyframes orbit-spin-1{to{transform:rotate(360deg)}}@keyframes orbit-spin-2{to{transform:rotate(-360deg)}}@keyframes orbit-spin-3{to{transform:rotate(360deg)}}@keyframes orbit-spin-4{to{transform:rotate(-360deg)}}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:first-child{stop-color:#ffffff}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:nth-child(2){stop-color:#eceefe}html[data-theme="light"] .ecosystem-svg #gatewaySurface stop:last-child{stop-color:#dfe3f7}html[data-theme="light"] .svg-ambient circle{opacity:.05}.svg-nucleus circle{filter:drop-shadow(0 0 10px rgba(168,85,247,.55))}html[data-theme="light"] .svg-nucleus circle{filter:drop-shadow(0 0 6px rgba(124,58,237,.35))}@media(prefers-reduced-motion:reduce){.svg-gateway,.svg-atom,.svg-atom-particles,.svg-sheen,.svg-connections path,.svg-orbit-track{animation:none!important}.svg-particles{display:none}}@media(max-width:560px){.ecosystem-svg{inset:2% -2% -2%;width:104%;height:100%}.svg-connections path{animation:none!important;opacity:.65}.svg-particles{display:block!important}.theme-bg-particle{filter:none!important}}
 .root-live-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:stretch;margin:10px 0 4px}.root-live-guide>div,.root-live-guide>a{display:flex;flex-direction:column;justify-content:center;min-height:82px;padding:13px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);text-decoration:none;color:#fff}.root-live-guide b{font-size:12px}.root-live-guide span{margin-top:5px;font-weight:850}.root-live-guide small{margin-top:3px;color:#aeb4c7}.root-live-guide>a{font-weight:850;color:#d7caff}@media(max-width:760px){.root-live-guide{grid-template-columns:1fr}.root-live-guide>a{min-height:52px}}
 
-/* 2.2 hero scale refinement */
-@media(min-width:851px){.hero{min-height:640px;grid-template-columns:1fr 1fr;gap:48px;padding:52px 0 64px}.orbit{width:100%;max-width:580px;margin:0 auto}.hero h1{font-size:clamp(46px,5.4vw,76px);line-height:.95;max-width:100%;overflow-wrap:break-word}.core{width:170px}.planet{width:116px}}
-
 /* Give the hero message room to breathe beside the connected ecosystem. */
 @media (min-width: 851px) {
   .home-page .hero-intro h1 { font-size: clamp(44px, 5vw, 70px); line-height: .98; margin-bottom: 20px; }
   .home-page .hero-intro .tagline { font-size: clamp(19px, 2vw, 23px); }
 }
 .footer-notice { max-width: 34ch; color: #aeb6c9; font-size: 12px; line-height: 1.5; }
+/* 2.2 hero scale refinement */
+@media(min-width:851px){.hero{min-height:640px;grid-template-columns:1fr 1fr;gap:48px;padding:52px 0 64px}.orbit{width:100%;max-width:580px;margin:0 auto}.hero h1{font-size:clamp(46px,5.4vw,76px);line-height:.95;max-width:100%;overflow-wrap:break-word}.core{width:170px}.planet{width:116px}}
 
 
 html[data-theme="sunset"]{background:#1a0d24}html[data-theme="sunset"] body{color:#fff7f2;background:radial-gradient(circle at 76% 8%,rgba(255,111,97,.30),transparent 30%),radial-gradient(circle at 20% 34%,rgba(255,179,71,.18),transparent 35%),linear-gradient(180deg,#32113d 0%,#1d102b 46%,#0d1021 100%)}html[data-theme="sunset"] .brand small,html[data-theme="sunset"] .intro,html[data-theme="sunset"] .world p,html[data-theme="sunset"] .identity p{color:#f2c9c1}html[data-theme="sunset"] .login-btn,html[data-theme="sunset"] .ghost,html[data-theme="sunset"] .theme-toggle{border-color:rgba(255,220,190,.28);background:rgba(83,34,66,.48)}html[data-theme="sunset"] .core{background:radial-gradient(circle at 40% 35%,#fff0c6,#ff8a72 58%,#8f3b73);box-shadow:0 0 0 12px rgba(255,151,98,.09),0 0 52px rgba(255,96,108,.55),inset 0 0 35px rgba(255,222,170,.55)}html[data-theme="sunset"] .planet{background:rgba(70,25,60,.92);border-color:rgba(255,190,160,.30)}html[data-theme="sunset"] .world:before{background:linear-gradient(90deg,rgba(39,12,35,.95),rgba(54,17,46,.72) 42%,rgba(255,126,84,.12) 78%,rgba(36,14,44,.68))}html[data-theme="sunset"] .app{background:rgba(45,18,47,.78);border-color:rgba(255,207,176,.18)}html[data-theme="sunset"] .footer{border-color:rgba(255,210,183,.14);color:#d5aeb0}html[data-theme="sunset"] .footer h4{color:#ffe6dc}
@@ -1445,6 +1446,7 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
             <h1><span class="h">Health.</span><span class="e">Education.</span><span class="f">Wallet.</span><span class="x">Entertainment.</span><span class="s">Protection.</span></h1>
             <p class="tagline">Live. Learn. Earn. Explore. Protect.</p>
             <p class="intro">Useful apps for wellness, learning, creator commerce, entertainment and digital protection—connected through Beyond ID. BIT OS is the planned operating-environment layer for home, learning, creating and organizational work.</p>
+            <a class="home-explore-link" href="#home-discovery">Explore connected apps <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-actions desktop-actions">
             <div class="hero-action-buttons">
@@ -1552,7 +1554,7 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
                             </g>
                         </g>
                         <g class="svg-nucleus" transform="scale(.7)">
-            <path d="M0-25A17 17 0 0 0-9.5 6L-17 32H17L9.5 6A17 17 0 0 0 0-25Z" fill="none" stroke="#d7d1ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(181,172,255,.46))"/>
+                            <path d="M0-25A17 17 0 0 0-9.5 6L-17 32H17L9.5 6A17 17 0 0 0 0-25Z" fill="none" stroke="#d7d1ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(181,172,255,.46))"/>
                         </g>
                         <circle class="svg-sheen" cx="-22" cy="-36" r="10" fill="#fff" opacity=".18"/>
                     </g>
@@ -1574,6 +1576,45 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
             <?php endforeach; ?>
             <a class="ghost" href="/beyond-phone/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
         </div>
+    </div>
+</section>
+<section class="home-discovery wrap" id="home-discovery" aria-labelledby="home-discovery-title">
+    <div class="home-discovery-heading">
+        <span class="home-discovery-kicker">EXPLORE THE ECOSYSTEM</span>
+        <h2 id="home-discovery-title">Start with what you need</h2>
+        <p>Choose a course, check your wallet, or open your phone line.</p>
+    </div>
+    <div class="home-discovery-grid">
+        <a class="home-discovery-card" data-category="apps" href="/beyond-apps/">
+            <span class="home-discovery-icon" aria-hidden="true">▦</span>
+            <span class="home-discovery-copy"><strong>Beyond Apps</strong><small>Browse apps and services across BIT.</small></span>
+            <span class="home-discovery-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="home-discovery-card" data-category="health" href="/beyond-health/">
+            <span class="home-discovery-icon" aria-hidden="true">♡</span>
+            <span class="home-discovery-copy"><strong>Beyond Health</strong><small>Explore wellness and health tools.</small></span>
+            <span class="home-discovery-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="home-discovery-card" data-category="education" href="/academy/">
+            <span class="home-discovery-icon" aria-hidden="true">▤</span>
+            <span class="home-discovery-copy"><strong>Beyond Academy</strong><small>Find courses and learning paths.</small></span>
+            <span class="home-discovery-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="home-discovery-card" data-category="identity" href="/beyond-id/">
+            <span class="home-discovery-icon" aria-hidden="true">◈</span>
+            <span class="home-discovery-copy"><strong>Beyond ID</strong><small>Manage your identity, account, and wallet.</small></span>
+            <span class="home-discovery-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="home-discovery-card" data-category="entertainment" href="/beyond-tv/">
+            <span class="home-discovery-icon" aria-hidden="true">▷</span>
+            <span class="home-discovery-copy"><strong>Beyond TV</strong><small>Explore streams, channels, and shows.</small></span>
+            <span class="home-discovery-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="home-discovery-card" data-category="phone" href="/beyond-phone/">
+            <span class="home-discovery-icon" aria-hidden="true">☎</span>
+            <span class="home-discovery-copy"><strong>Beyond Phone</strong><small>Open the dialer and manage your line.</small></span>
+            <span class="home-discovery-arrow" aria-hidden="true">→</span>
+        </a>
     </div>
 </section>
 
@@ -2078,7 +2119,7 @@ html[data-theme="forest"] .home-page .theme-animated-bg {
   .home-page .hero-action-buttons {
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     gap: 8px !important;
     width: 100% !important;
     align-items: center !important;
@@ -2198,14 +2239,160 @@ html[data-theme="forest"] .home-page .theme-animated-bg {
 .site-footer-band .footer a { color: #cbd2e6 !important; transition: color .18s ease; }
 .site-footer-band .footer a:hover { color: #fff !important; }
 
-/* Keep the orbit caption text white over every theme wallpaper. */
-.orbit-copy strong,
-html[data-theme="light"] .orbit-copy strong {
+/* Keep orbit caption text legible over each theme wallpaper. */
+.orbit-copy strong {
   color: #fff !important;
 }
-.orbit-copy span,
-html[data-theme="light"] .orbit-copy span {
+.orbit-copy span {
   color: #fff !important;
+}
+html[data-theme="light"] .orbit-copy strong { color: #1e293b !important; }
+html[data-theme="light"] .orbit-copy span { color: #4338ca !important; }
+
+.home-explore-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  color: #5643c2;
+  font-size: 13px;
+  font-weight: 850;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.home-explore-link:hover { color: #352391; }
+html:not([data-theme="light"]) .home-explore-link { color: #c4b5fd; }
+html:not([data-theme="light"]) .home-explore-link:hover { color: #fff; }
+
+.home-discovery {
+  margin: 20px auto 10px;
+  padding: 62px 0 42px;
+  border-top: 1px solid var(--line);
+}
+.home-discovery-heading {
+  max-width: 720px;
+  margin: 0 auto 28px;
+  text-align: center;
+}
+.home-discovery-kicker {
+  color: #c4b5fd;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.home-discovery-heading h2 {
+  margin: 8px 0 9px;
+  font-family: var(--font-heading);
+  font-size: clamp(29px, 4vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+.home-discovery-heading p {
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 15px;
+}
+.home-discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+.home-discovery-card {
+  display: flex;
+  min-width: 0;
+  min-height: 104px;
+  align-items: center;
+  gap: 13px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255,255,255,.045);
+  color: inherit;
+  text-decoration: none;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+.home-discovery-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--card-accent) 55%, transparent);
+  background: rgba(255,255,255,.085);
+}
+.home-discovery-card:focus-visible {
+  outline: 3px solid var(--card-accent);
+  outline-offset: 3px;
+}
+.home-discovery-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--card-accent) 40%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--card-accent) 13%, transparent);
+  color: var(--card-accent);
+  font-size: 24px;
+  font-weight: 800;
+}
+.home-discovery-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+}
+.home-discovery-copy strong { font-size: 15px; }
+.home-discovery-copy small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.home-discovery-arrow {
+  flex: 0 0 auto;
+  color: var(--card-accent);
+  font-size: 19px;
+  font-weight: 800;
+}
+.home-discovery-card[data-category="apps"] { --card-accent: #9e87ff; }
+.home-discovery-card[data-category="health"] { --card-accent: #51db78; }
+.home-discovery-card[data-category="education"] { --card-accent: #ffbf32; }
+.home-discovery-card[data-category="identity"] { --card-accent: #448cff; }
+.home-discovery-card[data-category="entertainment"] { --card-accent: #f2469d; }
+.home-discovery-card[data-category="phone"] { --card-accent: #65d9ee; }
+
+html[data-theme="light"] .home-discovery {
+  border-top-color: rgba(30,41,59,.14);
+}
+html[data-theme="light"] .home-discovery-heading p,
+html[data-theme="light"] .home-discovery-copy small {
+  color: #596077;
+}
+html[data-theme="light"] .home-discovery-kicker { color: #4338ca; }
+html[data-theme="light"] .home-discovery-card {
+  border-color: rgba(30,41,59,.12);
+  background: rgba(255,255,255,.88);
+  color: #1e293b;
+  box-shadow: 0 8px 22px rgba(34,45,75,.055);
+}
+html[data-theme="light"] .home-discovery-card:hover {
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(34,45,75,.1);
+}
+
+@media (min-width: 981px) and (max-width: 1180px) {
+  body.home-page #beyond-os-shell.bos-nav-compact .bos-search-wrap { width: 190px; }
+  body.home-page #beyond-os-shell.bos-nav-compact .bos-search-wrap:focus-within { width: 220px; }
+}
+@media (max-width: 850px) {
+  .home-discovery { padding: 44px 0 30px; }
+  .home-discovery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .home-discovery { padding: 36px 0 22px; }
+  .home-discovery-heading { margin-bottom: 20px; text-align: left; }
+  .home-discovery-heading h2 { font-size: 30px; }
+  .home-discovery-heading p { font-size: 14px; }
+  .home-discovery-grid { grid-template-columns: 1fr; gap: 10px; }
+  .home-discovery-card { min-height: 88px; padding: 13px; }
 }
 </style>
 
@@ -2274,7 +2461,7 @@ html[data-theme="light"] .orbit-copy span {
     <div><h4>DISCOVER</h4><a href="beyond-apps/">Beyond Apps</a><a href="release-notes.php">What’s New</a><a href="beyond-id/dashboard/wallet.php">Wallet</a><a href="academy/">Learn</a><a href="beyond-tv/">Beyond TV</a><a href="https://os.beyondimagination.co.technology/">BIT OS</a></div>
     <div><h4>COMPANY</h4><a href="about.php">About</a><a href="investors.php">Investors</a><a href="blog.php">Blog</a><a href="contact.php">Contact</a></div>
     <div><h4>SUPPORT</h4><a href="help-center.php">Help Center</a><a href="/beyond-id/auth/privacy.php">Privacy Policy</a><a href="/beyond-id/auth/terms.php">Terms of Service</a></div>
-    <div><h4>FOLLOW US</h4><a href="https://x.com/beyondimaginationtech" target="_blank" rel="noopener noreferrer">X @beyondimaginationtech</a><a href="https://github.com/BeyondImaginationTechnology" target="_blank" rel="noopener noreferrer">GitHub Beyond Imagination Technology</a><a href="https://www.instagram.com/beyondimaginationtech/" target="_blank" rel="noopener noreferrer">Instagram @beyondimaginationtech</a><a href="https://www.snapchat.com/add/beyondapp" target="_blank" rel="noopener noreferrer">Snapchat @beyondapp</a></div>
+    <div><h4>FOLLOW US</h4><a href="https://x.com/beyondimaginationtech" target="_blank" rel="noopener noreferrer">X @beyondimaginationtech</a><a href="https://github.com/BeyondImaginationTechnology" target="_blank" rel="noopener noreferrer">GitHub Beyond Imagination Technology</a><a href="https://www.instagram.com/beyondimaginationtech/" target="_blank" rel="noopener noreferrer">Instagram @beyondimaginationtech</a><a href="https://www.snapchat.com/add/beyondapp" target="_blank" rel="noopener noreferrer">Snapchat @beyondapp</a><a href="https://www.youtube.com/@beyondimaginationtech" target="_blank" rel="noopener noreferrer">YouTube @beyondimaginationtech</a></div>
 </div>
 </footer>
 <script>
