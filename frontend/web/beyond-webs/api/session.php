@@ -290,7 +290,7 @@ try {
     $rawInput = file_get_contents('php://input');
     $parsedInput = json_decode((string)$rawInput, true);
     $postAction = is_array($parsedInput) ? (string)($parsedInput['action'] ?? '') : '';
-    $isPublicAction = in_array($getAction, ['vpn-config', 'vpn-status', 'vpn-script', 'access-ticket'], true)
+    $isPublicAction = in_array($getAction, ['vpn-config', 'vpn-status', 'vpn-script', 'access-ticket', 'launch'], true)
         || in_array($postAction, ['vpn-toggle', 'vpn-protocol', 'vpn-status', 'guest-signin'], true);
 
     $authHeader = trim((string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''));
@@ -442,7 +442,7 @@ try {
             exit;
         }
 
-        if ((string)($_GET['action'] ?? '') === 'access-ticket') {
+        if (in_array((string)($_GET['action'] ?? ''), ['access-ticket', 'launch'], true)) {
             $flavourVms = [
                 'Mobile'   => '10.188.0.3',
                 'Home'     => '10.188.0.3',
@@ -495,8 +495,8 @@ try {
                     CURLOPT_HEADER => true,
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_FOLLOWLOCATION => false,
-                    CURLOPT_TIMEOUT => 4,
-                    CURLOPT_CONNECTTIMEOUT => 3,
+                    CURLOPT_TIMEOUT => 12,
+                    CURLOPT_CONNECTTIMEOUT => 5,
                 ]);
                 $exchangeResp = curl_exec($ch);
                 curl_close($ch);
@@ -510,25 +510,32 @@ try {
                 }
             } catch (Throwable $e) {}
 
-            $hostOrigin = 'https://host.beyondimagination.co.technology';
-            if (!empty($_SERVER['HTTP_HOST'])) {
+            $configuredWebsOrigin = rtrim((string)getenv('BEYOND_WEBS_ORIGIN'), '/');
+            $currentHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+            if ($configuredWebsOrigin !== '') {
+                $playerBaseUrl = $configuredWebsOrigin . '/player.html';
+            } elseif (in_array($currentHost, ['host.beyondimagination.co.technology', 'hosting.beyondimagination.co.technology'], true)) {
+                $playerBaseUrl = 'https://' . $currentHost . '/player.html';
+            } elseif ($currentHost === '' || $currentHost === 'beyondimagination.co.technology' || $currentHost === 'www.beyondimagination.co.technology') {
+                $playerBaseUrl = 'https://host.beyondimagination.co.technology/player.html';
+            } else {
                 $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-                $hostOrigin = $proto . '://' . $_SERVER['HTTP_HOST'];
-            }
-
-            $appBase = '';
-            $scriptName = (string)($_SERVER['SCRIPT_NAME'] ?? '');
-            if ($scriptName !== '') {
-                $appBase = rtrim(str_replace('\\', '/', dirname(dirname($scriptName))), '/');
+                $appBase = '';
+                $scriptName = (string)($_SERVER['SCRIPT_NAME'] ?? '');
+                if ($scriptName !== '') {
+                    $appBase = rtrim(str_replace('\\', '/', dirname(dirname($scriptName))), '/');
+                }
+                $playerBaseUrl = $proto . '://' . $_SERVER['HTTP_HOST'] . $appBase . '/player.html';
             }
 
             if ($sessionToken !== '') {
-                $playerUrl = $hostOrigin . $appBase . '/player.html?host=' . urlencode($gatewayHost)
+                $playerUrl = $playerBaseUrl . '?host=' . urlencode($gatewayHost)
                     . '&token=' . urlencode($sessionToken)
                     . '&autoconnect=true&resize=scale&path=websockify&flavour=' . urlencode($flavour);
             }
 
-            $redirectLaunch = in_array(strtolower(trim((string)($_GET['redirect'] ?? ''))), ['1', 'true', 'yes'], true);
+            $redirectLaunch = (string)($_GET['action'] ?? '') === 'launch'
+                || in_array(strtolower(trim((string)($_GET['redirect'] ?? ''))), ['1', 'true', 'yes'], true);
             if ($redirectLaunch) {
                 if ($playerUrl !== '') {
                     header('Location: ' . $playerUrl, true, 302);
@@ -537,12 +544,15 @@ try {
                 header('Content-Type: text/html; charset=utf-8');
                 $gatewayAction = htmlspecialchars($gatewayOrigin . '/auth/exchange', ENT_QUOTES, 'UTF-8');
                 $ticketValue = htmlspecialchars($ticket, ENT_QUOTES, 'UTF-8');
-                $flavourLabel = htmlspecialchars($flavour, ENT_QUOTES, 'UTF-8');
-                echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Opening BIT OS ' . $flavourLabel . '</title></head>'
-                    . '<body onload="document.forms[0].submit()">'
-                    . '<form method="post" action="' . $gatewayAction . '"><input type="hidden" name="ticket" value="' . $ticketValue . '">'
-                    . '<noscript><button type="submit">Open BIT OS ' . $flavourLabel . '</button></noscript></form>'
-                    . '</body></html>';
+                $displayFlavour = $flavour === 'Mobile' ? 'Touché' : $flavour;
+                $flavourLabel = htmlspecialchars($displayFlavour, ENT_QUOTES, 'UTF-8');
+                echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                    . '<title>Connecting to BIT OS ' . $flavourLabel . '</title>'
+                    . '<style>html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 40%,#20134a 0%,#080518 75%);color:#fbf8ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}.box{padding:36px;border-radius:20px;background:rgba(18,14,40,.65);border:1px solid rgba(168,129,255,.22);max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.6)}.icon{width:64px;height:64px;margin:0 auto 20px;border-radius:18px;background:linear-gradient(135deg,#45e7ff,#a881ff);display:grid;place-items:center;font-size:32px;font-weight:900;color:#080518;box-shadow:0 0 35px rgba(69,231,255,.5)}h2{font-size:20px;margin:0 0 8px;letter-spacing:-.02em}p{font-size:13px;color:#9faecb;margin:0 0 24px;line-height:1.5}.spin{width:28px;height:28px;margin:0 auto;border:3px solid rgba(255,255,255,.1);border-top-color:#45e7ff;border-radius:50%;animation:s .9s linear infinite}@keyframes s{to{transform:rotate(360deg)}}</style>'
+                    . '</head><body><div class="box"><div class="icon">B</div><h2>Connecting to BIT OS ' . $flavourLabel . '</h2><p>Waking cloud workstation and establishing secure session…</p><div class="spin"></div>'
+                    . '<form id="gwForm" method="post" action="' . $gatewayAction . '"><input type="hidden" name="ticket" value="' . $ticketValue . '">'
+                    . '<noscript><button type="submit" style="margin-top:16px;padding:10px 20px;border-radius:10px;border:0;background:#45e7ff;color:#080518;font-weight:700;cursor:pointer">Open BIT OS ' . $flavourLabel . '</button></noscript></form></div>'
+                    . '<script>document.getElementById("gwForm").submit();</script></body></html>';
                 exit;
             }
 

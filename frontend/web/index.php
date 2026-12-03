@@ -1449,9 +1449,9 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
         </div>
         <div class="hero-actions desktop-actions">
             <div class="hero-action-buttons">
-                <a class="primary hero-home-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Home&amp;redirect=1">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Core&amp;redirect=1">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Mobile&amp;redirect=1">Open BIT OS Touché &nbsp;→</a>
+                <a class="primary hero-home-button" data-bitos-flavour="Home" data-bitos-label="Home" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Home&amp;redirect=1">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" data-bitos-flavour="Core" data-bitos-label="Core" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Core&amp;redirect=1">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" data-bitos-flavour="Mobile" data-bitos-label="Touché" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Mobile&amp;redirect=1">Open BIT OS Touché &nbsp;→</a>
             <?php foreach ($additionalHeroEditions as $themeKey => $edition): ?>
-                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=<?= $edition ?>&amp;redirect=1">Open BIT OS <?= $edition ?> &nbsp;→</a>
+                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" data-bitos-flavour="<?= htmlspecialchars($edition, ENT_QUOTES, 'UTF-8') ?>" data-bitos-label="<?= htmlspecialchars($edition, ENT_QUOTES, 'UTF-8') ?>" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=<?= $edition ?>&amp;redirect=1">Open BIT OS <?= $edition ?> &nbsp;→</a>
             <?php endforeach; ?>
                 <a class="ghost" href="/beyond-phone/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
             </div>
@@ -1569,9 +1569,9 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
     </div>
     <div class="hero-actions mobile-actions">
         <div class="hero-action-buttons">
-            <a class="primary hero-home-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Home&amp;redirect=1">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Core&amp;redirect=1">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Mobile&amp;redirect=1">Open BIT OS Touché &nbsp;→</a>
+            <a class="primary hero-home-button" data-bitos-flavour="Home" data-bitos-label="Home" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Home&amp;redirect=1">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" data-bitos-flavour="Core" data-bitos-label="Core" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Core&amp;redirect=1">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" data-bitos-flavour="Mobile" data-bitos-label="Touché" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Mobile&amp;redirect=1">Open BIT OS Touché &nbsp;→</a>
             <?php foreach ($additionalHeroEditions as $themeKey => $edition): ?>
-                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=<?= $edition ?>&amp;redirect=1">Open BIT OS <?= $edition ?> &nbsp;→</a>
+                <a class="primary hero-edition-button" data-hero-edition="<?= $themeKey ?>" data-bitos-flavour="<?= htmlspecialchars($edition, ENT_QUOTES, 'UTF-8') ?>" data-bitos-label="<?= htmlspecialchars($edition, ENT_QUOTES, 'UTF-8') ?>" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=<?= $edition ?>&amp;redirect=1">Open BIT OS <?= $edition ?> &nbsp;→</a>
             <?php endforeach; ?>
             <a class="ghost" href="/beyond-phone/" style="gap:8px;"><span class="hero-dialer-label">Dialer</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="13" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/><circle cx="13" cy="13" r="1.5"/></svg></a>
         </div>
@@ -2652,6 +2652,112 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
   } else {
     window.addEventListener('load', initAnimations, { once: true });
   }
+})();
+</script>
+<script>
+(function () {
+  function removeBootOverlay() {
+    var existing = document.getElementById('bitos-boot-overlay');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+  }
+  window.addEventListener('pageshow', removeBootOverlay);
+
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var link = e.target && e.target.closest ? e.target.closest('a[data-bitos-flavour]') : null;
+    if (!link) return;
+    e.preventDefault();
+
+    var flavour = link.getAttribute('data-bitos-flavour') || 'Home';
+    var label = link.getAttribute('data-bitos-label') || flavour;
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var cancelled = false;
+
+    removeBootOverlay();
+    var overlay = document.createElement('div');
+    overlay.id = 'bitos-boot-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-live', 'polite');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 40%,#20134a 0%,#080518 75%);color:#fbf8ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;';
+
+    var card = document.createElement('div');
+    card.style.cssText = 'max-width:420px;width:100%;padding:36px;border-radius:20px;background:rgba(18,14,40,.72);border:1px solid rgba(168,129,255,.25);box-shadow:0 20px 60px rgba(0,0,0,.65);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);';
+
+    var icon = document.createElement('div');
+    icon.textContent = 'B';
+    icon.style.cssText = 'width:64px;height:64px;margin:0 auto 20px;border-radius:18px;background:linear-gradient(135deg,#45e7ff,#a881ff);display:grid;place-items:center;font-size:32px;font-weight:900;color:#080518;box-shadow:0 0 35px rgba(69,231,255,.5);';
+
+    var title = document.createElement('h2');
+    title.textContent = 'Connecting to BIT OS ' + label;
+    title.style.cssText = 'font-size:20px;margin:0 0 8px;letter-spacing:-0.02em;color:#fbf8ff;';
+
+    var detail = document.createElement('p');
+    detail.textContent = 'Establishing secure low-latency session…';
+    detail.style.cssText = 'font-size:13px;color:#9faecb;margin:0 0 24px;line-height:1.5;';
+
+    var spinner = document.createElement('div');
+    spinner.style.cssText = 'width:28px;height:28px;margin:0 auto 22px;border:3px solid rgba(255,255,255,.12);border-top-color:#45e7ff;border-radius:50%;animation:bitosBootSpin .9s linear infinite;';
+
+    if (!document.getElementById('bitos-boot-keyframes')) {
+      var style = document.createElement('style');
+      style.id = 'bitos-boot-keyframes';
+      style.textContent = '@keyframes bitosBootSpin{to{transform:rotate(360deg)}}';
+      document.head.appendChild(style);
+    }
+
+    var cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.style.cssText = 'padding:7px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#cbd5e1;font-size:12px;font-weight:600;cursor:pointer;';
+    cancelBtn.addEventListener('click', function () {
+      cancelled = true;
+      if (controller) controller.abort();
+      removeBootOverlay();
+    });
+
+    card.appendChild(icon);
+    card.appendChild(title);
+    card.appendChild(detail);
+    card.appendChild(spinner);
+    card.appendChild(cancelBtn);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    var fetchOpts = { credentials: 'same-origin', cache: 'no-store' };
+    if (controller) fetchOpts.signal = controller.signal;
+
+    fetch('/beyond-webs/api/session.php?action=access-ticket&flavour=' + encodeURIComponent(flavour), fetchOpts)
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
+      .then(function (data) {
+        if (cancelled) return;
+        if (data && data.player_url) {
+          window.location.assign(data.player_url);
+          return;
+        }
+        if (data && data.gateway_origin && data.ticket) {
+          detail.textContent = 'Waking cloud workstation…';
+          var form = document.createElement('form');
+          form.method = 'post';
+          form.action = data.gateway_origin + '/auth/exchange';
+          var input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'ticket';
+          input.value = data.ticket;
+          form.appendChild(input);
+          document.body.appendChild(form);
+          form.submit();
+          return;
+        }
+        window.location.assign(link.href);
+      })
+      .catch(function (err) {
+        if (cancelled || (err && err.name === 'AbortError')) return;
+        window.location.assign(link.href);
+      });
+  });
 })();
 </script>
 <script src="/assets/js/hero-lab-prototype.js?v=20261202-edition-motion" defer></script>
