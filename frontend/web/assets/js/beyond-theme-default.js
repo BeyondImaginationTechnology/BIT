@@ -19,7 +19,6 @@
     if (!validTheme(theme)) theme = defaultTheme();
     root.setAttribute('data-theme', theme);
     each('[data-edition-name]', function(n) { n.textContent = 'BIT OS ' + labels[theme]; });
-    each('[data-edition-save]', function(n) { n.textContent = 'Keep ' + labels[theme]; });
     var next = themes[(themes.indexOf(theme) + 1) % themes.length];
     each('.theme-toggle', function (button) {
       button.textContent = icons[theme];
@@ -80,7 +79,6 @@
   }
   startGuestSlideshow();
   if (isHomepage) {
-    each('[data-edition-save]', function(b) { b.addEventListener('click', function() { saveTheme(root.dataset.theme); }); });
     each('[data-edition-step]', function (button) {
       button.addEventListener('click', function () {
         var current = themes.indexOf(root.dataset.theme);

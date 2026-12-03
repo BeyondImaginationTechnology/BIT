@@ -1569,7 +1569,7 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
     </div>
     <nav class="edition-arrows" aria-label="Preview BIT OS editions">
         <button type="button" data-edition-step="-1" aria-label="Preview previous edition">‹</button>
-        <div class="edition-selection"><span data-edition-name>BIT OS Core</span><button type="button" data-edition-save>Keep Core</button></div>
+        <div class="edition-selection"><span data-edition-name>BIT OS Core</span></div>
         <button type="button" data-edition-step="1" aria-label="Preview next edition">›</button>
     </nav>
     <div class="hero-actions mobile-actions">
@@ -2254,11 +2254,20 @@ html[data-theme="light"] .orbit-copy strong { color: #1e293b !important; }
 html[data-theme="light"] .orbit-copy span { color: #4338ca !important; }
 
 .home-page .hero { position: relative; }
-.home-page .orbit-copy strong { display:block!important; font-size:clamp(18px,2vw,26px)!important; letter-spacing:.02em; }
-.home-page .orbit-copy span { font-size:12px!important; letter-spacing:.02em!important; text-transform:none; line-height:1.5; }
+.home-page .orbit-copy strong { display:block!important; font-family:var(--font-heading),system-ui,sans-serif; font-size:clamp(24px,2.5vw,34px)!important; font-weight:750; line-height:1.15; letter-spacing:-.035em; color:var(--edition-title)!important; text-shadow:0 2px 16px #0005; }
+.home-page .orbit-copy span { display:block; margin-top:9px!important; font-family:var(--font-ui),system-ui,sans-serif; font-size:clamp(11px,1vw,13px)!important; font-weight:500; letter-spacing:.025em!important; text-transform:none; line-height:1.6; color:var(--edition-subtitle)!important; text-wrap:balance; }
+html[data-theme="light"] .home-page { --edition-title:#263b4c; --edition-subtitle:#526579; }
+html[data-theme="forest"] .home-page { --edition-title:#a4e6bc; --edition-subtitle:#bcdbc8; }
+html[data-theme="fall"] .home-page { --edition-title:#f5cf8b; --edition-subtitle:#e4ccb0; }
+html[data-theme="winter"] .home-page { --edition-title:#c9f8ff; --edition-subtitle:#b5d8ff; }
+html[data-theme="ocean"] .home-page { --edition-title:#a4f4eb; --edition-subtitle:#b0e5ff; }
+html[data-theme="sunset"] .home-page { --edition-title:#ffcc96; --edition-subtitle:#e9a3df; }
+html[data-theme="dark"] .home-page { --edition-title:#e3beff; --edition-subtitle:#b9c9ff; }
+html[data-theme="sentinel"] .home-page { --edition-title:#ffc0ab; --edition-subtitle:#e0b5c2; }
+html[data-theme="light"] .home-page .orbit-copy strong { text-shadow:none; }
+.home-page .edition-selection { color:var(--edition-subtitle); }
 .home-page .orbit-copy { max-width:440px; }
 .edition-selection { pointer-events:auto; text-align:center; font-size:13px; display:flex; flex-direction:column; align-items:center; gap:4px; }
-.edition-arrows .edition-selection button { width:auto; height:36px; padding:0 12px; font:600 13px/1.4 system-ui; opacity:1; border:1px solid currentColor; }
 @media(min-width:1251px) { .home-page .edition-arrows { position:static; grid-column:2; order:4; justify-content:center; } .edition-arrows > button { position:absolute; top:50%; } .edition-arrows > button:first-child { left:-42px; } .edition-arrows > button:last-child { right:-42px; } }
 .edition-arrows { position: absolute; inset: 50% -42px auto; display: flex; justify-content: space-between; pointer-events: none; z-index: 3; }
 .edition-arrows button { pointer-events: auto; cursor: pointer; width: 44px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; font: 32px/1 system-ui; opacity: .68; }
