@@ -2254,8 +2254,8 @@ html[data-theme="light"] .orbit-copy strong { color: #1e293b !important; }
 html[data-theme="light"] .orbit-copy span { color: #4338ca !important; }
 
 .home-page .hero { position: relative; }
-.home-page .orbit-copy strong { display:block!important; font-family:var(--font-heading),system-ui,sans-serif; font-size:clamp(24px,2.5vw,34px)!important; font-weight:750; line-height:1.15; letter-spacing:-.035em; color:var(--edition-title)!important; text-shadow:0 2px 16px #0005; }
-.home-page .orbit-copy span { display:block; margin-top:9px!important; font-family:var(--font-ui),system-ui,sans-serif; font-size:clamp(11px,1vw,13px)!important; font-weight:500; letter-spacing:.025em!important; text-transform:none; line-height:1.6; color:var(--edition-subtitle)!important; text-wrap:balance; }
+html[data-theme] .home-page .orbit-copy strong { display:block!important; font-family:var(--font-heading),system-ui,sans-serif; font-size:clamp(24px,2.5vw,34px)!important; font-weight:750; line-height:1.15; letter-spacing:-.035em; color:var(--edition-title)!important; text-shadow:0 2px 16px #0005; }
+html[data-theme] .home-page .orbit-copy span { display:block; margin-top:9px!important; font-family:var(--font-ui),system-ui,sans-serif; font-size:clamp(11px,1vw,13px)!important; font-weight:500; letter-spacing:.025em!important; text-transform:none; line-height:1.6; color:var(--edition-subtitle)!important; text-wrap:balance; }
 html[data-theme="light"] .home-page { --edition-title:#263b4c; --edition-subtitle:#526579; }
 html[data-theme="forest"] .home-page { --edition-title:#a4e6bc; --edition-subtitle:#bcdbc8; }
 html[data-theme="fall"] .home-page { --edition-title:#f5cf8b; --edition-subtitle:#e4ccb0; }
