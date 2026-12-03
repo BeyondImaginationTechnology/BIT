@@ -52,6 +52,10 @@ function beyond_health_db(): ?PDO {
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (user_id, id)
         );");
+        $columns = $pdo->query('PRAGMA table_info(health_profiles)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        if (!in_array('activity_source', $columns, true)) {
+            $pdo->exec("ALTER TABLE health_profiles ADD COLUMN activity_source TEXT NOT NULL DEFAULT ''");
+        }
         $pdo->exec("CREATE TABLE IF NOT EXISTS health_logs (
             user_id INTEGER NOT NULL DEFAULT 0,
             id TEXT NOT NULL,
@@ -192,7 +196,7 @@ if (isset($_GET['api'])) {
             exit;
         }
         try {
-            $stmtM = $db->prepare("SELECT id, name, relationship, age_summary AS ageSummary, accent FROM health_profiles WHERE user_id = ? ORDER BY created_at ASC");
+            $stmtM = $db->prepare("SELECT id, name, relationship, age_summary AS ageSummary, accent, activity_source AS activitySource FROM health_profiles WHERE user_id = ? ORDER BY created_at ASC");
             $stmtM->execute([$sessionUserId]);
             $members = $stmtM->fetchAll();
 
@@ -312,7 +316,7 @@ if (isset($_GET['api'])) {
             try {
                 $db->beginTransaction();
                 if (!empty($input['members']) && is_array($input['members'])) {
-                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_profiles (user_id, id, name, relationship, age_summary, accent) VALUES (?, ?, ?, ?, ?, ?)");
+                    $stmt = $db->prepare("INSERT OR REPLACE INTO health_profiles (user_id, id, name, relationship, age_summary, accent, activity_source) VALUES (?, ?, ?, ?, ?, ?, ?)");
                     foreach ($input['members'] as $m) {
                         $stmt->execute([
                             $sessionUserId,
@@ -320,7 +324,8 @@ if (isset($_GET['api'])) {
                             (string)($m['name'] ?? 'Me'),
                             (string)($m['relationship'] ?? 'You'),
                             (string)($m['ageSummary'] ?? 'Adult'),
-                            (string)($m['accent'] ?? 'teal')
+                            (string)($m['accent'] ?? 'teal'),
+                            (string)($m['activitySource'] ?? '')
                         ]);
                     }
                 }
@@ -1013,6 +1018,17 @@ if (isset($_GET['api'])) {
         <input type="text" id="obSelfName" class="ob-input" placeholder="e.g. <?= e($sessionFirstName !== '' ? $sessionFirstName : 'Alex') ?>" value="<?= e($sessionFirstName) ?>">
       </div>
 
+      <div class="ob-field">
+        <label for="obActivitySource">Your watch or step tracker (required)</label>
+        <select id="obActivitySource" class="ob-input" required aria-describedby="obActivityHelp">
+          <option value="">Choose a device you have</option>
+          <option value="apple-watch">Apple Watch</option>
+          <option value="android-watch">Android / Wear OS watch</option>
+          <option value="phone-tracker">Phone with step tracking</option>
+          <option value="step-tracker">Other step tracker / pedometer</option>
+        </select>
+        <p id="obActivityHelp" style="color:var(--muted);font-size:.85rem">A watch or step tracker is needed to set up Health. This records your device choice; automatic pairing is not available on the web yet. Enter readings from your device manually.</p>
+      </div>
       <div class="grid-2">
         <div class="ob-field">
           <label for="obSelfAge">Life Stage or Age</label>
@@ -1929,6 +1945,7 @@ function openOnboarding() {
     const self = appState.members[0];
     $('#obSelfName').value = self.name || SESSION_DEFAULT_NAME;
     $('#obSelfAge').value = self.ageSummary || 'Adult';
+    $('#obActivitySource').value = self.activitySource || '';
     obSelectedAccent = self.accent || 'teal';
     obDraftFamily = appState.members.slice(1).map(m => ({ ...m }));
     obSelectedMode = obDraftFamily.length > 0 ? 'family' : 'solo';
@@ -1973,7 +1990,16 @@ document.querySelectorAll('#obModeChoices .choice-btn').forEach(b => {
   };
 });
 
+function validateActivitySource() {
+  const source = $('#obActivitySource');
+  if (['apple-watch', 'android-watch', 'phone-tracker', 'step-tracker'].includes(source.value)) return true;
+  showObStep(1);
+  source.focus();
+  showToast('Choose the watch or step tracker you have to continue.');
+  return false;
+}
 $('#btnObNext1').onclick = () => {
+  if (!validateActivitySource()) return;
   const selfName = $('#obSelfName').value.trim();
   if (!selfName) {
     $('#obSelfName').focus();
@@ -2037,6 +2063,7 @@ $('#obMedToggle').onchange = e => {
 };
 
 $('#btnObFinish').onclick = () => {
+  if (!validateActivitySource()) return;
   const selfName = $('#obSelfName').value.trim() || SESSION_DEFAULT_NAME || 'Me';
   const selfAge = $('#obSelfAge').value.trim() || 'Adult';
   const selfId = (appState.members[0] && appState.members[0].id) ? appState.members[0].id : ('self_' + Date.now().toString(36));
@@ -2046,7 +2073,8 @@ $('#btnObFinish').onclick = () => {
     name: selfName,
     relationship: 'You',
     ageSummary: selfAge,
-    accent: obSelectedAccent
+    accent: obSelectedAccent,
+    activitySource: $('#obActivitySource').value
   };
 
   appState.members = [primaryMember, ...(obSelectedMode === 'family' ? obDraftFamily : [])];

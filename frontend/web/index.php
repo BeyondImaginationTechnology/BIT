@@ -1460,8 +1460,8 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
     </div>
     <div class="orbit-layout">
     <div class="orbit-copy">
-        <strong>Live &bull; Learn &bull; Earn &bull; Explore &bull; Protect</strong>
-        <span>Five pillars · one BIT ecosystem</span>
+        <strong data-edition-name>BIT OS Core</strong>
+        <span>Powered by Beyond-1 Jaguar Runtime AI</span>
     </div>
     <div class="orbit" aria-label="Health, education, wallet, entertainment and protection orbit Beyond Imagination Technology">
         <svg class="ecosystem-svg" viewBox="0 0 720 610" role="img" aria-labelledby="ecosystemTitle ecosystemDesc">
@@ -1560,8 +1560,8 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
                 </g>
             </g>
         </svg>
-        <a class="planet ph" href="beyond-apps/#featured" aria-label="Health"><span><i>♥</i>HEALTH</span></a>
-        <a class="planet pe" href="beyond-apps/#learn" aria-label="Education"><span><i>🏫</i>EDUCATION</span></a>
+        <a class="planet ph" href="/beyond-health/" aria-label="Health"><span><i>♥</i>HEALTH</span></a>
+        <a class="planet pe" href="/academy/" aria-label="Education"><span><i>🏫</i>EDUCATION</span></a>
             <a class="planet pf" href="beyond-id/dashboard/wallet.php" aria-label="Wallet"><span><i>👛</i>WALLET</span></a>
         <a class="planet px" href="beyond-tv/" aria-label="Entertainment"><span class="label"><i>▶</i>ENTERTAIN<br>MENT</span></a>
         <a class="planet ps" href="beyond-id/" aria-label="Protection: Beyond ID"><span><i>♢</i>PROTECTION</span></a>
@@ -1569,6 +1569,7 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
     </div>
     <nav class="edition-arrows" aria-label="Preview BIT OS editions">
         <button type="button" data-edition-step="-1" aria-label="Preview previous edition">‹</button>
+        <div class="edition-selection"><span data-edition-name>BIT OS Core</span><button type="button" data-edition-save>Keep Core</button></div>
         <button type="button" data-edition-step="1" aria-label="Preview next edition">›</button>
     </nav>
     <div class="hero-actions mobile-actions">
@@ -2253,6 +2254,12 @@ html[data-theme="light"] .orbit-copy strong { color: #1e293b !important; }
 html[data-theme="light"] .orbit-copy span { color: #4338ca !important; }
 
 .home-page .hero { position: relative; }
+.home-page .orbit-copy strong { display:block!important; font-size:clamp(18px,2vw,26px)!important; letter-spacing:.02em; }
+.home-page .orbit-copy span { font-size:12px!important; letter-spacing:.02em!important; text-transform:none; line-height:1.5; }
+.home-page .orbit-copy { max-width:440px; }
+.edition-selection { pointer-events:auto; text-align:center; font-size:13px; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.edition-arrows .edition-selection button { width:auto; height:36px; padding:0 12px; font:600 13px/1.4 system-ui; opacity:1; border:1px solid currentColor; }
+@media(min-width:1251px) { .home-page .edition-arrows { position:static; grid-column:2; order:4; justify-content:center; } .edition-arrows > button { position:absolute; top:50%; } .edition-arrows > button:first-child { left:-42px; } .edition-arrows > button:last-child { right:-42px; } }
 .edition-arrows { position: absolute; inset: 50% -42px auto; display: flex; justify-content: space-between; pointer-events: none; z-index: 3; }
 .edition-arrows button { pointer-events: auto; cursor: pointer; width: 44px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; font: 32px/1 system-ui; opacity: .68; }
 .edition-arrows button:is(:hover,:focus-visible) { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }

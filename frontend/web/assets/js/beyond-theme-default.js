@@ -18,6 +18,8 @@
   function applyTheme(theme) {
     if (!validTheme(theme)) theme = defaultTheme();
     root.setAttribute('data-theme', theme);
+    each('[data-edition-name]', function(n) { n.textContent = 'BIT OS ' + labels[theme]; });
+    each('[data-edition-save]', function(n) { n.textContent = 'Keep ' + labels[theme]; });
     var next = themes[(themes.indexOf(theme) + 1) % themes.length];
     each('.theme-toggle', function (button) {
       button.textContent = icons[theme];
@@ -78,6 +80,7 @@
   }
   startGuestSlideshow();
   if (isHomepage) {
+    each('[data-edition-save]', function(b) { b.addEventListener('click', function() { saveTheme(root.dataset.theme); }); });
     each('[data-edition-step]', function (button) {
       button.addEventListener('click', function () {
         var current = themes.indexOf(root.dataset.theme);
@@ -101,6 +104,16 @@
     themeNotice.textContent = message;
     noticeTimer = setTimeout(function () { themeNotice.hidden = true; }, 2300);
   }
+  function saveTheme(theme) {
+    try {
+      localStorage.setItem('beyond-theme', theme);
+      if (isHomepage) showThemeNotice(labels[theme] + ' theme saved!');
+    } catch (error) {
+      if (isHomepage) showThemeNotice(labels[theme] + ' selected for this visit');
+    }
+    clearInterval(slideshowTimer);
+    applyTheme(theme);
+  }
   var lastThemeTouch = 0;
   function activateTheme(event) {
     var button = closestByClass(event.target, 'bos-theme-toggle');
@@ -108,14 +121,7 @@
     event.preventDefault();
     var current = validTheme(root.getAttribute('data-theme')) ? root.getAttribute('data-theme') : defaultTheme();
     var next = themes[(themes.indexOf(current) + 1) % themes.length];
-    try {
-      localStorage.setItem('beyond-theme', next);
-      if (isHomepage) showThemeNotice(labels[next] + ' theme saved!');
-    } catch (error) {
-      if (isHomepage) showThemeNotice(labels[next] + ' selected for this visit');
-    }
-    clearInterval(slideshowTimer);
-    applyTheme(next);
+    saveTheme(next);
     return true;
   }
   document.addEventListener('touchend', function (event) {
