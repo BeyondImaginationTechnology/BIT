@@ -358,6 +358,214 @@
     }
   };
 
+
+  // Homepage copy follows the locale picker order: French, Haitian Creole,
+  // Spanish, German, Portuguese, Chinese and Japanese.
+  var homepageCopy = {
+  "Protection": [
+    "Protection",
+    "Pwoteksyon",
+    "Protección",
+    "Schutz",
+    "Proteção",
+    "防护",
+    "保護"
+  ],
+  "Connected apps · BIT OS in development": [
+    "Applications connectées · BIT OS en développement",
+    "Aplikasyon konekte · BIT OS ap devlope",
+    "Aplicaciones conectadas · BIT OS en desarrollo",
+    "Vernetzte Apps · BIT OS in Entwicklung",
+    "Aplicativos conectados · BIT OS em desenvolvimento",
+    "互联应用 · BIT OS 开发中",
+    "連携アプリ · BIT OS 開発中"
+  ],
+  "Powered by Beyond-1 Jaguar Runtime AI": [
+    "Propulsé par Beyond-1 Jaguar Runtime AI",
+    "Fonksyone ak Beyond-1 Jaguar Runtime AI",
+    "Con tecnología de Beyond-1 Jaguar Runtime AI",
+    "Unterstützt durch Beyond-1 Jaguar Runtime AI",
+    "Com tecnologia Beyond-1 Jaguar Runtime AI",
+    "由 Beyond-1 Jaguar Runtime AI 提供支持",
+    "Beyond-1 Jaguar Runtime AI 搭載"
+  ],
+  "Preview BIT OS editions": [
+    "Aperçu des éditions BIT OS",
+    "Gade edisyon BIT OS yo",
+    "Vista previa de las ediciones de BIT OS",
+    "BIT OS-Editionen ansehen",
+    "Prévia das edições do BIT OS",
+    "预览 BIT OS 版本",
+    "BIT OS エディションのプレビュー"
+  ],
+  "Preview previous edition": [
+    "Voir l’édition précédente",
+    "Gade edisyon anvan an",
+    "Ver la edición anterior",
+    "Vorherige Edition ansehen",
+    "Ver edição anterior",
+    "预览上一版本",
+    "前のエディションを表示"
+  ],
+  "Preview next edition": [
+    "Voir l’édition suivante",
+    "Gade pwochen edisyon an",
+    "Ver la edición siguiente",
+    "Nächste Edition ansehen",
+    "Ver próxima edição",
+    "预览下一版本",
+    "次のエディションを表示"
+  ],
+  "Open BIT OS {edition}": [
+    "Ouvrir BIT OS {edition}",
+    "Louvri BIT OS {edition}",
+    "Abrir BIT OS {edition}",
+    "BIT OS {edition} öffnen",
+    "Abrir BIT OS {edition}",
+    "打开 BIT OS {edition}",
+    "BIT OS {edition} を開く"
+  ],
+  "{edition} preview": [
+    "Aperçu de {edition}",
+    "Apèsi sou {edition}",
+    "Vista previa de {edition}",
+    "Vorschau auf {edition}",
+    "Prévia de {edition}",
+    "预览 {edition}",
+    "{edition} のプレビュー"
+  ],
+  "{edition} theme saved!": [
+    "Thème {edition} enregistré !",
+    "Tèm {edition} anrejistre!",
+    "¡Tema {edition} guardado!",
+    "Design {edition} gespeichert!",
+    "Tema {edition} salvo!",
+    "已保存 {edition} 主题",
+    "{edition} テーマを保存しました"
+  ],
+  "{edition} selected for this visit": [
+    "{edition} pour cette visite",
+    "{edition} pou vizit sa a",
+    "{edition} para esta visita",
+    "{edition} für diesen Besuch",
+    "{edition} para esta visita",
+    "本次使用 {edition}",
+    "今回は {edition} を使用します"
+  ],
+  "EXPLORE THE ECOSYSTEM": [
+    "EXPLORER L’ÉCOSYSTÈME",
+    "DEKOUVRI EKOSISTÈM NAN",
+    "EXPLORA EL ECOSISTEMA",
+    "ÖKOSYSTEM ENTDECKEN",
+    "EXPLORE O ECOSSISTEMA",
+    "探索生态系统",
+    "エコシステムを探索"
+  ],
+  "Start with what you need": [
+    "Commencez par ce dont vous avez besoin",
+    "Kòmanse ak sa ou bezwen",
+    "Empieza por lo que necesitas",
+    "Was brauchst du heute?",
+    "Comece pelo que você precisa",
+    "从你的需求开始",
+    "必要なものから始めよう"
+  ],
+  "Choose a course, check your wallet, or open your phone line.": [
+    "Choisissez un cours, consultez votre portefeuille ou accédez à votre ligne téléphonique.",
+    "Chwazi yon kou, tcheke bous ou oswa ouvri liy telefòn ou.",
+    "Elige un curso, consulta tu cartera o accede a tu línea telefónica.",
+    "Wähle einen Kurs, prüfe dein Wallet oder öffne deinen Telefonanschluss.",
+    "Escolha um curso, consulte sua carteira ou acesse sua linha telefônica.",
+    "选择课程、查看钱包或使用电话服务。",
+    "講座を選ぶ、ウォレットを確認する、電話回線を開く。"
+  ],
+  "Browse apps and services across BIT.": [
+    "Parcourez les applications et services de BIT.",
+    "Gade aplikasyon ak sèvis BIT yo.",
+    "Explora las aplicaciones y los servicios de BIT.",
+    "Entdecke Apps und Dienste von BIT.",
+    "Explore os aplicativos e serviços da BIT.",
+    "浏览 BIT 应用和服务。",
+    "BIT のアプリとサービスを探す。"
+  ],
+  "Explore wellness and health tools.": [
+    "Découvrez les outils de santé et de bien-être.",
+    "Dekouvri zouti pou sante ak byennèt.",
+    "Descubre herramientas de salud y bienestar.",
+    "Entdecke Werkzeuge für Gesundheit und Wohlbefinden.",
+    "Explore ferramentas de saúde e bem-estar.",
+    "探索健康管理工具。",
+    "健康管理ツールを探す。"
+  ],
+  "Find courses and learning paths.": [
+    "Trouvez des cours et des parcours de formation.",
+    "Jwenn kou ak pwogram aprantisaj.",
+    "Encuentra cursos e itinerarios de aprendizaje.",
+    "Finde Kurse und Lernpfade.",
+    "Encontre cursos e trilhas de aprendizagem.",
+    "查找课程和学习路径。",
+    "講座と学習コースを探す。"
+  ],
+  "Manage your identity, account, and wallet.": [
+    "Gérez votre identité, votre compte et votre portefeuille.",
+    "Jere idantite w, kont ou ak bous ou.",
+    "Gestiona tu identidad, cuenta y cartera.",
+    "Verwalte Identität, Konto und Wallet.",
+    "Gerencie sua identidade, conta e carteira.",
+    "管理身份、账户和钱包。",
+    "ID、アカウント、ウォレットを管理する。"
+  ],
+  "Explore streams, channels, and shows.": [
+    "Découvrez les directs, chaînes et émissions.",
+    "Dekouvri difizyon an dirèk, chanèl ak emisyon.",
+    "Explora transmisiones, canales y programas.",
+    "Entdecke Streams, Kanäle und Sendungen.",
+    "Explore transmissões, canais e programas.",
+    "探索直播、频道和节目。",
+    "配信、チャンネル、番組を探す。"
+  ],
+  "Open the dialer and manage your line.": [
+    "Ouvrez le clavier téléphonique et gérez votre ligne.",
+    "Louvri klavye telefòn nan epi jere liy ou.",
+    "Abre el marcador y gestiona tu línea.",
+    "Öffne das Wählfeld und verwalte deinen Anschluss.",
+    "Abra o discador e gerencie sua linha.",
+    "打开拨号盘并管理线路。",
+    "ダイヤル画面で電話回線を管理する。"
+  ],
+  "Prices and access to services are subject to change without notice.": [
+    "Les prix et l’accès aux services peuvent changer sans préavis.",
+    "Pri ak aksè nan sèvis yo ka chanje san avètisman.",
+    "Los precios y el acceso a los servicios pueden cambiar sin previo aviso.",
+    "Preise und Zugang zu Diensten können sich ohne Vorankündigung ändern.",
+    "Os preços e o acesso aos serviços podem mudar sem aviso prévio.",
+    "价格和服务访问权限可能会更改，恕不另行通知。",
+    "料金およびサービスの利用条件は予告なく変更される場合があります。"
+  ]
+};
+  ['fr','ht','es','de','pt','zh','ja'].forEach(function (locale, index) {
+    var translations = commonTranslations[locale];
+    Object.keys(homepageCopy).forEach(function (source) {
+      var template = homepageCopy[source][index];
+      if (source.indexOf('{edition}') === -1) {
+        translations[source] = template;
+        return;
+      }
+      ['Core','Home','Touché','Academy','Gaming','Sentinel','Creator','Cyber'].forEach(function (edition) {
+        var key = source.replace('{edition}', edition);
+        var value = template.replace('{edition}', edition);
+        translations[key] = value;
+        if (source.indexOf('Open ') === 0) translations[key + ' →'] = value + ' →';
+      });
+    });
+    translations['Protection.'] = translations.Protection + (locale === 'zh' || locale === 'ja' ? '。' : '.');
+    ['Health','Education','Wallet','Entertainment','Protection'].forEach(function (name) {
+      var label = dictionaries[locale][name.toLowerCase()] || translations[name];
+      translations[name] = label;
+      translations[name.toUpperCase()] = label;
+    });
+  });
+
   var textSources = typeof WeakMap === 'function' ? new WeakMap() : null;
 
   function translateCommon(locale) {
@@ -374,7 +582,7 @@
       if (textSources && !textSources.has(textNode)) textSources.set(textNode, sourceText);
       var sourceTrimmed = (sourceText || '').trim();
       if (!sourceTrimmed) continue;
-      var translated = locale === 'en' ? sourceTrimmed : (translations[sourceTrimmed] || sourceTrimmed);
+      var translated = locale === 'en' ? sourceTrimmed : (translations[sourceTrimmed] || translations[sourceTrimmed.replace(/\s+/g, " ")] || sourceTrimmed);
       if (textNode.nodeValue !== sourceText.replace(sourceTrimmed, translated)) {
         textNode.nodeValue = sourceText.replace(sourceTrimmed, translated);
       }
@@ -445,7 +653,15 @@
     }
   }
 
-  document.addEventListener('beyond:locale-change', function (event) { apply(event.detail && event.detail.locale || 'en'); });
+  document.addEventListener('beyond:locale-change', function (event) {
+    var locale = event.detail && event.detail.locale || 'en';
+    var url = new URL(window.location.href);
+    ['lang','locale'].forEach(function (key) {
+      if (url.searchParams.has(key)) url.searchParams.set(key, locale);
+    });
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.href);
+    apply(locale);
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { apply(selectedLocale()); });
   else apply(selectedLocale());
   if (typeof MutationObserver === 'function') {
@@ -455,7 +671,7 @@
       if (!root || root.nodeType !== 1) return;
       var observer = new MutationObserver(function () {
         clearTimeout(localeRefresh);
-        localeRefresh = setTimeout(function () { apply(selectedLocale()); }, 50);
+        localeRefresh = setTimeout(function () { apply(document.documentElement.dataset.locale || selectedLocale()); }, 50);
       });
       try {
         observer.observe(root, { childList: true, subtree: true });
