@@ -77,6 +77,20 @@
     }, 5000);
   }
   startGuestSlideshow();
+  var themeNotice;
+  var noticeTimer;
+  function showThemeNotice(message) {
+    if (!themeNotice) {
+      themeNotice = document.createElement('div');
+      themeNotice.setAttribute('role', 'status');
+      themeNotice.style.cssText = 'position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2147483647;padding:8px 16px;border-radius:20px;background:#182330;color:#fff;box-shadow:0 3px 16px #0004;font:600 14px/1.5 system-ui;pointer-events:none;white-space:nowrap';
+      document.body.appendChild(themeNotice);
+    }
+    clearTimeout(noticeTimer);
+    themeNotice.hidden = false;
+    themeNotice.textContent = message;
+    noticeTimer = setTimeout(function () { themeNotice.hidden = true; }, 2300);
+  }
   var lastThemeTouch = 0;
   function activateTheme(event) {
     var button = closestByClass(event.target, 'bos-theme-toggle');
@@ -84,7 +98,12 @@
     event.preventDefault();
     var current = validTheme(root.getAttribute('data-theme')) ? root.getAttribute('data-theme') : defaultTheme();
     var next = themes[(themes.indexOf(current) + 1) % themes.length];
-    try { localStorage.setItem('beyond-theme', next); } catch (error) {}
+    try {
+      localStorage.setItem('beyond-theme', next);
+      if (isHomepage) showThemeNotice(labels[next] + ' theme saved!');
+    } catch (error) {
+      if (isHomepage) showThemeNotice(labels[next] + ' selected for this visit');
+    }
     clearInterval(slideshowTimer);
     applyTheme(next);
     return true;
