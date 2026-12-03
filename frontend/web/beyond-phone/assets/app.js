@@ -358,7 +358,7 @@
             <div><strong>Region:</strong> ${escapeHtml(e.region)} · <strong>Order ID:</strong> <code>${escapeHtml(e.order_id)}</code></div>
             <div><strong>ICCID:</strong> <code>${escapeHtml(e.iccid)}</code></div>
             <div><strong>SM-DP+ Address:</strong> <code>${escapeHtml(smdpAddr)}</code>${actCode ? ` · <strong>Activation Code:</strong> <code>${escapeHtml(actCode)}</code>` : ''}</div>
-            <div><strong>Paired Line:</strong> ${escapeHtml(e.linked_formatted || e.linked_number)} via <code>+1-604-258-6909</code></div>
+            <div><strong>Paired Line:</strong> ${escapeHtml(e.linked_formatted || e.linked_number)} via <code>+1-236-482-0613</code></div>
             <div><strong>Activation LPA:</strong> <code style="word-break:break-all">${escapeHtml(e.lpa_code)}</code></div>
           </div>
           <div class="esim-qr-row">
@@ -366,7 +366,7 @@
             <div class="esim-steps">
               <strong>Install on iPhone / Android:</strong><br>
               1. Scan QR in <em>Settings → Cellular → Add eSIM</em> (or enter SM-DP+ &amp; Activation Code manually).<br>
-              2. Use <strong>Beyond Phone</strong> &amp; <strong>Beyond Messages</strong> over data via Beyond Gateway <code>+1-604-258-6909</code>.
+              2. Use <strong>Beyond Phone</strong> &amp; <strong>Beyond Messages</strong> over data via Beyond Gateway <code>+1-236-482-0613</code>.
             </div>
           </div>
         </div>
@@ -475,8 +475,8 @@
             ${isPendingPort ? '<span class="pending-pill">PENDING PORT</span>' : `<span class="ext-pill">EXT ${escapeHtml(n.extension)}</span>`}
           </div>
           <div class="number-meta">
-            <div><strong>${escapeHtml(n.label)}</strong>${n.is_primary ? ' · <span style="color:#38bdf8">Primary Caller ID</span>' : ''}</div>
-            <div>${isPendingPort ? 'Carrier port order confirmed — activates automatically upon cutover' : `Active Trunk · Route: <code>${escapeHtml(n.formatted_number)}</code> ➔ EXT <code>${escapeHtml(n.extension)}</code>`}</div>
+            <div><strong>${escapeHtml(n.label)}</strong>${n.is_primary ? ' · <span style="color:var(--accent)">Primary Caller ID</span>' : ''}</div>
+            <div>${isPendingPort ? 'Carrier port order confirmed — activates automatically upon cutover' : `Active Line · Route: <code>${escapeHtml(n.formatted_number)}</code> ➔ EXT <code>${escapeHtml(n.extension)}</code>`}</div>
           </div>
         </div>
         <div class="number-actions">
@@ -907,7 +907,7 @@
     const wizardState = { step: 1 };
 
     function updateWizardNumberPreview() {
-      const area = document.getElementById('wizAreaCode')?.value || '604';
+      const area = document.getElementById('wizAreaCode')?.value || '236';
       const f3 = (document.getElementById('wizFirst3')?.value || '').replace(/\D/g, '').slice(0, 3);
       const l4 = (document.getElementById('wizLast4')?.value || '').replace(/\D/g, '').slice(0, 4);
       const prevEl = document.getElementById('wizNumberPreview');
@@ -948,7 +948,7 @@
       }
 
       if (wizardState.step === 3) {
-        const area = document.getElementById('wizAreaCode')?.value || '604';
+        const area = document.getElementById('wizAreaCode')?.value || '236';
         const f3 = (document.getElementById('wizFirst3')?.value || '').replace(/\D/g, '') || 'Auto';
         const l4 = (document.getElementById('wizLast4')?.value || '').replace(/\D/g, '') || 'Auto';
         const label = document.getElementById('wizLineLabel')?.value || 'Personal Line';
@@ -1003,7 +1003,7 @@
       try {
         const res = await apiPost({
           action: 'generate_number',
-          area_code: document.getElementById('wizAreaCode')?.value || '604',
+          area_code: document.getElementById('wizAreaCode')?.value || '236',
           custom_first3: document.getElementById('wizFirst3')?.value || '',
           custom_last4: document.getElementById('wizLast4')?.value || '',
           label: document.getElementById('wizLineLabel')?.value || 'Personal Line',
@@ -1029,7 +1029,7 @@
     document.getElementById('provisionNumberForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       openLineWizard('get', 2, {
-        area_code: document.getElementById('provAreaCode')?.value || '604',
+        area_code: document.getElementById('provAreaCode')?.value || '236',
         first3: document.getElementById('provFirst3')?.value || '',
         last4: document.getElementById('provCustomExt')?.value || '',
         sim_type: document.getElementById('provSimType')?.value || 'esim',

@@ -146,14 +146,14 @@ try {
             case 'call.ringing':
                 if (voice_is_outbound_call($pdo, $callSid, $telnyxData, $clientState)) {
                     $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, notes = ? WHERE call_sid = ? AND status IN (\'queued\', \'ringing\')')
-                        ->execute(['ringing', 'Carrier ringing via Beyond Vancouver Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
+                        ->execute(['ringing', 'Carrier ringing via Beyond West Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
                 }
                 break;
 
             case 'call.answered':
                 if (voice_is_outbound_call($pdo, $callSid, $telnyxData, $clientState)) {
                     $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, notes = ? WHERE call_sid = ?')
-                        ->execute(['in_progress', 'Answered · Connected via Beyond Vancouver Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
+                        ->execute(['in_progress', 'Answered · Connected via Beyond West Gateway ' . BEYOND_GATEWAY_DISPLAY, $callSid]);
                 } else {
                     $session = $from !== '' ? telecom_match_gateway_session($pdo, $from) : null;
                     $line = is_array($session) ? telecom_lookup_destination($pdo, (string)$session['virtual_number']) : null;
@@ -209,7 +209,7 @@ try {
                     $final = ($row['status'] === 'in_progress') ? 'completed' : 'missed';
                     $notes = (string)$row['notes'];
                     if ($final === 'missed' && $hangupCause !== '') {
-                        $notes = 'Call ended (' . $hangupCause . ') via Beyond Vancouver Gateway ' . BEYOND_GATEWAY_DISPLAY;
+                        $notes = 'Call ended (' . $hangupCause . ') via Beyond West Gateway ' . BEYOND_GATEWAY_DISPLAY;
                     }
                     $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, duration_seconds = ?, notes = ?, ended_at = ? WHERE call_sid = ?')
                         ->execute([$final, $duration, $notes, gmdate('Y-m-d H:i:s'), $callSid]);

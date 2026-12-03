@@ -196,9 +196,9 @@ try {
         );
 
         $messagingProfileId = trim((string)telecom_config('telnyx_messaging_profile_id', BEYOND_TELNYX_DEFAULT_MESSAGING_PROFILE_ID));
-        $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+16042586909';
+        $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+12364820613';
         $smsSender = $officeE164;
-        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+16042586909', '+18337770504', '+16133047810'], true)) {
+        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+12364820613', '+16042586909', '+18337770504', '+16133047810'], true)) {
             $smsSender = $selectedLine['e164_number'];
         }
         telecom_telnyx_dispatch('messages', array_filter([
@@ -330,7 +330,7 @@ try {
         curl_close($ch);
         $decoded = is_string($resp) ? json_decode($resp, true) : null;
         if ($status >= 200 && $status < 300) {
-            telecom_reply(200, ['message' => 'Attached Telnyx Messaging Profile beyond-messages to +1-604-258-6909!']);
+            telecom_reply(200, ['message' => 'Attached Telnyx Messaging Profile beyond-messages to +1-236-482-0613!']);
         }
         $detail = $decoded['errors'][0]['detail'] ?? 'Telnyx rejected Messaging Profile attachment (check wallet balance / verification).';
         telecom_reply(400, ['error' => $detail]);

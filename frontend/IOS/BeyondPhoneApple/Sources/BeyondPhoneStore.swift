@@ -122,7 +122,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     @Published var smsThreads: [SmsThreadItem] = []
     @Published var smsMessages: [SmsMessageItem] = []
     @Published var isAdmin = false
-    @Published var statusBanner: String = "Toll-Free +1 (833) 777-0504 · CAN/US West +1 (604) 258-6909"
+    @Published var statusBanner: String = "Toll-Free +1 (833) 777-0504 · West +1 (236) 482-0613 · East +1 (613) 304-7810"
     @Published var isLoading = false
     @Published var isMuted = false
     @Published var isSpeakerOn = true
@@ -437,9 +437,10 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                 call_sid: "WEBRTC-\(callUuid.uuidString)",
                 from_number: callerNum,
                 from_formatted: callerName,
-                to_number: "+16042586909",
-                to_formatted: "+1 (604) 258-6909",
-                gateway_extension: "6952",
+                to_number: "+12364820613",
+                to_formatted: "+1 (236) 482-0613",
+                caller_name: "Beyond Phone",
+                gateway_extension: "0613",
                 routing_mode: "live_webrtc",
                 direction: "inbound",
                 status: "ringing",
@@ -858,19 +859,32 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         numbers = [
             VirtualPhoneNumber(
                 id: 1,
-                e164_number: "+16042586909",
-                formatted_number: "+1 (604) 258-6909",
-                area_code: "604",
-                ext: "1604",
-                label: "Beyond Vancouver Gateway (CAN/US West)",
+                e164_number: "+12364820613",
+                formatted_number: "+1 (236) 482-0613",
+                area_code: "236",
+                ext: "0613",
+                label: "Beyond West Gateway (CAN/US West)",
                 line_type: "carrier",
                 caller_name: "Beyond Phone",
                 port_status: "active",
                 is_primary: true,
-                gateway_display: "+1 (604) 258-6909"
+                gateway_display: "+1 (236) 482-0613"
             ),
             VirtualPhoneNumber(
                 id: 2,
+                e164_number: "+16133047810",
+                formatted_number: "+1 (613) 304-7810",
+                area_code: "613",
+                ext: "7810",
+                label: "Beyond East Gateway (CAN/US East)",
+                line_type: "carrier",
+                caller_name: "Beyond Phone",
+                port_status: "active",
+                is_primary: false,
+                gateway_display: "+1 (613) 304-7810"
+            ),
+            VirtualPhoneNumber(
+                id: 3,
                 e164_number: "+18337770504",
                 formatted_number: "+1 (833) 777-0504",
                 area_code: "833",
@@ -884,16 +898,16 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             ),
             VirtualPhoneNumber(
                 id: 4,
-                e164_number: "+16133047810",
-                formatted_number: "+1 (613) 304-7810",
-                area_code: "613",
-                ext: "7810",
-                label: "CAN/US East Gateway",
-                line_type: "carrier",
-                caller_name: "Beyond Phone",
+                e164_number: "+16042586909",
+                formatted_number: "+1 (604) 258-6909",
+                area_code: "604",
+                ext: "1604",
+                label: "Personal Main Line",
+                line_type: "personal",
+                caller_name: "Grégoire Rosier",
                 port_status: "active",
                 is_primary: false,
-                gateway_display: "+1 (613) 304-7810"
+                gateway_display: "+1 (604) 258-6909"
             )
         ]
         esimCatalogue = [
@@ -913,17 +927,17 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                 validity_days: 30,
                 iccid: "891850000088858667",
                 lpa_code: "LPA:1$rsp.megaesim.com$DA7BC11BC7DED1AD",
-                linked_number: "+16042586909",
+                linked_number: "+12364820613",
                 mode: "live",
                 expires_at: "2027-05-25"
             )
         ]
         smsThreads = [
             SmsThreadItem(
-                thread_key: "+16042586909|+16135550199",
-                my_line: "+16042586909",
-                my_line_formatted: "+1 (604) 258-6909",
-                my_extension: "1604",
+                thread_key: "+12364820613|+16135550199",
+                my_line: "+12364820613",
+                my_line_formatted: "+1 (236) 482-0613",
+                my_extension: "0613",
                 peer_number: "+16135550199",
                 peer_formatted: "+1 (613) 555-0199",
                 last_message: "Echo Test Line EXT 0199 is online. Tap to test two-way SMS & Voice over your 10GB MegaEsim!",
@@ -936,7 +950,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             SmsMessageItem(
                 id: 1,
                 message_sid: "SM-LOCAL-1",
-                thread_key: "+16042586909|+16135550199",
+                thread_key: "+12364820613|+16135550199",
                 peer_number: "+16135550199",
                 peer_formatted: "+1 (613) 555-0199",
                 direction: "inbound",

@@ -4,16 +4,16 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../beyond-id/includes/session.php';
 require_once __DIR__ . '/../../includes/ecosystem.php';
 
-const BEYOND_HEAD_OFFICE_E164 = '+16042586909';
-const BEYOND_HEAD_OFFICE_DISPLAY = '+1 (604) 258-6909';
-const BEYOND_GATEWAY_E164 = '+16042586909';
-const BEYOND_GATEWAY_DISPLAY = '+1 (604) 258-6909';
-const BEYOND_GATEWAY_HYPHEN = '+1-604-258-6909';
+const BEYOND_HEAD_OFFICE_E164 = '+12364820613';
+const BEYOND_HEAD_OFFICE_DISPLAY = '+1 (236) 482-0613';
+const BEYOND_GATEWAY_E164 = '+12364820613';
+const BEYOND_GATEWAY_DISPLAY = '+1 (236) 482-0613';
+const BEYOND_GATEWAY_HYPHEN = '+1-236-482-0613';
 const BEYOND_TOLLFREE_E164 = '+18337770504';
 const BEYOND_TOLLFREE_DISPLAY = '+1 (833) 777-0504';
 const BEYOND_TOLLFREE_HYPHEN = '+1-833-777-0504';
-const BEYOND_PERSONAL_MAIN_E164 = '+12364820613';
-const BEYOND_PERSONAL_MAIN_DISPLAY = '+1 (236) 482-0613';
+const BEYOND_PERSONAL_MAIN_E164 = '+16042586909';
+const BEYOND_PERSONAL_MAIN_DISPLAY = '+1 (604) 258-6909';
 const BEYOND_CAN_EAST_PENDING_E164 = '+16133047810';
 const BEYOND_CAN_EAST_PENDING_DISPLAY = '+1 (613) 304-7810';
 const BEYOND_MEGAESIM_DEFAULT_KEY = 'mx_test_ee19495100b43fef35a7c07e4206a1046faa22d9';
@@ -91,10 +91,10 @@ function telecom_area_codes(): array
 {
     return [
         ['code' => '833', 'region' => 'Customer Service Toll-Free · US & Canada (Active)', 'country' => 'US'],
-        ['code' => '604', 'region' => 'Vancouver Gateway · CAN/US West (Active)', 'country' => 'CA'],
-        ['code' => '613', 'region' => 'Ottawa / CAN/US East (+1 613-304-7810 Active)', 'country' => 'CA'],
+        ['code' => '236', 'region' => 'West Gateway · CAN/US West (+1 236-482-0613 Active)', 'country' => 'CA'],
+        ['code' => '613', 'region' => 'East Gateway · CAN/US East (+1 613-304-7810 Active)', 'country' => 'CA'],
+        ['code' => '604', 'region' => 'Metro Vancouver & BC · CAN West, CA', 'country' => 'CA'],
         ['code' => '250', 'region' => 'Victoria & BC Interior · CAN West, CA', 'country' => 'CA'],
-        ['code' => '236', 'region' => 'British Columbia · CAN/US West', 'country' => 'CA'],
         ['code' => '778', 'region' => 'Metro Vancouver & BC · CAN West, CA', 'country' => 'CA'],
         ['code' => '416', 'region' => 'Toronto Metro / Canada East, ON, CA', 'country' => 'CA'],
         ['code' => '514', 'region' => 'Montreal / Canada East, QC, CA', 'country' => 'CA'],
@@ -371,11 +371,11 @@ function telecom_seed_system_lines(PDO $pdo): void
         ],
         [
             'user_id' => 0,
-            'e164' => '+16042586909',
-            'formatted' => '+1 (604) 258-6909',
-            'area_code' => '604',
-            'extension' => '1604',
-            'label' => 'Beyond Vancouver Gateway (CAN/US West)',
+            'e164' => '+12364820613',
+            'formatted' => '+1 (236) 482-0613',
+            'area_code' => '236',
+            'extension' => '0613',
+            'label' => 'Beyond West Gateway (CAN/US West)',
             'line_type' => 'system',
         ],
         [
@@ -384,7 +384,7 @@ function telecom_seed_system_lines(PDO $pdo): void
             'formatted' => '+1 (613) 304-7810',
             'area_code' => '613',
             'extension' => '7810',
-            'label' => 'CAN/US East Gateway',
+            'label' => 'Beyond East Gateway (CAN/US East)',
             'line_type' => 'system',
         ],
     ];
@@ -663,7 +663,7 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
     $stmt->execute([$userId]);
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    $userExt = !empty($rows) && !empty($rows[0]['extension']) ? (string)$rows[0]['extension'] : '1604';
+    $userExt = !empty($rows) && !empty($rows[0]['extension']) ? (string)$rows[0]['extension'] : '0613';
     $realRows = [];
     $seenE164 = [];
 
@@ -683,12 +683,23 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
             'id' => 900001,
             'e164_number' => BEYOND_HEAD_OFFICE_E164,
             'formatted_number' => BEYOND_HEAD_OFFICE_DISPLAY,
-            'area_code' => '604',
-            'extension' => '1604',
-            'label' => 'Beyond Vancouver Gateway (CAN/US West)',
+            'area_code' => '236',
+            'extension' => '0613',
+            'label' => 'Beyond West Gateway (CAN/US West)',
             'line_type' => 'carrier',
             'port_status' => 'active',
             'is_primary' => empty($realRows),
+        ],
+        [
+            'id' => 900004,
+            'e164_number' => BEYOND_CAN_EAST_PENDING_E164,
+            'formatted_number' => BEYOND_CAN_EAST_PENDING_DISPLAY,
+            'area_code' => '613',
+            'extension' => '7810',
+            'label' => 'Beyond East Gateway (CAN/US East)',
+            'line_type' => 'carrier',
+            'port_status' => 'active',
+            'is_primary' => false,
         ],
         [
             'id' => 900002,
@@ -703,17 +714,19 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
         ],
     ];
 
-    $carrierGateways[] = [
-        'id' => 900004,
-        'e164_number' => BEYOND_CAN_EAST_PENDING_E164,
-        'formatted_number' => BEYOND_CAN_EAST_PENDING_DISPLAY,
-        'area_code' => '613',
-        'extension' => '7810',
-        'label' => 'CAN/US East Gateway',
-        'line_type' => 'carrier',
-        'port_status' => 'active',
-        'is_primary' => false,
-    ];
+    if ($isAdmin) {
+        $carrierGateways[] = [
+            'id' => 900003,
+            'e164_number' => BEYOND_PERSONAL_MAIN_E164,
+            'formatted_number' => BEYOND_PERSONAL_MAIN_DISPLAY,
+            'area_code' => '604',
+            'extension' => '1604',
+            'label' => 'Personal Main Line',
+            'line_type' => 'personal',
+            'port_status' => 'active',
+            'is_primary' => false,
+        ];
+    }
 
     $result = [];
     foreach ($carrierGateways as $gw) {

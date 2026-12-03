@@ -12,7 +12,7 @@ $phoneHomeUrl = $isPhoneSubdomain ? '/' : '/beyond-phone/';
 $messagesAppUrl = $isPhoneSubdomain ? '#sms' : '/beyond-messages/';
 $messagesApiUrl = $isPhoneSubdomain ? '/api/messages.php' : '/beyond-messages/api/messages.php';
 $messagesScriptUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '')
-    . '/beyond-messages/assets/app.js?v=phone-device-3';
+    . '/beyond-messages/assets/app.js?v=phone-device-4';
 
 $signedIn = !empty($_SESSION['user_id']);
 $userName = trim((string)($_SESSION['name'] ?? ''));
@@ -32,6 +32,7 @@ $isAdmin = $signedIn && (
 );
 $loginPath = '/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode($phoneHomeUrl);
 $loginUrl = $isPhoneSubdomain ? 'https://beyondimagination.co.technology' . $loginPath : $loginPath;
+$adminTelecomUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '') . '/beyond-id/admin/telecom.php';
 $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES, 'UTF-8');
 $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES, 'UTF-8');
 ?>
@@ -43,8 +44,8 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta name="theme-color" content="#0b132b">
   <meta name="description" content="Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell Phones, and Repair &amp; Unlock.">
   <title>Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/app.css?v=1.5.1">
-  <link rel="stylesheet" href="assets/device.css?v=2">
+  <link rel="stylesheet" href="assets/app.css?v=1.6.0">
+  <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>"
   data-prefill-to="<?= $dialPrefill ?>" data-prefill-line="<?= $linePrefill ?>"
@@ -54,7 +55,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       <span class="brand-icon">📞</span>
       <span class="brand-text">
         <strong>BEYOND <b>PHONE</b></strong>
-        <small>TOLL-FREE +1 (833) 777-0504 · CAN/US WEST +1 (604) 258-6909</small>
+        <small>TOLL-FREE +1 (833) 777-0504 · WEST +1 (236) 482-0613 · EAST +1 (613) 304-7810</small>
       </span>
     </a>
 
@@ -68,7 +69,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       <a href="#buy-sell-panel">Buy/Sell</a>
       <a href="#repair-unlock-panel">Repair &amp; Unlock</a>
       <?php if ($isAdmin): ?>
-        <a href="/beyond-id/admin/telecom.php" class="admin-nav-link" title="Beyond Admin Switchboard &amp; Call History">⚙ Admin</a>
+        <a href="<?= htmlspecialchars($adminTelecomUrl, ENT_QUOTES, 'UTF-8') ?>" class="admin-nav-link" title="Beyond Admin Switchboard &amp; Call History">⚙ Admin</a>
       <?php endif; ?>
     </nav>
 
@@ -86,7 +87,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     <div class="wrap">
       <div class="admin-switchboard-bar">
         <span><strong>Administrator Console:</strong> Gateway Switchboard, IVR Simulator, and Call History telemetry live inside Beyond Admin.</span>
-        <a href="/beyond-id/admin/telecom.php" class="btn btn-outline btn-sm">Open Switchboard &amp; Call History ↗</a>
+        <a href="<?= htmlspecialchars($adminTelecomUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline btn-sm">Open Switchboard &amp; Call History ↗</a>
       </div>
     </div>
   <?php endif; ?>
@@ -97,7 +98,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       <span class="pulse-ring"></span>
       <div>
         <strong id="incomingCallerLabel">Incoming Call...</strong>
-        <small id="incomingRouteSub">Routed via Beyond Carrier Gateway (+1-604-258-6909 · CAN/US West)</small>
+        <small id="incomingRouteSub">Routed via Beyond West Gateway (+1-236-482-0613 · CAN/US West)</small>
       </div>
     </div>
     <div class="incoming-actions">
@@ -124,7 +125,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       </div>
 
       <div class="dial-display-box">
-        <input type="text" id="dialInput" class="dial-input" placeholder="+1 (604) 258-6909" autocomplete="off">
+        <input type="text" id="dialInput" class="dial-input" placeholder="+1 (236) 482-0613" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
       <div class="dial-hint" id="dialHint">Dial any 10-digit US/Canada number or open <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" data-sms-mode-link style="color:#38bdf8">SMS messages</a>.</div>
@@ -479,7 +480,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
               <input type="text" id="wizLineLabel" class="input-text" value="Personal Line" placeholder="e.g. Work, Personal">
             </div>
           </div>
-          <div class="wizard-preview-box" id="wizNumberPreview">Preview: +1 (604) 304-XXXX</div>
+          <div class="wizard-preview-box" id="wizNumberPreview">Preview: +1 (236) 304-XXXX</div>
         </div>
 
         <div class="wizard-pane hidden" data-wiz-pane="2">
@@ -518,7 +519,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.4.3"></script>
+  <script src="assets/app.js?v=1.4.4"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>

@@ -28,12 +28,12 @@ html[data-theme="fall"] body.home-page {
     linear-gradient(180deg, #2d180f 0%, #1c110d 48%, #100c0a 100%);
 }
 
-html[data-theme="fall"] .brand span { color: #000000; background: none; -webkit-text-fill-color: #000000; }
+html[data-theme="fall"] :is(body.home-page, .top.site-header) .brand span { color: #000000; background: none; -webkit-text-fill-color: #000000; }
 html[data-theme="fall"] .brand-atom,
 html[data-theme="fall"] #beyond-os-shell .bos-logo-mark { background:transparent!important; border:none!important; box-shadow:none!important; }
 html[data-theme="fall"] .brand-atom img,
 html[data-theme="fall"] #beyond-os-shell .bos-logo-mark img { filter:sepia(.65) saturate(1.7) hue-rotate(330deg) drop-shadow(0 0 8px rgba(255,150,50,.6)) !important; }
-html[data-theme="fall"] .brand small,
+html[data-theme="fall"] :is(body.home-page, .top.site-header) .brand small,
 html[data-theme="fall"] .intro,
 html[data-theme="fall"] .world p,
 html[data-theme="fall"] .identity p { color: #d6bea4; }
@@ -133,6 +133,26 @@ html[data-theme="winter"] {
   --green: #34d399;
   --gold: #fde047;
   --blue: #3b82f6;
+}
+
+html[data-theme="sunset"] {
+  --bg: #1c0c24;
+  --panel: #2b1436;
+  --primary: #fb7185;
+  --accent: #fbbf24;
+  --text: #fff1f2;
+  --muted: #f5b8c8;
+  --line: #582866;
+}
+
+html[data-theme="light"] {
+  --bg: #f1f5fb;
+  --panel: #ffffff;
+  --primary: #2563eb;
+  --accent: #0284c7;
+  --text: #0f172a;
+  --muted: #475569;
+  --line: #cbd5e1;
 }
 
 html[data-theme="winter"] body.home-page {
@@ -255,7 +275,7 @@ html[data-theme="light"] .core .atom i:nth-child(2) { border-color:#2563eb; }
 html[data-theme="light"] .core .atom i:nth-child(3) { border-color:#059669; }
 html[data-theme="light"] .core .atom b,
 html[data-theme="light"] .core .atom b::after { border-color:rgba(124,58,237,.8); box-shadow:0 0 0 6px rgba(98,83,199,.1),0 0 25px rgba(124,58,237,.4); }
-html[data-theme="light"] .brand small,
+html[data-theme="light"] :is(body.home-page, .top.site-header) .brand small,
 html[data-theme="light"] .intro,
 html[data-theme="light"] .world p,
 html[data-theme="light"] .identity p { color: #475569; }
@@ -265,4 +285,4 @@ html[data-theme="light"] .login-btn,
 html[data-theme="light"] .theme-toggle,
 html[data-theme="light"] .currency-picker { border-color: rgba(30,40,75,.2); background: rgba(255,255,255,.88); color: #0f172a; }
 html[data-theme="light"] .currency-picker select { color: #ffffff; }
-html[data-theme="light"] .brand span { background-image: linear-gradient(100deg,#4338ca,#db2777); }
+html[data-theme="light"] :is(body.home-page, .top.site-header) .brand span { background-image: linear-gradient(100deg,#4338ca,#db2777); }

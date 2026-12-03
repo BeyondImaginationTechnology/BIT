@@ -17,9 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'sim_i
         $notice = 'Your security token expired. Refresh the page and try again.';
         $noticeType = 'danger';
     } else {
-        $simFrom = telecom_normalize_e164((string)($_POST['from'] ?? '+16042586909'));
+        $simFrom = telecom_normalize_e164((string)($_POST['from'] ?? '+12364820613'));
         if ($simFrom === '') {
-            $simFrom = '+16042586909';
+            $simFrom = '+12364820613';
         }
         $simExt = preg_replace('/\D+/', '', (string)($_POST['ext'] ?? '6909')) ?? '6909';
         $simMode = (string)($_POST['routing_mode'] ?? 'gateway_extension');
@@ -132,7 +132,7 @@ require __DIR__ . '/../includes/admin-sidebar.php';
     <div class="telecom-arch-strip">
       <div class="telecom-arch-node">
         <strong>Outside PSTN Caller</strong>
-        <small>Toll-Free +1 (833) 777-0504 · CAN/US West +1 (604) 258-6909 · Direct +1 (236) 482-0613</small>
+        <small>Toll-Free +1 (833) 777-0504 · West +1 (236) 482-0613 · East +1 (613) 304-7810 · Personal +1 (604) 258-6909</small>
       </div>
       <div>➔</div>
       <div class="telecom-arch-node">
@@ -141,8 +141,8 @@ require __DIR__ . '/../includes/admin-sidebar.php';
       </div>
       <div>➔</div>
       <div class="telecom-arch-node">
-        <strong>CAN/US East Expansion</strong>
-        <small>+1 (613) 304-7810 · Port Order Confirmed (Pending Carrier Cutover)</small>
+        <strong>CAN/US East Gateway</strong>
+        <small>+1 (613) 304-7810 · Active on Telnyx (EXT 7810)</small>
       </div>
     </div>
 
@@ -159,18 +159,13 @@ require __DIR__ . '/../includes/admin-sidebar.php';
         </thead>
         <tbody>
           <?php foreach ($numbers as $num): ?>
-            <?php $isPendingPort = ((string)$num['e164_number'] === '+16133047810'); ?>
             <tr>
               <td><strong><?= e((string)$num['formatted_number']) ?></strong></td>
               <td><?= e((string)$num['label']) ?></td>
               <td><code>EXT <?= e((string)$num['extension']) ?></code></td>
               <td><?= e(strtoupper((string)$num['line_type'])) ?></td>
               <td>
-                <?php if ($isPendingPort): ?>
-                  <span class="telecom-pill pending">Pending Port (FOC Confirmed)</span>
-                <?php else: ?>
-                  <span class="telecom-pill active">Active on Telnyx</span>
-                <?php endif; ?>
+                <span class="telecom-pill active">Active on Telnyx</span>
               </td>
             </tr>
           <?php endforeach; ?>
@@ -187,7 +182,7 @@ require __DIR__ . '/../includes/admin-sidebar.php';
       <input type="hidden" name="action" value="sim_incoming">
       <div>
         <label for="simFrom">Outside Caller E.164</label>
-        <input id="simFrom" type="text" name="from" value="+1 (604) 258-6909">
+        <input id="simFrom" type="text" name="from" value="+1 (236) 482-0613">
       </div>
       <div>
         <label for="simMode">Routing Mode</label>

@@ -1,25 +1,26 @@
-.device-modes{display:flex;gap:5px;padding:5px;background:linear-gradient(145deg,#080f1d,#111d31);border:1px solid #344863;border-radius:15px;margin-bottom:20px;box-shadow:inset 0 1px #ffffff0a}
-.device-modes button{flex:1;min-height:46px;padding:10px 12px;border:1px solid transparent;border-radius:11px;color:#bdcce0;background:transparent;font:inherit;font-weight:750;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
-.device-modes button[aria-pressed=true]{background:linear-gradient(135deg,#0e7490,#155e75);border-color:#38bdf866;color:#e0f7ff;box-shadow:0 4px 14px #0284c733,inset 0 1px #ffffff22}
-.device-modes button:not([aria-pressed=true]):hover{background:#ffffff0d;color:#e5f3ff}
+.device-modes{display:flex;gap:5px;padding:5px;background:var(--surface-inset);border:1px solid var(--border);border-radius:15px;margin-bottom:20px;box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.device-modes button{flex:1;min-height:46px;padding:10px 12px;border:1px solid transparent;border-radius:11px;color:var(--muted);background:transparent;font:inherit;font-weight:750;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.device-modes button[aria-pressed=true]{background:linear-gradient(135deg,var(--accent-strong),var(--accent));border-color:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(2,132,199,.25),inset 0 1px rgba(255,255,255,.16)}
+.device-modes button:not([aria-pressed=true]):hover{background:var(--surface-hover);color:var(--text)}
 #device-sms[hidden],#device-dialer[hidden]{display:none!important}
-#device-sms label{display:block;margin:14px 0 7px;font-size:13px;color:#bbccdf}
+#device-sms label{display:block;margin:14px 0 7px;font-size:13px;color:var(--muted)}
 .device-recipient,.device-log-heading{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .device-recipient input{width:100%;min-width:0}
 #device-sms h3{font-size:15px;margin:16px 0 10px;overflow-wrap:anywhere}
 #threadsList{max-height:145px;overflow:auto;margin-bottom:16px}
-#threadsList .thread-item{padding:10px;border-radius:9px;border:1px solid #324258;margin:6px 0;cursor:pointer}
-#threadsList .thread-item.active{background:#193c50;border-color:#38bdf8}
+#threadsList .thread-item{padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--panel-alt);margin:6px 0;cursor:pointer}
+#threadsList .thread-item.active{background:var(--surface-hover);border-color:var(--accent)}
 .thread-top{display:flex;gap:8px;justify-content:space-between;font-size:12px}
-.thread-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#acbdd1;font-size:12px}
+.thread-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
 #chatMessagesBox{height:260px;overflow:auto;padding:12px 4px;display:flex;flex-direction:column;gap:10px}
-.msg-bubble{max-width:90%;padding:10px 12px;border-radius:14px;background:#26354a;overflow-wrap:anywhere;white-space:pre-wrap}
-.msg-outbound{align-self:flex-end;background:#12536a}
+.msg-bubble{max-width:90%;padding:10px 12px;border-radius:14px;background:var(--panel-alt);border:1px solid var(--border);color:var(--text);overflow-wrap:anywhere;white-space:pre-wrap}
+.msg-outbound{align-self:flex-end;background:var(--accent-strong);border-color:var(--accent);color:#fff}
 .msg-inbound{align-self:flex-start}
-.msg-meta{font-size:10px;color:#b7cddd;margin-top:6px}
-#device-sms .empty-state{padding:15px 0;color:#aebfd3;font-size:13px}
+.msg-meta{font-size:10px;color:var(--muted);margin-top:6px}
+.msg-outbound .msg-meta{color:rgba(255,255,255,.82)}
+#device-sms .empty-state{padding:15px 0;color:var(--muted);font-size:13px}
 #sendSmsForm textarea{width:100%;resize:vertical;font:inherit;min-height:80px}
 #sendSmsForm button{width:100%;margin-top:8px;min-height:44px}
-#chatLineEyebrow{display:block;font-size:10px;overflow-wrap:anywhere;color:#97b7cb}
-.device-modes button:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+#chatLineEyebrow{display:block;font-size:10px;overflow-wrap:anywhere;color:var(--accent)}
+.device-modes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:600px){#dialer-panel{width:100%;min-width:0}#chatMessagesBox{height:32vh;min-height:220px}}

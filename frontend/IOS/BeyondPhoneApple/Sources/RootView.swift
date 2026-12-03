@@ -36,7 +36,7 @@ struct RootView: View {
         }
         return store.numbers.first(where: { $0.is_primary && !$0.isPendingPort })?.e164_number
             ?? store.numbers.first(where: { !$0.isPendingPort })?.e164_number
-            ?? "+16042586909"
+            ?? "+12364820613"
     }
 
     var body: some View {
@@ -128,7 +128,7 @@ struct RootView: View {
                             .minimumScaleFactor(0.55)
                             .frame(height: 40)
 
-                        Text("Beyond Vancouver Gateway (CAN West): +1 (604) 258-6909")
+                        Text("Beyond West Gateway (CAN/US West): +1 (236) 482-0613")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -568,9 +568,9 @@ struct RootView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("+1 (604) 258-6909")
+                                Text("+1 (236) 482-0613")
                                     .font(.title3.bold())
-                                Text("Vancouver, BC · Main Headquarters Line")
+                                Text("Beyond West Gateway · Main Switchboard Line")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
