@@ -1306,7 +1306,7 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
 }
 </style>
 </head>
-<body class="home-page">
+<body class="home-page"<?= $signedIn ? '' : ' data-theme-slideshow' ?>>
 <div id="theme-animated-bg" class="theme-animated-bg" aria-hidden="true"></div>
 <header class="top wrap site-header">
     <a class="brand" href="./"><b class="brand-atom" aria-hidden="true"><img src="/assets/images/bos-logo-mark.svg?v=20261102-orbit-2" alt="" width="34" height="34"></b>BEYOND <span>IMAGINATION</span><small>TECHNOLOGY · BIT</small></a>
