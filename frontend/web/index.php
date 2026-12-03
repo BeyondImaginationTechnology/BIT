@@ -2270,7 +2270,7 @@ html[data-theme] .home-page .orbit-copy span {
   color:var(--edition-subtitle)!important;
   text-shadow:var(--edition-halo);
 }
-html[data-theme="light"] .home-page { --edition-title:#fff; --edition-subtitle:#ffc2d5; }
+html[data-theme="light"] .home-page { --edition-title:#fff; --edition-subtitle:#a6e9f7; }
 html[data-theme="forest"] .home-page { --edition-title:#a4e6bc; --edition-subtitle:#bcdbc8; }
 html[data-theme="fall"] .home-page { --edition-title:#f5cf8b; --edition-subtitle:#e4ccb0; }
 html[data-theme="winter"] .home-page { --edition-title:#c9f8ff; --edition-subtitle:#b5d8ff; }
