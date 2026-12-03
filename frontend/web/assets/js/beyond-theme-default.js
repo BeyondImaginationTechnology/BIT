@@ -77,6 +77,16 @@
     }, 5000);
   }
   startGuestSlideshow();
+  if (isHomepage) {
+    each('[data-edition-step]', function (button) {
+      button.addEventListener('click', function () {
+        var current = themes.indexOf(root.dataset.theme);
+        var index = (current + Number(button.dataset.editionStep) + themes.length) % themes.length;
+        applyTheme(themes[index]);
+        showThemeNotice(labels[themes[index]] + ' preview');
+      });
+    });
+  }
   var themeNotice;
   var noticeTimer;
   function showThemeNotice(message) {

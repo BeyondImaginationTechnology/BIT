@@ -1567,6 +1567,10 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
         <a class="planet ps" href="beyond-id/" aria-label="Protection: Beyond ID"><span><i>♢</i>PROTECTION</span></a>
     </div>
     </div>
+    <nav class="edition-arrows" aria-label="Preview BIT OS editions">
+        <button type="button" data-edition-step="-1" aria-label="Preview previous edition">‹</button>
+        <button type="button" data-edition-step="1" aria-label="Preview next edition">›</button>
+    </nav>
     <div class="hero-actions mobile-actions">
         <div class="hero-action-buttons">
             <a class="primary hero-home-button" data-bitos-flavour="Home" data-bitos-label="Home" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Home&amp;redirect=1">Open BIT OS Home &nbsp;→</a><a class="primary hero-core-button" data-bitos-flavour="Core" data-bitos-label="Core" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Core&amp;redirect=1">Open BIT OS Core &nbsp;→</a><a class="primary hero-touche-button" data-bitos-flavour="Mobile" data-bitos-label="Touché" href="/beyond-webs/api/session.php?action=access-ticket&amp;flavour=Mobile&amp;redirect=1">Open BIT OS Touché &nbsp;→</a>
@@ -2248,6 +2252,14 @@ html[data-theme="forest"] .home-page .theme-animated-bg {
 html[data-theme="light"] .orbit-copy strong { color: #1e293b !important; }
 html[data-theme="light"] .orbit-copy span { color: #4338ca !important; }
 
+.home-page .hero { position: relative; }
+.edition-arrows { position: absolute; inset: 50% -42px auto; display: flex; justify-content: space-between; pointer-events: none; z-index: 3; }
+.edition-arrows button { pointer-events: auto; cursor: pointer; width: 44px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; font: 32px/1 system-ui; opacity: .68; }
+.edition-arrows button:is(:hover,:focus-visible) { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+.edition-arrows button:focus-visible { outline: 2px solid currentColor; }
+@media (max-width: 1250px) {
+  .home-page .edition-arrows { position: static; order: 4; grid-column: 1 / -1; justify-content: center; gap: 12px; }
+}
 .home-page main > .hero {
   min-height: calc(100vh - 64px) !important;
   min-height: calc(100svh - 64px) !important;
