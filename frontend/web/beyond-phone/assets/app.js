@@ -308,22 +308,22 @@
     const isThrottled = Boolean(u.minutes_throttled || u.sms_throttled);
     const isNear = Boolean(u.minutes_near_limit || u.sms_near_limit);
     const statusText = u.base_rate_active
-      ? 'BASE RATE ACTIVE ($0.01/MIN & SMS)'
+      ? 'BASE RATE ACTIVE ($0.02/MIN & SMS)'
       : (isThrottled ? 'THRESHOLD REACHED · ACCEPT BASE RATE OR TOP UP' : (isNear ? 'NEAR PLAN THRESHOLD' : (u.is_admin ? 'ADMIN · UNTHROTTLED' : 'ACTIVE')));
 
     let alertHtml = '';
     if (isNear || isThrottled || u.base_rate_active) {
       const alertTitle = u.base_rate_active
-        ? 'Standard Base Rate Active ($0.01 CAD/min · $0.01 CAD/SMS)'
+        ? 'Standard Base Rate Active ($0.02 CAD/min · $0.02 CAD/SMS)'
         : (isThrottled
           ? `Threshold Reached on ${escapeHtml(u.plan_name || 'your plan')}`
           : `Approaching Threshold on ${escapeHtml(u.plan_name || 'your plan')}`);
       const alertBody = u.base_rate_active
-        ? `You have accepted the $0.01 CAD/min & $0.01 CAD/SMS base rate for this billing cycle after exceeding your included allowance (${Number(u.minutes_used || 0).toLocaleString()} / ${Number(u.minutes_limit || 0).toLocaleString()} mins · ${Number(u.sms_used || 0).toLocaleString()} / ${Number(u.sms_limit || 0).toLocaleString()} SMS).`
-        : `You've sent/received ${Number(u.minutes_used || 0).toLocaleString()} of ${Number(u.minutes_limit || 0).toLocaleString()} mins and ${Number(u.sms_used || 0).toLocaleString()} of ${Number(u.sms_limit || 0).toLocaleString()} SMS. Once over your plan threshold, your service throttles to the standard base rate ($0.01 CAD/min · $0.01 CAD/SMS) if you accept, or you can choose a Top-Up Plan.`;
+        ? `You have accepted the $0.02 CAD/min & $0.02 CAD/SMS base rate for this billing cycle after exceeding your included allowance (${Number(u.minutes_used || 0).toLocaleString()} / ${Number(u.minutes_limit || 0).toLocaleString()} mins · ${Number(u.sms_used || 0).toLocaleString()} / ${Number(u.sms_limit || 0).toLocaleString()} SMS).`
+        : `You've sent/received ${Number(u.minutes_used || 0).toLocaleString()} of ${Number(u.minutes_limit || 0).toLocaleString()} mins and ${Number(u.sms_used || 0).toLocaleString()} of ${Number(u.sms_limit || 0).toLocaleString()} SMS. Once over your plan threshold, your service throttles to the standard base rate ($0.02 CAD/min · $0.02 CAD/SMS) if you accept, or you can choose a Top-Up Plan.`;
       const acceptBtnHtml = u.base_rate_accepted
         ? ''
-        : `<button type="button" id="btnAcceptBaseRate" class="btn btn-accent btn-sm">Accept Base Rate ($0.01/min &amp; SMS)</button>`;
+        : `<button type="button" id="btnAcceptBaseRate" class="btn btn-accent btn-sm">Accept Base Rate ($0.02/min &amp; SMS)</button>`;
       alertHtml = `
         <div class="usage-threshold-alert ${isThrottled ? 'is-throttled' : ''}">
           <div>
@@ -516,7 +516,7 @@
             <li><strong>$25 CAD/mo</strong> · Canada Talk &amp; Text + 3GB Data</li>
             <li><strong>$175 CAD/mo</strong> · Unlimited Data + Talk &amp; Text</li>
             <li><strong>$0.00 App-to-App</strong> · Calls, DMs &amp; WhatsApp</li>
-            <li><strong>$0.01 CAD/min &amp; SMS</strong> · Standard CA/US Rate</li>
+            <li><strong>$0.02 CAD/min &amp; SMS</strong> · Standard CA/US Rate</li>
           </ul>
           <div class="promo-cta-row">
             <button type="button" class="btn btn-accent btn-sm" data-select-plan="mx_ca_us_unlimited_1d">Get $5/day Unlimited</button>
