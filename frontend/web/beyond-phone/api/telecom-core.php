@@ -1159,7 +1159,7 @@ function telecom_user_esims(PDO $pdo, int $userId, array $userNumbers = []): arr
 
     if (empty($rows)) {
         $defaultLinked = $userNumbers[0]['e164_number'] ?? BEYOND_HEAD_OFFICE_E164;
-        return [telecom_megaesim_provision($pdo, $userId, 'mx_ca_us_3gb_30d', $defaultLinked)];
+        return [telecom_megaesim_provision($pdo, $userId, 'mx_ca_10gb_30d', $defaultLinked)];
     }
 
     $list = [];

@@ -64,8 +64,8 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <a href="#dialer-panel" class="phone-mode-link" aria-current="page">📞 Dialer</a>
         <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" class="phone-mode-link" data-sms-mode-link title="Open the Messages app">💬 Messages</a>
       </div>
-      <a href="#numbers-panel">Numbers</a>
       <a href="#plans-esim-panel">Plans &amp; eSIM</a>
+      <a href="#numbers-panel">Numbers</a>
       <a href="#buy-sell-panel">Buy/Sell</a>
       <a href="#repair-unlock-panel">Repair &amp; Unlock</a>
       <?php if ($isAdmin): ?>
@@ -188,9 +188,49 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
 <form id="sendSmsForm"><label for="smsBodyInput">Message</label><textarea id="smsBodyInput" rows="3" class="input-text" placeholder="Write a message"></textarea><button type="submit" class="btn btn-primary">Send SMS</button></form>
 </div>    </section>
 
-    <!-- Right Column: Numbers, Plans & eSIM, Buy/Sell, Repair & Unlock -->
+    <!-- Right Column: Plans & eSIM (Top), Numbers, Buy/Sell, Repair & Unlock -->
     <div class="workspace-col">
-      <!-- 1. Numbers -->
+      <!-- 1. Plans & eSIM (Data-First Flagship) -->
+      <section id="plans-esim-panel" class="card">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">5G / LTE WIRELESS DATA · INSTANT DIGITAL SIM</span>
+            <h2>Plans &amp; eSIM</h2>
+          </div>
+          <button type="button" id="btnToggleEsimForm" class="btn btn-accent btn-sm">+ Activate eSIM Profile</button>
+        </div>
+
+        <form id="provisionEsimForm" class="provision-form hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="esimPlanSelect">Select Data Plan</label>
+              <select id="esimPlanSelect" class="input-select"></select>
+            </div>
+            <div class="form-group">
+              <label for="esimLinkedLine">Pair with Beyond Phone Line</label>
+              <select id="esimLinkedLine" class="input-select"></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-accent">Generate eSIM Profile (ICCID + LPA)</button>
+            <button type="button" id="btnCancelEsim" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+
+        <div class="sub-header">
+          <h3>Your eSIM Profiles</h3>
+          <small>Live eSIM ICCID, SM-DP+ server, activation LPA, and data usage profiles.</small>
+        </div>
+        <div id="esimsList" class="numbers-grid" style="margin-bottom:20px"></div>
+
+        <div class="sub-header">
+          <h3>5G / LTE Data + Talk &amp; Text Plans</h3>
+          <small>Instant eSIM data activation — high-speed 5G/LTE across Canada, US, and 130+ countries.</small>
+        </div>
+        <div id="dataPlansGrid" class="device-grid"></div>
+      </section>
+
+      <!-- 2. Numbers -->
       <section id="numbers-panel" class="card">
         <div class="card-header">
           <div>
@@ -237,42 +277,6 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <p class="empty-state">Number porting is not available yet. No eligibility checks, transfer requests, or fees are processed.</p>
 
         <div id="numbersList" class="numbers-grid"></div>
-      </section>
-
-      <!-- 2. Plans & eSIM -->
-      <section id="plans-esim-panel" class="card">
-        <div class="card-header">
-          <div>
-            <span class="eyebrow">5G / LTE WIRELESS DATA · INSTANT DIGITAL SIM</span>
-            <h2>Plans &amp; eSIM</h2>
-          </div>
-          <button type="button" id="btnToggleEsimForm" class="btn btn-accent btn-sm">+ Activate eSIM Profile</button>
-        </div>
-
-        <div id="dataPlansGrid" class="device-grid" style="margin-bottom:16px"></div>
-
-        <form id="provisionEsimForm" class="provision-form hidden">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="esimPlanSelect">Select Data Plan</label>
-              <select id="esimPlanSelect" class="input-select"></select>
-            </div>
-            <div class="form-group">
-              <label for="esimLinkedLine">Pair with Beyond Phone Line</label>
-              <select id="esimLinkedLine" class="input-select"></select>
-            </div>
-          </div>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-accent">Generate eSIM Profile (ICCID + LPA)</button>
-            <button type="button" id="btnCancelEsim" class="btn btn-outline">Cancel</button>
-          </div>
-        </form>
-
-        <div class="sub-header">
-          <h3>Your eSIM Profiles</h3>
-          <small>Live eSIM ICCID, SM-DP+ server, activation LPA, and data usage profiles.</small>
-        </div>
-        <div id="esimsList" class="numbers-grid"></div>
       </section>
 
       <!-- 3. Buy / Sell Phone -->
