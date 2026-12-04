@@ -751,7 +751,7 @@
             <th>Direction</th>
             <th>From</th>
             <th>To</th>
-            <th>Routing Mode</th>
+            <th>When (UTC)</th>
             <th>Status</th>
             <th>Duration</th>
             <th>Actions</th>
@@ -765,7 +765,7 @@
                 <td>${c.direction === 'inbound' ? '↙ Inbound' : '↗ Outbound'}</td>
                 <td>${escapeHtml(c.from_formatted)}</td>
                 <td>${escapeHtml(c.to_formatted)} ${c.gateway_extension ? `<span class="ext-pill">EXT ${escapeHtml(c.gateway_extension)}</span>` : ''}</td>
-                <td><code>${escapeHtml(c.routing_mode)}</code></td>
+                <td>${escapeHtml(c.started_at || '—')}</td>
                 <td><strong>${escapeHtml(c.status.toUpperCase())}</strong></td>
                 <td>${formatDuration(c.duration_seconds)}</td>
                 <td>
@@ -1096,9 +1096,6 @@
 
     document.getElementById('btnDeclineIncoming')?.addEventListener('click', () => hangupCurrentCall());
 
-    document.getElementById('btnVoicemail')?.addEventListener('click', () => {
-      showToast('Voicemail inbox: Dial +1 (833) 777-0504 or check missed call recordings in Call History.');
-    });
 
     // Pop-up Wizard State & Controller
     const wizardState = { step: 1 };

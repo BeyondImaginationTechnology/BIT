@@ -51,11 +51,12 @@ try {
             ];
         }
 
-        // Call history
+        // Only show the personal history of a signed-in account.
+        $hasPersonalHistory = !empty($user['is_bearer']) || (int)($_SESSION['user_id'] ?? 0) === $userId;
         $histStmt = $pdo->prepare("SELECT * FROM beyond_telecom_calls WHERE caller_user_id = ? OR callee_user_id = ? ORDER BY id DESC LIMIT 40");
         $histStmt->execute([$userId, $userId]);
         $callHistory = [];
-        foreach ($histStmt->fetchAll(PDO::FETCH_ASSOC) as $c) {
+        foreach (($hasPersonalHistory ? $histStmt->fetchAll(PDO::FETCH_ASSOC) : []) as $c) {
             $isInbound = ((int)$c['callee_user_id'] === $userId && (int)$c['caller_user_id'] !== $userId);
             $callHistory[] = [
                 'id' => (int)$c['id'],
@@ -150,7 +151,7 @@ try {
             'esims' => $esims,
             'usage' => telecom_usage_summary($pdo, $userId, $esims),
             'active_calls' => $activeCalls,
-            'call_history' => $isAdmin ? $callHistory : [],
+            'call_history' => $callHistory,
             'gateway_sessions' => $isAdmin ? $sessions : [],
             'contacts' => $contacts,
         ]);

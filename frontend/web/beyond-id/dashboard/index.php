@@ -43,6 +43,15 @@ try {
 }
 
 header('Cache-Control: private, no-store');
+$missedCalls = null;
+try {
+    $missed = $pdo->prepare("SELECT COUNT(*) FROM beyond_telecom_calls
+        WHERE callee_user_id = ? AND caller_user_id <> ? AND status = 'missed' AND started_at >= ?");
+    $missed->execute([$uid, $uid, gmdate('Y-m-d H:i:s', time() - 7 * 86400)]);
+    $missedCalls = (int)$missed->fetchColumn();
+} catch (Throwable $exception) {
+    // Phone history may not be available for every installation.
+}
 $recentSms = null;
 try {
     $messages = $pdo->prepare("SELECT from_number, to_number, body, created_at
@@ -163,8 +172,13 @@ html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a182
     <section class="widget-grid" aria-label="Everyday apps">
         <article class="widget">
             <h2>Beyond Phone</h2>
-            <p>Open your dialer and make a call.</p>
+            <?php if ($missedCalls !== null): ?>
+                <p><strong><?= $missedCalls ?></strong> missed <?= $missedCalls === 1 ? 'call' : 'calls' ?> in the last 7 days</p>
+            <?php else: ?>
+                <p>Missed calls unavailable.</p>
+            <?php endif; ?>
             <a class="btn primary" href="/beyond-phone/#dialer-panel">Open dialer</a>
+            <a class="btn" href="/beyond-phone/#call-history-panel">Call history</a>
         </article>
         <article class="widget">
             <h2>Recent SMS</h2>

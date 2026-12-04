@@ -66,6 +66,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" class="phone-mode-link" data-sms-mode-link title="Open the Messages app">💬 Messages</a>
       </div>
       <a href="#plans-esim-panel">Plans &amp; eSIM</a>
+      <?php if ($signedIn): ?><a href="#call-history-panel">Call history</a><?php endif; ?>
       <a href="#numbers-panel">Numbers</a>
       <a href="#buy-sell-panel">Buy/Sell</a>
       <a href="#repair-unlock-panel">Repair &amp; Unlock</a>
@@ -173,7 +174,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       <div class="quick-test-lines">
         <span>Quick Actions:</span>
         <a class="chip-btn" href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" data-sms-mode-link style="text-decoration:none">💬 Open Messages</a>
-        <button type="button" class="chip-btn" id="btnVoicemail">📬 Voicemail</button>
+        <a class="chip-btn" href="#voicemail-panel">📬 Voicemail</a>
         <button type="button" class="chip-btn" data-quick-dial="+18337770504">Support (+1 833-777-0504)</button>
       </div>
     </div><div id="device-sms" hidden>
@@ -235,6 +236,17 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       </section>
 
       <!-- 2. Numbers -->
+      <?php if ($signedIn): ?>
+      <section id="call-history-panel" class="card">
+        <div class="card-header"><h2>Call history</h2></div>
+        <div id="callHistoryList" style="overflow-x:auto">Loading call history…</div>
+      </section>
+      <?php endif; ?>
+      <section id="voicemail-panel" class="card">
+        <div class="card-header"><h2>Voicemail</h2></div>
+        <p>Voicemail playback isn’t available in Beyond Phone yet.</p>
+      </section>
+
       <section id="numbers-panel" class="card">
         <div class="card-header">
           <div>
@@ -527,7 +539,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.5.6"></script>
+  <script src="assets/app.js?v=1.5.7"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>
