@@ -124,9 +124,9 @@ if (is_file($frenchLessonsPath)) {
 })();
 </script>
 <meta name="theme-color" content="#24140d">
-<link rel="icon" type="image/svg+xml" href="/assets/images/bos-logo-mark.svg?v=20261102-orbit-2">
-<link rel="alternate icon" type="image/png" href="/assets/icons/beyond-os-transparent-192.png">
-<link rel="apple-touch-icon" href="/assets/icons/beyond-os-transparent-192.png">
+<link rel="icon" type="image/svg+xml" href="/assets/icons/bit-atom.svg">
+<link rel="alternate icon" type="image/png" href="/assets/icons/bit-atom-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/bit-atom-180.png">
 <title>Beyond Imagination Technology | Live. Learn. Earn. Explore. Protect.</title>
 <meta name="description" content="Beyond Imagination Technology connects health, education, creator commerce, entertainment and protection through Beyond ID and BIT OS.">
 <link rel="canonical" href="https://beyondimagination.co.technology/">
