@@ -118,6 +118,12 @@ html[data-theme="sentinel"] body.id-dashboard { --surface:#2a1822; --accent:#ffa
 }
 .id-dashboard :is(.muted,.app small,.panel span,.account-shortcuts small,.widget p,.widget time) { color:var(--quiet); }
 .id-dashboard :is(.mark,.badge,.btn.primary) { background:color-mix(in srgb,var(--accent) 15%,var(--surface)); color:var(--accent); }
+.id-dashboard .actions .btn.admin {
+    background:#ffd27d;
+    color:#382306;
+    border-color:#e5a435;
+}
+.id-dashboard .actions .btn.admin:hover { background:#ffe4a8; }
 .id-dashboard a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .id-dashboard .hero { grid-template-columns:minmax(0,1fr); }
 .id-dashboard .welcome { background:linear-gradient(115deg,var(--surface),color-mix(in srgb,var(--accent) 13%,var(--surface))); }
@@ -164,9 +170,8 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
         <div class="actions">
             <?php if (in_array(strtolower((string)($user['role'] ?? '')), ['admin','super_admin'], true)): ?><a class="btn admin" href="../admin/index.php">Admin</a><?php endif; ?>
             <?php if ($publicUrl): ?><a class="btn" href="<?= e($publicUrl) ?>">Public profile</a><?php endif; ?>
-            <a class="btn" href="connected-apps.php">Connected apps</a>
-            <a class="btn" href="notifications.php">Notifications</a>
-            <a class="btn" href="security.php">Security</a>
+            <a class="btn" href="/beyond-market/">Market</a>
+            <a class="btn" href="/academy/dashboard.php">Academy</a>
             <a class="btn" href="settings.php">Settings</a>
 
         </div>
