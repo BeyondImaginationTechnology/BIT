@@ -315,9 +315,9 @@ function beyond_nav_bootstrap(string $appName, ?array $wallet = null): array {
                 $html = preg_replace('/<\/head>/i', $tag . '</head>', $html, 1) ?? $html;
             }
             if (!str_contains($html, 'beyond-theme-default.js')) {
-                $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261204-dashboard-editions')) . '" defer></script>'
+                $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261204-shell-editions')) . '" defer></script>'
                     . '<script src="' . e(beyond_url('assets/js/beyond-locales.js?v=20261127-1')) . '" defer></script>'
-                    . '<link rel="stylesheet" href="' . e(beyond_url('assets/css/beyond-dark-default.css?v=20261204-id-shell')) . '">';
+                    . '<link rel="stylesheet" href="' . e(beyond_url('assets/css/beyond-dark-default.css?v=20261204-shell-editions')) . '">';
                 $html = preg_replace('/<\/head>/i', $themeAssets . '</head>', $html, 1) ?? $html;
             }
             return preg_replace('/(<body[^>]*>)/i', '$1' . beyond_shell_markup($appName, $wallet), $html, 1) ?? $html;
@@ -423,7 +423,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
     }
 
     $localeControl = '<label class="bos-locale" title="Choose language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span class="bos-sr-only">Language</span><select class="bos-locale-picker" aria-label="Choose language"><option value="en">English</option><option value="fr">Français</option><option value="ht">Kreyòl</option><option value="es">Español</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="zh">中文</option><option value="ja">日本語</option></select></label>';
-    $themeControl = '<button class="theme-toggle bos-theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">☀</button>';
+    $themeControl = '<button class="theme-toggle bos-theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">🧊</button>';
     $navTools = '<span class="bos-tool-cluster bos-tool-cluster-direct">' . $localeControl . $themeControl . '</span>'
         . '<details class="bos-utility-menu"><summary aria-label="Open display preferences" title="Display preferences"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></summary><div class="bos-tool-cluster">' . $localeControl . $themeControl . '</div></details>';
     $searchAction = '<div class="bos-search-wrap" id="bosSearchWrap">'

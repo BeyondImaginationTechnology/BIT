@@ -288,7 +288,7 @@ html[data-theme="light"] .currency-picker select { color: #ffffff; }
 html[data-theme="light"] :is(body.home-page, .top.site-header) .brand span { background-image: linear-gradient(100deg,#4338ca,#db2777); }
 
 /* Match the OS Shell to the active edition on Beyond ID screens. */
-body[data-os-editions] #beyond-os-shell .bos-home-theme-gem {
+#beyond-os-shell .bos-home-theme-gem {
   display: inline-block;
   width: 16px;
   height: 16px;
@@ -296,7 +296,7 @@ body[data-os-editions] #beyond-os-shell .bos-home-theme-gem {
   background: conic-gradient(from 45deg, #20b984 0 25%, #087452 25% 50%, #36d7a0 50% 75%, #a6ffdc 75%);
   clip-path: polygon(25% 8%, 75% 8%, 100% 39%, 50% 96%, 0 39%);
 }
-body[data-os-editions] #beyond-os-shell .bos-sentinel-theme-shield {
+#beyond-os-shell .bos-sentinel-theme-shield {
   display: inline-block;
   width: 16px;
   height: 18px;

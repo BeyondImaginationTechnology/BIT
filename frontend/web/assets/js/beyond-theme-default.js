@@ -1,16 +1,11 @@
 (function () {
   'use strict';
   var root = document.documentElement;
-  var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light'];
-  var icons = { fall: '\uD83C\uDF42', winter: '\u2744\uFE0F', forest: '\uD83C\uDF32', ocean: '\uD83C\uDF0A', sunset: '\uD83C\uDF07', dark: '\uD83C\uDF19', light: '\u2600\uFE0F' };
-  var labels = { fall: 'Fall', winter: 'Winter', forest: 'Forest', ocean: 'Ocean', sunset: 'Sunset', dark: 'Dark', light: 'Light' };
+  // Preserve the saved theme keys while using BIT OS editions throughout the shell.
+  var themes = ['fall', 'winter', 'forest', 'ocean', 'sunset', 'dark', 'light', 'sentinel'];
+  var icons = { fall: '📚', winter: '📱', ocean: '🔐', sunset: '🎨', dark: '🎮', light: '🧊' };
+  var labels = { fall: 'Academy', winter: 'Touché', forest: 'Home', ocean: 'Cyber', sunset: 'Creator', dark: 'Gaming', light: 'Core', sentinel: 'Sentinel' };
   var isHomepage = document.body && document.body.classList.contains('home-page');
-  var usesOsEditions = isHomepage || (document.body && document.body.hasAttribute('data-os-editions'));
-  if (usesOsEditions) {
-    themes.push('sentinel');
-    Object.assign(labels, { fall: 'Academy', winter: 'Touché', forest: 'Home', ocean: 'Cyber', sunset: 'Creator', dark: 'Gaming', light: 'Core', sentinel: 'Sentinel' });
-    Object.assign(icons, { fall: '📚', winter: '📱', forest: '⌂', ocean: '🔐', sunset: '🎨', dark: '🎮', light: '🧊', sentinel: '⛊' });
-  }
   function validTheme(theme) { return themes.indexOf(theme) !== -1; }
   function defaultTheme() { var preferred = root.getAttribute('data-default-theme'); return validTheme(preferred) ? preferred : 'dark'; }
   // A page default is only a fallback; a visitor's saved choice takes precedence.
@@ -22,12 +17,13 @@
     each('[data-edition-name]', function(n) { n.textContent = 'BIT OS ' + labels[theme]; });
     var next = themes[(themes.indexOf(theme) + 1) % themes.length];
     each('.theme-toggle', function (button) {
-      button.textContent = icons[theme];
-      if (usesOsEditions && (theme === 'forest' || theme === 'sentinel')) {
+      if (theme === 'forest' || theme === 'sentinel') {
         var mark = document.createElement('span');
         mark.className = theme === 'forest' ? 'bos-home-theme-gem' : 'bos-sentinel-theme-shield';
         mark.setAttribute('aria-hidden', 'true');
         button.replaceChildren(mark);
+      } else {
+        button.textContent = icons[theme];
       }
       var title = labels[theme] + ' theme - switch to ' + labels[next];
       var ariaLabel = 'Current theme ' + labels[theme] + '. Switch to ' + labels[next] + ' theme';
