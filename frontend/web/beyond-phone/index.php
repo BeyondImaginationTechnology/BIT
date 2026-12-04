@@ -30,7 +30,8 @@ $isAdmin = $signedIn && (
         'support@beyondimagination.co.technology',
     ], true)
 );
-$loginPath = '/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode($phoneHomeUrl);
+$loginReturnUrl = $isPhoneSubdomain ? 'https://phone.beyondimagination.co.technology/' : $phoneHomeUrl;
+$loginPath = '/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode($loginReturnUrl);
 $loginUrl = $isPhoneSubdomain ? 'https://beyondimagination.co.technology' . $loginPath : $loginPath;
 $adminTelecomUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '') . '/beyond-id/admin/telecom.php';
 $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES, 'UTF-8');

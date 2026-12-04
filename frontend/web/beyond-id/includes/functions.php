@@ -142,6 +142,7 @@ function safe_return_path(?string $path, string $fallback = '../dashboard/'): st
         rtrim((string)getenv('BEYOND_WEBS_ORIGIN'), '/'),
         'https://hosting.beyondimagination.co.technology',
         'https://host.beyondimagination.co.technology',
+        'https://phone.beyondimagination.co.technology',
     ]));
     foreach ($websOrigins as $websOrigin) {
         if (str_starts_with($decoded, $websOrigin . '/')) {
@@ -150,7 +151,7 @@ function safe_return_path(?string $path, string $fallback = '../dashboard/'): st
             if ($originParts && $returnParts
                 && ($originParts['scheme'] ?? '') === 'https'
                 && ($returnParts['scheme'] ?? '') === 'https'
-                && in_array($originParts['host'] ?? '', ['hosting.beyondimagination.co.technology', 'host.beyondimagination.co.technology'], true)
+                && in_array($originParts['host'] ?? '', ['hosting.beyondimagination.co.technology', 'host.beyondimagination.co.technology', 'phone.beyondimagination.co.technology'], true)
                 && ($returnParts['host'] ?? '') === ($originParts['host'] ?? '')
                 && !isset($returnParts['user']) && !isset($returnParts['pass'])) return $path;
         }

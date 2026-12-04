@@ -316,7 +316,7 @@ function beyond_nav_bootstrap(string $appName, ?array $wallet = null): array {
             }
             if (!str_contains($html, 'beyond-theme-default.js')) {
                 $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261203-edition-palette')) . '" defer></script>'
-                    . '<script src="' . e(beyond_url('assets/js/beyond-locales.js?v=20261203-home')) . '" defer></script>'
+                    . '<script src="' . e(beyond_url('assets/js/beyond-locales.js?v=20261127-1')) . '" defer></script>'
                     . '<link rel="stylesheet" href="' . e(beyond_url('assets/css/beyond-dark-default.css?v=20261203-1')) . '">';
                 $html = preg_replace('/<\/head>/i', $themeAssets . '</head>', $html, 1) ?? $html;
             }
@@ -413,9 +413,13 @@ function beyond_shell_markup(string $appName, array $wallet): string {
             . '<details class="bos-account"><summary aria-label="Open Beyond ID account menu">' . $avatarMarkup . '<span class="bos-account-name">' . $displayName . '</span><svg class="bos-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div class="bos-account-menu"><div class="bos-account-identity">' . $avatarMarkup . '<span><strong>' . $displayName . '</strong><small>' . $email . '</small></span></div><a href="' . e(beyond_url('beyond-id/dashboard/')) . '">Beyond ID dashboard <span>→</span></a><a href="' . e(beyond_url('beyond-id/dashboard/wallet.php')) . '">Wallet <span>' . $balance . ' bit$</span></a><a class="bos-signout" href="' . e(beyond_url('beyond-id/auth/logout.php')) . '">Sign out</a></div></details></span>';
     } else {
         $balance = beyond_format_bits(0);
+        $reqHost = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')) ?? '');
+        $shellLoginHref = ($reqHost === 'phone.beyondimagination.co.technology')
+            ? 'https://beyondimagination.co.technology/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode('https://phone.beyondimagination.co.technology/')
+            : beyond_url('beyond-id/auth/login.php');
         $accountActions = '<span class="bos-account-cluster"><a class="bos-icon-action bos-notifications" href="' . e(beyond_url('beyond-id/dashboard/notifications.php')) . '" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="bos-badge">0</span></a>'
             . '<a class="bos-action bos-bits" href="' . e(beyond_url('beyond-id/dashboard/wallet.php')) . '"><i aria-hidden="true">b</i><span>' . $balance . ' bit$</span></a>'
-            . '<a class="bos-action bos-create" href="' . e(beyond_url('beyond-id/auth/login.php')) . '">Beyond ID</a></span>';
+            . '<a class="bos-action bos-create" href="' . e($shellLoginHref) . '">Beyond ID</a></span>';
     }
 
     $localeControl = '<label class="bos-locale" title="Choose language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span class="bos-sr-only">Language</span><select class="bos-locale-picker" aria-label="Choose language"><option value="en">English</option><option value="fr">Français</option><option value="ht">Kreyòl</option><option value="es">Español</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="zh">中文</option><option value="ja">日本語</option></select></label>';

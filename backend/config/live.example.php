@@ -399,6 +399,6 @@ return array (
     'telnyx_messaging_profile_id' => 'YOUR_TELNYX_MESSAGING_PROFILE_ID',
     'megaesim_api_key' => 'YOUR_MEGAESIM_API_KEY',
     'megaesim_base_url' => 'https://megaesim.com/api/v1',
-    'megaesim_mode' => 'test',
+    'megaesim_mode' => 'live',
   ),
 );
