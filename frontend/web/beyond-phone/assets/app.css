@@ -1193,8 +1193,38 @@ body {
 
 .plan-tier-card {
   position: relative;
+  overflow: hidden;
+  padding-top: 26px;
   border-top-width: 3px;
   transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lto-corner-banner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 3px 10px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(90deg, #ec4899, #8b5cf6);
+  border-bottom-left-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.price-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.price-was {
+  font-size: 0.76rem;
+  color: var(--muted, #94a3b8);
+  opacity: 0.78;
+  text-decoration: line-through;
 }
 
 .plan-tier-card:hover {

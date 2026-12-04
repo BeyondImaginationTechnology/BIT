@@ -426,14 +426,20 @@
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
       dataPlansGrid.innerHTML = state.esimCatalogue.map((p, idx) => {
         const periodLabel = Number(p.validity_days) === 1 ? '/day' : (Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo');
+        const currentPrice = Number(p.retail_usd || 0);
+        const regularPrice = currentPrice + 5;
         return `
         <article class="device-card plan-tier-card plan-tier-${idx % 6}">
+          <span class="lto-corner-banner">LIMITED TIME OFFER</span>
           <div class="device-head">
             <strong>${escapeHtml(p.name)}</strong>
           </div>
           <p class="device-meta">${escapeHtml(p.region)} · ${escapeHtml(p.talk_text || 'High-speed 5G/LTE data ready for Beyond Phone VoIP & Text/SMS.')}</p>
           <div class="device-foot">
-            <strong class="device-price">$${Number(p.retail_usd || 0).toFixed(0)} CAD${periodLabel}</strong>
+            <div class="price-stack">
+              <del class="price-was">$${regularPrice.toFixed(0)} CAD${periodLabel}</del>
+              <strong class="device-price">$${currentPrice.toFixed(0)} CAD${periodLabel}</strong>
+            </div>
             <button type="button" class="btn btn-accent btn-sm" data-select-plan="${escapeHtml(p.plan_code)}">Activate Plan</button>
           </div>
         </article>
@@ -462,6 +468,11 @@
             <li><strong>$175 CAD/mo</strong> · Canada Pro Unlimited Data + Talk &amp; Text</li>
             <li><strong>$0.00 App-to-App</strong> · Unlimited Beyond Calls, DMs &amp; WhatsApp</li>
             <li><strong>$0.02 CAD/min &amp; SMS</strong> · Standard CA/US Pay-As-You-Go</li>
+            <li><strong>Keep Your Number</strong> · Free fast CA/US port-in or pick any local area code</li>
+            <li><strong>Unified Multi-Channel Inbox</strong> · SMS, WhatsApp, IG, FB &amp; Beyond DM in one app</li>
+            <li><strong>HD WebRTC Browser &amp; Mobile Dialer</strong> · Call &amp; text from any device anywhere</li>
+            <li><strong>4-Digit Extensions &amp; Smart Routing</strong> · Instant caller ID match + voicemail</li>
+            <li><strong>eSIM + Physical SIM Ready</strong> · Instant QR activation or mailed 3-in-1 SIM</li>
           </ul>
           <div class="promo-cta-row">
             <button type="button" class="btn btn-accent btn-sm" data-select-plan="mx_ca_us_unlimited_1d">Get $5/day Unlimited</button>
