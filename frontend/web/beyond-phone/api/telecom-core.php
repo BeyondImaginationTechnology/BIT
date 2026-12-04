@@ -986,15 +986,15 @@ function telecom_megaesim_catalogue(): array
 {
     $plans = [
         [
-            'plan_code' => 'mx_ca_1gb_7d',
-            'name' => 'Canada Starter 1GB + Talk & Text',
-            'region' => 'Canada Nationwide (5G/LTE)',
-            'data_gb' => 1.0,
-            'validity_days' => 7,
-            'base_price' => 2.06,
+            'plan_code' => 'beyond_talk_text_30d',
+            'name' => 'Canada & US Talk & Text Only',
+            'region' => 'Canada & United States (Wi-Fi / Existing Data)',
+            'data_gb' => 0.0,
+            'validity_days' => 30,
+            'base_price' => 0.00,
             'retail_override' => 5.00,
-            'talk_text' => '25 Mins & 15 SMS + Unlimited App-to-App',
-            'mode' => 'LIVE eSIM',
+            'talk_text' => '150 Mins & 100 SMS + Unlimited App-to-App',
+            'mode' => 'LIVE VOIP',
         ],
         [
             'plan_code' => 'mx_ca_us_3gb_30d',
@@ -1038,10 +1038,18 @@ function telecom_megaesim_catalogue(): array
         ],
     ];
     $usdToCad = 1.4266;
+    $didMonthlyCad = 1.43; // $1.00 USD/mo Telnyx DID lease
+    $stripeRate = 0.029;
+    $stripeFixedCad = 0.30;
     foreach ($plans as &$p) {
-        $cadBase = $p['base_price'] * $usdToCad;
-        $markedUp = isset($p['retail_override']) ? (float)$p['retail_override'] : (float)ceil($cadBase * 1.30);
-        unset($p['retail_override']);
+        if (isset($p['retail_override'])) {
+            $markedUp = (float)$p['retail_override'];
+            unset($p['retail_override']);
+        } else {
+            $cadCost = ($p['base_price'] * $usdToCad) + $didMonthlyCad;
+            $withMarkupAndStripe = ($cadCost * 1.30 + $stripeFixedCad) / (1 - $stripeRate);
+            $markedUp = (float)ceil($withMarkupAndStripe);
+        }
         $p['price_usd'] = $markedUp;
         $p['retail_usd'] = $markedUp;
         $p['currency'] = 'CAD';

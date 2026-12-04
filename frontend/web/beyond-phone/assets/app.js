@@ -295,7 +295,7 @@
       state.esimCatalogue.forEach((p) => {
         const opt = document.createElement('option');
         opt.value = p.plan_code;
-        opt.textContent = `${p.name} (${p.data_gb} GB / ${p.validity_days} Days) — ${p.region}`;
+        opt.textContent = `${p.name} (${Number(p.data_gb) > 0 ? `${p.data_gb} GB` : 'Talk & Text'} / ${p.validity_days} Days) — ${p.region}`;
         planSelect.appendChild(opt);
       });
     }
@@ -318,7 +318,7 @@
         <article class="device-card">
           <div class="device-head">
             <strong>${escapeHtml(p.name)}</strong>
-            <span class="ext-pill">${escapeHtml(p.data_gb)} GB / ${escapeHtml(p.validity_days)}d</span>
+            <span class="ext-pill">${Number(p.data_gb) > 0 ? `${escapeHtml(p.data_gb)} GB` : 'Talk &amp; Text'} / ${escapeHtml(p.validity_days)}d</span>
           </div>
           <p class="device-meta">${escapeHtml(p.region)} · ${escapeHtml(p.talk_text || 'High-speed 5G/LTE data ready for Beyond Phone VoIP & Text/SMS.')}</p>
           <div class="device-foot">
