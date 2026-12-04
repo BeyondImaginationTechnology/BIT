@@ -428,6 +428,7 @@
         'CA/US Talk & Text Included',
         'Unlimited App-to-App Calls & DMs',
         'Works on Wi-Fi or existing data',
+        'Add Daily Unlimited Data for $5/day (LTO)',
       ],
       mx_ca_us_unlimited_1d: [
         'Unlimited 24h 5G/LTE Data (CA & US)',
@@ -440,20 +441,21 @@
         'Dedicated CA/US 10-digit number',
         'CA/US Talk & Text Included',
         'Unlimited App-to-App + Unified Inbox',
+        'Add Daily Unlimited Data for $5/day (LTO)',
       ],
       mx_ca_3gb_unlimited_30d: [
         '3 GB 5G/LTE Data (CA & US)',
         'Dedicated CA/US 10-digit number',
         'CA/US Talk & Text Included',
         'Free CA/US Number Port-In',
-        'Unlimited App-to-App + Unified Inbox',
+        'Add Daily Unlimited Data for $5/day (LTO)',
       ],
       mx_ca_10gb_30d: [
         '10 GB Nationwide 5G/LTE Data',
         'Dedicated CA/US 10-digit number',
         'CA/US Talk & Text Included',
         'Free CA/US Number Port-In',
-        'HD WebRTC Dialer + Unified Inbox',
+        'Add Daily Unlimited Data for $5/day (LTO)',
       ],
       mx_ca_50gb_30d: [
         'Unlimited 5G/LTE Data (Canada)',
@@ -510,7 +512,7 @@
           <p class="promo-sub">No contracts. Instant QR activation across Canada, US &amp; 130+ countries — with a dedicated CA/US number.</p>
           <ul class="promo-highlights">
             <li><strong>$5 CAD/mo</strong> · Dedicated # + CA/US Talk &amp; Text</li>
-            <li><strong>$5 CAD/day</strong> · Daily Unlimited 5G/LTE Data (24h)</li>
+            <li><strong>+$5 CAD/day Add-On</strong> · Add Unlimited Daily Data to any plan (Limited Time Offer)</li>
             <li><strong>$25 CAD/mo</strong> · Canada Talk &amp; Text + 3GB Data</li>
             <li><strong>$175 CAD/mo</strong> · Unlimited Data + Talk &amp; Text</li>
             <li><strong>$0.00 App-to-App</strong> · Calls, DMs &amp; WhatsApp</li>
