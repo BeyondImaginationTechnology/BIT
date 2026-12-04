@@ -101,16 +101,17 @@ body.id-dashboard {
     --accent:#316396; --edge:color-mix(in srgb, var(--ink) 17%, transparent);
     color:var(--ink); background:radial-gradient(ellipse at top right, color-mix(in srgb, var(--accent) 20%, transparent), transparent 55%), var(--base);
 }
-html[data-theme]:not([data-theme="light"]) body.id-dashboard {
+html:where([data-theme]:not([data-theme="light"])) body.id-dashboard {
     --base:#101622; --surface:#192335; --ink:#f3f7ff; --quiet:#c0ccde; --accent:#97bbff;
+    background:radial-gradient(ellipse at top right, #97bbff33, transparent 55%), var(--base);
 }
-html[data-theme="forest"] body.id-dashboard { --base:#0e1b16; --surface:#172a21; --accent:#8ce8b7; }
+html[data-theme="forest"] body.id-dashboard { --surface:#172a21; --accent:#8ce8b7; }
 html[data-theme="winter"] body.id-dashboard { --accent:#a6edf9; }
-html[data-theme="ocean"] body.id-dashboard { --base:#091b24; --surface:#102a35; --accent:#81e6d2; }
-html[data-theme="fall"] body.id-dashboard { --base:#21180e; --surface:#30231a; --accent:#ffd18a; }
-html[data-theme="sunset"] body.id-dashboard { --base:#211525; --surface:#352039; --accent:#ffc2aa; }
+html[data-theme="ocean"] body.id-dashboard { --surface:#102a35; --accent:#81e6d2; }
+html[data-theme="fall"] body.id-dashboard { --surface:#30231a; --accent:#ffd18a; }
+html[data-theme="sunset"] body.id-dashboard { --surface:#352039; --accent:#ffc2aa; }
 html[data-theme="dark"] body.id-dashboard { --accent:#d9b8ff; }
-html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a1822; --accent:#ffadb6; }
+html[data-theme="sentinel"] body.id-dashboard { --surface:#2a1822; --accent:#ffadb6; }
 .id-dashboard .shell { max-width:1440px; }
 .id-dashboard :is(.welcome,.wallet,.panel,.app,.account-shortcuts a,.widget,.btn) {
     background:var(--surface); color:var(--ink); border:1px solid var(--edge);
@@ -127,6 +128,11 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard :is(.widget,.app) {
 }
 html[data-theme]:not([data-theme="light"]) .id-dashboard .app:is(:hover,:focus-visible) {
     border-color:var(--accent);
+}
+html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
+    background:linear-gradient(115deg,var(--surface),color-mix(in srgb,var(--accent) 24%,var(--surface)));
+    border-color:color-mix(in srgb,var(--accent) 32%,var(--surface));
+    box-shadow:0 18px 55px #0003;
 }
 .id-dashboard .welcome h1 { font-size:clamp(34px,5vw,60px); overflow-wrap:anywhere; }
 .id-dashboard .widget-grid { display:grid; grid-template-columns:1fr 1.65fr 1fr; gap:16px; margin:16px 0; }
