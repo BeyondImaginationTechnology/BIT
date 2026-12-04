@@ -1068,15 +1068,15 @@ function telecom_megaesim_catalogue(): array
         ],
         [
             'plan_code' => 'mx_ca_50gb_30d',
-            'name' => 'Canada Pro 50GB Talk & Text',
+            'name' => 'Canada Pro Unlimited Data + Talk & Text',
             'region' => 'Canada Nationwide (5G/LTE)',
-            'data_gb' => 50.0,
+            'data_gb' => -1.0,
             'validity_days' => 30,
             'minutes_limit' => 3000,
             'sms_limit' => 1500,
             'base_price' => 92.29,
             'retail_override' => 175.00,
-            'talk_text' => 'Includes Dedicated # · 3,000 Mins & 1,500 SMS + Unlimited App-to-App',
+            'talk_text' => 'Unlimited 5G/LTE Data · Includes Dedicated # · 3,000 Mins & 1,500 SMS + Unlimited App-to-App',
             'mode' => 'LIVE eSIM',
         ],
     ];

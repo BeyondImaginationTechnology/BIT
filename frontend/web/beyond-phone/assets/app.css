@@ -1191,6 +1191,62 @@ body {
   color: var(--muted, #94a3b8);
 }
 
+.plan-tier-card {
+  position: relative;
+  border-top-width: 3px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.plan-tier-card:hover {
+  transform: translateY(-2px);
+}
+
+.plan-tier-0 {
+  border-color: rgba(6, 182, 212, 0.45);
+  border-top-color: #06b6d4;
+  background: linear-gradient(160deg, rgba(6, 182, 212, 0.10), rgba(15, 23, 42, 0.04));
+}
+
+.plan-tier-1 {
+  border-color: rgba(139, 92, 246, 0.45);
+  border-top-color: #8b5cf6;
+  background: linear-gradient(160deg, rgba(139, 92, 246, 0.11), rgba(15, 23, 42, 0.04));
+}
+
+.plan-tier-2 {
+  border-color: rgba(59, 130, 246, 0.45);
+  border-top-color: #3b82f6;
+  background: linear-gradient(160deg, rgba(59, 130, 246, 0.10), rgba(15, 23, 42, 0.04));
+}
+
+.plan-tier-3 {
+  border-color: rgba(16, 185, 129, 0.50);
+  border-top-color: #10b981;
+  background: linear-gradient(160deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.04));
+}
+
+.plan-tier-4 {
+  border-color: rgba(245, 158, 11, 0.45);
+  border-top-color: #f59e0b;
+  background: linear-gradient(160deg, rgba(245, 158, 11, 0.10), rgba(15, 23, 42, 0.04));
+}
+
+.plan-tier-5 {
+  border-color: rgba(236, 72, 153, 0.50);
+  border-top-color: #ec4899;
+  background: linear-gradient(160deg, rgba(236, 72, 153, 0.12), rgba(15, 23, 42, 0.04));
+}
+
+.rates-strip {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(56, 189, 248, 0.07);
+  font-size: 0.83rem;
+  color: var(--text, inherit);
+}
+
 /* Pop-up Provisioning & Porting Wizard */
 .wizard-backdrop {
   position: fixed;

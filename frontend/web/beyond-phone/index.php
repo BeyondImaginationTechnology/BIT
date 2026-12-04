@@ -45,7 +45,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta name="theme-color" content="#0b132b">
   <meta name="description" content="Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell Phones, and Repair &amp; Unlock.">
   <title>Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/app.css?v=1.6.1">
+  <link rel="stylesheet" href="assets/app.css?v=1.6.2">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>"
@@ -231,6 +231,9 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
           <small>Instant eSIM data activation — high-speed 5G/LTE across Canada, US, and 130+ countries.</small>
         </div>
         <div id="dataPlansGrid" class="device-grid"></div>
+        <div class="rates-strip">
+          <span><strong>Standard CA/US Pay-As-You-Go Rates:</strong> $0.02 CAD/min Voice · $0.02 CAD/SMS Text · <strong>$0.00</strong> App-to-App Beyond Calls &amp; DMs</span>
+        </div>
       </section>
 
       <!-- 2. Numbers -->
@@ -526,7 +529,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.4.5"></script>
+  <script src="assets/app.js?v=1.4.6"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>

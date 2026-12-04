@@ -373,10 +373,10 @@
 
     const dataPlansGrid = document.getElementById('dataPlansGrid');
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
-      dataPlansGrid.innerHTML = state.esimCatalogue.map((p) => {
+      dataPlansGrid.innerHTML = state.esimCatalogue.map((p, idx) => {
         const periodLabel = Number(p.validity_days) === 1 ? '/day' : (Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo');
         return `
-        <article class="device-card">
+        <article class="device-card plan-tier-card plan-tier-${idx % 6}">
           <div class="device-head">
             <strong>${escapeHtml(p.name)}</strong>
           </div>
