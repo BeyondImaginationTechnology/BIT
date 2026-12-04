@@ -950,7 +950,7 @@ function telecom_telnyx_client_token(PDO $pdo, int $userId): string
     }
     $connectionId = trim((string)telecom_config('telnyx_credential_connection_id', BEYOND_TELNYX_DEFAULT_WEBRTC_CONNECTION_ID));
     if ($connectionId === '') {
-        telecom_reply(503, ['error' => 'Telnyx WebRTC is not configured. Add a SIP Credential Connection to Beyond Phone settings.']);
+        telecom_reply(503, ['error' => 'Beyond Voice WebRTC is not configured. Add a SIP Credential Connection to Beyond Phone settings.']);
     }
 
     $lookup = $pdo->prepare('SELECT credential_id FROM beyond_telecom_sip_credentials WHERE user_id = ? LIMIT 1');
@@ -965,7 +965,7 @@ function telecom_telnyx_client_token(PDO $pdo, int $userId): string
         $credentialId = trim((string)($credential['data']['id'] ?? ''));
         if ($credentialId === '') {
             error_log('Beyond Phone: Telnyx WebRTC credential provisioning failed for user ' . $userId);
-            telecom_reply(502, ['error' => 'Could not provision a Telnyx WebRTC credential. Check the SIP connection and API permissions.']);
+            telecom_reply(502, ['error' => 'Could not provision a Beyond Voice WebRTC credential. Check the SIP connection and API permissions.']);
         }
 
         $insert = $pdo->prepare('INSERT IGNORE INTO beyond_telecom_sip_credentials (user_id, credential_id, created_at) VALUES (?, ?, ?)');
@@ -978,7 +978,7 @@ function telecom_telnyx_client_token(PDO $pdo, int $userId): string
     }
 
     if ($credentialId === '') {
-        telecom_reply(502, ['error' => 'Could not load the Telnyx WebRTC credential.']);
+        telecom_reply(502, ['error' => 'Could not load the Beyond Voice WebRTC credential.']);
     }
 
     $tokenResponse = telecom_telnyx_dispatch(
@@ -988,7 +988,7 @@ function telecom_telnyx_client_token(PDO $pdo, int $userId): string
     $token = trim((string)($tokenResponse['data']['token'] ?? $tokenResponse['token'] ?? ''));
     if ($token === '') {
         error_log('Beyond Phone: Telnyx WebRTC token generation failed for user ' . $userId);
-        telecom_reply(502, ['error' => 'Could not generate a Telnyx WebRTC session token.']);
+        telecom_reply(502, ['error' => 'Could not generate a Beyond Voice WebRTC session token.']);
     }
 
     return $token;

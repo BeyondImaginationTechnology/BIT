@@ -145,16 +145,16 @@
     if (state.telnyxReadyPromise) return state.telnyxReadyPromise;
 
     const tokenResponse = await apiPost({ action: 'voice_token' });
-    if (!tokenResponse.token) throw new Error('Telnyx did not return a WebRTC session token.');
+    if (!tokenResponse.token) throw new Error('Beyond Voice did not return a WebRTC session token.');
 
     const TelnyxRTC = window.TelnyxWebRTC && window.TelnyxWebRTC.TelnyxRTC;
     if (typeof TelnyxRTC !== 'function') {
-      throw new Error('Telnyx WebRTC SDK failed to load.');
+      throw new Error('Beyond Voice WebRTC SDK failed to load.');
     }
     const client = new TelnyxRTC({ login_token: tokenResponse.token });
     state.telnyxClient = client;
     state.telnyxReadyPromise = new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Timed out connecting to Telnyx WebRTC.')), 20000);
+      const timeout = setTimeout(() => reject(new Error('Timed out connecting to Beyond Voice WebRTC.')), 20000);
       client.on('telnyx.ready', () => {
         clearTimeout(timeout);
         state.isTelnyxReady = true;
@@ -162,7 +162,7 @@
       });
       client.on('telnyx.error', (error) => {
         clearTimeout(timeout);
-        const message = error?.message || 'Telnyx WebRTC connection failed.';
+        const message = error?.message || 'Beyond Voice WebRTC connection failed.';
         if (state.currentCall) {
           showToast(message);
           finishTelnyxCall('failed');
@@ -179,7 +179,7 @@
       client.on('telnyx.notification', handleTelnyxNotification);
       client.connect().catch((error) => {
         clearTimeout(timeout);
-        reject(new Error(error?.message || 'Telnyx WebRTC connection failed.'));
+        reject(new Error(error?.message || 'Beyond Voice WebRTC connection failed.'));
       });
     });
 
@@ -535,8 +535,9 @@
       const dataPillLabel = isUnlimited ? 'Unlimited Data' : `${escapeHtml(e.data_gb)} GB`;
       const dataUsageLabel = isUnlimited ? `${usedGb.toFixed(2)} GB / Unlimited` : `${usedGb.toFixed(2)} GB / ${totalGb.toFixed(1)} GB (${pct}%)`;
       const lpaParts = String(e.lpa_code || '').split('$');
-      const smdpAddr = e.smdp_address || lpaParts[1] || 'rsp.megaesim.com';
+      const smdpAddr = String(e.smdp_address || lpaParts[1] || 'rsp.beyondwireless.ca').replace(/megaesim\.com/ig, 'beyondwireless.ca');
       const actCode = e.activation_code || lpaParts[2] || '';
+      const displayLpa = String(e.lpa_code || '').replace(/megaesim\.com/ig, 'beyondwireless.ca');
       return `
       <article class="number-card primary-line">
         <div>
@@ -553,7 +554,7 @@
             <div><strong>ICCID:</strong> <code>${escapeHtml(e.iccid)}</code></div>
             <div><strong>SM-DP+ Address:</strong> <code>${escapeHtml(smdpAddr)}</code>${actCode ? ` · <strong>Activation Code:</strong> <code>${escapeHtml(actCode)}</code>` : ''}</div>
             <div><strong>Paired Line:</strong> ${escapeHtml(e.linked_formatted || e.linked_number)} via <code>+1-236-482-0613</code></div>
-            <div><strong>Activation LPA:</strong> <code style="word-break:break-all">${escapeHtml(e.lpa_code)}</code></div>
+            <div><strong>Activation LPA:</strong> <code style="word-break:break-all">${escapeHtml(displayLpa)}</code></div>
           </div>
           <div class="esim-qr-row">
             <div class="esim-qr-box" title="Scan in iPhone Settings > Cellular > Add eSIM">${qrSvg}</div>
@@ -818,7 +819,7 @@
 
       document.getElementById('hudRoutingBadge').textContent = (state.currentCall.routing_mode || 'WEBRTC').toUpperCase();
       document.getElementById('hudRemoteNumber').textContent = state.currentCall.to_formatted || state.currentCall.from_formatted;
-      document.getElementById('hudNotes').textContent = state.currentCall.notes || 'Connecting through Telnyx WebRTC';
+      document.getElementById('hudNotes').textContent = state.currentCall.notes || 'Connecting through Beyond Voice WebRTC';
     } else {
       hud.classList.add('hidden');
       btnPlace.classList.remove('hidden');
@@ -951,7 +952,7 @@
       if (fromSelected === '+18337770504') {
         showToast(`Incoming call from Beyond User (${res.call.to_formatted} via Toll-Free +1 833-777-0504).`);
       } else {
-        showToast(`Calling ${res.call.to_formatted} through Telnyx WebRTC.`);
+        showToast(`Calling ${res.call.to_formatted} through Beyond Voice WebRTC.`);
       }
       await refreshState();
     } catch (err) {
