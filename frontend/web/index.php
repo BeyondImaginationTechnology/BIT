@@ -334,6 +334,28 @@ html[data-theme="sentinel"] .home-page :is(.hero-kicker, .orbit-copy span) { col
 html[data-theme="sentinel"] .home-page .hero-kicker::before { background: #ff7784; box-shadow: 0 0 14px #ff7784; }
 html[data-theme="sentinel"] .home-page .ecosystem-svg .svg-atom { stroke: url(#atomStrokeEdition) !important; filter: drop-shadow(0 0 8px #ff778480) !important; }
 html[data-theme="sentinel"] .home-page .ecosystem-svg .svg-nucleus path { stroke: #ff9a9f !important; filter: drop-shadow(0 0 6px #ff778480) !important; }
+/* Color gathers at the keyhole while its original outline stays visible. */
+.orbit .keyhole-flux {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 7px currentColor);
+  animation: keyhole-flux-pulse 8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes keyhole-flux-pulse {
+  0%, 100% { color: #4ade80; opacity: .24; }
+  18% { color: #ffbe38; opacity: .72; }
+  36% { color: #4da2ff; opacity: .46; }
+  54% { color: #ff5c98; opacity: .72; }
+  72% { color: #b89eff; opacity: .46; }
+  88% { color: #c9f8ff; opacity: .82; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit .keyhole-flux { display: none; }
+}
 .orbit .hero-atom-motion { transform-box: view-box; transform-origin: 0 0; }
 .orbit .hero-atom-motion .svg-atom { animation: none !important; }
 </style>
@@ -1555,6 +1577,7 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
                         <g class="svg-nucleus" transform="scale(.7)">
                             <path d="M0-25A17 17 0 0 0-9.5 6L-17 32H17L9.5 6A17 17 0 0 0 0-25Z" fill="none" stroke="#d7d1ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(181,172,255,.46))"/>
                         </g>
+                        <path class="keyhole-flux" transform="scale(.7)" d="M0-25A17 17 0 0 0-9.5 6L-17 32H17L9.5 6A17 17 0 0 0 0-25Z" aria-hidden="true"/>
                         <circle class="svg-sheen" cx="-22" cy="-36" r="10" fill="#fff" opacity=".18"/>
                     </g>
                 </g>
