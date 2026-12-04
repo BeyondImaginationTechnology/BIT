@@ -1026,8 +1026,10 @@ function telecom_megaesim_catalogue(): array
             'mode' => 'LIVE eSIM',
         ],
     ];
+    $usdToCad = 1.4266;
     foreach ($plans as &$p) {
-        $markedUp = (float)ceil($p['base_price'] * 1.30);
+        $cadBase = $p['base_price'] * $usdToCad;
+        $markedUp = (float)ceil($cadBase * 1.30);
         $p['price_usd'] = $markedUp;
         $p['retail_usd'] = $markedUp;
         $p['currency'] = 'CAD';
