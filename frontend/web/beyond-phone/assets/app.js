@@ -466,7 +466,9 @@
 
     const dataPlansGrid = document.getElementById('dataPlansGrid');
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
-      dataPlansGrid.innerHTML = state.esimCatalogue.map((p, idx) => {
+      dataPlansGrid.innerHTML = state.esimCatalogue
+        .filter((p) => p.plan_code !== 'mx_ca_us_unlimited_1d')
+        .map((p, idx) => {
         const periodLabel = Number(p.validity_days) === 1 ? '/day' : (Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo');
         const currentPrice = Number(p.retail_usd || 0);
         const regularPrice = currentPrice + 5;
