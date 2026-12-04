@@ -987,13 +987,13 @@ function telecom_megaesim_catalogue(): array
     $plans = [
         [
             'plan_code' => 'beyond_talk_text_30d',
-            'name' => 'Canada & US Talk & Text Only',
+            'name' => 'Canada & US Talk & Text + Number',
             'region' => 'Canada & United States (Wi-Fi / Existing Data)',
             'data_gb' => 0.0,
             'validity_days' => 30,
             'base_price' => 0.00,
             'retail_override' => 5.00,
-            'talk_text' => '150 Mins & 100 SMS + Unlimited App-to-App',
+            'talk_text' => 'Includes Dedicated # · 75 Mins & 50 SMS + Unlimited App-to-App',
             'mode' => 'LIVE VOIP',
         ],
         [
