@@ -984,17 +984,25 @@ function telecom_telnyx_client_token(PDO $pdo, int $userId): string
  */
 function telecom_megaesim_catalogue(): array
 {
-    return [
+    $plans = [
         [
             'plan_code' => 'mx_ca_us_3gb_30d',
             'name' => 'North America Talk & Text + 3GB Data',
             'region' => 'Canada & United States (5G/LTE)',
             'data_gb' => 3.0,
             'validity_days' => 30,
-            'price_usd' => 14.00,
-            'retail_usd' => 14.00,
-            'currency' => 'CAD',
+            'base_price' => 5.22,
             'talk_text' => 'Unlimited North America Talk & Text',
+            'mode' => 'LIVE eSIM',
+        ],
+        [
+            'plan_code' => 'mx_ca_5gb_30d',
+            'name' => 'Canada Coast-to-Coast 5GB Talk & Text',
+            'region' => 'Canada Nationwide (5G/LTE)',
+            'data_gb' => 5.0,
+            'validity_days' => 30,
+            'base_price' => 7.98,
+            'talk_text' => 'Unlimited Canada-Wide Talk & Text',
             'mode' => 'LIVE eSIM',
         ],
         [
@@ -1003,37 +1011,29 @@ function telecom_megaesim_catalogue(): array
             'region' => 'Canada Nationwide (5G/LTE)',
             'data_gb' => 10.0,
             'validity_days' => 30,
-            'price_usd' => 25.00,
-            'retail_usd' => 25.00,
-            'currency' => 'CAD',
+            'base_price' => 16.10,
             'talk_text' => 'Unlimited Canada-Wide Talk & Text',
             'mode' => 'LIVE eSIM',
         ],
         [
-            'plan_code' => 'mx_us_10gb_30d',
-            'name' => 'USA Carrier Trunk Data 10GB',
-            'region' => 'United States Nationwide (5G)',
-            'data_gb' => 10.0,
+            'plan_code' => 'mx_ca_50gb_30d',
+            'name' => 'Canada Pro 50GB Talk & Text',
+            'region' => 'Canada Nationwide (5G/LTE)',
+            'data_gb' => 50.0,
             'validity_days' => 30,
-            'price_usd' => 19.00,
-            'retail_usd' => 19.00,
-            'currency' => 'CAD',
-            'talk_text' => 'Unlimited US Talk & Text',
-            'mode' => 'LIVE eSIM',
-        ],
-        [
-            'plan_code' => 'mx_global_20gb_30d',
-            'name' => 'Global Roaming + VoIP Mesh 20GB',
-            'region' => '130+ Countries Global Roaming',
-            'data_gb' => 20.0,
-            'validity_days' => 30,
-            'price_usd' => 39.00,
-            'retail_usd' => 39.00,
-            'currency' => 'CAD',
-            'talk_text' => 'Global VoIP Talk & Text',
+            'base_price' => 92.29,
+            'talk_text' => 'Unlimited Canada-Wide Talk & Text',
             'mode' => 'LIVE eSIM',
         ],
     ];
+    foreach ($plans as &$p) {
+        $markedUp = (float)ceil($p['base_price'] * 1.30);
+        $p['price_usd'] = $markedUp;
+        $p['retail_usd'] = $markedUp;
+        $p['currency'] = 'CAD';
+    }
+    unset($p);
+    return $plans;
 }
 
 function telecom_parse_lpa_fields(string $lpaCode): array
