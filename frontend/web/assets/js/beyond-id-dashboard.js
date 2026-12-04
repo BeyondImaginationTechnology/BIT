@@ -20,7 +20,18 @@
   setInterval(updateClock, 1000);
   document.addEventListener('beyond:locale-change', updateClock);
 
+  function weatherPreferences() {
+    try {
+      return JSON.parse(localStorage.getItem('beyond-dashboard-weather')) || {};
+    } catch {
+      return {};
+    }
+  }
   async function updateWeather() {
+    const settings = weatherPreferences();
+    const widget = weather.closest('#dashboard-weather-widget');
+    widget.hidden = settings.visible === false;
+    if (widget.hidden) return;
     try {
       const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=49.28&longitude=-123.12&current=temperature_2m', {
         signal: AbortSignal.timeout(8000)
@@ -28,12 +39,18 @@
       if (!response.ok) throw new Error('Weather unavailable');
       const { current } = await response.json();
       if (!Number.isFinite(current?.temperature_2m)) throw new Error('Missing temperature');
-      weather.textContent = Math.round(current.temperature_2m) + ' °C';
+      const celsius = current.temperature_2m;
+      weather.textContent = settings.unit === 'F'
+        ? Math.round(celsius * 9 / 5 + 32) + ' °F'
+        : Math.round(celsius) + ' °C';
     } catch {
       weather.textContent = 'Temperature unavailable';
     }
   }
   updateWeather();
+  window.addEventListener('storage', event => {
+    if (event.key === 'beyond-dashboard-weather') updateWeather();
+  });
   setInterval(() => { if (!document.hidden) updateWeather(); }, 15 * 60 * 1000);
 
   const balance = document.getElementById('dashboard-balance');

@@ -286,3 +286,33 @@ html[data-theme="light"] .theme-toggle,
 html[data-theme="light"] .currency-picker { border-color: rgba(30,40,75,.2); background: rgba(255,255,255,.88); color: #0f172a; }
 html[data-theme="light"] .currency-picker select { color: #ffffff; }
 html[data-theme="light"] :is(body.home-page, .top.site-header) .brand span { background-image: linear-gradient(100deg,#4338ca,#db2777); }
+
+/* Match the OS Shell to the active edition on Beyond ID screens. */
+body[data-os-editions] #beyond-os-shell .bos-home-theme-gem {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  background: conic-gradient(from 45deg, #20b984 0 25%, #087452 25% 50%, #36d7a0 50% 75%, #a6ffdc 75%);
+  clip-path: polygon(25% 8%, 75% 8%, 100% 39%, 50% 96%, 0 39%);
+}
+body[data-os-editions] #beyond-os-shell .bos-sentinel-theme-shield {
+  display: inline-block;
+  width: 16px;
+  height: 18px;
+  vertical-align: middle;
+  background: linear-gradient(135deg, #ffb0b8, #f43755 50%, #9d1432);
+  clip-path: polygon(50% 0, 95% 18%, 89% 66%, 50% 100%, 11% 66%, 5% 18%);
+}
+html[data-theme] body[data-os-editions] #beyond-os-shell {
+  background: linear-gradient(110deg, var(--edition-shell-base), var(--edition-shell-highlight) 65%, var(--edition-shell-base));
+  border-bottom-color: var(--edition-shell-edge);
+}
+html[data-theme="light"] body[data-os-editions] { --edition-shell-base:#fbfdff; --edition-shell-highlight:#e6edf4; --edition-shell-edge:#bdcbd9; }
+html[data-theme="forest"] body[data-os-editions] { --edition-shell-base:#0b1713; --edition-shell-highlight:#10251d; --edition-shell-edge:#377257; }
+html[data-theme="winter"] body[data-os-editions] { --edition-shell-base:#0e1d33; --edition-shell-highlight:#173347; --edition-shell-edge:#426c83; }
+html[data-theme="fall"] body[data-os-editions] { --edition-shell-base:#24140d; --edition-shell-highlight:#3b2716; --edition-shell-edge:#725336; }
+html[data-theme="ocean"] body[data-os-editions] { --edition-shell-base:#091b24; --edition-shell-highlight:#102e38; --edition-shell-edge:#39736f; }
+html[data-theme="sunset"] body[data-os-editions] { --edition-shell-base:#211525; --edition-shell-highlight:#352039; --edition-shell-edge:#76536b; }
+html[data-theme="dark"] body[data-os-editions] { --edition-shell-base:#131026; --edition-shell-highlight:#251a3c; --edition-shell-edge:#65508f; }
+html[data-theme="sentinel"] body[data-os-editions] { --edition-shell-base:#1d1118; --edition-shell-highlight:#381821; --edition-shell-edge:#773747; }

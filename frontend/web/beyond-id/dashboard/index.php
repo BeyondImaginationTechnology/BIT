@@ -123,7 +123,7 @@ html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a182
 .id-dashboard #dashboard-balance-next[hidden] { display:none; }
 @media(max-width:520px) { .id-dashboard .today-strip { grid-template-columns:1fr;gap:10px; } }
 </style>
-<script defer src="/assets/js/beyond-id-dashboard.js?v=2"></script>
+<script defer src="/assets/js/beyond-id-dashboard.js?v=3"></script>
 </head>
 <body class="id-dashboard" data-os-editions>
 <main class="shell">
@@ -155,7 +155,7 @@ html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a182
             <div class="today-strip">
                 <div><strong>Beyond Calendar</strong><time id="dashboard-date"></time></div>
                 <div><strong>Your time</strong><time id="dashboard-time" data-time-zone="<?= e((string)($user['timezone'] ?? '')) ?>"></time></div>
-                <div><strong>Vancouver weather</strong><span id="dashboard-weather">Checking temperature…</span><small><a href="https://open-meteo.com/">Open-Meteo</a></small></div>
+                <div id="dashboard-weather-widget"><strong>Vancouver weather</strong><span id="dashboard-weather">Checking temperature…</span></div>
             </div>
         </div>
     </section>

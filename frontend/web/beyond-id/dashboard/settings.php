@@ -41,9 +41,45 @@ try {
 } catch (Throwable $exception) {
 }
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Settings | Beyond ID</title><link rel="stylesheet" href="../assets/css/admin-v2.css?v=2.1.4"><style>label{display:block;margin:15px 0 7px;font-weight:800}.toggle{display:flex;gap:10px;align-items:flex-start;padding:13px 0}.toggle input{margin-top:4px}.msg,.err{padding:12px;border-radius:12px}.msg{background:#dcfce7;color:#166534}.err{background:#fee2e2;color:#991b1b}fieldset{min-width:0;border:1px solid var(--line,#dfe2ee);border-radius:16px;padding:16px;margin:0 0 16px}legend{padding:0 8px;font-weight:800}fieldset select{max-width:100%}</style></head><body><main class="content" style="max-width:850px;margin:auto"><p><a class="app-back" href="index.php">Dashboard</a></p><div class="card"><span class="badge">SHARED SETTINGS</span><h1>Preferences</h1><?php if ($message): ?><p class="msg" role="status"><?= e($message) ?></p><?php endif; ?><?php if ($error): ?><p class="err" role="alert"><?= e($error) ?></p><?php endif; ?><form method="post"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><fieldset><legend>Language and time</legend><label for="settings-locale">Language and locale</label><select id="settings-locale" name="locale"><?php foreach ($locales as $value=>$label): ?><option value="<?= e($value) ?>" <?= $preferences['preferred_locale']===$value?'selected':'' ?>><?= e($label) ?></option><?php endforeach; ?></select><label for="settings-timezone">Time zone</label>
+<!doctype html><html lang="en" data-theme="light" data-default-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Settings | Beyond ID</title><link rel="stylesheet" href="../assets/css/admin-v2.css?v=2.1.4"><style>label{display:block;margin:15px 0 7px;font-weight:800}.toggle{display:flex;gap:10px;align-items:flex-start;padding:13px 0}.toggle input{margin-top:4px}.msg,.err{padding:12px;border-radius:12px}.msg{background:#dcfce7;color:#166534}.err{background:#fee2e2;color:#991b1b}fieldset{min-width:0;border:1px solid var(--line,#dfe2ee);border-radius:16px;padding:16px;margin:0 0 16px}legend{padding:0 8px;font-weight:800}fieldset select{max-width:100%}</style></head><body data-os-editions><main class="content" style="max-width:850px;margin:auto"><p><a class="app-back" href="index.php">Dashboard</a></p><div class="card"><span class="badge">SHARED SETTINGS</span><h1>Preferences</h1><?php if ($message): ?><p class="msg" role="status"><?= e($message) ?></p><?php endif; ?><?php if ($error): ?><p class="err" role="alert"><?= e($error) ?></p><?php endif; ?><form method="post"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><fieldset><legend>Language and time</legend><label for="settings-locale">Language and locale</label><select id="settings-locale" name="locale"><?php foreach ($locales as $value=>$label): ?><option value="<?= e($value) ?>" <?= $preferences['preferred_locale']===$value?'selected':'' ?>><?= e($label) ?></option><?php endforeach; ?></select><label for="settings-timezone">Time zone</label>
 <select id="settings-timezone" name="timezone">
 <?php foreach ($timezones as $zone): ?>
 <option value="<?= e($zone) ?>" <?= $preferences['timezone'] === $zone ? 'selected' : '' ?>><?= e(str_replace('_', ' ', $zone)) ?></option>
 <?php endforeach; ?>
-</select></fieldset><fieldset><legend>Appearance</legend><label for="settings-theme">Theme preference</label><select id="settings-theme" name="theme"><?php foreach (['system'=>'Use device setting','light'=>'Light','dark'=>'Dark'] as $value=>$label): ?><option value="<?= $value ?>" <?= $preferences['theme']===$value?'selected':'' ?>><?= $label ?></option><?php endforeach; ?></select></fieldset><fieldset><legend>Notifications</legend><label class="toggle"><input type="checkbox" name="in_app_notifications" <?= $preferences['in_app_notifications']?'checked':'' ?>><span><strong>In-app notifications</strong><br><small>Rewards, security notices, and app updates.</small></span></label><label class="toggle"><input type="checkbox" name="email_notifications" <?= $preferences['email_notifications']?'checked':'' ?>><span><strong>Account emails</strong></span></label><label class="toggle"><input type="checkbox" name="marketing_emails" <?= $preferences['marketing_emails']?'checked':'' ?>><span><strong>Product news</strong></span></label></fieldset><button type="submit">Save preferences</button></form></div></main><script src="/assets/js/visitor-analytics.js" defer></script></body></html>
+</select></fieldset><fieldset><legend>Appearance</legend><label for="settings-theme">Theme preference</label><select id="settings-theme" name="theme"><?php foreach (['system'=>'Use device setting','light'=>'Light','dark'=>'Dark'] as $value=>$label): ?><option value="<?= $value ?>" <?= $preferences['theme']===$value?'selected':'' ?>><?= $label ?></option><?php endforeach; ?></select></fieldset><fieldset><legend>Notifications</legend><label class="toggle"><input type="checkbox" name="in_app_notifications" <?= $preferences['in_app_notifications']?'checked':'' ?>><span><strong>In-app notifications</strong><br><small>Rewards, security notices, and app updates.</small></span></label><label class="toggle"><input type="checkbox" name="email_notifications" <?= $preferences['email_notifications']?'checked':'' ?>><span><strong>Account emails</strong></span></label><label class="toggle"><input type="checkbox" name="marketing_emails" <?= $preferences['marketing_emails']?'checked':'' ?>><span><strong>Product news</strong></span></label></fieldset><button type="submit">Save preferences</button></form>
+<form id="weather-settings" hidden>
+    <fieldset>
+        <legend>Dashboard weather</legend>
+        <label class="toggle"><input id="weather-visible" type="checkbox" checked> Show Vancouver weather</label>
+        <label for="weather-unit">Temperature unit</label>
+        <select id="weather-unit"><option value="C">Celsius</option><option value="F">Fahrenheit</option></select>
+        <p><small>Saved in this browser. Weather data by <a href="https://open-meteo.com/">Open-Meteo</a>.</small></p>
+        <button type="submit">Save weather settings</button>
+        <p id="weather-settings-status" role="status"></p>
+    </fieldset>
+</form>
+</div></main>
+<script>
+(() => {
+    const form = document.getElementById('weather-settings');
+    const visible = document.getElementById('weather-visible');
+    const unit = document.getElementById('weather-unit');
+    const status = document.getElementById('weather-settings-status');
+    const key = 'beyond-dashboard-weather';
+    try {
+        const saved = JSON.parse(localStorage.getItem(key)) || {};
+        visible.checked = saved.visible !== false;
+        unit.value = saved.unit === 'F' ? 'F' : 'C';
+    } catch {}
+    form.hidden = false;
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        try {
+            localStorage.setItem(key, JSON.stringify({ visible: visible.checked, unit: unit.value }));
+            status.textContent = 'Weather settings saved.';
+        } catch {
+            status.textContent = 'This browser could not save weather settings.';
+        }
+    });
+})();
+</script><script src="/assets/js/visitor-analytics.js" defer></script></body></html>
