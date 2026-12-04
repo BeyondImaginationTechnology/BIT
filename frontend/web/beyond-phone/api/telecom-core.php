@@ -1011,7 +1011,7 @@ function telecom_megaesim_catalogue(): array
             'sms_limit' => 50,
             'base_price' => 0.00,
             'retail_override' => 5.00,
-            'talk_text' => 'Includes Dedicated # · 75 Mins & 50 SMS + Unlimited App-to-App',
+            'talk_text' => 'Includes Dedicated # · CA/US Talk & Text Included + Unlimited App-to-App',
             'mode' => 'LIVE VOIP',
         ],
         [
@@ -1024,7 +1024,7 @@ function telecom_megaesim_catalogue(): array
             'sms_limit' => 0,
             'base_price' => 2.20,
             'retail_override' => 5.00,
-            'talk_text' => 'Unlimited 24h High-Speed Data + Unlimited App-to-App Calls & Text',
+            'talk_text' => 'Unlimited 24h High-Speed Data · Unlimited App-to-App Calls & Text',
             'mode' => 'LIVE eSIM',
         ],
         [
@@ -1037,12 +1037,12 @@ function telecom_megaesim_catalogue(): array
             'sms_limit' => 40,
             'base_price' => 5.22,
             'retail_override' => 15.00,
-            'talk_text' => 'Includes Dedicated # · 75 Mins & 40 SMS + Unlimited App-to-App',
+            'talk_text' => 'Includes Dedicated # · CA/US Talk & Text Included + Unlimited App-to-App',
             'mode' => 'LIVE eSIM',
         ],
         [
             'plan_code' => 'mx_ca_3gb_unlimited_30d',
-            'name' => 'Canada Unlimited* Talk & Text + 3GB Data',
+            'name' => 'Canada Unlimited Talk & Text + 3GB Data',
             'region' => 'Canada & United States (5G/LTE)',
             'data_gb' => 3.0,
             'validity_days' => 30,
@@ -1050,7 +1050,7 @@ function telecom_megaesim_catalogue(): array
             'sms_limit' => 500,
             'base_price' => 5.22,
             'retail_override' => 25.00,
-            'talk_text' => 'Includes Dedicated # · 1,000 Mins & 500 SMS + Unlimited App-to-App',
+            'talk_text' => 'Includes Dedicated # · CA/US Talk & Text Included + Unlimited App-to-App',
             'mode' => 'LIVE eSIM',
         ],
         [
@@ -1063,7 +1063,7 @@ function telecom_megaesim_catalogue(): array
             'sms_limit' => 75,
             'base_price' => 16.10,
             'retail_override' => 35.00,
-            'talk_text' => 'Includes Dedicated # · 150 Mins & 75 SMS + Unlimited App-to-App',
+            'talk_text' => 'Includes Dedicated # · CA/US Talk & Text Included + Unlimited App-to-App',
             'mode' => 'LIVE eSIM',
         ],
         [
@@ -1076,7 +1076,7 @@ function telecom_megaesim_catalogue(): array
             'sms_limit' => 1500,
             'base_price' => 92.29,
             'retail_override' => 175.00,
-            'talk_text' => 'Unlimited 5G/LTE Data · Includes Dedicated # · 3,000 Mins & 1,500 SMS + Unlimited App-to-App',
+            'talk_text' => 'Unlimited 5G/LTE Data · Includes Dedicated # · CA/US Talk & Text Included + App-to-App',
             'mode' => 'LIVE eSIM',
         ],
     ];
@@ -1314,9 +1314,19 @@ function telecom_usage_summary(PDO $pdo, int $userId, ?array $esims = null): arr
     $smsLimit = (int)($activePlan['sms_limit'] ?? 50);
     $isAdmin = telecom_is_admin();
 
+    $currentMonth = gmdate('Y-m');
+    $optStmt = $pdo->prepare("SELECT id FROM beyond_telecom_sessions WHERE user_id = ? AND channel = 'base_rate_opt_in' AND external_number = ? LIMIT 1");
+    $optStmt->execute([$userId, $currentMonth]);
+    $baseRateAccepted = (bool)$optStmt->fetchColumn();
+
     $minutesPct = $minutesLimit > 0 ? min(100, (int)round(($minutesUsed / $minutesLimit) * 100)) : ($minutesUsed > 0 ? 100 : 0);
     $smsPct = $smsLimit > 0 ? min(100, (int)round(($smsUsed / $smsLimit) * 100)) : ($smsUsed > 0 ? 100 : 0);
     $dataPct = $dataLimitGb < 0 ? 100 : ($dataLimitGb > 0 ? min(100, (int)round(($dataUsedGb / $dataLimitGb) * 100)) : 0);
+
+    $minutesAtLimit = !$isAdmin && $minutesUsed >= $minutesLimit;
+    $smsAtLimit = !$isAdmin && $smsUsed >= $smsLimit;
+    $minutesNear = !$isAdmin && !$minutesAtLimit && $minutesPct >= 80;
+    $smsNear = !$isAdmin && !$smsAtLimit && $smsPct >= 80;
 
     return [
         'plan_code' => (string)$activePlan['plan_code'],
@@ -1324,14 +1334,19 @@ function telecom_usage_summary(PDO $pdo, int $userId, ?array $esims = null): arr
         'period_start' => $periodStart,
         'resets_at' => $resetsAt,
         'is_admin' => $isAdmin,
+        'overage_rate_cad' => 0.02,
+        'base_rate_accepted' => $baseRateAccepted,
+        'base_rate_active' => $baseRateAccepted && ($minutesAtLimit || $smsAtLimit),
         'minutes_used' => $minutesUsed,
         'minutes_limit' => $minutesLimit,
         'minutes_pct' => $minutesPct,
-        'minutes_throttled' => !$isAdmin && $minutesUsed >= $minutesLimit,
+        'minutes_near_limit' => $minutesNear,
+        'minutes_throttled' => $minutesAtLimit && !$baseRateAccepted,
         'sms_used' => $smsUsed,
         'sms_limit' => $smsLimit,
         'sms_pct' => $smsPct,
-        'sms_throttled' => !$isAdmin && $smsUsed >= $smsLimit,
+        'sms_near_limit' => $smsNear,
+        'sms_throttled' => $smsAtLimit && !$baseRateAccepted,
         'data_used_gb' => round($dataUsedGb, 2),
         'data_limit_gb' => round($dataLimitGb, 2),
         'data_pct' => $dataPct,
@@ -1339,7 +1354,8 @@ function telecom_usage_summary(PDO $pdo, int $userId, ?array $esims = null): arr
 }
 
 /**
- * Throttle outbound PSTN voice or SMS once the user's break-even monthly quota is reached.
+ * Throttle outbound PSTN voice or SMS once the user's break-even monthly quota is reached,
+ * unless they have accepted the standard base rate ($0.02 CAD/min & $0.02 CAD/SMS).
  * App-to-App Beyond Phone calls and Beyond DM / WhatsApp / IG / FB messages are never throttled.
  */
 function telecom_enforce_pstn_quota(PDO $pdo, int $userId, string $kind): void
@@ -1351,24 +1367,24 @@ function telecom_enforce_pstn_quota(PDO $pdo, int $userId, string $kind): void
     if ($kind === 'minutes' && $usage['minutes_throttled']) {
         telecom_reply(429, [
             'error' => sprintf(
-                'Monthly PSTN voice cap reached (%d/%d mins on %s). App-to-App Beyond Phone calls remain unlimited — upgrade your plan or wait until %s.',
-                $usage['minutes_used'],
-                $usage['minutes_limit'],
+                'You have reached your %s threshold (%d/%d mins). Accept the standard base rate ($0.02 CAD/min) via SMS/Profile or choose a Top-Up Plan to continue PSTN calling (App-to-App remains unlimited).',
                 $usage['plan_name'],
-                $usage['resets_at']
+                $usage['minutes_used'],
+                $usage['minutes_limit']
             ),
+            'requires_base_rate_accept' => true,
             'usage' => $usage,
         ]);
     }
     if ($kind === 'sms' && $usage['sms_throttled']) {
         telecom_reply(429, [
             'error' => sprintf(
-                'Monthly PSTN SMS cap reached (%d/%d SMS on %s). App-to-App Beyond DM & WhatsApp remain unlimited — upgrade your plan or wait until %s.',
-                $usage['sms_used'],
-                $usage['sms_limit'],
+                'You have reached your %s threshold (%d/%d SMS). Accept the standard base rate ($0.02 CAD/SMS) via SMS/Profile or choose a Top-Up Plan to continue PSTN texting (App-to-App & WhatsApp remain unlimited).',
                 $usage['plan_name'],
-                $usage['resets_at']
+                $usage['sms_used'],
+                $usage['sms_limit']
             ),
+            'requires_base_rate_accept' => true,
             'usage' => $usage,
         ]);
     }

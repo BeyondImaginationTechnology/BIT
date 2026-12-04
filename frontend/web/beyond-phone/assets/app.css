@@ -1247,6 +1247,34 @@ body {
   color: var(--text, inherit);
 }
 
+.usage-threshold-alert {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.10);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.usage-threshold-alert.is-throttled {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.usage-threshold-alert p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted, #cbd5e1);
+}
+
+.usage-threshold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Pop-up Provisioning & Porting Wizard */
 .wizard-backdrop {
   position: fixed;

@@ -305,9 +305,38 @@
     const dataLimitText = Number(u.data_limit_gb) < 0
       ? 'Unlimited'
       : `${Number(u.data_limit_gb || 0).toFixed(1)} GB`;
-    const statusText = (u.minutes_throttled || u.sms_throttled)
-      ? 'PSTN THROTTLED · APP-TO-APP UNLIMITED'
-      : (u.is_admin ? 'ADMIN · UNTHROTTLED' : 'ACTIVE');
+    const isThrottled = Boolean(u.minutes_throttled || u.sms_throttled);
+    const isNear = Boolean(u.minutes_near_limit || u.sms_near_limit);
+    const statusText = u.base_rate_active
+      ? 'BASE RATE ACTIVE ($0.02/MIN & SMS)'
+      : (isThrottled ? 'THRESHOLD REACHED · ACCEPT BASE RATE OR TOP UP' : (isNear ? 'NEAR PLAN THRESHOLD' : (u.is_admin ? 'ADMIN · UNTHROTTLED' : 'ACTIVE')));
+
+    let alertHtml = '';
+    if (isNear || isThrottled || u.base_rate_active) {
+      const alertTitle = u.base_rate_active
+        ? 'Standard Base Rate Active ($0.02 CAD/min · $0.02 CAD/SMS)'
+        : (isThrottled
+          ? `Threshold Reached on ${escapeHtml(u.plan_name || 'your plan')}`
+          : `Approaching Threshold on ${escapeHtml(u.plan_name || 'your plan')}`);
+      const alertBody = u.base_rate_active
+        ? `You have accepted the $0.02 CAD/min & $0.02 CAD/SMS base rate for this billing cycle after exceeding your included allowance (${Number(u.minutes_used || 0).toLocaleString()} / ${Number(u.minutes_limit || 0).toLocaleString()} mins · ${Number(u.sms_used || 0).toLocaleString()} / ${Number(u.sms_limit || 0).toLocaleString()} SMS).`
+        : `You've sent/received ${Number(u.minutes_used || 0).toLocaleString()} of ${Number(u.minutes_limit || 0).toLocaleString()} mins and ${Number(u.sms_used || 0).toLocaleString()} of ${Number(u.sms_limit || 0).toLocaleString()} SMS. Once over your plan threshold, your service throttles to the standard base rate ($0.02 CAD/min · $0.02 CAD/SMS) if you accept, or you can choose a Top-Up Plan.`;
+      const acceptBtnHtml = u.base_rate_accepted
+        ? ''
+        : `<button type="button" id="btnAcceptBaseRate" class="btn btn-accent btn-sm">Accept Base Rate ($0.02/min &amp; SMS)</button>`;
+      alertHtml = `
+        <div class="usage-threshold-alert ${isThrottled ? 'is-throttled' : ''}">
+          <div>
+            <strong>${alertTitle}</strong>
+            <p>${alertBody}</p>
+          </div>
+          <div class="usage-threshold-actions">
+            ${acceptBtnHtml}
+            <button type="button" id="btnViewTopUpPlans" class="btn btn-outline btn-sm">View Top-Up Plans</button>
+          </div>
+        </div>
+      `;
+    }
 
     host.innerHTML = `
       <div class="usage-meters-head">
@@ -315,7 +344,7 @@
           <strong>Monthly Usage &amp; Fair-Use Meters</strong>
           <small>${escapeHtml(u.plan_name || 'Starter Plan')} · Resets ${escapeHtml(u.resets_at || 'next month')}</small>
         </div>
-        <span class="ext-pill ${u.minutes_throttled || u.sms_throttled ? 'is-throttled' : ''}">${statusText}</span>
+        <span class="ext-pill ${isThrottled ? 'is-throttled' : ''}">${statusText}</span>
       </div>
       <div class="usage-meters-grid">
         <div class="usage-meter-item">
@@ -340,8 +369,30 @@
           <div class="esim-usage-bar"><div class="esim-usage-fill" style="width:${Math.max(2, Number(u.data_pct || 0))}%"></div></div>
         </div>
       </div>
+      ${alertHtml}
       <p class="usage-meters-note">App-to-App Beyond Phone calls &amp; Beyond DM / WhatsApp / IG / FB messages are always unlimited ($0 PSTN usage).</p>
     `;
+
+    const acceptBtn = document.getElementById('btnAcceptBaseRate');
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', async () => {
+        try {
+          const resp = await apiPost('accept_base_rate', {});
+          if (resp && resp.usage) state.usage = resp.usage;
+          renderUsageMeters();
+          showToast(resp.message || 'Base rate accepted.');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    }
+    const topUpBtn = document.getElementById('btnViewTopUpPlans');
+    if (topUpBtn) {
+      topUpBtn.addEventListener('click', () => {
+        const grid = document.getElementById('dataPlansGrid');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
   }
 
   function renderEsims() {

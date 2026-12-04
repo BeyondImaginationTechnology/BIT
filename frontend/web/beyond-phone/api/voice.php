@@ -230,6 +230,17 @@ try {
         ]);
     }
 
+    if ($action === 'accept_base_rate') {
+        $currentMonth = gmdate('Y-m');
+        telecom_bind_gateway_session($pdo, $currentMonth, $userId, BEYOND_GATEWAY_E164, '0000', 'base_rate_opt_in');
+        $numbers = telecom_user_numbers($pdo, $userId, true);
+        $esims = telecom_user_esims($pdo, $userId, $numbers);
+        telecom_reply(200, [
+            'message' => 'Standard base rate ($0.02 CAD/min · $0.02 CAD/SMS) accepted for ' . $currentMonth . '.',
+            'usage' => telecom_usage_summary($pdo, $userId, $esims),
+        ]);
+    }
+
     if ($action === 'set_primary_number') {
         $numberId = (int)($input['number_id'] ?? 0);
         $check = $pdo->prepare("SELECT id FROM beyond_telecom_numbers WHERE id = ? AND user_id = ? AND status = 'active' LIMIT 1");
