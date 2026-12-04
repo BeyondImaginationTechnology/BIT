@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 /**
  * Beyond Mobile: Certified Pre-Owned Phones & Hardware Catalog
- * Dropshipped via Amazon Renewed & Prime Multi-Channel Fulfillment
- * Bundled with Telnyx Virtual Numbers & MegaeSIM Data Passes
+ * Beyond Dropshipping Renewed & Prime Multi-Channel Fulfillment
+ * Bundled with Telnyx Virtual Numbers & Beyond eSIM Data Passes
  */
 
 if (!function_exists('get_beyond_phones_catalog')) {
@@ -22,7 +22,7 @@ if (!function_exists('get_beyond_phones_catalog')) {
                 'camera' => '48MP Fusion + 48MP Ultra Wide + 12MP 5x Telephoto',
                 'battery_grade' => '95%–100% Battery Capacity',
                 'warranty' => '90-Day Comprehensive Beyond Warranty',
-                'fulfillment' => 'Amazon Prime MCF Dropship · 2-Day Delivery',
+                'fulfillment' => 'Beyond Dropshipping Dropship · 2-Day Delivery',
                 'supplier_name' => 'Amazon Renewed Certified Tier 1',
                 'colors' => [
                     ['name' => 'Natural Titanium', 'hex' => '#9a948d'],
@@ -58,7 +58,7 @@ if (!function_exists('get_beyond_phones_catalog')) {
                 'camera' => '48MP Main + 12MP Ultra Wide + 12MP 3x Telephoto',
                 'battery_grade' => '90%–98% Battery Capacity',
                 'warranty' => '90-Day Comprehensive Beyond Warranty',
-                'fulfillment' => 'Amazon Prime MCF Dropship · 2-Day Delivery',
+                'fulfillment' => 'Beyond Dropshipping Dropship · 2-Day Delivery',
                 'supplier_name' => 'Amazon Renewed Certified Tier 1',
                 'colors' => [
                     ['name' => 'Natural Titanium', 'hex' => '#9a948d'],
@@ -93,7 +93,7 @@ if (!function_exists('get_beyond_phones_catalog')) {
                 'camera' => 'Dual 12MP System with Photonic Engine & Action Mode',
                 'battery_grade' => '88%–95% Battery Capacity',
                 'warranty' => '90-Day Comprehensive Beyond Warranty',
-                'fulfillment' => 'Amazon Prime MCF Dropship · 2-Day Delivery',
+                'fulfillment' => 'Beyond Dropshipping Dropship · 2-Day Delivery',
                 'supplier_name' => 'Amazon Renewed Certified Tier 1',
                 'colors' => [
                     ['name' => 'Midnight', 'hex' => '#1d232a'],
@@ -127,7 +127,7 @@ if (!function_exists('get_beyond_phones_catalog')) {
                 'camera' => 'Dual 12MP with Sensor-shift OIS & Cinematic Mode',
                 'battery_grade' => '86%–93% Battery Capacity',
                 'warranty' => '90-Day Comprehensive Beyond Warranty',
-                'fulfillment' => 'Amazon Prime MCF Dropship · 2-Day Delivery',
+                'fulfillment' => 'Beyond Dropshipping Dropship · 2-Day Delivery',
                 'supplier_name' => 'Amazon Renewed Certified Tier 1',
                 'colors' => [
                     ['name' => 'Midnight', 'hex' => '#1d232a'],
@@ -161,7 +161,7 @@ if (!function_exists('get_beyond_phones_catalog')) {
                 'camera' => '200MP Quad Telephoto (50MP 5x + 10MP 3x + 12MP UW)',
                 'battery_grade' => '94%–100% Battery Capacity (5,000 mAh)',
                 'warranty' => '90-Day Comprehensive Beyond Warranty',
-                'fulfillment' => 'Amazon Prime MCF Dropship · 2-Day Delivery',
+                'fulfillment' => 'Beyond Dropshipping Dropship · 2-Day Delivery',
                 'supplier_name' => 'Amazon Renewed Premium',
                 'colors' => [
                     ['name' => 'Titanium Gray', 'hex' => '#6b6c70'],
@@ -195,7 +195,7 @@ if (!function_exists('get_beyond_phones_catalog')) {
                 'camera' => '50MP Main + 10MP 3x Telephoto + 12MP Ultra Wide',
                 'battery_grade' => '89%–96% Battery Capacity',
                 'warranty' => '90-Day Comprehensive Beyond Warranty',
-                'fulfillment' => 'Amazon Prime MCF Dropship · 2-Day Delivery',
+                'fulfillment' => 'Beyond Dropshipping Dropship · 2-Day Delivery',
                 'supplier_name' => 'Amazon Renewed Certified Tier 1',
                 'colors' => [
                     ['name' => 'Phantom Black', 'hex' => '#1d1d1f'],
@@ -229,7 +229,7 @@ if (!function_exists('get_beyond_phones_catalog')) {
                 'camera' => 'Dual 12MP Wide & Ultra Wide with FlexCam hands-free',
                 'battery_grade' => '88%–95% Battery Capacity',
                 'warranty' => '90-Day Comprehensive Beyond Warranty',
-                'fulfillment' => 'Amazon Prime MCF Dropship · 2-Day Delivery',
+                'fulfillment' => 'Beyond Dropshipping Dropship · 2-Day Delivery',
                 'supplier_name' => 'Amazon Renewed Certified Tier 1',
                 'colors' => [
                     ['name' => 'Mint', 'hex' => '#cbe1d9'],
@@ -263,7 +263,7 @@ if (!function_exists('get_beyond_phones_catalog')) {
                 'camera' => '50MP Octa PD + 48MP Quad PD Ultrawide + 48MP 5x Telephoto',
                 'battery_grade' => '95%–100% Battery Capacity',
                 'warranty' => '90-Day Comprehensive Beyond Warranty',
-                'fulfillment' => 'Amazon Prime MCF Dropship · 2-Day Delivery',
+                'fulfillment' => 'Beyond Dropshipping Dropship · 2-Day Delivery',
                 'supplier_name' => 'Amazon Renewed Certified Tier 1',
                 'colors' => [
                     ['name' => 'Obsidian', 'hex' => '#212224'],
@@ -297,7 +297,7 @@ if (!function_exists('get_beyond_phones_catalog')) {
                 'camera' => '50MP Octa PD + 12MP Ultrawide with Macro Focus',
                 'battery_grade' => '89%–96% Battery Capacity',
                 'warranty' => '90-Day Comprehensive Beyond Warranty',
-                'fulfillment' => 'Amazon Prime MCF Dropship · 2-Day Delivery',
+                'fulfillment' => 'Beyond Dropshipping Dropship · 2-Day Delivery',
                 'supplier_name' => 'Amazon Renewed Certified Tier 1',
                 'colors' => [
                     ['name' => 'Obsidian', 'hex' => '#212224'],
@@ -386,7 +386,7 @@ if (!function_exists('get_beyond_mobile_bundles')) {
             ],
             'esim_data' => [
                 'id' => 'bundle-esim-5gb',
-                'name' => '5GB High-Speed MegaeSIM Data Pass',
+                'name' => '5GB High-Speed Beyond eSIM Data Pass',
                 'description' => 'Fast 5G roaming data in Canada, USA, and 140+ countries. Instant QR activation delivered to email.',
                 'price_cash' => 15.00,
                 'price_bits' => 150,

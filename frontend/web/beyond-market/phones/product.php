@@ -31,7 +31,7 @@ $dispBits = (int)round($baseBits * $condMult);
 $wallet = bos_page_start(
     'Beyond Market',
     $phone['name'] . ' — Certified Pre-Owned',
-    $phone['name'] . ' certified with 30-point inspection, dropshipped via Amazon Prime, bundled with Beyond Phone line and MegaeSIM.'
+    $phone['name'] . ' certified with 30-point inspection, shipped via Beyond Dropshipping, bundled with Beyond Phone line and Beyond eSIM.'
 );
 ?>
 <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bit-3d-glass.css?v=20261022-1'))?>">
@@ -78,8 +78,8 @@ $wallet = bos_page_start(
         <div class="bm-trust-item">
           <span class="bm-trust-ico">📦</span>
           <div>
-            <strong>Amazon Prime Dropship</strong>
-            <small>Direct from Amazon fulfillment center</small>
+            <strong>Beyond Dropshipping</strong>
+            <small>Shipped directly to you</small>
           </div>
         </div>
         <div class="bm-trust-item">
@@ -166,7 +166,7 @@ $wallet = bos_page_start(
         </div>
       </div>
 
-      <!-- BUNDLE UPSELLS (Beyond Phone & MegaeSIM) -->
+      <!-- BUNDLE UPSELLS (Beyond Phone & Beyond eSIM) -->
       <div class="bm-bundle-section">
         <div class="bm-bundle-head">
           <span class="bm-bundle-kicker">⚡ The Beyond Ecosystem Bundle</span>
@@ -189,12 +189,12 @@ $wallet = bos_page_start(
             </div>
           </label>
 
-          <!-- Upsell 2: MegaeSIM Roaming -->
+          <!-- Upsell 2: Beyond eSIMs -->
           <label class="bm-upsell-card" id="upsellEsimWrap">
             <input type="checkbox" id="upsellEsim" data-price="15.00" data-bits="150">
             <div class="bm-upsell-icon">🌐</div>
             <div class="bm-upsell-info">
-              <strong>5GB High-Speed MegaeSIM Data Pass</strong>
+              <strong>5GB High-Speed Beyond eSIM Data Pass</strong>
               <p>5G roaming data in Canada, US, and 140+ countries. Instant QR activation code.</p>
             </div>
             <div class="bm-upsell-price">
@@ -226,7 +226,7 @@ $wallet = bos_page_start(
 
         <div class="bm-dropship-guarantee">
           <span class="bm-check">✓</span>
-          <span>Fulfilled &amp; dropshipped via <strong>Amazon Prime MCF</strong> with 2-day delivery and tracking ID.</span>
+          <span>Fulfilled &amp; dropshipped via <strong>Beyond Dropshipping</strong> with 2-day delivery and tracking ID.</span>
         </div>
       </div>
     </div>

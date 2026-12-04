@@ -223,7 +223,7 @@ $wallet = bos_page_start(
           <div class="bm-payout-bits-val">
             = <span id="offerBitsPoints">6,960</span> bit$ Store Credit
           </div>
-          <p class="bm-payout-note">Spend instantly on our Certified Pre-Owned Phones, Beyond Phone lines, MegaeSIM roaming, or BIT Atom Hoodies.</p>
+          <p class="bm-payout-note">Spend instantly on our Certified Pre-Owned Phones, Beyond Phone lines, Beyond eSIM roaming, or BIT Atom Hoodies.</p>
           <ul class="bm-payout-list">
             <li>✓ <strong>+$116.00 free bonus credit</strong></li>
             <li>✓ Instant wallet activation</li>
@@ -336,7 +336,7 @@ $wallet = bos_page_start(
             <td>Expensive Carrier Plan</td>
           </tr>
           <tr>
-            <td><strong>MegaeSIM Global Roaming</strong></td>
+            <td><strong>Beyond eSIMs Roaming</strong></td>
             <td class="highlight"><strong>Integrated 5G Passes</strong></td>
             <td>None</td>
             <td>None</td>

@@ -11,7 +11,7 @@ require_once dirname(__DIR__) . '/includes/market-nav.php';
 $wallet = bos_page_start(
     'Beyond Market',
     'Certified Pre-Owned Phones — iPhone & Android',
-    'Certified pre-owned iPhones and Androids inspected with our rigorous 30-point check. Dropshipped via Amazon Prime with 90-day warranty and bundled Beyond Phone line.'
+    'Certified pre-owned iPhones and Androids inspected with our rigorous 30-point check. Shipped via Beyond Dropshipping with 90-day warranty and bundled Beyond Phone line.'
 );
 
 $catalog = get_beyond_phones_catalog();
@@ -29,11 +29,11 @@ $selectedCondition = strtolower(trim((string)($_GET['condition'] ?? 'all')));
     <div class="bm-hero-content">
       <div class="bm-hero-kicker">
         <span class="bm-pulse"></span>
-        <span>The Orchard Model + Beyond Telecom · Dropshipped via Amazon</span>
+        <span>The Orchard Model + Beyond Telecom · Beyond Dropshipping</span>
       </div>
       <h1 class="bm-hero-title">Certified Pre-Owned Smartphones</h1>
       <p class="bm-hero-subtitle">
-        Carefully tested with our comprehensive <strong>30-point hardware inspection</strong>, dropshipped straight to your door via <strong>Amazon Prime / Renewed fulfillment</strong>, and bundled with a free <strong>Vancouver or Canadian phone line</strong> and <strong>MegaeSIM roaming data</strong>.
+        Carefully tested with our comprehensive <strong>30-point hardware inspection</strong>, dropshipped straight to your door via <strong>Beyond Dropshipping</strong>, and bundled with a free <strong>Vancouver or Canadian phone line</strong> and <strong>Beyond eSIM roaming data</strong>.
       </p>
 
       <div class="bm-trust-pills">
@@ -47,7 +47,7 @@ $selectedCondition = strtolower(trim((string)($_GET['condition'] ?? 'all')));
         <div class="bm-trust-pill">
           <span class="icon">📦</span>
           <div>
-            <strong>Amazon Prime Dropship</strong>
+            <strong>Beyond Dropshipping</strong>
             <small>Fast 2-day tracked delivery</small>
           </div>
         </div>
@@ -175,13 +175,13 @@ $selectedCondition = strtolower(trim((string)($_GET['condition'] ?? 'all')));
             <!-- Fulfillment Source Note -->
             <div class="bm-fulfillment-note">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-              <span>Amazon Renewed Dropship · <strong>FREE 2-Day Air</strong></span>
+              <span>Beyond Dropshipping · <strong>FREE 2-Day Air</strong></span>
             </div>
 
             <!-- Included Perks Bundle -->
             <div class="bm-perks-box">
               <span class="bm-perk-item">📞 +1 (604) or local DID line included</span>
-              <span class="bm-perk-item">🌐 MegaeSIM 5G ready</span>
+              <span class="bm-perk-item">🌐 Beyond eSIM 5G ready</span>
               <span class="bm-perk-item">🛡️ 90-day warranty</span>
             </div>
 
@@ -218,14 +218,14 @@ $selectedCondition = strtolower(trim((string)($_GET['condition'] ?? 'all')));
       <div class="bm-how-header">
         <span class="bm-section-kicker">Transparent Architecture</span>
         <h2 class="bm-section-title">How Beyond Mobile Works</h2>
-        <p class="bm-section-desc">We combine Amazon’s multi-billion dollar Prime logistics with Orchard-quality certified device grading and our native telecom platform.</p>
+        <p class="bm-section-desc">Beyond Dropshipping brings certified phones and Beyond mobile services together.</p>
       </div>
 
       <div class="bm-steps-grid">
         <div class="bm-step-card">
           <span class="bm-step-num">01</span>
-          <h3>Certified Amazon Dropship</h3>
-          <p>Orders are routed instantly to Amazon Renewed Tier-1 certified suppliers. Enjoy ultra-fast 2-day delivery across Canada and the US with authentic tracking numbers.</p>
+          <h3>Beyond Dropshipping</h3>
+          <p>Order through Beyond Dropshipping and follow your delivery with tracking.</p>
         </div>
 
         <div class="bm-step-card">
@@ -236,8 +236,8 @@ $selectedCondition = strtolower(trim((string)($_GET['condition'] ?? 'all')));
 
         <div class="bm-step-card">
           <span class="bm-step-num">03</span>
-          <h3>Global MegaeSIM Travel Pass</h3>
-          <p>Heading abroad? Scan the included MegaeSIM QR code to instantly enjoy 5G roaming data in over 140 countries with no exorbitant roaming fees.</p>
+          <h3>Beyond eSIM Travel Pass</h3>
+          <p>Heading abroad? Scan the included Beyond eSIM QR code to instantly enjoy 5G roaming data in over 140 countries with no exorbitant roaming fees.</p>
         </div>
 
         <div class="bm-step-card">

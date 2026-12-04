@@ -9,7 +9,7 @@ require_once dirname(__DIR__) . '/includes/market-nav.php';
 
 $wallet = bos_page_start(
     'Beyond Market',
-    'MegaeSIM Global 5G Travel Data Store',
+    'Beyond eSIMs 5G Travel Data Store',
     'Instant eSIM data passes for Canada, USA, Europe, and 140+ countries. Zero roaming fees, instant QR delivery, and 1-tap iOS install.'
 );
 
@@ -92,7 +92,7 @@ $esimPlans = [
   <header class="bm-esim-hero">
     <div class="bm-hero-kicker">
       <span class="bm-pulse"></span>
-      <span>Powered by MegaeSIM Platform · Instant QR Delivery</span>
+      <span>Powered by Beyond eSIMs · Instant QR Delivery</span>
     </div>
     <h1 class="bm-hero-title">Global 5G Travel eSIM Passes</h1>
     <p class="bm-hero-subtitle">

@@ -27,7 +27,7 @@ if (!function_exists('render_beyond_market_nav')) {
 
             ],
             'esim' => [
-                'label' => 'MegaeSIM Roaming',
+                'label' => 'Beyond eSIMs',
                 'url' => beyond_url('beyond-market/esim/'),
                 'icon' => '🌐',
 
