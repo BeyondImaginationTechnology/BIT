@@ -400,5 +400,9 @@ return array (
     'megaesim_api_key' => 'YOUR_MEGAESIM_API_KEY',
     'megaesim_base_url' => 'https://megaesim.com/api/v1',
     'megaesim_mode' => 'live',
+    'whatsapp_token' => '',
+    'whatsapp_phone_number_id' => '',
+    'meta_page_token' => '',
+    'meta_verify_token' => 'beyond-meta-verify',
   ),
 );

@@ -95,8 +95,15 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <div id="chatMessagesBox" class="chat-messages"></div>
 
         <form id="sendSmsForm" class="chat-composer">
-          <input type="text" id="smsBodyInput" class="input-text" placeholder="Type an SMS message (routes via Internal Mesh or Telnyx +1-236-482-0613)..." autocomplete="off">
-          <button type="submit" class="btn btn-primary">Send SMS ➤</button>
+          <select id="channelSelect" class="input-select" aria-label="Messaging Channel" style="max-width:170px">
+            <option value="sms">💬 SMS / MMS</option>
+            <option value="whatsapp">🟢 WhatsApp</option>
+            <option value="ig_dm">📸 Instagram DM</option>
+            <option value="fb_dm">🔵 Messenger</option>
+            <option value="beyond_dm">✨ Beyond DM</option>
+          </select>
+          <input type="text" id="smsBodyInput" class="input-text" placeholder="Type a message (SMS, WhatsApp, IG/FB DM, or Beyond DM)..." autocomplete="off">
+          <button type="submit" class="btn btn-primary">Send ➤</button>
         </form>
       </section>
     </section>
@@ -132,6 +139,6 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   </main>
 
   <div id="toastNotice" class="toast hidden" role="status"></div>
-  <script src="assets/app.js?v=1.2.2"></script>
+  <script src="assets/app.js?v=1.3.0"></script>
 </body>
 </html>

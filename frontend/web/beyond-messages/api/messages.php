@@ -9,6 +9,76 @@ if (!in_array($method, ['GET', 'POST'], true)) {
     telecom_reply(405, ['error' => 'Method not allowed.']);
 }
 
+function messages_normalize_channel(string $raw, string $routingMode = ''): string
+{
+    $c = strtolower(trim($raw));
+    if (in_array($c, ['sms', 'whatsapp', 'ig_dm', 'fb_dm', 'beyond_dm'], true)) {
+        return $c;
+    }
+    return match (strtolower(trim($routingMode))) {
+        'whatsapp_cloud' => 'whatsapp',
+        'meta_ig_dm' => 'ig_dm',
+        'meta_fb_dm' => 'fb_dm',
+        'beyond_dm' => 'beyond_dm',
+        default => 'sms',
+    };
+}
+
+function messages_meta_dispatch(string $channel, string $recipient, string $body): array
+{
+    if (!function_exists('curl_init')) {
+        return ['dispatched' => false, 'status' => 'queued_setup', 'detail' => 'cURL unavailable; saved locally.'];
+    }
+    if ($channel === 'whatsapp') {
+        $token = trim((string)telecom_config('whatsapp_token', ''));
+        $phoneId = trim((string)telecom_config('whatsapp_phone_number_id', ''));
+        if ($token === '' || $phoneId === '') {
+            return ['dispatched' => false, 'status' => 'queued_setup', 'detail' => 'WhatsApp Cloud API credentials pending in live.php; message saved in inbox.'];
+        }
+        $url = 'https://graph.facebook.com/v23.0/' . rawurlencode($phoneId) . '/messages';
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'to' => ltrim(telecom_normalize_e164($recipient), '+'),
+            'type' => 'text',
+            'text' => ['body' => $body],
+        ];
+    } else {
+        $token = trim((string)telecom_config('meta_page_token', ''));
+        if ($token === '') {
+            return ['dispatched' => false, 'status' => 'queued_setup', 'detail' => 'Meta Page token pending in live.php; DM saved in inbox.'];
+        }
+        $url = 'https://graph.facebook.com/v23.0/me/messages?access_token=' . rawurlencode($token);
+        $payload = [
+            'recipient' => ['id' => ltrim($recipient, '@')],
+            'messaging_type' => 'RESPONSE',
+            'message' => ['text' => $body],
+        ];
+    }
+    $ch = curl_init($url);
+    if ($ch === false) {
+        return ['dispatched' => false, 'status' => 'queued_setup', 'detail' => 'HTTP init failed.'];
+    }
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_TIMEOUT => 8,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $token,
+        ],
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+    ]);
+    $resp = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+    if ($code >= 200 && $code < 300) {
+        return ['dispatched' => true, 'status' => 'delivered', 'detail' => 'Delivered via Meta Cloud API.'];
+    }
+    $err = is_string($resp) ? (json_decode($resp, true)['error']['message'] ?? 'Meta API error') : 'Meta API error';
+    return ['dispatched' => false, 'status' => 'failed', 'detail' => (string)$err];
+}
+
 function messages_parse_keyword_extension(string $body): array
 {
     $trimmed = trim($body);
@@ -51,6 +121,7 @@ try {
             $peerNumber = $isOutbound ? $to : $from;
             $threadKey = $myLine . '|' . $peerNumber;
 
+            $msgChannel = messages_normalize_channel((string)($r['channel'] ?? ''), (string)$r['routing_mode']);
             $msgItem = [
                 'id' => (int)$r['id'],
                 'message_sid' => (string)$r['message_sid'],
@@ -58,13 +129,14 @@ try {
                 'my_line' => $myLine,
                 'my_line_formatted' => telecom_format_display($myLine),
                 'peer_number' => $peerNumber,
-                'peer_formatted' => telecom_format_display($peerNumber),
+                'peer_formatted' => ($msgChannel === 'sms' || $msgChannel === 'whatsapp') ? telecom_format_display($peerNumber) : $peerNumber,
                 'from_number' => $from,
                 'from_formatted' => telecom_format_display($from),
                 'to_number' => $to,
                 'to_formatted' => telecom_format_display($to),
                 'gateway_extension' => (string)$r['gateway_extension'],
                 'routing_mode' => (string)$r['routing_mode'],
+                'channel' => $msgChannel,
                 'direction' => $isOutbound ? 'outbound' : 'inbound',
                 'body' => (string)$r['body'],
                 'status' => (string)$r['status'],
@@ -79,10 +151,11 @@ try {
                 'my_line_formatted' => telecom_format_display($myLine),
                 'my_extension' => $userE164Map[$myLine]['extension'] ?? '',
                 'peer_number' => $peerNumber,
-                'peer_formatted' => telecom_format_display($peerNumber),
+                'peer_formatted' => ($msgChannel === 'sms' || $msgChannel === 'whatsapp') ? telecom_format_display($peerNumber) : $peerNumber,
                 'last_message' => (string)$r['body'],
                 'last_direction' => $isOutbound ? 'outbound' : 'inbound',
                 'routing_mode' => (string)$r['routing_mode'],
+                'channel' => $msgChannel,
                 'updated_at' => (string)$r['created_at'],
                 'message_count' => isset($threadsMap[$threadKey]) ? $threadsMap[$threadKey]['message_count'] + 1 : 1,
             ];
@@ -98,6 +171,13 @@ try {
                 'formatted_number' => BEYOND_GATEWAY_DISPLAY,
                 'sms_keyword_syntax' => '@<4-digit-ext> Your message (e.g. @7810 Hello)',
                 'session_sticky_enabled' => true,
+            ],
+            'channels' => [
+                'sms' => ['label' => 'SMS / MMS', 'status' => 'active'],
+                'whatsapp' => ['label' => 'WhatsApp', 'status' => trim((string)telecom_config('whatsapp_token', '')) !== '' ? 'active' : 'ready_for_token'],
+                'ig_dm' => ['label' => 'Instagram DM', 'status' => trim((string)telecom_config('meta_page_token', '')) !== '' ? 'active' : 'ready_for_token'],
+                'fb_dm' => ['label' => 'Messenger', 'status' => trim((string)telecom_config('meta_page_token', '')) !== '' ? 'active' : 'ready_for_token'],
+                'beyond_dm' => ['label' => 'Beyond DM', 'status' => 'active'],
             ],
             'area_codes' => telecom_area_codes(),
             'numbers' => $numbers,
@@ -115,9 +195,10 @@ try {
 
     $action = trim((string)($input['action'] ?? ''));
 
-    if ($action === 'send_sms') {
+    if ($action === 'send_sms' || $action === 'send_message') {
         $numbers = telecom_user_numbers($pdo, $userId, true);
         $fromNumber = trim((string)($input['from_number'] ?? ''));
+        $channel = messages_normalize_channel((string)($input['channel'] ?? 'sms'));
         $selectedLine = $numbers[0];
         foreach ($numbers as $n) {
             if ($n['e164_number'] === $fromNumber || $n['is_primary']) {
@@ -131,11 +212,62 @@ try {
         $rawTo = trim((string)($input['to_number'] ?? ''));
         $body = substr(trim((string)($input['body'] ?? '')), 0, 1200);
         if ($rawTo === '' || $body === '') {
-            telecom_reply(400, ['error' => 'Recipient number/extension and SMS message body are required.']);
+            telecom_reply(400, ['error' => 'Recipient and message body are required.']);
         }
 
         $now = gmdate('Y-m-d H:i:s');
         $msgSid = 'SM' . bin2hex(random_bytes(10));
+
+        if ($channel === 'beyond_dm') {
+            $recipientUserId = 0;
+            $peerHandle = $rawTo;
+            try {
+                $uStmt = $pdo->prepare('SELECT id, email, name FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(name) = LOWER(?) OR id = ? LIMIT 1');
+                $uStmt->execute([$rawTo, ltrim($rawTo, '@'), ctype_digit($rawTo) ? (int)$rawTo : 0]);
+                $uRow = $uStmt->fetch(PDO::FETCH_ASSOC);
+                if (is_array($uRow)) {
+                    $recipientUserId = (int)$uRow['id'];
+                    $peerHandle = (string)($uRow['email'] ?: $uRow['name']);
+                }
+            } catch (Throwable $e) {}
+            $ins = $pdo->prepare("INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, channel, direction, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'beyond_dm', 'beyond_dm', 'outbound', ?, 'delivered', ?)");
+            $ins->execute([$msgSid, $userId, $recipientUserId, $selectedLine['e164_number'], $peerHandle, $selectedLine['extension'], $body, $now]);
+            telecom_reply(200, [
+                'message' => 'Beyond DM delivered' . ($recipientUserId > 0 ? " to {$peerHandle}." : ' (saved in Beyond DM inbox).'),
+                'channel' => 'beyond_dm',
+                'thread_key' => $selectedLine['e164_number'] . '|' . $peerHandle,
+                'peer_number' => $peerHandle,
+            ]);
+        }
+
+        if (in_array($channel, ['whatsapp', 'ig_dm', 'fb_dm'], true)) {
+            $peerTarget = ($channel === 'whatsapp') ? (telecom_normalize_e164($rawTo) ?: $rawTo) : $rawTo;
+            $routingMode = match ($channel) {
+                'whatsapp' => 'whatsapp_cloud',
+                'ig_dm' => 'meta_ig_dm',
+                default => 'meta_fb_dm',
+            };
+            $dispatch = messages_meta_dispatch($channel, $peerTarget, $body);
+            $ins = $pdo->prepare("INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, channel, direction, body, status, created_at) VALUES (?, ?, 0, ?, ?, ?, ?, ?, 'outbound', ?, ?, ?)");
+            $ins->execute([
+                $msgSid,
+                $userId,
+                $selectedLine['e164_number'],
+                $peerTarget,
+                $selectedLine['extension'],
+                $routingMode,
+                $channel,
+                $body,
+                $dispatch['status'],
+                $now,
+            ]);
+            telecom_reply(200, [
+                'message' => $dispatch['detail'],
+                'channel' => $channel,
+                'thread_key' => $selectedLine['e164_number'] . '|' . $peerTarget,
+                'peer_number' => $peerTarget,
+            ]);
+        }
         $matchedInternal = telecom_lookup_destination($pdo, $rawTo);
 
         if (is_array($matchedInternal)) {

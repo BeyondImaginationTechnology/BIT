@@ -211,6 +211,7 @@ function telecom_init_schema(PDO $pdo): void
             to_number TEXT NOT NULL,
             gateway_extension TEXT NOT NULL DEFAULT '',
             routing_mode TEXT NOT NULL DEFAULT 'internal_network',
+            channel TEXT NOT NULL DEFAULT 'sms',
             direction TEXT NOT NULL DEFAULT 'outbound',
             body TEXT NOT NULL,
             status TEXT NOT NULL DEFAULT 'delivered',
@@ -311,6 +312,7 @@ function telecom_init_schema(PDO $pdo): void
             to_number VARCHAR(24) NOT NULL,
             gateway_extension VARCHAR(12) NOT NULL DEFAULT '',
             routing_mode VARCHAR(32) NOT NULL DEFAULT 'internal_network',
+            channel VARCHAR(24) NOT NULL DEFAULT 'sms',
             direction VARCHAR(16) NOT NULL DEFAULT 'outbound',
             body TEXT NOT NULL,
             status VARCHAR(24) NOT NULL DEFAULT 'delivered',
@@ -351,6 +353,20 @@ function telecom_init_schema(PDO $pdo): void
             INDEX idx_esim_user (user_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
+
+    try {
+        if ($driver === 'sqlite') {
+            $cols = $pdo->query("PRAGMA table_info(beyond_telecom_messages)")->fetchAll(PDO::FETCH_COLUMN, 1);
+            if (!in_array('channel', $cols, true)) {
+                $pdo->exec("ALTER TABLE beyond_telecom_messages ADD COLUMN channel TEXT NOT NULL DEFAULT 'sms'");
+            }
+        } else {
+            $colCheck = $pdo->query("SHOW COLUMNS FROM beyond_telecom_messages LIKE 'channel'")->fetch();
+            if (!$colCheck) {
+                $pdo->exec("ALTER TABLE beyond_telecom_messages ADD COLUMN channel VARCHAR(24) NOT NULL DEFAULT 'sms' AFTER routing_mode");
+            }
+        }
+    } catch (Throwable $e) {}
 
     telecom_seed_system_lines($pdo);
     $initialized = true;

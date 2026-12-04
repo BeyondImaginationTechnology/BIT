@@ -22,6 +22,17 @@
     toast._timer = setTimeout(() => toast.classList.add('hidden'), 3600);
   }
 
+  function channelLabel(ch) {
+    const map = {
+      whatsapp: '🟢 WhatsApp',
+      ig_dm: '📸 IG DM',
+      fb_dm: '🔵 Messenger',
+      beyond_dm: '✨ Beyond DM',
+      sms: '💬 SMS',
+    };
+    return map[String(ch || 'sms').toLowerCase()] || '💬 SMS';
+  }
+
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -114,7 +125,7 @@
       <div class="thread-item ${t.thread_key === state.selectedThreadKey ? 'active' : ''}" data-thread-key="${escapeHtml(t.thread_key)}" data-peer="${escapeHtml(t.peer_number)}">
         <div class="thread-top">
           <span class="thread-peer">${escapeHtml(t.peer_formatted)}</span>
-          <span class="thread-badge">EXT ${escapeHtml(t.my_extension || 'LINE')}</span>
+          <span class="thread-badge">${escapeHtml(channelLabel(t.channel))} · EXT ${escapeHtml(t.my_extension || 'LINE')}</span>
         </div>
         <div class="thread-preview">${t.last_direction === 'outbound' ? 'You: ' : ''}${escapeHtml(t.last_message)}</div>
       </div>
@@ -161,6 +172,8 @@
       <div class="msg-bubble ${m.direction === 'outbound' ? 'msg-outbound' : 'msg-inbound'}">
         <div>${escapeHtml(m.body)}</div>
         <div class="msg-meta">
+          <span>${escapeHtml(channelLabel(m.channel))}</span>
+          <span>·</span>
           <span>${m.direction === 'outbound' ? '↗ Sent' : '↙ Received'}</span>
           <span>·</span>
           <span>${escapeHtml(m.routing_mode)}</span>
@@ -254,8 +267,10 @@
       try {
         if (state.sending) return;
         state.sending = true;
+        const channel = document.getElementById('channelSelect')?.value || activeThread?.channel || 'sms';
         const res = await apiPost({
           action: 'send_sms',
+          channel,
           from_number: fromLine,
           to_number: toNumber,
           body,

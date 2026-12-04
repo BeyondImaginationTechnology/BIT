@@ -12,7 +12,7 @@ $phoneHomeUrl = $isPhoneSubdomain ? '/' : '/beyond-phone/';
 $messagesAppUrl = $isPhoneSubdomain ? '#sms' : '/beyond-messages/';
 $messagesApiUrl = $isPhoneSubdomain ? '/api/messages.php' : '/beyond-messages/api/messages.php';
 $messagesScriptUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '')
-    . '/beyond-messages/assets/app.js?v=phone-device-4';
+    . '/beyond-messages/assets/app.js?v=phone-device-5';
 
 $signedIn = !empty($_SESSION['user_id']);
 $userName = trim((string)($_SESSION['name'] ?? ''));
@@ -186,7 +186,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
 <small id="chatLineEyebrow"></small><h3 id="chatPeerTitle">Select a conversation</h3>
 <a id="btnCallPeerInPhone" href="<?= htmlspecialchars($phoneHomeUrl, ENT_QUOTES, 'UTF-8') ?>" class="chip-btn">Call this number</a>
 <div id="chatMessagesBox" role="log" aria-label="Message history" aria-live="polite"></div>
-<form id="sendSmsForm"><label for="smsBodyInput">Message</label><textarea id="smsBodyInput" rows="3" class="input-text" placeholder="Write a message"></textarea><button type="submit" class="btn btn-primary">Send SMS</button></form>
+<form id="sendSmsForm"><label for="channelSelect">Channel</label><select id="channelSelect" class="input-select" style="margin-bottom:8px"><option value="sms">💬 SMS / MMS</option><option value="whatsapp">🟢 WhatsApp</option><option value="ig_dm">📸 Instagram DM</option><option value="fb_dm">🔵 Messenger</option><option value="beyond_dm">✨ Beyond DM</option></select><label for="smsBodyInput">Message</label><textarea id="smsBodyInput" rows="3" class="input-text" placeholder="Write a message"></textarea><button type="submit" class="btn btn-primary">Send Message</button></form>
 </div>    </section>
 
     <!-- Right Column: Plans & eSIM (Top), Numbers, Buy/Sell, Repair & Unlock -->
