@@ -295,7 +295,8 @@
       state.esimCatalogue.forEach((p) => {
         const opt = document.createElement('option');
         opt.value = p.plan_code;
-        opt.textContent = `${p.name} (${Number(p.data_gb) > 0 ? `${p.data_gb} GB` : 'Talk & Text'} / ${p.validity_days} Days) — ${p.region}`;
+        const dataLabel = Number(p.data_gb) < 0 ? 'Unlimited Data' : (Number(p.data_gb) > 0 ? `${p.data_gb} GB` : 'Talk & Text');
+        opt.textContent = `${p.name} (${dataLabel} / ${p.validity_days} ${Number(p.validity_days) === 1 ? 'Day' : 'Days'}) — ${p.region}`;
         planSelect.appendChild(opt);
       });
     }
@@ -314,19 +315,23 @@
 
     const dataPlansGrid = document.getElementById('dataPlansGrid');
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
-      dataPlansGrid.innerHTML = state.esimCatalogue.map((p) => `
+      dataPlansGrid.innerHTML = state.esimCatalogue.map((p) => {
+        const dataPill = Number(p.data_gb) < 0 ? 'Unlimited Data' : (Number(p.data_gb) > 0 ? `${escapeHtml(p.data_gb)} GB` : 'Talk &amp; Text');
+        const periodLabel = Number(p.validity_days) === 1 ? '/day' : (Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo');
+        return `
         <article class="device-card">
           <div class="device-head">
             <strong>${escapeHtml(p.name)}</strong>
-            <span class="ext-pill">${Number(p.data_gb) > 0 ? `${escapeHtml(p.data_gb)} GB` : 'Talk &amp; Text'} / ${escapeHtml(p.validity_days)}d</span>
+            <span class="ext-pill">${dataPill} / ${escapeHtml(p.validity_days)}d</span>
           </div>
           <p class="device-meta">${escapeHtml(p.region)} · ${escapeHtml(p.talk_text || 'High-speed 5G/LTE data ready for Beyond Phone VoIP & Text/SMS.')}</p>
           <div class="device-foot">
-            <strong class="device-price">$${Number(p.retail_usd || 0).toFixed(0)} CAD${Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo'}</strong>
+            <strong class="device-price">$${Number(p.retail_usd || 0).toFixed(0)} CAD${periodLabel}</strong>
             <button type="button" class="btn btn-accent btn-sm" data-select-plan="${escapeHtml(p.plan_code)}">Activate Plan</button>
           </div>
         </article>
-      `).join('');
+      `;
+      }).join('');
     }
 
     if (!esimsList) return;
@@ -338,8 +343,11 @@
     esimsList.innerHTML = state.esims.map((e) => {
       const qrSvg = buildDeterministicQrSvg(e.lpa_code || e.iccid);
       const totalGb = Number(e.data_gb || 0);
+      const isUnlimited = totalGb < 0;
       const usedGb = Number(e.data_used_gb || 0);
-      const pct = totalGb > 0 ? Math.min(100, Math.max(2, Math.round((usedGb / totalGb) * 100))) : 5;
+      const pct = isUnlimited ? 100 : (totalGb > 0 ? Math.min(100, Math.max(2, Math.round((usedGb / totalGb) * 100))) : 5);
+      const dataPillLabel = isUnlimited ? 'Unlimited Data' : `${escapeHtml(e.data_gb)} GB`;
+      const dataUsageLabel = isUnlimited ? `${usedGb.toFixed(2)} GB / Unlimited` : `${usedGb.toFixed(2)} GB / ${totalGb.toFixed(1)} GB (${pct}%)`;
       const lpaParts = String(e.lpa_code || '').split('$');
       const smdpAddr = e.smdp_address || lpaParts[1] || 'rsp.megaesim.com';
       const actCode = e.activation_code || lpaParts[2] || '';
@@ -348,13 +356,13 @@
         <div>
           <div class="number-top">
             <span class="number-e164">${escapeHtml(e.plan_name)}</span>
-            <span class="ext-pill">${escapeHtml(e.data_gb)} GB · ${escapeHtml((e.status || 'active').toUpperCase())}</span>
+            <span class="ext-pill">${dataPillLabel} · ${escapeHtml((e.status || 'active').toUpperCase())}</span>
           </div>
-          <div class="esim-usage-bar" title="${usedGb.toFixed(2)} GB used of ${totalGb.toFixed(1)} GB">
+          <div class="esim-usage-bar" title="${dataUsageLabel}">
             <div class="esim-usage-fill" style="width:${pct}%"></div>
           </div>
           <div class="number-meta">
-            <div><strong>Data Usage:</strong> ${usedGb.toFixed(2)} GB / ${totalGb.toFixed(1)} GB (${pct}%) · <strong>Expires:</strong> ${escapeHtml((e.expires_at || '').slice(0, 10) || '30 days')}</div>
+            <div><strong>Data Usage:</strong> ${dataUsageLabel} · <strong>Expires:</strong> ${escapeHtml((e.expires_at || '').slice(0, 10) || '30 days')}</div>
             <div><strong>Region:</strong> ${escapeHtml(e.region)} · <strong>Order ID:</strong> <code>${escapeHtml(e.order_id)}</code></div>
             <div><strong>ICCID:</strong> <code>${escapeHtml(e.iccid)}</code></div>
             <div><strong>SM-DP+ Address:</strong> <code>${escapeHtml(smdpAddr)}</code>${actCode ? ` · <strong>Activation Code:</strong> <code>${escapeHtml(actCode)}</code>` : ''}</div>

@@ -1013,6 +1013,17 @@ function telecom_megaesim_catalogue(): array
             'mode' => 'LIVE VOIP',
         ],
         [
+            'plan_code' => 'mx_ca_us_unlimited_1d',
+            'name' => 'Daily Unlimited Data Pass',
+            'region' => 'Canada & United States (5G/LTE)',
+            'data_gb' => -1.0,
+            'validity_days' => 1,
+            'base_price' => 2.20,
+            'retail_override' => 5.00,
+            'talk_text' => 'Unlimited 24h High-Speed Data + App-to-App Calls & Text',
+            'mode' => 'LIVE eSIM',
+        ],
+        [
             'plan_code' => 'mx_ca_us_3gb_30d',
             'name' => 'North America Talk & Text + 3GB Data',
             'region' => 'Canada & United States (5G/LTE)',
