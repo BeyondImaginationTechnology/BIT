@@ -43,6 +43,15 @@ try {
 }
 
 header('Cache-Control: private, no-store');
+$phoneLines = [];
+try {
+    $lines = $pdo->prepare("SELECT e164_number, is_primary FROM beyond_telecom_numbers
+        WHERE user_id = ? AND status = 'active' ORDER BY is_primary DESC, id ASC");
+    $lines->execute([$uid]);
+    $phoneLines = $lines->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $exception) {
+    // Phone lines may not be available for every installation.
+}
 $missedCalls = null;
 try {
     $missed = $pdo->prepare("SELECT COUNT(*) FROM beyond_telecom_calls
@@ -180,13 +189,20 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .app:is(:hover,:focus-v
     <section class="widget-grid" aria-label="Everyday apps">
         <article class="widget">
             <h2>Beyond Phone</h2>
-            <?php if ($missedCalls !== null): ?>
-                <p><strong><?= $missedCalls ?></strong> missed <?= $missedCalls === 1 ? 'call' : 'calls' ?> in the last 7 days</p>
+            <?php if ($phoneLines): ?>
+                <ul class="sms-preview" aria-label="Your active phone lines">
+                    <?php foreach ($phoneLines as $line): ?>
+                        <li><strong><?= e((string)$line['e164_number']) ?></strong><?= $line['is_primary'] ? ' · Primary' : '' ?></li>
+                    <?php endforeach; ?>
+                </ul>
             <?php else: ?>
-                <p>Missed calls unavailable.</p>
+                <p><a href="/beyond-phone/#numbers-panel">View or set up your lines</a></p>
+            <?php endif; ?>
+            <?php if ($missedCalls > 0): ?>
+                <p><strong><?= $missedCalls ?></strong> missed <?= $missedCalls === 1 ? 'call' : 'calls' ?> in the last 7 days</p>
             <?php endif; ?>
             <a class="btn primary" href="/beyond-phone/#dialer-panel">Open dialer</a>
-            <a class="btn" href="/beyond-phone/#call-history-panel">Call history</a>
+            <a class="btn" href="/beyond-phone/#call-history-panel">Call log</a>
         </article>
         <article class="widget">
             <h2>Recent SMS</h2>
