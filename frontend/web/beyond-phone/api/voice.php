@@ -236,7 +236,7 @@ try {
         $numbers = telecom_user_numbers($pdo, $userId, true);
         $esims = telecom_user_esims($pdo, $userId, $numbers);
         telecom_reply(200, [
-            'message' => 'Standard base rate ($0.02 CAD/min · $0.02 CAD/SMS) accepted for ' . $currentMonth . '.',
+            'message' => 'Standard base rate ($0.01 CAD/min · $0.01 CAD/SMS) accepted for ' . $currentMonth . '.',
             'usage' => telecom_usage_summary($pdo, $userId, $esims),
         ]);
     }

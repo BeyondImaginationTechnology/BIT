@@ -230,7 +230,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         </div>
         <div id="dataPlansGrid" class="device-grid"></div>
         <div class="rates-strip">
-          <span><strong>Standard CA/US Pay-As-You-Go Rates:</strong> $0.02 CAD/min Voice · $0.02 CAD/SMS Text · <strong>$0.00</strong> App-to-App Beyond Calls &amp; DMs</span>
+          <span><strong>Standard CA/US Pay-As-You-Go Rates:</strong> $0.01 CAD/min Voice · $0.01 CAD/SMS Text · <strong>$0.00</strong> App-to-App Beyond Calls &amp; DMs</span>
         </div>
       </section>
 
@@ -527,7 +527,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.5.3"></script>
+  <script src="assets/app.js?v=1.5.4"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>

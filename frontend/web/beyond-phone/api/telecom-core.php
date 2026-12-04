@@ -1334,7 +1334,7 @@ function telecom_usage_summary(PDO $pdo, int $userId, ?array $esims = null): arr
         'period_start' => $periodStart,
         'resets_at' => $resetsAt,
         'is_admin' => $isAdmin,
-        'overage_rate_cad' => 0.02,
+        'overage_rate_cad' => 0.01,
         'base_rate_accepted' => $baseRateAccepted,
         'base_rate_active' => $baseRateAccepted && ($minutesAtLimit || $smsAtLimit),
         'minutes_used' => $minutesUsed,
@@ -1367,7 +1367,7 @@ function telecom_enforce_pstn_quota(PDO $pdo, int $userId, string $kind): void
     if ($kind === 'minutes' && $usage['minutes_throttled']) {
         telecom_reply(429, [
             'error' => sprintf(
-                'You have reached your %s threshold (%d/%d mins). Accept the standard base rate ($0.02 CAD/min) via SMS/Profile or choose a Top-Up Plan to continue PSTN calling (App-to-App remains unlimited).',
+                'You have reached your %s threshold (%d/%d mins). Accept the standard base rate ($0.01 CAD/min) via SMS/Profile or choose a Top-Up Plan to continue PSTN calling (App-to-App remains unlimited).',
                 $usage['plan_name'],
                 $usage['minutes_used'],
                 $usage['minutes_limit']
@@ -1379,7 +1379,7 @@ function telecom_enforce_pstn_quota(PDO $pdo, int $userId, string $kind): void
     if ($kind === 'sms' && $usage['sms_throttled']) {
         telecom_reply(429, [
             'error' => sprintf(
-                'You have reached your %s threshold (%d/%d SMS). Accept the standard base rate ($0.02 CAD/SMS) via SMS/Profile or choose a Top-Up Plan to continue PSTN texting (App-to-App & WhatsApp remain unlimited).',
+                'You have reached your %s threshold (%d/%d SMS). Accept the standard base rate ($0.01 CAD/SMS) via SMS/Profile or choose a Top-Up Plan to continue PSTN texting (App-to-App & WhatsApp remain unlimited).',
                 $usage['plan_name'],
                 $usage['sms_used'],
                 $usage['sms_limit']
