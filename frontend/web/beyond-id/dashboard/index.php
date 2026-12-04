@@ -111,6 +111,14 @@ html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a182
 .id-dashboard a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .id-dashboard .hero { grid-template-columns:minmax(0,1fr); }
 .id-dashboard .welcome { background:linear-gradient(115deg,var(--surface),color-mix(in srgb,var(--accent) 13%,var(--surface))); }
+/* Use each edition's accent on cards while keeping the page background stable. */
+html[data-theme]:not([data-theme="light"]) .id-dashboard :is(.widget,.app) {
+    background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 11%,var(--surface)),var(--surface) 75%);
+    border-color:color-mix(in srgb,var(--accent) 26%,var(--surface));
+}
+html[data-theme]:not([data-theme="light"]) .id-dashboard .app:is(:hover,:focus-visible) {
+    border-color:var(--accent);
+}
 .id-dashboard .welcome h1 { font-size:clamp(34px,5vw,60px); overflow-wrap:anywhere; }
 .id-dashboard .widget-grid { display:grid; grid-template-columns:1fr 1.65fr 1fr; gap:16px; margin:16px 0; }
 .id-dashboard .widget { min-width:0; border-radius:22px; padding:22px; }
