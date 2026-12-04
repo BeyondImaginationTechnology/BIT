@@ -55,7 +55,7 @@
 
   const balance = document.getElementById('dashboard-balance');
   const label = document.getElementById('dashboard-balance-label');
-  const next = document.getElementById('dashboard-balance-next');
+  const walletCard = balance.closest('.widget');
   const bits = Number(balance.dataset.bits);
   let usdCad = 1.37;
   let rateLabel = 'Indicative exchange rate';
@@ -70,12 +70,10 @@
     current = (current + 1) % 3;
     renderBalance();
   }
-  next.hidden = false;
-  next.addEventListener('click', advanceBalance);
   document.addEventListener('beyond:locale-change', renderBalance);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   setInterval(() => {
-    if (!document.hidden && !reducedMotion.matches && !next.closest('.widget').matches(':hover,:focus-within')) {
+    if (!document.hidden && !reducedMotion.matches && !walletCard.matches(':hover,:focus-within')) {
       advanceBalance();
     }
   }, 5000);

@@ -124,6 +124,11 @@ html[data-theme="sentinel"] body.id-dashboard { --surface:#2a1822; --accent:#ffa
     border-color:#e5a435;
 }
 .id-dashboard .actions .btn.admin:hover { background:#ffe4a8; }
+.id-dashboard .actions .btn.market-link { background:#a7ead1; color:#103a2e; border-color:#67c3a2; }
+.id-dashboard .actions .btn.orders-link { background:#b9e5ff; color:#16364a; border-color:#7ab9df; }
+.id-dashboard .actions .btn.academy-link { background:#decaff; color:#3b225a; border-color:#ae91db; }
+.id-dashboard .actions .btn.settings-link { background:#fff; color:#172334; border-color:#dfe1ea; }
+.id-dashboard .actions :is(.market-link,.orders-link,.academy-link):hover { filter:brightness(1.08); }
 .id-dashboard a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .id-dashboard .hero { grid-template-columns:minmax(0,1fr); }
 .id-dashboard .welcome { background:linear-gradient(115deg,var(--surface),color-mix(in srgb,var(--accent) 13%,var(--surface))); }
@@ -158,10 +163,9 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
 <style>
 .id-dashboard .today-strip { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid var(--edge); }
 .id-dashboard .today-strip :is(time,span,small) { display:block;color:var(--quiet); }
-.id-dashboard #dashboard-balance-next[hidden] { display:none; }
 @media(max-width:520px) { .id-dashboard .today-strip { grid-template-columns:1fr;gap:10px; } }
 </style>
-<script defer src="/assets/js/beyond-id-dashboard.js?v=3"></script>
+<script defer src="/assets/js/beyond-id-dashboard.js?v=4"></script>
 </head>
 <body class="id-dashboard" data-os-editions>
 <main class="shell">
@@ -170,10 +174,10 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
         <div class="actions">
             <?php if (in_array(strtolower((string)($user['role'] ?? '')), ['admin','super_admin'], true)): ?><a class="btn admin" href="../admin/index.php">Admin</a><?php endif; ?>
             <?php if ($publicUrl): ?><a class="btn" href="<?= e($publicUrl) ?>">Public profile</a><?php endif; ?>
-            <a class="btn" href="/beyond-market/">Market</a>
-            <a class="btn" href="/beyond-sell/orders.php">My orders</a>
-            <a class="btn" href="/academy/dashboard.php">Academy</a>
-            <a class="btn" href="settings.php">Settings</a>
+            <a class="btn market-link" href="/beyond-market/">Market</a>
+            <a class="btn orders-link" href="/beyond-sell/orders.php">My orders</a>
+            <a class="btn academy-link" href="/academy/dashboard.php">Academy</a>
+            <a class="btn settings-link" href="settings.php">Settings</a>
 
         </div>
     </header>
@@ -236,7 +240,6 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
             <h2>Beyond Wallet</h2>
             <strong class="wallet-value" id="dashboard-balance" data-bits="<?= e((string)$balance) ?>"><?= number_format($balance, 2) ?> BIT$</strong>
             <p id="dashboard-balance-label">Available rewards</p>
-            <button class="btn" id="dashboard-balance-next" type="button" hidden>Next currency</button>
             <a class="btn" href="wallet.php">Open wallet</a>
         </article>
     </section>
