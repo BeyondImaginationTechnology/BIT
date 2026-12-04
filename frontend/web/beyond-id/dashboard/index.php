@@ -73,6 +73,15 @@ try {
     // A dashboard can still load if Messages has not been set up.
 }
 
+$orderCount = null;
+try {
+    $orders = $pdo->prepare('SELECT COUNT(*) FROM orders WHERE buyer_id = ?');
+    $orders->execute([$uid]);
+    $orderCount = (int)$orders->fetchColumn();
+} catch (Throwable $exception) {
+    // Keep the order history shortcut available when the count cannot load.
+}
+
 $academyBadges = [];
 try {
     $certInclude = dirname(__DIR__, 4) . '/lib/core/includes/academy-certificates.php';
@@ -146,7 +155,7 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
     box-shadow:0 18px 55px #0003;
 }
 .id-dashboard .welcome h1 { font-size:clamp(34px,5vw,60px); overflow-wrap:anywhere; }
-.id-dashboard .widget-grid { display:grid; grid-template-columns:1fr 1.65fr 1fr; gap:16px; margin:16px 0; }
+.id-dashboard .widget-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) repeat(2,minmax(0,1fr)); gap:16px; margin:16px 0; }
 .id-dashboard .widget { min-width:0; border-radius:22px; padding:22px; }
 .id-dashboard .widget h2 { margin:0 0 8px; font-size:21px; }
 .id-dashboard .widget p { margin:0 0 16px; }
@@ -155,7 +164,8 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
 .id-dashboard .sms-preview small { display:block; color:var(--quiet); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .id-dashboard .widget .wallet-value { display:block; font-size:32px; margin-bottom:10px; }
 .id-dashboard .section-head { margin-bottom:12px; }
-@media(max-width:760px) {
+@media(max-width:1100px) { .id-dashboard .widget-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) {
     .id-dashboard .widget-grid { grid-template-columns:1fr; }
     .id-dashboard .quick { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
@@ -176,7 +186,7 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
             <?php if ($publicUrl): ?><a class="btn" href="<?= e($publicUrl) ?>">Public profile</a><?php endif; ?>
             <a class="btn market-link" href="/beyond-market/">Market</a>
             <a class="btn orders-link" href="/beyond-sell/orders.php">My orders</a>
-            <a class="btn academy-link" href="/academy/dashboard.php">Academy</a>
+            <a class="btn academy-link" href="/academy/dashboard.php#pathways">Certificates</a>
             <a class="btn settings-link" href="settings.php">Settings</a>
 
         </div>
@@ -242,6 +252,17 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
             <p id="dashboard-balance-label">Available rewards</p>
             <a class="btn" href="wallet.php">Open wallet</a>
         </article>
+        <article class="widget">
+            <h2>Beyond Orders</h2>
+            <?php if ($orderCount === 0): ?>
+                <p>No Beyond Market orders yet.</p>
+            <?php elseif ($orderCount !== null): ?>
+                <p><?= $orderCount ?> <?= $orderCount === 1 ? 'order' : 'orders' ?> in your history</p>
+            <?php else: ?>
+                <p>View purchases, shipment status, and downloads.</p>
+            <?php endif; ?>
+            <a class="btn orders-link" href="/beyond-sell/orders.php">View orders</a>
+        </article>
     </section>
 
     <section class="section">
@@ -256,7 +277,7 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
     </section>
 
     <section class="section">
-        <div class="section-head"><div><span class="muted">LEARNING & CREDENTIALS</span><h2>Beyond Academy</h2></div><a class="btn primary" href="/academy/dashboard.php">Learner dashboard</a></div>
+        <div class="section-head"><div><span class="muted">LEARNING & CREDENTIALS</span><h2>Certificates and badges</h2></div><a class="btn primary" href="/academy/dashboard.php#pathways">View certificates and badges</a></div>
         <div class="grid">
             <?php if ($academyBadges): foreach ($academyBadges as $badge): ?>
                 <a class="app" href="/academy/certificate.php?id=<?= urlencode((string)$badge['credential_id']) ?>"><span class="mark">AC</span><strong><?= e((string)$badge['title']) ?></strong><small>Beyond-issued - Verify credential</small></a>
