@@ -322,7 +322,7 @@
           </div>
           <p class="device-meta">${escapeHtml(p.region)} · ${escapeHtml(p.talk_text || 'High-speed 5G/LTE data ready for Beyond Phone VoIP & Text/SMS.')}</p>
           <div class="device-foot">
-            <strong class="device-price">$${Number(p.retail_usd || 0).toFixed(0)} CAD/mo</strong>
+            <strong class="device-price">$${Number(p.retail_usd || 0).toFixed(0)} CAD${Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo'}</strong>
             <button type="button" class="btn btn-accent btn-sm" data-select-plan="${escapeHtml(p.plan_code)}">Activate Plan</button>
           </div>
         </article>

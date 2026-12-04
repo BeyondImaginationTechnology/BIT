@@ -986,13 +986,24 @@ function telecom_megaesim_catalogue(): array
 {
     $plans = [
         [
+            'plan_code' => 'mx_ca_1gb_7d',
+            'name' => 'Canada Starter 1GB + Talk & Text',
+            'region' => 'Canada Nationwide (5G/LTE)',
+            'data_gb' => 1.0,
+            'validity_days' => 7,
+            'base_price' => 2.06,
+            'retail_override' => 5.00,
+            'talk_text' => '25 Mins & 15 SMS + Unlimited App-to-App',
+            'mode' => 'LIVE eSIM',
+        ],
+        [
             'plan_code' => 'mx_ca_us_3gb_30d',
             'name' => 'North America Talk & Text + 3GB Data',
             'region' => 'Canada & United States (5G/LTE)',
             'data_gb' => 3.0,
             'validity_days' => 30,
             'base_price' => 5.22,
-            'talk_text' => 'Unlimited North America Talk & Text',
+            'talk_text' => '50 Mins & 25 SMS + Unlimited App-to-App',
             'mode' => 'LIVE eSIM',
         ],
         [
@@ -1002,7 +1013,7 @@ function telecom_megaesim_catalogue(): array
             'data_gb' => 5.0,
             'validity_days' => 30,
             'base_price' => 7.98,
-            'talk_text' => 'Unlimited Canada-Wide Talk & Text',
+            'talk_text' => '75 Mins & 40 SMS + Unlimited App-to-App',
             'mode' => 'LIVE eSIM',
         ],
         [
@@ -1012,7 +1023,7 @@ function telecom_megaesim_catalogue(): array
             'data_gb' => 10.0,
             'validity_days' => 30,
             'base_price' => 16.10,
-            'talk_text' => 'Unlimited Canada-Wide Talk & Text',
+            'talk_text' => '150 Mins & 75 SMS + Unlimited App-to-App',
             'mode' => 'LIVE eSIM',
         ],
         [
@@ -1022,14 +1033,15 @@ function telecom_megaesim_catalogue(): array
             'data_gb' => 50.0,
             'validity_days' => 30,
             'base_price' => 92.29,
-            'talk_text' => 'Unlimited Canada-Wide Talk & Text',
+            'talk_text' => 'Unlimited CA/US Talk & Text',
             'mode' => 'LIVE eSIM',
         ],
     ];
     $usdToCad = 1.4266;
     foreach ($plans as &$p) {
         $cadBase = $p['base_price'] * $usdToCad;
-        $markedUp = (float)ceil($cadBase * 1.30);
+        $markedUp = isset($p['retail_override']) ? (float)$p['retail_override'] : (float)ceil($cadBase * 1.30);
+        unset($p['retail_override']);
         $p['price_usd'] = $markedUp;
         $p['retail_usd'] = $markedUp;
         $p['currency'] = 'CAD';
