@@ -148,6 +148,7 @@ try {
             'numbers' => $numbers,
             'esim_catalogue' => telecom_megaesim_catalogue(),
             'esims' => $esims,
+            'usage' => telecom_usage_summary($pdo, $userId, $esims),
             'active_calls' => $activeCalls,
             'call_history' => $isAdmin ? $callHistory : [],
             'gateway_sessions' => $isAdmin ? $sessions : [],
@@ -304,6 +305,7 @@ try {
         }
 
         // Outbound calls use the Telnyx WebRTC client for a two-way media path.
+        telecom_enforce_pstn_quota($pdo, $userId, 'minutes');
         $toE164 = telecom_normalize_e164($rawTarget);
         if ($toE164 === '') {
             telecom_reply(400, ['error' => 'Invalid phone number or extension format.']);

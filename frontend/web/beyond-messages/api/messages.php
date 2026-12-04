@@ -313,6 +313,7 @@ try {
         }
 
         // External recipient routed through Single Shared Gateway Number
+        telecom_enforce_pstn_quota($pdo, $userId, 'sms');
         $toE164 = telecom_normalize_e164($rawTo);
         if ($toE164 === '') {
             telecom_reply(400, ['error' => 'Invalid recipient phone number or 4-digit extension.']);

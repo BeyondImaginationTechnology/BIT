@@ -22,6 +22,7 @@
     areaCodes: [],
     esimCatalogue: [],
     esims: [],
+    usage: null,
     activeCalls: [],
     callHistory: [],
     gatewaySessions: [],
@@ -284,6 +285,63 @@
         select.appendChild(opt);
       });
     });
+  }
+
+  function renderUsageMeters() {
+    const host = document.getElementById('profileUsageMeters');
+    if (!host) return;
+    const u = state.usage;
+    if (!u) {
+      host.innerHTML = '';
+      return;
+    }
+
+    const meterClass = (pct, throttled) => {
+      if (throttled || pct >= 100) return 'is-throttled';
+      if (pct >= 80) return 'is-warning';
+      return '';
+    };
+
+    const dataLimitText = Number(u.data_limit_gb) < 0
+      ? 'Unlimited'
+      : `${Number(u.data_limit_gb || 0).toFixed(1)} GB`;
+    const statusText = (u.minutes_throttled || u.sms_throttled)
+      ? 'PSTN THROTTLED · APP-TO-APP UNLIMITED'
+      : (u.is_admin ? 'ADMIN · UNTHROTTLED' : 'ACTIVE');
+
+    host.innerHTML = `
+      <div class="usage-meters-head">
+        <div>
+          <strong>Monthly Usage &amp; Fair-Use Meters</strong>
+          <small>${escapeHtml(u.plan_name || 'Starter Plan')} · Resets ${escapeHtml(u.resets_at || 'next month')}</small>
+        </div>
+        <span class="ext-pill ${u.minutes_throttled || u.sms_throttled ? 'is-throttled' : ''}">${statusText}</span>
+      </div>
+      <div class="usage-meters-grid">
+        <div class="usage-meter-item">
+          <div class="usage-meter-label">
+            <span>PSTN Voice Minutes</span>
+            <strong>${Number(u.minutes_used || 0).toLocaleString()} / ${Number(u.minutes_limit || 0).toLocaleString()} mins</strong>
+          </div>
+          <div class="esim-usage-bar"><div class="esim-usage-fill ${meterClass(u.minutes_pct, u.minutes_throttled)}" style="width:${Math.max(2, Number(u.minutes_pct || 0))}%"></div></div>
+        </div>
+        <div class="usage-meter-item">
+          <div class="usage-meter-label">
+            <span>PSTN SMS</span>
+            <strong>${Number(u.sms_used || 0).toLocaleString()} / ${Number(u.sms_limit || 0).toLocaleString()} SMS</strong>
+          </div>
+          <div class="esim-usage-bar"><div class="esim-usage-fill ${meterClass(u.sms_pct, u.sms_throttled)}" style="width:${Math.max(2, Number(u.sms_pct || 0))}%"></div></div>
+        </div>
+        <div class="usage-meter-item">
+          <div class="usage-meter-label">
+            <span>5G / LTE Data</span>
+            <strong>${Number(u.data_used_gb || 0).toFixed(2)} GB / ${dataLimitText}</strong>
+          </div>
+          <div class="esim-usage-bar"><div class="esim-usage-fill" style="width:${Math.max(2, Number(u.data_pct || 0))}%"></div></div>
+        </div>
+      </div>
+      <p class="usage-meters-note">App-to-App Beyond Phone calls &amp; Beyond DM / WhatsApp / IG / FB messages are always unlimited ($0 PSTN usage).</p>
+    `;
   }
 
   function renderEsims() {
@@ -702,6 +760,7 @@
       state.numbers = data.numbers || [];
       state.esimCatalogue = data.esim_catalogue || [];
       state.esims = data.esims || [];
+      state.usage = data.usage || null;
       state.activeCalls = data.active_calls || [];
       state.callHistory = data.call_history || [];
       state.gatewaySessions = data.gateway_sessions || [];
@@ -709,6 +768,7 @@
 
       renderAreaCodes();
       renderNumbers();
+      renderUsageMeters();
       renderEsims();
       renderGatewaySessions();
       renderCallHistory();

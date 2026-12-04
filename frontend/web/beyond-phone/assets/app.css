@@ -1137,6 +1137,60 @@ body {
   border-radius: 999px;
 }
 
+.esim-usage-fill.is-warning {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.esim-usage-fill.is-throttled {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+
+.usage-meters-card {
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.usage-meters-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.usage-meters-head strong {
+  display: block;
+  font-size: 0.96rem;
+}
+
+.usage-meters-head small {
+  color: var(--muted, #94a3b8);
+  font-size: 0.8rem;
+}
+
+.usage-meters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.usage-meter-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.usage-meters-note {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted, #94a3b8);
+}
+
 /* Pop-up Provisioning & Porting Wizard */
 .wizard-backdrop {
   position: fixed;

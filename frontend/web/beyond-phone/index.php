@@ -218,6 +218,8 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
           </div>
         </form>
 
+        <div id="profileUsageMeters" class="usage-meters-card" aria-live="polite"></div>
+
         <div class="sub-header">
           <h3>Your eSIM Profiles</h3>
           <small>Live eSIM ICCID, SM-DP+ server, activation LPA, and data usage profiles.</small>

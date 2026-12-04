@@ -1007,6 +1007,8 @@ function telecom_megaesim_catalogue(): array
             'region' => 'Canada & United States (Wi-Fi / Existing Data)',
             'data_gb' => 0.0,
             'validity_days' => 30,
+            'minutes_limit' => 75,
+            'sms_limit' => 50,
             'base_price' => 0.00,
             'retail_override' => 5.00,
             'talk_text' => 'Includes Dedicated # · 75 Mins & 50 SMS + Unlimited App-to-App',
@@ -1018,9 +1020,11 @@ function telecom_megaesim_catalogue(): array
             'region' => 'Canada & United States (5G/LTE)',
             'data_gb' => -1.0,
             'validity_days' => 1,
+            'minutes_limit' => 0,
+            'sms_limit' => 0,
             'base_price' => 2.20,
             'retail_override' => 5.00,
-            'talk_text' => 'Unlimited 24h High-Speed Data + App-to-App Calls & Text',
+            'talk_text' => 'Unlimited 24h High-Speed Data + Unlimited App-to-App Calls & Text',
             'mode' => 'LIVE eSIM',
         ],
         [
@@ -1029,6 +1033,8 @@ function telecom_megaesim_catalogue(): array
             'region' => 'Canada & United States (5G/LTE)',
             'data_gb' => 3.0,
             'validity_days' => 30,
+            'minutes_limit' => 75,
+            'sms_limit' => 40,
             'base_price' => 5.22,
             'retail_override' => 15.00,
             'talk_text' => 'Includes Dedicated # · 75 Mins & 40 SMS + Unlimited App-to-App',
@@ -1036,13 +1042,15 @@ function telecom_megaesim_catalogue(): array
         ],
         [
             'plan_code' => 'mx_ca_3gb_unlimited_30d',
-            'name' => 'Canada Unlimited Talk & Text + 3GB Data',
+            'name' => 'Canada Unlimited* Talk & Text + 3GB Data',
             'region' => 'Canada & United States (5G/LTE)',
             'data_gb' => 3.0,
             'validity_days' => 30,
+            'minutes_limit' => 1000,
+            'sms_limit' => 500,
             'base_price' => 5.22,
             'retail_override' => 25.00,
-            'talk_text' => 'Includes Dedicated # · Unlimited CA/US Talk & Text',
+            'talk_text' => 'Includes Dedicated # · 1,000 Mins & 500 SMS + Unlimited App-to-App',
             'mode' => 'LIVE eSIM',
         ],
         [
@@ -1051,6 +1059,8 @@ function telecom_megaesim_catalogue(): array
             'region' => 'Canada Nationwide (5G/LTE)',
             'data_gb' => 10.0,
             'validity_days' => 30,
+            'minutes_limit' => 150,
+            'sms_limit' => 75,
             'base_price' => 16.10,
             'retail_override' => 35.00,
             'talk_text' => 'Includes Dedicated # · 150 Mins & 75 SMS + Unlimited App-to-App',
@@ -1062,9 +1072,11 @@ function telecom_megaesim_catalogue(): array
             'region' => 'Canada Nationwide (5G/LTE)',
             'data_gb' => 50.0,
             'validity_days' => 30,
+            'minutes_limit' => 3000,
+            'sms_limit' => 1500,
             'base_price' => 92.29,
             'retail_override' => 175.00,
-            'talk_text' => 'Includes Dedicated # · Unlimited CA/US Talk & Text',
+            'talk_text' => 'Includes Dedicated # · 3,000 Mins & 1,500 SMS + Unlimited App-to-App',
             'mode' => 'LIVE eSIM',
         ],
     ];
@@ -1244,4 +1256,120 @@ function telecom_user_esims(PDO $pdo, int $userId, array $userNumbers = []): arr
         ];
     }
     return $list;
+}
+
+/**
+ * Compute current billing-month PSTN voice, PSTN SMS, and eSIM data usage
+ * plus break-even fair-use throttle status for the user's active plan.
+ */
+function telecom_usage_summary(PDO $pdo, int $userId, ?array $esims = null): array
+{
+    if ($esims === null) {
+        $esims = telecom_user_esims($pdo, $userId);
+    }
+
+    $catalogue = [];
+    foreach (telecom_megaesim_catalogue() as $plan) {
+        $catalogue[$plan['plan_code']] = $plan;
+    }
+
+    $activePlan = $catalogue['beyond_talk_text_30d'];
+    $dataUsedGb = 0.0;
+    $dataLimitGb = 0.0;
+    $bestRank = -1;
+
+    foreach ($esims as $esim) {
+        if (($esim['status'] ?? '') !== 'active') {
+            continue;
+        }
+        $code = (string)($esim['plan_code'] ?? '');
+        $planMeta = $catalogue[$code] ?? null;
+        $rank = $planMeta ? ((int)($planMeta['minutes_limit'] ?? 0) + (int)($planMeta['sms_limit'] ?? 0)) : 0;
+        if ($planMeta && $rank >= $bestRank) {
+            $bestRank = $rank;
+            $activePlan = $planMeta;
+        }
+        $gb = (float)($esim['data_gb'] ?? 0);
+        if ($gb < 0) {
+            $dataLimitGb = -1.0;
+        } elseif ($dataLimitGb >= 0) {
+            $dataLimitGb += $gb;
+        }
+        $dataUsedGb += (float)($esim['data_used_gb'] ?? 0);
+    }
+
+    $periodStart = gmdate('Y-m-01 00:00:00');
+    $resetsAt = gmdate('Y-m-01', strtotime('first day of next month UTC'));
+
+    $callStmt = $pdo->prepare("SELECT COALESCE(SUM(duration_seconds), 0) FROM beyond_telecom_calls WHERE (caller_user_id = ? OR callee_user_id = ?) AND routing_mode != 'internal_network' AND started_at >= ?");
+    $callStmt->execute([$userId, $userId, $periodStart]);
+    $totalSec = (int)$callStmt->fetchColumn();
+    $minutesUsed = $totalSec > 0 ? (int)ceil($totalSec / 60) : 0;
+
+    $smsStmt = $pdo->prepare("SELECT COUNT(*) FROM beyond_telecom_messages WHERE (sender_user_id = ? OR recipient_user_id = ?) AND channel = 'sms' AND routing_mode != 'internal_network' AND created_at >= ?");
+    $smsStmt->execute([$userId, $userId, $periodStart]);
+    $smsUsed = (int)$smsStmt->fetchColumn();
+
+    $minutesLimit = (int)($activePlan['minutes_limit'] ?? 75);
+    $smsLimit = (int)($activePlan['sms_limit'] ?? 50);
+    $isAdmin = telecom_is_admin();
+
+    $minutesPct = $minutesLimit > 0 ? min(100, (int)round(($minutesUsed / $minutesLimit) * 100)) : ($minutesUsed > 0 ? 100 : 0);
+    $smsPct = $smsLimit > 0 ? min(100, (int)round(($smsUsed / $smsLimit) * 100)) : ($smsUsed > 0 ? 100 : 0);
+    $dataPct = $dataLimitGb < 0 ? 100 : ($dataLimitGb > 0 ? min(100, (int)round(($dataUsedGb / $dataLimitGb) * 100)) : 0);
+
+    return [
+        'plan_code' => (string)$activePlan['plan_code'],
+        'plan_name' => (string)$activePlan['name'],
+        'period_start' => $periodStart,
+        'resets_at' => $resetsAt,
+        'is_admin' => $isAdmin,
+        'minutes_used' => $minutesUsed,
+        'minutes_limit' => $minutesLimit,
+        'minutes_pct' => $minutesPct,
+        'minutes_throttled' => !$isAdmin && $minutesUsed >= $minutesLimit,
+        'sms_used' => $smsUsed,
+        'sms_limit' => $smsLimit,
+        'sms_pct' => $smsPct,
+        'sms_throttled' => !$isAdmin && $smsUsed >= $smsLimit,
+        'data_used_gb' => round($dataUsedGb, 2),
+        'data_limit_gb' => round($dataLimitGb, 2),
+        'data_pct' => $dataPct,
+    ];
+}
+
+/**
+ * Throttle outbound PSTN voice or SMS once the user's break-even monthly quota is reached.
+ * App-to-App Beyond Phone calls and Beyond DM / WhatsApp / IG / FB messages are never throttled.
+ */
+function telecom_enforce_pstn_quota(PDO $pdo, int $userId, string $kind): void
+{
+    $usage = telecom_usage_summary($pdo, $userId);
+    if ($usage['is_admin']) {
+        return;
+    }
+    if ($kind === 'minutes' && $usage['minutes_throttled']) {
+        telecom_reply(429, [
+            'error' => sprintf(
+                'Monthly PSTN voice cap reached (%d/%d mins on %s). App-to-App Beyond Phone calls remain unlimited — upgrade your plan or wait until %s.',
+                $usage['minutes_used'],
+                $usage['minutes_limit'],
+                $usage['plan_name'],
+                $usage['resets_at']
+            ),
+            'usage' => $usage,
+        ]);
+    }
+    if ($kind === 'sms' && $usage['sms_throttled']) {
+        telecom_reply(429, [
+            'error' => sprintf(
+                'Monthly PSTN SMS cap reached (%d/%d SMS on %s). App-to-App Beyond DM & WhatsApp remain unlimited — upgrade your plan or wait until %s.',
+                $usage['sms_used'],
+                $usage['sms_limit'],
+                $usage['plan_name'],
+                $usage['resets_at']
+            ),
+            'usage' => $usage,
+        ]);
+    }
 }
