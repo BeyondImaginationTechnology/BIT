@@ -374,13 +374,11 @@
     const dataPlansGrid = document.getElementById('dataPlansGrid');
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
       dataPlansGrid.innerHTML = state.esimCatalogue.map((p) => {
-        const dataPill = Number(p.data_gb) < 0 ? 'Unlimited Data' : (Number(p.data_gb) > 0 ? `${escapeHtml(p.data_gb)} GB` : 'Talk &amp; Text');
         const periodLabel = Number(p.validity_days) === 1 ? '/day' : (Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo');
         return `
         <article class="device-card">
           <div class="device-head">
             <strong>${escapeHtml(p.name)}</strong>
-            <span class="ext-pill">${dataPill} / ${escapeHtml(p.validity_days)}d</span>
           </div>
           <p class="device-meta">${escapeHtml(p.region)} · ${escapeHtml(p.talk_text || 'High-speed 5G/LTE data ready for Beyond Phone VoIP & Text/SMS.')}</p>
           <div class="device-foot">
