@@ -134,6 +134,9 @@ function beyond_app_icon(string $appName): string {
         'beyond-imagination-technology' => 'beyond-os',
     ];
     $slug = $aliases[$key] ?? $key;
+    if ($slug === 'beyond-id') {
+        return beyond_url('assets/icons/beyond-id-mark.svg');
+    }
     if ($slug === 'beyond-os' || $slug === 'beyond-imagination' || $slug === '') {
         return beyond_url('assets/images/bos-logo-mark.svg?v=20261028-anim');
     }
