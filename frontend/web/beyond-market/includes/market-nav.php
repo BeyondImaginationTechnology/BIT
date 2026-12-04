@@ -12,51 +12,48 @@ if (!function_exists('render_beyond_market_nav')) {
                 'label' => 'Certified Phones',
                 'url' => beyond_url('beyond-market/phones/'),
                 'icon' => '📱',
-                'badge' => 'Amazon Dropship',
+
             ],
             'sell' => [
                 'label' => 'Sell / Trade-In',
                 'url' => beyond_url('beyond-market/sell/'),
                 'icon' => '♻️',
-                'badge' => 'Instant Cash / 1.2x BITS',
+
             ],
             'numbers' => [
                 'label' => 'Virtual Numbers',
                 'url' => beyond_url('beyond-market/numbers/'),
                 'icon' => '📞',
-                'badge' => '$1.00/mo',
+
             ],
             'esim' => [
                 'label' => 'MegaeSIM Roaming',
                 'url' => beyond_url('beyond-market/esim/'),
                 'icon' => '🌐',
-                'badge' => '5G Travel',
+
             ],
             'merch' => [
-                'label' => 'Atom Apparel',
+                'label' => 'BIT Apparel',
                 'url' => beyond_url('beyond-market/'),
                 'icon' => '👕',
-                'badge' => 'Hoodies & 4K',
+
             ],
         ];
         ?>
         <nav class="beyond-market-subnav" aria-label="Beyond Market Categories">
           <div class="beyond-market-subnav-inner">
             <div class="beyond-market-brand-badge">
-              <span class="pulse-emerald"></span>
+
               <strong>Beyond Mobile</strong>
-              <small>Certified Hardware &amp; Telecom</small>
+              <small>Phones, mobile service &amp; apparel</small>
             </div>
             <div class="beyond-market-links">
-              <?php foreach ($navItems as $key => $item): 
+              <?php foreach ($navItems as $key => $item):
                 $isActive = ($key === $activeSection);
               ?>
-                <a class="bms-nav-link <?= $isActive ? 'active' : '' ?>" href="<?= e($item['url']) ?>">
-                  <span class="bms-icon"><?= $item['icon'] ?></span>
+                <a class="bms-nav-link <?= $isActive ? 'active' : '' ?>" href="<?= e($item['url']) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>>
+                  <span class="bms-icon" aria-hidden="true"><?= $item['icon'] ?></span>
                   <span class="bms-label"><?= e($item['label']) ?></span>
-                  <?php if (!empty($item['badge'])): ?>
-                    <span class="bms-pill"><?= e($item['badge']) ?></span>
-                  <?php endif; ?>
                 </a>
               <?php endforeach; ?>
             </div>
@@ -64,105 +61,34 @@ if (!function_exists('render_beyond_market_nav')) {
         </nav>
         <style>
           .beyond-market-subnav {
-            position: sticky;
-            top: 0;
-            z-index: 90;
-            background: rgba(8, 12, 17, 0.88);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 8px 16px;
-            margin-bottom: 24px;
+            --bar:#111a29; --tile:#1b2638; --ink:#edf4ff;
+            --muted:#bac9de; --edge:#354863; --active:#a6e9f7; --active-ink:#102936;
+            padding:14px 16px;
+            margin:0 0 24px;
+            border:1px solid var(--edge);
+            border-radius:18px;
+            background:var(--bar);
+            color:var(--ink);
           }
-          .beyond-market-subnav-inner {
-            max-width: 1280px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
+          html[data-theme="light"] .beyond-market-subnav {
+            --bar:#f8fbff; --tile:#edf3fa; --ink:#203047;
+            --muted:#526581; --edge:#c6d4e5; --active:#ccebf7; --active-ink:#123449;
           }
-          .beyond-market-brand-badge {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #fff;
-            font-size: 0.92rem;
+          .beyond-market-brand-badge { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin-bottom:10px; }
+          .beyond-market-brand-badge small { color:var(--muted); }
+          .beyond-market-links { display:flex; flex-wrap:wrap; gap:8px; }
+          .beyond-market-subnav .bms-nav-link {
+            display:inline-flex; align-items:center; gap:8px; min-height:42px;
+            padding:7px 12px; border:1px solid var(--edge); border-radius:10px;
+            background:var(--tile); color:var(--ink); text-decoration:none;
+            font-size:.875rem; font-weight:650;
           }
-          .beyond-market-brand-badge small {
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 0.76rem;
-            margin-left: 4px;
-            padding-left: 8px;
-            border-left: 1px solid rgba(255, 255, 255, 0.15);
-          }
-          .pulse-emerald {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #10b981;
-            box-shadow: 0 0 10px #10b981;
-            animation: pulseGlow 2s infinite;
-          }
-          @keyframes pulseGlow {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.6; transform: scale(1.15); }
-          }
-          .beyond-market-links {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            overflow-x: auto;
-            scrollbar-width: none;
-            padding: 4px 0;
-          }
-          .beyond-market-links::-webkit-scrollbar { display: none; }
-          .bms-nav-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 7px 14px;
-            border-radius: 10px;
-            font-size: 0.86rem;
-            font-weight: 500;
-            color: rgba(240, 245, 255, 0.75);
-            text-decoration: none;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: all 0.2s ease;
-            white-space: nowrap;
-          }
-          .bms-nav-link:hover {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.2);
-            transform: translateY(-1px);
-          }
-          .bms-nav-link.active {
-            color: #0c1017;
-            background: linear-gradient(135deg, #38bdf8, #818cf8);
-            border-color: #38bdf8;
-            font-weight: 700;
-            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
-          }
-          .bms-pill {
-            display: inline-block;
-            padding: 2px 6px;
-            border-radius: 6px;
-            font-size: 0.68rem;
-            font-weight: 600;
-            background: rgba(255, 255, 255, 0.15);
-            color: inherit;
-          }
-          .bms-nav-link.active .bms-pill {
-            background: rgba(0, 0, 0, 0.2);
-            color: #0c1017;
-          }
-          @media (max-width: 768px) {
-            .beyond-market-brand-badge small { display: none; }
-            .beyond-market-links { width: 100%; justify-content: flex-start; }
+          .beyond-market-subnav .bms-nav-link:hover { border-color:var(--active); }
+          .beyond-market-subnav .bms-nav-link:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+          .beyond-market-subnav .bms-nav-link[aria-current="page"] { background:var(--active); color:var(--active-ink); border-color:var(--active); }
+          @media(max-width:520px) {
+            .beyond-market-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .beyond-market-subnav .bms-nav-link { padding-inline:9px; }
           }
         </style>
         <?php
