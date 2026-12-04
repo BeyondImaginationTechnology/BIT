@@ -2321,24 +2321,9 @@ html[data-theme="light"] .home-page .orbit-copy { background:transparent; }
 .edition-selection { pointer-events:auto; text-align:center; font-size:13px; display:flex; flex-direction:column; align-items:center; gap:4px; }
 @media(min-width:1251px) { .home-page .edition-arrows { position:static; grid-column:2; order:4; justify-content:center; } .edition-arrows > button { position:absolute; top:50%; } .edition-arrows > button:first-child { left:-42px; } .edition-arrows > button:last-child { right:-42px; } }
 .edition-arrows { position: absolute; inset: 50% -42px auto; display: flex; justify-content: space-between; pointer-events: none; z-index: 3; }
-.edition-arrows button {
-  pointer-events: auto;
-  cursor: pointer;
-  width: 44px;
-  height: 48px;
-  padding: 0;
-  border: 1px solid #ffffffa6;
-  border-radius: 12px;
-  background: #101725ed;
-  color: #fff;
-  box-shadow: 0 2px 8px #0006;
-  font: 600 32px/1 system-ui;
-}
-.edition-arrows button:is(:hover,:focus-visible) { background: #293850; }
-.edition-arrows button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 7px #101725; }
-@media (forced-colors: active) {
-  .edition-arrows button:focus-visible { outline-color: Highlight; }
-}
+.edition-arrows button { pointer-events: auto; cursor: pointer; width: 44px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: inherit; font: 32px/1 system-ui; opacity: .68; }
+.edition-arrows button:is(:hover,:focus-visible) { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+.edition-arrows button:focus-visible { outline: 2px solid currentColor; }
 @media (max-width: 1250px) {
   .home-page .edition-arrows { position: static; order: 4; grid-column: 1 / -1; justify-content: center; gap: 12px; }
 }
