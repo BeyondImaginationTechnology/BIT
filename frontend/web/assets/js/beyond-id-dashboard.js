@@ -3,12 +3,18 @@
   const time = document.getElementById('dashboard-time');
   const weather = document.getElementById('dashboard-weather');
   const language = () => document.documentElement.lang || 'en';
+  let timeZone = time.dataset.timeZone || undefined;
+  try {
+    new Intl.DateTimeFormat(undefined, { timeZone });
+  } catch {
+    timeZone = undefined;
+  }
   function updateClock() {
     const now = new Date();
     date.dateTime = now.toISOString();
     time.dateTime = date.dateTime;
-    date.textContent = now.toLocaleDateString(language(), { dateStyle: 'full' });
-    time.textContent = now.toLocaleTimeString(language(), { timeStyle: 'short' });
+    date.textContent = now.toLocaleDateString(language(), { dateStyle: 'full', timeZone });
+    time.textContent = now.toLocaleTimeString(language(), { timeStyle: 'short', timeZone });
   }
   updateClock();
   setInterval(updateClock, 1000);

@@ -5,11 +5,11 @@ require __DIR__ . '/../includes/db.php';
 
 $uid = (int)$_SESSION['user_id'];
 try {
-    $stmt = $pdo->prepare('SELECT u.first_name,u.last_name,u.email,u.role,u.email_verified,p.display_name,p.interests,p.goals,p.profile_completed_at,p.username,p.public_profile_enabled,p.creator_verified_at,p.seller_verified_at FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT u.first_name,u.last_name,u.email,u.role,u.email_verified,u.timezone,p.display_name,p.interests,p.goals,p.profile_completed_at,p.username,p.public_profile_enabled,p.creator_verified_at,p.seller_verified_at FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=? LIMIT 1');
     $stmt->execute([$uid]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 } catch (Throwable $exception) {
-    $stmt = $pdo->prepare('SELECT first_name,last_name,email,role,email_verified FROM users WHERE id=?');
+    $stmt = $pdo->prepare('SELECT first_name,last_name,email,role,email_verified,timezone FROM users WHERE id=?');
     $stmt->execute([$uid]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
     $user['profile_completed_at'] = null;
@@ -123,7 +123,7 @@ html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a182
 .id-dashboard #dashboard-balance-next[hidden] { display:none; }
 @media(max-width:520px) { .id-dashboard .today-strip { grid-template-columns:1fr;gap:10px; } }
 </style>
-<script defer src="/assets/js/beyond-id-dashboard.js?v=1"></script>
+<script defer src="/assets/js/beyond-id-dashboard.js?v=2"></script>
 </head>
 <body class="id-dashboard" data-os-editions>
 <main class="shell">
@@ -136,7 +136,7 @@ html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a182
             <a class="btn" href="notifications.php">Notifications</a>
             <a class="btn" href="security.php">Security</a>
             <a class="btn" href="settings.php">Settings</a>
-            <a class="btn" href="../auth/logout.php">Sign out</a>
+
         </div>
     </header>
 
@@ -154,7 +154,7 @@ html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a182
             <?php endif; ?>
             <div class="today-strip">
                 <div><strong>Beyond Calendar</strong><time id="dashboard-date"></time></div>
-                <div><strong>Local time</strong><time id="dashboard-time"></time></div>
+                <div><strong>Your time</strong><time id="dashboard-time" data-time-zone="<?= e((string)($user['timezone'] ?? '')) ?>"></time></div>
                 <div><strong>Vancouver weather</strong><span id="dashboard-weather">Checking temperature…</span><small><a href="https://open-meteo.com/">Open-Meteo</a></small></div>
             </div>
         </div>
