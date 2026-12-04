@@ -424,7 +424,7 @@
 
     const planFeaturesMap = {
       beyond_talk_text_30d: [
-        'Dedicated CA/US 10-digit number',
+        '1 Phone # across all your devices',
         'CA/US Talk & Text Included',
         'Unlimited App-to-App Calls & DMs',
         'Works on Wi-Fi or existing data',
@@ -438,30 +438,30 @@
       ],
       mx_ca_us_3gb_30d: [
         '3 GB 5G/LTE Data (CA & US)',
-        'Dedicated CA/US 10-digit number',
+        '1 Phone # across all your devices',
         'CA/US Talk & Text Included',
         'Unlimited App-to-App + Unified Inbox',
         'Add Daily Unlimited Data for $5/day (LTO)',
       ],
       mx_ca_3gb_unlimited_30d: [
         '3 GB 5G/LTE Data (CA & US)',
-        'Dedicated CA/US 10-digit number',
+        '1 Phone # across all your devices',
         'CA/US Talk & Text Included',
         'Free CA/US Number Port-In',
         'Add Daily Unlimited Data for $5/day (LTO)',
       ],
       mx_ca_10gb_30d: [
         '10 GB Nationwide 5G/LTE Data',
-        'Dedicated CA/US 10-digit number',
+        '1 Phone # across all your devices',
         'CA/US Talk & Text Included',
         'Free CA/US Number Port-In',
         'Add Daily Unlimited Data for $5/day (LTO)',
       ],
       mx_ca_50gb_30d: [
         'Unlimited 5G/LTE Data (Canada)',
-        'Dedicated CA/US 10-digit number',
+        '1 Phone # across all your devices',
         'CA/US Talk & Text Included',
-        'Multi-Device WebRTC + Extensions',
+        'Simultaneous Ring + 4-Digit Extensions',
         'Unified Inbox (SMS, WhatsApp, IG & FB)',
       ],
     };
@@ -509,7 +509,7 @@
             <span class="number-e164">Beyond Wireless Spotlight</span>
             <span class="ext-pill promo-pill">INSTANT eSIM</span>
           </div>
-          <p class="promo-sub">No contracts. Instant QR activation across Canada, US &amp; 130+ countries — with a dedicated CA/US number.</p>
+          <p class="promo-sub"><strong>One Phone #, All Your Devices.</strong> Ring &amp; text simultaneously on iPhone, Android, tablet &amp; desktop — no contracts.</p>
           <ul class="promo-highlights">
             <li><strong>$5 CAD/mo</strong> · Dedicated # + CA/US Talk &amp; Text</li>
             <li><strong>+$5 CAD/day Add-On</strong> · Add Unlimited Daily Data to any plan (Limited Time Offer)</li>

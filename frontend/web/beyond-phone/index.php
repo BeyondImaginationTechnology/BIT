@@ -226,7 +226,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
 
         <div class="sub-header">
           <h3>5G / LTE Data + Talk &amp; Text Plans</h3>
-          <small>Instant eSIM data activation — high-speed 5G/LTE across Canada, US, and 130+ countries.</small>
+          <small>One dedicated phone # across all your devices — instant eSIM data activation across Canada, US, and 130+ countries.</small>
         </div>
         <div id="dataPlansGrid" class="device-grid"></div>
         <div class="rates-strip">
@@ -527,7 +527,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.5.5"></script>
+  <script src="assets/app.js?v=1.5.6"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>
