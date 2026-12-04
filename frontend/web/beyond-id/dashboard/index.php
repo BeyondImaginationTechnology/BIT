@@ -117,6 +117,13 @@ html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a182
     .id-dashboard .quick { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 </style>
+<style>
+.id-dashboard .today-strip { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid var(--edge); }
+.id-dashboard .today-strip :is(time,span,small) { display:block;color:var(--quiet); }
+.id-dashboard #dashboard-balance-next[hidden] { display:none; }
+@media(max-width:520px) { .id-dashboard .today-strip { grid-template-columns:1fr;gap:10px; } }
+</style>
+<script defer src="/assets/js/beyond-id-dashboard.js?v=1"></script>
 </head>
 <body class="id-dashboard" data-os-editions>
 <main class="shell">
@@ -143,10 +150,13 @@ html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a182
                 <div class="progress"><span></span></div>
                 <p><strong>Profile 45% complete</strong> - Complete onboarding to earn 100 bit$.</p>
                 <a class="btn primary" href="profile.php">Continue profile</a>
-            <?php else: ?>
-                <p class="muted">Your core Beyond ID profile is ready across connected apps.</p>
-                <a class="btn primary" href="profile.php">Manage profile</a>
+
             <?php endif; ?>
+            <div class="today-strip">
+                <div><strong>Beyond Calendar</strong><time id="dashboard-date"></time></div>
+                <div><strong>Local time</strong><time id="dashboard-time"></time></div>
+                <div><strong>Vancouver weather</strong><span id="dashboard-weather">Checking temperature…</span><small><a href="https://open-meteo.com/">Open-Meteo</a></small></div>
+            </div>
         </div>
     </section>
 
@@ -174,21 +184,11 @@ html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a182
         </article>
         <article class="widget">
             <h2>Beyond Wallet</h2>
-            <strong class="wallet-value"><?= number_format($balance, 2) ?> BIT$</strong>
+            <strong class="wallet-value" id="dashboard-balance" data-bits="<?= e((string)$balance) ?>"><?= number_format($balance, 2) ?> BIT$</strong>
+            <p id="dashboard-balance-label">Available rewards</p>
+            <button class="btn" id="dashboard-balance-next" type="button" hidden>Next currency</button>
             <a class="btn" href="wallet.php">Open wallet</a>
         </article>
-    </section>
-
-    <nav class="account-shortcuts" aria-label="Account controls">
-        <a href="profile.php"><strong>Profile</strong><small>Update the details shared with connected apps.</small></a>
-        <a href="security.php"><strong>Security</strong><small>Manage your password, linked sign-in methods, and active sessions.</small></a>
-    </nav>
-
-    <section class="quick" aria-label="Beyond ID summary">
-        <a class="panel" href="profile.php"><strong><?= $complete ? '100%' : '45%' ?></strong><span>PROFILE</span></a>
-        <a class="panel" href="connected-apps.php"><strong><?= count($connectedApps) ?></strong><span>CONNECTED APPS</span></a>
-        <a class="panel" href="notifications.php"><strong><?= $unreadCount ?></strong><span>UNREAD UPDATES</span></a>
-        <a class="panel" href="security.php"><strong><?= !empty($user['email_verified']) ? 'ON' : 'CHECK' ?></strong><span>EMAIL VERIFIED</span></a>
     </section>
 
     <section class="section">
