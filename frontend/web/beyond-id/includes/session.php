@@ -95,3 +95,11 @@ function beyond_start_session(): void
 }
 
 beyond_start_session();
+
+// Older Phone and Messages requests stored their guest ID as a signed-in user.
+if (!empty($_SESSION['user_id']) && (
+    (int)$_SESSION['user_id'] === (int)($_SESSION['guest_user_id'] ?? 0)
+    || strcasecmp((string)($_SESSION['email'] ?? ''), 'guest@beyondimagination.co.technology') === 0
+)) {
+    unset($_SESSION['user_id'], $_SESSION['user'], $_SESSION['name'], $_SESSION['email'], $_SESSION['role']);
+}

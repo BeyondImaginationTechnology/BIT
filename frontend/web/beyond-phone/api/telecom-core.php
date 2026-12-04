@@ -452,7 +452,7 @@ function telecom_resolve_guest_user_id(PDO $pdo): int
         }
     } catch (Throwable $e) {}
 
-    return 1;
+    return 0;
 }
 
 function telecom_resolve_user(PDO $pdo, bool $allowGuestFallback = true): array
@@ -484,7 +484,15 @@ function telecom_resolve_user(PDO $pdo, bool $allowGuestFallback = true): array
 
     if ($userId < 1 && $allowGuestFallback) {
         $userId = telecom_resolve_guest_user_id($pdo);
-        $_SESSION['user_id'] = $userId;
+        if ($userId > 0) {
+            return [
+                'user_id' => $userId,
+                'name' => 'Beyond Guest',
+                'email' => 'guest@beyondimagination.co.technology',
+                'role' => 'user',
+                'is_bearer' => false,
+            ];
+        }
     }
 
     if ($userId < 1) {

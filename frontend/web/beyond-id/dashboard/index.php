@@ -42,6 +42,19 @@ try {
 } catch (Throwable $exception) {
 }
 
+header('Cache-Control: private, no-store');
+$recentSms = null;
+try {
+    $messages = $pdo->prepare("SELECT from_number, to_number, body, created_at
+        FROM beyond_telecom_messages
+        WHERE (sender_user_id = ? OR recipient_user_id = ?) AND channel = 'sms'
+        ORDER BY id DESC LIMIT 3");
+    $messages->execute([$uid, $uid]);
+    $recentSms = $messages->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $exception) {
+    // A dashboard can still load if Messages has not been set up.
+}
+
 $academyBadges = [];
 try {
     $certInclude = dirname(__DIR__, 4) . '/lib/core/includes/academy-certificates.php';
@@ -55,7 +68,7 @@ $badges = beyond_badges_for_user($user, $user, $academyBadges);
 $publicUrl = !empty($user['username']) ? '/u/' . rawurlencode((string)$user['username']) : '';
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light" data-default-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -64,8 +77,48 @@ $publicUrl = !empty($user['username']) ? '/u/' . rawurlencode((string)$user['use
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#e9e3ff,transparent 30%),#f7f8fc;color:#202231;font-family:system-ui}.shell{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:8px 0 30px}.brand{font-weight:900}.actions{min-width:0;display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}.actions::-webkit-scrollbar{display:none}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 15px;border-radius:13px;background:#fff;color:#292b3b;border:1px solid #dfe1ea;box-shadow:0 5px 18px rgba(37,39,68,.06);text-decoration:none;font-weight:800}.primary{color:#fff;border:0;background:linear-gradient(90deg,#5b6dff,#a044f2,#e9449f)}.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}.welcome,.panel,.app{border:1px solid #e0e2ea;background:#fff;box-shadow:0 18px 55px rgba(45,47,78,.08)}.welcome{padding:32px;border-radius:28px}.welcome h1{font-size:clamp(42px,7vw,72px);letter-spacing:-.06em;line-height:.95;margin:10px 0}.muted{color:#6f7284}.wallet{padding:28px;border-radius:28px;color:#fff;background:linear-gradient(145deg,#182c55,#6f2b82 58%,#c93574);box-shadow:0 18px 55px rgba(98,43,137,.18)}.wallet strong{font-size:46px;display:block;margin:18px 0}.progress{height:9px;border-radius:99px;background:#e5e6ee;overflow:hidden;margin:18px 0}.progress span{display:block;width:<?= $complete ? '100' : '45' ?>%;height:100%;background:linear-gradient(90deg,#65c7ff,#b66cff,#ff64aa)}.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}.panel{padding:18px;border-radius:20px;text-decoration:none;color:inherit}.panel strong{display:block;font-size:30px;line-height:1}.panel span{color:#6f7284;font-size:12px;font-weight:850}.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.badge{display:inline-flex;min-height:32px;align-items:center;padding:7px 10px;border-radius:999px;background:#f1efff;color:#5542c8;font-size:12px;font-weight:850}.section{margin-top:30px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px}.section h2{font-size:28px;margin:4px 0 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.app{min-height:145px;padding:20px;border-radius:20px;color:#202231;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between}.app:hover{border-color:#8d7cff;box-shadow:0 14px 34px rgba(89,72,193,.12)}.mark{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#f1efff;color:#5848b4;font-weight:900}.app small{color:#707386}.status{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dot{width:9px;height:9px;border-radius:999px;background:#17a56b}@media(max-width:760px){.shell{width:100%;max-width:100vw;padding:16px;overflow:hidden}.hero,.quick{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.welcome,.wallet{padding:23px}.top{align-items:flex-start;padding-bottom:22px;flex-direction:column}.actions{width:100%;padding-bottom:4px}.btn{flex:0 0 auto}.brand{font-size:14px}}@media(max-width:520px){.grid{grid-template-columns:1fr}.welcome h1{font-size:44px}}
 </style>
 <style>.account-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}.account-shortcuts a{display:block;padding:16px;border:1px solid #e0e2ea;border-radius:16px;background:#fff;color:#202231;text-decoration:none}.account-shortcuts a:focus-visible{outline:3px solid #6d66ff;outline-offset:3px}.account-shortcuts strong,.account-shortcuts small{display:block}.account-shortcuts small{margin-top:4px;color:#6f7284;line-height:1.45}@media(max-width:520px){.account-shortcuts{grid-template-columns:1fr}}</style>
+<style>
+body.id-dashboard {
+    --base:#f4f7fc; --surface:#fff; --ink:#172334; --quiet:#526176;
+    --accent:#316396; --edge:color-mix(in srgb, var(--ink) 17%, transparent);
+    color:var(--ink); background:radial-gradient(ellipse at top right, color-mix(in srgb, var(--accent) 20%, transparent), transparent 55%), var(--base);
+}
+html[data-theme]:not([data-theme="light"]) body.id-dashboard {
+    --base:#101622; --surface:#192335; --ink:#f3f7ff; --quiet:#c0ccde; --accent:#97bbff;
+}
+html[data-theme="forest"] body.id-dashboard { --base:#0e1b16; --surface:#172a21; --accent:#8ce8b7; }
+html[data-theme="winter"] body.id-dashboard { --accent:#a6edf9; }
+html[data-theme="ocean"] body.id-dashboard { --base:#091b24; --surface:#102a35; --accent:#81e6d2; }
+html[data-theme="fall"] body.id-dashboard { --base:#21180e; --surface:#30231a; --accent:#ffd18a; }
+html[data-theme="sunset"] body.id-dashboard { --base:#211525; --surface:#352039; --accent:#ffc2aa; }
+html[data-theme="dark"] body.id-dashboard { --accent:#d9b8ff; }
+html[data-theme="sentinel"] body.id-dashboard { --base:#1d1118; --surface:#2a1822; --accent:#ffadb6; }
+.id-dashboard .shell { max-width:1440px; }
+.id-dashboard :is(.welcome,.wallet,.panel,.app,.account-shortcuts a,.widget,.btn) {
+    background:var(--surface); color:var(--ink); border:1px solid var(--edge);
+}
+.id-dashboard :is(.muted,.app small,.panel span,.account-shortcuts small,.widget p,.widget time) { color:var(--quiet); }
+.id-dashboard :is(.mark,.badge,.btn.primary) { background:color-mix(in srgb,var(--accent) 15%,var(--surface)); color:var(--accent); }
+.id-dashboard a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.id-dashboard .hero { grid-template-columns:minmax(0,1fr); }
+.id-dashboard .welcome { background:linear-gradient(115deg,var(--surface),color-mix(in srgb,var(--accent) 13%,var(--surface))); }
+.id-dashboard .welcome h1 { font-size:clamp(34px,5vw,60px); overflow-wrap:anywhere; }
+.id-dashboard .widget-grid { display:grid; grid-template-columns:1fr 1.65fr 1fr; gap:16px; margin:16px 0; }
+.id-dashboard .widget { min-width:0; border-radius:22px; padding:22px; }
+.id-dashboard .widget h2 { margin:0 0 8px; font-size:21px; }
+.id-dashboard .widget p { margin:0 0 16px; }
+.id-dashboard .sms-preview { list-style:none; padding:0; margin:0 0 12px; }
+.id-dashboard .sms-preview li { border-top:1px solid var(--edge); padding:8px 0; }
+.id-dashboard .sms-preview small { display:block; color:var(--quiet); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.id-dashboard .widget .wallet-value { display:block; font-size:32px; margin-bottom:10px; }
+.id-dashboard .section-head { margin-bottom:12px; }
+@media(max-width:760px) {
+    .id-dashboard .widget-grid { grid-template-columns:1fr; }
+    .id-dashboard .quick { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+</style>
 </head>
-<body>
+<body class="id-dashboard" data-os-editions>
 <main class="shell">
     <header class="top">
         <div class="brand">BEYOND ID · 0.3</div>
@@ -79,11 +132,6 @@ $publicUrl = !empty($user['username']) ? '/u/' . rawurlencode((string)$user['use
             <a class="btn" href="../auth/logout.php">Sign out</a>
         </div>
     </header>
-
-    <nav class="account-shortcuts" aria-label="Account controls">
-        <a href="profile.php"><strong>Profile</strong><small>Update the details shared with connected apps.</small></a>
-        <a href="security.php"><strong>Security</strong><small>Manage your password, linked sign-in methods, and active sessions.</small></a>
-    </nav>
 
     <section class="hero">
         <div class="welcome">
@@ -100,13 +148,41 @@ $publicUrl = !empty($user['username']) ? '/u/' . rawurlencode((string)$user['use
                 <a class="btn primary" href="profile.php">Manage profile</a>
             <?php endif; ?>
         </div>
-        <aside class="wallet">
-            <span>BEYOND WALLET</span>
-            <strong><?= number_format($balance, 0) ?> BIT$</strong>
-            <p>Your shared reward balance across every app.</p>
-            <a class="btn" href="wallet.php">Open wallet</a>
-        </aside>
     </section>
+
+    <section class="widget-grid" aria-label="Everyday apps">
+        <article class="widget">
+            <h2>Beyond Phone</h2>
+            <p>Open your dialer and make a call.</p>
+            <a class="btn primary" href="/beyond-phone/#dialer-panel">Open dialer</a>
+        </article>
+        <article class="widget">
+            <h2>Recent SMS</h2>
+            <?php if ($recentSms): ?>
+                <ul class="sms-preview">
+                    <?php foreach ($recentSms as $message): ?>
+                        <li>
+                            <strong><?= e((string)$message['from_number']) ?> → <?= e((string)$message['to_number']) ?></strong>
+                            <small><?= e((string)$message['body']) ?></small>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p><?= $recentSms === null ? 'Recent texts are unavailable.' : 'No recent texts yet.' ?></p>
+            <?php endif; ?>
+            <a class="btn" href="/beyond-messages/">Open messages</a>
+        </article>
+        <article class="widget">
+            <h2>Beyond Wallet</h2>
+            <strong class="wallet-value"><?= number_format($balance, 2) ?> BIT$</strong>
+            <a class="btn" href="wallet.php">Open wallet</a>
+        </article>
+    </section>
+
+    <nav class="account-shortcuts" aria-label="Account controls">
+        <a href="profile.php"><strong>Profile</strong><small>Update the details shared with connected apps.</small></a>
+        <a href="security.php"><strong>Security</strong><small>Manage your password, linked sign-in methods, and active sessions.</small></a>
+    </nav>
 
     <section class="quick" aria-label="Beyond ID summary">
         <a class="panel" href="profile.php"><strong><?= $complete ? '100%' : '45%' ?></strong><span>PROFILE</span></a>
