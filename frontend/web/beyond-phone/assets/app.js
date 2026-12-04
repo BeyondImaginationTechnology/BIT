@@ -447,6 +447,30 @@
       return;
     }
 
+    const promoCardHtml = `
+      <article class="number-card promo-spotlight-card">
+        <div>
+          <div class="number-top">
+            <span class="number-e164">Beyond Wireless Spotlight</span>
+            <span class="ext-pill promo-pill">INSTANT eSIM</span>
+          </div>
+          <p class="promo-sub">No contracts. Instant QR activation across Canada, US &amp; 130+ countries — with a dedicated CA/US number.</p>
+          <ul class="promo-highlights">
+            <li><strong>$5 CAD/mo</strong> · Dedicated # + CA/US Talk &amp; Text Included</li>
+            <li><strong>$5 CAD/day</strong> · Daily Unlimited 5G/LTE Data Pass (24h)</li>
+            <li><strong>$25 CAD/mo</strong> · Canada Unlimited Talk &amp; Text + 3GB Data</li>
+            <li><strong>$175 CAD/mo</strong> · Canada Pro Unlimited Data + Talk &amp; Text</li>
+            <li><strong>$0.00 App-to-App</strong> · Unlimited Beyond Calls, DMs &amp; WhatsApp</li>
+            <li><strong>$0.02 CAD/min &amp; SMS</strong> · Standard CA/US Pay-As-You-Go</li>
+          </ul>
+          <div class="promo-cta-row">
+            <button type="button" class="btn btn-accent btn-sm" data-select-plan="mx_ca_us_unlimited_1d">Get $5/day Unlimited</button>
+            <button type="button" class="btn btn-primary btn-sm" data-select-plan="mx_ca_3gb_unlimited_30d">Get $25/mo Plan</button>
+          </div>
+        </div>
+      </article>
+    `;
+
     esimsList.innerHTML = state.esims.map((e) => {
       const qrSvg = buildDeterministicQrSvg(e.lpa_code || e.iccid);
       const totalGb = Number(e.data_gb || 0);
@@ -487,7 +511,7 @@
         </div>
       </article>
     `;
-    }).join('');
+    }).join('') + promoCardHtml;
   }
 
   function buildDeterministicQrSvg(seedStr) {
