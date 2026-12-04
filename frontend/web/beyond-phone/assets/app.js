@@ -422,19 +422,64 @@
       });
     }
 
+    const planFeaturesMap = {
+      beyond_talk_text_30d: [
+        'Dedicated CA/US 10-digit number',
+        'CA/US Talk & Text Included',
+        'Unlimited App-to-App Calls & DMs',
+        'Works on Wi-Fi or existing data',
+      ],
+      mx_ca_us_unlimited_1d: [
+        'Unlimited 24h 5G/LTE Data (CA & US)',
+        'Instant QR eSIM activation',
+        'Unlimited App-to-App Calls & Text',
+        'No contract · activate anytime',
+      ],
+      mx_ca_us_3gb_30d: [
+        '3 GB 5G/LTE Data (CA & US)',
+        'Dedicated CA/US 10-digit number',
+        'CA/US Talk & Text Included',
+        'Unlimited App-to-App + Unified Inbox',
+      ],
+      mx_ca_3gb_unlimited_30d: [
+        '3 GB 5G/LTE Data (CA & US)',
+        'Dedicated CA/US 10-digit number',
+        'CA/US Talk & Text Included',
+        'Free CA/US Number Port-In',
+        'Unlimited App-to-App + Unified Inbox',
+      ],
+      mx_ca_10gb_30d: [
+        '10 GB Nationwide 5G/LTE Data',
+        'Dedicated CA/US 10-digit number',
+        'CA/US Talk & Text Included',
+        'Free CA/US Number Port-In',
+        'HD WebRTC Dialer + Unified Inbox',
+      ],
+      mx_ca_50gb_30d: [
+        'Unlimited 5G/LTE Data (Canada)',
+        'Dedicated CA/US 10-digit number',
+        'CA/US Talk & Text Included',
+        'Multi-Device WebRTC + Extensions',
+        'Unified Inbox (SMS, WhatsApp, IG & FB)',
+      ],
+    };
+
     const dataPlansGrid = document.getElementById('dataPlansGrid');
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
       dataPlansGrid.innerHTML = state.esimCatalogue.map((p, idx) => {
         const periodLabel = Number(p.validity_days) === 1 ? '/day' : (Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo');
         const currentPrice = Number(p.retail_usd || 0);
         const regularPrice = currentPrice + 5;
+        const feats = planFeaturesMap[p.plan_code] || [p.talk_text || 'High-speed 5G/LTE data'];
+        const featsHtml = feats.map((f) => `<li>${escapeHtml(f)}</li>`).join('');
         return `
         <article class="device-card plan-tier-card plan-tier-${idx % 6}">
           <span class="lto-corner-banner">LIMITED TIME OFFER</span>
           <div class="device-head">
             <strong>${escapeHtml(p.name)}</strong>
           </div>
-          <p class="device-meta">${escapeHtml(p.region)} · ${escapeHtml(p.talk_text || 'High-speed 5G/LTE data ready for Beyond Phone VoIP & Text/SMS.')}</p>
+          <p class="device-meta">${escapeHtml(p.region)}</p>
+          <ul class="plan-card-features">${featsHtml}</ul>
           <div class="device-foot">
             <div class="price-stack">
               <del class="price-was">$${regularPrice.toFixed(0)} CAD${periodLabel}</del>
@@ -462,17 +507,12 @@
           </div>
           <p class="promo-sub">No contracts. Instant QR activation across Canada, US &amp; 130+ countries — with a dedicated CA/US number.</p>
           <ul class="promo-highlights">
-            <li><strong>$5 CAD/mo</strong> · Dedicated # + CA/US Talk &amp; Text Included</li>
-            <li><strong>$5 CAD/day</strong> · Daily Unlimited 5G/LTE Data Pass (24h)</li>
-            <li><strong>$25 CAD/mo</strong> · Canada Unlimited Talk &amp; Text + 3GB Data</li>
-            <li><strong>$175 CAD/mo</strong> · Canada Pro Unlimited Data + Talk &amp; Text</li>
-            <li><strong>$0.00 App-to-App</strong> · Unlimited Beyond Calls, DMs &amp; WhatsApp</li>
-            <li><strong>$0.02 CAD/min &amp; SMS</strong> · Standard CA/US Pay-As-You-Go</li>
-            <li><strong>Keep Your Number</strong> · Free fast CA/US port-in or pick any local area code</li>
-            <li><strong>Unified Multi-Channel Inbox</strong> · SMS, WhatsApp, IG, FB &amp; Beyond DM in one app</li>
-            <li><strong>HD WebRTC Browser &amp; Mobile Dialer</strong> · Call &amp; text from any device anywhere</li>
-            <li><strong>4-Digit Extensions &amp; Smart Routing</strong> · Instant caller ID match + voicemail</li>
-            <li><strong>eSIM + Physical SIM Ready</strong> · Instant QR activation or mailed 3-in-1 SIM</li>
+            <li><strong>$5 CAD/mo</strong> · Dedicated # + CA/US Talk &amp; Text</li>
+            <li><strong>$5 CAD/day</strong> · Daily Unlimited 5G/LTE Data (24h)</li>
+            <li><strong>$25 CAD/mo</strong> · Canada Talk &amp; Text + 3GB Data</li>
+            <li><strong>$175 CAD/mo</strong> · Unlimited Data + Talk &amp; Text</li>
+            <li><strong>$0.00 App-to-App</strong> · Calls, DMs &amp; WhatsApp</li>
+            <li><strong>$0.02 CAD/min &amp; SMS</strong> · Standard CA/US Rate</li>
           </ul>
           <div class="promo-cta-row">
             <button type="button" class="btn btn-accent btn-sm" data-select-plan="mx_ca_us_unlimited_1d">Get $5/day Unlimited</button>
