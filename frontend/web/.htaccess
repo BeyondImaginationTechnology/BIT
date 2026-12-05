@@ -86,6 +86,10 @@ DirectoryIndex index.php index.html
   RewriteCond %{HTTP_HOST} ^beyondimagination\.co\.technology$ [NC]
   RewriteRule ^(.*)$ https://beyondimagination.co.technology/$1 [R=301,L,NE]
 
+  # Serve Beyond ID from the shared web root so its assets and sessions work.
+  RewriteCond %{HTTP_HOST} ^id\.beyondimagination\.co\.technology$ [NC]
+  RewriteRule ^(?:index\.php)?$ /beyond-id/ [R=302,L]
+
   # Keep the Breathe subdomain on the complete Daily Breath app. Its document
   # root is this shared www directory so existing /dailybreath assets and APIs
   # resolve on the same host.
