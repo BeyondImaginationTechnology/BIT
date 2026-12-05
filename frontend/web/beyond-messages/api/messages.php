@@ -322,9 +322,6 @@ try {
         if (!preg_match('/^\+[1-9]\d{7,14}$/D', $toE164) || strlen($digits) === 4) {
             telecom_reply(400, ['error' => 'Invalid recipient phone number or 4-digit extension.']);
         }
-            telecom_reply(400, ['error' => 'Invalid recipient phone number or 4-digit extension.']);
-        }
-
         $messagingProfileId = trim((string)telecom_config('telnyx_messaging_profile_id', BEYOND_TELNYX_DEFAULT_MESSAGING_PROFILE_ID));
         $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+12364820613';
         $smsSender = $officeE164;
