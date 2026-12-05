@@ -112,6 +112,11 @@ if (is_file($frenchLessonsPath)) {
     if (themes.indexOf(savedTheme) !== -1) initialTheme = savedTheme;
   } catch (error) {}
   updateTheme(initialTheme);
+  setInterval(function () {
+    if (document.hidden) return;
+    var index = themes.indexOf(root.dataset.theme);
+    updateTheme(themes[(index + 1) % themes.length]);
+  }, 3000);
 
 
 
@@ -831,6 +836,7 @@ html[data-theme="fall"] .ecosystem-svg .svg-nucleus path { stroke: #ffe0a0 !impo
 html[data-theme="light"] .world.wallet{background:linear-gradient(130deg,#eef5ff,#e2ecff 58%,#f2e9ff)}
 #beyond-os-shell .locale-picker,#beyond-os-shell .theme-toggle{width:38px;height:38px;flex:0 0 38px}
 @media(max-width:650px){#beyond-os-shell .bos-actions{gap:6px}}
+@media(max-width:760px){.home-page #beyond-os-shell .bos-logo-mark{width:44px;height:44px;min-width:44px;flex-basis:44px}.home-page #beyond-os-shell .bos-home .bos-logo-mark img{width:54px;height:54px;max-width:none}}
 .brand-atom{display:inline-grid;width:38px;height:38px;place-items:center;vertical-align:middle;margin-right:9px;border:none!important;background:transparent!important;box-shadow:none!important}
 .brand-atom img{display:block;width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(143,100,255,.32))}
 .nav>a[href="/academy/"]{border-color:var(--gold)}.nav>a[href="/beyond-tv/"]{border-color:var(--pink)}.nav>a[href="/beyond-games/"]{border-color:#a855f7}.nav>a[href="/beyond-market/"]{border-color:var(--blue)}.nav>a[href="/release-notes.php"]{border-color:#51db78}
@@ -2044,7 +2050,7 @@ html[data-theme="forest"] .home-page .theme-animated-bg {
   }
   .home-page .hero h1 {
     font-size: clamp(28px, 5.5vw, 40px) !important;
-    line-height: 0.94 !important;
+    line-height: 1.08 !important;
     letter-spacing: -0.04em !important;
     margin: 0 0 10px !important;
   }
@@ -2119,7 +2125,7 @@ html[data-theme="forest"] .home-page .theme-animated-bg {
   }
   .home-page .hero h1 {
     font-size: clamp(28px, 8.5vw, 36px) !important;
-    line-height: 0.96 !important;
+    line-height: 1.08 !important;
     letter-spacing: -0.04em !important;
     margin: 0 0 5px !important;
   }
@@ -2560,7 +2566,7 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
   const totalSlides = dots.length;
   let currentIndex = 0;
   let autoSlideTimer = null;
-  const slideIntervalMs = 2400; // 2.4 seconds auto slide
+  const slideIntervalMs = 1800; // 1.8 seconds auto slide
 
   function goToSlide(index) {
     currentIndex = (index + totalSlides) % totalSlides;
@@ -2604,10 +2610,6 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
     });
   });
 
-  carousel.addEventListener('mouseenter', stopAutoSlide);
-  carousel.addEventListener('mouseleave', startAutoSlide);
-  carousel.addEventListener('focusin', stopAutoSlide);
-  carousel.addEventListener('focusout', startAutoSlide);
 
   // Touch swipe support
   let touchStartX = 0;

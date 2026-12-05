@@ -19,6 +19,7 @@
   const segment = (window.location.pathname || '/').split('/').filter(Boolean)[0] || '';
   const legalApp = legalAppNames[segment] || 'Beyond OS';
   const addLegalLinks = () => {
+    if (document.body.classList.contains('home-page')) return;
     if (document.querySelector('.app-legal-links')) return;
     let footer = document.querySelector('footer');
     if (!footer) {
