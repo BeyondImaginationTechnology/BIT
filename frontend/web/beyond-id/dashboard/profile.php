@@ -142,6 +142,12 @@ $publicUrl = !empty($profile['username']) ? '/u/' . rawurlencode((string)$profil
             <button class="button" type="submit">Save profile</button>
         </form>
     </section>
+    <section class="card" aria-labelledby="profile-credentials-title">
+        <h2 id="profile-credentials-title">Certificates and badges</h2>
+        <p>See the credentials and badges you’ve earned in Beyond Academy.</p>
+        <a class="app-back" href="/academy/dashboard.php#pathways">View certificates</a>
+        <a class="app-back" href="/academy/dashboard.php#badges">View badges</a>
+    </section>
 </main>
 <script src="/assets/js/visitor-analytics.js" defer></script></body>
 </html>

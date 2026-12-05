@@ -26,19 +26,11 @@ $name = $user['display_name'] ?: ($user['first_name'] ?: 'there');
 $complete = !empty($user['profile_completed_at']);
 $balance = 0;
 $unreadCount = unread_notification_count($pdo, $uid);
-$connectedApps = [];
 
 try {
     $wallet = $pdo->prepare('SELECT balance FROM beyond_wallets WHERE user_id=?');
     $wallet->execute([$uid]);
     $balance = (float)$wallet->fetchColumn();
-} catch (Throwable $exception) {
-}
-
-try {
-    $apps = $pdo->prepare("SELECT app_slug,permissions_json,last_used_at,revoked_at FROM connected_apps WHERE user_id=? ORDER BY COALESCE(last_used_at,'') DESC LIMIT 6");
-    $apps->execute([$uid]);
-    $connectedApps = $apps->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $exception) {
 }
 
@@ -263,28 +255,6 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
             <?php endif; ?>
             <a class="btn orders-link" href="/beyond-sell/orders.php">View orders</a>
         </article>
-    </section>
-
-    <section class="section">
-        <div class="section-head"><div><span class="muted">APPS USING YOUR BEYOND ID</span><h2>Connected apps</h2></div><a class="btn primary" href="connected-apps.php">Manage apps</a></div>
-        <div class="grid">
-            <?php if ($connectedApps): foreach ($connectedApps as $connected): $meta = beyond_app_meta((string)$connected['app_slug']); ?>
-                <a class="app" href="<?= e($meta['url']) ?>"><span class="mark"><?= e($meta['mark']) ?></span><strong><?= e($meta['name']) ?></strong><small class="status"><span class="dot"></span><?= $connected['revoked_at'] ? 'Revoked' : 'Connected' ?><?= $connected['last_used_at'] ? ' - Last used ' . e(date('M j', strtotime((string)$connected['last_used_at']))) : '' ?></small></a>
-            <?php endforeach; else: ?>
-                <a class="app" href="/beyond-apps/"><span class="mark">OS</span><strong>Launch a Beyond app</strong><small>Connected apps appear here after use.</small></a>
-            <?php endif; ?>
-        </div>
-    </section>
-
-    <section class="section">
-        <div class="section-head"><div><span class="muted">LEARNING & CREDENTIALS</span><h2>Certificates and badges</h2></div><a class="btn primary" href="/academy/dashboard.php#pathways">View certificates and badges</a></div>
-        <div class="grid">
-            <?php if ($academyBadges): foreach ($academyBadges as $badge): ?>
-                <a class="app" href="/academy/certificate.php?id=<?= urlencode((string)$badge['credential_id']) ?>"><span class="mark">AC</span><strong><?= e((string)$badge['title']) ?></strong><small>Beyond-issued - Verify credential</small></a>
-            <?php endforeach; else: ?>
-                <a class="app" href="/academy/dashboard.php"><span class="mark">LA</span><strong>Earn your first badge</strong><small>Choose one of three certificate pathways.</small></a>
-            <?php endif; ?>
-        </div>
     </section>
 
 </main>

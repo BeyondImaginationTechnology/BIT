@@ -58,6 +58,11 @@ try {
         <p id="weather-settings-status" role="status"></p>
     </fieldset>
 </form>
+<section aria-labelledby="connected-apps-title">
+    <h2 id="connected-apps-title">Connected apps</h2>
+    <p>Review which apps use your Beyond ID and manage their access.</p>
+    <a class="app-back" href="connected-apps.php">Manage connected apps</a>
+</section>
 </div></main>
 <script>
 (() => {
