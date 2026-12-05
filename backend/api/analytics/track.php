@@ -36,9 +36,10 @@ if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 16384) {
     exit;
 }
 
-require_once dirname(__DIR__, 2) . '/includes/ecosystem.php';
-require_once dirname(__DIR__, 2) . '/includes/visitor-analytics.php';
-require dirname(__DIR__, 2) . '/beyond-id/includes/db.php';
+$repositoryRoot = dirname(__DIR__, 3);
+require_once $repositoryRoot . '/frontend/web/includes/ecosystem.php';
+require_once $repositoryRoot . '/lib/core/includes/visitor-analytics.php';
+require $repositoryRoot . '/frontend/web/beyond-id/includes/db.php';
 
 $raw = file_get_contents('php://input') ?: '';
 $data = json_decode($raw, true);
