@@ -112,11 +112,20 @@ if (is_file($frenchLessonsPath)) {
     if (themes.indexOf(savedTheme) !== -1) initialTheme = savedTheme;
   } catch (error) {}
   updateTheme(initialTheme);
-  setInterval(function () {
+  var editionCycleTimer = setInterval(function () {
     if (document.hidden) return;
     var index = themes.indexOf(root.dataset.theme);
     updateTheme(themes[(index + 1) % themes.length]);
   }, 3000);
+  function stopEditionCycleOnShellChoice(event) {
+    if (event.target && event.target.closest && event.target.closest("#beyond-os-shell .bos-theme-toggle")) {
+      clearInterval(editionCycleTimer);
+      document.removeEventListener("click", stopEditionCycleOnShellChoice);
+      document.removeEventListener("touchend", stopEditionCycleOnShellChoice);
+    }
+  }
+  document.addEventListener("click", stopEditionCycleOnShellChoice);
+  document.addEventListener("touchend", stopEditionCycleOnShellChoice);
 
 
 
