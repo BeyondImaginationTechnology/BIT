@@ -62,8 +62,10 @@ try {
     $messages = $pdo->prepare("SELECT from_number, to_number, body, created_at
         FROM beyond_telecom_messages
         WHERE (sender_user_id = ? OR recipient_user_id = ?) AND channel = 'sms'
+          AND from_number NOT IN (?, ?) AND to_number NOT IN (?, ?)
         ORDER BY id DESC LIMIT 3");
-    $messages->execute([$uid, $uid]);
+    $testContacts = ['+16135550100', '+16135550199'];
+    $messages->execute([$uid, $uid, ...$testContacts, ...$testContacts]);
     $recentSms = $messages->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $exception) {
     // A dashboard can still load if Messages has not been set up.
