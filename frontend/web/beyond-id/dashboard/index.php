@@ -40,7 +40,11 @@ try {
     $lines = $pdo->prepare("SELECT e164_number, is_primary FROM beyond_telecom_numbers
         WHERE user_id = ? AND status = 'active' ORDER BY is_primary DESC, id ASC");
     $lines->execute([$uid]);
-    $phoneLines = $lines->fetchAll(PDO::FETCH_ASSOC);
+    // Beyond Phone excludes generated 555 lines from its public line list.
+    $phoneLines = array_filter(
+        $lines->fetchAll(PDO::FETCH_ASSOC),
+        static fn(array $line): bool => !preg_match('/^\+1\d{3}555\d{4}$/', (string)$line['e164_number'])
+    );
 } catch (Throwable $exception) {
     // Phone lines may not be available for every installation.
 }
