@@ -53,7 +53,7 @@ if ($token !== '') {
             $continueHref .= '?return=' . rawurlencode($returnTo);
             $message = 'Your email is verified. Sign in to continue to the app you came from.';
         } else {
-            $message = 'Your email is verified. Sign in to complete your profile and earn 100 bit$.';
+            $message = 'Your email is verified. Sign in to complete your profile and earn 1,000 bit$.';
         }
     }
 }

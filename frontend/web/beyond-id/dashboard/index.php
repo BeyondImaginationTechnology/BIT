@@ -198,7 +198,7 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
             <div class="badges"><?php foreach (array_slice($badges, 0, 6) as $badge): ?><span class="badge"><?= e($badge['label']) ?></span><?php endforeach; ?></div>
             <?php if (!$complete): ?>
                 <div class="progress"><span></span></div>
-                <p><strong>Profile 45% complete</strong> - Complete onboarding to earn 100 bit$.</p>
+                <p><strong>Profile 45% complete</strong> - Complete onboarding to earn 1,000 bit$.</p>
                 <a class="btn primary" href="profile.php">Continue profile</a>
 
             <?php endif; ?>

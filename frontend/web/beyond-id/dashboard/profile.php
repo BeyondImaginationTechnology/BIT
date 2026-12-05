@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
 
                 $award = static function (int $amount, string $description, string $key) use ($pdo, $insertIgnore, $walletId, &$earned): void {
                     $stmt = $pdo->prepare($insertIgnore("INSERT INTO beyond_wallet_transactions(wallet_id,amount,type,app_slug,description,idempotency_key) VALUES (?,?,'credit','beyond-id',?,?)"));
-                    $stmt->execute([$walletId, $amount, $description, $key]);
+                    $stmt->execute([$walletId, $amount * 10, $description, $key]);
                     if ($stmt->rowCount() === 1) {
                         $pdo->prepare('UPDATE beyond_wallets SET balance=balance+? WHERE id=?')->execute([$amount, $walletId]);
                         $earned += $amount;
@@ -117,10 +117,10 @@ $publicUrl = !empty($profile['username']) ? '/u/' . rawurlencode((string)$profil
             <fieldset><legend>Personal details</legend><p class="hint">Basic details used across your connected apps.</p><div class="form-grid">
                 <label>Display name<input name="display_name" autocomplete="nickname" value="<?= e($profile['display_name'] ?? $profile['first_name'] ?? '') ?>" required></label>
                 <label>Email<input value="<?= e($profile['email'] ?? '') ?>" disabled></label>
-                <label>Phone <span class="reward">- +10 bit$</span><input type="tel" name="phone" autocomplete="tel" value="<?= e($profile['phone'] ?? '') ?>"></label>
-                <label>Birthday <span class="reward">- +10 bit$</span><input type="date" name="birthdate" value="<?= e($profile['birthdate'] ?? '') ?>"></label>
+                <label>Phone <span class="reward">- +100 bit$</span><input type="tel" name="phone" autocomplete="tel" value="<?= e($profile['phone'] ?? '') ?>"></label>
+                <label>Birthday <span class="reward">- +100 bit$</span><input type="date" name="birthdate" value="<?= e($profile['birthdate'] ?? '') ?>"></label>
             </div></fieldset>
-            <fieldset><legend>Address <span class="reward">- +50 bit$</span></legend><p class="hint">Optional. Complete the full address section once to earn the bonus.</p><div class="form-grid">
+            <fieldset><legend>Address <span class="reward">- +500 bit$</span></legend><p class="hint">Optional. Complete the full address section once to earn the bonus.</p><div class="form-grid">
                 <label class="wide">Street address<input name="address_line1" autocomplete="address-line1" value="<?= e($profile['address_line1'] ?? '') ?>"></label>
                 <label class="wide">Apartment, suite, or unit<input name="address_line2" autocomplete="address-line2" value="<?= e($profile['address_line2'] ?? '') ?>"></label>
                 <label>City<input name="city" autocomplete="address-level2" value="<?= e($profile['city'] ?? '') ?>"></label>
@@ -128,7 +128,7 @@ $publicUrl = !empty($profile['username']) ? '/u/' . rawurlencode((string)$profil
                 <label>Postal or ZIP code<input name="postal_code" autocomplete="postal-code" value="<?= e($profile['postal_code'] ?? '') ?>"></label>
                 <label>Country<input name="country" autocomplete="country-name" value="<?= e($profile['country'] ?? '') ?>"></label>
             </div></fieldset>
-            <fieldset><legend>Interests and goals <span class="reward">- core reward 100 bit$</span></legend><p class="hint">Choose interests and tell us what you want to accomplish.</p>
+            <fieldset><legend>Interests and goals <span class="reward">- core reward 1,000 bit$</span></legend><p class="hint">Choose interests and tell us what you want to accomplish.</p>
                 <div class="choices"><?php foreach ($options as $option): ?><label class="choice"><input type="checkbox" name="interests[]" value="<?= e($option) ?>" <?= in_array($option, $selected, true) ? 'checked' : '' ?>><?= e($option) ?></label><?php endforeach; ?></div>
                 <div class="form-grid"><label class="wide">Goals<textarea name="goals" placeholder="Learn consistently, build healthier habits, grow my business..."><?= e($profile['goals'] ?? '') ?></textarea></label><label class="wide">About you<textarea name="bio"><?= e($profile['bio'] ?? '') ?></textarea></label></div>
             </fieldset>

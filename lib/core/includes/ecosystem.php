@@ -249,7 +249,7 @@ function beyond_format_bits(float $amount): string {
 }
 
 function beyond_award_reward(int $userId,string $appSlug,string $activityType,string $activityId,float $amount,string $description): array {
-    $amount=(float)ceil(max(0,$amount));
+    $amount=(float)(ceil(max(0,$amount) * 10 / 50) * 50);
     $result=['ok'=>false,'awarded'=>false,'amount'=>$amount,'balance'=>null,'message'=>''];
     if($userId<1||$amount<0.01||trim($activityId)==='')return $result;
     $appSlug=strtolower(trim((string)preg_replace('/[^a-z0-9-]+/i','-',$appSlug),'-'))?:'beyond-os';
