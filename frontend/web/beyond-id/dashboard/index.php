@@ -46,7 +46,8 @@ header('Cache-Control: private, no-store');
 $phoneLines = [];
 try {
     $lines = $pdo->prepare("SELECT e164_number, is_primary FROM beyond_telecom_numbers
-        WHERE user_id = ? AND status = 'active' ORDER BY is_primary DESC, id ASC");
+        WHERE user_id = ? AND status = 'active' AND e164_number NOT LIKE '+1___555____'
+        ORDER BY is_primary DESC, id ASC");
     $lines->execute([$uid]);
     $phoneLines = $lines->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $exception) {
@@ -66,6 +67,8 @@ try {
     $messages = $pdo->prepare("SELECT from_number, to_number, body, created_at
         FROM beyond_telecom_messages
         WHERE (sender_user_id = ? OR recipient_user_id = ?) AND channel = 'sms'
+          AND from_number NOT IN ('+16135550100', '+16135550199')
+          AND to_number NOT IN ('+16135550100', '+16135550199')
         ORDER BY id DESC LIMIT 3");
     $messages->execute([$uid, $uid]);
     $recentSms = $messages->fetchAll(PDO::FETCH_ASSOC);
