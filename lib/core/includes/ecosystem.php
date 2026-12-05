@@ -349,6 +349,13 @@ function beyond_app_bootstrap(string $appName, bool $requireIdentity = true): ar
 }
 
 function beyond_shell_markup(string $appName, array $wallet): string {
+    $shellHost = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')) ?? '');
+    $idHost = $shellHost === 'beyondimagination.co.technology' || str_ends_with($shellHost, '.beyondimagination.co.technology')
+        ? 'https://id.beyondimagination.co.technology'
+        : '';
+    $idDashboardHref = $idHost !== '' ? $idHost . '/beyond-id/dashboard/' : beyond_url('beyond-id/dashboard/');
+    $idLoginHref = $idHost !== '' ? $idHost . '/beyond-id/auth/login.php' : beyond_url('beyond-id/auth/login.php');
+
     $signedIn = !empty($_SESSION['user_id']);
     $app = e($appName);
     $home = e(beyond_url());
@@ -413,13 +420,12 @@ function beyond_shell_markup(string $appName, array $wallet): string {
         $unread = beyond_notification_count();
         $accountActions = '<span class="bos-account-cluster"><a class="bos-icon-action bos-notifications" href="' . e(beyond_url('beyond-id/dashboard/notifications.php')) . '" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>' . ($unread ? '<span class="bos-badge">' . $unread . '</span>' : '') . '</a>'
             . '<a class="bos-action bos-bits" href="' . e(beyond_url('beyond-id/dashboard/wallet.php')) . '"><i aria-hidden="true">b</i><span>' . $balance . ' bit$</span></a>'
-            . '<details class="bos-account"><summary aria-label="Open Beyond ID account menu">' . $avatarMarkup . '<span class="bos-account-name">' . $displayName . '</span><svg class="bos-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div class="bos-account-menu"><div class="bos-account-identity">' . $avatarMarkup . '<span><strong>' . $displayName . '</strong><small>' . $email . '</small></span></div><a href="' . e(beyond_url('beyond-id/dashboard/')) . '">Beyond ID dashboard <span>→</span></a><a href="' . e(beyond_url('beyond-id/dashboard/wallet.php')) . '">Wallet <span>' . $balance . ' bit$</span></a><a class="bos-signout" href="' . e(beyond_url('beyond-id/auth/logout.php')) . '">Sign out</a></div></details></span>';
+            . '<details class="bos-account"><summary aria-label="Open Beyond ID account menu">' . $avatarMarkup . '<span class="bos-account-name">' . $displayName . '</span><svg class="bos-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div class="bos-account-menu"><div class="bos-account-identity">' . $avatarMarkup . '<span><strong>' . $displayName . '</strong><small>' . $email . '</small></span></div><a href="' . e($idDashboardHref) . '">Beyond ID dashboard <span>→</span></a><a href="' . e(beyond_url('beyond-id/dashboard/wallet.php')) . '">Wallet <span>' . $balance . ' bit$</span></a><a class="bos-signout" href="' . e(beyond_url('beyond-id/auth/logout.php')) . '">Sign out</a></div></details></span>';
     } else {
         $balance = beyond_format_bits(0);
-        $reqHost = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')) ?? '');
-        $shellLoginHref = ($reqHost === 'phone.beyondimagination.co.technology')
-            ? 'https://beyondimagination.co.technology/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode('https://phone.beyondimagination.co.technology/')
-            : beyond_url('beyond-id/auth/login.php');
+        $shellLoginHref = ($shellHost === 'phone.beyondimagination.co.technology')
+            ? $idLoginHref . '?app=beyond-phone&return=' . rawurlencode('https://phone.beyondimagination.co.technology/')
+            : $idLoginHref;
         $accountActions = '<span class="bos-account-cluster"><a class="bos-icon-action bos-notifications" href="' . e(beyond_url('beyond-id/dashboard/notifications.php')) . '" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="bos-badge">0</span></a>'
             . '<a class="bos-action bos-bits" href="' . e(beyond_url('beyond-id/dashboard/wallet.php')) . '"><i aria-hidden="true">b</i><span>' . $balance . ' bit$</span></a>'
             . '<a class="bos-action bos-create" href="' . e($shellLoginHref) . '">Beyond ID</a></span>';
@@ -814,7 +820,7 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
     { title: "Beyond Market", desc: "Creator marketplace & extensions", url: "' . e(beyond_url('beyond-market/')) . '", icon: "🛍️", k: "market marketplace shop creator commerce" },
     { title: "Wallpapers 4K", desc: "Ultra-HD wallpaper gallery", url: "' . e(beyond_url('beyond-market/#wallpapers')) . '", icon: "🎨", k: "wallpapers art backgrounds 4k" },
     { title: "Beyond ID Wallet", desc: "Centralized bit$ ecosystem rewards", url: "' . e(beyond_url('beyond-id/dashboard/wallet.php')) . '", icon: "💰", k: "wallet bit$ rewards balance earnings" },
-    { title: "Beyond ID Dashboard", desc: "Unified account & profile controls", url: "' . e(beyond_url('beyond-id/dashboard/')) . '", icon: "🆔", k: "id beyond id profile account login security" },
+    { title: "Beyond ID Dashboard", desc: "Unified account & profile controls", url: "' . e($idDashboardHref) . '", icon: "🆔", k: "id beyond id profile account login security" },
     { title: "Beyond Kitchen", desc: "Recipes, culture & nutritional scaling", url: "' . e(beyond_url('beyond-kitchen/')) . '", icon: "🍲", k: "kitchen recipes cooking haitian food" },
     { title: "Beyond Baby Names", desc: "Global names & cultural origins", url: "' . e(beyond_url('beyond-baby-names/')) . '", icon: "👶", k: "baby names origins cultural meanings" },
     { title: "What\'s New", desc: "Ecosystem release notes & updates", url: "' . e(beyond_url('release-notes.php')) . '", icon: "✨", k: "what is new updates releases changelog notes" },
