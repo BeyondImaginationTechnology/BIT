@@ -184,9 +184,9 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
         <div class="actions">
             <?php if (in_array(strtolower((string)($user['role'] ?? '')), ['admin','super_admin'], true)): ?><a class="btn admin" href="../admin/index.php">Admin</a><?php endif; ?>
             <?php if ($publicUrl): ?><a class="btn" href="<?= e($publicUrl) ?>">Public profile</a><?php endif; ?>
-            <a class="btn market-link" href="/beyond-market/">Market</a>
+            <a class="btn market-link" href="settings.php">Preferences</a>
             <a class="btn orders-link" href="/beyond-sell/orders.php">My orders</a>
-            <a class="btn academy-link" href="/academy/dashboard.php#pathways">Certificates</a>
+            <a class="btn academy-link" href="profile.php">Profile</a>
             <a class="btn settings-link" href="settings.php">Settings</a>
 
         </div>
