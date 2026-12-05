@@ -2633,7 +2633,7 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
 
 })();
 </script>
-<script src="assets/js/pwa-install.js" defer></script><script src="/assets/js/visitor-analytics.js" defer></script>
+<script src="assets/js/pwa-install.js" defer></script><script src="/assets/js/visitor-analytics.js?v=20261205-home-footer" defer></script>
 <script>
 (function () {
   function renderThemeBgAnimations(theme) {
