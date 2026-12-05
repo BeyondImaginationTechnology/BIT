@@ -245,12 +245,11 @@ function beyond_wallet(): array {
 }
 
 function beyond_format_bits(float $amount): string {
-    $formatted = number_format($amount, 2, '.', '');
-    return rtrim(rtrim($formatted, '0'), '.');
+        return number_format((int)ceil(max(0, $amount)), 0, '.', ',');
 }
 
 function beyond_award_reward(int $userId,string $appSlug,string $activityType,string $activityId,float $amount,string $description): array {
-    $amount=round($amount,2);
+    $amount=(float)ceil(max(0,$amount));
     $result=['ok'=>false,'awarded'=>false,'amount'=>$amount,'balance'=>null,'message'=>''];
     if($userId<1||$amount<0.01||trim($activityId)==='')return $result;
     $appSlug=strtolower(trim((string)preg_replace('/[^a-z0-9-]+/i','-',$appSlug),'-'))?:'beyond-os';

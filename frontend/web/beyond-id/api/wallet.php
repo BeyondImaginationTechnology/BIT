@@ -169,7 +169,7 @@ if ($method === 'GET') {
         echo json_encode([
             'ok' => true,
             'authenticated' => false,
-            'bits_per_usd' => 100,
+            'bits_per_usd' => 1000,
             'usd_cad_rate' => $usdCadRate,
             'market_assets' => $defaultMarketAssets,
             'weekly_micro_ideas' => $defaultWeeklyMicroIdeas,
@@ -309,7 +309,7 @@ if ($method === 'GET') {
         'ok' => true,
         'authenticated' => true,
         'user_id' => $userId,
-        'bits_per_usd' => 100,
+        'bits_per_usd' => 1000,
         'usd_cad_rate' => $usdCadRate,
         'rewards' => $wallet,
         'cash_accounts' => $cashAccounts,
