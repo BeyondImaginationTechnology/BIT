@@ -84,7 +84,10 @@ $timeAgo = static function (?string $utc): string {
     if ($seconds < 10) return 'just now';
     if ($seconds < 60) return $seconds . 's ago';
     if ($seconds < 3600) return intdiv($seconds, 60) . 'm ago';
-    return intdiv($seconds, 3600) . 'h ago';
+    if ($seconds < 86400) return intdiv($seconds, 3600) . 'h ago';
+    if ($seconds < 30 * 86400) return intdiv($seconds, 86400) . 'd ago';
+    if ($seconds < 365 * 86400) return intdiv($seconds, 30 * 86400) . 'mo ago';
+    return intdiv($seconds, 365 * 86400) . 'y ago';
 };
 $visitorLabel = static function (?string $hash): string {
     $hash = strtoupper(substr((string)$hash, 0, 8));
@@ -92,8 +95,8 @@ $visitorLabel = static function (?string $hash): string {
 };
 $visibleIp = static function (array $row): string {
     $occurred = strtotime((string)($row['occurred_at'] ?? '') . ' UTC') ?: 0;
-    if ($occurred < time() - 30 * 86400) return 'Expired';
-    return (string)($row['ip_address'] ?: 'IP unavailable');
+    if ($occurred < time() - 30 * 86400) return 'Redacted';
+    return (string)($row['ip_address'] ?: 'Unavailable');
 };
 
 require __DIR__ . '/../includes/admin-header.php';
@@ -214,10 +217,10 @@ require __DIR__ . '/../includes/admin-sidebar.php';
     </div>
 
     <article class="card analytics-recent-card">
-      <div class="card-heading"><div><h2>Recent visits</h2><p>Latest page views and last activity, shown in Vancouver time.</p></div><span class="badge">30 visits</span></div>
+      <div class="card-heading"><div><h2>Recent visits</h2><p>Latest page views and last activity, shown in Vancouver time.</p><p class="analytics-retention-note">Visitor analytics are kept for 400 days. IP addresses are removed after 30 days; older visits remain in your reports with the IP marked Redacted.</p></div><span class="badge">30 visits</span></div>
       <div class="analytics-table-wrap">
         <table class="analytics-table">
-          <thead><tr><th>Last seen</th><th>Visitor</th><th>IP address</th><th>Page</th><th>Device</th><th>Source</th><th>Identity</th></tr></thead>
+          <thead><tr><th>Last seen</th><th>Visitor</th><th>IP · 30-day retention</th><th>Page</th><th>Device</th><th>Source</th><th>Identity</th></tr></thead>
           <tbody>
           <?php if ($recent === []): ?><tr><td colspan="7">No visits recorded yet.</td></tr><?php endif; ?>
           <?php foreach ($recent as $row):
@@ -243,7 +246,7 @@ require __DIR__ . '/../includes/admin-sidebar.php';
 
     <article class="analytics-privacy-note">
       <strong>Private operational data</strong>
-      <span>IP addresses are visible only in this administrator view and are automatically cleared after 30 days. Visitor and session IDs remain one-way hashed. Complete user-agent strings and URL query parameters are not stored, and Do Not Track is respected.</span>
+      <span>Visitor analytics are retained for up to 400 days. IP addresses are visible only in this administrator view and are automatically deleted after 30 days; older page-view records remain available with the IP marked Redacted. Visitor and session IDs remain one-way hashed. Complete user-agent strings and URL query parameters are not stored, and Do Not Track is respected.</span>
     </article>
   <?php endif; ?>
 </section>
