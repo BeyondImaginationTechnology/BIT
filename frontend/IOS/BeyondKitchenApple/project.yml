@@ -29,6 +29,7 @@ targets:
     resources:
       - path: ../../web/beyond-kitchen/data/recipes.json
       - path: ../../web/beyond-kitchen/data/budget-estimates.json
+      - path: ../../web/beyond-kitchen/data/flashfood-deals.json
       - path: ../../web/beyond-kitchen/assets/images/recipes
     settings:
       base:

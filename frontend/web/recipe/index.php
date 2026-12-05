@@ -24,7 +24,7 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
   <link rel="canonical" href="https://recipe.beyondimagination.co.technology/">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/kitchen-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/css/app.css?v=0.2.0">
+  <link rel="stylesheet" href="./assets/css/app.css?v=0.2.1">
 </head>
 <body>
   <div class="app-shell">
@@ -35,6 +35,7 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
       </a>
       <nav class="top-actions" aria-label="Main navigation">
         <a href="#budget">Budget planner</a>
+        <a href="#flashfood">Flashfood deals</a>
         <a href="#shoppingList">Schedule &amp; cart</a>
         <a href="#dinner">AI dinner</a>
         <a href="#recipes">Recipes</a>
@@ -182,6 +183,28 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
           <div class="accommodated-grid" id="accommodatedGrid" aria-live="polite"></div>
         </div>
 
+        <section class="flashfood-section" id="flashfood" aria-labelledby="flashfoodHeading">
+          <div class="flashfood-header">
+            <div>
+              <p class="eyebrow">Flashfood surplus rescue · 50%+ off</p>
+              <h3 id="flashfoodHeading">Today's surplus food boxes &amp; markdowns</h3>
+              <p class="flashfood-intro">Rescue near-best-before produce, meat, and bakery items at steep discounts for same-day pickup. Claimed deals automatically deduct matched ingredients from your recipe cart.</p>
+            </div>
+            <div class="flashfood-header-actions">
+              <a class="secondary-button" href="https://www.flashfood.com/en/locations" target="_blank" rel="noopener noreferrer">Find nearby Flashfood zones ↗</a>
+            </div>
+          </div>
+          <div class="flashfood-summary" id="flashfoodSummary" aria-live="polite"></div>
+          <div class="flashfood-filters" role="group" aria-label="Filter Flashfood surplus deals">
+            <button type="button" class="filter-chip active" data-flashfood-filter="All">All deals</button>
+            <button type="button" class="filter-chip" data-flashfood-filter="Produce">Produce boxes</button>
+            <button type="button" class="filter-chip" data-flashfood-filter="Meat & Seafood">Meat &amp; seafood</button>
+            <button type="button" class="filter-chip" data-flashfood-filter="Dairy & Bakery">Dairy &amp; bakery</button>
+            <button type="button" class="filter-chip" data-flashfood-filter="Claimed">Claimed</button>
+          </div>
+          <div class="flashfood-grid" id="flashfoodGrid" aria-live="polite"></div>
+        </section>
+
         <div class="budget-result" id="budgetResult" aria-live="polite">Loading recipe budgets…</div>
         <section class="shopping-list" id="shoppingList" aria-labelledby="shoppingListHeading" aria-live="polite"></section>
         <p class="budget-note">Illustrative ingredient-use and delivery service estimates seeded September 2026, including small pantry portions. Regional, store, and delivery fees/markups are planning assumptions, not live shelf prices or binding quotes. Package sizes, sales, tips, tax, and availability can change your checkout total. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810024502" target="_blank" rel="noopener noreferrer">Canadian food prices ↗</a> · <a href="https://www.ers.usda.gov/data-products/food-price-outlook/" target="_blank" rel="noopener noreferrer">U.S. food price outlook ↗</a></p>
@@ -286,8 +309,8 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
   </dialog>
   <p class="sr-status" id="statusMessage" role="status" aria-live="polite"></p>
 
-  <script src="./assets/js/recipe-library.js?v=0.2.0" defer></script>
-  <script src="./assets/js/app.js?v=0.2.0" defer></script>
+  <script src="./assets/js/recipe-library.js?v=0.2.1" defer></script>
+  <script src="./assets/js/app.js?v=0.2.1" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));

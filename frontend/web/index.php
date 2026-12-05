@@ -93,7 +93,6 @@ if (is_file($frenchLessonsPath)) {
 
   function updateTheme(theme) {
     root.dataset.theme = theme;
-    root.dataset.defaultTheme = theme;
     var next = themes[(themes.indexOf(theme) + 1) % themes.length];
     var buttons = document.querySelectorAll('.theme-toggle');
     for (var index = 0; index < buttons.length; index += 1) {
@@ -112,11 +111,12 @@ if (is_file($frenchLessonsPath)) {
     if (themes.indexOf(savedTheme) !== -1) initialTheme = savedTheme;
   } catch (error) {}
   updateTheme(initialTheme);
+  var cycleDelay = 3000;
   var editionCycleTimer = setInterval(function () {
     if (document.hidden) return;
     var index = themes.indexOf(root.dataset.theme);
     updateTheme(themes[(index + 1) % themes.length]);
-  }, 3000);
+  }, cycleDelay);
   function stopEditionCycleOnShellChoice(event) {
     if (event.target && event.target.closest && event.target.closest("#beyond-os-shell .bos-theme-toggle")) {
       clearInterval(editionCycleTimer);
@@ -283,6 +283,13 @@ if (is_file($frenchLessonsPath)) {
 /* 2.2 hero scale refinement */
 @media(min-width:851px){.hero{min-height:640px;grid-template-columns:1fr 1fr;gap:48px;padding:52px 0 64px}.orbit{width:100%;max-width:580px;margin:0 auto}.hero h1{font-size:clamp(46px,5.4vw,76px);line-height:.95;max-width:100%;overflow-wrap:break-word}.core{width:170px}.planet{width:116px}}
 
+/* Give the hero message room to breathe beside the connected ecosystem. */
+@media (min-width: 851px) {
+  .home-page .hero-intro h1 { font-size: clamp(44px, 5vw, 70px); line-height: .98; margin-bottom: 20px; }
+  .home-page .hero-intro .tagline { font-size: clamp(19px, 2vw, 23px); }
+}
+.footer-notice { max-width: 34ch; color: #aeb6c9; font-size: 12px; line-height: 1.5; }
+
 
 html[data-theme="sunset"]{background:#1a0d24}html[data-theme="sunset"] body{color:#fff7f2;background:radial-gradient(circle at 76% 8%,rgba(255,111,97,.30),transparent 30%),radial-gradient(circle at 20% 34%,rgba(255,179,71,.18),transparent 35%),linear-gradient(180deg,#32113d 0%,#1d102b 46%,#0d1021 100%)}html[data-theme="sunset"] .brand small,html[data-theme="sunset"] .intro,html[data-theme="sunset"] .world p,html[data-theme="sunset"] .identity p{color:#f2c9c1}html[data-theme="sunset"] .login-btn,html[data-theme="sunset"] .ghost,html[data-theme="sunset"] .theme-toggle{border-color:rgba(255,220,190,.28);background:rgba(83,34,66,.48)}html[data-theme="sunset"] .core{background:radial-gradient(circle at 40% 35%,#fff0c6,#ff8a72 58%,#8f3b73);box-shadow:0 0 0 12px rgba(255,151,98,.09),0 0 52px rgba(255,96,108,.55),inset 0 0 35px rgba(255,222,170,.55)}html[data-theme="sunset"] .planet{background:rgba(70,25,60,.92);border-color:rgba(255,190,160,.30)}html[data-theme="sunset"] .world:before{background:linear-gradient(90deg,rgba(39,12,35,.95),rgba(54,17,46,.72) 42%,rgba(255,126,84,.12) 78%,rgba(36,14,44,.68))}html[data-theme="sunset"] .app{background:rgba(45,18,47,.78);border-color:rgba(255,207,176,.18)}html[data-theme="sunset"] .footer{border-color:rgba(255,210,183,.14);color:#d5aeb0}html[data-theme="sunset"] .footer h4{color:#ffe6dc}
 
@@ -348,6 +355,8 @@ html[data-theme="sentinel"] .home-page :is(.hero-kicker, .orbit-copy span) { col
 html[data-theme="sentinel"] .home-page .hero-kicker::before { background: #ff7784; box-shadow: 0 0 14px #ff7784; }
 html[data-theme="sentinel"] .home-page .ecosystem-svg .svg-atom { stroke: url(#atomStrokeEdition) !important; filter: drop-shadow(0 0 8px #ff778480) !important; }
 html[data-theme="sentinel"] .home-page .ecosystem-svg .svg-nucleus path { stroke: #ff9a9f !important; filter: drop-shadow(0 0 6px #ff778480) !important; }
+
+
 /* Color gathers at the keyhole while its original outline stays visible. */
 .orbit .keyhole-flux {
   fill: none;
@@ -845,7 +854,10 @@ html[data-theme="fall"] .ecosystem-svg .svg-nucleus path { stroke: #ffe0a0 !impo
 html[data-theme="light"] .world.wallet{background:linear-gradient(130deg,#eef5ff,#e2ecff 58%,#f2e9ff)}
 #beyond-os-shell .locale-picker,#beyond-os-shell .theme-toggle{width:38px;height:38px;flex:0 0 38px}
 @media(max-width:650px){#beyond-os-shell .bos-actions{gap:6px}}
-@media(max-width:760px){.home-page #beyond-os-shell .bos-logo-mark{width:44px;height:44px;min-width:44px;flex-basis:44px}.home-page #beyond-os-shell .bos-home .bos-logo-mark img{width:54px;height:54px;max-width:none}}
+@media(max-width:760px){
+  .home-page #beyond-os-shell .bos-logo-mark{width:44px;height:44px;min-width:44px;flex-basis:44px}
+  .home-page #beyond-os-shell .bos-home .bos-logo-mark img{width:54px;height:54px;max-width:none}
+}
 .brand-atom{display:inline-grid;width:38px;height:38px;place-items:center;vertical-align:middle;margin-right:9px;border:none!important;background:transparent!important;box-shadow:none!important}
 .brand-atom img{display:block;width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(143,100,255,.32))}
 .nav>a[href="/academy/"]{border-color:var(--gold)}.nav>a[href="/beyond-tv/"]{border-color:var(--pink)}.nav>a[href="/beyond-games/"]{border-color:#a855f7}.nav>a[href="/beyond-market/"]{border-color:var(--blue)}.nav>a[href="/release-notes.php"]{border-color:#51db78}
@@ -1590,7 +1602,7 @@ html:is([data-theme="forest"], [data-theme="winter"], [data-theme="ocean"], [dat
                             </g>
                         </g>
                         <g class="svg-nucleus" transform="scale(.7)">
-                            <path d="M0-25A17 17 0 0 0-9.5 6L-17 32H17L9.5 6A17 17 0 0 0 0-25Z" fill="none" stroke="#d7d1ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(181,172,255,.46))"/>
+            <path d="M0-25A17 17 0 0 0-9.5 6L-17 32H17L9.5 6A17 17 0 0 0 0-25Z" fill="none" stroke="#d7d1ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 7px rgba(181,172,255,.46))"/>
                         </g>
                         <path class="keyhole-flux" transform="scale(.7)" d="M0-25A17 17 0 0 0-9.5 6L-17 32H17L9.5 6A17 17 0 0 0 0-25Z" aria-hidden="true"/>
                         <circle class="svg-sheen" cx="-22" cy="-36" r="10" fill="#fff" opacity=".18"/>
@@ -2544,7 +2556,7 @@ html[data-theme="light"] .home-discovery-card:hover {
     <div><h4>DISCOVER</h4><a href="beyond-apps/">Beyond Apps</a><a href="release-notes.php">What’s New</a><a href="beyond-id/dashboard/wallet.php">Wallet</a><a href="academy/">Learn</a><a href="beyond-tv/">Beyond TV</a><a href="https://os.beyondimagination.co.technology/">BIT OS</a></div>
     <div><h4>COMPANY</h4><a href="about.php">About</a><a href="investors.php">Investors</a><a href="blog.php">Blog</a><a href="contact.php">Contact</a></div>
     <div><h4>SUPPORT</h4><a href="help-center.php">Help Center</a><a href="/beyond-id/auth/privacy.php">Privacy Policy</a><a href="/beyond-id/auth/terms.php">Terms of Service</a></div>
-    <div><h4>FOLLOW US</h4><a href="https://x.com/beyondimaginationtech" target="_blank" rel="noopener noreferrer">X @beyondimaginationtech</a><a href="https://github.com/BeyondImaginationTechnology" target="_blank" rel="noopener noreferrer">GitHub Beyond Imagination Technology</a><a href="https://www.instagram.com/beyondimaginationtech/" target="_blank" rel="noopener noreferrer">Instagram @beyondimaginationtech</a><a href="https://www.snapchat.com/add/beyondapp" target="_blank" rel="noopener noreferrer">Snapchat @beyondapp</a><a href="https://www.youtube.com/@beyondimaginationtech" target="_blank" rel="noopener noreferrer">YouTube @beyondimaginationtech</a></div>
+    <div><h4>FOLLOW US</h4><a href="https://x.com/beyondimaginationtech" target="_blank" rel="noopener noreferrer">X @beyondimaginationtech</a><a href="https://github.com/BeyondImaginationTechnology" target="_blank" rel="noopener noreferrer">GitHub Beyond Imagination Technology</a><a href="https://www.instagram.com/beyondimaginationtech/" target="_blank" rel="noopener noreferrer">Instagram @beyondimaginationtech</a><a href="https://www.snapchat.com/add/beyondapp" target="_blank" rel="noopener noreferrer">Snapchat @beyondapp</a></div>
 </div>
 </footer>
 <script>
@@ -2563,7 +2575,7 @@ if(planet)planet.innerHTML='<span><i class="division-icon">'+icons[id]+'</i>'+na
 const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.innerHTML=icons[id];
 });
 
-// Featured Banner Carousel Auto-Slide (2.4 second interval)
+// Featured Banner Carousel Auto-Slide (1.8 second interval)
 (function initFeaturedCarousel() {
   const carousel = document.getElementById('homeFeaturedCarousel');
   const track = document.getElementById('featuredCarouselTrack');
@@ -2618,7 +2630,6 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
       startAutoSlide();
     });
   });
-
 
   // Touch swipe support
   let touchStartX = 0;

@@ -1,10 +1,10 @@
-const CACHE_NAME = 'beyond-kitchen-0.0.4-assets-v11';
+const CACHE_NAME = 'beyond-kitchen-0.0.5-assets-v12';
 const APP_FILES = [
   './',
   './offline.html',
-  './assets/css/app.css?v=0.2.0',
-  './assets/js/recipe-library.js?v=0.2.0',
-  './assets/js/app.js?v=0.2.0',
+  './assets/css/app.css?v=0.2.1',
+  './assets/js/recipe-library.js?v=0.2.1',
+  './assets/js/app.js?v=0.2.1',
   './assets/kitchen-mark.svg',
   './assets/images/recipes/lemon-chickpea-bowls.png',
   './assets/images/recipes/tomato-butter-beans.jpg',
@@ -22,6 +22,7 @@ const APP_FILES = [
   './assets/images/lemon-chickpea-carousel/slide-05.jpg',
   './data/recipes.json',
   './data/budget-estimates.json',
+  './data/flashfood-deals.json',
   './manifest.webmanifest'
 ];
 

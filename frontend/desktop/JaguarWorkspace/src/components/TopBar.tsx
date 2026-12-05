@@ -8,15 +8,25 @@ import {
   Terminal,
   Cpu,
   FileCode2,
+  Code2,
+  MessageSquare,
+  ExternalLink,
+  Server,
 } from 'lucide-react';
 
 interface TopBarProps {
   currentFolder: string;
+  appViewMode: 'workspace' | 'chat';
+  onChangeViewMode: (mode: 'workspace' | 'chat') => void;
   onOpenFolder: () => void;
   onNewFile: () => void;
   onNewHtmlSkeleton: () => void;
   onSaveCurrentFile: () => void;
   onSaveAsCurrentFile: () => void;
+  onPreviewInBrowser?: () => void;
+  canPreview?: boolean;
+  testServerUrl?: string | null;
+  onOpenTestServer?: () => void;
   hasActiveFile: boolean;
   isDirty: boolean;
   isTerminalOpen: boolean;
@@ -27,11 +37,17 @@ interface TopBarProps {
 
 export const TopBar: React.FC<TopBarProps> = ({
   currentFolder,
+  appViewMode,
+  onChangeViewMode,
   onOpenFolder,
   onNewFile,
   onNewHtmlSkeleton,
   onSaveCurrentFile,
   onSaveAsCurrentFile,
+  onPreviewInBrowser,
+  canPreview = false,
+  testServerUrl = null,
+  onOpenTestServer,
   hasActiveFile,
   isDirty,
   isTerminalOpen,
@@ -197,20 +213,33 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </div>
 
-        {/* Branding */}
-        <div className="flex items-center space-x-2">
+        {/* Branding (click to toggle Workspace / Jaguar AI) */}
+        <button
+          type="button"
+          onClick={() => onChangeViewMode(appViewMode === 'chat' ? 'workspace' : 'chat')}
+          className="flex items-center space-x-2 hover:opacity-90 transition-opacity cursor-pointer"
+          title={appViewMode === 'chat' ? 'Switch to Beyond-1 Workspace' : 'Switch to Jaguar AI'}
+        >
           <img
             src="/beyond-ai-logo.png"
-            alt="Beyond-1 Workspace"
+            alt={appViewMode === 'chat' ? 'Jaguar AI' : 'Beyond-1 Workspace'}
             className="w-6 h-6 rounded-md object-cover border border-purple-500/40 shadow-sm shadow-purple-950/60"
           />
           <span className="font-bold text-xs tracking-wide text-purple-400">
-            BEYOND-1 <span className="text-slate-200 font-normal">WORKSPACE</span>
+            {appViewMode === 'chat' ? (
+              <>
+                JAGUAR <span className="text-slate-200 font-normal">AI</span>
+              </>
+            ) : (
+              <>
+                BEYOND-1 <span className="text-slate-200 font-normal">WORKSPACE</span>
+              </>
+            )}
           </span>
-        </div>
+        </button>
 
         {/* Clean Project Breadcrumb */}
-        {folderName && (
+        {appViewMode === 'workspace' && folderName && (
           <div className="flex items-center space-x-1.5 text-xs text-slate-400 font-mono bg-[#17122b] px-2.5 py-1 rounded-md border border-[#382b63] ml-2">
             <span className="text-slate-500">Project:</span>
             <span className="text-purple-300 font-medium truncate max-w-[200px]" title={currentFolder}>
@@ -220,55 +249,118 @@ export const TopBar: React.FC<TopBarProps> = ({
         )}
       </div>
 
+      {/* Center: Workspace (IDE) vs Jaguar AI (Chat) Switcher */}
+      <div className="flex items-center bg-[#17122b] border border-[#382b63] rounded-md p-0.5 text-xs">
+        <button
+          onClick={() => onChangeViewMode('workspace')}
+          className={`px-2.5 py-0.5 rounded flex items-center space-x-1.5 transition-colors ${
+            appViewMode === 'workspace'
+              ? 'bg-purple-600 text-white font-semibold shadow-sm'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+          title="Workspace IDE mode (Explorer, Editor, Terminal, AI Sidebar)"
+        >
+          <Code2 className="w-3.5 h-3.5" />
+          <span>Workspace</span>
+        </button>
+        <button
+          onClick={() => onChangeViewMode('chat')}
+          className={`px-2.5 py-0.5 rounded flex items-center space-x-1.5 transition-colors ${
+            appViewMode === 'chat'
+              ? 'bg-purple-600 text-white font-semibold shadow-sm'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+          title="Jaguar AI simplified chat mode"
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>Jaguar AI</span>
+        </button>
+      </div>
+
       {/* Right: Quick Save, Terminal Toggle, AI Sidebar Toggle */}
       <div className="flex items-center space-x-1.5">
-        <button
-          onClick={onSaveCurrentFile}
-          disabled={!hasActiveFile}
-          className={`flex items-center space-x-1 px-2 py-1 text-xs rounded border transition-colors ${
-            hasActiveFile
-              ? isDirty
-                ? 'bg-purple-600 text-white font-semibold border-purple-400 shadow-sm shadow-purple-900/50'
-                : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border-[#382b63]'
-              : 'bg-[#090714] text-slate-600 border-[#261e42] cursor-not-allowed opacity-40'
-          }`}
-          title="Save File (Ctrl+S)"
-        >
-          <Save className="w-3.5 h-3.5" />
-          <span>Save</span>
-          {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-purple-200 animate-pulse ml-0.5" />}
-        </button>
+        {appViewMode === 'workspace' && (
+          <>
+            <button
+              onClick={onSaveCurrentFile}
+              disabled={!hasActiveFile}
+              className={`flex items-center space-x-1 px-2 py-1 text-xs rounded border transition-colors ${
+                hasActiveFile
+                  ? isDirty
+                    ? 'bg-purple-600 text-white font-semibold border-purple-400 shadow-sm shadow-purple-900/50'
+                    : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border-[#382b63]'
+                  : 'bg-[#090714] text-slate-600 border-[#261e42] cursor-not-allowed opacity-40'
+              }`}
+              title="Save File (Ctrl+S)"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>Save</span>
+              {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-purple-200 animate-pulse ml-0.5" />}
+            </button>
 
-        <div className="h-4 w-[1px] bg-[#261e42] mx-0.5" />
+            {onOpenTestServer && (
+              <button
+                onClick={onOpenTestServer}
+                className={`flex items-center space-x-1.5 px-2 py-1 text-xs rounded border transition-colors ${
+                  testServerUrl
+                    ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border-emerald-500/45'
+                    : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border-[#382b63]'
+                }`}
+                title={testServerUrl ? `Local Test Server running at ${testServerUrl}` : 'Configure Local PHP / Apache Test Server'}
+              >
+                <Server className={`w-3.5 h-3.5 ${testServerUrl ? 'text-emerald-400' : 'text-slate-400'}`} />
+                <span>{testServerUrl ? testServerUrl.replace(/^https?:\/\//, '') : 'Server'}</span>
+              </button>
+            )}
 
-        <button
-          onClick={onToggleTerminal}
-          className={`p-1.5 rounded text-xs border transition-colors ${
-            isTerminalOpen
-              ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
-              : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-400 border-[#382b63]'
-          }`}
-          title="Toggle Terminal Panel"
-        >
-          <Terminal className="w-3.5 h-3.5" />
-        </button>
+            {onPreviewInBrowser && (
+              <button
+                onClick={onPreviewInBrowser}
+                disabled={!canPreview && !testServerUrl}
+                className={`flex items-center space-x-1 px-2 py-1 text-xs rounded border transition-colors ${
+                  canPreview || testServerUrl
+                    ? 'bg-[#17122b] hover:bg-[#221a3f] text-purple-200 border-[#382b63]'
+                    : 'bg-[#090714] text-slate-600 border-[#261e42] cursor-not-allowed opacity-40'
+                }`}
+                title="Preview in browser (uses Local Test Server when active)"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-purple-400" />
+                <span>Preview</span>
+              </button>
+            )}
 
-        <button
-          onClick={onToggleAiSidebar}
-          className={`flex items-center space-x-1.5 px-2.5 py-1 rounded text-xs border transition-colors ${
-            isAiSidebarOpen
-              ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
-              : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border-[#382b63]'
-          }`}
-          title="Toggle Jaguar Runtime"
-        >
-          <img
-            src="/beyond-ai-logo.png"
-            alt="Jaguar Runtime"
-            className="w-3.5 h-3.5 rounded-xs object-cover"
-          />
-          <span>Jaguar Runtime</span>
-        </button>
+            <div className="h-4 w-[1px] bg-[#261e42] mx-0.5" />
+
+            <button
+              onClick={onToggleTerminal}
+              className={`p-1.5 rounded text-xs border transition-colors ${
+                isTerminalOpen
+                  ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
+                  : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-400 border-[#382b63]'
+              }`}
+              title="Toggle Terminal Panel"
+            >
+              <Terminal className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              onClick={onToggleAiSidebar}
+              className={`flex items-center space-x-1.5 px-2.5 py-1 rounded text-xs border transition-colors ${
+                isAiSidebarOpen
+                  ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
+                  : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border-[#382b63]'
+              }`}
+              title={isAiSidebarOpen ? 'Hide Jaguar Assistant' : 'Show Jaguar Assistant'}
+            >
+              <img
+                src="/beyond-ai-logo.png"
+                alt="Jaguar Runtime"
+                className="w-3.5 h-3.5 rounded-xs object-cover"
+              />
+              <span>{isAiSidebarOpen ? 'Hide AI' : 'Show AI'}</span>
+            </button>
+          </>
+        )}
       </div>
     </header>
   );

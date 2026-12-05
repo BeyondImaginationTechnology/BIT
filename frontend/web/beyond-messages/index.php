@@ -64,7 +64,7 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       <div class="new-thread-box">
         <label for="newRecipientInput">Start New Conversation (10-Digit E.164 or 4-Digit EXT)</label>
         <div class="inline-row">
-          <input type="text" id="newRecipientInput" class="input-text" placeholder="+1 (416) 555-8290 or EXT 0199" value="<?= $prefillTo ?>">
+          <input type="text" id="newRecipientInput" class="input-text" placeholder="Phone number or 4-digit extension" value="<?= $prefillTo ?>">
           <button type="button" id="btnStartThread" class="btn btn-primary">New Thread</button>
           <button type="button" id="btnQuickProvisionSmsLine" class="btn btn-outline">+ New 10-Digit Line</button>
         </div>

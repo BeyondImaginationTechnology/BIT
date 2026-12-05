@@ -1,0 +1,183 @@
+[
+  {
+    "id": "ff-produce-box",
+    "title": "Mixed Fresh Produce Box (5 lb)",
+    "category": "Produce",
+    "originalPrice": 14.00,
+    "flashfoodPrice": 5.00,
+    "discountPercent": 64,
+    "quantityLeft": 4,
+    "bestBefore": "Use within 3–4 days",
+    "pickupWindow": "Pickup today until 8:00 PM",
+    "storeHint": "Flashfood Produce Zone (Front End)",
+    "description": "Seasonal mix of cucumbers, tomatoes, greens, broccoli, herbs, and citrus rescued before shelf pull.",
+    "matchedIngredients": [
+      "English cucumber",
+      "Cherry tomatoes",
+      "Baby spinach",
+      "Broccoli florets",
+      "Cucumber",
+      "Ripe avocado",
+      "Lemon, juiced",
+      "Lemon juice",
+      "Lemon",
+      "Fresh dill, chopped",
+      "Fresh parsley",
+      "Fresh chives"
+    ],
+    "matchedRecipeIds": [
+      "lemon-chickpea-bowls",
+      "tomato-butter-beans",
+      "ginger-salmon-tray",
+      "green-goddess-toast",
+      "crispy-chicken-couscous"
+    ]
+  },
+  {
+    "id": "ff-salmon-fillets",
+    "title": "Atlantic Salmon Fillets (Family Pack)",
+    "category": "Meat & Seafood",
+    "originalPrice": 18.50,
+    "flashfoodPrice": 8.99,
+    "discountPercent": 51,
+    "quantityLeft": 2,
+    "bestBefore": "Best before today · cook or freeze tonight",
+    "pickupWindow": "Pickup today until 9:00 PM",
+    "storeHint": "Flashfood Cooler #1",
+    "description": "Fresh skin-on salmon portions marked down 51% for same-day pickup. Ideal for sheet-pan dinners.",
+    "matchedIngredients": [
+      "Salmon fillets"
+    ],
+    "matchedRecipeIds": [
+      "ginger-salmon-tray"
+    ]
+  },
+  {
+    "id": "ff-chicken-thighs",
+    "title": "Chicken Thighs Value Pack",
+    "category": "Meat & Seafood",
+    "originalPrice": 13.00,
+    "flashfoodPrice": 6.49,
+    "discountPercent": 50,
+    "quantityLeft": 3,
+    "bestBefore": "Best before tomorrow",
+    "pickupWindow": "Pickup today until 9:00 PM",
+    "storeHint": "Flashfood Cooler #1",
+    "description": "Juicy chicken thighs at half off retail. Covers crispy chicken couscous or Haitian djon djon rice.",
+    "matchedIngredients": [
+      "Boneless chicken thighs",
+      "Chicken thighs"
+    ],
+    "matchedRecipeIds": [
+      "crispy-chicken-couscous",
+      "haitian-diri-djon-djon-chicken"
+    ]
+  },
+  {
+    "id": "ff-pork-shoulder",
+    "title": "Pork Shoulder Roast (3 lb)",
+    "category": "Meat & Seafood",
+    "originalPrice": 15.00,
+    "flashfoodPrice": 7.50,
+    "discountPercent": 50,
+    "quantityLeft": 2,
+    "bestBefore": "Best before tomorrow",
+    "pickupWindow": "Pickup today until 8:00 PM",
+    "storeHint": "Flashfood Cooler #2",
+    "description": "Half-price pork shoulder ready for slow braising or authentic Haitian Griot.",
+    "matchedIngredients": [
+      "Pork shoulder, cut into chunks"
+    ],
+    "matchedRecipeIds": [
+      "haitian-griot-plate"
+    ]
+  },
+  {
+    "id": "ff-beef-stew",
+    "title": "Beef Chuck & Stew Cubes",
+    "category": "Meat & Seafood",
+    "originalPrice": 16.50,
+    "flashfoodPrice": 8.25,
+    "discountPercent": 50,
+    "quantityLeft": 2,
+    "bestBefore": "Best before today",
+    "pickupWindow": "Pickup today until 8:00 PM",
+    "storeHint": "Flashfood Cooler #2",
+    "description": "Tender chuck cubes at 50% off—great for Tassot beef or hearty stews.",
+    "matchedIngredients": [
+      "Beef chuck or stew meat, cubed"
+    ],
+    "matchedRecipeIds": [
+      "haitian-tassot-plantains"
+    ]
+  },
+  {
+    "id": "ff-dairy-bakery",
+    "title": "Sourdough, Greek Yogurt & Cottage Cheese Bundle",
+    "category": "Dairy & Bakery",
+    "originalPrice": 14.50,
+    "flashfoodPrice": 6.50,
+    "discountPercent": 55,
+    "quantityLeft": 3,
+    "bestBefore": "Best before in 2 days",
+    "pickupWindow": "Pickup today until 9:00 PM",
+    "storeHint": "Flashfood Bakery & Dairy Rack",
+    "description": "Artisan sourdough loaf paired with high-protein Greek yogurt and cottage cheese.",
+    "matchedIngredients": [
+      "Sourdough bread",
+      "Crusty bread",
+      "Plain Greek yogurt",
+      "Plain yogurt",
+      "Cottage cheese",
+      "Vanilla yogurt, to serve"
+    ],
+    "matchedRecipeIds": [
+      "green-goddess-toast",
+      "lemon-chickpea-bowls",
+      "crispy-chicken-couscous",
+      "tomato-butter-beans",
+      "peach-oat-crumble"
+    ]
+  },
+  {
+    "id": "ff-fruit-box",
+    "title": "Ripe Peaches & Stone Fruit Box (4 lb)",
+    "category": "Produce",
+    "originalPrice": 10.00,
+    "flashfoodPrice": 4.50,
+    "discountPercent": 55,
+    "quantityLeft": 5,
+    "bestBefore": "Ripe & ready today",
+    "pickupWindow": "Pickup today until 8:00 PM",
+    "storeHint": "Flashfood Produce Zone",
+    "description": "Sweet, soft-ripe peaches perfect for baking into warm oat crumble tonight.",
+    "matchedIngredients": [
+      "Ripe peaches, sliced"
+    ],
+    "matchedRecipeIds": [
+      "peach-oat-crumble"
+    ]
+  },
+  {
+    "id": "ff-plantain-pantry",
+    "title": "Green Plantains & Citrus Rescue Bag",
+    "category": "Produce",
+    "originalPrice": 8.50,
+    "flashfoodPrice": 3.99,
+    "discountPercent": 53,
+    "quantityLeft": 4,
+    "bestBefore": "Use within 3 days",
+    "pickupWindow": "Pickup today until 8:00 PM",
+    "storeHint": "Flashfood Produce Zone",
+    "description": "Firm green plantains and sour-citrus blend for Haitian plates and crispy tostones.",
+    "matchedIngredients": [
+      "Green plantains",
+      "Sour orange juice or orange-lime juice",
+      "Sour orange or orange-lime juice"
+    ],
+    "matchedRecipeIds": [
+      "haitian-griot-plate",
+      "haitian-tassot-plantains"
+    ]
+  }
+]

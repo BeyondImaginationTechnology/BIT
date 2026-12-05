@@ -5,7 +5,7 @@ require_once __DIR__ . '/includes/legal-page.php';
 dailybreath_legal_start(
     'Terms & Conditions',
     'These Terms & Conditions govern your use of the Daily Breath web, Apple, Android, App Clip, widget, Academy, and chat experiences.',
-    'September 18, 2026'
+    'December 2, 2026'
 );
 ?>
 <h2>Agreement and eligibility</h2>

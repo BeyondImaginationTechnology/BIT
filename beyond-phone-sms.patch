@@ -1,0 +1,630 @@
+diff --git a/frontend/web/beyond-phone/api/voice.php b/frontend/web/beyond-phone/api/voice.php
+index 68aac6cd..75df495c 100644
+--- a/frontend/web/beyond-phone/api/voice.php
++++ b/frontend/web/beyond-phone/api/voice.php
+@@ -96,5 +96,5 @@ try {
+ 
+         // Contacts
+-        $contStmt = $pdo->prepare("SELECT * FROM beyond_telecom_contacts WHERE user_id = ? ORDER BY name ASC");
++        $contStmt = $pdo->prepare("SELECT * FROM beyond_telecom_contacts WHERE user_id = ? AND phone_number NOT IN ('+16135550100', '+16135550199') ORDER BY name ASC");
+         $contStmt->execute([$userId]);
+         $contacts = [];
+diff --git a/frontend/IOS/BeyondPhoneApple/Sources/RootView.swift b/frontend/IOS/BeyondPhoneApple/Sources/RootView.swift
+index 4cb97c9b..84e08990 100644
+--- a/frontend/IOS/BeyondPhoneApple/Sources/RootView.swift
++++ b/frontend/IOS/BeyondPhoneApple/Sources/RootView.swift
+@@ -222,10 +222,4 @@ struct RootView: View {
+                             Label("Switchboard IVR (0100)", systemImage: "waveform")
+                         }
+-                        Button {
+-                            store.playKeypadTone("9")
+-                            dialDigits = "0199"
+-                        } label: {
+-                            Label("Echo Audio Test (0199)", systemImage: "mic.badge.plus")
+-                        }
+                     } label: {
+                         Image(systemName: "antenna.radiowaves.left.and.right")
+@@ -507,5 +501,5 @@ struct RootView: View {
+                         "No Conversations Yet",
+                         systemImage: "bubble.left.and.bubble.right.fill",
+-                        description: Text("Tap the compose icon to text any +1 phone number or internal 4-digit extension like 0199.")
++                        description: Text("Tap the compose icon to text a phone number or an active Beyond extension.")
+                     )
+                 } else {
+@@ -545,5 +539,5 @@ struct RootView: View {
+                 ToolbarItem(placement: .topBarLeading) {
+                     Button {
+-                        Task { await store.refresh(auth: auth) }
++                        Task { await store.refreshSms(auth: auth) }
+                     } label: {
+                         Image(systemName: "arrow.clockwise")
+@@ -833,4 +827,5 @@ struct SmsConversationView: View {
+     @State private var replyText: String = ""
+     @State private var isSending = false
++    @State private var sendError: String?
+ 
+     var body: some View {
+@@ -876,4 +871,5 @@ struct SmsConversationView: View {
+                     .textFieldStyle(.roundedBorder)
+                     .lineLimit(1...4)
++                    .disabled(isSending)
+ 
+                 Button {
+@@ -882,5 +878,5 @@ struct SmsConversationView: View {
+                     isSending = true
+                     Task {
+-                        _ = await store.sendSms(
++                        sendError = await store.sendSms(
+                             fromNumber: thread.my_line,
+                             toNumber: thread.peer_number,
+@@ -888,5 +884,7 @@ struct SmsConversationView: View {
+                             auth: auth
+                         )
+-                        replyText = ""
++                        if sendError == nil {
++                            replyText = ""
++                        }
+                         isSending = false
+                     }
+@@ -903,4 +901,12 @@ struct SmsConversationView: View {
+         .navigationTitle(thread.peer_formatted)
+         .navigationBarTitleDisplayMode(.inline)
++        .alert("SMS Send Failed", isPresented: Binding(
++            get: { sendError != nil },
++            set: { if !$0 { sendError = nil } }
++        )) {
++            Button("OK", role: .cancel) {}
++        } message: {
++            Text(sendError ?? "")
++        }
+     }
+ }
+@@ -917,4 +923,12 @@ struct NewSmsSheetView: View {
+     @State private var messageBody: String = ""
+     @State private var isSending = false
++    @State private var sendError: String?
++
++    private var recipient: String { toRecipient.trimmingCharacters(in: .whitespacesAndNewlines) }
++    private var bodyToSend: String { messageBody.trimmingCharacters(in: .whitespacesAndNewlines) }
++    private var canSend: Bool {
++        !isSending && !recipient.isEmpty && !bodyToSend.isEmpty
++            && store.numbers.contains(where: { $0.e164_number == fromLine && !$0.isPendingPort })
++    }
+ 
+     var body: some View {
+@@ -923,5 +937,5 @@ struct NewSmsSheetView: View {
+                 Section("Send From Virtual Line") {
+                     Picker("My Line", selection: $fromLine) {
+-                        ForEach(store.numbers) { (num: VirtualPhoneNumber) in
++                        ForEach(store.numbers.filter { !$0.isPendingPort }) { (num: VirtualPhoneNumber) in
+                             Text("\(num.formatted_number) (EXT \(num.ext))")
+                                 .tag(num.e164_number)
+@@ -931,13 +945,6 @@ struct NewSmsSheetView: View {
+ 
+                 Section("Recipient") {
+-                    TextField("+1 (604) 555-0123 or 4-digit EXT", text: $toRecipient)
++                    TextField("Phone number or 4-digit extension", text: $toRecipient)
+                         .keyboardType(.numbersAndPunctuation)
+-                    Button("Use Echo Test Bot (EXT 0199)") {
+-                        toRecipient = "0199"
+-                        if messageBody.isEmpty {
+-                            messageBody = "Ping from Beyond Phone iOS!"
+-                        }
+-                    }
+-                    .font(.caption.bold())
+                 }
+ 
+@@ -947,24 +954,40 @@ struct NewSmsSheetView: View {
+                 }
+             }
++            .disabled(isSending)
+             .navigationTitle("New SMS")
+             .navigationBarTitleDisplayMode(.inline)
+-            .onAppear {
+-                fromLine = defaultFromLine
++            .interactiveDismissDisabled(isSending)
++            .onChange(of: store.numbers, initial: true) {
++                let availableLines = store.numbers.filter { !$0.isPendingPort }
++                guard !availableLines.contains(where: { $0.e164_number == fromLine }) else { return }
++                fromLine = availableLines.first(where: { $0.e164_number == defaultFromLine })?.e164_number
++                    ?? availableLines.first?.e164_number ?? ""
++            }
++            .alert("SMS Send Failed", isPresented: Binding(
++                get: { sendError != nil },
++                set: { if !$0 { sendError = nil } }
++            )) {
++                Button("OK", role: .cancel) {}
++            } message: {
++                Text(sendError ?? "")
+             }
+             .toolbar {
+                 ToolbarItem(placement: .cancellationAction) {
+                     Button("Cancel") { dismiss() }
++                        .disabled(isSending)
+                 }
+                 ToolbarItem(placement: .confirmationAction) {
+                     Button("Send") {
+-                        guard !toRecipient.isEmpty, !messageBody.isEmpty else { return }
++                        guard canSend else { return }
+                         isSending = true
+                         Task {
+-                            _ = await store.sendSms(fromNumber: fromLine, toNumber: toRecipient, body: messageBody, auth: auth)
++                            sendError = await store.sendSms(fromNumber: fromLine, toNumber: recipient, body: bodyToSend, auth: auth)
+                             isSending = false
+-                            dismiss()
++                            if sendError == nil {
++                                dismiss()
++                            }
+                         }
+                     }
+-                    .disabled(toRecipient.isEmpty || messageBody.isEmpty || isSending)
++                    .disabled(!canSend)
+                 }
+             }
+diff --git a/frontend/web/beyond-messages/api/messages.php b/frontend/web/beyond-messages/api/messages.php
+index 4768a023..6a6b6aef 100644
+--- a/frontend/web/beyond-messages/api/messages.php
++++ b/frontend/web/beyond-messages/api/messages.php
+@@ -37,7 +107,7 @@ try {
+         }
+ 
+-        $stmt = $pdo->prepare("SELECT * FROM beyond_telecom_messages WHERE sender_user_id = ? OR recipient_user_id = ? ORDER BY id ASC LIMIT 300");
++        $stmt = $pdo->prepare("SELECT * FROM beyond_telecom_messages WHERE (sender_user_id = ? OR recipient_user_id = ?) AND from_number NOT IN ('+16135550100', '+16135550199') AND to_number NOT IN ('+16135550100', '+16135550199') ORDER BY id DESC LIMIT 300");
+         $stmt->execute([$userId, $userId]);
+-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
++        $rows = array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC));
+ 
+         $threadsMap = [];
+@@ -138,3 +138,8 @@
+         $msgSid = 'SM' . bin2hex(random_bytes(10));
+-        $matchedInternal = telecom_lookup_destination($pdo, $rawTo);
++        $digits = preg_replace('/\D+/', '', $rawTo) ?? '';
++        $toE164 = telecom_normalize_e164($rawTo);
++        if (in_array($toE164, ['+16135550100', '+16135550199'], true)) {
++            telecom_reply(400, ['error' => 'This sample number or extension is no longer available.']);
++        }
++        $matchedInternal = strlen($digits) === 4 ? telecom_lookup_destination($pdo, $digits) : null;
+ 
+@@ -182,25 +319,16 @@ try {
+ 
+         // External recipient routed through Single Shared Gateway Number
+-        $toE164 = telecom_normalize_e164($rawTo);
+-        if ($toE164 === '') {
++        telecom_enforce_pstn_quota($pdo, $userId, 'sms');
++        if (!preg_match('/^\+[1-9]\d{7,14}$/D', $toE164) || strlen($digits) === 4) {
+             telecom_reply(400, ['error' => 'Invalid recipient phone number or 4-digit extension.']);
+         }
+ 
+-        telecom_bind_gateway_session(
+-            $pdo,
+-            $toE164,
+-            $userId,
+-            $selectedLine['e164_number'],
+-            $selectedLine['extension'],
+-            'sms'
+-        );
+-
+         $messagingProfileId = trim((string)telecom_config('telnyx_messaging_profile_id', BEYOND_TELNYX_DEFAULT_MESSAGING_PROFILE_ID));
+-        $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+16042586909';
++        $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+12364820613';
+         $smsSender = $officeE164;
+-        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+16042586909', '+18337770504', '+16133047810'], true)) {
++        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+12364820613', '+16042586909', '+18337770504', '+16133047810'], true)) {
+             $smsSender = $selectedLine['e164_number'];
+         }
+-        telecom_telnyx_dispatch('messages', array_filter([
++        $dispatch = telecom_telnyx_dispatch('messages', array_filter([
+             'from' => $smsSender,
+             'to' => $toE164,
+@@ -208,10 +336,22 @@ try {
+             'messaging_profile_id' => $messagingProfileId !== '' ? $messagingProfileId : null,
+         ]));
++        if (empty($dispatch['data']['id'])) {
++            telecom_reply(502, ['error' => 'Telnyx did not confirm the SMS. Check the conversation before retrying.']);
++        }
++        telecom_bind_gateway_session(
++            $pdo,
++            $toE164,
++            $userId,
++            $selectedLine['e164_number'],
++            $selectedLine['extension'],
++            'sms',
++            $smsSender
++        );
+ 
+-        $ins = $pdo->prepare("INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_gateway', 'outbound', ?, 'delivered', ?)");
++        $ins = $pdo->prepare("INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_gateway', 'outbound', ?, 'queued', ?)");
+         $ins->execute([
+             $msgSid,
+             $userId,
+-            $smsSender,
++            $selectedLine['e164_number'],
+             $toE164,
+             $selectedLine['extension'],
+@@ -222,5 +362,5 @@ try {
+         telecom_reply(200, [
+             'message' => 'SMS dispatched via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' (Sticky reply session bound to EXT ' . $selectedLine['extension'] . ').',
+-            'thread_key' => $smsSender . '|' . $toE164,
++            'thread_key' => $selectedLine['e164_number'] . '|' . $toE164,
+             'peer_number' => $toE164,
+         ]);
+@@ -269,13 +409,4 @@ try {
+         }
+ 
+-        telecom_bind_gateway_session(
+-            $pdo,
+-            $externalSender,
+-            $userId,
+-            $targetLine['e164_number'],
+-            $targetLine['extension'],
+-            'sms'
+-        );
+-
+         $msgSid = 'SM' . bin2hex(random_bytes(10));
+         $now = gmdate('Y-m-d H:i:s');
+diff --git a/frontend/web/beyond-messages/api/webhook-sms.php b/frontend/web/beyond-messages/api/webhook-sms.php
+index de41ad16..116ee59f 100644
+--- a/frontend/web/beyond-messages/api/webhook-sms.php
++++ b/frontend/web/beyond-messages/api/webhook-sms.php
+@@ -4,96 +4,82 @@ declare(strict_types=1);
+ require_once __DIR__ . '/../../beyond-phone/api/telecom-core.php';
+ 
++$rawInput = (string)file_get_contents('php://input');
++$timestamp = (string)($_SERVER['HTTP_TELNYX_TIMESTAMP'] ?? '');
++$signature = base64_decode((string)($_SERVER['HTTP_TELNYX_SIGNATURE_ED25519'] ?? ''), true);
++$publicKey = base64_decode(trim((string)telecom_config('telnyx_public_key')), true);
++if (!function_exists('sodium_crypto_sign_verify_detached') || strlen((string)$publicKey) !== 32) {
++    telecom_reply(503, ['error' => 'Telnyx webhook verification is unavailable.']);
++}
++if (!ctype_digit($timestamp) || abs(time() - (int)$timestamp) > 300
++    || strlen((string)$signature) !== 64
++    || !sodium_crypto_sign_verify_detached($signature, $timestamp . '|' . $rawInput, $publicKey)) {
++    telecom_reply(401, ['error' => 'Invalid Telnyx webhook signature.']);
++}
++
++$event = json_decode($rawInput, true)['data'] ?? [];
++if (($event['event_type'] ?? '') !== 'message.received') {
++    telecom_reply(200, ['status' => 'ignored_event']);
++}
++$message = $event['payload'] ?? [];
++$from = (string)($message['from']['phone_number'] ?? '');
++$gateway = (string)($message['to'][0]['phone_number'] ?? '');
++$body = trim((string)($message['text'] ?? ''));
++$providerId = (string)($message['id'] ?? '');
++if (!preg_match('/^\+[1-9]\d{7,14}$/D', $from) || !preg_match('/^\+[1-9]\d{7,14}$/D', $gateway)
++    || $body === '' || $providerId === '') {
++    telecom_reply(400, ['error' => 'Missing SMS sender, destination, message ID or body.']);
++}
++
+ try {
+     $pdo = beyond_db();
+     telecom_init_schema($pdo);
+-
+-    $rawInput = file_get_contents('php://input');
+-    $jsonInput = json_decode((string)$rawInput, true);
+-    $payload = is_array($jsonInput) ? $jsonInput : $_POST;
+-
+-    // Detect Telnyx Messaging v2 webhook structure (data.event_type = message.received)
+-    $telnyxPayload = is_array($payload['data']['payload'] ?? null) ? $payload['data']['payload'] : [];
+-    $fromRaw = (string)(
+-        $telnyxPayload['from']['phone_number']
+-        ?? $telnyxPayload['from']
+-        ?? $payload['From']
+-        ?? $payload['from']
+-        ?? '+14165558290'
+-    );
+-    $bodyRaw = trim((string)(
+-        $telnyxPayload['text']
+-        ?? $payload['Body']
+-        ?? $payload['body']
+-        ?? ''
+-    ));
+-
+-    $from = telecom_normalize_e164($fromRaw);
+-    if ($from === '' || $bodyRaw === '') {
+-        telecom_reply(400, ['error' => 'Missing sender phone number or SMS body.']);
+-    }
+-
+-    $extension = '';
+-    $cleanBody = $bodyRaw;
+-    if (preg_match('/^(?:[@#]|(?:ext|id)\s*[:#-]?\s*)(\d{4})\b[\s:,-]*(.*)$/is', $bodyRaw, $m)) {
+-        $extension = $m[1];
+-        $cleanBody = trim($m[2]) !== '' ? trim($m[2]) : $bodyRaw;
++    $sid = 'SM' . substr(hash('sha256', $providerId), 0, 30);
++    $existing = $pdo->prepare('SELECT id FROM beyond_telecom_messages WHERE message_sid = ?');
++    $existing->execute([$sid]);
++    if ($existing->fetchColumn() !== false) {
++        telecom_reply(200, ['status' => 'already_received']);
+     }
+ 
+-    $targetLine = null;
+-    $routingMode = 'gateway_keyword';
+-
+-    if ($extension !== '') {
+-        $targetLine = telecom_lookup_destination($pdo, $extension);
+-    }
+-
+-    if (!is_array($targetLine)) {
+-        $session = telecom_match_gateway_session($pdo, $from);
+-        if (is_array($session)) {
+-            $targetLine = telecom_lookup_destination($pdo, (string)$session['virtual_number']);
+-            $routingMode = 'gateway_session';
++    $target = null;
++    $mode = 'gateway_session';
++    $sharedGateway = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : BEYOND_GATEWAY_E164;
++    if ($gateway === $sharedGateway && preg_match('/^(?:[@#]|(?:ext|id)\s*[:#-]?\s*)(\d{4})\b[\s:,-]*(.*)$/is', $body, $parts)) {
++        $target = telecom_lookup_destination($pdo, $parts[1]);
++        $body = trim($parts[2]) !== '' ? trim($parts[2]) : $body;
++        $mode = 'gateway_keyword';
++    } else {
++        $sessions = $pdo->prepare("SELECT user_id, virtual_number, extension FROM beyond_telecom_sessions WHERE external_number = ? AND gateway_number = ? AND channel = 'sms' ORDER BY last_activity_at DESC, id DESC");
++        $sessions->execute([$from, $gateway]);
++        $routes = $sessions->fetchAll(PDO::FETCH_ASSOC);
++        $accounts = array_unique(array_column($routes, 'user_id'));
++        if (count($accounts) > 1) {
++            telecom_reply(200, ['status' => 'ambiguous_route']);
++        }
++        if ($routes !== []) {
++            $target = $routes[0];
++            $target['e164_number'] = $target['virtual_number'];
++        } elseif ($gateway !== $sharedGateway) {
++            $target = telecom_lookup_destination($pdo, $gateway);
++            $mode = 'direct_number';
+         }
+     }
+ 
+-    if (!is_array($targetLine)) {
+-        $stmt = $pdo->query("SELECT * FROM beyond_telecom_numbers WHERE user_id > 0 AND status = 'active' ORDER BY is_primary DESC, id ASC LIMIT 1");
+-        $targetLine = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : null;
+-        $routingMode = 'gateway_session';
++    if ((int)($target['user_id'] ?? 0) <= 0) {
++        telecom_reply(200, ['status' => 'unrouted']);
+     }
+ 
+-    if (!is_array($targetLine)) {
+-        telecom_reply(404, ['error' => 'No active Beyond Messages virtual inbox found to route incoming SMS.']);
++    $insert = $pdo->prepare("INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, 0, ?, ?, ?, ?, ?, 'inbound', ?, 'delivered', ?)");
++    try {
++        $insert->execute([$sid, (int)$target['user_id'], $from, $target['e164_number'], $target['extension'], $mode, $body, gmdate('Y-m-d H:i:s')]);
++    } catch (PDOException $e) {
++        $existing->execute([$sid]);
++        if ($existing->fetchColumn() === false) {
++            throw $e;
++        }
++        telecom_reply(200, ['status' => 'already_received']);
+     }
+-
+-    $recipientUserId = (int)$targetLine['user_id'];
+-    $virtualE164 = (string)$targetLine['e164_number'];
+-    $ext = (string)$targetLine['extension'];
+-
+-    telecom_bind_gateway_session($pdo, $from, $recipientUserId, $virtualE164, $ext, 'sms');
+-
+-    $msgSid = 'SM' . bin2hex(random_bytes(10));
+-    $now = gmdate('Y-m-d H:i:s');
+-    $ins = $pdo->prepare("INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, 0, ?, ?, ?, ?, ?, 'inbound', ?, 'delivered', ?)");
+-    $ins->execute([
+-        $msgSid,
+-        $recipientUserId,
+-        $from,
+-        $virtualE164,
+-        $ext,
+-        $routingMode,
+-        $cleanBody,
+-        $now,
+-    ]);
+-
+-    telecom_reply(200, [
+-        'status' => 'routed_to_inbox',
+-        'provider' => 'Telnyx',
+-        'gateway' => BEYOND_GATEWAY_E164,
+-        'message_sid' => $msgSid,
+-        'routing_mode' => $routingMode,
+-        'from' => $from,
+-        'virtual_number' => $virtualE164,
+-        'extension' => $ext,
+-    ]);
++    telecom_reply(200, ['status' => 'routed_to_inbox', 'message_sid' => $sid]);
+ } catch (Throwable $e) {
+-    telecom_reply(500, ['error' => 'Telnyx SMS webhook error: ' . $e->getMessage()]);
++    error_log('Beyond SMS webhook: ' . $e->getMessage());
++    telecom_reply(500, ['error' => 'Could not store inbound SMS.']);
+ }
+diff --git a/frontend/IOS/BeyondPhoneApple/Sources/BeyondPhoneStore.swift b/frontend/IOS/BeyondPhoneApple/Sources/BeyondPhoneStore.swift
+index f8f31504..3e824d1a 100644
+--- a/frontend/IOS/BeyondPhoneApple/Sources/BeyondPhoneStore.swift
++++ b/frontend/IOS/BeyondPhoneApple/Sources/BeyondPhoneStore.swift
+@@ -131,4 +131,5 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+     private let voiceEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/voice.php")!
+     private let smsEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-messages/api/messages.php")!
++    private static let retiredSmsNumbers: Set<String> = ["+16135550100", "+16135550199"]
+     private var callTimerTask: Task<Void, Never>?
+     private var lastRequestError: String?
+@@ -505,5 +507,11 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+     }
+ 
+-    private func authorizedData(url: URL, method: String = "GET", payload: [String: Any]? = nil, auth: BeyondPhoneAuth) async -> [String: Any]? {
++    private func authorizedData(
++        url: URL,
++        method: String = "GET",
++        payload: [String: Any]? = nil,
++        auth: BeyondPhoneAuth,
++        onError: ((String) -> Void)? = nil
++    ) async -> [String: Any]? {
+         lastRequestError = nil
+         for attempt in 0..<2 {
+@@ -523,4 +531,5 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+             guard let (data, resp) = try? await URLSession.shared.data(for: req),
+                   let http = resp as? HTTPURLResponse else {
++                onError?("No response from Beyond Messages. Check the conversation before retrying.")
+                 return nil
+             }
+@@ -540,8 +549,10 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+                 lastRequestError = errMsg
+                 statusBanner = errMsg
++                onError?(errMsg)
+             } else {
+                 let errMsg = "Beyond Gateway error (HTTP \(http.statusCode))"
+                 lastRequestError = errMsg
+                 statusBanner = errMsg
++                onError?(errMsg)
+             }
+             return nil
+@@ -552,7 +563,4 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+     private func refreshVoice(auth: BeyondPhoneAuth) async {
+         guard let json = await authorizedData(url: voiceEndpoint, auth: auth) else {
+-            if numbers.isEmpty {
+-                seedLocalFallback()
+-            }
+             return
+         }
+@@ -608,5 +616,5 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+     }
+ 
+-    private func refreshSms(auth: BeyondPhoneAuth) async {
++    func refreshSms(auth: BeyondPhoneAuth) async {
+         guard let json = await authorizedData(url: smsEndpoint, auth: auth) else {
+             return
+@@ -614,8 +622,9 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+         if let thData = try? JSONSerialization.data(withJSONObject: json["threads"] ?? []),
+            let decodedTh = try? JSONDecoder().decode([SmsThreadItem].self, from: thData) {
+-            smsThreads = decodedTh
++            smsThreads = decodedTh.filter { !Self.retiredSmsNumbers.contains($0.peer_number) }
+         }
+         if let msgData = try? JSONSerialization.data(withJSONObject: json["messages"] ?? []),
+-           let decodedMsg = try? JSONDecoder().decode([SmsMessageItem].self, from: msgData) {
++           let allMessages = try? JSONDecoder().decode([SmsMessageItem].self, from: msgData) {
++            let decodedMsg = allMessages.filter { !Self.retiredSmsNumbers.contains($0.peer_number) }
+             let newestInbound = decodedMsg.filter { $0.direction == "inbound" }.max(by: { $0.id < $1.id })
+             if hasLoadedInitialSms, let inbound = newestInbound, inbound.id > lastKnownInboundSmsId {
+@@ -799,9 +808,16 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+             "body": body
+         ]
+-        if let json = await authorizedData(url: smsEndpoint, method: "POST", payload: payload, auth: auth) {
+-            statusBanner = (json["message"] as? String) ?? "SMS sent via Beyond Gateway"
+-            await refreshSms(auth: auth)
+-            return json["thread_key"] as? String
++        var failure = "Could not send the SMS."
++        guard let json = await authorizedData(
++            url: smsEndpoint,
++            method: "POST",
++            payload: payload,
++            auth: auth,
++            onError: { failure = $0 }
++        ) else {
++            return failure
+         }
++        statusBanner = (json["message"] as? String) ?? "SMS sent via Beyond Gateway"
++        await refreshSms(auth: auth)
+         return nil
+     }
+diff --git a/frontend/web/beyond-phone/api/telecom-core.php b/frontend/web/beyond-phone/api/telecom-core.php
+index f96cff1a..21529469 100644
+--- a/frontend/web/beyond-phone/api/telecom-core.php
++++ b/frontend/web/beyond-phone/api/telecom-core.php
+@@ -583,8 +599,4 @@ function telecom_provision_number(
+     $id = (int)$pdo->lastInsertId();
+ 
+-    if ($isPrimary === 1) {
+-        telecom_seed_welcome_activity($pdo, $userId, $e164, $extension);
+-    }
+-
+     return [
+         'id' => $id,
+@@ -609,53 +621,4 @@ function telecom_provision_number(
+ }
+ 
+-function telecom_seed_welcome_activity(PDO $pdo, int $userId, string $userE164, string $ext): void
+-{
+-    $now = gmdate('Y-m-d H:i:s');
+-    try {
+-        $msgSid1 = 'SM' . bin2hex(random_bytes(10));
+-        $insMsg = $pdo->prepare('INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, 0, ?, ?, ?, ?, ?, \'inbound\', ?, \'delivered\', ?)');
+-        $insMsg->execute([
+-            $msgSid1,
+-            $userId,
+-            '+16135550100',
+-            $userE164,
+-            $ext,
+-            'internal_network',
+-            "Welcome to Beyond Phone & Beyond Messages! Your generated 10-digit number is " . telecom_format_display($userE164) . " with Beyond Gateway Extension #{$ext}. Outside callers can dial Beyond Gateway " . BEYOND_GATEWAY_DISPLAY . " and enter EXT {$ext}, or text to reach this inbox.",
+-            $now,
+-        ]);
+-
+-        $msgSid2 = 'SM' . bin2hex(random_bytes(10));
+-        $insMsg->execute([
+-            $msgSid2,
+-            $userId,
+-            '+16135550199',
+-            $userE164,
+-            $ext,
+-            'internal_network',
+-            "Echo Test Line (+1 (613) 555-0199 · EXT 0199) is online. Reply to this thread to test instant two-way SMS routing, or dial 0199 in Beyond Phone to test WebRTC voice!",
+-            $now,
+-        ]);
+-
+-        $callSid = 'CA' . bin2hex(random_bytes(10));
+-        $insCall = $pdo->prepare('INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, notes, started_at, ended_at) VALUES (?, 0, ?, ?, ?, ?, \'gateway_extension\', \'completed\', 42, ?, ?, ?)');
+-        $insCall->execute([
+-            $callSid,
+-            $userId,
+-            BEYOND_GATEWAY_E164,
+-            $userE164,
+-            $ext,
+-            "Beyond Gateway (" . BEYOND_GATEWAY_DISPLAY . ") line verification via EXT {$ext}",
+-            $now,
+-            $now,
+-        ]);
+-
+-        $insContact = $pdo->prepare('INSERT INTO beyond_telecom_contacts (user_id, name, phone_number, extension, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)');
+-        $insContact->execute([$userId, 'Beyond Switchboard Operator', '+16135550100', '0100', 'Automated IVR & Beyond Gateway Assistant', $now]);
+-        $insContact->execute([$userId, 'Echo Audio & SMS Test Bot', '+16135550199', '0199', 'Instant WebRTC Voice & SMS Loopback Tester', $now]);
+-        $insContact->execute([$userId, 'Beyond Gateway (Vancouver Head Office)', BEYOND_GATEWAY_E164, $ext, 'Primary PSTN Inbound/Outbound Gateway (' . BEYOND_GATEWAY_DISPLAY . ')', $now]);
+-    } catch (Throwable $e) {}
+-}
+-
+ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = true): array
+ {
+@@ -803,17 +779,18 @@ function telecom_bind_gateway_session(
+     string $virtualE164,
+     string $extension,
+-    string $channel = 'both'
++    string $channel = 'both',
++    string $gatewayNumber = BEYOND_GATEWAY_E164
+ ): void {
+     $now = gmdate('Y-m-d H:i:s');
+-    $stmt = $pdo->prepare('SELECT id FROM beyond_telecom_sessions WHERE external_number = ? AND virtual_number = ? LIMIT 1');
+-    $stmt->execute([$externalE164, $virtualE164]);
++    $stmt = $pdo->prepare('SELECT id FROM beyond_telecom_sessions WHERE external_number = ? AND virtual_number = ? AND user_id = ? AND channel = ? AND gateway_number = ? LIMIT 1');
++    $stmt->execute([$externalE164, $virtualE164, $userId, $channel, $gatewayNumber]);
+     $existingId = (int)$stmt->fetchColumn();
+ 
+     if ($existingId > 0) {
+-        $upd = $pdo->prepare('UPDATE beyond_telecom_sessions SET last_activity_at = ?, channel = ?, gateway_number = ? WHERE id = ?');
+-        $upd->execute([$now, $channel, BEYOND_GATEWAY_E164, $existingId]);
++        $upd = $pdo->prepare('UPDATE beyond_telecom_sessions SET last_activity_at = ? WHERE id = ?');
++        $upd->execute([$now, $existingId]);
+     } else {
+         $ins = $pdo->prepare('INSERT INTO beyond_telecom_sessions (gateway_number, external_number, user_id, virtual_number, extension, channel, last_activity_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+-        $ins->execute([BEYOND_GATEWAY_E164, $externalE164, $userId, $virtualE164, $extension, $channel, $now]);
++        $ins->execute([$gatewayNumber, $externalE164, $userId, $virtualE164, $extension, $channel, $now]);
+     }
+ }
+@@ -821,5 +798,5 @@ function telecom_bind_gateway_session(
+ function telecom_match_gateway_session(PDO $pdo, string $externalE164): ?array
+ {
+-    $stmt = $pdo->prepare('SELECT * FROM beyond_telecom_sessions WHERE external_number = ? ORDER BY last_activity_at DESC LIMIT 1');
++    $stmt = $pdo->prepare("SELECT * FROM beyond_telecom_sessions WHERE external_number = ? AND channel IN ('voice', 'both') ORDER BY last_activity_at DESC, id DESC LIMIT 1");
+     $stmt->execute([$externalE164]);
+     $session = $stmt->fetch(PDO::FETCH_ASSOC);
+diff --git a/frontend/web/beyond-messages/index.php b/frontend/web/beyond-messages/index.php
+index a90f053a..5b8fc84b 100644
+--- a/frontend/web/beyond-messages/index.php
++++ b/frontend/web/beyond-messages/index.php
+@@ -65,5 +65,5 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
+         <label for="newRecipientInput">Start New Conversation (10-Digit E.164 or 4-Digit EXT)</label>
+         <div class="inline-row">
+-          <input type="text" id="newRecipientInput" class="input-text" placeholder="+1 (416) 555-8290 or EXT 0199" value="<?= $prefillTo ?>">
++          <input type="text" id="newRecipientInput" class="input-text" placeholder="Phone number or 4-digit extension" value="<?= $prefillTo ?>">
+           <button type="button" id="btnStartThread" class="btn btn-primary">New Thread</button>
+           <button type="button" id="btnQuickProvisionSmsLine" class="btn btn-outline">+ New 10-Digit Line</button>

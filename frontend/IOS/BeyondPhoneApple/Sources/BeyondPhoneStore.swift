@@ -130,6 +130,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
 
     private let voiceEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/voice.php")!
     private let smsEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-messages/api/messages.php")!
+    private static let retiredSmsNumbers: Set<String> = ["+16135550100", "+16135550199"]
     private var callTimerTask: Task<Void, Never>?
     private var lastRequestError: String?
     private var telnyxClient: TxClient?
@@ -317,6 +318,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                 call_sid: current.call_sid,
                 from_number: current.from_number,
                 from_formatted: current.from_formatted,
+                caller_name: current.caller_name,
                 to_number: current.to_number,
                 to_formatted: current.to_formatted,
                 gateway_extension: current.gateway_extension,
@@ -437,9 +439,9 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                 call_sid: "WEBRTC-\(callUuid.uuidString)",
                 from_number: callerNum,
                 from_formatted: callerName,
+                caller_name: "Beyond Phone",
                 to_number: "+12364820613",
                 to_formatted: "+1 (236) 482-0613",
-                caller_name: "Beyond Phone",
                 gateway_extension: "0613",
                 routing_mode: "live_webrtc",
                 direction: "inbound",
@@ -505,7 +507,13 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         await refreshSms(auth: auth)
     }
 
-    private func authorizedData(url: URL, method: String = "GET", payload: [String: Any]? = nil, auth: BeyondPhoneAuth) async -> [String: Any]? {
+    private func authorizedData(
+        url: URL,
+        method: String = "GET",
+        payload: [String: Any]? = nil,
+        auth: BeyondPhoneAuth,
+        onError: ((String) -> Void)? = nil
+    ) async -> [String: Any]? {
         lastRequestError = nil
         for attempt in 0..<2 {
             var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 20)
@@ -523,6 +531,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
 
             guard let (data, resp) = try? await URLSession.shared.data(for: req),
                   let http = resp as? HTTPURLResponse else {
+                onError?("No response from Beyond Messages. Check the conversation before retrying.")
                 return nil
             }
 
@@ -540,10 +549,12 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                let errMsg = errJson["error"] as? String {
                 lastRequestError = errMsg
                 statusBanner = errMsg
+                onError?(errMsg)
             } else {
                 let errMsg = "Beyond Gateway error (HTTP \(http.statusCode))"
                 lastRequestError = errMsg
                 statusBanner = errMsg
+                onError?(errMsg)
             }
             return nil
         }
@@ -552,9 +563,6 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
 
     private func refreshVoice(auth: BeyondPhoneAuth) async {
         guard let json = await authorizedData(url: voiceEndpoint, auth: auth) else {
-            if numbers.isEmpty {
-                seedLocalFallback()
-            }
             return
         }
 
@@ -608,16 +616,17 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         }
     }
 
-    private func refreshSms(auth: BeyondPhoneAuth) async {
+    func refreshSms(auth: BeyondPhoneAuth) async {
         guard let json = await authorizedData(url: smsEndpoint, auth: auth) else {
             return
         }
         if let thData = try? JSONSerialization.data(withJSONObject: json["threads"] ?? []),
            let decodedTh = try? JSONDecoder().decode([SmsThreadItem].self, from: thData) {
-            smsThreads = decodedTh
+            smsThreads = decodedTh.filter { !Self.retiredSmsNumbers.contains($0.peer_number) }
         }
         if let msgData = try? JSONSerialization.data(withJSONObject: json["messages"] ?? []),
-           let decodedMsg = try? JSONDecoder().decode([SmsMessageItem].self, from: msgData) {
+           let allMessages = try? JSONDecoder().decode([SmsMessageItem].self, from: msgData) {
+            let decodedMsg = allMessages.filter { !Self.retiredSmsNumbers.contains($0.peer_number) }
             let newestInbound = decodedMsg.filter { $0.direction == "inbound" }.max(by: { $0.id < $1.id })
             if hasLoadedInitialSms, let inbound = newestInbound, inbound.id > lastKnownInboundSmsId {
                 AudioServicesPlaySystemSound(1007)
@@ -722,6 +731,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
                 call_sid: ringing.call_sid,
                 from_number: ringing.from_number,
                 from_formatted: ringing.from_formatted,
+                caller_name: ringing.caller_name,
                 to_number: ringing.to_number,
                 to_formatted: ringing.to_formatted,
                 gateway_extension: ringing.gateway_extension,
@@ -799,11 +809,18 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             "to_number": toNumber,
             "body": body
         ]
-        if let json = await authorizedData(url: smsEndpoint, method: "POST", payload: payload, auth: auth) {
-            statusBanner = (json["message"] as? String) ?? "SMS sent via Beyond Gateway"
-            await refreshSms(auth: auth)
-            return json["thread_key"] as? String
+        var failure = "Could not send the SMS."
+        guard let json = await authorizedData(
+            url: smsEndpoint,
+            method: "POST",
+            payload: payload,
+            auth: auth,
+            onError: { failure = $0 }
+        ) else {
+            return failure
         }
+        statusBanner = (json["message"] as? String) ?? "SMS sent via Beyond Gateway"
+        await refreshSms(auth: auth)
         return nil
     }
 
@@ -854,7 +871,6 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             await refreshVoice(auth: auth)
         }
     }
-
     private func seedLocalFallback() {
         numbers = [
             VirtualPhoneNumber(

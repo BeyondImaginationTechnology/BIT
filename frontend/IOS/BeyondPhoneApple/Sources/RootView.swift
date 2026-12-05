@@ -221,12 +221,6 @@ struct RootView: View {
                         } label: {
                             Label("Switchboard IVR (0100)", systemImage: "waveform")
                         }
-                        Button {
-                            store.playKeypadTone("9")
-                            dialDigits = "0199"
-                        } label: {
-                            Label("Echo Audio Test (0199)", systemImage: "mic.badge.plus")
-                        }
                     } label: {
                         Image(systemName: "antenna.radiowaves.left.and.right")
                             .font(.subheadline)
@@ -506,7 +500,7 @@ struct RootView: View {
                     ContentUnavailableView(
                         "No Conversations Yet",
                         systemImage: "bubble.left.and.bubble.right.fill",
-                        description: Text("Tap the compose icon to text any +1 phone number or internal 4-digit extension like 0199.")
+                        description: Text("Tap the compose icon to text a phone number or an active Beyond extension.")
                     )
                 } else {
                     List(store.smsThreads) { (thread: SmsThreadItem) in
@@ -544,7 +538,7 @@ struct RootView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        Task { await store.refresh(auth: auth) }
+                        Task { await store.refreshSms(auth: auth) }
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
@@ -832,6 +826,7 @@ struct SmsConversationView: View {
 
     @State private var replyText: String = ""
     @State private var isSending = false
+    @State private var sendError: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -875,19 +870,22 @@ struct SmsConversationView: View {
                 TextField("Message \(thread.peer_formatted)...", text: $replyText, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(1...4)
+                    .disabled(isSending)
 
                 Button {
                     let body = replyText.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !body.isEmpty, !isSending else { return }
                     isSending = true
                     Task {
-                        _ = await store.sendSms(
+                        sendError = await store.sendSms(
                             fromNumber: thread.my_line,
                             toNumber: thread.peer_number,
                             body: body,
                             auth: auth
                         )
-                        replyText = ""
+                        if sendError == nil {
+                            replyText = ""
+                        }
                         isSending = false
                     }
                 } label: {
@@ -902,6 +900,14 @@ struct SmsConversationView: View {
         }
         .navigationTitle(thread.peer_formatted)
         .navigationBarTitleDisplayMode(.inline)
+        .alert("SMS Send Failed", isPresented: Binding(
+            get: { sendError != nil },
+            set: { if !$0 { sendError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(sendError ?? "")
+        }
     }
 }
 
@@ -916,13 +922,21 @@ struct NewSmsSheetView: View {
     @State private var toRecipient: String = ""
     @State private var messageBody: String = ""
     @State private var isSending = false
+    @State private var sendError: String?
+
+    private var recipient: String { toRecipient.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var bodyToSend: String { messageBody.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var canSend: Bool {
+        !isSending && !recipient.isEmpty && !bodyToSend.isEmpty
+            && store.numbers.contains(where: { $0.e164_number == fromLine && !$0.isPendingPort })
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Send From Virtual Line") {
                     Picker("My Line", selection: $fromLine) {
-                        ForEach(store.numbers) { (num: VirtualPhoneNumber) in
+                        ForEach(store.numbers.filter { !$0.isPendingPort }) { (num: VirtualPhoneNumber) in
                             Text("\(num.formatted_number) (EXT \(num.ext))")
                                 .tag(num.e164_number)
                         }
@@ -930,15 +944,8 @@ struct NewSmsSheetView: View {
                 }
 
                 Section("Recipient") {
-                    TextField("+1 (604) 555-0123 or 4-digit EXT", text: $toRecipient)
+                    TextField("Phone number or 4-digit extension", text: $toRecipient)
                         .keyboardType(.numbersAndPunctuation)
-                    Button("Use Echo Test Bot (EXT 0199)") {
-                        toRecipient = "0199"
-                        if messageBody.isEmpty {
-                            messageBody = "Ping from Beyond Phone iOS!"
-                        }
-                    }
-                    .font(.caption.bold())
                 }
 
                 Section("Message") {
@@ -946,26 +953,42 @@ struct NewSmsSheetView: View {
                         .lineLimit(3...6)
                 }
             }
+            .disabled(isSending)
             .navigationTitle("New SMS")
             .navigationBarTitleDisplayMode(.inline)
-            .onAppear {
-                fromLine = defaultFromLine
+            .interactiveDismissDisabled(isSending)
+            .onChange(of: store.numbers, initial: true) {
+                let availableLines = store.numbers.filter { !$0.isPendingPort }
+                guard !availableLines.contains(where: { $0.e164_number == fromLine }) else { return }
+                fromLine = availableLines.first(where: { $0.e164_number == defaultFromLine })?.e164_number
+                    ?? availableLines.first?.e164_number ?? ""
+            }
+            .alert("SMS Send Failed", isPresented: Binding(
+                get: { sendError != nil },
+                set: { if !$0 { sendError = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(sendError ?? "")
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .disabled(isSending)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Send") {
-                        guard !toRecipient.isEmpty, !messageBody.isEmpty else { return }
+                        guard canSend else { return }
                         isSending = true
                         Task {
-                            _ = await store.sendSms(fromNumber: fromLine, toNumber: toRecipient, body: messageBody, auth: auth)
+                            sendError = await store.sendSms(fromNumber: fromLine, toNumber: recipient, body: bodyToSend, auth: auth)
                             isSending = false
-                            dismiss()
+                            if sendError == nil {
+                                dismiss()
+                            }
                         }
                     }
-                    .disabled(toRecipient.isEmpty || messageBody.isEmpty || isSending)
+                    .disabled(!canSend)
                 }
             }
         }

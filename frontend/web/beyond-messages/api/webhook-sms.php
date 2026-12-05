@@ -3,97 +3,83 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../beyond-phone/api/telecom-core.php';
 
+$rawInput = (string)file_get_contents('php://input');
+$timestamp = (string)($_SERVER['HTTP_TELNYX_TIMESTAMP'] ?? '');
+$signature = base64_decode((string)($_SERVER['HTTP_TELNYX_SIGNATURE_ED25519'] ?? ''), true);
+$publicKey = base64_decode(trim((string)telecom_config('telnyx_public_key')), true);
+if (!function_exists('sodium_crypto_sign_verify_detached') || strlen((string)$publicKey) !== 32) {
+    telecom_reply(503, ['error' => 'Telnyx webhook verification is unavailable.']);
+}
+if (!ctype_digit($timestamp) || abs(time() - (int)$timestamp) > 300
+    || strlen((string)$signature) !== 64
+    || !sodium_crypto_sign_verify_detached($signature, $timestamp . '|' . $rawInput, $publicKey)) {
+    telecom_reply(401, ['error' => 'Invalid Telnyx webhook signature.']);
+}
+
+$event = json_decode($rawInput, true)['data'] ?? [];
+if (($event['event_type'] ?? '') !== 'message.received') {
+    telecom_reply(200, ['status' => 'ignored_event']);
+}
+$message = $event['payload'] ?? [];
+$from = (string)($message['from']['phone_number'] ?? '');
+$gateway = (string)($message['to'][0]['phone_number'] ?? '');
+$body = trim((string)($message['text'] ?? ''));
+$providerId = (string)($message['id'] ?? '');
+if (!preg_match('/^\+[1-9]\d{7,14}$/D', $from) || !preg_match('/^\+[1-9]\d{7,14}$/D', $gateway)
+    || $body === '' || $providerId === '') {
+    telecom_reply(400, ['error' => 'Missing SMS sender, destination, message ID or body.']);
+}
+
 try {
     $pdo = beyond_db();
     telecom_init_schema($pdo);
-
-    $rawInput = file_get_contents('php://input');
-    $jsonInput = json_decode((string)$rawInput, true);
-    $payload = is_array($jsonInput) ? $jsonInput : $_POST;
-
-    // Detect Telnyx Messaging v2 webhook structure (data.event_type = message.received)
-    $telnyxPayload = is_array($payload['data']['payload'] ?? null) ? $payload['data']['payload'] : [];
-    $fromRaw = (string)(
-        $telnyxPayload['from']['phone_number']
-        ?? $telnyxPayload['from']
-        ?? $payload['From']
-        ?? $payload['from']
-        ?? '+14165558290'
-    );
-    $bodyRaw = trim((string)(
-        $telnyxPayload['text']
-        ?? $payload['Body']
-        ?? $payload['body']
-        ?? ''
-    ));
-
-    $from = telecom_normalize_e164($fromRaw);
-    if ($from === '' || $bodyRaw === '') {
-        telecom_reply(400, ['error' => 'Missing sender phone number or SMS body.']);
+    $sid = 'SM' . substr(hash('sha256', $providerId), 0, 30);
+    $existing = $pdo->prepare('SELECT id FROM beyond_telecom_messages WHERE message_sid = ?');
+    $existing->execute([$sid]);
+    if ($existing->fetchColumn() !== false) {
+        telecom_reply(200, ['status' => 'already_received']);
     }
 
-    $extension = '';
-    $cleanBody = $bodyRaw;
-    if (preg_match('/^(?:[@#]|(?:ext|id)\s*[:#-]?\s*)(\d{4})\b[\s:,-]*(.*)$/is', $bodyRaw, $m)) {
-        $extension = $m[1];
-        $cleanBody = trim($m[2]) !== '' ? trim($m[2]) : $bodyRaw;
-    }
-
-    $targetLine = null;
-    $routingMode = 'gateway_keyword';
-
-    if ($extension !== '') {
-        $targetLine = telecom_lookup_destination($pdo, $extension);
-    }
-
-    if (!is_array($targetLine)) {
-        $session = telecom_match_gateway_session($pdo, $from);
-        if (is_array($session)) {
-            $targetLine = telecom_lookup_destination($pdo, (string)$session['virtual_number']);
-            $routingMode = 'gateway_session';
+    $target = null;
+    $mode = 'gateway_session';
+    $sharedGateway = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : BEYOND_GATEWAY_E164;
+    if ($gateway === $sharedGateway && preg_match('/^(?:[@#]|(?:ext|id)\s*[:#-]?\s*)(\d{4})\b[\s:,-]*(.*)$/is', $body, $parts)) {
+        $target = telecom_lookup_destination($pdo, $parts[1]);
+        $body = trim($parts[2]) !== '' ? trim($parts[2]) : $body;
+        $mode = 'gateway_keyword';
+    } else {
+        $sessions = $pdo->prepare("SELECT user_id, virtual_number, extension FROM beyond_telecom_sessions WHERE external_number = ? AND gateway_number = ? AND channel = 'sms' ORDER BY last_activity_at DESC, id DESC");
+        $sessions->execute([$from, $gateway]);
+        $routes = $sessions->fetchAll(PDO::FETCH_ASSOC);
+        $accounts = array_unique(array_column($routes, 'user_id'));
+        if (count($accounts) > 1) {
+            telecom_reply(200, ['status' => 'ambiguous_route']);
+        }
+        if ($routes !== []) {
+            $target = $routes[0];
+            $target['e164_number'] = $target['virtual_number'];
+        } elseif ($gateway !== $sharedGateway) {
+            $target = telecom_lookup_destination($pdo, $gateway);
+            $mode = 'direct_number';
         }
     }
 
-    if (!is_array($targetLine)) {
-        $stmt = $pdo->query("SELECT * FROM beyond_telecom_numbers WHERE user_id > 0 AND status = 'active' ORDER BY is_primary DESC, id ASC LIMIT 1");
-        $targetLine = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : null;
-        $routingMode = 'gateway_session';
+    if ((int)($target['user_id'] ?? 0) <= 0) {
+        telecom_reply(200, ['status' => 'unrouted']);
     }
 
-    if (!is_array($targetLine)) {
-        telecom_reply(404, ['error' => 'No active Beyond Messages virtual inbox found to route incoming SMS.']);
+    $insert = $pdo->prepare("INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, 0, ?, ?, ?, ?, ?, 'inbound', ?, 'delivered', ?)");
+    try {
+        $insert->execute([$sid, (int)$target['user_id'], $from, $target['e164_number'], $target['extension'], $mode, $body, gmdate('Y-m-d H:i:s')]);
+    } catch (PDOException $e) {
+        $existing->execute([$sid]);
+        if ($existing->fetchColumn() === false) {
+            throw $e;
+        }
+        telecom_reply(200, ['status' => 'already_received']);
     }
-
-    $recipientUserId = (int)$targetLine['user_id'];
-    $virtualE164 = (string)$targetLine['e164_number'];
-    $ext = (string)$targetLine['extension'];
-
-    telecom_bind_gateway_session($pdo, $from, $recipientUserId, $virtualE164, $ext, 'sms');
-
-    $msgSid = 'SM' . bin2hex(random_bytes(10));
-    $now = gmdate('Y-m-d H:i:s');
-    $ins = $pdo->prepare("INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, 0, ?, ?, ?, ?, ?, 'inbound', ?, 'delivered', ?)");
-    $ins->execute([
-        $msgSid,
-        $recipientUserId,
-        $from,
-        $virtualE164,
-        $ext,
-        $routingMode,
-        $cleanBody,
-        $now,
-    ]);
-
-    telecom_reply(200, [
-        'status' => 'routed_to_inbox',
-        'provider' => 'Telnyx',
-        'gateway' => BEYOND_GATEWAY_E164,
-        'message_sid' => $msgSid,
-        'routing_mode' => $routingMode,
-        'from' => $from,
-        'virtual_number' => $virtualE164,
-        'extension' => $ext,
-    ]);
+    telecom_reply(200, ['status' => 'routed_to_inbox', 'message_sid' => $sid]);
 } catch (Throwable $e) {
-    telecom_reply(500, ['error' => 'Telnyx SMS webhook error: ' . $e->getMessage()]);
+    error_log('Beyond SMS webhook: ' . $e->getMessage());
+    telecom_reply(500, ['error' => 'Could not store inbound SMS.']);
 }

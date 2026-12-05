@@ -11,13 +11,14 @@ enum KitchenStyle {
 }
 
 private enum KitchenTab: Hashable {
-    case discover, planner, saved
+    case discover, flashfood, planner, saved
 }
 
 struct KitchenRootView: View {
     @AppStorage("beyond.kitchen.favoriteIds") private var savedIDs = ""
     @AppStorage("beyond.kitchen.scheduledEntries") private var scheduledEntriesRaw = ""
     @AppStorage("beyond.kitchen.pantryOwned") private var pantryOwnedRaw = ""
+    @AppStorage("beyond.kitchen.claimedFlashfoodIds") private var claimedFlashfoodRaw = ""
     @AppStorage("beyond.kitchen.payCycle") private var payCycle = "biweekly"
     @AppStorage("beyond.kitchen.payBudget") private var payBudget: Double = 140
     @AppStorage("beyond.kitchen.mealBudget") private var mealBudget: Double = 18
@@ -29,8 +30,10 @@ struct KitchenRootView: View {
 
     @StateObject private var bankStore = KitchenBankSyncStore()
     @State private var tab: KitchenTab = .discover
+    @State private var flashfoodSelectedRecipe: Recipe?
     private let recipes = Recipe.load()
     private let budgetCatalog = BudgetCatalog.load()
+    private let flashfoodDeals = FlashfoodDeal.load()
 
     var body: some View {
         TabView(selection: $tab) {
@@ -53,12 +56,29 @@ struct KitchenRootView: View {
             .tabItem { Label("Discover", systemImage: "sparkles") }
             .tag(KitchenTab.discover)
 
+            FlashfoodDealsView(
+                deals: flashfoodDeals,
+                recipes: recipes,
+                budgetCatalog: budgetCatalog,
+                regionId: $regionId,
+                storeId: $storeId,
+                claimedFlashfoodRaw: $claimedFlashfoodRaw,
+                openCartTab: { tab = .planner },
+                onSelectRecipe: { recipe in
+                    flashfoodSelectedRecipe = recipe
+                }
+            )
+            .tabItem { Label("Flashfood", systemImage: "tag.fill") }
+            .tag(KitchenTab.flashfood)
+
             ScheduleAndCartView(
                 recipes: recipes,
                 budgetCatalog: budgetCatalog,
+                flashfoodDeals: flashfoodDeals,
                 savedIDs: $savedIDs,
                 scheduledEntriesRaw: $scheduledEntriesRaw,
                 pantryOwnedRaw: $pantryOwnedRaw,
+                claimedFlashfoodRaw: $claimedFlashfoodRaw,
                 payCycle: $payCycle,
                 payBudget: $payBudget,
                 mealBudget: $mealBudget,
@@ -92,6 +112,25 @@ struct KitchenRootView: View {
         }
         .tint(KitchenStyle.green)
         .environmentObject(bankStore)
+        .sheet(item: $flashfoodSelectedRecipe) { recipe in
+            NavigationStack {
+                RecipeDetailView(
+                    recipe: recipe,
+                    savedIDs: $savedIDs,
+                    scheduledEntriesRaw: $scheduledEntriesRaw,
+                    whenSlot: $whenSlot,
+                    budgetCatalog: budgetCatalog,
+                    regionId: regionId,
+                    storeId: storeId,
+                    deliveryId: deliveryId,
+                    thrifty: thrifty,
+                    openCartTab: {
+                        flashfoodSelectedRecipe = nil
+                        tab = .planner
+                    }
+                )
+            }
+        }
         .task {
             bankStore.onBudgetSynced = { syncedPay, syncedMeal, syncedCycle in
                 if let syncedCycle, ["biweekly", "weekly", "single"].contains(syncedCycle) {
@@ -902,9 +941,11 @@ private struct ScheduleAndCartView: View {
     @EnvironmentObject private var bankStore: KitchenBankSyncStore
     let recipes: [Recipe]
     let budgetCatalog: BudgetCatalog
+    let flashfoodDeals: [FlashfoodDeal]
     @Binding var savedIDs: String
     @Binding var scheduledEntriesRaw: String
     @Binding var pantryOwnedRaw: String
+    @Binding var claimedFlashfoodRaw: String
     @Binding var payCycle: String
     @Binding var payBudget: Double
     @Binding var mealBudget: Double
@@ -915,6 +956,9 @@ private struct ScheduleAndCartView: View {
 
     private var scheduledMap: [String: String] { ScheduleStorage.parse(scheduledEntriesRaw) }
     private var pantryOwned: Set<String> { Set(pantryOwnedRaw.split(separator: "|").map(String.init)) }
+    private var claimedFlashfoodIDs: Set<String> { Set(claimedFlashfoodRaw.split(separator: "|").map(String.init)) }
+    private var claimedDeals: [FlashfoodDeal] { flashfoodDeals.filter { claimedFlashfoodIDs.contains($0.id) } }
+    private var flashfoodCovered: Set<String> { FlashfoodDeal.coveredIngredients(from: flashfoodDeals, claimedIDs: claimedFlashfoodIDs) }
 
     private var activeRegion: BudgetCatalog.Region {
         budgetCatalog.regions.first { $0.id == regionId } ?? budgetCatalog.regions[0]
@@ -932,7 +976,7 @@ private struct ScheduleAndCartView: View {
             let slotId = scheduledMap[id] ?? "asap"
             let slot = ScheduleSlotOption.all.first { $0.id == slotId } ?? ScheduleSlotOption.all[0]
             let occ = slot.occurrences(for: payCycle)
-            let single = budgetCatalog.cost(for: recipe, region: activeRegion, store: activeStore, delivery: activeDelivery, servings: recipe.servings, thrifty: thrifty, ownedIngredients: pantryOwned)
+            let single = budgetCatalog.cost(for: recipe, region: activeRegion, store: activeStore, delivery: activeDelivery, servings: recipe.servings, thrifty: thrifty, ownedIngredients: pantryOwned, flashfoodCovered: flashfoodCovered)
             return (recipe, slot, occ, single * Double(occ))
         }
     }
@@ -940,11 +984,14 @@ private struct ScheduleAndCartView: View {
     private var ingredientsSubtotal: Double {
         scheduledRecipes.reduce(0.0) { $0 + $1.totalCost }
     }
+    private var flashfoodSubtotal: Double {
+        claimedDeals.reduce(0.0) { $0 + $1.scaledFlashfoodPrice(for: activeRegion) }
+    }
     private var deliveryFee: Double {
         scheduledRecipes.isEmpty ? 0 : activeDelivery.fee
     }
     private var grandTotal: Double {
-        ingredientsSubtotal + deliveryFee
+        ingredientsSubtotal + flashfoodSubtotal + deliveryFee
     }
     private var remainingBudget: Double {
         (payCycle == "single" ? mealBudget : payBudget) - grandTotal
@@ -1000,9 +1047,40 @@ private struct ScheduleAndCartView: View {
                         }
                     }
 
-                    if scheduledRecipes.isEmpty {
+                    if !claimedDeals.isEmpty {
+                        Text("Flashfood Surplus Rescue")
+                            .font(.system(size: 20, weight: .medium, design: .serif))
+                        ForEach(claimedDeals) { deal in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(deal.title)
+                                        .font(.system(size: 16, weight: .medium, design: .serif))
+                                    Text("\(deal.pickupWindow) · \(activeStore.name)")
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(KitchenStyle.muted)
+                                }
+                                Spacer()
+                                Text(String(format: "$%.2f", deal.scaledFlashfoodPrice(for: activeRegion)))
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(KitchenStyle.green)
+                                Button {
+                                    var next = claimedFlashfoodIDs
+                                    next.remove(deal.id)
+                                    claimedFlashfoodRaw = next.sorted().joined(separator: "|")
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill")
+                                        .foregroundStyle(KitchenStyle.muted)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            .padding(14)
+                            .background(KitchenStyle.sage, in: RoundedRectangle(cornerRadius: 14))
+                        }
+                    }
+
+                    if scheduledRecipes.isEmpty && claimedDeals.isEmpty {
                         ContentUnavailableView("No meals scheduled yet", systemImage: "calendar.badge.plus", description: Text("Schedule a recipe for ASAP, Tomorrow, Weekly, or Biweekly from the Discover tab."))
-                    } else {
+                    } else if !scheduledRecipes.isEmpty {
                         Text("Scheduled Meals")
                             .font(.system(size: 22, weight: .medium, design: .serif))
                         ForEach(scheduledRecipes, id: \.recipe.id) { item in
@@ -1040,6 +1118,7 @@ private struct ScheduleAndCartView: View {
                         VStack(spacing: 0) {
                             ForEach(allIngredients, id: \.self) { ingName in
                                 let isOwned = pantryOwned.contains(ingName)
+                                let isFlashfood = !isOwned && flashfoodCovered.contains(ingName)
                                 let display = thrifty ? (BudgetCatalog.thriftySwaps[ingName]?.swapName ?? ingName) : ingName
                                 Button {
                                     var set = pantryOwned
@@ -1047,13 +1126,13 @@ private struct ScheduleAndCartView: View {
                                     pantryOwnedRaw = set.sorted().joined(separator: "|")
                                 } label: {
                                     HStack {
-                                        Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
+                                        Image(systemName: isOwned ? "checkmark.circle.fill" : (isFlashfood ? "tag.fill" : "circle"))
                                             .foregroundStyle(KitchenStyle.green)
                                         Text(display)
-                                            .strikethrough(isOwned)
-                                            .foregroundStyle(isOwned ? KitchenStyle.muted : KitchenStyle.ink)
+                                            .strikethrough(isOwned || isFlashfood)
+                                            .foregroundStyle((isOwned || isFlashfood) ? KitchenStyle.muted : KitchenStyle.ink)
                                         Spacer()
-                                        Text(isOwned ? "In pantry ($0)" : "Need")
+                                        Text(isOwned ? "In pantry ($0)" : (isFlashfood ? "Flashfood ($0 extra)" : "Need"))
                                             .font(.system(size: 11, weight: .bold))
                                             .foregroundStyle(KitchenStyle.green)
                                     }

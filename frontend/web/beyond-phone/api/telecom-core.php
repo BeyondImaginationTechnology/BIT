@@ -606,10 +606,6 @@ function telecom_provision_number(
 
     $id = (int)$pdo->lastInsertId();
 
-    if ($isPrimary === 1) {
-        telecom_seed_welcome_activity($pdo, $userId, $e164, $extension);
-    }
-
     return [
         'id' => $id,
         'user_id' => $userId,
@@ -630,55 +626,6 @@ function telecom_provision_number(
         'gateway_dial_string' => BEYOND_GATEWAY_DISPLAY . ' ,, ' . $extension,
         'created_at' => $now,
     ];
-}
-
-function telecom_seed_welcome_activity(PDO $pdo, int $userId, string $userE164, string $ext): void
-{
-    $now = gmdate('Y-m-d H:i:s');
-    try {
-        $msgSid1 = 'SM' . bin2hex(random_bytes(10));
-        $insMsg = $pdo->prepare('INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, 0, ?, ?, ?, ?, ?, \'inbound\', ?, \'delivered\', ?)');
-        $insMsg->execute([
-            $msgSid1,
-            $userId,
-            '+16135550100',
-            $userE164,
-            $ext,
-            'internal_network',
-            "Welcome to Beyond Phone & Beyond Messages! Your generated 10-digit number is " . telecom_format_display($userE164) . " with Beyond Gateway Extension #{$ext}. Outside callers can dial Beyond Gateway " . BEYOND_GATEWAY_DISPLAY . " and enter EXT {$ext}, or text to reach this inbox.",
-            $now,
-        ]);
-
-        $msgSid2 = 'SM' . bin2hex(random_bytes(10));
-        $insMsg->execute([
-            $msgSid2,
-            $userId,
-            '+16135550199',
-            $userE164,
-            $ext,
-            'internal_network',
-            "Echo Test Line (+1 (613) 555-0199 · EXT 0199) is online. Reply to this thread to test instant two-way SMS routing, or dial 0199 in Beyond Phone to test WebRTC voice!",
-            $now,
-        ]);
-
-        $callSid = 'CA' . bin2hex(random_bytes(10));
-        $insCall = $pdo->prepare('INSERT INTO beyond_telecom_calls (call_sid, caller_user_id, callee_user_id, from_number, to_number, gateway_extension, routing_mode, status, duration_seconds, notes, started_at, ended_at) VALUES (?, 0, ?, ?, ?, ?, \'gateway_extension\', \'completed\', 42, ?, ?, ?)');
-        $insCall->execute([
-            $callSid,
-            $userId,
-            BEYOND_GATEWAY_E164,
-            $userE164,
-            $ext,
-            "Beyond Gateway (" . BEYOND_GATEWAY_DISPLAY . ") line verification via EXT {$ext}",
-            $now,
-            $now,
-        ]);
-
-        $insContact = $pdo->prepare('INSERT INTO beyond_telecom_contacts (user_id, name, phone_number, extension, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)');
-        $insContact->execute([$userId, 'Beyond Switchboard Operator', '+16135550100', '0100', 'Automated IVR & Beyond Gateway Assistant', $now]);
-        $insContact->execute([$userId, 'Echo Audio & SMS Test Bot', '+16135550199', '0199', 'Instant WebRTC Voice & SMS Loopback Tester', $now]);
-        $insContact->execute([$userId, 'Beyond Gateway (Vancouver Head Office)', BEYOND_GATEWAY_E164, $ext, 'Primary PSTN Inbound/Outbound Gateway (' . BEYOND_GATEWAY_DISPLAY . ')', $now]);
-    } catch (Throwable $e) {}
 }
 
 function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = true): array
@@ -839,25 +786,26 @@ function telecom_bind_gateway_session(
     int $userId,
     string $virtualE164,
     string $extension,
-    string $channel = 'both'
+    string $channel = 'both',
+    string $gatewayNumber = BEYOND_GATEWAY_E164
 ): void {
     $now = gmdate('Y-m-d H:i:s');
-    $stmt = $pdo->prepare('SELECT id FROM beyond_telecom_sessions WHERE external_number = ? AND virtual_number = ? LIMIT 1');
-    $stmt->execute([$externalE164, $virtualE164]);
+    $stmt = $pdo->prepare('SELECT id FROM beyond_telecom_sessions WHERE external_number = ? AND virtual_number = ? AND user_id = ? AND channel = ? AND gateway_number = ? LIMIT 1');
+    $stmt->execute([$externalE164, $virtualE164, $userId, $channel, $gatewayNumber]);
     $existingId = (int)$stmt->fetchColumn();
 
     if ($existingId > 0) {
-        $upd = $pdo->prepare('UPDATE beyond_telecom_sessions SET last_activity_at = ?, channel = ?, gateway_number = ? WHERE id = ?');
-        $upd->execute([$now, $channel, BEYOND_GATEWAY_E164, $existingId]);
+        $upd = $pdo->prepare('UPDATE beyond_telecom_sessions SET last_activity_at = ? WHERE id = ?');
+        $upd->execute([$now, $existingId]);
     } else {
         $ins = $pdo->prepare('INSERT INTO beyond_telecom_sessions (gateway_number, external_number, user_id, virtual_number, extension, channel, last_activity_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
-        $ins->execute([BEYOND_GATEWAY_E164, $externalE164, $userId, $virtualE164, $extension, $channel, $now]);
+        $ins->execute([$gatewayNumber, $externalE164, $userId, $virtualE164, $extension, $channel, $now]);
     }
 }
 
 function telecom_match_gateway_session(PDO $pdo, string $externalE164): ?array
 {
-    $stmt = $pdo->prepare('SELECT * FROM beyond_telecom_sessions WHERE external_number = ? ORDER BY last_activity_at DESC LIMIT 1');
+    $stmt = $pdo->prepare("SELECT * FROM beyond_telecom_sessions WHERE external_number = ? AND channel IN ('voice', 'both') ORDER BY last_activity_at DESC, id DESC LIMIT 1");
     $stmt->execute([$externalE164]);
     $session = $stmt->fetch(PDO::FETCH_ASSOC);
     return is_array($session) ? $session : null;

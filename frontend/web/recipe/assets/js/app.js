@@ -25,6 +25,9 @@
     shoppingRecipeIds: new Set(),
     scheduledPlan: new Map(), // recipeId -> { slotId, servings, thrifty }
     pantryOwned: new Set(),
+    flashfoodDeals: [],
+    claimedFlashfoodIds: new Set(),
+    flashfoodCategory: 'All',
     walletSync: {
       loaded: false,
       authenticated: false,
@@ -45,6 +48,7 @@
   const shoppingListKey = 'beyond-kitchen-shopping-v1';
   const schedulePlanKey = 'beyond-kitchen-schedule-plan-v1';
   const pantryOwnedKey = 'beyond-kitchen-pantry-v1';
+  const flashfoodClaimedKey = 'beyond-kitchen-flashfood-v1';
   const localBanksKey = 'beyond-kitchen-local-banks-v1';
 
   const grid = $('#recipeGrid');
@@ -64,6 +68,8 @@
   const shoppingList = $('#shoppingList');
   const payBudgetMeter = $('#payBudgetMeter');
   const accommodatedGrid = $('#accommodatedGrid');
+  const flashfoodSummary = $('#flashfoodSummary');
+  const flashfoodGrid = $('#flashfoodGrid');
   const payPeriodInput = $('#payPeriodBudget');
   const mealBudgetInput = $('#mealBudgetInput');
   const thriftyToggle = $('#thriftyToggle');
@@ -100,6 +106,18 @@
     return [...region.stores].sort((a, b) => a.factor - b.factor)[0];
   }
 
+  function flashfoodCoveredSet() {
+    return recipesApi.getFlashfoodCoveredIngredients(state.flashfoodDeals, state.claimedFlashfoodIds);
+  }
+
+  function saveClaimedFlashfood() {
+    try {
+      localStorage.setItem(flashfoodClaimedKey, JSON.stringify([...state.claimedFlashfoodIds]));
+    } catch (error) {
+      // Ignore storage failures in private browsing.
+    }
+  }
+
   function calcRecipeCost(recipe, servings = recipe.servings, store = selectedStore(), thrifty = state.thrifty, deliveryServiceId = state.deliveryServiceId) {
     if (!state.budget || !recipe) return null;
     return recipesApi.computeRecipeCost(recipe, {
@@ -109,7 +127,8 @@
       servings,
       thrifty,
       deliveryServiceId,
-      pantryOwned: state.pantryOwned
+      pantryOwned: state.pantryOwned,
+      flashfoodCovered: flashfoodCoveredSet()
     });
   }
 
@@ -261,8 +280,15 @@
     }
 
     const delivery = selectedDelivery();
+    const flashfoodSummary = recipesApi.computeFlashfoodCartSummary(
+      state.flashfoodDeals,
+      state.claimedFlashfoodIds,
+      state.budget,
+      state.regionId,
+      state.storeId
+    );
     const deliveryFee = entries.length > 0 ? delivery.fee : 0;
-    const grandTotal = ingredientsTotal + deliveryFee;
+    const grandTotal = ingredientsTotal + flashfoodSummary.totalDealCost + deliveryFee;
     const activeBudgetCap = state.payCycle === 'single' ? state.mealBudget : state.payPeriodBudget;
     const remaining = activeBudgetCap - grandTotal;
 
@@ -270,7 +296,8 @@
       entries,
       ingredientsTotal,
       standardTotal,
-      totalSaved: Math.max(0, standardTotal - ingredientsTotal),
+      totalSaved: Math.max(0, standardTotal - ingredientsTotal) + flashfoodSummary.totalDealSavings,
+      flashfoodSummary,
       delivery,
       deliveryFee,
       grandTotal,
@@ -304,9 +331,9 @@
           <h3>${isOver
             ? `Over budget by ${money(Math.abs(totals.remaining), 2)}`
             : `${money(totals.remaining, 2)} ${escapeHtml(region.currency)} left in your budget`}</h3>
-          <p>${totals.entries.length === 0
-            ? `You have ${money(totals.activeBudgetCap)} available. Schedule recipes below to see how your paycheck stretches.`
-            : `${totals.totalCookEvents} planned ${totals.totalCookEvents === 1 ? 'cook' : 'cooks'} (${totals.totalServings} total servings) · Ingredients ≈ ${money(totals.ingredientsTotal, 2)}${totals.deliveryFee > 0 ? ` + ${money(totals.deliveryFee, 2)} delivery fee` : ''}${totals.totalSaved > 0.05 ? ` · Saving ≈ ${money(totals.totalSaved, 2)} with Thrifty Swaps` : ''}`}</p>
+          <p>${totals.entries.length === 0 && totals.flashfoodSummary.claimedDeals.length === 0
+            ? `You have ${money(totals.activeBudgetCap)} available. Schedule recipes or claim Flashfood surplus deals below.`
+            : `${totals.totalCookEvents} planned ${totals.totalCookEvents === 1 ? 'cook' : 'cooks'} (${totals.totalServings} total servings)${totals.flashfoodSummary.claimedDeals.length ? ` · ${totals.flashfoodSummary.claimedDeals.length} Flashfood ${totals.flashfoodSummary.claimedDeals.length === 1 ? 'box' : 'boxes'} (${money(totals.flashfoodSummary.totalDealCost, 2)})` : ''} · Recipe items ≈ ${money(totals.ingredientsTotal, 2)}${totals.deliveryFee > 0 ? ` + ${money(totals.deliveryFee, 2)} delivery fee` : ''}${totals.totalSaved > 0.05 ? ` · Saving ≈ ${money(totals.totalSaved, 2)} total` : ''}`}</p>
         </div>
         <div class="meter-numbers">
           <span class="meter-spent">≈ ${money(totals.grandTotal, 2)} <small>of ${money(totals.activeBudgetCap)} ${escapeHtml(region.currency)}</small></span>
@@ -335,7 +362,8 @@
       mealBudget: effectiveMealCap,
       thrifty: state.thrifty,
       deliveryServiceId: state.deliveryServiceId,
-      pantryOwned: state.pantryOwned
+      pantryOwned: state.pantryOwned,
+      flashfoodCovered: flashfoodCoveredSet()
     });
 
     const heading = $('#accommodatedHeading');
@@ -521,14 +549,15 @@
     const store = selectedStore();
     const delivery = selectedDelivery();
 
-    if (!totals.entries.length) {
+    const claimedDeals = totals.flashfoodSummary.claimedDeals;
+    if (!totals.entries.length && !claimedDeals.length) {
       shoppingList.innerHTML = `
         <div class="shopping-list-heading">
           <div>
             <p class="eyebrow">Pay-schedule meal plan &amp; in-app grocery cart</p>
             <h3 id="shoppingListHeading">Your scheduled meals &amp; shopping list</h3>
           </div>
-          <span>Schedule a recipe above ("ASAP", "Tomorrow", "Weekly", "Biweekly") to build your cart.</span>
+          <span>Schedule a recipe above ("ASAP", "Tomorrow", "Weekly", "Biweekly") or claim a Flashfood box to build your cart.</span>
         </div>
         <p class="shopping-empty">No meals scheduled yet. Pick a recipe above to plan your ${escapeHtml(state.payCycle)} schedule and compare grocery delivery options.</p>`;
       return;
@@ -545,29 +574,53 @@
           unit: item.unit,
           amount: 0,
           cost: 0,
-          isOwned: item.isOwned
+          isOwned: item.isOwned,
+          isFlashfoodCovered: item.isFlashfoodCovered
         };
         current.displayName = item.displayName;
         current.isOwned = item.isOwned;
+        current.isFlashfoodCovered = item.isFlashfoodCovered;
         current.amount += item.amount * occurrences;
         current.cost += item.cost * occurrences;
         combined.set(key, current);
       });
     });
 
-    const queryItems = [...combined.values()].filter((i) => !i.isOwned).slice(0, 5).map((i) => i.displayName).join(', ');
+    const queryItems = [...combined.values()].filter((i) => !i.isOwned && !i.isFlashfoodCovered).slice(0, 5).map((i) => i.displayName).join(', ');
     const checkoutUrl = delivery.buildUrl(store, queryItems);
 
     const deliveryOptionsHtml = recipesApi.DELIVERY_SERVICES.map((svc) => {
       const ratio = svc.itemMarkup / delivery.itemMarkup;
-      const svcTotal = (totals.ingredientsTotal * ratio) + svc.fee;
+      const svcTotal = (totals.ingredientsTotal * ratio) + totals.flashfoodSummary.totalDealCost + (totals.entries.length > 0 ? svc.fee : 0);
       const active = svc.id === state.deliveryServiceId;
       return `<button type="button" class="cart-delivery-Option${active ? ' active' : ''}" data-delivery-service="${escapeHtml(svc.id)}" aria-pressed="${active}">
         <span>${escapeHtml(svc.shortName)}</span>
         <strong>≈ ${money(svcTotal, 2)}</strong>
-        <small>${svc.fee > 0 ? `+${money(svc.fee, 2)} fee` : '$0 fee'}</small>
+        <small>${svc.fee > 0 && totals.entries.length > 0 ? `+${money(svc.fee, 2)} fee` : '$0 fee'}</small>
       </button>`;
     }).join('');
+
+    const flashfoodCartHtml = claimedDeals.length ? `
+      <div class="cart-flashfood-block" aria-label="Claimed Flashfood surplus deals">
+        <div class="cart-flashfood-head">
+          <strong>Flashfood surplus rescue (${claimedDeals.length} ${claimedDeals.length === 1 ? 'box' : 'boxes'})</strong>
+          <span>Saving ${money(totals.flashfoodSummary.totalDealSavings, 2)} vs. retail · Same-day pickup</span>
+        </div>
+        <ul class="cart-flashfood-list">
+          ${claimedDeals.map((deal) => `
+            <li>
+              <div>
+                <strong>${escapeHtml(deal.title)}</strong>
+                <small>${escapeHtml(deal.pickupWindow)} · ${escapeHtml(deal.storeName)} (${escapeHtml(deal.storeHint)})</small>
+              </div>
+              <div class="cart-flashfood-right">
+                <strong>${money(deal.flashfoodPrice, 2)} <del>${money(deal.originalPrice, 2)}</del></strong>
+                <button type="button" class="remove-plan-btn" data-flashfood-claim="${escapeHtml(deal.id)}" aria-label="Remove ${escapeHtml(deal.title)}">×</button>
+              </div>
+            </li>
+          `).join('')}
+        </ul>
+      </div>` : '';
 
     shoppingList.innerHTML = `
       <div class="shopping-list-heading">
@@ -608,6 +661,8 @@
         `).join('')}
       </div>
 
+      ${flashfoodCartHtml}
+
       <div class="cart-delivery-strip">
         <span class="strip-label">Switch fulfillment / grocery delivery service:</span>
         <div class="cart-delivery-grid" role="group" aria-label="Choose grocery delivery or pickup service">
@@ -623,9 +678,9 @@
         ${[...combined.values()].map((item) => `<li>
           <label class="pantry-check-label">
             <input type="checkbox" data-pantry-toggle="${escapeHtml(item.name)}" ${item.isOwned ? 'checked' : ''}>
-            <span class="${item.isOwned ? 'is-owned-line' : ''}">${escapeHtml(fmt.format(item.amount))} ${escapeHtml(item.unit)} <strong>${escapeHtml(item.displayName)}</strong>${item.isOwned ? ' <em>(In pantry · $0)</em>' : ''}</span>
+            <span class="${(item.isOwned || item.isFlashfoodCovered) ? 'is-owned-line' : ''}">${escapeHtml(fmt.format(item.amount))} ${escapeHtml(item.unit)} <strong>${escapeHtml(item.displayName)}</strong>${item.isOwned ? ' <em>(In pantry · $0)</em>' : item.isFlashfoodCovered ? ' <em class="ff-covered-tag">(Flashfood rescue · $0 extra)</em>' : ''}</span>
           </label>
-          <strong>${item.isOwned ? '$0.00' : `≈ ${money(item.cost, 2)}`}</strong>
+          <strong>${(item.isOwned || item.isFlashfoodCovered) ? '$0.00' : `≈ ${money(item.cost, 2)}`}</strong>
         </li>`).join('')}
       </ul>
 
@@ -681,11 +736,98 @@
     announce(`Switched to ${cheapest?.name || 'lowest-cost store'}, enabled Thrifty Swaps, and set curbside pickup to maximize your budget.`);
   }
 
+  function renderFlashfoodDeals() {
+    if (!flashfoodGrid || !flashfoodSummary) return;
+    const store = selectedStore();
+    const enrichedDeals = recipesApi.getFlashfoodDealsForRegion(
+      state.flashfoodDeals,
+      state.budget,
+      state.regionId,
+      state.storeId
+    );
+    const summary = recipesApi.computeFlashfoodCartSummary(
+      state.flashfoodDeals,
+      state.claimedFlashfoodIds,
+      state.budget,
+      state.regionId,
+      state.storeId
+    );
+
+    const filtered = enrichedDeals.filter((deal) => {
+      if (state.flashfoodCategory === 'Claimed') return state.claimedFlashfoodIds.has(deal.id);
+      if (state.flashfoodCategory !== 'All') return deal.category === state.flashfoodCategory;
+      return true;
+    });
+
+    if (summary.claimedDeals.length > 0) {
+      flashfoodSummary.innerHTML = `
+        <div class="flashfood-summary-bar claimed">
+          <div>
+            <strong>${summary.claimedDeals.length} surplus ${summary.claimedDeals.length === 1 ? 'deal' : 'deals'} claimed for today's pickup at ${escapeHtml(store?.name || 'local store')}</strong>
+            <span>Flashfood total: <b>${money(summary.totalDealCost, 2)}</b> (Retail value ${money(summary.totalRetailValue, 2)} · Saving <b>${money(summary.totalDealSavings, 2)}</b>)</span>
+          </div>
+          <a class="secondary-button" href="#shoppingList">View in cart ↓</a>
+        </div>`;
+    } else {
+      const potentialSavings = enrichedDeals.reduce((sum, d) => sum + d.savingsAmount, 0);
+      flashfoodSummary.innerHTML = `
+        <div class="flashfood-summary-bar">
+          <div>
+            <strong>${enrichedDeals.length} surplus deals near ${escapeHtml(store?.name || 'you')} today</strong>
+            <span>Up to ${money(potentialSavings, 2)} in combined markdowns across produce, meat, dairy, and pantry rescue boxes.</span>
+          </div>
+        </div>`;
+    }
+
+    if (!filtered.length) {
+      flashfoodGrid.innerHTML = `<p class="shopping-empty">No ${state.flashfoodCategory === 'Claimed' ? 'claimed Flashfood deals yet. Claim a surplus box above to cut your grocery bill.' : 'deals match this category.'}</p>`;
+      return;
+    }
+
+    flashfoodGrid.innerHTML = filtered.map((deal) => {
+      const isClaimed = state.claimedFlashfoodIds.has(deal.id);
+      const matchedRecipes = recipesApi.matchRecipesToFlashfoodDeal(deal, state.recipes);
+      const matchPills = matchedRecipes.slice(0, 3).map((r) =>
+        `<button type="button" class="ff-recipe-chip" data-open="${escapeHtml(r.id)}">${escapeHtml(r.name)}</button>`
+      ).join('');
+
+      return `
+        <article class="flashfood-card${isClaimed ? ' is-claimed' : ''}">
+          <div class="ff-card-top">
+            <span class="ff-discount-badge">-${deal.discountPercent}% OFF</span>
+            <span class="ff-qty-badge">${deal.quantityLeft} left · ${escapeHtml(deal.category)}</span>
+          </div>
+          <h4>${escapeHtml(deal.title)}</h4>
+          <p class="ff-desc">${escapeHtml(deal.description)}</p>
+          <div class="ff-meta">
+            <span>🕒 ${escapeHtml(deal.pickupWindow)}</span>
+            <span>📍 ${escapeHtml(deal.storeName)} · ${escapeHtml(deal.storeHint)}</span>
+            <span>⏳ ${escapeHtml(deal.bestBefore)}</span>
+          </div>
+          ${matchedRecipes.length ? `<div class="ff-matches"><span class="ff-matches-label">Pairs with recipes:</span><div class="ff-match-chips">${matchPills}</div></div>` : ''}
+          <div class="ff-price-row">
+            <div class="ff-prices">
+              <strong class="ff-sale-price">${money(deal.flashfoodPrice, 2)}</strong>
+              <span class="ff-orig-price">${money(deal.originalPrice, 2)}</span>
+              <small class="ff-save-tag">Save ${money(deal.savingsAmount, 2)}</small>
+            </div>
+            <div class="ff-actions">
+              <button type="button" class="${isClaimed ? 'secondary-button' : 'primary-button'} ff-claim-btn" data-flashfood-claim="${escapeHtml(deal.id)}" aria-pressed="${isClaimed}">
+                ${isClaimed ? '✓ Claimed in cart' : `Claim ${money(deal.flashfoodPrice, 2)}`}
+              </button>
+              ${matchedRecipes.length ? `<button type="button" class="text-action" data-flashfood-cook="${escapeHtml(deal.id)}">Cook with this →</button>` : ''}
+            </div>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
   function refreshBudgetViews() {
     renderBankSyncBanner();
     renderBudgetControls();
     renderPayBudgetMeter();
     renderAccommodatedRecipes();
+    renderFlashfoodDeals();
     renderBudget();
     renderShoppingList();
     if (state.recipes.length) {
@@ -1571,6 +1713,46 @@
       const detailSelect = $(`[data-detail-when="${id}"]`);
       scheduleOrToggleRecipe(id, detailSelect && !state.shoppingRecipeIds.has(id) ? detailSelect.value : null);
     }
+    if (target.matches('[data-flashfood-filter]')) {
+      state.flashfoodCategory = target.dataset.flashfoodFilter;
+      $$('[data-flashfood-filter]').forEach((btn) => {
+        const active = btn.dataset.flashfoodFilter === state.flashfoodCategory;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      renderFlashfoodDeals();
+    }
+    if (target.matches('[data-flashfood-claim]')) {
+      const id = target.dataset.flashfoodClaim;
+      if (state.claimedFlashfoodIds.has(id)) {
+        state.claimedFlashfoodIds.delete(id);
+        announce('Removed Flashfood deal from your cart.');
+      } else {
+        state.claimedFlashfoodIds.add(id);
+        const deal = state.flashfoodDeals.find((d) => d.id === id);
+        announce(`Claimed ${deal?.title || 'Flashfood deal'}! Matched recipe ingredients are now discounted.`);
+      }
+      saveClaimedFlashfood();
+      refreshBudgetViews();
+    }
+    if (target.matches('[data-flashfood-cook]')) {
+      const id = target.dataset.flashfoodCook;
+      const deal = state.flashfoodDeals.find((d) => d.id === id);
+      if (deal) {
+        if (!state.claimedFlashfoodIds.has(id)) {
+          state.claimedFlashfoodIds.add(id);
+          saveClaimedFlashfood();
+        }
+        const matched = recipesApi.matchRecipesToFlashfoodDeal(deal, state.recipes);
+        if (matched.length && cravingInput) {
+          state.cravingQuery = matched[0].name.split(' ')[0];
+          cravingInput.value = state.cravingQuery;
+        }
+        refreshBudgetViews();
+        $('#accommodatedGrid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        announce(`Showing recipes that pair with ${deal.title}.`);
+      }
+    }
     if (target.matches('[data-shopping-clear]')) {
       state.shoppingRecipeIds.clear();
       state.scheduledPlan.clear();
@@ -1706,12 +1888,20 @@
     }).catch((error) => {
       console.warn('Beyond Kitchen budgets are unavailable:', error);
       return null;
+    }),
+    fetch('./data/flashfood-deals.json').then((response) => {
+      if (!response.ok) throw new Error(`Flashfood deals request failed (${response.status}).`);
+      return response.json();
+    }).catch((error) => {
+      console.warn('Beyond Kitchen Flashfood deals are unavailable:', error);
+      return [];
     })
   ])
-    .then(([recipes, budget]) => {
+    .then(([recipes, budget, flashfoodDeals]) => {
       if (!Array.isArray(recipes) || recipes.length === 0) throw new Error('Recipe data is empty.');
       state.recipes = recipes;
       state.budget = budget && Array.isArray(budget.regions) ? budget : null;
+      state.flashfoodDeals = Array.isArray(flashfoodDeals) ? flashfoodDeals : [];
       if (state.budget) {
         try {
           const saved = JSON.parse(localStorage.getItem(budgetPreferencesKey) || '{}');
@@ -1751,6 +1941,10 @@
         if (Array.isArray(savedPantry)) {
           state.pantryOwned = new Set(savedPantry.filter((name) => typeof name === 'string'));
         }
+        const savedFlashfood = JSON.parse(localStorage.getItem(flashfoodClaimedKey) || '[]');
+        if (Array.isArray(savedFlashfood)) {
+          state.claimedFlashfoodIds = new Set(savedFlashfood.filter((id) => state.flashfoodDeals.some((d) => d.id === id)));
+        }
       } catch (error) {
         // Start with an empty list when saved data cannot be read.
       }
@@ -1771,6 +1965,7 @@
       renderBudgetControls();
       renderPayBudgetMeter();
       renderAccommodatedRecipes();
+      renderFlashfoodDeals();
       renderBudget();
       renderShoppingList();
       renderDaily();

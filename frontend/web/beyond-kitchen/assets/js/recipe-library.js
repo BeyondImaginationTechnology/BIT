@@ -305,7 +305,8 @@
       servings = recipe?.servings || 2,
       thrifty = false,
       deliveryServiceId = 'in-store',
-      pantryOwned = new Set()
+      pantryOwned = new Set(),
+      flashfoodCovered = new Set()
     } = options;
 
     if (!recipe || !budgetData || !Array.isArray(budgetData.regions)) return null;
@@ -323,9 +324,10 @@
     const rows = recipe.ingredients.map((item) => {
       const swap = THRIFTY_SWAPS[item.name] || null;
       const isOwned = pantryOwned instanceof Set && pantryOwned.has(item.name);
+      const isFlashfoodCovered = !isOwned && flashfoodCovered instanceof Set && flashfoodCovered.has(item.name);
       const standardCost = item.amount * unitCosts[item.name] * baseScale;
       const swapFactor = thrifty && swap ? swap.factor : 1;
-      const effectiveCost = isOwned ? 0 : standardCost * swapFactor;
+      const effectiveCost = (isOwned || isFlashfoodCovered) ? 0 : standardCost * swapFactor;
       return {
         name: item.name,
         displayName: thrifty && swap ? swap.swapName : item.name,
@@ -336,7 +338,8 @@
         saved: standardCost - effectiveCost,
         swapNote: thrifty && swap ? swap.note : null,
         hasSwap: Boolean(swap),
-        isOwned
+        isOwned,
+        isFlashfoodCovered
       };
     });
 
@@ -369,10 +372,11 @@
       servings = recipe?.servings || 2,
       thrifty = false,
       deliveryServiceId = 'in-store',
-      pantryOwned = new Set()
+      pantryOwned = new Set(),
+      flashfoodCovered = new Set()
     } = options;
 
-    const current = computeRecipeCost(recipe, { budgetData, regionId, storeId, servings, thrifty, deliveryServiceId, pantryOwned });
+    const current = computeRecipeCost(recipe, { budgetData, regionId, storeId, servings, thrifty, deliveryServiceId, pantryOwned, flashfoodCovered });
     if (!current) return null;
 
     const region = current.region;
@@ -384,7 +388,8 @@
       servings,
       thrifty: true,
       deliveryServiceId,
-      pantryOwned
+      pantryOwned,
+      flashfoodCovered
     });
     const atCheapestStore = computeRecipeCost(recipe, {
       budgetData,
@@ -393,7 +398,8 @@
       servings,
       thrifty: false,
       deliveryServiceId,
-      pantryOwned
+      pantryOwned,
+      flashfoodCovered
     });
     const bestStretch = computeRecipeCost(recipe, {
       budgetData,
@@ -402,7 +408,8 @@
       servings,
       thrifty: true,
       deliveryServiceId: 'in-store',
-      pantryOwned
+      pantryOwned,
+      flashfoodCovered
     });
 
     const target = Number.isFinite(mealBudget) && mealBudget > 0 ? mealBudget : 20;
@@ -514,7 +521,8 @@
       servings,
       thrifty = false,
       deliveryServiceId = 'in-store',
-      pantryOwned = new Set()
+      pantryOwned = new Set(),
+      flashfoodCovered = new Set()
     } = options;
 
     const tokens = queryTokens(query);
@@ -541,7 +549,8 @@
           servings: servings || recipe.servings,
           thrifty,
           deliveryServiceId,
-          pantryOwned
+          pantryOwned,
+          flashfoodCovered
         });
         return {
           recipe,
@@ -562,6 +571,73 @@
       });
   }
 
+  function getFlashfoodCoveredIngredients(deals, claimedIds) {
+    const covered = new Set();
+    if (!Array.isArray(deals) || !claimedIds) return covered;
+    const claimedSet = claimedIds instanceof Set ? claimedIds : new Set(claimedIds);
+    for (const deal of deals) {
+      if (!claimedSet.has(deal.id)) continue;
+      for (const ing of deal.matchedIngredients || []) {
+        covered.add(ing);
+      }
+    }
+    return covered;
+  }
+
+  function getFlashfoodDealsForRegion(deals, budgetData, regionId = 'ca-bc', storeId = '') {
+    if (!Array.isArray(deals)) return [];
+    const region = budgetData?.regions?.find((item) => item.id === regionId) || budgetData?.regions?.[0];
+    const store = region?.stores?.find((item) => item.id === storeId) || region?.stores?.[0];
+    const priceScale = region ? region.priceScale : 1;
+    const currency = region ? region.currency : 'CAD';
+    const storeName = store ? store.name : 'Local Flashfood Partner';
+
+    return deals.map((deal) => {
+      const flashfoodPrice = Number((deal.flashfoodPrice * priceScale).toFixed(2));
+      const originalPrice = Number((deal.originalPrice * priceScale).toFixed(2));
+      const savingsAmount = Number(Math.max(0, originalPrice - flashfoodPrice).toFixed(2));
+      const discountPercent = originalPrice > 0
+        ? Math.round(((originalPrice - flashfoodPrice) / originalPrice) * 100)
+        : (deal.discountPercent || 50);
+      return {
+        ...deal,
+        currency,
+        storeName,
+        flashfoodPrice,
+        originalPrice,
+        savingsAmount,
+        discountPercent
+      };
+    });
+  }
+
+  function matchRecipesToFlashfoodDeal(deal, recipes) {
+    if (!deal || !Array.isArray(recipes)) return [];
+    const idSet = new Set(deal.matchedRecipeIds || []);
+    const ingSet = new Set(deal.matchedIngredients || []);
+    return recipes.filter((recipe) =>
+      idSet.has(recipe.id) || (recipe.ingredients || []).some((ing) => ingSet.has(ing.name))
+    );
+  }
+
+  function computeFlashfoodCartSummary(deals, claimedIds, budgetData, regionId = 'ca-bc', storeId = '') {
+    const enriched = getFlashfoodDealsForRegion(deals, budgetData, regionId, storeId);
+    const claimedSet = claimedIds instanceof Set ? claimedIds : new Set(claimedIds || []);
+    const claimedDeals = enriched.filter((deal) => claimedSet.has(deal.id));
+    const totalDealCost = Number(claimedDeals.reduce((sum, deal) => sum + deal.flashfoodPrice, 0).toFixed(2));
+    const totalRetailValue = Number(claimedDeals.reduce((sum, deal) => sum + deal.originalPrice, 0).toFixed(2));
+    const totalDealSavings = Number(Math.max(0, totalRetailValue - totalDealCost).toFixed(2));
+    const coveredIngredients = getFlashfoodCoveredIngredients(deals, claimedSet);
+
+    return {
+      claimedDeals,
+      totalDealCost,
+      totalRetailValue,
+      totalDealSavings,
+      coveredIngredients
+    };
+  }
+
   const library = {
     DELIVERY_SERVICES,
     SCHEDULE_SLOTS,
@@ -574,7 +650,11 @@
     occurrencesInCycle,
     computeRecipeCost,
     accommodateRecipe,
-    rankRecipesByBudget
+    rankRecipesByBudget,
+    getFlashfoodCoveredIngredients,
+    getFlashfoodDealsForRegion,
+    matchRecipesToFlashfoodDeal,
+    computeFlashfoodCartSummary
   };
   globalThis.BeyondKitchenRecipes = library;
   if (typeof module === 'object' && module.exports) module.exports = library;

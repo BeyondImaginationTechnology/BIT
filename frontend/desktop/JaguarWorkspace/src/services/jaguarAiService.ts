@@ -1,7 +1,7 @@
 // Jaguar Workspace — Multi-Provider AI Engine & Beyond-1 Jaguar Runtime Bridge
 // Supports Beyond-1 Jaguar Runtime (Local :8088 / :8089, Cloud & Modal), Google Gemini, OpenRouter, GroqCloud, Mistral AI, Nvidia NIM, Ollama & LM Studio
 
-import { ChatMessage, ContextFile, FileNode, JaguarRuntimeMode, HTML5_SKELETON } from '../types/workspace';
+import { ChatImageAttachment, ChatMessage, ContextFile, FileNode, JaguarRuntimeMode, HTML5_SKELETON } from '../types/workspace';
 
 export interface JaguarAiQueryOptions {
   prompt: string;
@@ -14,6 +14,7 @@ export interface JaguarAiQueryOptions {
   contextFiles?: ContextFile[];
   projectOverview?: string;
   history?: ChatMessage[];
+  images?: ChatImageAttachment[];
 }
 
 export interface RuntimeHealthStatus {
@@ -36,6 +37,8 @@ export const JAGUAR_MODAL_ENDPOINTS: Record<string, string> = {
 };
 
 export const JAGUAR_MODAL_URL_STORAGE_PREFIX = 'jaguar_modal_url_';
+
+const BEYOND_CHAT_PROXY_URL = 'https://beyondimagination.co.technology/ai/api/chat.php';
 
 export function resolveJaguarModalUrl(modelId: string): string {
   let override = '';
@@ -133,9 +136,9 @@ const JAGUAR_RUNTIME_CONTEXT_LIMITS: ContextLimits = {
 };
 
 const PHP_PROXY_CONTEXT_LIMITS: ContextLimits = {
-  activeMax: 5000,
-  attachedMax: 2000,
-  totalMax: 6000,
+  activeMax: 14000,
+  attachedMax: 6000,
+  totalMax: 18000,
 };
 
 function sliceWithTruncationMarker(content: string, maxChars: number, label: string): string {
@@ -145,6 +148,30 @@ function sliceWithTruncationMarker(content: string, maxChars: number, label: str
     content.slice(0, maxChars) +
     `\n/* [...truncated ${omitted} chars of ${label} (total ${content.length} chars) to fit model context budget — file on disk is COMPLETE and NOT truncated...] */`
   );
+}
+
+/**
+ * Normalize a conversation list so it starts with a user turn, drops blank entries,
+ * and merges consecutive turns sharing the same role (required by strict Jinja templates like Gemma 3).
+ */
+function normalizeAlternatingMessages(
+  messages: Array<{ role: 'user' | 'assistant'; content: string }>
+): Array<{ role: 'user' | 'assistant'; content: string }> {
+  const normalized: Array<{ role: 'user' | 'assistant'; content: string }> = [];
+  for (const msg of messages) {
+    const content = msg.content.trim();
+    if (!content) continue;
+    if (normalized.length === 0 && msg.role === 'assistant') {
+      continue;
+    }
+    const prev = normalized[normalized.length - 1];
+    if (prev && prev.role === msg.role) {
+      prev.content = `${prev.content}\n\n${content}`;
+    } else {
+      normalized.push({ role: msg.role, content });
+    }
+  }
+  return normalized;
 }
 
 export function buildWorkspaceProjectOverview(rootFolder: string, tree: FileNode[]): string {
@@ -261,18 +288,30 @@ function buildProjectContext(
   return blocks.join('\n\n');
 }
 
+const PATCH_INSTRUCTION =
+  'For edits to an existing editor file, return one fenced jaguar-patch block per file. ' +
+  'Inside the fence put JSON with a file name and an edits array, for example:\n' +
+  '```jaguar-patch\n{"file":"index.html","edits":[{"before":"<h1>Old heading</h1>","after":"<h1>New heading</h1>"}]}\n```\n' +
+  'Use the actual file name and exact existing text. Each before string must match once. Use surrounding lines to make it unique. ' +
+  'Use JSON escapes for newlines and quotes. Group all non-overlapping edits in that block. ' +
+  'For inserts, keep a nearby line in both before and after. Never replace the entire file. ' +
+  'Ask for missing file context if needed. Use ordinary language fences for new files and examples.';
+
 function buildSystemInstruction(mode: JaguarRuntimeMode = 'code'): string {
   const ecosystemFacts =
     'Ecosystem Context: You are running inside Beyond-1 Workspace, built by Beyond Imagination Technology (BIT). ' +
     'BIT ecosystem pillars: ' +
     '1) Beyond-1 Workspace: Native desktop IDE (Tauri v2 + Monaco + Jaguar Runtime). ' +
-    '2) Jaguar Runtime Adapter: Model-neutral execution layer for Llama 3.1, Qwen 2.5, Gemma 3, Nemotron 30B, DeepSeek R1 with LoRA domain tuning. ' +
+    '2) Jaguar Runtime: Model-neutral execution layer for Offline Ecosystem Engine, Llama 3.1 8B + LoRA, Gemma 3 12B, Nemotron 3 30B, Llama 3.3 70B, and Gemini 3.8 Flash. ' +
     '3) Beyond ID: Cryptographic SSO authentication. ' +
-    '4) BIT$ Wallet: Compute ledger & GPU token system. ' +
-    '5) Beyond Tattoo: Stencil vectorizer & Needle Bot companion. ' +
-    '6) DailyBreath: Vagus nerve mindfulness audio & Beyond TV. ' +
-    '7) Beyond Webs / OS: High-performance KVM cloud micro-VM runner. ' +
-    'IMPORTANT CONTEXT RULE: If a file snippet contains a `[...truncated...]` marker, ONLY the prompt preview was shortened to fit context limits—the actual file on disk is COMPLETE and NOT truncated. Never claim the file on disk is cut off or output a truncated replacement file. ';
+    '4) BIT$ & Beyond Wallet: Compute ledger & GPU token system. ' +
+    '5) Beyond Academy / Beyond French / Beyond Ancient: Interactive daily learning platforms. ' +
+    '6) Beyond Tattoo: Stencil vectorizer & Needle Bot companion. ' +
+    '7) DailyBreath & Beyond TV: Mindfulness, vagus nerve audio & ambient TV. ' +
+    '8) Beyond Phone & Beyond Messages: Unified telecom & messaging. ' +
+    '9) Beyond Webs / Beyond OS: KVM cloud micro-VM runner & OS editions. ' +
+    'IMPORTANT CONTEXT RULE: If a file snippet contains a `[...truncated...]` marker, ONLY the prompt preview was shortened to fit context limits—the actual file on disk is COMPLETE and NOT truncated. Never claim the file on disk is cut off or output a truncated replacement file. ' +
+    PATCH_INSTRUCTION + ' ';
 
   if (mode === 'explain') {
     return (
@@ -301,180 +340,142 @@ export function resolveBeyondEcosystemResponse(
 ): string | null {
   const lower = query.toLowerCase().trim();
 
-  // 1. Jaguar Adapter & Runtime Specifics (Llama vs Qwen vs Gemma, LoRA, local execution)
+  // 1. Jaguar Adapter, Runtime & Multi-Model Cloud Lineup
   if (
-    lower.includes('jaguar adapter') ||
-    lower.includes('adapter') ||
-    lower.includes('jaguar runtime') ||
-    lower.includes('what is jaguar') ||
-    lower.includes('how does jaguar') ||
-    lower.includes('lora') ||
-    lower.includes('llama')
+    /\bjaguar\s+(adapter|runtime)\b/i.test(lower) ||
+    /\bwhat\s+is\s+jaguar\b/i.test(lower) ||
+    /\bhow\s+does\s+jaguar\b/i.test(lower) ||
+    /\b(lora\s+adapter|beyond-1\s+cloud|beyond\s+1\s+cloud|gemma\s*3\s*12b|nemotron\s*3|llama\s*3\.3\s*70b|llama\s*3\.1\s*8b)\b/i.test(
+      lower
+    )
   ) {
     return (
-      `### Jaguar Runtime & Adapter Architecture\n\n` +
-      `**Jaguar Adapter** is the model-neutral execution and adaptation layer created by Beyond Imagination Technology (BIT) for high-performance offline and cloud AI.\n\n` +
-      `#### Key Principles:\n` +
-      `- **Model Neutrality**: While early benchmarks used Meta Llama 3.1 8B, the Jaguar Adapter is **not locked to Llama**. It natively supports **Qwen 2.5 Coder, Google Gemma 2, DeepSeek R1/Coder, and Microsoft Phi-4**.\n` +
-      `- **100% Offline Capability**: Runs entirely on local hardware (NVIDIA CUDA, Apple Metal, or CPU) with zero external network calls and zero telemetry.\n` +
-      `- **LoRA Domain Adapters**: Easily attaches specialized weights (e.g. Beyond-1 code conventions, stencil generation, or TypeScript schemas) on top of base open-weight models.\n` +
-      `- **Local Host**: Run local Jaguar runtime with:\n` +
-      `  \`\`\`bash\n` +
-      `  cd frontend/web/ai/runtime\n` +
-      `  uvicorn app:app --host 127.0.0.1 --port 8088\n` +
-      `  \`\`\`\n` +
-      `- **Gemini Bridge**: When an API key is connected, the workspace connects to **Google Gemini 3.8 Flash** for unlimited cloud multi-turn reasoning and coding.\n\n` +
-      `💡 *To connect your Gemini key, click **Connect Key** in the top right drawer.*`
+      `### Jaguar Runtime & Beyond-1 Cloud Architecture\n\n` +
+      `**Jaguar Runtime** is the model-neutral AI execution layer built by **Beyond Imagination Technology (BIT)** for offline and cloud workflows:\n\n` +
+      `- **Jaguar Adapter (Offline Engine)**: Instant zero-latency local assistant for BIT ecosystem docs, file inspection, workspace scaffolding, and common code patterns.\n` +
+      `- **Beyond-1 Cloud Runtime (8B)**: Hosted \`meta-llama/Llama-3.1-8B-Instruct\` (+ Jaguar LoRA) on Modal L4 GPU routed through Beyond's metered API.\n` +
+      `- **Gemma 3 12B (Beyond-1 Cloud)**: \`google/gemma-3-12b-it\` on Modal L4 for strong reasoning, refactoring, and multi-language coding.\n` +
+      `- **Nemotron 3 30B (Modal A100 / Local :8089)**: Hybrid Mamba-Transformer MoE (\`NVIDIA-Nemotron-3-Nano-30B-A3B-BF16\`) for deep systems and architecture work.\n` +
+      `- **Llama 3.3 70B (Beyond-1 Cloud Flagship)**: \`meta-llama/Llama-3.3-70B-Instruct\` on Modal A100-80GB for maximum precision.\n` +
+      `- **Google Gemini 3.8 Flash (Primary)**: Direct low-latency 120k+ context API (with automatic failover to \`gemini-3.5-flash-lite\`).\n\n` +
+      `**Run Locally (Optional):**\n` +
+      `\`\`\`bash\ncd frontend/web/ai/runtime\nuvicorn app:app --host 127.0.0.1 --port 8088\n\`\`\``
     );
   }
 
-  // 2. Beyond-1 / BIT Ecosystem Overview
+  // 2. Beyond-1 Workspace IDE
+  if (/\b(beyond[- ]1\s+workspace|jaguar\s+workspace|project\s+map)\b/i.test(lower)) {
+    return (
+      `### Beyond-1 Workspace IDE\n\n` +
+      `**Beyond-1 Workspace** is BIT's native Tauri v2 + React + Monaco desktop IDE:\n\n` +
+      `- **Multi-Model Selector**: Switch seamlessly between **Jaguar Offline Engine**, **Beyond-1 Cloud (8B / Gemma 3 12B / Nemotron 3 30B / Llama 3.3 70B)**, **Gemini 3.8 Flash**, **OpenRouter**, **Groq**, **Ollama**, and **LM Studio**.\n` +
+      `- **Whole-Project Context**: Toggle **Project Map** and **+ Files** in the AI sidebar to review cross-file structure (with up to 120k+ chars on direct cloud keys).\n` +
+      `- **1-Click Editor & Terminal Actions**: Apply generated code directly to the active tab (**Apply to Editor**) or execute shell commands in the integrated terminal (**Run in Terminal**).`
+    );
+  }
+
+  // 3. Complete BIT Ecosystem Overview
   if (
-    lower.includes('ecosystem') ||
-    lower.includes('beyond-1') ||
-    lower.includes('beyond 1') ||
-    lower.includes('bit') ||
-    lower.includes('beyond imagination') ||
-    lower.includes('products') ||
-    lower.includes('platform') ||
-    lower.includes('architecture')
+    /\b(bit\s+ecosystem|beyond\s+ecosystem|beyond\s+imagination|what\s+is\s+bit|bit\s+apps|bit\s+products|bit\s+platform)\b/i.test(
+      lower
+    ) ||
+    /^(ecosystem|beyond-?1|bit)[\s!?.]*$/i.test(lower)
   ) {
     return (
       `### Beyond Imagination Technology (BIT) Ecosystem\n\n` +
-      `The BIT ecosystem is an integrated suite of developer, creative, and decentralized applications:\n\n` +
-      `1. **Beyond-1 Workspace**: This desktop IDE (Tauri v2 + Monaco Editor + PowerShell/Bash) with integrated multi-model AI routing, Monaco diffing, and one-click code generation.\n` +
-      `2. **Jaguar Runtime Adapter**: Hardware-direct, offline-first execution layer for open-weight models (Llama, Gemma, Qwen, DeepSeek) with domain LoRA adapters.\n` +
-      `3. **Beyond ID**: Unified Single Sign-On (SSO) identity and cryptographic bearer authentication across Web, Desktop, iOS, and Android.\n` +
-      `4. **BIT$ & Beyond Wallet**: Digital transaction ledger supporting AI compute reservations (GPU worker pools), image generation, and creator rewards.\n` +
-      `5. **Beyond Tattoo**: Professional vector tattoo stencil editor, thermal printer-ready rasterizer, Apple Pencil workflow, and Needle Bot assistant.\n` +
-      `6. **DailyBreath**: Mindfulness training, vagus nerve stimulation audio, customizable breathing tempos, and DailyBreath TV.\n` +
-      `7. **Beyond Webs / Beyond OS**: High-performance KVM cloud micro-VM runner for containerized, secure execution.\n\n` +
-      `💡 *Connect your Google AI Studio key above to link live **Gemini 3.8 Flash** reasoning to this workspace.*`
+      `BIT is a unified suite of AI, developer, creative, learning, wellness, and cloud platforms:\n\n` +
+      `1. **Beyond-1 Workspace & Jaguar Runtime**: Desktop IDE + multi-model AI engine (Offline Adapter, 8B / Gemma 3 12B / Nemotron 30B / Llama 70B, Gemini 3.8 Flash).\n` +
+      `2. **Beyond ID & BIT$ Wallet**: Unified SSO authentication and atomic GPU compute/reward credits.\n` +
+      `3. **Beyond Academy, Beyond French & Beyond Ancient**: Guided daily learning, narration audio, quizzes, and exams across Web & iOS.\n` +
+      `4. **Beyond Tattoo & Needle Bot**: Vector tattoo stencil studio, thermal printer pipeline, iPad Apple Pencil tools, and studio companion AI.\n` +
+      `5. **DailyBreath & Beyond TV**: Breathwork cadences, vagus nerve audio, Chris/Dovi/Moe study guides, and 24/7 ambient channels.\n` +
+      `6. **Beyond Phone & Beyond Messages**: Integrated voice calling and encrypted messaging across Web & iOS.\n` +
+      `7. **Beyond Webs & Beyond OS**: Unified KVM cloud micro-VM runner and signature OS editions.\n` +
+      `8. **Beyond Market, Beyond Games, Beyond Health, Beyond Kitchen & Beyond Baby Names**: Full suite of consumer & creator web/mobile apps.`
     );
   }
 
-  // 3. Beyond ID & Auth
-  if (
-    lower.includes('beyond id') ||
-    lower.includes('beyond-id') ||
-    lower.includes('sso') ||
-    lower.includes('auth') ||
-    lower.includes('token') ||
-    lower.includes('claims')
-  ) {
+  // 4. Beyond ID & SSO Auth
+  if (/\b(beyond[- ]id|beyond[- ]?id\s+auth|sso|audience\s+segregation)\b/i.test(lower)) {
     return (
       `### Beyond ID Authentication Architecture\n\n` +
-      `**Beyond ID** is the unified identity provider across the entire BIT ecosystem:\n\n` +
-      `- **Cryptographic Tokens**: Uses mobile and desktop bearer tokens validated against SQLite/MySQL backend.\n` +
-      `- **Audience Segregation**: Enforces audience checks: \`desktop\`, \`jaguar-ios\`, \`jaguar-android\`, and \`daily-breath-ios\`.\n` +
-      `- **Scoped Permissions**: Verifies granular scopes like \`profile:read\` and \`wallet:read\` before granting access to protected routes.\n` +
-      `- **Zero Friction**: Desktop requests use local trusted sessions without annoying cookie banners or tracking.`
+      `**Beyond ID** is the unified identity provider across the BIT ecosystem:\n\n` +
+      `- **Cryptographic Bearer Tokens**: Validates signed session/mobile/desktop tokens against the Beyond backend.\n` +
+      `- **Audience Segregation**: Enforces strict audiences across \`desktop\`, \`jaguar-ios\`, \`jaguar-android\`, and \`daily-breath-ios\`.\n` +
+      `- **Scoped Permissions**: Checks granular scopes like \`profile:read\` and \`wallet:read\` before granting route access.`
     );
   }
 
-  // 4. BIT$ & Wallet
-  if (
-    lower.includes('bit$') ||
-    lower.includes('wallet') ||
-    lower.includes('currency') ||
-    lower.includes('tokens') ||
-    lower.includes('balance')
-  ) {
+  // 5. BIT$ & Beyond Wallet
+  if (/(\bbit\$|\bbeyond\s+wallet\b|\bwallet\s+hold\b|\bdraw_receipt\b)/i.test(lower)) {
     return (
       `### BIT$ & Beyond Wallet Architecture\n\n` +
-      `**BIT$** is the utility and transaction token of Beyond Imagination Technology:\n\n` +
-      `- **GPU Compute Holds**: Atomic reserve -> hold -> settle -> release lifecycle prevents double-spending during long GPU inference jobs.\n` +
-      `- **Generative Art**: Used for Beyond-1 Draw (SDXL-Turbo / FLUX) and vector stencil rendering.\n` +
-      `- **Safe Receipts**: Every transaction generates a cryptographic \`draw_receipt\` verifiable in the user profile.`
+      `**BIT$** is the utility and compute token of Beyond Imagination Technology:\n\n` +
+      `- **Atomic Compute Holds**: Uses a reserve → hold → settle → release lifecycle to prevent double-spending on long GPU jobs.\n` +
+      `- **Jaguar Monthly Usage Ledger**: Tracks token counts, GPU seconds, and requests safely.\n` +
+      `- **Verifiable Receipts**: Image generation and wallet transactions record cryptographic receipts linked to your Beyond ID.`
     );
   }
 
-  // 5. Beyond Tattoo & Needle Bot
-  if (
-    lower.includes('tattoo') ||
-    lower.includes('needle bot') ||
-    lower.includes('stencil')
-  ) {
+  // 6. Beyond Tattoo & Needle Bot
+  if (/\b(beyond\s+tattoo|needle\s+bot|tattoo|stencil)\b/i.test(lower)) {
     return (
       `### Beyond Tattoo & Needle Bot\n\n` +
-      `**Beyond Tattoo** is the tattoo industry's modern digital workstation:\n\n` +
-      `- **Vector Stencil Processing**: High-contrast outline extraction optimized for thermal stencil printers.\n` +
-      `- **Needle Bot Companion**: Specialized AI trained on needle groupings, skin depth, hygiene standards, and ink dispersion.\n` +
-      `- **Multi-Platform**: Web canvas editor, iPad app with Apple Pencil support, and local desktop exporting.`
+      `**Beyond Tattoo** is BIT's digital studio workstation for tattoo artists:\n\n` +
+      `- **Vector Stencil Processing**: High-contrast linework extraction ready for thermal stencil printers.\n` +
+      `- **Needle Bot Companion**: Specialized AI trained on needle groupings, skin depth, shading, hygiene standards, and ink dispersion.\n` +
+      `- **Multi-Platform**: Browser canvas editor, iPad Apple Pencil workflow, and stencil export tools.`
     );
   }
 
-  // 6. DailyBreath / Beyond TV / Wellness
+  // 7. DailyBreath / Beyond TV / Sacred Text Guides
+  if (/\b(daily\s*breath|beyond\s*tv|vagus|mindfulness|meditation|chris,\s*dovi|sacred\s+text\s+guides)\b/i.test(lower)) {
+    return (
+      `### DailyBreath & Beyond TV\n\n` +
+      `**DailyBreath** is BIT's mindfulness, breathwork, and ambient media platform:\n\n` +
+      `- **Breathwork Cadences**: Guided box breathing (4-4-4-4), 4-7-8 relaxation, and vagus nerve audio sessions.\n` +
+      `- **Sacred Text Study Guides**: Respectful interactive study companions (**Chris**, **Dovi**, and **Moe**).\n` +
+      `- **Beyond TV**: 24/7 ambient visual and audio channels built for deep work, calm, and sleep across Web & iOS.`
+    );
+  }
+
+  // 8. Beyond Academy / Beyond French / Beyond Ancient / Consumer Suite
   if (
-    lower.includes('dailybreath') ||
-    lower.includes('daily breath') ||
-    lower.includes('beyond tv') ||
-    lower.includes('beyondtv') ||
-    lower.includes('breathing') ||
-    lower.includes('vagus') ||
-    lower.includes('mindfulness') ||
-    lower.includes('wellness') ||
-    lower.includes('meditation') ||
-    lower.includes('relaxation') ||
-    lower.includes('ambient') ||
-    lower.includes('breath')
+    /\b(beyond\s+(academy|french|ancient|market|games|health|kitchen|baby\s*names|phone|messages|space|math))\b/i.test(
+      lower
+    )
   ) {
     return (
-      `### DailyBreath & Beyond TV � Wellness Platform\n\n` +
-      `**DailyBreath** is BIT's neuroscience-backed mindfulness and relaxation application:\n\n` +
-      `- **Vagus Nerve Stimulation**: Audio frequencies tuned to calm the sympathetic nervous system.\n` +
-      `- **Custom Breathing Rhythms**: Box breathing (4-4-4-4), 4-7-8 relaxing breath, and energizing breath cadences.\n` +
-      `- **Beyond TV**: A 24/7 ambient visual channel designed for focus, deep work, relaxation, and sleep � integrated directly into the DailyBreath platform.\n` +
-      `- **Multi-Platform**: Available on iOS (App Store) and web, with native-feel ambient animations and audio-synchronized visuals.\n\n` +
-      `?? *DailyBreath TV streams are built into the Beyond-1 ecosystem and are accessible from the DailyBreath dashboard.*`
+      `### Beyond Consumer & Learning App Suite\n\n` +
+      `BIT builds focused web and native iOS applications powered by shared Beyond ID and analytics infrastructure:\n\n` +
+      `- **Beyond Academy / Beyond French / Beyond Ancient**: Daily structured lessons, audio narration, spaced-repetition quizzes, and exams (\`frontend/web/beyond-*\` & \`frontend/IOS/Beyond*Apple\`).\n` +
+      `- **Beyond Phone & Beyond Messages**: Real-time telecom and messaging (\`frontend/web/beyond-phone\`, \`beyond-messages\`, \`BeyondPhoneApple\`).\n` +
+      `- **Beyond Market, Beyond Games, Beyond Health, Beyond Kitchen & Beyond Baby Names**: Dedicated vertical web and mobile experiences connected to the BIT ecosystem.`
     );
   }
 
-  // 7. Beyond Webs & Beyond OS / Cloud Hosting
-  if (
-    lower.includes('beyond webs') ||
-    lower.includes('beyond os') ||
-    lower.includes('kvm') ||
-    lower.includes('cloud host') ||
-    lower.includes('micro-vm') ||
-    lower.includes('microvm') ||
-    lower.includes('beyond hosting')
-  ) {
+  // 9. Beyond Webs & Beyond OS
+  if (/\b(beyond\s+webs|beyond\s+os|micro[- ]?vms?|kvm\s+runner)\b/i.test(lower)) {
     return (
-      `### Beyond Webs & Beyond OS � Cloud Infrastructure\n\n` +
-      `**Beyond Webs** is the container and virtualization infrastructure for BIT:\n\n` +
-      `- **Unified KVM Runner**: Single high-performance runner capable of executing all OS flavors and micro-VMs.\n` +
-      `- **Instant Web Runtimes**: Zero-cold-start hosting for decentralized applications and Python/Node APIs.\n` +
-      `- **Zero Trust Isolation**: Sandboxed process namespaces and hardware virtualization.\n` +
-      `- **Beyond OS**: Lightweight Linux-based OS image optimized for BIT micro-VM deployments.`
+      `### Beyond Webs & Beyond OS — Cloud Infrastructure\n\n` +
+      `**Beyond Webs** provides containerized and KVM virtualization infrastructure for BIT:\n\n` +
+      `- **Unified KVM Runner**: Executes isolated micro-VMs and OS images safely.\n` +
+      `- **Beyond OS Signature Editions**: Specialized builds across Core, Creator, Cyber, Gaming, Academy, Home, Sentinel, and Touché.\n` +
+      `- **Zero-Trust Isolation**: Process namespaces and hardware virtualization boundaries.`
     );
   }
 
-  // 7. Beyond Webs & Beyond OS
-  if (lower.includes('beyond webs') || lower.includes('beyond os') || lower.includes('kvm')) {
-    return (
-      `### Beyond Webs & Beyond OS\n\n` +
-      `**Beyond Webs** is the container and virtualization infrastructure for BIT:\n\n` +
-      `- **Unified KVM Runner**: Single high-performance runner capable of executing all OS flavors and micro-VMs.\n` +
-      `- **Instant Web Runtimes**: Zero-cold-start hosting for decentralized applications and Python/Node APIs.\n` +
-      `- **Zero Trust Isolation**: Sandboxed process namespaces and hardware virtualization.`
-    );
-  }
-
-  // 8. Connecting Gemini API Key
+  // 10. Connecting Gemini API Key
   if (
-    lower.includes('connect gemini') ||
-    lower.includes('gemini key') ||
-    lower.includes('api key') ||
-    lower.includes('google ai studio')
+    /\b(connect\s+gemini|gemini\s+(api\s+)?key|google\s+ai\s+studio|how\s+to\s+connect\s+key)\b/i.test(lower)
   ) {
     return (
       `### How to Connect Google Gemini (Free)\n\n` +
-      `Beyond-1 Workspace defaults to **Google Gemini 3.8 Flash** for live cloud code generation and thinking:\n\n` +
-      `1. **Get Free Key**: Visit [Google AI Studio](https://aistudio.google.com/app/apikey) and click **Create API Key**.\n` +
-      `2. **Open Key Drawer**: Click the **API Key** or **Connect Key** button in the top right of this AI sidebar.\n` +
-      `3. **Paste & Save**: Paste your \`AIzaSy...\` key into the input. It is saved directly to your local computer.\n` +
-      `4. **Enjoy**: Unlimited live multi-turn Gemini 3.8 Flash and Gemini 4 Argon intelligence is now active!`
+      `Beyond-1 Workspace defaults to **Google Gemini 3.8 Flash (Primary)** for fast 120k-context cloud reasoning (with automatic failover to \`gemini-3.5-flash-lite\`):\n\n` +
+      `1. **Get a Key**: Visit [Google AI Studio](https://aistudio.google.com/app/apikey) and click **Create API Key**.\n` +
+      `2. **Open Key Drawer**: Click **Keys Connected / Connect Key** in the top right of this AI sidebar.\n` +
+      `3. **Save Locally**: Paste your \`AIzaSy...\` key — it is stored only in your local workspace settings.\n\n` +
+      `*No key? Switch the Model Selector to **Beyond-1 Cloud Runtime (8B)** or **Gemma 3 12B (Beyond-1 Cloud)** for hosted GPU inference.*`
     );
   }
 
@@ -508,6 +509,278 @@ function tryEvaluateMath(input: string): { expression: string; result: number } 
   return null;
 }
 
+function isInformationalEcosystemQuestion(lower: string): boolean {
+  return (
+    /^(what\s+is|what\s+are|explain|tell\s+me\s+about|how\s+does|describe|overview\s+of)\b/i.test(lower) ||
+    /\b(architecture|ecosystem|overview)\b/i.test(lower)
+  );
+}
+
+function resolveConversationalOrIdentityReply(options: JaguarAiQueryOptions): string | null {
+  const { prompt, activeFileName, projectOverview } = options;
+  const lower = prompt.toLowerCase().trim();
+
+  // Let explicit informational questions about Jaguar / Gemma / BIT products hit the ecosystem knowledge base.
+  if (isInformationalEcosystemQuestion(lower)) {
+    return null;
+  }
+
+  // "Hello World" starter scaffold (unless user is asking "how are you")
+  if (lower.includes('hello world') && !/how\s+are\s+you/i.test(lower)) {
+    return (
+      `### 👋 Hello World from Beyond-1 Workspace!\n\n` +
+      `Here is a clean responsive dark-mode HTML5 **Hello World** starter:\n\n` +
+      `\`\`\`html\n` +
+      `<!DOCTYPE html>\n` +
+      `<html lang="en">\n` +
+      `<head>\n` +
+      `  <meta charset="UTF-8">\n` +
+      `  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n` +
+      `  <title>Hello World — Beyond-1 Workspace</title>\n` +
+      `  <style>\n` +
+      `    * { box-sizing: border-box; margin: 0; padding: 0; }\n` +
+      `    body { font-family: system-ui, -apple-system, sans-serif; background: #07060e; color: #f5f3ff; display: grid; place-items: center; min-height: 100vh; }\n` +
+      `    .card { background: #130f24; border: 1px solid #4c1d95; border-radius: 16px; padding: 2.5rem; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.65); max-width: 460px; }\n` +
+      `    h1 { color: #c084fc; font-size: 2rem; margin-bottom: 0.75rem; }\n` +
+      `    p { color: #c4b5fd; line-height: 1.5; margin-bottom: 1.5rem; }\n` +
+      `    .btn { background: linear-gradient(135deg, #9333ea, #6d28d9); color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; }\n` +
+      `  </style>\n` +
+      `</head>\n` +
+      `<body>\n` +
+      `  <div class="card">\n` +
+      `    <h1>Hello, World!</h1>\n` +
+      `    <p>Beyond-1 Workspace is active and ready.</p>\n` +
+      `    <button class="btn" onclick="alert('Hello from Beyond-1!')">Click Me</button>\n` +
+      `  </div>\n` +
+      `</body>\n` +
+      `</html>\n` +
+      `\`\`\`\n\n` +
+      `Click **Apply to Editor** above to drop this into your active tab.`
+    );
+  }
+
+  // Greetings & conversational check-ins ("hello jaguar", "hello jaguar how are you?", "hello gemma", "how are you", etc.)
+  const greetingRe =
+    /^(?:(?:hi|hello|hey|yo|sup|hiya|greetings|bonjour|salut|hola|buenas|good\s*(?:morning|afternoon|evening|day)|ping|are\s+you\s+there)(?:[\s,]+(?:there|jaguar|gemma|llama|nemotron|beyond|assistant|ai|team|friend))?(?:[\s,]+how\s+(?:are\s+you(?:\s+doing)?|is\s+it\s+going|r\s+u))?|how\s+(?:are\s+you(?:\s+doing)?|is\s+it\s+going|have\s+you\s+been)|what'?s\s+up)[\s!.,?]*$/i;
+
+  if (greetingRe.test(lower)) {
+    const contextParts: string[] = [];
+    if (activeFileName) {
+      contextParts.push(`I can see \`${activeFileName}\` open in your editor`);
+    }
+    if (projectOverview) {
+      contextParts.push(`\`Project Map\` is loaded`);
+    }
+    const contextLine =
+      contextParts.length > 0
+        ? `\n\n📂 **Workspace Context**: ${contextParts.join(' and ')} — ask me to **explain** or **review** it anytime.`
+        : '';
+
+    const statusLead = /how\s+(are|is)|what'?s\s+up/i.test(lower)
+      ? `Hey! I'm doing great and running cleanly with zero latency.`
+      : `Hello! Ready when you are.`;
+
+    return (
+      `${statusLead} I'm **Jaguar Adapter (Offline Ecosystem Engine)** inside Beyond-1 Workspace.${contextLine}\n\n` +
+      `**What I can do right here offline:**\n` +
+      `- Inspect or review your active file (try **"explain this file"** or **"review this"**)\n` +
+      `- Answer questions on BIT apps (**Beyond Academy**, **Beyond Tattoo**, **DailyBreath**, **Beyond ID**, **BIT$**, **Beyond Webs/OS**)\n` +
+      `- Generate starter templates, code snippets, math, and CLI commands\n\n` +
+      `⚡ *Want live neural AI chat? Pick **Beyond-1 Cloud Runtime (8B)**, **Gemma 3 12B (Beyond-1 Cloud)**, or **Google Gemini 3.8 Flash** in the Model Selector above.*`
+    );
+  }
+
+  // Model / Assistant Identity Checks ("who are you", "is this gemma", "which model am i using", etc.)
+  if (
+    /^(?:who\s+are\s+you|what\s+are\s+you|what\s+model\s+(?:is\s+this|are\s+you)|which\s+model\s+(?:is\s+this|are\s+you)|what'?s\s+your\s+name|are\s+you\s+(?:jaguar|gemma|gemini|llama|offline)|is\s+this\s+(?:jaguar|gemma|gemini|llama|8b)|what\s+version(?:\s+is\s+this)?)[\s!.,?]*$/i.test(
+      lower
+    )
+  ) {
+    return (
+      `I am **Jaguar Adapter (Offline Ecosystem Engine v0.5.2)** — a 100% offline, deterministic workspace assistant running inside Beyond-1 Workspace.\n\n` +
+      `If you are looking for a hosted generative model instead:\n` +
+      `- **Beyond-1 Cloud Runtime (8B)**: \`meta-llama/Llama-3.1-8B-Instruct\` (Modal L4)\n` +
+      `- **Gemma 3 12B (Beyond-1 Cloud)**: \`google/gemma-3-12b-it\` (Modal L4)\n` +
+      `- **Nemotron 3 30B / Llama 3.3 70B**: Hosted Modal A100 endpoints\n` +
+      `- **Google Gemini 3.8 Flash**: Direct cloud API (when your API key is connected)`
+    );
+  }
+
+  // Thanks & Acknowledgements
+  if (
+    /^(?:thanks(?:\s+a\s+lot|\s+so\s+much)?|thank\s+you(?:\s+very\s+much)?|ty|thx|cheers|appreciated|awesome|great|nice|cool|perfect|sounds\s+good|got\s+it|ok|okay|alright|merci|gracias)[\s!.,?]*$/i.test(
+      lower
+    )
+  ) {
+    return `You're welcome! Let me know what you'd like to inspect, build, or test next.`;
+  }
+
+  // Farewells
+  if (/^(?:bye|goodbye|see\s+ya|see\s+you(?:\s+later)?|cya|good\s*night|later)[\s!.,?]*$/i.test(lower)) {
+    return `Goodbye! Your workspace tabs and chat history stay saved locally whenever you come back.`;
+  }
+
+  return null;
+}
+
+/**
+ * Dynamically inspects an open editor file offline by extracting language,
+ * imports/requires, HTTP/security checks, database calls, and key symbols.
+ */
+function inspectActiveFileOffline(fileName: string, content: string): string {
+  const lines = content.split(/\r?\n/);
+  const lineCount = lines.length;
+  const charCount = content.length;
+  const ext = fileName.split('.').pop()?.toLowerCase() || 'txt';
+
+  const requiresOrImports = lines
+    .filter((l) => /^\s*(require(_once)?|include(_once)?|import\s+|use\s+)/.test(l))
+    .slice(0, 8)
+    .map((l) => l.trim().replace(/\s+/g, ' '));
+
+  const symbols = lines
+    .filter((l) =>
+      /^\s*(export\s+)?(default\s+)?(async\s+)?(function|def|fn|class|interface|type|struct|enum|const\s+[A-Z][a-zA-Z0-9_]*\s*=)/.test(
+        l
+      )
+    )
+    .slice(0, 10)
+    .map((l) => l.trim().split(/[({=]/)[0].trim());
+
+  const behaviors: string[] = [];
+  if (/REQUEST_METHOD/.test(content)) {
+    const methods = Array.from(content.matchAll(/['"](GET|POST|PUT|PATCH|DELETE|OPTIONS)['"]/g)).map((m) => m[1]);
+    const uniq = Array.from(new Set(methods)).slice(0, 5);
+    behaviors.push(
+      `Enforces HTTP request method rules${uniq.length ? ` (${uniq.map((m) => `\`${m}\``).join(', ')})` : ''}.`
+    );
+  }
+  if (/HTTP_DNT|Sec-Fetch-Site|HTTP_SEC_FETCH_SITE|HTTP_ORIGIN|verify_csrf/i.test(content)) {
+    const guards: string[] = [];
+    if (/HTTP_DNT/.test(content)) guards.push('`DNT` respect (`204`)');
+    if (/HTTP_SEC_FETCH_SITE/.test(content)) guards.push('`Sec-Fetch-Site` cross-site block (`403`)');
+    if (/HTTP_ORIGIN/.test(content)) guards.push('same-host `Origin` validation (`403`)');
+    if (/verify_csrf/i.test(content)) guards.push('CSRF token verification');
+    behaviors.push(`Applies request privacy/origin guards: ${guards.join(', ')}.`);
+  }
+  if (/CONTENT_LENGTH|max_length|413/.test(content)) {
+    behaviors.push('Enforces payload size validation before decoding/processing input.');
+  }
+  if (/php:\/\/input|json_decode|\$_POST|\$_GET|req\.body|await\s+fetch/.test(content)) {
+    behaviors.push('Reads and parses structured JSON or HTTP request payloads.');
+  }
+  if (/beyond_db|PDO|sqlite|SELECT\s+|INSERT\s+|UPDATE\s+|CREATE\s+TABLE/i.test(content)) {
+    behaviors.push('Interacts with persistence/database storage via PDO/SQL.');
+  }
+  if (/http_response_code|echo\s+json_encode|return\s+.*\bResponse\b/.test(content)) {
+    behaviors.push('Returns structured JSON HTTP status codes and response payloads.');
+  }
+  if (/useState|useEffect|useMemo|createRoot/.test(content)) {
+    behaviors.push('Implements stateful React UI hooks and client rendering logic.');
+  }
+  if (/struct\s+\w+\s*:\s*View|@State|@Published/.test(content)) {
+    behaviors.push('Defines SwiftUI view/state bindings for iOS.');
+  }
+  if (/#\[tauri::command\]/.test(content)) {
+    behaviors.push('Exposes native Rust Tauri IPC commands to the desktop frontend.');
+  }
+
+  if (behaviors.length === 0) {
+    behaviors.push(`Contains \`${ext.toUpperCase()}\` source definitions and helper logic across ${lineCount} lines.`);
+  }
+
+  const sections: string[] = [
+    `### Offline File Breakdown: \`${fileName}\``,
+    `- **Language**: \`${ext.toUpperCase()}\` · **Size**: ${lineCount} lines (${charCount.toLocaleString()} chars)`,
+  ];
+
+  if (requiresOrImports.length > 0) {
+    sections.push(
+      `\n**Dependencies / Imports Detected (${requiresOrImports.length}${requiresOrImports.length === 8 ? '+' : ''}):**\n` +
+        requiresOrImports.map((r) => `- \`${r}\``).join('\n')
+    );
+  }
+
+  if (symbols.length > 0) {
+    sections.push(`\n**Key Symbols / Definitions:** ${symbols.map((s) => `\`${s}\``).join(', ')}`);
+  }
+
+  sections.push(`\n**Observed Behavior:**\n` + behaviors.map((b) => `- ${b}`).join('\n'));
+  sections.push(
+    `\n💡 *Switch to **Beyond-1 Cloud Runtime (8B)**, **Gemma 3 12B**, or **Google Gemini 3.8 Flash** above for deep line-by-line reasoning or custom rewrites.*`
+  );
+
+  return sections.join('\n');
+}
+
+function resolveOfflineCodeSnippet(lower: string): string | null {
+  if (/\b(php\s+(api|endpoint|json)|json\s+endpoint)\b/i.test(lower)) {
+    return (
+      `### PHP Strict JSON Endpoint Template\n\n` +
+      `\`\`\`php\n<?php\ndeclare(strict_types=1);\nheader('Content-Type: application/json; charset=utf-8');\nheader('Cache-Control: no-store');\n\nif ((\$_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {\n    http_response_code(405);\n    echo json_encode(['ok' => false, 'error' => 'Method not allowed']);\n    exit;\n}\n\n\$payload = json_decode((string) file_get_contents('php://input'), true);\nif (!is_array(\$payload)) {\n    http_response_code(400);\n    echo json_encode(['ok' => false, 'error' => 'Invalid JSON payload']);\n    exit;\n}\n\necho json_encode(['ok' => true, 'data' => \$payload], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);\n\`\`\``
+    );
+  }
+
+  if (/\b(fetch|http\s+request|post\s+json|api\s+call)\b/i.test(lower)) {
+    return (
+      `### TypeScript Fetch JSON Helper\n\n` +
+      `\`\`\`typescript\nexport async function postJson<T>(url: string, body: unknown, timeoutMs = 15000): Promise<T> {\n  const res = await fetch(url, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n    signal: AbortSignal.timeout(timeoutMs),\n  });\n  if (!res.ok) {\n    throw new Error(\`HTTP \${res.status}: \${res.statusText}\`);\n  }\n  return (await res.json()) as T;\n}\n\`\`\``
+    );
+  }
+
+  if (/\b(react\s+component|tsx\s+component|typescript\s+component)\b/i.test(lower)) {
+    return (
+      `### React + TypeScript Component Template\n\n` +
+      `\`\`\`tsx\nimport React, { useState } from 'react';\n\ninterface PanelProps {\n  title: string;\n  initialCount?: number;\n}\n\nexport const Panel: React.FC<PanelProps> = ({ title, initialCount = 0 }) => {\n  const [count, setCount] = useState(initialCount);\n\n  return (\n    <section className="rounded-xl border border-purple-800/60 bg-[#130f24] p-4 text-purple-100">\n      <h2 className="text-sm font-semibold">{title}</h2>\n      <button\n        type="button"\n        onClick={() => setCount((c) => c + 1)}\n        className="mt-3 rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-purple-500"\n      >\n        Count: {count}\n      </button>\n    </section>\n  );\n};\n\`\`\``
+    );
+  }
+
+  return null;
+}
+
+function buildSmartOfflineAssistantReply(options: JaguarAiQueryOptions): string {
+  const { prompt, mode = 'code', activeFileName, activeFileContent, projectOverview } = options;
+  const lower = prompt.toLowerCase().trim();
+
+  // Check if user is asking about the currently open file (by name or generic file question)
+  if (activeFileName && activeFileContent) {
+    const baseNameLower = activeFileName.toLowerCase();
+    const mentionsOpenFile =
+      lower.includes(baseNameLower) ||
+      /\b(this\s+file|active\s+file|current\s+file|what\s+does\s+(this|it)\s+do|how\s+does\s+(this|it)\s+work|analyze|break\s*down|summarize)\b/i.test(
+        lower
+      );
+    if (mentionsOpenFile) {
+      return inspectActiveFileOffline(activeFileName, activeFileContent);
+    }
+  }
+
+  // Helpful code snippet templates when asking for concrete boilerplate
+  const snippet = resolveOfflineCodeSnippet(lower);
+  if (snippet) {
+    return snippet;
+  }
+
+  // Whole-project fallback when Project Map is attached
+  if (projectOverview && /\b(project|repo|repository|folder|workspace|codebase|bit)\b/i.test(lower)) {
+    return (
+      `### Workspace Project Summary (${mode.toUpperCase()} Mode)\n\n` +
+      `${projectOverview}\n\n` +
+      `*Running on **Jaguar Adapter (Offline Engine)** — switch to **Beyond-1 Cloud Runtime (8B)**, **Gemma 3 12B**, or **Google Gemini 3.8 Flash** above for multi-file reasoning.*`
+    );
+  }
+
+  // Clean, honest, context-aware offline reply (never dumps robotic boilerplate)
+  const activeHint = activeFileName
+    ? `\n\n📂 Active file: \`${activeFileName}\` — ask **"explain ${activeFileName}"** or **"review ${activeFileName}"** for an offline static analysis.`
+    : '';
+
+  return (
+    `**Jaguar Adapter (Offline Engine)** doesn't have an offline canned answer for *"${prompt.trim()}"*, since it runs 100% locally with zero network calls or generative weights.${activeHint}\n\n` +
+    `⚡ Switch the **Model Selector** above to **Beyond-1 Cloud Runtime (8B)**, **Gemma 3 12B (Beyond-1 Cloud)**, or **Google Gemini 3.8 Flash** to get a live neural response.`
+  );
+}
+
 export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): string {
   const { prompt, mode = 'code', activeFileName, activeFileContent } = options;
   const lower = prompt.toLowerCase().trim();
@@ -530,69 +803,19 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     );
   }
 
+  // 0B. Natural Greetings, Check-ins, Identity, Thanks & Farewells (prioritized over broad keyword matches)
+  const conversationalReply = resolveConversationalOrIdentityReply(options);
+  if (conversationalReply) {
+    return conversationalReply;
+  }
+
   // 1. Beyond-1 / BIT Ecosystem Knowledge
   const ecosystemAnswer = resolveBeyondEcosystemResponse(lower, mode);
   if (ecosystemAnswer) {
     return ecosystemAnswer;
   }
 
-  // 0. Greetings, "Hello World" & Assistant Identity
-  if (
-    lower.includes('hello world') ||
-    /^(hi|hello|hey|greetings|good\s*(morning|afternoon|evening)|yo|sup|who\s*are\s*you|what\s*are\s*you|welcome)[\s!.,?]*$/i.test(
-      lower
-    )
-  ) {
-    if (lower.includes('hello world')) {
-      return (
-        `### 👋 Hello World from Beyond-1 Workspace!\n\n` +
-        `Welcome to your AI IDE. Here is a starter **Hello World** web app in modern HTML5 with responsive dark mode:\n\n` +
-        `\`\`\`html\n` +
-        `<!DOCTYPE html>\n` +
-        `<html lang="en">\n` +
-        `<head>\n` +
-        `  <meta charset="UTF-8">\n` +
-        `  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n` +
-        `  <title>Hello World — Beyond-1 Workspace</title>\n` +
-        `  <style>\n` +
-        `    * { box-sizing: border-box; margin: 0; padding: 0; }\n` +
-        `    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0b0f19; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; }\n` +
-        `    .card { background: #162032; border: 1px solid #2d3f5e; border-radius: 16px; padding: 2.5rem; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.6); max-width: 480px; }\n` +
-        `    h1 { color: #f59e0b; font-size: 2rem; margin-bottom: 0.75rem; }\n` +
-        `    p { color: #94a3b8; font-size: 1rem; line-height: 1.5; margin-bottom: 1.5rem; }\n` +
-        `    .btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b0f19; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer; transition: transform 0.15s ease; }\n` +
-        `    .btn:hover { transform: scale(1.04); }\n` +
-        `  </style>\n` +
-        `</head>\n` +
-        `<body>\n` +
-        `  <div class="card">\n` +
-        `    <h1>Hello, World! ✨</h1>\n` +
-        `    <p>Beyond-1 Workspace is active and ready for development.</p>\n` +
-        `    <button class="btn" onclick="alert('Hello from Beyond-1!')">Click Me</button>\n` +
-        `  </div>\n` +
-        `</body>\n` +
-        `</html>\n` +
-        `\`\`\`\n\n` +
-        `**Quick actions:**\n` +
-        `- Click **Apply to Editor** above to inject this directly into your active file tab.\n` +
-        `- Click **HTML Skeleton** in the top bar for a multi-card responsive dashboard.\n` +
-        `- Connect your free **Google Gemini API Key** above for unlimited live reasoning!`
-      );
-    }
-
-    return (
-      `👋 **Hello! I'm your Beyond-1 Gemini Workspace Assistant.**\n\n` +
-      `I am built directly into your desktop IDE to help you write, debug, test, and scaffold code across your projects.\n\n` +
-      `**Quick actions to get started:**\n` +
-      `- 📄 Click **HTML Skeleton** in the top bar to scaffold a complete, responsive dark-mode web application.\n` +
-      `- 🔍 Click **Find the bug & fix it** or **Explain this file** to analyze the currently active code.\n` +
-      `- 🧪 Ask **"Write unit tests"** or **"Refactor with clean types"** for automated code improvements.\n` +
-      `- 💻 Use the terminal below for your dev and build commands.\n\n` +
-      `⚡ *Tip: To enable live multi-turn Google Gemini cloud reasoning, click **Connect Key** above to link your free [Google AI Studio API Key](https://aistudio.google.com/app/apikey).*`
-    );
-  }
-
-  // 0B. Help / Capabilities
+  // 2. Help / Capabilities
   if (
     lower === 'help' ||
     lower.includes('what can you do') ||
@@ -603,15 +826,14 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     return (
       `### Beyond-1 Workspace AI Capabilities\n\n` +
       `Here is what you can do directly from this AI sidebar:\n\n` +
-      `1. **AI Code Generation**: Prompt in natural language to generate TypeScript, React, HTML, CSS, Rust, Python, or shell scripts.\n` +
-      `2. **Context-Aware Debugging**: Check **Attach active file** to automatically feed your current editor file into the model.\n` +
-      `3. **1-Click Apply**: Any code block generated has an **Apply to Editor** button to instantly overwrite or replace editor content.\n` +
-      `4. **Integrated Terminal Execution**: Generated terminal scripts can be sent directly to your integrated PowerShell terminal with **Run in Terminal**.\n` +
-      `5. **Multi-Model Intelligence**: Default is **Google Gemini 3.8 Flash**, with fast local options (Ollama, LM Studio) and high-speed cloud providers (OpenRouter, Groq).`
+      `1. **Live Cloud & Local Models**: Use **Beyond-1 Cloud Runtime (8B)**, **Gemma 3 12B**, **Nemotron 3 30B**, **Llama 3.3 70B**, **Gemini 3.8 Flash**, **Ollama**, or **Jaguar Offline Engine**.\n` +
+      `2. **Whole-Project & File Context**: Toggle your active tab, **Project Map**, or **+ Files** to feed repository context into the model.\n` +
+      `3. **1-Click Apply**: Code blocks include **Apply to Editor** and **Run in Terminal** buttons.\n` +
+      `4. **Offline Static Analysis**: Even offline, I can inspect open PHP/TS/React/Swift/Rust files, calculate expressions, and explain any BIT platform module.`
     );
   }
 
-  // 1. HTML Skeleton request
+  // 3. HTML Skeleton request
   if (
     lower.includes('html') ||
     lower.includes('skeleton') ||
@@ -626,35 +848,31 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
       '\n```\n\n' +
       '**Features Included:**\n' +
       '- Responsive layout with mobile safe-area insets\n' +
-      '- Dark theme palette (`#0a0f1d`, `#0f172a`, amber `#f59e0b` accents)\n' +
-      '- Interactive status badges and action cards with vanilla JS event handlers\n' +
+      '- Dark theme palette (`#0a0f1d`, `#0f172a`, accent controls)\n' +
+      '- Interactive status badges and vanilla JS event handlers\n' +
       '- Production-ready for web or Tauri desktop embedding.'
     );
   }
 
-  // 2. Bug fix request
+  // 4. Bug fix request
   if (lower.includes('bug') || lower.includes('fix') || lower.includes('error')) {
     if (activeFileContent) {
       return (
-        `### Code Analysis & Bug Fix for \`${activeFileName || 'Active File'}\`\n\n` +
-        `I analyzed the code structure and guarded against potential runtime/syntax anomalies:\n\n` +
-        `\`\`\`${activeFileName ? activeFileName.split('.').pop() : 'typescript'}\n` +
-        activeFileContent +
+        `### Code Analysis & Bug Check for \`${activeFileName || 'Active File'}\`\n\n` +
+        inspectActiveFileOffline(activeFileName || 'Active File', activeFileContent) +
+        `\n\n\`\`\`${activeFileName ? activeFileName.split('.').pop() : 'typescript'}\n` +
+        activeFileContent.slice(0, 6000) +
         `\n\`\`\`\n\n` +
-        `**Checklist Verified:**\n` +
-        `- Parameter null/undefined checks added\n` +
-        `- Clean error boundaries and return values\n` +
-        `- Type safety ensured across signatures.`
+        `*For automated multi-line patching, switch to **Gemma 3 12B**, **Beyond-1 Cloud (8B)**, or **Gemini 3.8 Flash**.*`
       );
     }
     return (
       '### Bug Resolution Engine\n\n' +
-      'Please attach or open a file in the editor to inspect for bugs, or paste the snippet here. ' +
-      'I will diagnose syntax errors, type mismatches, and edge-case exceptions.'
+      'Please open or attach a file in the editor to inspect for bugs, or paste the snippet here.'
     );
   }
 
-  // 2B. Whole-Project or Active-File Code Review / Audit / Summarize
+  // 5. Whole-Project or Active-File Code Review / Audit / Summarize
   const isWholeProjectQuery =
     /\b(whole\s+project|entire\s+project|project\s+as\s+a\s+whole|full\s+project|review\s+(the\s+)?(bit|project|repo|repository|codebase|workspace|monorepo)|project\s+(review|audit|overview|architecture|structure)|monorepo)\b/i.test(
       lower
@@ -662,12 +880,7 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
 
   if (
     isWholeProjectQuery ||
-    lower.includes('review') ||
-    lower.includes('audit') ||
-    lower.includes('summarize') ||
-    lower.includes('summary') ||
-    lower.includes('inspect') ||
-    lower.includes('check')
+    /\b(review|audit|summarize|summary|inspect|check)\b/i.test(lower)
   ) {
     const projectOverview = options.projectOverview;
     if (projectOverview && (isWholeProjectQuery || !activeFileContent)) {
@@ -681,7 +894,7 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
         `**Offline Workspace Checks:**\n` +
         `- Directory structure and language mix scanned from the open workspace tree.\n` +
         `- Sensitive files (\`live.php\`, \`.env\`, keys/secrets) are excluded from automated bulk sampling.\n` +
-        `- Use **+ Files** or open any module in the editor for line-level inspection, or connect **Google Gemini 3.8 Flash** / **Beyond-1 Cloud** for multi-file deep architectural critique.`
+        `- Use **+ Files** or open any module in the editor for line-level inspection, or select **Google Gemini 3.8 Flash** / **Gemma 3 12B** for multi-file deep architectural critique.`
       );
     }
 
@@ -721,7 +934,7 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
           : '') +
         `\n**Findings:**\n` +
         findings.map((f) => `- ${f}`).join('\n') +
-        `\n\n💡 *For deep multi-turn AI refactoring, connect your Gemini API key or Beyond-1 Cloud Runtime.*`
+        `\n\n💡 *For deep multi-turn AI refactoring, switch to **Beyond-1 Cloud (8B)**, **Gemma 3 12B**, or **Gemini 3.8 Flash**.*`
       );
     }
     return (
@@ -730,48 +943,37 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     );
   }
 
-  // 3. Explain file request (Only when specifically asking to explain active file)
+  // 6. Explain active file
   if (
     lower === 'explain' ||
     lower === 'explain file' ||
     lower === 'explain this' ||
-    lower.includes('explain file') ||
-    lower.includes('explain active file') ||
-    lower.includes('explain this file') ||
-    lower.includes('explain the file')
+    /\bexplain\s+(this|the|active)?\s*file\b/i.test(lower)
   ) {
     if (activeFileName && activeFileContent) {
-      return (
-        `### File Analysis: \`${activeFileName}\`\n\n` +
-        `- **Role**: Core application module loaded in active editor tab.\n` +
-        `- **Language**: \`${activeFileName.split('.').pop() || 'Plain Text'}\`\n` +
-        `- **Size**: ${activeFileContent.length} chars (${activeFileContent.split('\n').length} lines)\n` +
-        `- **Next Step**: Click **Fix Bugs** or **Generate Unit Tests** in quick prompts.`
-      );
+      return inspectActiveFileOffline(activeFileName, activeFileContent);
     }
     return (
       `### File Analysis\n\n` +
-      `No active editor file is currently open to analyze. Open a file in the workspace to view its structure and architecture.`
+      `No active editor file is currently open to analyze. Open a file in the workspace to view its structure and behavior.`
     );
   }
 
-  // 4. Refactor request
+  // 7. Refactor request
   if (lower.includes('refactor') || lower.includes('clean types')) {
     if (activeFileContent) {
       return (
-        `### Refactored Code with Clean Types\n\n` +
-        `\`\`\`${activeFileName ? activeFileName.split('.').pop() : 'typescript'}\n` +
-        activeFileContent +
-        `\n\`\`\`\n\n` +
-        `*Code refactored with explicit return types and structured declarations.*`
+        `### Code Refactoring Preview: \`${activeFileName || 'Active File'}\`\n\n` +
+        inspectActiveFileOffline(activeFileName || 'Active File', activeFileContent) +
+        `\n\n*For full automated refactoring across functions, switch to **Gemma 3 12B**, **Beyond-1 Cloud (8B)**, or **Gemini 3.8 Flash**.*`
       );
     }
   }
 
-  // 5. Unit test request
-  if (lower.includes('test') || lower.includes('unit test')) {
+  // 8. Unit test request
+  if (/\b(unit\s+test|phpunit|vitest|pytest|write\s+tests?|generate\s+tests?)\b/i.test(lower)) {
     return (
-      `### Unit Test Suite for \`${activeFileName || 'Module'}\`\n\n` +
+      `### Unit Test Suite Starter for \`${activeFileName || 'Module'}\`\n\n` +
       '```typescript\n' +
       "import { describe, it, expect } from 'vitest';\n\n" +
       `describe('${activeFileName || 'Workspace Module'} Unit Tests', () => {\n` +
@@ -787,8 +989,8 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
     );
   }
 
-  // 6. CLI build commands request
-  if (lower.includes('build') || lower.includes('command') || lower.includes('cli')) {
+  // 9. CLI build commands request
+  if (/\b(tauri\s+build|build\s+command|cli\s+commands?|npm\s+run\s+build)\b/i.test(lower)) {
     return (
       '### Recommended Workspace CLI Commands\n\n' +
       '```bash\n' +
@@ -796,34 +998,89 @@ export function generateJaguarOfflineResponse(options: JaguarAiQueryOptions): st
       'npm run dev\n\n' +
       '# Build production TypeScript & Vite bundle\n' +
       'npm run build\n\n' +
-      '# Build native Windows desktop app via Tauri\n' +
-      'npm run tauri build\n\n' +
+      '# Build native Windows desktop app via Tauri (NSIS)\n' +
+      'npm run tauri build -- --bundles nsis\n\n' +
       '# Git status\n' +
       'git status\n' +
       '```'
     );
   }
 
-  // 7. General query / fallback
-  if (mode === 'explain') {
-    return (
-      `### Beyond-1 Explanation (${mode.toUpperCase()} Mode)\n\n` +
-      `**Topic**: "${prompt}"\n\n` +
-      `You requested an explanation of **"${prompt}"** in Beyond-1 Workspace.\n\n` +
-      `- **Offline Assistant**: Evaluated locally by the workspace engine.\n` +
-      `- **Next Step**: To generate or test implementation code, switch to **Code Mode** (\`[⚡ Code ▾]\` in the header) or select a **Quick Prompt**.\n\n` +
-      `💡 *To enable unrestricted multi-turn frontier reasoning with Google Gemini, connect your free Gemini API key in the top drawer.*`
-    );
-  }
+  // 10. Smart Offline Inspector / Code Helper / Clean Fallback
+  return buildSmartOfflineAssistantReply(options);
+}
 
-  return (
-    `### Beyond-1 Jaguar Assistant\n\n` +
-    `Received query: **"${prompt}"**\n\n` +
-    `To build, edit, or test code in this workspace:\n` +
-    `1. Use **HTML Skeleton** in the top bar or quick actions to generate modern responsive HTML.\n` +
-    `2. Apply code directly to the active tab using the **Apply to Editor** button.\n` +
-    `3. Connect your Gemini or OpenRouter API key above for unrestricted multi-turn cloud reasoning.`
-  );
+/**
+ * Calls the Beyond-1 Cloud PHP proxy (chat.php) for both Beyond-1 Cloud Runtime (8B)
+ * and Beyond-1 Cloud Modal models (Gemma 3 12B, Nemotron 3 30B, Llama 3.3 70B).
+ * Uses `Content-Type: text/plain; charset=UTF-8` so StackCDN edge WAF passes requests
+ * without cookie-based 403 blocks, and retries once if Modal wakes from cold start.
+ */
+async function queryBeyondCloudProxy(
+  options: JaguarAiQueryOptions,
+  endpoint: string,
+  proxyMessages: Array<{ role: 'user' | 'assistant'; content: string }>,
+  proxyContext: string
+): Promise<string> {
+  const { modelId } = options;
+
+  const postOnce = async (): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> => {
+    const bodyObj: Record<string, unknown> = {
+      model: modelId,
+      mode: proxyContext ? 'code' : 'build',
+      language: 'en',
+      messages: proxyMessages.slice(-12),
+    };
+    if (proxyContext) {
+      bodyObj.project_context = sliceWithTruncationMarker(proxyContext, 18000, 'project context');
+    }
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        // text/plain passes StackCDN WAF for non-cookie desktop callers; PHP reads php://input JSON identically.
+        'Content-Type': 'text/plain; charset=UTF-8',
+        'X-Jaguar-Client': 'desktop',
+      },
+      body: JSON.stringify(bodyObj),
+      signal: AbortSignal.timeout(95000),
+    });
+
+    const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+    return { ok: response.ok, status: response.status, data };
+  };
+
+  try {
+    let result = await postOnce();
+
+    // If Modal container was cold-starting when chat.php timed out, chat.php returns jaguar-runtime-builtin.
+    // Wait briefly and retry once now that the Modal worker is warmed up.
+    if (result.ok && result.data?.model === 'jaguar-runtime-builtin') {
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      result = await postOnce();
+    }
+
+    if (typeof result.data?.error === 'string' && result.data.error.trim()) {
+      return `⚠️ ${result.data.error.trim()}`;
+    }
+
+    if (
+      typeof result.data?.message === 'string' &&
+      result.data.message.trim() &&
+      result.data?.model !== 'jaguar-runtime-builtin'
+    ) {
+      const truncNotice = result.data?.context_truncated
+        ? '\n\n*(Note: Project context was truncated to fit the runtime token budget.)*'
+        : '';
+      return result.data.message.trim() + truncNotice;
+    }
+
+    const offlineReply = generateJaguarOfflineResponse(options);
+    return `*(Beyond-1 Cloud container is still warming up — answered with Jaguar Offline Engine. Try sending again in a moment.)*\n\n${offlineReply}`;
+  } catch {
+    const offlineReply = generateJaguarOfflineResponse(options);
+    return `*(Beyond-1 Cloud is temporarily unreachable — answered with Jaguar Offline Engine)*\n\n${offlineReply}`;
+  }
 }
 
 export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<string> {
@@ -838,10 +1095,17 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     contextFiles,
     projectOverview,
     history = [],
+    images = [],
   } = options;
 
   // Dedicated Offline Assistant
   if (modelId === 'jaguar-offline-assistant') {
+    if (images.length > 0) {
+      return (
+        `**Jaguar Adapter (Offline Engine)** is text-only and cannot inspect screenshots directly.\n\n` +
+        `Switch the **Model Selector** above to **Google Gemini 3.8 Flash (Primary)** (or a vision-capable OpenRouter/Ollama model) to analyze your attached screenshot.`
+      );
+    }
     return generateJaguarOfflineResponse(options);
   }
 
@@ -881,12 +1145,8 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     ? `${projectContext}\n\nUser Request: ${prompt}`
     : prompt;
 
-  const proxyUserPrompt = proxyContext
-    ? sliceWithTruncationMarker(`${proxyContext}\n\nUser Request: ${prompt}`, 7600, 'prompt context')
-    : sliceWithTruncationMarker(prompt, 7600, 'prompt');
-
-  // Build recent conversation history (up to last 10 turns)
-  const priorMessages = history
+  // Build recent conversation history (up to last 10 turns) and normalize alternation
+  const rawPriorMessages = history
     .filter((m) => (m.role === 'user' || m.role === 'assistant') && !m.id.startsWith('welcome'))
     .slice(-10)
     .map((m) => ({
@@ -894,19 +1154,32 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       content: m.content.slice(0, historySliceLimit),
     }));
 
-  // Shared Jaguar runtime /v1/chat call (local uvicorn instances and Beyond-1 Cloud on Modal)
+  const withPatchInstruction = (request: string) =>
+    activeFileName && activeFileContent ? `${request}\n\nEditor output format: ${PATCH_INSTRUCTION}` : request;
+
+  const normalizedProxyMessages = normalizeAlternatingMessages([
+    ...rawPriorMessages,
+    { role: 'user', content: withPatchInstruction(sliceWithTruncationMarker(prompt, 7600, 'prompt')) },
+  ]);
+
+  const normalizedFullMessages = normalizeAlternatingMessages([
+    ...rawPriorMessages,
+    { role: 'user', content: fullUserPrompt },
+  ]);
+
+  // Shared Jaguar runtime /v1/chat call (local uvicorn instances and Beyond-1 Cloud on Modal with direct bearer key)
   const postJaguarRuntimeChat = (baseUrl: string): Promise<Response> => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (apiKey) {
       headers['Authorization'] = `Bearer ${apiKey}`;
     }
-    const chatMessages = [
-      ...priorMessages,
+    const chatMessages = normalizeAlternatingMessages([
+      ...rawPriorMessages,
       {
-        role: 'user' as const,
-        content: mode === 'code' ? prompt : sliceWithTruncationMarker(fullUserPrompt, 7800, 'prompt context'),
+        role: 'user',
+        content: withPatchInstruction(mode === 'code' ? prompt : sliceWithTruncationMarker(fullUserPrompt, 7800, 'prompt context')),
       },
-    ];
+    ]);
     return fetch(`${baseUrl}/v1/chat`, {
       method: 'POST',
       headers,
@@ -919,6 +1192,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
             ? sliceWithTruncationMarker(projectContext, 22500, 'project context')
             : undefined,
       }),
+      signal: AbortSignal.timeout(95000),
     });
   };
 
@@ -947,17 +1221,17 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       }
 
       return await readJaguarRuntimeMessage(response);
-    } catch (e) {
+    } catch {
       return (
         `⚡ Local Jaguar Runtime not detected at ${baseUrl}.\n\n` +
         `To start the local Beyond-1 runtime, run in terminal:\n` +
         `\`\`\`bash\ncd frontend/web/ai/runtime\n${startCommand}\n\`\`\`\n` +
-        `Or switch to **Beyond-1 Cloud Runtime**, **Ollama Local**, or **Gemini / OpenRouter** above.`
+        `Or switch to **Beyond-1 Cloud Runtime (8B)**, **Gemma 3 12B**, **Ollama Local**, or **Gemini 3.8 Flash** above.`
       );
     }
   }
 
-  // 0A-2. Beyond-1 Cloud models on Modal (same /v1/chat runtime, scale-to-zero GPUs)
+  // 0A-2. Beyond-1 Cloud models on Modal (Gemma 3 12B, Nemotron 3 30B, Llama 3.3 70B)
   if (modelId.startsWith('jaguar-modal-')) {
     const baseUrl = resolveJaguarModalUrl(modelId).replace(/\/+$/, '');
     if (!baseUrl) {
@@ -965,35 +1239,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     }
     if (!apiKey) {
       // Route through Beyond-1 server proxy so JAGUAR_RUNTIME_TOKEN stays server-side in live.php
-      try {
-        const proxyEndpoint = 'https://beyondimagination.co.technology/ai/api/chat.php';
-        const webMode = isGreetingOrMeta ? 'core' : (mode === 'explain' ? 'core' : 'build');
-        const chatMessages = [
-          ...priorMessages,
-          { role: 'user' as const, content: proxyUserPrompt },
-        ];
-        const response = await fetch(proxyEndpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Jaguar-Client': 'desktop',
-          },
-          body: JSON.stringify({
-            model: modelId,
-            mode: webMode,
-            language: 'en',
-            messages: chatMessages.slice(-12),
-          }),
-          signal: AbortSignal.timeout(15000),
-        });
-        const data = await response.json().catch(() => ({}));
-        if (data?.message) {
-          return data.message;
-        }
-      } catch {
-        // Fall through to offline assistant if server is unreachable
-      }
-      return generateJaguarOfflineResponse(options);
+      return queryBeyondCloudProxy(options, BEYOND_CHAT_PROXY_URL, normalizedProxyMessages, proxyContext);
     }
 
     try {
@@ -1001,7 +1247,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        return `⚠️ Beyond-1 Cloud (${response.status}): ${err?.detail || response.statusText}.\nCheck the Modal endpoint URL (${baseUrl}) and that your JAGUAR_RUNTIME_TOKEN matches \`jaguar-runtime-secret\`.`;
+        return `⚠️ Beyond-1 Cloud (${response.status}): ${err?.detail || response.statusText}.\nCheck the Modal endpoint URL (${baseUrl}) and that your bearer token matches.`;
       }
 
       return await readJaguarRuntimeMessage(response);
@@ -1009,54 +1255,24 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       return (
         `⚡ Beyond-1 Cloud endpoint unreachable at ${baseUrl}.\n\n` +
         `Deploy it with \`python -m modal deploy modal_app.py\` from \`frontend/web/ai/runtime\`, ` +
-        `or switch to **Beyond-1 Cloud Runtime** or **Jaguar Local** above. The first request after idle may take several minutes while the GPU cold-starts.`
+        `or clear the custom direct token to route through Beyond-1's server proxy.`
       );
     }
   }
 
-  // 0B. Beyond-1 Cloud Jaguar Runtime (https://beyondimagination.co.technology/ai/api/chat.php)
+  // 0B. Beyond-1 Cloud Runtime (8B) via Beyond-1 chat.php proxy
   if (modelId === 'jaguar-runtime-cloud') {
-    const endpoint = runtimeUrl || 'https://beyondimagination.co.technology/ai/api/chat.php';
-    const webMode = isGreetingOrMeta ? 'core' : (mode === 'explain' ? 'core' : 'build');
-    try {
-      const chatMessages = [
-        ...priorMessages,
-        { role: 'user' as const, content: proxyUserPrompt },
-      ];
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain',
-          'X-Jaguar-Client': 'desktop',
-        },
-        body: JSON.stringify({
-          mode: webMode,
-          language: 'en',
-          messages: chatMessages.slice(-12),
-        }),
-        signal: AbortSignal.timeout(20000),
-      });
-
-      const data = await response.json().catch(() => null);
-      if (!response.ok) {
-        return `⚠️ Beyond-1 Cloud (${response.status}): ${data?.error || data?.message || response.statusText || 'Request was rejected.'}`;
-      }
-      if (typeof data?.message === 'string' && data.message.length > 0) {
-        return data.message;
-      }
-      return '⚠️ Beyond-1 Cloud returned an empty or invalid response.';
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : 'Unknown network error.';
-      return `⚠️ Beyond-1 Cloud request failed: ${detail}`;
-    }
+    const endpoint =
+      runtimeUrl && /^https:\/\/.+\.php$/i.test(runtimeUrl.trim())
+        ? runtimeUrl.trim()
+        : BEYOND_CHAT_PROXY_URL;
+    return queryBeyondCloudProxy(options, endpoint, normalizedProxyMessages, proxyContext);
   }
 
-  // 1. Google Gemini Flash / Pro / Argon (Primary Workspace Engine)
+  // 1. Google Gemini 3.8 Flash (Primary Workspace Engine)
   if (modelId.startsWith('gemini-')) {
     if (apiKey) {
       try {
-        // Transparent migration for legacy/deprecated model names
         const MODEL_MIGRATION_MAP: Record<string, string> = {
           'gemini-2.0-flash': 'gemini-3.8-flash',
           'gemini-1.5-pro': 'gemini-3.8-flash',
@@ -1066,13 +1282,21 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         const activeModelId = MODEL_MIGRATION_MAP[modelId] || modelId;
 
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${activeModelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const contents = [
-          ...priorMessages.map((m) => ({
+        const contents = normalizedFullMessages.map((m, idx) => {
+          const isLastUser = idx === normalizedFullMessages.length - 1 && m.role === 'user';
+          const parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }> = [
+            { text: m.content },
+          ];
+          if (isLastUser && images.length > 0) {
+            for (const img of images) {
+              parts.push({ inlineData: { mimeType: img.mimeType, data: img.base64 } });
+            }
+          }
+          return {
             role: m.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: m.content }],
-          })),
-          { role: 'user', parts: [{ text: fullUserPrompt }] },
-        ];
+            parts,
+          };
+        });
 
         let response = await fetch(endpoint, {
           method: 'POST',
@@ -1083,7 +1307,6 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
           }),
         });
 
-        // Graceful fallback to gemini-3.8-flash if a specified model endpoint returned 404 (retired/deprecated)
         if ((response.status === 404 || response.status === 503 || response.status === 429) && activeModelId !== 'gemini-3.5-flash-lite') {
           const fallbackModel = activeModelId === 'gemini-3.8-flash' ? 'gemini-3.5-flash-lite' : 'gemini-3.8-flash';
           const fallbackEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${fallbackModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1113,19 +1336,29 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         return `⚠️ Gemini Connection Error: ${String(err)}`;
       }
     }
-    // Seamless connection via Beyond-1 Cloud Engine if no direct API key is set
-    try {
-      const cloudAns = await sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
-      if (cloudAns && !cloudAns.startsWith('⚠️')) return cloudAns;
-    } catch {}
-    return generateJaguarOfflineResponse(options);
+    // Seamless connection via Beyond-1 Cloud Runtime (8B) if no direct Gemini API key is set
+    return sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
   }
 
-  // Helper for OpenAI-compatible chat completions (OpenRouter, Groq, Mistral, Nvidia, LM Studio)
-  const openAiMessages = [
+  // Helper for OpenAI-compatible chat completions (OpenRouter, Groq, Mistral, Nvidia, Ollama, LM Studio)
+  const openAiMessages: Array<{
+    role: string;
+    content: string | Array<{ type: string; text?: string; image_url?: { url: string } }>;
+  }> = [
     { role: 'system', content: systemPrompt },
-    ...priorMessages,
-    { role: 'user', content: fullUserPrompt },
+    ...normalizedFullMessages.map((m, idx) => {
+      const isLastUser = idx === normalizedFullMessages.length - 1 && m.role === 'user';
+      if (isLastUser && images.length > 0) {
+        return {
+          role: m.role,
+          content: [
+            { type: 'text', text: m.content },
+            ...images.map((img) => ({ type: 'image_url', image_url: { url: img.dataUrl } })),
+          ],
+        };
+      }
+      return m;
+    }),
   ];
 
   // 2. OpenRouter Models
@@ -1156,12 +1389,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         // Fall through
       }
     }
-    // Connected fallback via Beyond-1 Cloud Engine
-    try {
-      const cloudAns = await sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
-      if (cloudAns && !cloudAns.startsWith('⚠️')) return cloudAns;
-    } catch {}
-    return generateJaguarOfflineResponse(options);
+    return sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
   }
 
   // 3. GroqCloud Ultra-Fast Inference
@@ -1190,11 +1418,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         // Fall through
       }
     }
-    try {
-      const cloudAns = await sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
-      if (cloudAns && !cloudAns.startsWith('⚠️')) return cloudAns;
-    } catch {}
-    return generateJaguarOfflineResponse(options);
+    return sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
   }
 
   // 4. Mistral AI
@@ -1223,11 +1447,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         // Fall through
       }
     }
-    try {
-      const cloudAns = await sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
-      if (cloudAns && !cloudAns.startsWith('⚠️')) return cloudAns;
-    } catch {}
-    return generateJaguarOfflineResponse(options);
+    return sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
   }
 
   // 5. Nvidia NIM Accelerated Models
@@ -1256,11 +1476,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         // Fall through
       }
     }
-    try {
-      const cloudAns = await sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
-      if (cloudAns && !cloudAns.startsWith('⚠️')) return cloudAns;
-    } catch {}
-    return generateJaguarOfflineResponse(options);
+    return sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
   }
 
   // 6. Local Ollama Server
@@ -1285,13 +1501,8 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     } catch {
       // Local not running -> seamlessly connect via Cloud Runtime
     }
-    try {
-      const cloudAns = await sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
-      if (cloudAns && !cloudAns.startsWith('⚠️')) {
-        return `*(Ollama local server not active — connected via Beyond-1 Cloud)*\n\n${cloudAns}`;
-      }
-    } catch {}
-    return generateJaguarOfflineResponse(options);
+    const cloudAns = await sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
+    return `*(Ollama local server not active — connected via Beyond-1 Cloud)*\n\n${cloudAns}`;
   }
 
   // 7. LM Studio Local Server
@@ -1314,16 +1525,10 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     } catch {
       // Local LM Studio not running -> seamlessly connect via Cloud Runtime
     }
-    try {
-      const cloudAns = await sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
-      if (cloudAns && !cloudAns.startsWith('⚠️')) {
-        return `*(LM Studio local server not active — connected via Beyond-1 Cloud)*\n\n${cloudAns}`;
-      }
-    } catch {}
-    return generateJaguarOfflineResponse(options);
+    const cloudAns = await sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
+    return `*(LM Studio local server not active — connected via Beyond-1 Cloud)*\n\n${cloudAns}`;
   }
 
-  // Universal Fallback: Use Beyond-1 Cloud or Offline Assistant
+  // Universal Fallback: Use Offline Assistant
   return generateJaguarOfflineResponse(options);
 }
-

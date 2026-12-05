@@ -480,3 +480,243 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .bank-pct-chip { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(40,56,39,0.2); background: #fff; color: #283827; font-size: 11px; font-weight: 700; cursor: pointer; }
 .bank-pct-chip.active { background: #405b42; color: #fff; border-color: #405b42; }
 @media (max-width: 680px) { .bank-cards-row { grid-template-columns: 1fr; } }
+
+
+/* Flashfood Surplus Rescue */
+.flashfood-section {
+  margin: 28px 0 32px;
+  padding: 26px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #fcfbf5 0%, #f6f4ea 100%);
+}
+.flashfood-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.flashfood-header h3 {
+  margin: 0 0 6px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 24px;
+}
+.flashfood-intro {
+  margin: 0;
+  max-width: 680px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.flashfood-summary { margin: 16px 0 14px; }
+.flashfood-summary-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid #dce3d1;
+  background: var(--sage);
+  font-size: 13px;
+}
+.flashfood-summary-bar.claimed {
+  border-color: #7c9b72;
+  background: #e3f0dc;
+}
+.flashfood-summary-bar strong { display: block; margin-bottom: 2px; color: var(--green-dark); }
+.flashfood-summary-bar span { color: #475243; }
+.flashfood-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.flashfood-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+.flashfood-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.flashfood-card.is-claimed {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(64, 91, 66, 0.12);
+  background: #f9fcf7;
+}
+.ff-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ff-discount-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #2f5b37;
+  color: #fffbe8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.ff-qty-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8c4f3e;
+}
+.flashfood-card h4 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.ff-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.ff-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f5f4ec;
+  font-size: 12px;
+  color: #464e42;
+}
+.ff-matches {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ff-matches-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.ff-match-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ff-recipe-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #d5dbc9;
+  background: #f3f6ee;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green-dark);
+  cursor: pointer;
+}
+.ff-recipe-chip:hover { background: var(--sage); }
+.ff-price-row {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ff-prices {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ff-sale-price { font-size: 20px; color: var(--green-dark); }
+.ff-orig-price {
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.ff-save-tag {
+  display: block;
+  width: 100%;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2f5b37;
+}
+.ff-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ff-claim-btn {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.cart-flashfood-block {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #9ab892;
+  background: #eef5ea;
+}
+.cart-flashfood-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.cart-flashfood-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.cart-flashfood-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--white);
+  border: 1px solid #dce6d6;
+}
+.cart-flashfood-list li small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.cart-flashfood-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cart-flashfood-right del {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+.ff-covered-tag {
+  color: #2f5b37;
+  font-weight: 700;
+}
+@media (max-width: 680px) {
+  .flashfood-section { padding: 18px; }
+  .flashfood-grid { grid-template-columns: 1fr; }
+}

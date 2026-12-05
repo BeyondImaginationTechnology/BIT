@@ -246,7 +246,6 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <div class="card-header"><h2>Voicemail</h2></div>
         <p>Voicemail playback isn’t available in Beyond Phone yet.</p>
       </section>
-
       <section id="numbers-panel" class="card">
         <div class="card-header">
           <div>

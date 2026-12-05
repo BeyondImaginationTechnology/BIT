@@ -1,3 +1,18 @@
+export interface GitHubFileRef {
+  owner: string;
+  repo: string;
+  branch: string;
+  filePath: string;
+  sha?: string;
+}
+
+export interface GitHubRepoSource {
+  owner: string;
+  repo: string;
+  branch: string;
+  branches: string[];
+}
+
 export interface FileNode {
   id: string;
   name: string;
@@ -6,6 +21,7 @@ export interface FileNode {
   children?: FileNode[];
   extension?: string;
   content?: string;
+  github?: GitHubFileRef;
 }
 
 export interface EditorTab {
@@ -19,6 +35,7 @@ export interface EditorTab {
   cursorLine: number;
   cursorColumn: number;
   isOverview?: boolean;
+  github?: GitHubFileRef;
 }
 
 export type JaguarRuntimeMode = 'explain' | 'build' | 'code';
@@ -62,6 +79,14 @@ export interface JaguarModelMeta {
   status: 'Ready' | 'Connected' | 'Download Available' | 'Local';
 }
 
+export interface ChatImageAttachment {
+  id: string;
+  name: string;
+  mimeType: string;
+  base64: string;
+  dataUrl: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant' | 'system';
@@ -69,6 +94,7 @@ export interface ChatMessage {
   timestamp: string;
   modelUsed?: string;
   mode?: JaguarRuntimeMode;
+  images?: ChatImageAttachment[];
 }
 
 export interface ChatSession {

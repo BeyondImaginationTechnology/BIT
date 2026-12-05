@@ -106,9 +106,9 @@ try {
             $userE164Map[$n['e164_number']] = $n;
         }
 
-        $stmt = $pdo->prepare("SELECT * FROM beyond_telecom_messages WHERE sender_user_id = ? OR recipient_user_id = ? ORDER BY id ASC LIMIT 300");
+        $stmt = $pdo->prepare("SELECT * FROM beyond_telecom_messages WHERE (sender_user_id = ? OR recipient_user_id = ?) AND from_number NOT IN ('+16135550100', '+16135550199') AND to_number NOT IN ('+16135550100', '+16135550199') ORDER BY id DESC LIMIT 300");
         $stmt->execute([$userId, $userId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC));
 
         $threadsMap = [];
         $allMessages = [];
@@ -116,7 +116,7 @@ try {
         foreach ($rows as $r) {
             $from = (string)$r['from_number'];
             $to = (string)$r['to_number'];
-            $isOutbound = ((int)$r['sender_user_id'] === $userId && isset($userE164Map[$from]));
+            $isOutbound = (int)$r['sender_user_id'] === $userId;
             $myLine = $isOutbound ? $from : (isset($userE164Map[$to]) ? $to : ($numbers[0]['e164_number'] ?? $to));
             $peerNumber = $isOutbound ? $to : $from;
             $threadKey = $myLine . '|' . $peerNumber;
@@ -268,7 +268,12 @@ try {
                 'peer_number' => $peerTarget,
             ]);
         }
-        $matchedInternal = telecom_lookup_destination($pdo, $rawTo);
+        $digits = preg_replace('/\D+/', '', $rawTo) ?? '';
+        $toE164 = telecom_normalize_e164($rawTo);
+        if (in_array($toE164, ['+16135550100', '+16135550199'], true)) {
+            telecom_reply(400, ['error' => 'This sample number or extension is no longer available.']);
+        }
+        $matchedInternal = strlen($digits) === 4 ? telecom_lookup_destination($pdo, $digits) : null;
 
         if (is_array($matchedInternal)) {
             $toE164 = (string)$matchedInternal['e164_number'];
@@ -314,19 +319,11 @@ try {
 
         // External recipient routed through Single Shared Gateway Number
         telecom_enforce_pstn_quota($pdo, $userId, 'sms');
-        $toE164 = telecom_normalize_e164($rawTo);
-        if ($toE164 === '') {
+        if (!preg_match('/^\+[1-9]\d{7,14}$/D', $toE164) || strlen($digits) === 4) {
             telecom_reply(400, ['error' => 'Invalid recipient phone number or 4-digit extension.']);
         }
-
-        telecom_bind_gateway_session(
-            $pdo,
-            $toE164,
-            $userId,
-            $selectedLine['e164_number'],
-            $selectedLine['extension'],
-            'sms'
-        );
+            telecom_reply(400, ['error' => 'Invalid recipient phone number or 4-digit extension.']);
+        }
 
         $messagingProfileId = trim((string)telecom_config('telnyx_messaging_profile_id', BEYOND_TELNYX_DEFAULT_MESSAGING_PROFILE_ID));
         $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+12364820613';
@@ -334,18 +331,30 @@ try {
         if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+12364820613', '+16042586909', '+18337770504', '+16133047810'], true)) {
             $smsSender = $selectedLine['e164_number'];
         }
-        telecom_telnyx_dispatch('messages', array_filter([
+        $dispatch = telecom_telnyx_dispatch('messages', array_filter([
             'from' => $smsSender,
             'to' => $toE164,
             'text' => $body,
             'messaging_profile_id' => $messagingProfileId !== '' ? $messagingProfileId : null,
         ]));
+        if (empty($dispatch['data']['id'])) {
+            telecom_reply(502, ['error' => 'Telnyx did not confirm the SMS. Check the conversation before retrying.']);
+        }
+        telecom_bind_gateway_session(
+            $pdo,
+            $toE164,
+            $userId,
+            $selectedLine['e164_number'],
+            $selectedLine['extension'],
+            'sms',
+            $smsSender
+        );
 
-        $ins = $pdo->prepare("INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_gateway', 'outbound', ?, 'delivered', ?)");
+        $ins = $pdo->prepare("INSERT INTO beyond_telecom_messages (message_sid, sender_user_id, recipient_user_id, from_number, to_number, gateway_extension, routing_mode, direction, body, status, created_at) VALUES (?, ?, 0, ?, ?, ?, 'outbound_gateway', 'outbound', ?, 'queued', ?)");
         $ins->execute([
             $msgSid,
             $userId,
-            $smsSender,
+            $selectedLine['e164_number'],
             $toE164,
             $selectedLine['extension'],
             $body,
@@ -354,7 +363,7 @@ try {
 
         telecom_reply(200, [
             'message' => 'SMS dispatched via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' (Sticky reply session bound to EXT ' . $selectedLine['extension'] . ').',
-            'thread_key' => $smsSender . '|' . $toE164,
+            'thread_key' => $selectedLine['e164_number'] . '|' . $toE164,
             'peer_number' => $toE164,
         ]);
     }
@@ -400,15 +409,6 @@ try {
             $targetLine = $numbers[0];
             $routingMode = 'gateway_session';
         }
-
-        telecom_bind_gateway_session(
-            $pdo,
-            $externalSender,
-            $userId,
-            $targetLine['e164_number'],
-            $targetLine['extension'],
-            'sms'
-        );
 
         $msgSid = 'SM' . bin2hex(random_bytes(10));
         $now = gmdate('Y-m-d H:i:s');

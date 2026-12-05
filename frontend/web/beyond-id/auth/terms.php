@@ -1,6 +1,6 @@
 <?php
 $title = 'Terms of Service';
-$updated = 'August 2, 2026';
+$updated = 'December 2, 2026';
 ?><!doctype html>
 <html lang="en">
 <head>

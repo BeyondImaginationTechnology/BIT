@@ -109,3 +109,68 @@ export async function writeTextFile(path: string, content: string): Promise<bool
   }
   return true;
 }
+
+export async function renamePath(oldPath: string, newPath: string): Promise<boolean> {
+  if (isTauriAvailable()) {
+    try {
+      return await invoke<boolean>('rename_path', { oldPath, newPath });
+    } catch (e) {
+      throw new Error(String(e));
+    }
+  }
+  return true;
+}
+
+export async function deletePath(path: string): Promise<boolean> {
+  if (isTauriAvailable()) {
+    try {
+      return await invoke<boolean>('delete_path', { path });
+    } catch (e) {
+      throw new Error(String(e));
+    }
+  }
+  return true;
+}
+
+export async function openInBrowser(path: string): Promise<boolean> {
+  if (isTauriAvailable()) {
+    try {
+      return await invoke<boolean>('open_in_browser', { path });
+    } catch (e) {
+      throw new Error(String(e));
+    }
+  }
+  if (typeof window !== 'undefined' && /^https?:\/\//i.test(path)) {
+    window.open(path, '_blank', 'noopener,noreferrer');
+  }
+  return true;
+}
+
+export async function startPhpServer(
+  docRoot: string,
+  port: number,
+  sqlitePath?: string
+): Promise<string> {
+  if (isTauriAvailable()) {
+    return await invoke<string>('start_php_server', {
+      docRoot,
+      port,
+      sqlitePath: sqlitePath || undefined,
+    });
+  }
+  return `http://127.0.0.1:${port}`;
+}
+
+export async function stopPhpServer(): Promise<boolean> {
+  if (isTauriAvailable()) {
+    return await invoke<boolean>('stop_php_server');
+  }
+  return true;
+}
+
+export async function getPhpServerStatus(): Promise<string | null> {
+  if (isTauriAvailable()) {
+    return await invoke<string | null>('get_php_server_status');
+  }
+  return null;
+}

@@ -427,9 +427,10 @@ function beyond_shell_markup(string $appName, array $wallet): string {
             . '<details class="bos-account"><summary aria-label="Open Beyond ID account menu">' . $avatarMarkup . '<span class="bos-account-name">' . $displayName . '</span><svg class="bos-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div class="bos-account-menu"><div class="bos-account-identity">' . $avatarMarkup . '<span><strong>' . $displayName . '</strong><small>' . $email . '</small></span></div><a href="' . e($idDashboardHref) . '">Beyond ID dashboard <span>→</span></a><a href="' . e(beyond_url('beyond-id/dashboard/wallet.php')) . '">Wallet <span>' . $balance . ' bit$</span></a><a class="bos-signout" href="' . e(beyond_url('beyond-id/auth/logout.php')) . '">Sign out</a></div></details></span>';
     } else {
         $balance = beyond_format_bits(0);
-        $shellLoginHref = ($shellHost === 'phone.beyondimagination.co.technology')
-            ? $idLoginHref . '?app=beyond-phone&return=' . rawurlencode('https://phone.beyondimagination.co.technology/')
-            : $idLoginHref;
+        $reqHost = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')) ?? '');
+        $shellLoginHref = ($reqHost === 'phone.beyondimagination.co.technology')
+            ? 'https://beyondimagination.co.technology/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode('https://phone.beyondimagination.co.technology/')
+            : beyond_url('beyond-id/auth/login.php');
         $accountActions = '<span class="bos-account-cluster"><a class="bos-icon-action bos-notifications" href="' . e(beyond_url('beyond-id/dashboard/notifications.php')) . '" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="bos-badge">0</span></a>'
             . '<a class="bos-action bos-bits" href="' . e(beyond_url('beyond-id/dashboard/wallet.php')) . '"><i aria-hidden="true">b</i><span>' . $balance . ' bit$</span></a>'
             . '<a class="bos-action bos-create" href="' . e($shellLoginHref) . '">Beyond ID</a></span>';

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const recipes = require('../data/recipes.json');
 const budgetData = require('../data/budget-estimates.json');
+const flashfoodDeals = require('../data/flashfood-deals.json');
 const library = require('../assets/js/recipe-library.js');
 
 test('the recipe catalog has unique, complete recipe records', () => {
@@ -113,4 +114,44 @@ test('the lemon chickpea carousel photos are bundled and precached for offline v
     assert.ok(fs.existsSync(path.join(__dirname, '..', relativePath)), `${relativePath} should exist`);
     assert.ok(serviceWorker.includes(`'./${relativePath}'`), `${relativePath} should be precached`);
   }
+});
+
+
+test('flashfood surplus deals enrich regional pricing, match recipes, and deduct covered ingredients', () => {
+  assert.ok(Array.isArray(flashfoodDeals) && flashfoodDeals.length >= 6);
+  const enriched = library.getFlashfoodDealsForRegion(flashfoodDeals, budgetData, 'ca-bc', 'no-frills');
+  assert.equal(enriched.length, flashfoodDeals.length);
+  assert.equal(enriched[0].currency, 'CAD');
+  assert.equal(enriched[0].storeName, 'No Frills');
+  assert.ok(enriched[0].savingsAmount > 0);
+  assert.ok(enriched[0].discountPercent >= 50);
+
+  const salmonDeal = enriched.find((d) => d.id === 'ff-salmon-fillets');
+  assert.ok(salmonDeal);
+  const matched = library.matchRecipesToFlashfoodDeal(salmonDeal, recipes);
+  assert.ok(matched.some((r) => r.id === 'ginger-salmon-tray'));
+
+  const summary = library.computeFlashfoodCartSummary(flashfoodDeals, new Set(['ff-salmon-fillets']), budgetData, 'ca-bc', 'no-frills');
+  assert.equal(summary.claimedDeals.length, 1);
+  assert.ok(summary.totalDealSavings > 0);
+  assert.ok(summary.coveredIngredients.has('Salmon fillets'));
+
+  const salmon = recipes.find((r) => r.id === 'ginger-salmon-tray');
+  const fullCost = library.computeRecipeCost(salmon, {
+    budgetData,
+    regionId: 'ca-bc',
+    storeId: 'no-frills'
+  });
+  const withFlashfood = library.computeRecipeCost(salmon, {
+    budgetData,
+    regionId: 'ca-bc',
+    storeId: 'no-frills',
+    flashfoodCovered: summary.coveredIngredients
+  });
+  assert.ok(withFlashfood.ingredientsSubtotal < fullCost.ingredientsSubtotal);
+  assert.equal(withFlashfood.rows.find((row) => row.name === 'Salmon fillets').isFlashfoodCovered, true);
+  assert.equal(withFlashfood.rows.find((row) => row.name === 'Salmon fillets').cost, 0);
+
+  const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8');
+  assert.ok(serviceWorker.includes("'./data/flashfood-deals.json'"));
 });

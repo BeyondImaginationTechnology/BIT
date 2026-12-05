@@ -1,5 +1,5 @@
 <?php
-$updated = 'September 16, 2026';
+$updated = 'December 2, 2026';
 ?><!doctype html>
 <html lang="en">
 <head>

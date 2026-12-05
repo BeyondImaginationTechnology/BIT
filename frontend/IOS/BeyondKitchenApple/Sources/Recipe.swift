@@ -184,14 +184,61 @@ struct BudgetCatalog: Decodable {
         )
     }
 
-    func cost(for recipe: Recipe, region: Region, store: Store, delivery: DeliveryServiceOption, servings: Int, thrifty: Bool, ownedIngredients: Set<String> = []) -> Double {
+    func cost(for recipe: Recipe, region: Region, store: Store, delivery: DeliveryServiceOption, servings: Int, thrifty: Bool, ownedIngredients: Set<String> = [], flashfoodCovered: Set<String> = []) -> Double {
         let ratio = Double(servings) / Double(max(1, recipe.servings))
         let scale = ratio * region.priceScale * region.factor * store.factor * delivery.itemMarkup
         return recipe.ingredients.reduce(0.0) { sum, item in
-            if ownedIngredients.contains(item.name) { return sum }
+            if ownedIngredients.contains(item.name) || flashfoodCovered.contains(item.name) { return sum }
             let unitCost = ingredientUnitCosts[item.name] ?? BudgetCatalog.fallbackUnitCosts[item.name] ?? 1.0
             let swapFactor = thrifty ? (BudgetCatalog.thriftySwaps[item.name]?.factor ?? 1.0) : 1.0
             return sum + (item.amount * unitCost * scale * swapFactor)
         }
+    }
+}
+
+struct FlashfoodDeal: Identifiable, Decodable, Hashable {
+    let id: String
+    let title: String
+    let category: String
+    let originalPrice: Double
+    let flashfoodPrice: Double
+    let discountPercent: Int
+    let quantityLeft: Int
+    let bestBefore: String
+    let pickupWindow: String
+    let storeHint: String
+    let description: String
+    let matchedIngredients: [String]
+    let matchedRecipeIds: [String]
+
+    func scaledOriginalPrice(for region: BudgetCatalog.Region) -> Double {
+        (originalPrice * region.priceScale * 100).rounded() / 100
+    }
+
+    func scaledFlashfoodPrice(for region: BudgetCatalog.Region) -> Double {
+        (flashfoodPrice * region.priceScale * 100).rounded() / 100
+    }
+
+    func savingsAmount(for region: BudgetCatalog.Region) -> Double {
+        max(0, scaledOriginalPrice(for: region) - scaledFlashfoodPrice(for: region))
+    }
+
+    static func coveredIngredients(from deals: [FlashfoodDeal], claimedIDs: Set<String>) -> Set<String> {
+        var result = Set<String>()
+        for deal in deals where claimedIDs.contains(deal.id) {
+            for ing in deal.matchedIngredients {
+                result.insert(ing)
+            }
+        }
+        return result
+    }
+
+    static func load() -> [FlashfoodDeal] {
+        guard let url = Bundle.main.url(forResource: "flashfood-deals", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode([FlashfoodDeal].self, from: data) else {
+            return []
+        }
+        return decoded
     }
 }

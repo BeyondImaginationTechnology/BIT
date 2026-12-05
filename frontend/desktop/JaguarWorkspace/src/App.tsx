@@ -6,13 +6,37 @@ import { AISidebar } from './components/AISidebar';
 import { TerminalPanel } from './components/TerminalPanel';
 import { StatusBar } from './components/StatusBar';
 import { SaveAsModal } from './components/SaveAsModal';
-import { FileNode, EditorTab, ContextFile, getLanguageFromPath, HTML5_SKELETON } from './types/workspace';
+import { DiffApplyModal } from './components/DiffApplyModal';
+import { prepareEditorPatch } from './services/editorPatch';
+import { TestServerModal, TestServerConfig } from './components/TestServerModal';
+import {
+  FileNode,
+  EditorTab,
+  ContextFile,
+  GitHubRepoSource,
+  getLanguageFromPath,
+  HTML5_SKELETON,
+} from './types/workspace';
 import {
   pickFolderDialog,
   readDirectoryTree,
   readTextFile,
   writeTextFile,
+  renamePath,
+  deletePath,
+  openInBrowser,
+  startPhpServer,
+  stopPhpServer,
+  getPhpServerStatus,
 } from './services/tauriFs';
+import {
+  parseGitHubRepoInput,
+  fetchGitHubRepoDetails,
+  fetchGitHubBranches,
+  fetchGitHubTree,
+  fetchGitHubFileContent,
+  commitGitHubFile,
+} from './services/githubService';
 
 const EXT_FOR_LANGUAGE: Record<string, string> = {
   typescript: 'ts',
@@ -74,15 +98,105 @@ export const App: React.FC = () => {
   const [activeTabId, setActiveTabId] = useState<string | undefined>(undefined);
   const [isTerminalOpen, setIsTerminalOpen] = useState<boolean>(false);
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState<boolean>(true);
+  const [appViewMode, setAppViewMode] = useState<'workspace' | 'chat'>('workspace');
   const [cursorPos, setCursorPos] = useState({ line: 1, column: 1 });
   const [isSaveAsOpen, setIsSaveAsOpen] = useState<boolean>(false);
+  const [isTestServerOpen, setIsTestServerOpen] = useState<boolean>(false);
+  const [testServerRunningUrl, setTestServerRunningUrl] = useState<string | null>(null);
+  const [testServerError, setTestServerError] = useState<string | null>(null);
+  const [isTestServerBusy, setIsTestServerBusy] = useState<boolean>(false);
+  const [testServerConfig, setTestServerConfig] = useState<TestServerConfig>(() => {
+    try {
+      const saved = localStorage.getItem('jaguar_test_server_config');
+      if (saved) return JSON.parse(saved) as TestServerConfig;
+    } catch {
+      // ignore
+    }
+    return {
+      mode: 'php',
+      docRoot: 'C:\\Users\\Greg\\Documents\\BIT\\frontend\\web',
+      port: 8080,
+      externalUrl: 'http://localhost:8080',
+      useOfflineSqlite: true,
+      sqlitePath: 'C:\\Users\\Greg\\Documents\\BIT\\backend\\db\\beyond-os-local.sqlite',
+    };
+  });
+  const [workspaceSource, setWorkspaceSource] = useState<'local' | 'github'>(() =>
+    localStorage.getItem('jaguar_workspace_source') === 'github' ? 'github' : 'local'
+  );
+  const [githubRepo, setGithubRepo] = useState<GitHubRepoSource | null>(null);
+  const [githubToken, setGithubToken] = useState<string>(
+    () => localStorage.getItem('jaguar_github_token') || ''
+  );
+  const [isLoadingTree, setIsLoadingTree] = useState<boolean>(false);
+  const [treeError, setTreeError] = useState<string | null>(null);
+  const [pendingDiffApply, setPendingDiffApply] = useState<{
+    tabId: string;
+    fileName: string;
+    originalContent: string;
+    proposedContent: string;
+  } | null>(null);
   const [pendingTerminalCommand, setPendingTerminalCommand] = useState<{
     id: string;
     command: string;
   } | null>(null);
 
+  const loadGitHubTreeInternal = async (
+    repoInput: string,
+    branchOverride?: string,
+    tokenOverride?: string
+  ) => {
+    const parsed = parseGitHubRepoInput(repoInput);
+    if (!parsed) {
+      setTreeError('Enter a valid GitHub repo (e.g. owner/repo or https://github.com/owner/repo).');
+      return;
+    }
+    const token = tokenOverride !== undefined ? tokenOverride : githubToken;
+    setIsLoadingTree(true);
+    setTreeError(null);
+    try {
+      const [details, branches] = await Promise.all([
+        fetchGitHubRepoDetails(parsed.owner, parsed.repo, token),
+        fetchGitHubBranches(parsed.owner, parsed.repo, token).catch(() => ['main']),
+      ]);
+      const targetBranch = branchOverride || parsed.branch || details.defaultBranch || branches[0] || 'main';
+      const branchList = branches.includes(targetBranch) ? branches : [targetBranch, ...branches];
+      const { tree, truncated } = await fetchGitHubTree(parsed.owner, parsed.repo, targetBranch, token);
+
+      setWorkspaceSource('github');
+      localStorage.setItem('jaguar_workspace_source', 'github');
+      localStorage.setItem('jaguar_github_repo', `${parsed.owner}/${parsed.repo}`);
+      localStorage.setItem('jaguar_github_branch', targetBranch);
+
+      setGithubRepo({
+        owner: parsed.owner,
+        repo: parsed.repo,
+        branch: targetBranch,
+        branches: branchList,
+      });
+      setCurrentFolder(`github://${parsed.owner}/${parsed.repo}@${targetBranch}`);
+      setFileTree(tree);
+      if (truncated) {
+        setTreeError('Repository tree was truncated by GitHub API (>100k entries).');
+      }
+    } catch (e) {
+      setTreeError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setIsLoadingTree(false);
+    }
+  };
+
   useEffect(() => {
     async function initWorkspace() {
+      const savedSource = localStorage.getItem('jaguar_workspace_source');
+      const savedRepo = localStorage.getItem('jaguar_github_repo');
+      const savedBranch = localStorage.getItem('jaguar_github_branch') || undefined;
+
+      if (savedSource === 'github' && savedRepo) {
+        await loadGitHubTreeInternal(savedRepo, savedBranch);
+        return;
+      }
+
       const savedFolder = localStorage.getItem('jaguar_active_workspace_folder');
       if (savedFolder) {
         setCurrentFolder(savedFolder);
@@ -103,6 +217,7 @@ export const App: React.FC = () => {
     }
 
     initWorkspace();
+    getPhpServerStatus().then(setTestServerRunningUrl).catch(() => {});
   }, []);
 
   const handleOpenFolder = async () => {
@@ -115,23 +230,138 @@ export const App: React.FC = () => {
   const handleOpenFolderPath = async (folderPath: string) => {
     const cleanPath = folderPath.trim();
     if (!cleanPath) return;
+    setWorkspaceSource('local');
+    setTreeError(null);
+    localStorage.setItem('jaguar_workspace_source', 'local');
     setCurrentFolder(cleanPath);
     localStorage.setItem('jaguar_active_workspace_folder', cleanPath);
-    const treeNodes = await readDirectoryTree(cleanPath);
-    setFileTree(treeNodes);
+    setIsLoadingTree(true);
+    try {
+      const treeNodes = await readDirectoryTree(cleanPath);
+      setFileTree(treeNodes);
 
-    if (treeNodes.length > 0) {
-      const firstFile = findFirstFile(treeNodes);
-      if (firstFile) {
-        handleOpenFile(firstFile);
+      if (treeNodes.length > 0) {
+        const firstFile = findFirstFile(treeNodes);
+        if (firstFile) {
+          handleOpenFile(firstFile);
+        }
+      }
+    } finally {
+      setIsLoadingTree(false);
+    }
+  };
+
+  const handleSwitchWorkspaceSource = async (source: 'local' | 'github') => {
+    setWorkspaceSource(source);
+    setTreeError(null);
+    localStorage.setItem('jaguar_workspace_source', source);
+    if (source === 'local') {
+      const savedFolder = localStorage.getItem('jaguar_active_workspace_folder') || '';
+      setCurrentFolder(savedFolder);
+      if (savedFolder) {
+        setIsLoadingTree(true);
+        try {
+          const treeNodes = await readDirectoryTree(savedFolder);
+          setFileTree(treeNodes);
+        } finally {
+          setIsLoadingTree(false);
+        }
+      } else {
+        setFileTree([]);
+      }
+    } else {
+      const savedRepo =
+        githubRepo ? `${githubRepo.owner}/${githubRepo.repo}` : localStorage.getItem('jaguar_github_repo') || '';
+      const savedBranch = githubRepo?.branch || localStorage.getItem('jaguar_github_branch') || undefined;
+      if (savedRepo) {
+        await loadGitHubTreeInternal(savedRepo, savedBranch);
+      } else {
+        setFileTree([]);
+        setCurrentFolder('');
       }
     }
   };
 
+  const handleUpdateGitHubToken = (token: string) => {
+    setGithubToken(token);
+    localStorage.setItem('jaguar_github_token', token);
+  };
+
   const handleRefreshTree = async () => {
-    if (currentFolder) {
-      const treeNodes = await readDirectoryTree(currentFolder);
-      setFileTree(treeNodes);
+    if (workspaceSource === 'github' && githubRepo) {
+      await loadGitHubTreeInternal(`${githubRepo.owner}/${githubRepo.repo}`, githubRepo.branch);
+      return;
+    }
+    if (currentFolder && !currentFolder.startsWith('github://')) {
+      setIsLoadingTree(true);
+      try {
+        const treeNodes = await readDirectoryTree(currentFolder);
+        setFileTree(treeNodes);
+      } finally {
+        setIsLoadingTree(false);
+      }
+    }
+  };
+
+  const handleRenameNode = async (node: FileNode, newName: string) => {
+    if (node.github) return;
+    const sep = node.path.includes('/') && !node.path.includes('\\') ? '/' : '\\';
+    const lastSep = Math.max(node.path.lastIndexOf('\\'), node.path.lastIndexOf('/'));
+    const parentDir = lastSep >= 0 ? node.path.slice(0, lastSep) : '';
+    const newPath = parentDir ? `${parentDir}${sep}${newName}` : newName;
+
+    try {
+      await renamePath(node.path, newPath);
+      setTabs((prev) =>
+        prev.map((tab) => {
+          if (tab.path === node.path) {
+            return {
+              ...tab,
+              path: newPath,
+              name: newName,
+              language: getLanguageFromPath(newPath),
+            };
+          }
+          if (node.isFolder && (tab.path.startsWith(node.path + '\\') || tab.path.startsWith(node.path + '/'))) {
+            const updatedPath = newPath + tab.path.slice(node.path.length);
+            return {
+              ...tab,
+              path: updatedPath,
+              language: getLanguageFromPath(updatedPath),
+            };
+          }
+          return tab;
+        })
+      );
+      await handleRefreshTree();
+    } catch (e) {
+      setTreeError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const handleDeleteNode = async (node: FileNode) => {
+    if (node.github) return;
+    const confirmed = window.confirm(
+      `Delete ${node.isFolder ? 'folder' : 'file'} "${node.name}"?`
+    );
+    if (!confirmed) return;
+
+    try {
+      await deletePath(node.path);
+      setTabs((prev) => {
+        const filtered = prev.filter(
+          (t) =>
+            t.path !== node.path &&
+            !(node.isFolder && (t.path.startsWith(node.path + '\\') || t.path.startsWith(node.path + '/')))
+        );
+        if (activeTabId && !filtered.some((t) => t.id === activeTabId)) {
+          setActiveTabId(filtered[filtered.length - 1]?.id);
+        }
+        return filtered;
+      });
+      await handleRefreshTree();
+    } catch (e) {
+      setTreeError(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -185,9 +415,22 @@ export const App: React.FC = () => {
     }
 
     let initialContent = file.content;
+    let resolvedSha = file.github?.sha;
     if (initialContent === undefined) {
       try {
-        initialContent = await readTextFile(file.path);
+        if (file.github) {
+          const remote = await fetchGitHubFileContent(
+            file.github.owner,
+            file.github.repo,
+            file.github.branch,
+            file.github.filePath,
+            githubToken
+          );
+          initialContent = remote.content;
+          resolvedSha = remote.sha || resolvedSha;
+        } else {
+          initialContent = await readTextFile(file.path);
+        }
       } catch (e) {
         initialContent = `// ${file.name}\n// Could not load content: ${String(e)}`;
       }
@@ -203,6 +446,7 @@ export const App: React.FC = () => {
       isDirty: false,
       cursorLine: 1,
       cursorColumn: 1,
+      github: file.github ? { ...file.github, sha: resolvedSha } : undefined,
     };
 
     setTabs((prev) => [...prev, newTab]);
@@ -256,26 +500,42 @@ export const App: React.FC = () => {
     setActiveTabId(newTab.id);
   };
 
-  const handleApplyCodeToEditor = (code: string) => {
-    if (!activeTabId) return;
+  const handleApplyCodeToEditor = (code: string, language: string): string | null => {
     const active = tabs.find((t) => t.id === activeTabId);
     if (!active || active.isOverview) {
-      handleCreateFileFromCode(code, 'ts');
-      return;
+      return 'Open the file you want to edit first.';
     }
 
+    try {
+      const proposedContent = prepareEditorPatch(active.content, code, language, active.name, active.language);
+      setPendingDiffApply({
+        tabId: active.id,
+        fileName: active.name,
+        originalContent: active.content,
+        proposedContent,
+      });
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'The patch could not be prepared.';
+    }
+  };
+
+  const handleConfirmDiffApply = () => {
+    if (!pendingDiffApply) return;
+    const { tabId, fileName, originalContent, proposedContent } = pendingDiffApply;
     setTabs((prev) =>
       prev.map((tab) => {
-        if (tab.id === activeTabId) {
+        if (tab.id === tabId && tab.name === fileName && tab.content === originalContent) {
           return {
             ...tab,
-            content: code,
-            isDirty: code !== tab.savedContent,
+            content: proposedContent,
+            isDirty: proposedContent !== tab.savedContent,
           };
         }
         return tab;
       })
     );
+    setPendingDiffApply(null);
   };
 
   const handleCreateFileFromCode = (code: string, language?: string) => {
@@ -347,6 +607,42 @@ export const App: React.FC = () => {
     if (!activeTab || activeTab.isOverview) return;
 
     try {
+      if (activeTab.github) {
+        if (!githubToken.trim()) {
+          setTreeError('Add a GitHub Personal Access Token (PAT) in the GitHub Tree panel to commit changes.');
+          return;
+        }
+        const commitMsg =
+          window.prompt(
+            `Commit message for ${activeTab.github.filePath} (${activeTab.github.branch}):`,
+            `Update ${activeTab.name} via Beyond-1 Workspace`
+          ) ?? '';
+        if (!commitMsg.trim()) return;
+        const result = await commitGitHubFile(
+          activeTab.github.owner,
+          activeTab.github.repo,
+          activeTab.github.branch,
+          activeTab.github.filePath,
+          activeTab.content,
+          commitMsg,
+          activeTab.github.sha,
+          githubToken
+        );
+        setTabs((prev) =>
+          prev.map((tab) =>
+            tab.id === activeTabId
+              ? {
+                  ...tab,
+                  savedContent: tab.content,
+                  isDirty: false,
+                  github: tab.github ? { ...tab.github, sha: result.sha || tab.github.sha } : undefined,
+                }
+              : tab
+          )
+        );
+        return;
+      }
+
       await writeTextFile(activeTab.path, activeTab.content);
       setTabs((prev) =>
         prev.map((tab) => {
@@ -359,6 +655,7 @@ export const App: React.FC = () => {
       );
     } catch (e) {
       console.error('Failed to save file:', e);
+      setTreeError(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -373,6 +670,98 @@ export const App: React.FC = () => {
       }
     }
     return false;
+  };
+
+  const handleUpdateTestServerConfig = (next: TestServerConfig) => {
+    setTestServerConfig(next);
+    try {
+      localStorage.setItem('jaguar_test_server_config', JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleStartTestServer = async (): Promise<string | null> => {
+    setIsTestServerBusy(true);
+    setTestServerError(null);
+    try {
+      const url = await startPhpServer(
+        testServerConfig.docRoot,
+        testServerConfig.port,
+        testServerConfig.useOfflineSqlite ? testServerConfig.sqlitePath : undefined
+      );
+      setTestServerRunningUrl(url);
+      return url;
+    } catch (e) {
+      setTestServerError(e instanceof Error ? e.message : String(e));
+      return null;
+    } finally {
+      setIsTestServerBusy(false);
+    }
+  };
+
+  const handleStopTestServer = async () => {
+    setIsTestServerBusy(true);
+    setTestServerError(null);
+    try {
+      await stopPhpServer();
+      setTestServerRunningUrl(null);
+    } catch (e) {
+      setTestServerError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setIsTestServerBusy(false);
+    }
+  };
+
+  const buildPreviewUrl = (baseUrl: string, filePath?: string): string => {
+    const cleanBase = baseUrl.replace(/\/+$/, '');
+    if (!filePath) return cleanBase + '/';
+    const normDocRoot = testServerConfig.docRoot.replace(/[\\/]+$/, '').replace(/\\/g, '/').toLowerCase();
+    const normFile = filePath.replace(/\\/g, '/');
+    if (normDocRoot && normFile.toLowerCase().startsWith(normDocRoot + '/')) {
+      const rel = normFile.slice(normDocRoot.length + 1);
+      return `${cleanBase}/${rel}`;
+    }
+    return '';
+  };
+
+  const handlePreviewInBrowser = async () => {
+    if (activeTab?.github) {
+      await openInBrowser(
+        `https://github.com/${activeTab.github.owner}/${activeTab.github.repo}/blob/${activeTab.github.branch}/${activeTab.github.filePath}`
+      );
+      return;
+    }
+    if (activeTab && !activeTab.isOverview && activeTab.isDirty && activeTab.path) {
+      await handleSaveCurrentFile();
+    }
+
+    const activePath = activeTab && !activeTab.isOverview ? activeTab.path : undefined;
+
+    // If testing server is active (or active file is .php inside docRoot), serve over HTTP
+    const isPhpFile = Boolean(activePath && activePath.toLowerCase().endsWith('.php'));
+    let activeBaseUrl =
+      testServerConfig.mode === 'external' ? testServerConfig.externalUrl : testServerRunningUrl;
+
+    if (!activeBaseUrl && isPhpFile && testServerConfig.mode === 'php') {
+      activeBaseUrl = await handleStartTestServer();
+    }
+
+    if (activeBaseUrl) {
+      const mapped = buildPreviewUrl(activeBaseUrl, activePath);
+      if (mapped) {
+        await openInBrowser(mapped);
+        return;
+      }
+      if (!activePath) {
+        await openInBrowser(activeBaseUrl);
+        return;
+      }
+    }
+
+    if (activePath) {
+      await openInBrowser(activePath);
+    }
   };
 
   const handleSaveAsCurrentFile = () => {
@@ -490,11 +879,22 @@ export const App: React.FC = () => {
       {/* Top Bar */}
       <TopBar
         currentFolder={currentFolder}
+        appViewMode={appViewMode}
+        onChangeViewMode={(mode) => {
+          setAppViewMode(mode);
+          if (mode === 'chat') {
+            setIsAiSidebarOpen(true);
+          }
+        }}
         onOpenFolder={handleOpenFolder}
         onNewFile={() => handleCreateNewFile()}
         onNewHtmlSkeleton={handleNewHtmlSkeleton}
         onSaveCurrentFile={handleSaveCurrentFile}
         onSaveAsCurrentFile={handleSaveAsCurrentFile}
+        onPreviewInBrowser={handlePreviewInBrowser}
+        canPreview={Boolean(activeTab && !activeTab.isOverview && activeTab.path)}
+        testServerUrl={testServerConfig.mode === 'external' ? testServerConfig.externalUrl : testServerRunningUrl}
+        onOpenTestServer={() => setIsTestServerOpen(true)}
         hasActiveFile={!!activeTab}
         isDirty={!!activeTab?.isDirty}
         isTerminalOpen={isTerminalOpen}
@@ -505,37 +905,56 @@ export const App: React.FC = () => {
 
       {/* Main Workspace Area */}
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
-        <FileExplorer
-          tree={fileTree}
-          activeFilePath={activeTab?.path}
-          onSelectFile={handleOpenFile}
-          onOpenFolder={handleOpenFolder}
-          onOpenFolderPath={handleOpenFolderPath}
-          onRefreshTree={handleRefreshTree}
-          onCreateNewFile={(name) => handleCreateNewFile(name)}
-        />
+        {appViewMode === 'workspace' && (
+          <>
+            <FileExplorer
+              tree={fileTree}
+              activeFilePath={activeTab?.path}
+              workspaceSource={workspaceSource}
+              githubRepo={githubRepo}
+              githubToken={githubToken}
+              isLoadingTree={isLoadingTree}
+              treeError={treeError}
+              onSelectFile={handleOpenFile}
+              onOpenFolder={handleOpenFolder}
+              onOpenFolderPath={handleOpenFolderPath}
+              onSwitchWorkspaceSource={handleSwitchWorkspaceSource}
+              onLoadGitHubRepo={(repoInput, branch) => loadGitHubTreeInternal(repoInput, branch)}
+              onChangeGitHubBranch={(branch) => {
+                if (githubRepo) {
+                  loadGitHubTreeInternal(`${githubRepo.owner}/${githubRepo.repo}`, branch);
+                }
+              }}
+              onUpdateGitHubToken={handleUpdateGitHubToken}
+              onRefreshTree={handleRefreshTree}
+              onCreateNewFile={(name) => handleCreateNewFile(name)}
+              onRenameNode={handleRenameNode}
+              onDeleteNode={handleDeleteNode}
+            />
 
-        <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-          <CodeEditor
-            tabs={tabs}
-            activeTabId={activeTabId}
-            onSelectTab={handleSelectTab}
-            onCloseTab={handleCloseTab}
-            onChangeContent={handleChangeContent}
-            onCursorChange={(line, col) => setCursorPos({ line, column: col })}
-            onOpenFolder={handleOpenFolder}
-            onNewFile={() => handleCreateNewFile()}
-            onNewHtmlSkeleton={handleNewHtmlSkeleton}
-          />
+            <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+              <CodeEditor
+                tabs={tabs}
+                activeTabId={activeTabId}
+                onSelectTab={handleSelectTab}
+                onCloseTab={handleCloseTab}
+                onChangeContent={handleChangeContent}
+                onCursorChange={(line, col) => setCursorPos({ line, column: col })}
+                onOpenFolder={handleOpenFolder}
+                onNewFile={() => handleCreateNewFile()}
+                onNewHtmlSkeleton={handleNewHtmlSkeleton}
+              />
 
-          <TerminalPanel
-            workingDir={currentFolder}
-            isOpen={isTerminalOpen}
-            onToggle={() => setIsTerminalOpen(!isTerminalOpen)}
-            pendingCommand={pendingTerminalCommand}
-            onCommandConsumed={() => setPendingTerminalCommand(null)}
-          />
-        </div>
+              <TerminalPanel
+                workingDir={currentFolder}
+                isOpen={isTerminalOpen}
+                onToggle={() => setIsTerminalOpen(!isTerminalOpen)}
+                pendingCommand={pendingTerminalCommand}
+                onCommandConsumed={() => setPendingTerminalCommand(null)}
+              />
+            </div>
+          </>
+        )}
 
         <AISidebar
           currentFolder={currentFolder}
@@ -543,10 +962,12 @@ export const App: React.FC = () => {
           activeFileName={activeTab?.isOverview ? undefined : activeTab?.name}
           activeFileContent={activeTab?.isOverview ? undefined : activeTab?.content}
           availableFiles={availableFiles}
+          githubToken={githubToken}
+          isFullChatMode={appViewMode === 'chat'}
           onApplyCodeToEditor={handleApplyCodeToEditor}
           onCreateFileFromCode={handleCreateFileFromCode}
           onRunCommandInTerminal={handleRunCommandInTerminal}
-          isOpen={isAiSidebarOpen}
+          isOpen={appViewMode === 'chat' ? true : isAiSidebarOpen}
           onClose={() => setIsAiSidebarOpen(false)}
         />
       </div>
@@ -558,6 +979,40 @@ export const App: React.FC = () => {
         activeFileLanguage={activeTab?.isOverview ? undefined : activeTab?.language}
         cursorLine={cursorPos.line}
         cursorColumn={cursorPos.column}
+      />
+
+      {/* Diff Review Modal Before Apply */}
+      {pendingDiffApply && (
+        <DiffApplyModal
+          isOpen={true}
+          fileName={pendingDiffApply.fileName}
+          originalContent={pendingDiffApply.originalContent}
+          proposedContent={pendingDiffApply.proposedContent}
+          isStale={!tabs.some((tab) => tab.id === pendingDiffApply.tabId &&
+            tab.name === pendingDiffApply.fileName && tab.content === pendingDiffApply.originalContent)}
+          onConfirm={handleConfirmDiffApply}
+          onCancel={() => setPendingDiffApply(null)}
+        />
+      )}
+
+      {/* Local PHP / Apache Testing Server Modal */}
+      <TestServerModal
+        isOpen={isTestServerOpen}
+        config={testServerConfig}
+        runningUrl={testServerRunningUrl}
+        serverError={testServerError}
+        isBusy={isTestServerBusy}
+        onUpdateConfig={handleUpdateTestServerConfig}
+        onStartServer={handleStartTestServer}
+        onStopServer={handleStopTestServer}
+        onOpenSiteInBrowser={async () => {
+          let url = testServerConfig.mode === 'external' ? testServerConfig.externalUrl : testServerRunningUrl;
+          if (!url && testServerConfig.mode === 'php') {
+            url = await handleStartTestServer();
+          }
+          if (url) await openInBrowser(url);
+        }}
+        onClose={() => setIsTestServerOpen(false)}
       />
 
       {/* Save As Modal */}

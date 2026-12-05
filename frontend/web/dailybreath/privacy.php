@@ -5,7 +5,7 @@ require_once __DIR__ . '/includes/legal-page.php';
 dailybreath_legal_start(
     'Privacy Policy',
     'This policy explains how The Day Breath handles information across its web, iPhone, iPad, App Clip, widget, Android, Google Play, and Amazon app experiences.',
-    'September 26, 2026'
+    'December 2, 2026'
 );
 ?>
 <h2>Scope and operator</h2>

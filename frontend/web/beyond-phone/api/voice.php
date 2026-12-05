@@ -96,7 +96,7 @@ try {
         }
 
         // Contacts
-        $contStmt = $pdo->prepare("SELECT * FROM beyond_telecom_contacts WHERE user_id = ? ORDER BY name ASC");
+        $contStmt = $pdo->prepare("SELECT * FROM beyond_telecom_contacts WHERE user_id = ? AND phone_number NOT IN ('+16135550100', '+16135550199') ORDER BY name ASC");
         $contStmt->execute([$userId]);
         $contacts = [];
         foreach ($contStmt->fetchAll(PDO::FETCH_ASSOC) as $ct) {

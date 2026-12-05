@@ -19,8 +19,10 @@ import {
   Zap,
   MoreVertical,
   Terminal,
+  ImagePlus,
 } from 'lucide-react';
 import {
+  ChatImageAttachment,
   ChatMessage,
   ChatSession,
   ContextFile,
@@ -41,6 +43,17 @@ import {
   RuntimeHealthStatus,
 } from '../services/jaguarAiService';
 import { readTextFile } from '../services/tauriFs';
+import { fetchGitHubFileContent } from '../services/githubService';
+
+async function readWorkspaceOrGitHubFile(filePath: string, githubToken?: string): Promise<string> {
+  const ghMatch = filePath.match(/^github:\/\/([^/]+)\/([^@]+)@([^/]+)\/(.+)$/);
+  if (ghMatch) {
+    const [, owner, repo, branch, innerPath] = ghMatch;
+    const res = await fetchGitHubFileContent(owner, repo, branch, innerPath, githubToken);
+    return res.content;
+  }
+  return readTextFile(filePath);
+}
 
 const SENSITIVE_FILE_RE = /(live\.php|\.env|secret|credential|private|\.pem$|\.key$|\.pfx$)/i;
 const ROOT_MANIFEST_NAMES = new Set([
@@ -75,7 +88,9 @@ interface AISidebarProps {
   activeFileName?: string;
   activeFileContent?: string;
   availableFiles: ContextFile[];
-  onApplyCodeToEditor: (code: string) => void;
+  githubToken?: string;
+  isFullChatMode?: boolean;
+  onApplyCodeToEditor: (code: string, language: string) => string | null;
   onCreateFileFromCode: (code: string, language?: string) => void;
   onRunCommandInTerminal: (command: string) => void;
   isOpen: boolean;
@@ -350,17 +365,72 @@ function parseMessageSegments(raw: string): ParsedSegment[] {
   return segments.length > 0 ? segments : [{ type: 'text', content: raw }];
 }
 
-function createInitialWelcomeMessage(): ChatMessage {
-  return {
-    id: 'welcome-1',
-    role: 'assistant',
-    content:
-      '👋 **Jaguar Adapter & Gemini Workspace Engine** ready.\n\n' +
-      '• **Offline Ecosystem Ready**: Ask about the **BIT Ecosystem**, **Jaguar Adapter**, **Beyond ID**, **BIT$ Wallet**, or generate code.\n' +
-      '• **Live Google Cloud AI**: Select **Google Gemini 3.8 Flash** and connect your free [Google AI Studio API Key](https://aistudio.google.com/app/apikey) for cloud multi-turn reasoning.\n' +
-      '• **Available Models**: All ready engines appear at the top of the model selector. Greyed models automatically prompt for keys when chosen.',
-    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-  };
+function renderInlineTokens(line: string, keyPrefix: string): React.ReactNode[] {
+  const tokens: React.ReactNode[] = [];
+  const tokenRe = /(\*\*[^*]+\*\*|`[^`]+`|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\))/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let idx = 0;
+
+  while ((m = tokenRe.exec(line)) !== null) {
+    if (m.index > last) {
+      tokens.push(line.slice(last, m.index));
+    }
+    const full = m[0];
+    if (full.startsWith('**') && full.endsWith('**')) {
+      tokens.push(
+        <strong key={`${keyPrefix}-b-${idx++}`} className="font-semibold text-slate-100">
+          {full.slice(2, -2)}
+        </strong>
+      );
+    } else if (full.startsWith('`') && full.endsWith('`')) {
+      tokens.push(
+        <code
+          key={`${keyPrefix}-c-${idx++}`}
+          className="px-1 py-0.5 rounded bg-[#090714] border border-[#382b63] text-purple-300 font-mono text-[11px]"
+        >
+          {full.slice(1, -1)}
+        </code>
+      );
+    } else if (m[2] && m[3]) {
+      tokens.push(
+        <a
+          key={`${keyPrefix}-a-${idx++}`}
+          href={m[3]}
+          target="_blank"
+          rel="noreferrer"
+          className="text-purple-300 underline hover:text-purple-200"
+        >
+          {m[2]}
+        </a>
+      );
+    }
+    last = tokenRe.lastIndex;
+  }
+  if (last < line.length) {
+    tokens.push(line.slice(last));
+  }
+  return tokens;
+}
+
+function renderFormattedText(text: string): React.ReactNode {
+  const lines = text.split('\n');
+  return lines.map((line, i) => {
+    const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
+    if (headingMatch) {
+      return (
+        <div key={i} className="font-semibold text-purple-200 text-[13px] pt-1">
+          {renderInlineTokens(headingMatch[2], `h-${i}`)}
+        </div>
+      );
+    }
+    return (
+      <React.Fragment key={i}>
+        {renderInlineTokens(line, `l-${i}`)}
+        {i < lines.length - 1 ? '\n' : null}
+      </React.Fragment>
+    );
+  });
 }
 
 function createDefaultSession(modelId = 'gemini-3.8-flash', mode: JaguarRuntimeMode = 'code'): ChatSession {
@@ -370,7 +440,7 @@ function createDefaultSession(modelId = 'gemini-3.8-flash', mode: JaguarRuntimeM
     updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     mode,
     modelId,
-    messages: [createInitialWelcomeMessage()],
+    messages: [],
   };
 }
 
@@ -382,11 +452,13 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   activeFileName,
   activeFileContent,
   availableFiles,
+  githubToken,
+  isFullChatMode = false,
   onApplyCodeToEditor,
   onCreateFileFromCode,
   onRunCommandInTerminal,
   isOpen,
-  onClose: _onClose,
+  onClose,
 }) => {
   const [selectedModelId, setSelectedModelId] = useState<string>('gemini-3.8-flash');
   const runtimeMode: JaguarRuntimeMode = 'code';
@@ -427,23 +499,28 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   const keyInputRef = useRef<HTMLInputElement>(null);
 
   const [sessions, setSessions] = useState<ChatSession[]>(() => {
+    const freshSession = createDefaultSession();
     try {
       const saved = localStorage.getItem(STORAGE_SESSIONS_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((s: ChatSession) => {
-            if (s.modelId === 'gemini-2.0-flash' || s.modelId === 'gemini-1.5-flash' || s.modelId === 'gemini-1.5-pro') {
-              return { ...s, modelId: 'gemini-3.8-flash' };
-            }
-            return s;
-          });
+          const priorSessions = parsed
+            .filter((s: ChatSession) => Array.isArray(s?.messages) && s.messages.some((m) => m.role === 'user'))
+            .map((s: ChatSession) => {
+              if (s.modelId === 'gemini-2.0-flash' || s.modelId === 'gemini-1.5-flash' || s.modelId === 'gemini-1.5-pro') {
+                return { ...s, modelId: 'gemini-3.8-flash' };
+              }
+              return s;
+            })
+            .slice(0, 19);
+          return [freshSession, ...priorSessions];
         }
       }
     } catch {
       // ignore
     }
-    return [createDefaultSession()];
+    return [freshSession];
   });
   const [activeSessionId, setActiveSessionId] = useState<string>(() => sessions[0]?.id || '');
   const [showHistoryDropdown, setShowHistoryDropdown] = useState<boolean>(false);
@@ -451,13 +528,43 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   const [inputText, setInputText] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [includeActiveFile, setIncludeActiveFile] = useState(true);
-  const [includeProjectOverview, setIncludeProjectOverview] = useState(true);
+  const [includeProjectOverview, setIncludeProjectOverview] = useState(false);
   const [selectedContextPaths, setSelectedContextPaths] = useState<string[]>([]);
   const [loadedContextCache, setLoadedContextCache] = useState<Record<string, ContextFile>>({});
   const [contextFilter, setContextFilter] = useState('');
   const [showContextPicker, setShowContextPicker] = useState(false);
   const [copiedBlockKey, setCopiedBlockKey] = useState<string | null>(null);
-  const [appliedBlockKey, setAppliedBlockKey] = useState<string | null>(null);
+  const [applyError, setApplyError] = useState<{ key: string; message: string } | null>(null);
+  const [attachedImages, setAttachedImages] = useState<ChatImageAttachment[]>([]);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAttachImageFiles = (files: FileList | File[]) => {
+    const list = Array.from(files).filter((f) => f.type.startsWith('image/')).slice(0, 4);
+    for (const file of list) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const commaIdx = dataUrl.indexOf(',');
+        if (commaIdx < 0) return;
+        const base64 = dataUrl.slice(commaIdx + 1);
+        setAttachedImages((prev) =>
+          prev.length >= 4
+            ? prev
+            : [
+                ...prev,
+                {
+                  id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                  name: file.name || 'screenshot.png',
+                  mimeType: file.type || 'image/png',
+                  base64,
+                  dataUrl,
+                },
+              ]
+        );
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -507,7 +614,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_SESSIONS_KEY, JSON.stringify(sessions.slice(0, 20)));
+      const nonEmpty = sessions.filter((s) => s.messages.some((m) => m.role === 'user')).slice(0, 20);
+      localStorage.setItem(STORAGE_SESSIONS_KEY, JSON.stringify(nonEmpty));
     } catch {
       // ignore
     }
@@ -820,7 +928,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         availableFiles.some((f) => f.path === path) || Boolean(loadedContextCache[path]);
       if (!alreadyLoaded) {
         try {
-          const content = await readTextFile(path);
+          const content = await readWorkspaceOrGitHubFile(path, githubToken);
           const name = fallbackName || path.split(/[\\/]/).pop() || path;
           setLoadedContextCache((prev) => ({
             ...prev,
@@ -839,15 +947,16 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     setTimeout(() => setCopiedBlockKey(null), 1600);
   };
 
-  const handleApplyCode = (code: string, key: string) => {
-    onApplyCodeToEditor(code);
-    setAppliedBlockKey(key);
-    setTimeout(() => setAppliedBlockKey(null), 1800);
+  const handleApplyCode = (code: string, language: string, key: string) => {
+    const message = onApplyCodeToEditor(code, language);
+    setApplyError(message ? { key, message } : null);
   };
 
   const handleSend = async (overrideText?: string) => {
-    const textToSend = overrideText || inputText;
-    if (!textToSend.trim() || isGenerating) return;
+    const imagesToSend = overrideText ? [] : attachedImages;
+    const rawText = overrideText || inputText;
+    const textToSend = rawText.trim() || (imagesToSend.length > 0 ? 'Analyze this screenshot.' : '');
+    if (!textToSend || isGenerating) return;
 
     const userMsg: ChatMessage = {
       id: Date.now().toString(),
@@ -855,11 +964,15 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       content: textToSend,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       mode: runtimeMode,
+      images: imagesToSend.length > 0 ? imagesToSend : undefined,
     };
 
     const currentHistory = [...messages];
     updateActiveSessionMessages((prev) => [...prev, userMsg], textToSend);
-    if (!overrideText) setInputText('');
+    if (!overrideText) {
+      setInputText('');
+      setAttachedImages([]);
+    }
     setIsGenerating(true);
 
     // Determine appropriate API key for the selected model
@@ -876,16 +989,17 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       effectiveKey = keys.jaguarToken;
 
     const isWholeProjectQuery =
+      !isFullChatMode &&
       /\b(whole\s+project|entire\s+project|project\s+as\s+a\s+whole|full\s+project|review\s+(the\s+)?(bit|project|repo|repository|codebase|workspace|monorepo)|project\s+(review|audit|overview|architecture|structure)|monorepo)\b/i.test(
         textToSend
       );
 
     const projectOverview =
-      currentFolder && fileTree && fileTree.length > 0 && (includeProjectOverview || isWholeProjectQuery)
+      !isFullChatMode && currentFolder && fileTree && fileTree.length > 0 && (includeProjectOverview || isWholeProjectQuery)
         ? buildWorkspaceProjectOverview(currentFolder, fileTree)
         : undefined;
 
-    let effectiveContextFiles = attachedContextFiles;
+    let effectiveContextFiles = isFullChatMode ? [] : attachedContextFiles;
     if (isWholeProjectQuery && fileTree && fileTree.length > 0) {
       const candidates = flattenWorkspaceFiles(fileTree, 300).filter(
         (node) =>
@@ -900,7 +1014,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           if (cached) {
             sampled.push(cached);
           } else {
-            const content = await readTextFile(node.path);
+            const content = await readWorkspaceOrGitHubFile(node.path, githubToken);
             if (content) {
               sampled.push({
                 path: node.path,
@@ -924,12 +1038,18 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       modelId: selectedModelId,
       mode: runtimeMode,
       apiKey: effectiveKey,
-      runtimeUrl: selectedModelId === 'jaguar-runtime-local-30b' ? runtimeUrl30b : runtimeUrl,
-      activeFileName: includeActiveFile ? activeFileName : undefined,
-      activeFileContent: includeActiveFile ? activeFileContent : undefined,
+      runtimeUrl:
+        selectedModelId === 'jaguar-runtime-local-30b'
+          ? runtimeUrl30b
+          : selectedModelId === 'jaguar-runtime-local'
+          ? runtimeUrl
+          : undefined,
+      activeFileName: !isFullChatMode && includeActiveFile ? activeFileName : undefined,
+      activeFileContent: !isFullChatMode && includeActiveFile ? activeFileContent : undefined,
       contextFiles: effectiveContextFiles,
       projectOverview,
       history: currentHistory,
+      images: imagesToSend,
     });
 
     const assistantMsg: ChatMessage = {
@@ -967,7 +1087,13 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="w-96 bg-[#0d0a1a] border-l border-[#261e42] flex flex-col h-full select-none shrink-0 z-10 font-sans">
+    <div
+      className={
+        isFullChatMode
+          ? 'flex-1 bg-[#07060e] flex flex-col h-full select-none min-w-0 z-10 font-sans'
+          : 'w-96 bg-[#0d0a1a] border-l border-[#261e42] flex flex-col h-full select-none shrink-0 z-10 font-sans'
+      }
+    >
       {/* 1. Header with Mode Selector, History & Overflow Hamburger Menu */}
       <div className="h-11 px-3 border-b border-[#261e42] flex items-center justify-between bg-[#090714]">
         <div className="flex items-center space-x-2">
@@ -1046,7 +1172,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 <button
                   onClick={() => {
                     setIsSettingsMenuOpen(false);
-                    updateActiveSessionMessages(() => [createInitialWelcomeMessage()]);
+                    updateActiveSessionMessages(() => []);
                   }}
                   className="w-full px-3 py-1.5 flex items-center space-x-2 text-left hover:bg-[#221a3f] text-rose-300"
                 >
@@ -1056,6 +1182,16 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               </div>
             )}
           </div>
+
+          {!isFullChatMode && onClose && (
+            <button
+              onClick={onClose}
+              className="p-1 rounded bg-[#17122b] hover:bg-[#221a3f] text-slate-400 hover:text-slate-100 border border-[#382b63]"
+              title="Hide Jaguar Assistant"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -1422,8 +1558,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           </div>
         )}
 
-        {/* 6. Context Attachment Bar */}
-        <div className="flex items-center justify-between pt-0.5 space-x-1.5">
+        {/* 6. Context Attachment Bar (Workspace mode only) */}
+        {!isFullChatMode && (
+          <div className="flex items-center justify-between pt-0.5 space-x-1.5">
           <div className="flex items-center space-x-2 min-w-0 truncate">
             {activeFileName ? (
               <label className="flex items-center space-x-1.5 text-slate-300 cursor-pointer truncate">
@@ -1445,7 +1582,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             {currentFolder && (
               <label
                 className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#17122b] border border-[#382b63] text-[10px] text-purple-300 cursor-pointer shrink-0"
-                title="Include full workspace directory tree & language breakdown in prompts"
+                title="Include workspace folder tree & file counts (file names only, not contents)"
               >
                 <input
                   type="checkbox"
@@ -1453,7 +1590,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   onChange={(e) => setIncludeProjectOverview(e.target.checked)}
                   className="rounded bg-[#0d0a1a] border-[#382b63] text-purple-500 focus:ring-0 w-2.5 h-2.5"
                 />
-                <span>Project Map</span>
+                <span>Folder Tree</span>
               </label>
             )}
           </div>
@@ -1466,7 +1603,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             <Layers className="w-3 h-3" />
             <span>+ Files ({attachedContextFiles.length})</span>
           </button>
-        </div>
+          </div>
+        )}
 
         {/* Multi-file context chips */}
         {attachedContextFiles.length > 0 && (
@@ -1540,7 +1678,16 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       </div>
 
       {/* 7. Chat Message Stream */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div className="flex-1 overflow-y-auto p-3">
+        <div className={isFullChatMode ? 'max-w-3xl mx-auto w-full space-y-3 py-4' : 'space-y-3'}>
+        {messages.length === 0 && isFullChatMode && (
+          <div className="text-center py-16 space-y-2 text-slate-400">
+            <div className="text-base font-semibold text-purple-200">Jaguar AI</div>
+            <p className="text-xs text-slate-500">
+              {currentModelMeta.modelName} — Ask anything. Switch back to Workspace above anytime for code &amp; files.
+            </p>
+          </div>
+        )}
         {messages.map((msg) => {
           const segments =
             msg.role === 'assistant'
@@ -1563,6 +1710,19 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 <span>{msg.timestamp}</span>
               </div>
 
+              {msg.images && msg.images.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {msg.images.map((img) => (
+                    <img
+                      key={img.id}
+                      src={img.dataUrl}
+                      alt={img.name}
+                      className="max-h-36 rounded border border-purple-500/40 object-contain bg-[#090714]"
+                    />
+                  ))}
+                </div>
+              )}
+
               {segments.map((seg, idx) => {
                 if (seg.type === 'text') {
                   return (
@@ -1570,14 +1730,14 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                       key={idx}
                       className="whitespace-pre-wrap leading-relaxed break-words font-sans text-slate-200 text-xs"
                     >
-                      {seg.content}
+                      {renderFormattedText(seg.content)}
                     </div>
                   );
                 }
 
                 const blockKey = `${msg.id}-${idx}`;
                 const isCopied = copiedBlockKey === blockKey;
-                const isApplied = appliedBlockKey === blockKey;
+                const isPatch = seg.language === 'jaguar-patch';
                 const isShell = SHELL_LANGS.has((seg.language || '').toLowerCase());
 
                 return (
@@ -1620,30 +1780,21 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                         ) : (
                           <>
                             <button
-                              onClick={() => handleApplyCode(seg.content, blockKey)}
+                              onClick={() => handleApplyCode(seg.content, seg.language || '', blockKey)}
                               className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition-colors"
-                              title="Apply to Editor"
+                              title="Review changes to the active file"
                             >
-                              {isApplied ? (
-                                <>
-                                  <Check className="w-3 h-3 text-emerald-400" />
-                                  <span>Applied!</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Sparkles className="w-3 h-3" />
-                                  <span>Apply</span>
-                                </>
-                              )}
+                              <Sparkles className="w-3 h-3" />
+                              <span>Review &amp; Apply</span>
                             </button>
-                            <button
+                            {!isPatch && <button
                               onClick={() => onCreateFileFromCode(seg.content, seg.language)}
                               className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#221a3f] hover:bg-[#2b214d] text-purple-300 border border-[#4c3a85] transition-colors"
                               title="New File from Code"
                             >
                               <Plus className="w-3 h-3" />
                               <span>New File</span>
-                            </button>
+                            </button>}
                           </>
                         )}
                       </div>
@@ -1651,6 +1802,11 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                     <pre className="p-2.5 text-[11px] font-mono text-slate-200 overflow-x-auto leading-relaxed">
                       <code>{seg.content}</code>
                     </pre>
+                    {applyError?.key === blockKey && (
+                      <p role="alert" className="border-t border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-300">
+                        {applyError.message}
+                      </p>
+                    )}
                   </div>
                 );
               })}
@@ -1665,12 +1821,53 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           </div>
         )}
         <div ref={messagesEndRef} />
+        </div>
       </div>
 
-      {/* 8. Decluttered Composer with Quick Prompts Dropdown */}
-      <div className="p-2.5 bg-[#090714] border-t border-[#261e42] space-y-1.5">
+      {/* 8. Composer */}
+      <div className="p-2.5 bg-[#090714] border-t border-[#261e42]">
+        <div className={isFullChatMode ? 'max-w-3xl mx-auto w-full space-y-1.5' : 'space-y-1.5'}>
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(e) => {
+            if (e.target.files) handleAttachImageFiles(e.target.files);
+            e.target.value = '';
+          }}
+        />
+
+        {attachedImages.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pb-1">
+            {attachedImages.map((img) => (
+              <div
+                key={img.id}
+                className="relative group rounded border border-purple-500/40 bg-[#17122b] p-0.5"
+              >
+                <img
+                  src={img.dataUrl}
+                  alt={img.name}
+                  className="h-12 w-16 object-cover rounded-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAttachedImages((prev) => prev.filter((item) => item.id !== img.id))
+                  }
+                  className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow"
+                  title="Remove screenshot"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="flex items-center justify-between">
-          {/* Quick Prompts Dropdown Menu (Replaces the large 5-button block) */}
+          {!isFullChatMode ? (
           <div className="relative" ref={quickPromptsRef}>
             <button
               onClick={() => setIsQuickPromptsOpen(!isQuickPromptsOpen)}
@@ -1703,20 +1900,47 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               </div>
             )}
           </div>
+          ) : (
+            <span className="text-[10px] text-slate-500">Paste (`Ctrl+V`) or attach a screenshot</span>
+          )}
+
+          <button
+            type="button"
+            onClick={() => imageInputRef.current?.click()}
+            className="flex items-center space-x-1 px-2 py-0.5 rounded bg-[#17122b] hover:bg-[#221a3f] border border-[#382b63] text-[10px] text-purple-300 transition-colors"
+            title="Attach screenshot or image (or paste with Ctrl+V)"
+          >
+            <ImagePlus className="w-3 h-3 text-purple-400" />
+            <span>Screenshot</span>
+          </button>
         </div>
 
         <div className="flex items-center space-x-2">
           <textarea
-            rows={2}
+            rows={isFullChatMode ? 3 : 2}
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
+            onPaste={(e) => {
+              const items = e.clipboardData?.files;
+              if (items && items.length > 0) {
+                const hasImage = Array.from(items).some((f) => f.type.startsWith('image/'));
+                if (hasImage) {
+                  e.preventDefault();
+                  handleAttachImageFiles(items);
+                }
+              }
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 handleSend();
               }
             }}
-            placeholder={`Ask ${currentModelMeta.modelFamily} or workspace assistant...`}
+            placeholder={
+              isFullChatMode
+                ? `Message ${currentModelMeta.modelFamily} (or paste screenshot)...`
+                : `Ask ${currentModelMeta.modelFamily} or paste screenshot...`
+            }
             className="flex-1 bg-[#17122b] border border-[#382b63] rounded p-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-400 resize-none font-sans"
           />
 
@@ -1731,13 +1955,14 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           ) : (
             <button
               onClick={() => handleSend()}
-              disabled={!inputText.trim()}
+              disabled={!inputText.trim() && attachedImages.length === 0}
               className="p-2.5 bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-bold rounded transition-colors"
               title="Send Prompt"
             >
               <Send className="w-4 h-4" />
             </button>
           )}
+        </div>
         </div>
       </div>
     </div>
