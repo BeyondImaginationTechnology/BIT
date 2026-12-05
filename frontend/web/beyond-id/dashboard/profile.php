@@ -68,8 +68,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
                     $stmt = $pdo->prepare($insertIgnore("INSERT INTO beyond_wallet_transactions(wallet_id,amount,type,app_slug,description,idempotency_key) VALUES (?,?,'credit','beyond-id',?,?)"));
                     $stmt->execute([$walletId, $amount * 10, $description, $key]);
                     if ($stmt->rowCount() === 1) {
-                        $pdo->prepare('UPDATE beyond_wallets SET balance=balance+? WHERE id=?')->execute([$amount, $walletId]);
-                        $earned += $amount;
+                        $pdo->prepare('UPDATE beyond_wallets SET balance=balance+? WHERE id=?')->execute([$amount * 10, $walletId]);
+                        $earned += $amount * 10;
                     }
                 };
 
