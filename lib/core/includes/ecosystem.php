@@ -323,7 +323,12 @@ function beyond_nav_bootstrap(string $appName, ?array $wallet = null): array {
                     . '<link rel="stylesheet" href="' . e(beyond_url('assets/css/beyond-dark-default.css?v=20261204-shell-editions')) . '">';
                 $html = preg_replace('/<\/head>/i', $themeAssets . '</head>', $html, 1) ?? $html;
             }
-            return preg_replace('/(<body[^>]*>)/i', '$1' . beyond_shell_markup($appName, $wallet), $html, 1) ?? $html;
+            return preg_replace_callback(
+                '/<body[^>]*>/i',
+                static fn(array $match): string => $match[0] . beyond_shell_markup($appName, $wallet),
+                $html,
+                1
+            ) ?? $html;
         });
     }
     return $wallet;
