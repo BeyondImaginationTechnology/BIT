@@ -560,6 +560,18 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
             error.textContent = err instanceof Error ? err.message : 'The suggestion could not be saved.';
         } finally { submit.disabled = false; }
     });
+    let shellQuestion = '';
+    try {
+        shellQuestion = sessionStorage.getItem('beyond_shell_jaguar_question') || '';
+        sessionStorage.removeItem('beyond_shell_jaguar_question');
+    } catch {}
+    function submitShellQuestion() {
+        if (!shellQuestion || !languageGate.hidden) return;
+        input.value = shellQuestion;
+        shellQuestion = '';
+        form.requestSubmit();
+    }
+
     document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => {
         language = button.dataset.language;
         document.documentElement.lang = language;
@@ -567,6 +579,7 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
         languageGate.hidden = true;
         renderWelcome();
         input.focus();
+        submitShellQuestion();
     }));
 
     const savedLanguage = sessionStorage.getItem('jaguar_language');
@@ -581,5 +594,6 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
     if (urlPrompt) { input.value = urlPrompt.slice(0, 8000); input.focus(); }
     const restoredDraft = sessionStorage.getItem('jaguar_draft');
     if (restoredDraft) { input.value = restoredDraft; sessionStorage.removeItem('jaguar_draft'); input.focus(); }
+    submitShellQuestion();
 })();
 </script></body></html>

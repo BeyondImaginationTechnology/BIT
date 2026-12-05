@@ -439,7 +439,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
         . '<form class="bos-search-form" action="' . e(beyond_url('beyond-apps/')) . '" method="get" role="search">'
         . '<div class="bos-search-pill">'
         . '<svg class="bos-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
-        . '<input class="bos-search-input" id="bosSearchInput" type="search" name="q" placeholder="Search Beyond..." autocomplete="off" spellcheck="false" aria-label="Search Beyond apps and services">'
+        . '<input class="bos-search-input" id="bosSearchInput" type="search" name="q" placeholder="Search Beyond..." autocomplete="off" spellcheck="false" aria-label="Search Beyond apps or ask Jaguar Runtime">'
         . '<kbd class="bos-search-kbd" title="Press / to search" aria-hidden="true">/</kbd>'
         . '</div>'
         . '<div class="bos-search-dropdown" id="bosSearchDropdown" role="listbox" aria-label="Search suggestions" hidden></div>'
@@ -766,20 +766,43 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
   var dropdown = document.getElementById("bosSearchDropdown");
   if (!input || !dropdown) return;
 
-  var fullPlaceholder = input.placeholder;
+  var placeholderHints = [["Search Beyond...", "Beyond..."], ["Ask Jaguar Runtime...", "Ask Jaguar..."]];
+  var hintIndex = 0;
   var textMeasure = document.createElement("canvas").getContext("2d");
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   function updatePlaceholder() {
-    var style = getComputedStyle(input);
-    textMeasure.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
-    var fullWidth = textMeasure.measureText(fullPlaceholder).width;
-    var placeholder = input.clientWidth >= Math.ceil(fullWidth) + 2 ? fullPlaceholder : "Beyond...";
-    if (input.placeholder !== placeholder) input.placeholder = placeholder;
+    var hint = placeholderHints[hintIndex];
+    var placeholder = hint[0];
+    if (textMeasure) {
+      var style = getComputedStyle(input);
+      textMeasure.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+      if (input.clientWidth < Math.ceil(textMeasure.measureText(placeholder).width) + 2) placeholder = hint[1];
+    }
+    if (input.placeholder !== placeholder) {
+      input.setAttribute("data-i18n-placeholder", placeholder);
+      input.placeholder = placeholder;
+    }
   }
-  if (textMeasure) {
+  updatePlaceholder();
+  if (window.ResizeObserver) new ResizeObserver(updatePlaceholder).observe(input);
+  else window.addEventListener("resize", updatePlaceholder);
+  if (document.fonts) document.fonts.ready.then(updatePlaceholder);
+  window.setInterval(function() {
+    if (document.hidden || reducedMotion.matches || input.value || document.activeElement === input) return;
+    hintIndex = (hintIndex + 1) % placeholderHints.length;
     updatePlaceholder();
-    if (window.ResizeObserver) new ResizeObserver(updatePlaceholder).observe(input);
-    else window.addEventListener("resize", updatePlaceholder);
-    if (document.fonts) document.fonts.ready.then(updatePlaceholder);
+  }, 4200);
+
+  var chatUrl = "' . e(beyond_url('ai/chat.php')) . '";
+  function askJaguar(query) {
+    try {
+      if (new URL(chatUrl, window.location.href).origin === window.location.origin) {
+        sessionStorage.setItem("beyond_shell_jaguar_question", query.slice(0, 8000));
+        window.location.assign(chatUrl);
+        return;
+      }
+    } catch (error) {}
+    window.location.assign(chatUrl + "?prompt=" + encodeURIComponent(query.slice(0, 8000)));
   }
 
   var catalog = [
@@ -851,11 +874,12 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
           + "</a>";
       }
     }
-    var baseAppsUrl = "' . e(beyond_url('beyond-apps/')) . '";
-    var appsUrl = baseAppsUrl + (query ? "?q=" + encodeURIComponent(query) : "");
-    var safeQuery = (query || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    var footerText = query ? "Search directory for \\"" + safeQuery + "\\"" : "Open Beyond Apps Directory";
-    html += "<a class=\"bos-search-footer\" href=\"" + appsUrl + "\"><span>" + footerText + "</span><span>↵ Enter</span></a>";
+    if (query) {
+      html += "<a class=\"bos-search-footer\" data-ask-jaguar href=\"" + chatUrl + "?prompt=" + encodeURIComponent(query.slice(0, 8000))
+        + "\"><span>Ask Jaguar Runtime</span>" + (items.length ? "" : "<span>↵ Enter</span>") + "</a>";
+    } else {
+      html += "<a class=\"bos-search-footer\" href=\"' . e(beyond_url('beyond-apps/')) . '\">Open Beyond Apps Directory</a>";
+    }
 
     dropdown.innerHTML = html;
     dropdown.hidden = false;
@@ -878,6 +902,21 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
     return matched;
   }
 
+  input.form.addEventListener("submit", function(event) {
+    var query = input.value.trim();
+    if (!query) return;
+    event.preventDefault();
+    var matches = filter(query);
+    if (matches.length) window.location.assign((matches[selectedIndex] || matches[0]).url);
+    else askJaguar(query);
+  });
+
+  dropdown.addEventListener("click", function(event) {
+    if (!event.target.closest("[data-ask-jaguar]") || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    askJaguar(input.value.trim());
+  });
+
   input.addEventListener("input", function() {
     render(filter(input.value), input.value.trim());
   });
@@ -896,6 +935,7 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
   });
 
   input.addEventListener("keydown", function(e) {
+    if (e.isComposing) return;
     var items = dropdown.querySelectorAll(".bos-search-item");
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -916,11 +956,6 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
       }
       if (items[selectedIndex] && items[selectedIndex].scrollIntoView) {
         items[selectedIndex].scrollIntoView({ block: "nearest" });
-      }
-    } else if (e.key === "Enter") {
-      if (selectedIndex >= 0 && items[selectedIndex]) {
-        e.preventDefault();
-        window.location.href = items[selectedIndex].href;
       }
     } else if (e.key === "Escape") {
       dropdown.hidden = true;
