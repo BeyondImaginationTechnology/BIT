@@ -14,9 +14,9 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08050f">
-<title>Jaguar v0.5.2 | Beyond AI</title><meta name="description" content="Jaguar v0.5.2 checks the fast lane first and uses Modal GPU requests only for deeper reasoning and image creation.">
+<title>Jaguar v1.0 | Beyond-1 AI</title><meta name="description" content="Beyond-1 Jaguar v1.0 runs a fast lane for instant lookups and routes deep reasoning, code planning, and Draw to live Modal GPU models.">
 <style>
-:root{color-scheme:dark;--bg:#07050d;--panel:#100b1d;--panel2:#171027;--line:rgba(210,152,255,.18);--text:#faf7ff;--muted:#a9a1b9;--purple:#b35cff;--pink:#f264cf;--green:#83efa8}*{box-sizing:border-box}html,body{height:100%;margin:0}body{overflow:hidden;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,ui-sans-serif,sans-serif;background:radial-gradient(ellipse 64% 58% at 53% 48%,rgba(113,37,177,.22),transparent 72%),radial-gradient(ellipse 42% 34% at 47% 62%,rgba(242,100,207,.1),transparent 78%),var(--bg)}button,textarea{font:inherit}.shell{height:100dvh;display:grid;grid-template-columns:260px 1fr}.sidebar{display:flex;flex-direction:column;padding:22px 17px;border-right:1px solid var(--line);background:rgba(9,5,17,.86);backdrop-filter:blur(20px)}.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}.brand-mark{width:40px;height:40px;border:1px solid rgba(197,111,255,.44);border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#4a166c,#160824);box-shadow:0 0 25px rgba(178,75,255,.22);font-size:20px;font-weight:950}.brand strong,.brand small{display:block}.brand strong{font-size:14px;letter-spacing:.04em}.brand small{margin-top:3px;color:#b6a8c7;font-size:9px;letter-spacing:.13em}.new-chat{width:100%;min-height:45px;margin-top:30px;border:1px solid var(--line);border-radius:13px;color:#f7edff;background:rgba(255,255,255,.045);cursor:pointer;font-weight:800}.new-chat:hover{border-color:var(--purple)}.sidebar-note{margin-top:24px;padding:14px;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:11px;line-height:1.55}.sidebar-note b{display:block;margin-bottom:5px;color:#e9d7fa}.side-links{margin-top:auto}.side-links a{display:block;padding:10px;color:#aaa0b9;text-decoration:none;font-size:11px}.workspace{min-width:0;display:grid;grid-template-rows:64px 1fr}.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(8,5,15,.66);backdrop-filter:blur(18px)}.model-name{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800}.status{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 13px var(--green)}.account{color:#b8aec7;font-size:11px}.account a{color:#fff}.chat{position:relative;min-height:0;display:grid;grid-template-rows:1fr auto}.messages{min-height:0;overflow:auto;padding:32px max(24px,calc((100% - 1040px)/2)) 18px;scroll-behavior:smooth;overscroll-behavior:contain;scrollbar-gutter:stable both-edges}.messages:focus-visible{outline:2px solid rgba(179,92,255,.7);outline-offset:-4px}.message-tools{position:absolute;right:max(18px,calc((100% - 1120px)/2));bottom:148px;z-index:3;display:flex;gap:8px;pointer-events:none}.message-tools button{min-height:34px;padding:0 12px;border:1px solid rgba(199,123,255,.38);border-radius:999px;color:#f8efff;background:rgba(25,13,42,.94);box-shadow:0 10px 28px rgba(0,0,0,.3);cursor:pointer;font-size:11px;font-weight:800;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease,background-color .2s ease}.message-tools button:hover,.message-tools button:focus-visible{background:rgba(179,92,255,.22)}.message-tools button.is-visible{opacity:1;transform:translateY(0);pointer-events:auto}.welcome{min-height:100%;display:grid;align-content:center;justify-items:center;text-align:center}.jaguar-eye{width:104px;height:104px;border:1px solid rgba(196,112,255,.42);border-radius:31px;background:url('assets/jaguar-model.jpg') center/cover;box-shadow:0 0 55px rgba(174,70,255,.28)}.welcome h1{margin:25px 0 9px;font-size:clamp(38px,6vw,66px);line-height:.95;letter-spacing:-.045em}.welcome h1 span{background:linear-gradient(90deg,#bc6cff,#f268cc);background-clip:text;color:transparent}.welcome>p{max-width:600px;margin:0;color:var(--muted);line-height:1.65}.suggestions{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:30px}.suggestions button{min-height:92px;padding:15px;border:1px solid var(--line);border-radius:15px;color:#dcd2e7;background:rgba(255,255,255,.035);cursor:pointer;text-align:left;font-size:12px;line-height:1.45}.suggestions button:hover{border-color:var(--purple);background:rgba(179,92,255,.08)}.message{max-width:940px;margin:0 auto 18px;display:grid;grid-template-columns:34px 1fr;gap:13px}.avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#241633;color:#fff;font-size:12px;font-weight:900}.message.assistant .avatar{background:linear-gradient(145deg,#7c2fbd,#ed4fbd)}.bubble{padding-top:5px;color:#eee8f5;font-size:14px;line-height:1.7;white-space:pre-wrap}.message.user .bubble{color:#fff;font-weight:650}.composer-wrap{padding:10px max(20px,calc((100% - 1040px)/2)) max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(7,5,13,.92) 34%)}.composer{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;padding:11px 11px 11px 19px;border:1px solid rgba(218,169,255,.52);border-radius:22px;background:#fff;box-shadow:0 22px 58px rgba(0,0,0,.46),0 0 0 1px rgba(107,33,173,.14)}.composer:focus-within{border-color:var(--purple);box-shadow:0 0 0 4px rgba(179,92,255,.12),0 22px 58px rgba(0,0,0,.46)}textarea{width:100%;max-height:170px;resize:none;border:0;outline:0;color:#170d25;background:transparent;line-height:1.5}textarea::placeholder{color:#6d6575}.send{width:44px;height:44px;border:0;border-radius:14px;color:#fff;background:linear-gradient(145deg,#8c40dc,#ef55bd);cursor:pointer;font-size:19px}.send:disabled{opacity:.45;cursor:default}.fine{text-align:center;margin:9px 0 0;color:#8b819b;font-size:10px}.signin{min-height:100%;display:grid;place-items:center;padding:25px}.signin-card{max-width:510px;padding:38px;border:1px solid var(--line);border-radius:26px;background:rgba(17,10,29,.92);text-align:center}.signin-card h1{font-size:42px;letter-spacing:-.025em}.signin-card p{color:var(--muted);line-height:1.6}.signin-card a{display:inline-flex;min-height:50px;margin-top:13px;padding:0 22px;align-items:center;border-radius:13px;color:#fff;background:linear-gradient(100deg,#7840d5,#eb50bc);text-decoration:none;font-weight:850}@media(max-width:740px){.shell{grid-template-columns:1fr}.sidebar{display:none}.workspace{grid-template-rows:56px 1fr}.topbar{padding:0 15px}.messages{padding:22px 16px 20px}.message-tools{right:14px;bottom:155px;flex-direction:column;align-items:flex-end}.message-tools button{min-height:38px;padding-inline:14px}.suggestions{grid-template-columns:1fr}.suggestions button{min-height:60px}.welcome{align-content:start;padding-top:28px}.jaguar-eye{width:78px;height:78px}.composer-wrap{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+:root{color-scheme:dark;--bg:#07050d;--panel:#100b1d;--panel2:#171027;--line:rgba(210,152,255,.18);--text:#faf7ff;--muted:#a9a1b9;--purple:#b35cff;--pink:#f264cf;--green:#83efa8}*{box-sizing:border-box}html,body{height:100%;margin:0}body{overflow:hidden;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,ui-sans-serif,sans-serif;background:radial-gradient(ellipse 64% 58% at 53% 48%,rgba(113,37,177,.22),transparent 72%),radial-gradient(ellipse 42% 34% at 47% 62%,rgba(242,100,207,.1),transparent 78%),var(--bg)}button,textarea{font:inherit}.shell{height:100dvh;display:grid;grid-template-columns:260px 1fr}.sidebar{display:flex;flex-direction:column;padding:22px 17px;border-right:1px solid var(--line);background:rgba(9,5,17,.86);backdrop-filter:blur(20px)}.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}.brand-mark{width:40px;height:40px;border:1px solid rgba(197,111,255,.44);border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#4a166c,#160824);box-shadow:0 0 25px rgba(178,75,255,.22);font-size:20px;font-weight:950}.brand strong,.brand small{display:block}.brand strong{font-size:14px;letter-spacing:.04em}.brand small{margin-top:3px;color:#b6a8c7;font-size:9px;letter-spacing:.13em}.new-chat{width:100%;min-height:45px;margin-top:30px;border:1px solid var(--line);border-radius:13px;color:#f7edff;background:rgba(255,255,255,.045);cursor:pointer;font-weight:800}.new-chat:hover{border-color:var(--purple)}.sidebar-note{margin-top:24px;padding:14px;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:11px;line-height:1.55}.sidebar-note b{display:block;margin-bottom:5px;color:#e9d7fa}.side-links{margin-top:auto}.side-links a{display:block;padding:10px;color:#aaa0b9;text-decoration:none;font-size:11px}.workspace{min-width:0;display:grid;grid-template-rows:64px 1fr}.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(8,5,15,.66);backdrop-filter:blur(18px)}.model-name{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800}.status{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 13px var(--green)}.account{color:#b8aec7;font-size:11px}.account a{color:#fff}.chat{position:relative;min-height:0;display:grid;grid-template-rows:1fr auto}.messages{min-height:0;overflow:auto;padding:32px max(24px,calc((100% - 1040px)/2)) 18px;scroll-behavior:smooth;overscroll-behavior:contain;scrollbar-gutter:stable both-edges}.messages:focus-visible{outline:2px solid rgba(179,92,255,.7);outline-offset:-4px}.message-tools{position:absolute;right:max(18px,calc((100% - 1120px)/2));bottom:148px;z-index:3;display:flex;gap:8px;pointer-events:none}.message-tools button{min-height:34px;padding:0 12px;border:1px solid rgba(199,123,255,.38);border-radius:999px;color:#f8efff;background:rgba(25,13,42,.94);box-shadow:0 10px 28px rgba(0,0,0,.3);cursor:pointer;font-size:11px;font-weight:800;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease,background-color .2s ease}.message-tools button:hover,.message-tools button:focus-visible{background:rgba(179,92,255,.22)}.message-tools button.is-visible{opacity:1;transform:translateY(0);pointer-events:auto}.welcome{min-height:100%;display:grid;align-content:center;justify-items:center;text-align:center}.jaguar-eye{width:104px;height:104px;border:1px solid rgba(196,112,255,.42);border-radius:31px;background:url('assets/jaguar-model.jpg') center/cover;box-shadow:0 0 55px rgba(174,70,255,.28)}.welcome h1{margin:25px 0 9px;font-size:clamp(38px,6vw,66px);line-height:.95;letter-spacing:-.045em}.welcome h1 span{background:linear-gradient(90deg,#bc6cff,#f268cc);background-clip:text;color:transparent}.welcome>p{max-width:600px;margin:0;color:var(--muted);line-height:1.65}.suggestions{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:30px}.suggestions button{min-height:92px;padding:15px;border:1px solid var(--line);border-radius:15px;color:#dcd2e7;background:rgba(255,255,255,.035);cursor:pointer;text-align:left;font-size:12px;line-height:1.45}.suggestions button:hover{border-color:var(--purple);background:rgba(179,92,255,.08)}.message{max-width:940px;margin:0 auto 18px;display:grid;grid-template-columns:34px 1fr;gap:13px}.avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#241633;color:#fff;font-size:12px;font-weight:900}.message.assistant .avatar{background:linear-gradient(145deg,#7c2fbd,#ed4fbd)}.bubble{padding-top:5px;color:#eee8f5;font-size:14px;line-height:1.7;white-space:normal;word-break:break-word}.bubble p{margin:0 0 10px}.bubble p:last-child{margin-bottom:0}.bubble h1,.bubble h2,.bubble h3{margin:14px 0 6px;color:#fff;font-size:15px;font-weight:800;line-height:1.35}.bubble h1:first-child,.bubble h2:first-child,.bubble h3:first-child{margin-top:0}.bubble ul,.bubble ol{margin:6px 0 10px;padding-left:20px}.bubble li{margin:4px 0}.bubble code{padding:2px 6px;border-radius:6px;background:rgba(179,92,255,.16);color:#f3d8ff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}.bubble pre{position:relative;margin:10px 0;padding:34px 14px 12px;border:1px solid rgba(210,152,255,.24);border-radius:12px;background:#0a0612;overflow:auto}.bubble pre code{padding:0;background:transparent;color:#e9def7;font-size:12px;line-height:1.55;white-space:pre}.code-lang{position:absolute;top:8px;left:12px;color:#a99eb9;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.code-copy{position:absolute;top:6px;right:8px;padding:3px 9px;border:1px solid rgba(210,152,255,.28);border-radius:7px;background:rgba(255,255,255,.06);color:#efe4ff;font:inherit;font-size:10px;font-weight:700;cursor:pointer}.code-copy:hover{background:rgba(179,92,255,.25)}.bubble a{color:#e69dff;text-decoration:underline;text-underline-offset:2px}.model-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.model-select,.mode-select{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#160f26;color:#f4ecff;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.model-select:focus,.mode-select:focus{outline:1px solid var(--purple)}.model-badge{grid-column:2;margin-top:4px;color:#9b8fb0;font-size:10px;font-weight:700;letter-spacing:.03em}.message.user .bubble{color:#fff;font-weight:650;white-space:pre-wrap}.composer-wrap{padding:10px max(20px,calc((100% - 1040px)/2)) max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(7,5,13,.92) 34%)}.composer{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;padding:11px 11px 11px 19px;border:1px solid rgba(218,169,255,.52);border-radius:22px;background:#fff;box-shadow:0 22px 58px rgba(0,0,0,.46),0 0 0 1px rgba(107,33,173,.14)}.composer:focus-within{border-color:var(--purple);box-shadow:0 0 0 4px rgba(179,92,255,.12),0 22px 58px rgba(0,0,0,.46)}textarea{width:100%;max-height:170px;resize:none;border:0;outline:0;color:#170d25;background:transparent;line-height:1.5}textarea::placeholder{color:#6d6575}.send{width:44px;height:44px;border:0;border-radius:14px;color:#fff;background:linear-gradient(145deg,#8c40dc,#ef55bd);cursor:pointer;font-size:19px}.send:disabled{opacity:.45;cursor:default}.fine{text-align:center;margin:9px 0 0;color:#8b819b;font-size:10px}.signin{min-height:100%;display:grid;place-items:center;padding:25px}.signin-card{max-width:510px;padding:38px;border:1px solid var(--line);border-radius:26px;background:rgba(17,10,29,.92);text-align:center}.signin-card h1{font-size:42px;letter-spacing:-.025em}.signin-card p{color:var(--muted);line-height:1.6}.signin-card a{display:inline-flex;min-height:50px;margin-top:13px;padding:0 22px;align-items:center;border-radius:13px;color:#fff;background:linear-gradient(100deg,#7840d5,#eb50bc);text-decoration:none;font-weight:850}@media(max-width:740px){.shell{grid-template-columns:1fr}.sidebar{display:none}.workspace{grid-template-rows:56px 1fr}.topbar{padding:0 15px}.messages{padding:22px 16px 20px}.message-tools{right:14px;bottom:155px;flex-direction:column;align-items:flex-end}.message-tools button{min-height:38px;padding-inline:14px}.suggestions{grid-template-columns:1fr}.suggestions button{min-height:60px}.welcome{align-content:start;padding-top:28px}.jaguar-eye{width:78px;height:78px}.composer-wrap{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
 </style><style>.product-context-picker{display:none;align-items:center;gap:8px;margin:0 0 9px;color:#a9a1b9;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.product-context-picker select{min-height:31px;max-width:260px;padding:0 28px 0 10px;border:1px solid var(--line);border-radius:9px;color:#f6efff;background:#171027;font:inherit;font-size:11px;letter-spacing:0;text-transform:none}.product-context-picker span{color:#81788e;font-size:10px;font-weight:500;letter-spacing:0;text-transform:none}.brand-mark-image{display:block;width:40px;height:40px;border:1px solid rgba(197,111,255,.54);border-radius:13px;object-fit:cover;object-position:center;box-shadow:0 0 25px rgba(178,75,255,.28)}.conversation-list{display:grid;gap:4px;max-height:calc(100dvh - 245px);margin-top:14px;overflow:auto}.conversation-list[hidden]{display:none}.conversation-empty{padding:11px 4px;color:#81788e;font-size:11px;line-height:1.45}.conversation-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center;padding:7px;border:1px solid transparent;border-radius:10px}.conversation-item:hover,.conversation-item.is-active{border-color:var(--line);background:rgba(255,255,255,.045)}.conversation-open{min-width:0;padding:0;border:0;color:#d9d0e4;background:transparent;cursor:pointer;text-align:left}.conversation-open strong,.conversation-open small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.conversation-open strong{font-size:11px}.conversation-open small{margin-top:3px;color:#8e849b;font-size:10px}.conversation-actions{display:flex;gap:2px}.conversation-actions button{width:24px;height:24px;padding:0;border:0;border-radius:7px;color:#a99eb9;background:transparent;cursor:pointer;font-size:13px}.conversation-actions button:hover{color:#fff;background:rgba(179,92,255,.2)}.usage-status{width:max-content;max-width:100%;margin:0 auto 11px;padding:8px 13px;border:1px solid rgba(131,239,168,.28);border-radius:999px;color:var(--green);background:rgba(13,54,36,.52);box-shadow:inset 0 1px rgba(255,255,255,.07),0 9px 24px rgba(0,0,0,.18);text-align:center;font-size:12px;font-weight:850;line-height:1.35}.usage-status.is-low{border-color:rgba(255,133,157,.42);color:#ff9caf;background:rgba(74,17,35,.6)}.draw-card{grid-column:2;margin:2px 0 8px;overflow:hidden;border:1px solid rgba(207,145,255,.36);border-radius:19px;background:linear-gradient(145deg,rgba(33,18,52,.94),rgba(15,9,27,.96));box-shadow:0 22px 50px rgba(0,0,0,.35)}.draw-card img{display:block;width:100%;max-height:680px;object-fit:contain;background:#08050f}.draw-card-copy{padding:14px 15px 15px}.draw-card-prompt{margin:0;color:#f2ebf7;font-size:13px;font-weight:720;line-height:1.45}.draw-card-receipt{margin:7px 0 0;color:#9eeabb;font-size:11px;font-weight:750}.draw-card-actions{display:flex;gap:8px;margin-top:13px}.draw-card-actions a,.draw-card-actions button{min-height:35px;padding:0 12px;border:1px solid rgba(209,151,255,.32);border-radius:10px;color:#f8efff;background:rgba(255,255,255,.06);font:inherit;font-size:11px;font-weight:800;line-height:33px;text-decoration:none;cursor:pointer}.draw-card-actions button{background:linear-gradient(135deg,#7828d5,#d952ca);border-color:transparent}.draw-card-actions a:hover,.draw-card-actions button:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.22)}.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:22px;background:rgba(5,2,10,.84);backdrop-filter:blur(18px)}.gate[hidden]{display:none}.gate-card{width:min(480px,100%);padding:34px;border:1px solid rgba(201,125,255,.3);border-radius:25px;background:linear-gradient(145deg,rgba(29,16,48,.98),rgba(12,7,21,.98));box-shadow:0 30px 90px rgba(0,0,0,.58);text-align:center}.gate-card h2{margin:18px 0 8px;font-size:28px;letter-spacing:-.025em}.gate-card p{margin:0;color:var(--muted);line-height:1.6}.language-options{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:25px}.language-options button,.gate-cancel{min-height:48px;border:1px solid var(--line);border-radius:13px;color:#fff;background:rgba(255,255,255,.05);cursor:pointer;font-weight:800}.language-options button:hover{border-color:var(--purple);background:rgba(179,92,255,.13)}.guest-badge{margin-left:5px;padding:3px 7px;border:1px solid var(--line);border-radius:99px;color:#cfb9df;font-size:9px}.turnstile-slot{display:flex;justify-content:center;min-height:70px;margin:22px 0 10px}.verification-error{min-height:18px;color:#ff9fcf;font-size:11px}.gate-cancel{margin-top:7px;padding:0 18px}.account a{text-decoration:none}.account a:hover{text-decoration:underline}@media(max-width:740px){.conversation-list{display:none}}@media(max-width:520px){.language-options{grid-template-columns:1fr}.gate-card{padding:27px 20px}.usage-status{font-size:11px}.draw-card{grid-column:1}.draw-card-actions{flex-wrap:wrap}}</style>
 <style>
 @keyframes jaguarGlow{0%,100%{box-shadow:0 0 0 rgba(179,92,255,0)}50%{box-shadow:0 0 22px rgba(179,92,255,.13)}}
@@ -32,8 +32,8 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
 @media(prefers-reduced-motion:reduce){.suggestions button,.new-chat,.side-links a,.message.assistant .avatar{transition:none}.suggestions button::after{display:none}.composer:focus-within{animation:none}}
 </style><style>.usage-status{line-height:1.4}.draw-notice{margin:0 0 9px;padding:9px 12px;border:1px solid rgba(255,211,125,.45);border-radius:11px;background:rgba(75,48,10,.38);color:#ffe2a1;font-size:11px;line-height:1.5}.draw-notice[hidden]{display:none}.draw-receipt{margin:0 0 9px;padding:9px 12px;border:1px solid rgba(131,239,168,.35);border-radius:11px;background:rgba(15,58,36,.32);color:#d7ffe4;font-size:11px;line-height:1.5}.draw-receipt[hidden]{display:none}.draw-receipt.held{border-color:rgba(255,209,122,.4);background:rgba(70,43,9,.3);color:#ffe6b2}.draw-receipt.released{border-color:var(--line);background:rgba(28,18,41,.7);color:#d8c8e4}.send{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.48);background:linear-gradient(135deg,#7828d5 0%,#b747ed 45%,#ff71c7 100%);background-size:180% 180%;box-shadow:inset 0 1px 1px rgba(255,255,255,.58),inset 0 -7px 12px rgba(70,9,107,.26),0 6px 0 #6920a3,0 13px 24px rgba(131,43,193,.34);text-shadow:0 1px 2px rgba(41,4,70,.45);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;animation:sendColor 5s ease-in-out infinite}.send::before{content:'';position:absolute;inset:1px 4px auto;height:42%;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0));pointer-events:none}.send:hover:not(:disabled),.send:focus-visible:not(:disabled){transform:translateY(-2px);filter:saturate(1.15) brightness(1.06);box-shadow:inset 0 1px 1px rgba(255,255,255,.68),inset 0 -7px 12px rgba(70,9,107,.2),0 8px 0 #6920a3,0 18px 29px rgba(131,43,193,.42)}.send:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 2px 7px rgba(70,9,107,.28),0 2px 0 #6920a3,0 7px 14px rgba(131,43,193,.28)}.send:disabled{animation:none}@keyframes sendColor{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@media(prefers-reduced-motion:reduce){.send{animation:none}}</style>
 </head><body>
-<div class="shell"><aside class="sidebar"><a class="brand" href="/"><img class="brand-mark-image" src="assets/jaguar-eye-v0.2.png" alt="Jaguar eye logo"><span><strong>JAGUAR</strong><small>V0.5.2 · BEYOND AI</small></span></a><button class="new-chat" id="newChat" type="button">＋ New conversation</button><?php if ($signedIn): ?><div class="conversation-list" id="conversationList" aria-label="Saved conversations"><p class="conversation-empty">Loading conversations…</p></div><?php else: ?><div class="sidebar-note"><b>Guest chat</b>Conversation history is not saved in this preview. A quick security check protects guest requests.</div><?php endif; ?><nav class="side-links"><a href="https://beyondimagination.co.technology/ai/">About Jaguar</a><a href="https://beyondimagination.co.technology/release-notes.php#jaguar">Build progress</a><a href="https://beyondimagination.co.technology/">Beyond Imagination</a></nav></aside>
-<section class="workspace"><header class="topbar"><div class="model-name"><i class="status"></i> Jaguar Runtime · v0.5.2 Preview</div><div class="account"><?php if ($signedIn): ?><?=e($displayName !== '' ? $displayName : 'Beyond ID')?> · signed in<?php if (in_array(strtolower((string)($_SESSION['role'] ?? '')), ['admin', 'super_admin'], true)): ?> · <a href="code.php">Code Thinking</a> · <a href="admin/training-feedback.php">Training review</a><?php endif; ?> · <a href="https://beyondimagination.co.technology/beyond-id/auth/logout.php">Sign out</a><?php else: ?><a href="https://beyondimagination.co.technology/beyond-id/auth/login.php?return=%2Fai%2Fchat.php">Sign in with Beyond ID</a><?php endif; ?></div></header>
+<div class="shell"><aside class="sidebar"><a class="brand" href="/"><img class="brand-mark-image" src="assets/jaguar-eye-v0.2.png" alt="Jaguar eye logo"><span><strong>JAGUAR</strong><small>V1.0 · BEYOND-1 AI</small></span></a><button class="new-chat" id="newChat" type="button">＋ New conversation</button><?php if ($signedIn): ?><div class="conversation-list" id="conversationList" aria-label="Saved conversations"><p class="conversation-empty">Loading conversations…</p></div><?php else: ?><div class="sidebar-note"><b>Guest chat</b>Conversation history is not saved in this preview. A quick security check protects guest requests.</div><?php endif; ?><nav class="side-links"><a href="https://beyondimagination.co.technology/releases/jaguar-workspace/Beyond-1_Workspace_1.0.2_x64-setup.exe">Download Workspace v1.0.2 (.exe)</a><a href="https://beyondimagination.co.technology/ai/">About Jaguar</a><a href="https://beyondimagination.co.technology/release-notes.php#jaguar">Build progress</a><a href="https://beyondimagination.co.technology/">Beyond Imagination</a></nav></aside>
+<section class="workspace"><header class="topbar"><div class="model-controls"><div class="model-name"><i class="status"></i> Jaguar Runtime · v1.0</div><select id="modelSelect" class="model-select" aria-label="Select Jaguar model"><option value="">Auto · Fast Lane + Jaguar 8B</option><option value="jaguar-runtime-cloud">Jaguar 8B (Modal GPU)</option><option value="jaguar-modal-gemma-12b">Gemma 3 12B (Modal GPU)</option><option value="jaguar-modal-nemotron-30b">Nemotron 3 30B (Modal GPU)</option><option value="jaguar-modal-llama-70b">Llama 3.3 70B (Modal GPU)</option></select><select id="modeSelect" class="mode-select" aria-label="Select reasoning mode"><option value="core">Explain</option><option value="build">Build Plan</option></select></div><div class="account"><?php if ($signedIn): ?><?=e($displayName !== '' ? $displayName : 'Beyond ID')?> · signed in<?php if (in_array(strtolower((string)($_SESSION['role'] ?? '')), ['admin', 'super_admin'], true)): ?> · <a href="code.php">Code Thinking</a> · <a href="admin/training-feedback.php">Training review</a><?php endif; ?> · <a href="https://beyondimagination.co.technology/beyond-id/auth/logout.php">Sign out</a><?php else: ?><a href="https://beyondimagination.co.technology/beyond-id/auth/login.php?return=%2Fai%2Fchat.php">Sign in with Beyond ID</a><?php endif; ?></div></header>
 <main class="chat"><div class="messages" id="messages" tabindex="0" role="log" aria-live="polite" aria-label="Conversation"></div><div class="message-tools" aria-label="Conversation navigation"><button id="jumpOldest" type="button" aria-label="Jump to oldest message">↑ Oldest</button><button id="jumpNewest" type="button" aria-label="Jump to newest message">↓ Newest</button></div><div class="composer-wrap"><form class="composer" id="composer"><textarea id="prompt" rows="1" maxlength="8000" placeholder="Message Jaguar…" aria-label="Message Jaguar" required></textarea><button class="send" id="send" type="submit" aria-label="Send message">↑</button></form><p class="fine" id="finePrint">Jaguar can make mistakes. Check important information. Weather and place lookups use Open-Meteo.</p></div></main></section></div>
 <div class="gate" id="languageGate" role="dialog" aria-modal="true" aria-labelledby="languageTitle"><div class="gate-card"><img class="brand-mark-image" src="assets/jaguar-eye-v0.2.png" alt="" style="width:58px;height:58px;margin:auto"><h2 id="languageTitle">Choose your language</h2><p>Choose your language · Choisissez votre langue · Elige tu idioma</p><div class="language-options"><button type="button" data-language="en">English</button><button type="button" data-language="fr">Français</button><button type="button" data-language="es">Español</button></div></div></div>
 <?php if (!$signedIn): ?><div class="gate" id="verificationGate" hidden role="dialog" aria-modal="true" aria-labelledby="verificationTitle"><div class="gate-card"><h2 id="verificationTitle">One quick check</h2><p id="verificationCopy">Verify that you are human, then Jaguar will send your message.</p><div class="turnstile-slot" id="turnstileWidget"></div><div class="verification-error" id="verificationError"></div><button class="gate-cancel" id="verificationCancel" type="button">Cancel</button></div></div><?php endif; ?>
@@ -53,7 +53,16 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
     const jumpOldest = document.getElementById('jumpOldest');
     const jumpNewest = document.getElementById('jumpNewest');
     const newChat = document.getElementById('newChat');
-    const publicMode = 'core';
+    const modelSelect = document.getElementById('modelSelect');
+    const modeSelect = document.getElementById('modeSelect');
+    try {
+        const savedModel = sessionStorage.getItem('jaguar_web_model');
+        if (savedModel !== null && modelSelect) modelSelect.value = savedModel;
+        const savedMode = sessionStorage.getItem('jaguar_web_mode');
+        if (savedMode !== null && modeSelect) modeSelect.value = savedMode;
+    } catch {}
+    modelSelect?.addEventListener('change', () => { try { sessionStorage.setItem('jaguar_web_model', modelSelect.value); } catch {} });
+    modeSelect?.addEventListener('change', () => { try { sessionStorage.setItem('jaguar_web_mode', modeSelect.value); } catch {} });
     const usageStatus = document.createElement('div');
     usageStatus.id = 'usageStatus';
     usageStatus.className = 'usage-status';
@@ -318,16 +327,122 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
         bindSuggestions();
     }
 
+    function renderInlineMarkdown(parent, text) {
+        const tokenRegex = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\n]+\*|https?:\/\/[^\s<)]+)/g;
+        let lastIndex = 0;
+        let match;
+        while ((match = tokenRegex.exec(text)) !== null) {
+            if (match.index > lastIndex) parent.append(document.createTextNode(text.slice(lastIndex, match.index)));
+            const token = match[0];
+            if (token.startsWith('`') && token.endsWith('`')) {
+                const code = document.createElement('code');
+                code.textContent = token.slice(1, -1);
+                parent.append(code);
+            } else if (token.startsWith('**') && token.endsWith('**')) {
+                const strong = document.createElement('strong');
+                strong.textContent = token.slice(2, -2);
+                parent.append(strong);
+            } else if (token.startsWith('*') && token.endsWith('*')) {
+                const em = document.createElement('em');
+                em.textContent = token.slice(1, -1);
+                parent.append(em);
+            } else if (/^https?:\/\//.test(token)) {
+                const a = document.createElement('a');
+                a.href = token;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = token;
+                parent.append(a);
+            }
+            lastIndex = tokenRegex.lastIndex;
+        }
+        if (lastIndex < text.length) parent.append(document.createTextNode(text.slice(lastIndex)));
+    }
+
+    function renderFormattedBubble(bubble, text) {
+        bubble.replaceChildren();
+        const normalized = String(text || '').replace(/\r\n/g, '\n');
+        const segments = normalized.split(/```([^\n]*)\n([\s\S]*?)```/g);
+        for (let i = 0; i < segments.length; i += 3) {
+            const prose = segments[i] || '';
+            const blocks = prose.split(/\n{2,}/);
+            for (const block of blocks) {
+                const trimmed = block.trim();
+                if (!trimmed) continue;
+                const lines = trimmed.split('\n');
+                if (lines.every(l => /^\s*[-*•]\s+/.test(l))) {
+                    const ul = document.createElement('ul');
+                    for (const l of lines) {
+                        const li = document.createElement('li');
+                        renderInlineMarkdown(li, l.replace(/^\s*[-*•]\s+/, ''));
+                        ul.append(li);
+                    }
+                    bubble.append(ul);
+                } else if (lines.every(l => /^\s*\d+\.\s+/.test(l))) {
+                    const ol = document.createElement('ol');
+                    for (const l of lines) {
+                        const li = document.createElement('li');
+                        renderInlineMarkdown(li, l.replace(/^\s*\d+\.\s+/, ''));
+                        ol.append(li);
+                    }
+                    bubble.append(ol);
+                } else {
+                    for (const line of lines) {
+                        const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
+                        if (headingMatch) {
+                            const h = document.createElement(`h${headingMatch[1].length}`);
+                            renderInlineMarkdown(h, headingMatch[2]);
+                            bubble.append(h);
+                        } else {
+                            const p = document.createElement('p');
+                            renderInlineMarkdown(p, line);
+                            bubble.append(p);
+                        }
+                    }
+                }
+            }
+            if (i + 2 < segments.length) {
+                const lang = (segments[i + 1] || '').trim() || 'code';
+                const codeText = segments[i + 2] || '';
+                const pre = document.createElement('pre');
+                const langBadge = document.createElement('span');
+                langBadge.className = 'code-lang';
+                langBadge.textContent = lang;
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.className = 'code-copy';
+                copyBtn.textContent = 'Copy';
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard?.writeText(codeText).then(() => {
+                        copyBtn.textContent = 'Copied';
+                        window.setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+                    }).catch(() => {});
+                });
+                const code = document.createElement('code');
+                code.textContent = codeText;
+                pre.append(langBadge, copyBtn, code);
+                bubble.append(pre);
+            }
+        }
+    }
+
     function addMessage(role, text) {
         const wasNearBottom = nearBottom();
         document.getElementById('welcome')?.remove();
         const row = document.createElement('article');
         row.className = `message ${role}`;
-        row.innerHTML = `<div class="avatar">${role === 'assistant' ? 'J' : copy[language].user}</div><div class="bubble">${escapeHtml(text)}</div>`;
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.textContent = role === 'assistant' ? 'J' : copy[language].user;
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        if (role === 'assistant') renderFormattedBubble(bubble, text);
+        else bubble.textContent = text;
+        row.append(avatar, bubble);
         messages.appendChild(row);
         if (wasNearBottom) messages.scrollTop = messages.scrollHeight;
         updateMessageTools();
-        return row.querySelector('.bubble');
+        return bubble;
     }
 
     function attachFeedback(bubble, promptText, answerText, responseMode) {
@@ -416,13 +531,16 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
         updateDrawNotice();
         input.style.height = 'auto';
         send.disabled = true;
-        const requestMode = isDrawPrompt(text) ? 'draw' : publicMode;
-        const thinking = addMessage('assistant', requestMode === 'draw' ? 'Creating image…' : 'Fast lane check…');
+        const selectedModel = modelSelect?.value || '';
+        const selectedMode = modeSelect?.value || 'core';
+        const requestMode = isDrawPrompt(text) ? 'draw' : selectedMode;
+        const thinkingLabel = requestMode === 'draw' ? 'Creating image…' : (selectedModel ? 'Connecting to Modal GPU…' : 'Fast lane check…');
+        const thinking = addMessage('assistant', thinkingLabel);
         const startedAt = performance.now();
         let stage = 0;
         const updateThinking = () => {
             const elapsed = Math.floor((performance.now() - startedAt) / 1000);
-            const state = requestMode === 'draw' ? 'Creating image' : stage === 0 ? 'Fast lane check' : 'Reasoning';
+            const state = requestMode === 'draw' ? 'Creating image' : (selectedModel || stage > 0) ? 'Reasoning' : 'Fast lane check';
             const detail = elapsed >= 5 ? (elapsed >= 10 ? 'Reasoning with GPU model…' : 'Connecting to GPU runtime…') : copy[language].thinkingStages[stage];
             thinking.textContent = `${state} · ${elapsed}s\n${detail}`;
             updateMessageTools();
@@ -430,9 +548,10 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
         const thinkingTimer = window.setInterval(() => { stage = (stage + 1) % copy[language].thinkingStages.length; updateThinking(); }, 2200);
         updateThinking();
         const controller = new AbortController();
-        const timeout = window.setTimeout(() => controller.abort(), requestMode === 'draw' ? 205000 : 25000);
+        const timeoutMs = requestMode === 'draw' ? 205000 : (selectedModel ? 95000 : 60000);
+        const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
         try {
-            const requestBody = JSON.stringify({mode: requestMode, language, messages: history, proof: signedIn ? null : guestProof});
+            const requestBody = JSON.stringify({mode: requestMode, model: selectedModel || undefined, language, messages: history, proof: signedIn ? null : guestProof});
             const requestOptions = {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf},
@@ -484,7 +603,13 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
             updateDrawReceipt(data.draw_receipt);
             if (!response.ok) throw new Error(data.error || 'Jaguar is unavailable.');
             updateUsageStatus(data.usage);
-            thinking.textContent = data.message;
+            renderFormattedBubble(thinking, data.message);
+            if (typeof data.model === 'string' && data.model) {
+                const badge = document.createElement('div');
+                badge.className = 'model-badge';
+                badge.textContent = data.adapter ? `${data.model} · ${data.adapter}` : data.model;
+                thinking.closest('.message')?.appendChild(badge);
+            }
             if (requestMode === 'draw' && typeof data.image_url === 'string') addDrawCard(thinking, text, data.image_url, data.charged_bit_dollars);
             history.push({role: 'assistant', content: data.message});
             attachFeedback(thinking, text, data.message, requestMode);

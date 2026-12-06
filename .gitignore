@@ -58,5 +58,3 @@ server/config/live.php
 *.env
 .env.*
 
-homepage-design/
-

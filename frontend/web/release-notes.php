@@ -227,8 +227,8 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
       </article>
       <article class="progress-card active">
         <span>LIVE · DESKTOP APP</span>
-        <h3>Jaguar Workspace Desktop v1.0.0</h3>
-        <p>Standalone Windows desktop app installer released with model-neutral AI, seamless cloud routing fallback (Gemma, Qwen 2.5, Llama 3.2, DeepSeek-V2, Phi), direct desktop CORS client, and HTML skeleton generator.</p>
+        <h3>Beyond-1 Workspace Desktop v1.0.2</h3>
+        <p>Standalone Windows desktop IDE &amp; AI app featuring Workspace/Jaguar AI mode toggle, GitHub Tree browser, Diff-before-Apply, built-in offline PHP 8.4 + SQLite test server, screenshot vision, and Beyond-1 Cloud (8B, Gemma 3 12B, Nemotron 3 30B, Llama 3.3 70B) + Gemini 3.8 Flash.</p>
       </article>
       <article class="progress-card active">
         <span>NEW NATIVE APP</span>
@@ -254,7 +254,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
 
     <!-- Nov 1 Direct Action Drops -->
     <div class="bos-grid" style="margin-top:20px;">
-      <?=whats_new_card('Jaguar Workspace Desktop v1.0.0','Download the standalone Windows desktop app featuring multi-provider prompt routing, direct CORS client, and seamless cloud fallback.','releases/jaguar-workspace/Beyond-1_Workspace_1.0.0_x64-setup.exe','Download Desktop App (.exe)','WINDOWS DESKTOP RELEASE')?>
+      <?=whats_new_card('Beyond-1 Workspace Desktop v1.0.2','Download the standalone Windows desktop app featuring Workspace & Jaguar AI modes, GitHub Tree integration, local PHP + SQLite test server, Diff Preview, and screenshot vision.','releases/jaguar-workspace/Beyond-1_Workspace_1.0.2_x64-setup.exe','Download Desktop App v1.0.2 (.exe)','WINDOWS DESKTOP RELEASE')?>
       <?=whats_new_card('Beyond Health iOS & Android','Track steps with on-device hardware sensors (no watch required), access Clinical Care for Doctor, Optometrist & Dentist visits, and manage 32-milestone recovery.','beyond-health/','Explore Beyond Health','NATIVE MOBILE APPS')?>
       <?=whats_new_card('Beyond Tattoo 100 Stencil Drops','Browse all 100 stencils including Divine Realism, Autumn Ink, and Season 2. Watch the embedded Remotion video & YouTube Short for Celestial Rose.','beyond-tattoo/','Open Stencils Viewer','CREATIVE SUITE')?>
       <?=whats_new_card('Beyond TV Channel 19: Global News','Stream live 24/7 coverage from Channel 19 Global News and classic animation on Channel 21 Beyond Retro Cartoons.','beyond-tv/','Watch Beyond TV','STREAMING CHANNELS')?>

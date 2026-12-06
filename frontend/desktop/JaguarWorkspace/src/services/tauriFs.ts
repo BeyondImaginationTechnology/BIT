@@ -110,6 +110,20 @@ export async function writeTextFile(path: string, content: string): Promise<bool
   return true;
 }
 
+export async function readFileDataUrl(path: string): Promise<string> {
+  if (isTauriAvailable()) {
+    return await invoke<string>('read_file_data_url', { path });
+  }
+  return '';
+}
+
+export async function createFolder(path: string): Promise<boolean> {
+  if (isTauriAvailable()) {
+    return await invoke<boolean>('create_folder', { path });
+  }
+  return true;
+}
+
 export async function renamePath(oldPath: string, newPath: string): Promise<boolean> {
   if (isTauriAvailable()) {
     try {

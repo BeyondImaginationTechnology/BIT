@@ -12,6 +12,8 @@ import {
   MessageSquare,
   ExternalLink,
   Server,
+  ShieldCheck,
+  LogIn,
 } from 'lucide-react';
 
 interface TopBarProps {
@@ -33,6 +35,8 @@ interface TopBarProps {
   onToggleTerminal: () => void;
   isAiSidebarOpen: boolean;
   onToggleAiSidebar: () => void;
+  adminUser?: { email: string; name: string; role: string } | null;
+  onOpenAdminAuth?: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -54,6 +58,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleTerminal,
   isAiSidebarOpen,
   onToggleAiSidebar,
+  adminUser = null,
+  onOpenAdminAuth,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -360,6 +366,31 @@ export const TopBar: React.FC<TopBarProps> = ({
               <span>{isAiSidebarOpen ? 'Hide AI' : 'Show AI'}</span>
             </button>
           </>
+        )}
+
+        {onOpenAdminAuth && (
+          <button
+            onClick={onOpenAdminAuth}
+            className={`flex items-center space-x-1.5 px-2.5 py-1 rounded text-xs border transition-colors ${
+              adminUser
+                ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border-emerald-500/45'
+                : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border-[#382b63]'
+            }`}
+            title={
+              adminUser
+                ? `Signed in as ${adminUser.email} (${adminUser.role}) — Keys synced`
+                : 'Sign in with Beyond Admin account to auto-load AI keys'
+            }
+          >
+            {adminUser ? (
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            ) : (
+              <LogIn className="w-3.5 h-3.5 text-purple-400" />
+            )}
+            <span className="max-w-[120px] truncate">
+              {adminUser ? adminUser.name || adminUser.email : 'Admin Sign In'}
+            </span>
+          </button>
         )}
       </div>
     </header>

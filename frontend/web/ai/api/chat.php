@@ -140,7 +140,7 @@ $payload = json_decode((string) file_get_contents('php://input'), true);
 if (!is_array($payload)) { http_response_code(400); echo json_encode(['error' => 'Invalid request.']); exit; }
 $mode = is_string($payload['mode'] ?? null) ? strtolower(trim($payload['mode'])) : 'core';
 $requestedModel = is_string($payload['model'] ?? null) ? strtolower(trim($payload['model'])) : '';
-$isExplicitCloudModel = $isDesktopClient && in_array($requestedModel, [
+$isExplicitCloudModel = ($isDesktopClient || !$isDailyBreathChat) && in_array($requestedModel, [
     'jaguar-runtime-cloud',
     'jaguar-modal-gemma-12b',
     'jaguar-modal-nemotron-30b',
@@ -320,9 +320,9 @@ if ($isDailyBreathChat) {
 if (!$isExplicitCloudModel) {
 $simpleReply = null;
 $simpleCopy = [
-    'en' => ['hello' => 'Hello! I’m Jaguar. What would you like to explore?', 'thanks' => 'You’re welcome. What should we explore next?', 'acknowledgement' => 'I’m here when you’re ready. What should we explore?', 'help' => 'I’m Jaguar, Beyond’s AI assistant. Explain teaches ideas; Build preview turns product ideas into scoped plans. Build cannot inspect repositories or change files. Draw is intended for Jaguar image generation; the stencil editor has separate canvas drawing tools.', 'jaguar_animal' => 'A jaguar is a large spotted wild cat native to the Americas. It is the largest cat in the Americas and is known for its powerful bite, climbing, and swimming.', 'version' => 'You’re using Jaguar v0.5.2 Preview.'],
-    'fr' => ['hello' => 'Bonjour ! Je suis Jaguar. Qu’aimeriez-vous explorer ?', 'thanks' => 'Avec plaisir. Qu’allons-nous explorer ensuite ?', 'acknowledgement' => 'Je suis là quand vous êtes prêt. Qu’allons-nous explorer ?', 'help' => 'Je suis Jaguar, l’assistant IA de Beyond. Explain enseigne des idées ; Build transforme les idées de produit en plans structurés. Build ne peut ni consulter des dépôts ni modifier des fichiers. Draw est prévu pour la génération d’images Jaguar ; l’éditeur de pochoirs possède ses propres outils de dessin.', 'jaguar_animal' => 'Un jaguar est un grand félin sauvage tacheté originaire des Amériques. C’est le plus grand félin des Amériques, connu pour sa morsure puissante, son agilité dans les arbres et sa capacité à nager.', 'version' => 'Vous utilisez Jaguar v0.5.2 Preview.'],
-    'es' => ['hello' => '¡Hola! Soy Jaguar. ¿Qué te gustaría explorar?', 'thanks' => 'De nada. ¿Qué exploramos ahora?', 'acknowledgement' => 'Estoy aquí cuando estés listo. ¿Qué exploramos?', 'help' => 'Soy Jaguar, el asistente de IA de Beyond. Explain enseña ideas; Build convierte ideas de producto en planes concretos. Build no puede consultar repositorios ni cambiar archivos. Draw está pensado para la generación de imágenes de Jaguar; el editor de plantillas tiene sus propias herramientas de dibujo.', 'jaguar_animal' => 'Un jaguar es un gran felino salvaje con manchas, nativo de las Américas. Es el felino más grande de América y se conoce por su poderosa mordida, su habilidad para trepar y nadar.', 'version' => 'Estás usando Jaguar v0.5.2 Preview.'],
+    'en' => ['hello' => 'Hello! I’m Jaguar. What would you like to explore?', 'thanks' => 'You’re welcome. What should we explore next?', 'acknowledgement' => 'I’m here when you’re ready. What should we explore?', 'help' => 'I’m Jaguar, Beyond-1’s AI assistant. Explain teaches ideas; Build turns product ideas into scoped plans; Draw generates images. Select a Modal GPU model in the top bar or download Beyond-1 Workspace for local code & screenshot analysis.', 'jaguar_animal' => 'A jaguar is a large spotted wild cat native to the Americas. It is the largest cat in the Americas and is known for its powerful bite, climbing, and swimming.', 'version' => 'You’re using Beyond-1 Jaguar v1.0.'],
+    'fr' => ['hello' => 'Bonjour ! Je suis Jaguar. Qu’aimeriez-vous explorer ?', 'thanks' => 'Avec plaisir. Qu’allons-nous explorer ensuite ?', 'acknowledgement' => 'Je suis là quand vous êtes prêt. Qu’allons-nous explorer ?', 'help' => 'Je suis Jaguar, l’assistant IA de Beyond-1. Explain enseigne des idées ; Build transforme les idées de produit en plans structurés ; Draw génère des images.', 'jaguar_animal' => 'Un jaguar est un grand félin sauvage tacheté originaire des Amériques. C’est le plus grand félin des Amériques, connu pour sa morsure puissante, son agilité dans les arbres et sa capacité à nager.', 'version' => 'Vous utilisez Beyond-1 Jaguar v1.0.'],
+    'es' => ['hello' => '¡Hola! Soy Jaguar. ¿Qué te gustaría explorar?', 'thanks' => 'De nada. ¿Qué exploramos ahora?', 'acknowledgement' => 'Estoy aquí cuando estés listo. ¿Qué exploramos?', 'help' => 'Soy Jaguar, el asistente de IA de Beyond-1. Explain enseña ideas; Build convierte ideas de producto en planes concretos; Draw genera imágenes.', 'jaguar_animal' => 'Un jaguar es un gran felino salvaje con manchas, nativo de las Américas. Es el felino más grande de América y se conoce por su poderosa mordida, su habilidad para trepar y nadar.', 'version' => 'Estás usando Beyond-1 Jaguar v1.0.'],
 ];
 // Keep common greeting variations off the scale-to-zero runtime. In particular,
 // "Hello world" is a normal first message, not a request that needs a GPU cold start.
@@ -559,7 +559,7 @@ if ($providerAnswer !== null) {
     exit;
 }
 }
-$runtimeEndpoint = jaguar_cloud_model_endpoint($isDesktopClient ? $requestedModel : '');
+$runtimeEndpoint = jaguar_cloud_model_endpoint($isExplicitCloudModel ? $requestedModel : '');
 $runtimeUrl = rtrim($runtimeEndpoint['url'], '/');
 $runtimeToken = $runtimeEndpoint['token'];
 if ($runtimeUrl === '' || !filter_var($runtimeUrl, FILTER_VALIDATE_URL) || $runtimeToken === '' || !function_exists('curl_init')) {
@@ -574,8 +574,10 @@ $request = curl_init($runtimeUrl . '/v1/chat');
 // for scale-to-zero Modal containers to cold-start cleanly.
 $runtimeMode = (string)($modeDefinition['runtime'] ?? 'explain');
 $runtimePayload = ['mode' => $runtimeMode, 'language' => $language, 'messages' => $messages];
-if ($isDesktopClient) {
+if ($isDesktopClient || $isExplicitCloudModel) {
     $runtimePayload['max_new_tokens'] = 512;
+}
+if ($isDesktopClient) {
     $projectContext = is_string($payload['project_context'] ?? null) ? trim($payload['project_context']) : '';
     if ($projectContext !== '') {
         $runtimePayload['mode'] = 'code';
@@ -604,8 +606,8 @@ $releaseUsageReservation = static function () use ($usageIdentity, $usageReserva
     try { jaguar_usage_release(beyond_db(), $usageIdentity, (string)$usageReservation['period']); }
     catch (Throwable $exception) { error_log('Jaguar monthly usage reservation release failed: ' . $exception->getMessage()); }
 };
-$connectTimeout = $isDesktopClient ? 10 : 6;
-$requestTimeout = $isDesktopClient ? 85 : 18;
+$connectTimeout = ($isDesktopClient || $isExplicitCloudModel) ? 10 : 6;
+$requestTimeout = ($isDesktopClient || $isExplicitCloudModel) ? 85 : 45;
 curl_setopt_array($request, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => $connectTimeout, CURLOPT_TIMEOUT => $requestTimeout, CURLOPT_HTTPHEADER => $headers, CURLOPT_POSTFIELDS => json_encode($runtimePayload, JSON_THROW_ON_ERROR)]);
 $response = curl_exec($request); $status = (int) curl_getinfo($request, CURLINFO_RESPONSE_CODE); curl_close($request);
 if (!is_string($response) || $status < 200 || $status >= 300) {

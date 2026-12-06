@@ -43,6 +43,7 @@ import {
   RuntimeHealthStatus,
 } from '../services/jaguarAiService';
 import { readTextFile } from '../services/tauriFs';
+import { BEYOND_ADMIN_KEYS_EVENT, BeyondAdminKeys } from '../services/beyondAdminAuthService';
 import { fetchGitHubFileContent } from '../services/githubService';
 
 async function readWorkspaceOrGitHubFile(filePath: string, githubToken?: string): Promise<string> {
@@ -536,6 +537,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   const [copiedBlockKey, setCopiedBlockKey] = useState<string | null>(null);
   const [applyError, setApplyError] = useState<{ key: string; message: string } | null>(null);
   const [attachedImages, setAttachedImages] = useState<ChatImageAttachment[]>([]);
+  const [previewImage, setPreviewImage] = useState<ChatImageAttachment | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
   const handleAttachImageFiles = (files: FileList | File[]) => {
@@ -592,6 +594,19 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     // Initial check of local daemon health
     checkJaguarRuntimeHealth(savedUrl).then(setLocalHealth).catch(() => {});
     refreshLocal30bHealth(savedUrl30b);
+
+    const handleAdminKeysUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<Partial<BeyondAdminKeys>>).detail || {};
+      setKeys((prev) => ({
+        ...prev,
+        gemini: detail.gemini?.trim() || localStorage.getItem('gemini_api_key') || prev.gemini,
+        nvidia: detail.nvidia?.trim() || localStorage.getItem('nvidia_api_key') || prev.nvidia,
+        jaguarToken: detail.jaguarToken?.trim() || localStorage.getItem('jaguar_runtime_token') || prev.jaguarToken,
+      }));
+    };
+
+    window.addEventListener(BEYOND_ADMIN_KEYS_EVENT, handleAdminKeysUpdated);
+    return () => window.removeEventListener(BEYOND_ADMIN_KEYS_EVENT, handleAdminKeysUpdated);
   }, []);
 
   // Close menus on click outside
@@ -1445,6 +1460,24 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 placeholder="Paste Groq API Key (gsk_...)"
                 className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
               />
+            ) : currentModelMeta.storageKey === 'nvidia' ? (
+              <input
+                ref={keyInputRef}
+                type="password"
+                value={keys.nvidia}
+                onChange={(e) => handleUpdateKey('nvidia', e.target.value)}
+                placeholder="Paste Nvidia NIM API Key (nvapi-...)"
+                className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
+              />
+            ) : currentModelMeta.storageKey === 'mistral' ? (
+              <input
+                ref={keyInputRef}
+                type="password"
+                value={keys.mistral}
+                onChange={(e) => handleUpdateKey('mistral', e.target.value)}
+                placeholder="Paste Mistral API Key..."
+                className="w-full bg-[#090714] border border-[#382b63] rounded px-2 py-1 text-xs text-slate-100 font-mono focus:outline-none focus:border-purple-400"
+              />
             ) : currentModelMeta.id === 'jaguar-runtime-local' ? (
               <>
                 <input
@@ -1713,12 +1746,19 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               {msg.images && msg.images.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {msg.images.map((img) => (
-                    <img
+                    <button
                       key={img.id}
-                      src={img.dataUrl}
-                      alt={img.name}
-                      className="max-h-36 rounded border border-purple-500/40 object-contain bg-[#090714]"
-                    />
+                      type="button"
+                      onClick={() => setPreviewImage(img)}
+                      className="group relative rounded border border-purple-500/40 overflow-hidden bg-[#090714] hover:border-purple-300 transition-colors cursor-zoom-in"
+                      title="Click to open full-size image"
+                    >
+                      <img
+                        src={img.dataUrl}
+                        alt={img.name}
+                        className="max-h-36 object-contain"
+                      />
+                    </button>
                   ))}
                 </div>
               )}
@@ -1965,6 +2005,51 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         </div>
         </div>
       </div>
+
+      {/* Full-size Image Preview Lightbox */}
+      {previewImage && (
+        <div
+          onClick={() => setPreviewImage(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-5xl max-h-[90vh] flex flex-col rounded-xl border border-purple-500/40 bg-[#0d0a1a] shadow-2xl overflow-hidden"
+          >
+            <div className="px-4 py-2.5 border-b border-[#261e42] bg-[#130f24] flex items-center justify-between text-xs">
+              <span className="font-mono text-purple-200 truncate">{previewImage.name}</span>
+              <div className="flex items-center space-x-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAttachedImages((prev) =>
+                      prev.length >= 4 ? prev : [...prev, { ...previewImage, id: `${Date.now()}` }]
+                    );
+                    setPreviewImage(null);
+                  }}
+                  className="px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-semibold"
+                >
+                  Re-attach to Prompt
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewImage(null)}
+                  className="p-1 text-slate-400 hover:text-slate-100 rounded hover:bg-[#221a3f]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="p-4 overflow-auto flex items-center justify-center bg-[#07060e]">
+              <img
+                src={previewImage.dataUrl}
+                alt={previewImage.name}
+                className="max-w-full max-h-[78vh] object-contain rounded"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

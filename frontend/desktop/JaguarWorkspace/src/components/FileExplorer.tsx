@@ -40,7 +40,8 @@ interface FileExplorerProps {
   onChangeGitHubBranch: (branch: string) => void;
   onUpdateGitHubToken: (token: string) => void;
   onRefreshTree: () => void;
-  onCreateNewFile: (fileName: string) => void;
+  onCreateNewFile: (fileName: string, parentDir?: string) => void;
+  onCreateNewFolder?: (folderName: string, parentDir?: string) => void;
   onRenameNode?: (node: FileNode, newName: string) => void;
   onDeleteNode?: (node: FileNode) => void;
 }
@@ -104,6 +105,7 @@ function filterNodes(nodes: FileNode[], query: string): FileNode[] {
 interface TreeItemProps {
   node: FileNode;
   activeFilePath?: string;
+  forceExpand?: boolean;
   onSelectFile: (file: FileNode) => void;
   onContextMenuNode: (e: React.MouseEvent, node: FileNode) => void;
   renamingPath: string | null;
@@ -117,6 +119,7 @@ interface TreeItemProps {
 const TreeItem: React.FC<TreeItemProps> = ({
   node,
   activeFilePath,
+  forceExpand = false,
   onSelectFile,
   onContextMenuNode,
   renamingPath,
@@ -126,8 +129,9 @@ const TreeItem: React.FC<TreeItemProps> = ({
   onCancelRename,
   depth,
 }) => {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const isRenaming = renamingPath === node.path;
+  const expanded = forceExpand || isOpen;
 
   if (node.isFolder) {
     return (
@@ -140,12 +144,12 @@ const TreeItem: React.FC<TreeItemProps> = ({
           className="flex items-center space-x-1.5 px-2 py-1 hover:bg-[#17122b] cursor-pointer text-slate-300 text-xs rounded transition-colors group"
           style={{ paddingLeft: `${depth * 12 + 8}px` }}
         >
-          {isOpen ? (
+          {expanded ? (
             <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           ) : (
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           )}
-          {isOpen ? (
+          {expanded ? (
             <FolderOpen className="w-4 h-4 text-purple-400 shrink-0" />
           ) : (
             <Folder className="w-4 h-4 text-purple-400/80 shrink-0" />
@@ -169,13 +173,14 @@ const TreeItem: React.FC<TreeItemProps> = ({
           )}
         </div>
 
-        {isOpen && node.children && (
+        {expanded && node.children && (
           <div>
             {node.children.map((child) => (
               <TreeItem
                 key={child.id}
                 node={child}
                 activeFilePath={activeFilePath}
+                forceExpand={forceExpand}
                 onSelectFile={onSelectFile}
                 onContextMenuNode={onContextMenuNode}
                 renamingPath={renamingPath}
@@ -246,6 +251,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
   onUpdateGitHubToken,
   onRefreshTree,
   onCreateNewFile,
+  onCreateNewFolder,
   onRenameNode,
   onDeleteNode,
 }) => {
@@ -576,6 +582,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
               key={node.id}
               node={node}
               activeFilePath={activeFilePath}
+              forceExpand={searchQuery.trim().length > 0}
               onSelectFile={onSelectFile}
               onContextMenuNode={handleContextMenuNode}
               renamingPath={renamingPath}
@@ -594,8 +601,42 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({
         <div
           style={{ top: contextMenu.y, left: contextMenu.x }}
           onClick={(e) => e.stopPropagation()}
-          className="fixed z-50 w-44 rounded-lg border border-purple-500/40 bg-[#130f24] shadow-2xl py-1 text-xs text-slate-200"
+          className="fixed z-50 w-48 rounded-lg border border-purple-500/40 bg-[#130f24] shadow-2xl py-1 text-xs text-slate-200"
         >
+          {!contextMenu.node.github && (
+            <>
+              <button
+                onClick={() => {
+                  const target = contextMenu.node;
+                  setContextMenu(null);
+                  const lastSep = Math.max(target.path.lastIndexOf('\\'), target.path.lastIndexOf('/'));
+                  const targetDir = target.isFolder ? target.path : (lastSep >= 0 ? target.path.slice(0, lastSep) : '');
+                  const name = window.prompt('New file name:', 'new-file.php')?.trim();
+                  if (name) onCreateNewFile(name, targetDir || undefined);
+                }}
+                className="w-full px-3 py-1.5 text-left hover:bg-purple-600/25 hover:text-purple-200 flex items-center space-x-2 transition-colors"
+              >
+                <FilePlus className="w-3.5 h-3.5 text-purple-400" />
+                <span>New File Here</span>
+              </button>
+              {onCreateNewFolder && (
+                <button
+                  onClick={() => {
+                    const target = contextMenu.node;
+                    setContextMenu(null);
+                    const lastSep = Math.max(target.path.lastIndexOf('\\'), target.path.lastIndexOf('/'));
+                    const targetDir = target.isFolder ? target.path : (lastSep >= 0 ? target.path.slice(0, lastSep) : '');
+                    const name = window.prompt('New folder name:', 'new-folder')?.trim();
+                    if (name) onCreateNewFolder(name, targetDir || undefined);
+                  }}
+                  className="w-full px-3 py-1.5 text-left hover:bg-purple-600/25 hover:text-purple-200 flex items-center space-x-2 transition-colors"
+                >
+                  <FolderPlus className="w-3.5 h-3.5 text-purple-400" />
+                  <span>New Folder Here</span>
+                </button>
+              )}
+            </>
+          )}
           {!contextMenu.node.github && onRenameNode && (
             <button
               onClick={() => handleStartRename(contextMenu.node)}

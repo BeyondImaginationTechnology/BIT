@@ -1,6 +1,6 @@
 [package]
 name = "jaguar-workspace"
-version = "0.1.0"
+version = "1.0.2"
 description = "Jaguar Workspace - Windows Desktop Coding Shell"
 authors = ["Beyond Imagination Technology"]
 edition = "2021"

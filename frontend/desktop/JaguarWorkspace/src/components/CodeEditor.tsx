@@ -162,30 +162,50 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
         )}
       </div>
 
-      {/* Monaco Code Editor */}
+      {/* Editor / Image Preview / Binary Notice */}
       <div className="flex-1 relative">
-        <Editor
-          height="100%"
-          language={language}
-          value={activeTab.content}
-          theme="beyond-purple-dark"
-          beforeMount={handleBeforeMount}
-          onMount={handleEditorMount}
-          onChange={(value) => onChangeContent(value || '')}
-          options={{
-            fontSize: 13,
-            fontFamily: "'Comic Code', 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace",
-            minimap: { enabled: true },
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-            tabSize: 2,
-            smoothScrolling: true,
-            cursorBlinking: 'smooth',
-            lineNumbers: 'on',
-            renderWhitespace: 'selection',
-            bracketPairColorization: { enabled: true },
-          }}
-        />
+        {activeTab.imageUrl ? (
+          <div className="h-full w-full bg-[#07060e] flex flex-col items-center justify-center p-6 overflow-auto select-none">
+            <img
+              src={activeTab.imageUrl}
+              alt={activeTab.name}
+              className="max-w-full max-h-[75vh] rounded-lg border border-purple-500/40 shadow-2xl object-contain bg-[#0d0a1a]"
+            />
+            <div className="mt-3 text-xs text-slate-400 font-mono">{activeTab.name}</div>
+          </div>
+        ) : activeTab.isBinary ? (
+          <div className="h-full w-full bg-[#07060e] flex flex-col items-center justify-center p-6 text-center select-none">
+            <div className="p-4 rounded-xl border border-[#382b63] bg-[#0d0a1a] max-w-md space-y-2">
+              <div className="text-sm font-semibold text-purple-200">{activeTab.name}</div>
+              <p className="text-xs text-slate-400">
+                Binary file preview is not editable as UTF-8 text.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <Editor
+            height="100%"
+            language={language}
+            value={activeTab.content}
+            theme="beyond-purple-dark"
+            beforeMount={handleBeforeMount}
+            onMount={handleEditorMount}
+            onChange={(value) => onChangeContent(value || '')}
+            options={{
+              fontSize: 13,
+              fontFamily: "'Comic Code', 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace",
+              minimap: { enabled: true },
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              tabSize: 2,
+              smoothScrolling: true,
+              cursorBlinking: 'smooth',
+              lineNumbers: 'on',
+              renderWhitespace: 'selection',
+              bracketPairColorization: { enabled: true },
+            }}
+          />
+        )}
       </div>
     </div>
   );

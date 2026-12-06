@@ -93,27 +93,4 @@ try {
 } catch {}
 </script>
 <?php endif; ?>
-<script>
-(() => {
-    const form = document.getElementById('weather-settings');
-    const visible = document.getElementById('weather-visible');
-    const unit = document.getElementById('weather-unit');
-    const status = document.getElementById('weather-settings-status');
-    const key = 'beyond-dashboard-weather';
-    try {
-        const saved = JSON.parse(localStorage.getItem(key)) || {};
-        visible.checked = saved.visible !== false;
-        unit.value = saved.unit === 'F' ? 'F' : 'C';
-    } catch {}
-    form.hidden = false;
-    form.addEventListener('submit', event => {
-        event.preventDefault();
-        try {
-            localStorage.setItem(key, JSON.stringify({ visible: visible.checked, unit: unit.value }));
-            status.textContent = 'Weather settings saved.';
-        } catch {
-            status.textContent = 'This browser could not save weather settings.';
-        }
-    });
-})();
-</script><?php require __DIR__ . '/../includes/dashboard-footer.php'; ?><script src="/assets/js/visitor-analytics.js" defer></script></body></html>
+<script>(()=>{const t=document.getElementById("weather-settings"),s=document.getElementById("weather-visible"),n=document.getElementById("weather-unit"),a=document.getElementById("weather-settings-status"),i="beyond-dashboard-weather";try{const e=JSON.parse(localStorage.getItem(i))||{};s.checked=e.visible!==!1,n.value=e.unit==="F"?"F":"C"}catch{}t.hidden=!1,t.addEventListener("submit",e=>{e.preventDefault();try{localStorage.setItem(i,JSON.stringify({visible:s.checked,unit:n.value})),a.textContent="Weather settings saved."}catch{a.textContent="This browser could not save weather settings."}})})();</script><?php require __DIR__ . '/../includes/dashboard-footer.php'; ?><script src="/assets/js/visitor-analytics.js" defer></script></body></html>

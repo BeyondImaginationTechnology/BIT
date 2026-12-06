@@ -155,14 +155,70 @@ async fn read_text_file(path: String) -> Result<String, String> {
 
 #[tauri::command]
 async fn write_text_file(path: String, content: String) -> Result<bool, String> {
-    if let Some(parent) = Path::new(&path).parent() {
-        if !parent.exists() {
-            let _ = fs::create_dir_all(parent);
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Some(parent) = Path::new(&path).parent() {
+            if !parent.exists() {
+                let _ = fs::create_dir_all(parent);
+            }
         }
+        fs::write(&path, content)
+            .map(|_| true)
+            .map_err(|e| format!("Could not write file: {}", e))
+    })
+    .await
+    .map_err(|e| format!("Write file task failed: {}", e))?
+}
+
+#[tauri::command]
+async fn create_folder(path: String) -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        fs::create_dir_all(&path)
+            .map(|_| true)
+            .map_err(|e| format!("Could not create folder: {}", e))
+    })
+    .await
+    .map_err(|e| format!("Create folder task failed: {}", e))?
+}
+
+fn encode_base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((bytes.len() + 2) / 3 * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };
+        let b2 = if chunk.len() > 2 { chunk[2] as u32 } else { 0 };
+        let triple = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((triple >> 18) & 0x3F) as usize] as char);
+        out.push(TABLE[((triple >> 12) & 0x3F) as usize] as char);
+        out.push(if chunk.len() > 1 { TABLE[((triple >> 6) & 0x3F) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 2 { TABLE[(triple & 0x3F) as usize] as char } else { '=' });
     }
-    fs::write(&path, content)
-        .map(|_| true)
-        .map_err(|e| format!("Could not write file: {}", e))
+    out
+}
+
+#[tauri::command]
+async fn read_file_data_url(path: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let p = Path::new(&path);
+        let bytes = fs::read(p).map_err(|e| format!("Could not read file: {}", e))?;
+        if bytes.len() > 15 * 1024 * 1024 {
+            return Err("Image is larger than 15 MB preview limit.".into());
+        }
+        let ext = p.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+        let mime = match ext.as_str() {
+            "png" => "image/png",
+            "jpg" | "jpeg" => "image/jpeg",
+            "webp" => "image/webp",
+            "gif" => "image/gif",
+            "svg" => "image/svg+xml",
+            "ico" => "image/x-icon",
+            "bmp" => "image/bmp",
+            _ => "application/octet-stream",
+        };
+        Ok(format!("data:{};base64,{}", mime, encode_base64(&bytes)))
+    })
+    .await
+    .map_err(|e| format!("Read image task failed: {}", e))?
 }
 
 #[tauri::command]
@@ -450,6 +506,8 @@ fn main() {
             execute_cmd,
             read_text_file,
             write_text_file,
+            create_folder,
+            read_file_data_url,
             rename_path,
             delete_path,
             open_in_browser,

@@ -35,6 +35,8 @@ export interface EditorTab {
   cursorLine: number;
   cursorColumn: number;
   isOverview?: boolean;
+  imageUrl?: string;
+  isBinary?: boolean;
   github?: GitHubFileRef;
 }
 

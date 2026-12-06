@@ -9,6 +9,14 @@ import { SaveAsModal } from './components/SaveAsModal';
 import { DiffApplyModal } from './components/DiffApplyModal';
 import { prepareEditorPatch } from './services/editorPatch';
 import { TestServerModal, TestServerConfig } from './components/TestServerModal';
+import { AdminAuthModal } from './components/AdminAuthModal';
+import {
+  BeyondAdminUser,
+  getSavedBeyondAdminAuth,
+  refreshBeyondAdminKeys,
+  signInBeyondAdmin,
+  signOutBeyondAdmin,
+} from './services/beyondAdminAuthService';
 import {
   FileNode,
   EditorTab,
@@ -21,7 +29,9 @@ import {
   pickFolderDialog,
   readDirectoryTree,
   readTextFile,
+  readFileDataUrl,
   writeTextFile,
+  createFolder,
   renamePath,
   deletePath,
   openInBrowser,
@@ -80,15 +90,30 @@ function collectTreeFiles(nodes: FileNode[]): ContextFile[] {
   return result;
 }
 
+const IMAGE_FILE_RE = /\.(png|jpe?g|webp|gif|svg|ico|bmp)$/i;
+const BINARY_FILE_RE = /\.(zip|gz|tar|7z|rar|exe|dll|so|dylib|sqlite|sqlite3|db|mp3|mp4|wav|m4a|ogg|webm|woff2?|ttf|otf|eot|pdf|bin|dat|lockb)$/i;
+
 function findFirstFile(nodes: FileNode[]): FileNode | null {
-  for (const node of nodes) {
-    if (!node.isFolder) return node;
-    if (node.children) {
-      const found = findFirstFile(node.children);
-      if (found) return found;
+  const flat: FileNode[] = [];
+  const walk = (list: FileNode[]) => {
+    for (const node of list) {
+      if (!node.isFolder) {
+        flat.push(node);
+      } else if (node.children) {
+        walk(node.children);
+      }
     }
+  };
+  walk(nodes);
+  if (flat.length === 0) return null;
+
+  const preferredNames = ['index.php', 'index.html', 'readme.md', 'package.json', 'app.tsx', 'main.ts'];
+  for (const target of preferredNames) {
+    const match = flat.find((f) => f.name.toLowerCase() === target);
+    if (match) return match;
   }
-  return null;
+  const firstCodeFile = flat.find((f) => !IMAGE_FILE_RE.test(f.name) && !BINARY_FILE_RE.test(f.name));
+  return firstCodeFile || flat[0];
 }
 
 export const App: React.FC = () => {
@@ -140,6 +165,71 @@ export const App: React.FC = () => {
     id: string;
     command: string;
   } | null>(null);
+
+  const [adminUser, setAdminUser] = useState<BeyondAdminUser | null>(
+    () => getSavedBeyondAdminAuth().user
+  );
+  const [isAdminAuthOpen, setIsAdminAuthOpen] = useState(false);
+  const [isAdminAuthBusy, setIsAdminAuthBusy] = useState(false);
+  const [adminAuthError, setAdminAuthError] = useState<string | null>(null);
+  const [adminSyncMessage, setAdminSyncMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const { token } = getSavedBeyondAdminAuth();
+    if (!token) return;
+    refreshBeyondAdminKeys()
+      .then((res) => {
+        if (res?.user) {
+          setAdminUser(res.user);
+        } else {
+          setAdminUser(null);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleAdminSignIn = async (email: string, password: string) => {
+    setIsAdminAuthBusy(true);
+    setAdminAuthError(null);
+    setAdminSyncMessage(null);
+    try {
+      const { user } = await signInBeyondAdmin(email, password);
+      setAdminUser(user);
+      setAdminSyncMessage('Admin keys loaded into workspace.');
+    } catch (err: any) {
+      setAdminAuthError(err?.message || 'Unable to sign in.');
+    } finally {
+      setIsAdminAuthBusy(false);
+    }
+  };
+
+  const handleAdminSyncKeys = async () => {
+    setIsAdminAuthBusy(true);
+    setAdminAuthError(null);
+    setAdminSyncMessage(null);
+    try {
+      const res = await refreshBeyondAdminKeys();
+      if (res?.user) {
+        setAdminUser(res.user);
+        setAdminSyncMessage('Keys refreshed from live.php.');
+      } else {
+        setAdminUser(null);
+        setAdminAuthError('Session expired. Please sign in again.');
+      }
+    } catch (err: any) {
+      setAdminAuthError(err?.message || 'Unable to sync keys.');
+    } finally {
+      setIsAdminAuthBusy(false);
+    }
+  };
+
+  const handleAdminSignOut = () => {
+    signOutBeyondAdmin();
+    setAdminUser(null);
+    setAdminAuthError(null);
+    setAdminSyncMessage(null);
+    setIsAdminAuthOpen(false);
+  };
 
   const loadGitHubTreeInternal = async (
     repoInput: string,
@@ -365,6 +455,19 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleCreateNewFolder = async (folderName: string, parentDir?: string) => {
+    const baseDir = parentDir || currentFolder;
+    if (!baseDir || baseDir.startsWith('github://')) return;
+    const sep = baseDir.includes('/') && !baseDir.includes('\\') ? '/' : '\\';
+    const fullPath = `${baseDir.replace(/[\\/]+$/, '')}${sep}${folderName.trim()}`;
+    try {
+      await createFolder(fullPath);
+      await handleRefreshTree();
+    } catch (e) {
+      setTreeError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   const handleNewHtmlSkeleton = async () => {
     const baseFolder = currentFolder;
     const existingHtml = tabs.filter((t) => t.name.toLowerCase().endsWith('.html')).length;
@@ -414,6 +517,55 @@ export const App: React.FC = () => {
       return;
     }
 
+    if (IMAGE_FILE_RE.test(file.name)) {
+      let imageUrl = '';
+      if (file.github) {
+        imageUrl = `https://raw.githubusercontent.com/${file.github.owner}/${file.github.repo}/${file.github.branch}/${file.github.filePath}`;
+      } else {
+        try {
+          imageUrl = await readFileDataUrl(file.path);
+        } catch (e) {
+          setTreeError(e instanceof Error ? e.message : String(e));
+        }
+      }
+      const imgTab: EditorTab = {
+        id: Date.now().toString(),
+        path: file.path,
+        name: file.name,
+        content: '',
+        savedContent: '',
+        language: 'plaintext',
+        isDirty: false,
+        cursorLine: 1,
+        cursorColumn: 1,
+        imageUrl: imageUrl || undefined,
+        isBinary: !imageUrl,
+        github: file.github,
+      };
+      setTabs((prev) => [...prev, imgTab]);
+      setActiveTabId(imgTab.id);
+      return;
+    }
+
+    if (BINARY_FILE_RE.test(file.name)) {
+      const binTab: EditorTab = {
+        id: Date.now().toString(),
+        path: file.path,
+        name: file.name,
+        content: '',
+        savedContent: '',
+        language: 'plaintext',
+        isDirty: false,
+        cursorLine: 1,
+        cursorColumn: 1,
+        isBinary: true,
+        github: file.github,
+      };
+      setTabs((prev) => [...prev, binTab]);
+      setActiveTabId(binTab.id);
+      return;
+    }
+
     let initialContent = file.content;
     let resolvedSha = file.github?.sha;
     if (initialContent === undefined) {
@@ -453,11 +605,12 @@ export const App: React.FC = () => {
     setActiveTabId(newTab.id);
   };
 
-  const handleCreateNewFile = async (fileNameInput?: string, initialTemplate?: string) => {
-    const baseFolder = currentFolder;
+  const handleCreateNewFile = async (fileNameInput?: string, initialTemplate?: string, parentDir?: string) => {
+    const baseFolder = parentDir || currentFolder;
     const count = tabs.length + 1;
     const cleanName = (fileNameInput || `untitled-${count}.ts`).trim();
-    const fullPath = baseFolder ? `${baseFolder}\\${cleanName}` : cleanName;
+    const sep = baseFolder && baseFolder.includes('/') && !baseFolder.includes('\\') ? '/' : '\\';
+    const fullPath = baseFolder ? `${baseFolder.replace(/[\\/]+$/, '')}${sep}${cleanName}` : cleanName;
 
     const isHtml = cleanName.toLowerCase().endsWith('.html') || cleanName.toLowerCase().endsWith('.htm');
     const initialContent =
@@ -578,6 +731,11 @@ export const App: React.FC = () => {
   };
 
   const handleCloseTab = (tabId: string) => {
+    const target = tabs.find((t) => t.id === tabId);
+    if (target?.isDirty) {
+      const ok = window.confirm(`"${target.name}" has unsaved changes. Close without saving?`);
+      if (!ok) return;
+    }
     setTabs((prev) => {
       const filtered = prev.filter((t) => t.id !== tabId);
       if (activeTabId === tabId) {
@@ -901,6 +1059,12 @@ export const App: React.FC = () => {
         onToggleTerminal={() => setIsTerminalOpen(!isTerminalOpen)}
         isAiSidebarOpen={isAiSidebarOpen}
         onToggleAiSidebar={() => setIsAiSidebarOpen(!isAiSidebarOpen)}
+        adminUser={adminUser}
+        onOpenAdminAuth={() => {
+          setAdminAuthError(null);
+          setAdminSyncMessage(null);
+          setIsAdminAuthOpen(true);
+        }}
       />
 
       {/* Main Workspace Area */}
@@ -927,7 +1091,8 @@ export const App: React.FC = () => {
               }}
               onUpdateGitHubToken={handleUpdateGitHubToken}
               onRefreshTree={handleRefreshTree}
-              onCreateNewFile={(name) => handleCreateNewFile(name)}
+              onCreateNewFile={(name, parentDir) => handleCreateNewFile(name, undefined, parentDir)}
+              onCreateNewFolder={handleCreateNewFolder}
               onRenameNode={handleRenameNode}
               onDeleteNode={handleDeleteNode}
             />
@@ -959,8 +1124,12 @@ export const App: React.FC = () => {
         <AISidebar
           currentFolder={currentFolder}
           fileTree={fileTree}
-          activeFileName={activeTab?.isOverview ? undefined : activeTab?.name}
-          activeFileContent={activeTab?.isOverview ? undefined : activeTab?.content}
+          activeFileName={
+            activeTab?.isOverview || activeTab?.imageUrl || activeTab?.isBinary ? undefined : activeTab?.name
+          }
+          activeFileContent={
+            activeTab?.isOverview || activeTab?.imageUrl || activeTab?.isBinary ? undefined : activeTab?.content
+          }
           availableFiles={availableFiles}
           githubToken={githubToken}
           isFullChatMode={appViewMode === 'chat'}
@@ -1026,6 +1195,19 @@ export const App: React.FC = () => {
           onCancel={() => setIsSaveAsOpen(false)}
         />
       )}
+
+      {/* Beyond Admin Sign-In & Key Sync Modal */}
+      <AdminAuthModal
+        isOpen={isAdminAuthOpen}
+        adminUser={adminUser}
+        isBusy={isAdminAuthBusy}
+        error={adminAuthError}
+        statusMessage={adminSyncMessage}
+        onSignIn={handleAdminSignIn}
+        onSyncKeys={handleAdminSyncKeys}
+        onSignOut={handleAdminSignOut}
+        onClose={() => setIsAdminAuthOpen(false)}
+      />
     </div>
   );
 };
