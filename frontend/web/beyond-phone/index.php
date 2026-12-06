@@ -123,7 +123,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       <div class="card-header">
         <div>
           <span class="eyebrow">LIVE BEYOND PHONE</span>
-          <h2><?= $signedIn ? 'Free Calling Dialer' : 'Make a Free Test Call' ?></h2>
+          <h2><?= $signedIn ? 'Free Calling Dialer' : 'Always Free Phone' ?></h2>
         </div>
         <span id="callStateBadge" class="status-badge status-ready">READY</span>
       </div>
