@@ -45,11 +45,11 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b132b">
-  <meta name="description" content="Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell Phones, and Repair &amp; Unlock.">
+  <meta name="description" content="Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, and Repair &amp; Unlock.">
   <link rel="icon" type="image/svg+xml" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
   <link rel="apple-touch-icon" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
   <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261205-1">
-  <title>Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell, Repair &amp; Unlock</title>
+  <title>Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, Repair &amp; Unlock</title>
   <link rel="stylesheet" href="assets/beyond-phone-20261206.css">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
@@ -70,10 +70,10 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <a href="#dialer-panel" class="phone-mode-link" aria-current="page">📞 Dialer</a>
         <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" class="phone-mode-link" data-sms-mode-link title="Open the Messages app">💬 Messages</a>
       </div>
-      <a href="#plans-esim-panel">Plans &amp; eSIM</a>
+      <a href="#plans-esim-panel">Data Plans</a>
       <?php if ($signedIn): ?><a href="#call-history-panel">Call history</a><?php endif; ?>
-      <a href="#numbers-panel">Numbers</a>
-      <a href="#buy-sell-panel">Buy/Sell</a>
+      <a href="#numbers-panel">eSIMs</a>
+      <a href="#buy-sell-panel">Trade In</a>
       <a href="#repair-unlock-panel">Repair &amp; Unlock</a>
       <?php if ($isAdmin): ?>
         <a href="<?= htmlspecialchars($adminTelecomUrl, ENT_QUOTES, 'UTF-8') ?>" class="admin-nav-link" title="Beyond Admin Switchboard &amp; Call History">⚙ Admin</a>
@@ -203,7 +203,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <div class="card-header">
           <div>
             <span class="eyebrow">5G / LTE WIRELESS DATA · INSTANT DIGITAL SIM</span>
-            <h2>Plans &amp; eSIM</h2>
+            <h2>Data Plans</h2>
           </div>
           <?php if ($signedIn): ?>
             <button type="button" id="btnToggleEsimForm" class="btn btn-accent btn-sm">+ Activate eSIM Profile</button>
@@ -266,7 +266,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <div class="card-header">
           <div>
             <span class="eyebrow">GET A NUMBER</span>
-            <h2>My Lines</h2>
+            <h2>eSIMs</h2>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn btn-outline btn-sm" disabled>⇄ Port-In (Coming Soon)</button>
@@ -327,7 +327,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <div class="card-header">
           <div>
             <span class="eyebrow">BEYOND MOBILE MARKETPLACE</span>
-            <h2>Buy / Sell Phone &amp; Trade-In</h2>
+            <h2>Trade In</h2>
           </div>
           <a href="/market/" class="btn btn-outline btn-sm">Browse Beyond Market ↗</a>
         </div>
