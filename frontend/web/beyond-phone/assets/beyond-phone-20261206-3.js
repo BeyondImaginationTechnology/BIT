@@ -559,9 +559,12 @@
         .filter((p) => p.plan_code !== 'mx_ca_us_unlimited_1d')
         .map((p, idx) => {
         const periodLabel = Number(p.validity_days) === 1 ? '/day' : (Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo');
-        const currentPrice = Number(p.retail_usd || 0);
-        const regularPrice = Number(p.regular_usd || (currentPrice + 5));
-        const currency = escapeHtml(p.currency || 'USD');
+        const baseCurrency = String(p.currency || 'USD').toUpperCase();
+        const targetCurrency = (state.guestPrefs && state.guestPrefs.currency) ? String(state.guestPrefs.currency).toUpperCase() : baseCurrency;
+        const fx = (baseCurrency === 'USD' && targetCurrency === 'CAD') ? 1.4266 : ((baseCurrency === 'CAD' && targetCurrency === 'USD') ? (1 / 1.4266) : 1);
+        const currentPrice = Math.ceil(Number(p.retail_usd || 0) * fx);
+        const regularPrice = Math.ceil(Number(p.regular_usd || (Number(p.retail_usd || 0) + 5)) * fx);
+        const currency = escapeHtml(targetCurrency);
         const feats = planFeaturesMap[p.plan_code] || [p.talk_text || 'High-speed 5G/LTE data'];
         const featsHtml = feats.map((f) => `<li>${escapeHtml(f)}</li>`).join('');
         const orderable = p.orderable !== false;
@@ -1526,7 +1529,114 @@
     }, delayMs);
   }
 
+  function getCookieVal(name) {
+    const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.$?*|{}()[\]\\/+^]/g, '\\$&') + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function setCookieVal(name, value, days = 365) {
+    const maxAge = days * 86400;
+    document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+  }
+
+  function loadGuestPrefs() {
+    let region = getCookieVal('beyond_phone_region');
+    let currency = getCookieVal('beyond_phone_currency');
+    let consented = getCookieVal('beyond_phone_consent') === '1';
+    try {
+      if (!region) region = localStorage.getItem('beyond_phone_region') || '';
+      if (!currency) currency = localStorage.getItem('beyond_phone_currency') || '';
+      if (!consented) consented = localStorage.getItem('beyond_phone_consent') === '1';
+    } catch (_) {}
+    if (region !== 'US' && region !== 'CA') region = 'CA';
+    if (currency !== 'USD' && currency !== 'CAD') currency = region === 'US' ? 'USD' : 'CAD';
+    return { region, currency, consented };
+  }
+
+  function saveGuestPrefs(region, currency) {
+    const r = region === 'US' ? 'US' : 'CA';
+    const c = currency === 'USD' ? 'USD' : 'CAD';
+    setCookieVal('beyond_phone_region', r);
+    setCookieVal('beyond_phone_currency', c);
+    setCookieVal('beyond_phone_consent', '1');
+    try {
+      localStorage.setItem('beyond_phone_region', r);
+      localStorage.setItem('beyond_phone_currency', c);
+      localStorage.setItem('beyond_phone_consent', '1');
+    } catch (_) {}
+    state.guestPrefs = { region: r, currency: c, consented: true };
+  }
+
+  function applyGuestPrefsToUi() {
+    const prefs = state.guestPrefs || loadGuestPrefs();
+    state.guestPrefs = prefs;
+    const lbl = document.getElementById('regionPrefsLabel');
+    if (lbl) lbl.textContent = `${prefs.region} · ${prefs.currency}`;
+    const wizCountry = document.getElementById('wizCountry');
+    const provCountry = document.getElementById('provisionCountry');
+    if (wizCountry && !wizCountry.dataset.userTouched) wizCountry.value = prefs.region;
+    if (provCountry && !provCountry.dataset.userTouched) provCountry.value = prefs.region;
+    const outboundSelect = document.getElementById('outboundLineSelect');
+    if (outboundSelect && state.numbers && state.numbers.length > 0 && !outboundSelect.dataset.userTouched) {
+      const targetNum = prefs.region === 'US' ? '+17868504670' : '+12364820613';
+      const hasMatch = state.numbers.some((n) => n.e164_number === targetNum);
+      if (hasMatch) outboundSelect.value = targetNum;
+    }
+    if (state.esimCatalogue && state.esimCatalogue.length > 0) {
+      renderEsims();
+    }
+  }
+
+  function initGuestOnboardingModal() {
+    state.guestPrefs = loadGuestPrefs();
+    applyGuestPrefsToUi();
+
+    const modal = document.getElementById('guestOnboardingModal');
+    const regionSel = document.getElementById('guestRegionSelect');
+    const currSel = document.getElementById('guestCurrencySelect');
+    const termsChk = document.getElementById('guestTermsCheckbox');
+    const errEl = document.getElementById('guestConsentError');
+    const saveBtn = document.getElementById('btnGuestSavePrefs');
+    const openBtn = document.getElementById('btnRegionPrefs');
+
+    const openModal = () => {
+      if (!modal) return;
+      const p = state.guestPrefs || loadGuestPrefs();
+      if (regionSel) regionSel.value = p.region;
+      if (currSel) currSel.value = p.currency;
+      if (termsChk) termsChk.checked = Boolean(p.consented);
+      if (errEl) errEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+    };
+
+    regionSel?.addEventListener('change', () => {
+      if (currSel) currSel.value = regionSel.value === 'US' ? 'USD' : 'CAD';
+    });
+
+    openBtn?.addEventListener('click', openModal);
+
+    saveBtn?.addEventListener('click', () => {
+      if (termsChk && !termsChk.checked) {
+        if (errEl) errEl.classList.remove('hidden');
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      const r = regionSel ? regionSel.value : 'CA';
+      const c = currSel ? currSel.value : 'CAD';
+      saveGuestPrefs(r, c);
+      applyGuestPrefsToUi();
+      if (modal) modal.classList.add('hidden');
+      showToast(`Preferences saved (${r} · ${c}).`);
+    });
+
+    const isSignedIn = document.body?.dataset?.signedIn === '1';
+    if (!isSignedIn && !state.guestPrefs.consented) {
+      openModal();
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    initGuestOnboardingModal();
     bindEvents();
     refreshState().finally(() => scheduleNextPoll());
   });

@@ -1423,6 +1423,30 @@ body {
   vertical-align: middle;
 }
 
+.guest-consent-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.25);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.guest-consent-box input[type="checkbox"] {
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+
+.guest-consent-box a {
+  color: #38bdf8;
+  text-decoration: underline;
+}
+
 /* Pop-up Provisioning & Porting Wizard */
 .wizard-backdrop {
   position: fixed;

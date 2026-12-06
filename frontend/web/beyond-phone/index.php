@@ -50,11 +50,12 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <link rel="apple-touch-icon" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
   <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261206-1">
   <title>Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261206-3">
+  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261206-4">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>"
   data-prefill-to="<?= $dialPrefill ?>" data-prefill-line="<?= $linePrefill ?>"
+  data-signed-in="<?= $signedIn ? '1' : '0' ?>"
   data-messages-api-url="<?= htmlspecialchars($messagesApiUrl, ENT_QUOTES, 'UTF-8') ?>">
   <header class="topbar wrap">
     <a class="brand" href="<?= htmlspecialchars($phoneHomeUrl, ENT_QUOTES, 'UTF-8') ?>" aria-label="Beyond Phone Home">
@@ -81,6 +82,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </nav>
 
     <div class="user-controls">
+      <button type="button" id="btnRegionPrefs" class="btn btn-outline btn-sm" title="Region &amp; Currency Preferences">🌎 <span id="regionPrefsLabel">CA · CAD</span></button>
       <?php if ($signedIn): ?>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
         <a class="btn btn-outline btn-sm" href="<?= htmlspecialchars($logoutUrl, ENT_QUOTES, 'UTF-8') ?>">Sign out</a>
@@ -579,10 +581,51 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </div>
   </div>
 
+  <!-- Guest Region, Currency & Terms/Privacy Consent Modal -->
+  <div id="guestOnboardingModal" class="wizard-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guestModalTitle">
+    <div class="wizard-dialog">
+      <div class="wizard-header">
+        <div>
+          <span class="eyebrow">WELCOME TO BEYOND PHONE</span>
+          <h3 id="guestModalTitle">Choose Region &amp; Currency</h3>
+        </div>
+      </div>
+      <div class="wizard-body">
+        <p class="section-lead" style="margin-bottom:12px">Select your preferred region and currency. We save your preferences in cookies so you won't be asked again.</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="guestRegionSelect">Region</label>
+            <select id="guestRegionSelect" class="input-select">
+              <option value="CA">Canada (CA)</option>
+              <option value="US">United States (US)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="guestCurrencySelect">Currency</label>
+            <select id="guestCurrencySelect" class="input-select">
+              <option value="CAD">CAD ($)</option>
+              <option value="USD">USD ($)</option>
+            </select>
+          </div>
+        </div>
+        <label class="guest-consent-box">
+          <input type="checkbox" id="guestTermsCheckbox">
+          <span>I agree to the <a href="/beyond-id/auth/terms.php" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="/beyond-id/auth/privacy.php" target="_blank" rel="noopener">Privacy Policy</a>, and consent to saving my region/currency preferences in cookies.</span>
+        </label>
+        <div id="guestConsentError" class="hidden" style="color:#f87171;font-size:0.82rem;margin-top:8px">Please accept the Terms &amp; Conditions and Privacy Policy to continue.</div>
+      </div>
+      <div class="wizard-footer">
+        <div style="margin-left:auto">
+          <button type="button" id="btnGuestSavePrefs" class="btn btn-accent">Save Preferences &amp; Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-          <script src="assets/beyond-phone-20261206-3.js?v=20261206-4"></script>
+          <script src="assets/beyond-phone-20261206-3.js?v=20261206-5"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>
