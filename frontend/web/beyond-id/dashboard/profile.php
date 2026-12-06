@@ -197,5 +197,5 @@ $jaguarPrompt = 'Help me complete my Beyond ID profile. Ask me one short questio
         <a class="app-back" href="/academy/dashboard.php#badges">View badges</a>
     </section>
 </main>
-<script src="/assets/js/visitor-analytics.js" defer></script></body>
+<?php require __DIR__ . '/../includes/dashboard-footer.php'; ?><script src="/assets/js/visitor-analytics.js" defer></script></body>
 </html>

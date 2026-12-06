@@ -95,5 +95,5 @@ function notification_time(string $value): string {
         <?php endforeach; ?>
     </section>
 </main>
-<script src="/assets/js/visitor-analytics.js" defer></script></body>
+<?php require __DIR__ . '/../includes/dashboard-footer.php'; ?><script src="/assets/js/visitor-analytics.js" defer></script></body>
 </html>

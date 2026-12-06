@@ -362,7 +362,9 @@ function beyond_shell_markup(string $appName, array $wallet): string {
 
     $signedIn = !empty($_SESSION['user_id']);
     $app = e($appName);
-    $home = e(beyond_url());
+    $home = e($shellHost === 'id.beyondimagination.co.technology'
+        ? 'https://beyondimagination.co.technology/'
+        : beyond_url());
     $homeIcon = '<span class="bos-logo-mark" aria-hidden="true"><img src="' . e(beyond_url('assets/images/bos-logo-mark.svg?v=20261028-anim')) . '" alt=""></span>';
     $currentIconPath = beyond_app_icon($appName);
     $currentIcon = $currentIconPath ? '<img class="bos-current-icon" src="' . e($currentIconPath) . '" alt="">' : '';
