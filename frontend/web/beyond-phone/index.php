@@ -236,11 +236,10 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
           <small>One dedicated phone # across all your devices — instant eSIM data activation across Canada, US, and 130+ countries.</small>
           <small>Unlimited talk is designed around typical use averaging about 1,000 minutes per user each month; plan limits and standard rates apply.</small>
         </div>
-        <figure style="margin:0 0 20px">
+        <div id="dataPlansGrid" class="device-grid"></div>
+        <figure style="margin:20px 0">
           <img src="assets/beyond-phone-plan-pricing-20261206.svg" width="1600" height="1100" alt="Beyond Phone plan price estimates: 3GB $15, 10GB $35, 20GB $50, 50GB $75, and Canada US Pro unlimited data $80 promotional price, with estimated 3, 6, and 12 month prepaid rates." style="display:block;width:100%;height:auto;border:1px solid #2b3d53;border-radius:16px">
         </figure>
-
-        <div id="dataPlansGrid" class="device-grid"></div>
 
         <div class="sub-header">
           <h3>Your eSIM Profiles</h3>
