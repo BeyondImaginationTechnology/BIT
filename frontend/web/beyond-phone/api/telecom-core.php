@@ -1517,6 +1517,29 @@ function telecom_trial_esim_config(?PDO $pdo = null, int $userId = 0): array
     ];
 }
 
+/**
+ * Push a Beyond-1 / Beyond ID in-app alert into user_notifications
+ * when the user has in_app_notifications and the specific channel preference enabled.
+ */
+function telecom_notify_user_alert(PDO $pdo, int $userId, string $prefKey, string $type, string $title, string $body, string $actionUrl = '/beyond-phone/'): void
+{
+    if ($userId <= 0 || !in_array($prefKey, ['call_notifications', 'sms_notifications'], true)) {
+        return;
+    }
+    try {
+        $prefStmt = $pdo->prepare("SELECT in_app_notifications, {$prefKey} FROM user_preferences WHERE user_id = ? LIMIT 1");
+        $prefStmt->execute([$userId]);
+        $prefs = $prefStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$prefs || (int)($prefs['in_app_notifications'] ?? 0) !== 1 || (int)($prefs[$prefKey] ?? 0) !== 1) {
+            return;
+        }
+        $ins = $pdo->prepare('INSERT INTO user_notifications (user_id, type, title, body, action_url, created_at) VALUES (?, ?, ?, ?, ?, ?)');
+        $ins->execute([$userId, $type, $title, $body, $actionUrl, gmdate('Y-m-d H:i:s')]);
+    } catch (Throwable $e) {
+        // Non-fatal if user_notifications/user_preferences is unavailable
+    }
+}
+
 function telecom_trial_esim_claim(PDO $pdo, int $userId): array
 {
     telecom_trial_esim_sync_pool($pdo);

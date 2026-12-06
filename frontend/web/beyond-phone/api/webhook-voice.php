@@ -81,6 +81,15 @@ function voice_route_to_line(PDO $pdo, string $callControlId, string $from, arra
     }
 
     $greeting = trim((string)($line['ivr_greeting'] ?? '')) ?: 'Connecting you now.';
+    telecom_notify_user_alert(
+        $pdo,
+        $calleeUserId,
+        'call_notifications',
+        'phone',
+        'Incoming Beyond Phone Call',
+        'From ' . telecom_format_display($from) . ' → EXT ' . $ext,
+        '/beyond-phone/'
+    );
     voice_speak($callControlId, $greeting . ' Connecting you to extension ' . implode(' ', str_split($ext)) . '.', 'transfer_webrtc:' . $ext . ':' . $from);
 }
 
