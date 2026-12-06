@@ -109,7 +109,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       </div>
     </div>
     <div class="incoming-actions">
-      <button type="button" id="btnAnswerIncoming" class="btn btn-success">Answer (WebRTC)</button>
+      <button type="button" id="btnAnswerIncoming" class="btn btn-success">Answer Call</button>
       <button type="button" id="btnDeclineIncoming" class="btn btn-danger">Decline</button>
     </div>
   </div>
@@ -120,8 +120,8 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
 <div class="device-modes" role="group" aria-label="Phone mode"><button type="button" data-device-mode="dialer" aria-pressed="true">Dialer</button><button type="button" data-device-mode="sms" aria-pressed="false">Text / SMS</button></div><div id="device-dialer">
       <div class="card-header">
         <div>
-          <span class="eyebrow">LIVE WEBRTC · BEYOND PHONE</span>
-          <h2><?= $signedIn ? 'Free Calling Dialer' : 'Try us for free' ?></h2>
+          <span class="eyebrow">LIVE BEYOND PHONE</span>
+          <h2><?= $signedIn ? 'Free Calling Dialer' : 'Make a Free Test Call' ?></h2>
         </div>
         <span id="callStateBadge" class="status-badge status-ready">READY</span>
       </div>
@@ -135,17 +135,17 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <input type="text" id="dialInput" class="dial-input" placeholder="+1 (236) 482-0613" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
-      <div class="dial-hint" id="dialHint"><?= $signedIn ? 'Call US and Canada numbers with your included free minutes. Plan limits apply.' : 'Call US and Canada numbers. Guest calls end after one minute of connected time.' ?> <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" data-sms-mode-link style="color:#38bdf8">Open SMS messages</a>.</div>
+      <div class="dial-hint" id="dialHint"><?= $signedIn ? 'Call US and Canada numbers with your included free minutes. Plan limits apply.' : 'Call any US or Canada number free for 1 minute—no sign-up needed. Sign in for your own number &amp; full calling.' ?> <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" data-sms-mode-link style="color:#38bdf8">Open SMS messages</a>.</div>
       <p class="dial-hint">Planned US East gateway: +1 (786) 850-4670 (North Dade, Florida).</p>
 
       <!-- Active Call HUD -->
       <div id="activeCallHud" class="active-call-hud hidden">
         <div class="hud-top">
-          <span id="hudRoutingBadge" class="route-tag">LIVE WEBRTC</span>
+          <span id="hudRoutingBadge" class="route-tag">LIVE BEYOND PHONE</span>
           <span id="hudTimer" class="hud-timer">00:00</span>
         </div>
         <div id="hudRemoteNumber" class="hud-remote">+1 (833) 777-0504</div>
-        <div id="hudNotes" class="hud-notes">HD WebRTC Voice Stream Active</div>
+        <div id="hudNotes" class="hud-notes">HD Beyond Phone Voice Active</div>
         <div class="audio-visualizer" id="audioVisualizer" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
@@ -582,7 +582,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-          <script src="assets/beyond-phone-20261206-3.js?v=guest-call-limit"></script>
+          <script src="assets/beyond-phone-20261206-3.js?v=live-beyond-phone"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>

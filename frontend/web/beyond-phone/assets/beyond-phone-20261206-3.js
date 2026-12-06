@@ -878,7 +878,7 @@
 
       document.getElementById('hudRoutingBadge').textContent = (state.currentCall.routing_mode || 'WEBRTC').toUpperCase();
       document.getElementById('hudRemoteNumber').textContent = state.currentCall.to_formatted || state.currentCall.from_formatted;
-      document.getElementById('hudNotes').textContent = state.currentCall.notes || 'Connecting through Beyond Voice WebRTC';
+      document.getElementById('hudNotes').textContent = state.currentCall.notes || 'Connecting through Beyond Phone';
     } else {
       hud.classList.add('hidden');
       btnPlace.classList.remove('hidden');
@@ -1014,7 +1014,7 @@
         remoteElement: document.getElementById('remoteAudio'),
       });
       updateCallUi();
-      showToast(`Calling ${res.call.to_formatted} through Beyond Voice WebRTC.`);
+      showToast(`Calling ${res.call.to_formatted} through Beyond Phone.`);
       await refreshState();
     } catch (err) {
       state.isFinishingCall = true;
@@ -1153,7 +1153,7 @@
       const banner = document.getElementById('incomingCallBanner');
       const sid = banner?.dataset.callSid;
       if (!sid) return;
-      showToast('This incoming route is not connected to a Telnyx WebRTC client yet.');
+      showToast('This incoming route is not connected to Beyond Phone yet.');
     });
 
     document.getElementById('btnDeclineIncoming')?.addEventListener('click', () => hangupCurrentCall());
