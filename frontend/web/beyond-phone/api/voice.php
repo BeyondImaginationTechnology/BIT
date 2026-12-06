@@ -149,6 +149,7 @@ try {
             'area_codes' => telecom_area_codes(),
             'numbers' => $numbers,
             'esim_catalogue' => telecom_megaesim_catalogue(),
+            'trial_esim' => telecom_trial_esim_config(),
             'esims' => $esims,
             'usage' => telecom_usage_summary($pdo, $userId, $esims),
             'active_calls' => $activeCalls,

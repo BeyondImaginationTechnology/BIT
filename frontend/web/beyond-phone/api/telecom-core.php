@@ -1422,3 +1422,21 @@ function telecom_enforce_pstn_quota(PDO $pdo, int $userId, string $kind): void
         ]);
     }
 }
+
+/**
+ * Rotating Free Trial eSIM QR configuration (editable in ../var/config/live.php).
+ */
+function telecom_trial_esim_config(): array
+{
+    $lpa = trim((string)telecom_config('trial_esim_lpa', ''));
+    $parts = $lpa !== '' ? telecom_parse_lpa_fields($lpa) : ['smdp_address' => '', 'activation_code' => ''];
+    return [
+        'enabled' => true,
+        'title' => trim((string)telecom_config('trial_esim_title', 'Free Trial eSIM (Scan QR)')) ?: 'Free Trial eSIM (Scan QR)',
+        'subtitle' => trim((string)telecom_config('trial_esim_subtitle', 'Canada Free Data Trial · Rotating Offer')) ?: 'Canada Free Data Trial · Rotating Offer',
+        'lpa_code' => $lpa,
+        'smdp_address' => $parts['smdp_address'],
+        'activation_code' => $parts['activation_code'],
+        'source_url' => 'https://esimdb.com/canada',
+    ];
+}

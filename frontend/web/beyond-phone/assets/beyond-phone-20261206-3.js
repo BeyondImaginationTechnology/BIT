@@ -514,7 +514,37 @@
 
     const dataPlansGrid = document.getElementById('dataPlansGrid');
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
-      dataPlansGrid.innerHTML = state.esimCatalogue
+      const trial = state.trialEsim || {};
+      const trialLpa = String(trial.lpa_code || '').trim();
+      const trialTitle = trial.title || 'Free Trial eSIM (Scan QR)';
+      const trialSub = trial.subtitle || 'Canada Free Data Trial · Rotating Offer';
+      const qrImgHtml = trialLpa
+        ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(trialLpa)}" width="128" height="128" alt="Scan Free Trial eSIM QR Code" loading="lazy">`
+        : buildDeterministicQrSvg('https://esimdb.com/canada');
+      const trialCardHtml = `
+        <article class="device-card plan-tier-card trial-esim-card">
+          <span class="lto-corner-banner trial-banner">FREE TRIAL eSIM</span>
+          <div class="device-head">
+            <strong>${escapeHtml(trialTitle)}</strong>
+          </div>
+          <p class="device-meta">${escapeHtml(trialSub)}</p>
+          <div class="trial-qr-wrap">
+            <div class="trial-qr-box" title="Scan in Settings → Cellular → Add eSIM">${qrImgHtml}</div>
+            <div class="trial-qr-copy">
+              <span><strong>Scan with phone camera</strong> or in <em>Settings → Cellular → Add eSIM</em> for free trial data.</span>
+              ${trialLpa ? `<code class="trial-lpa-code">${escapeHtml(trialLpa)}</code>` : `<small>Add <code>trial_esim_lpa</code> in <code>live.php</code> to rotate offers from <a href="https://esimdb.com/canada" target="_blank" rel="noopener">esimdb.com/canada</a>.</small>`}
+            </div>
+          </div>
+          <div class="device-foot">
+            <div class="price-stack">
+              <strong class="device-price">$0 FREE</strong>
+            </div>
+            <a href="https://esimdb.com/canada" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Free Offers ↗</a>
+          </div>
+        </article>
+      `;
+
+      const planCardsHtml = state.esimCatalogue
         .filter((p) => p.plan_code !== 'mx_ca_us_unlimited_1d')
         .map((p, idx) => {
         const periodLabel = Number(p.validity_days) === 1 ? '/day' : (Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo');
@@ -542,6 +572,8 @@
         </article>
       `;
       }).join('');
+
+      dataPlansGrid.innerHTML = trialCardHtml + planCardsHtml;
     }
 
     if (!esimsList) return;
@@ -549,30 +581,6 @@
       esimsList.innerHTML = '<div class="empty-state">No eSIM profiles provisioned yet.</div>';
       return;
     }
-
-    const promoCardHtml = `
-      <article class="number-card promo-spotlight-card">
-        <div>
-          <div class="number-top">
-            <span class="number-e164">Beyond Wireless Spotlight</span>
-            <span class="ext-pill promo-pill">INSTANT eSIM</span>
-          </div>
-          <p class="promo-sub"><strong>One Phone #, All Your Devices.</strong> Ring &amp; text simultaneously on iPhone, Android, tablet &amp; desktop — no contracts.</p>
-          <ul class="promo-highlights">
-            <li><strong>$5 USD/mo</strong> · Dedicated # + CA/US Talk &amp; Text</li>
-            <li><strong>+$5 USD/day Add-On</strong> · Add Unlimited Daily Data to any plan (Limited Time Offer)</li>
-            <li><strong>$25 USD/mo</strong> · North America Talk &amp; Text + 3GB Data</li>
-            <li><strong>$80 USD/mo</strong> · Canada US Pro Unlimited Data + Talk &amp; Text</li>
-            <li><strong>$0.00 App-to-App</strong> · Calls, DMs &amp; WhatsApp</li>
-            <li><strong>$0.02 CAD/min &amp; SMS</strong> · Standard CA/US Rate</li>
-          </ul>
-          <div class="promo-cta-row">
-            <button type="button" class="btn btn-accent btn-sm" data-select-plan="mx_ca_us_unlimited_1d">Get $5/day Unlimited</button>
-            <button type="button" class="btn btn-primary btn-sm" data-select-plan="mx_ca_3gb_unlimited_30d">Get $25/mo Plan</button>
-          </div>
-        </div>
-      </article>
-    `;
 
     esimsList.innerHTML = state.esims.map((e) => {
       const qrSvg = buildDeterministicQrSvg(e.lpa_code || e.iccid);
@@ -615,7 +623,7 @@
         </div>
       </article>
     `;
-    }).join('') + promoCardHtml;
+    }).join('');
   }
 
   function buildDeterministicQrSvg(seedStr) {
@@ -953,6 +961,7 @@
       state.areaCodes = data.area_codes || [];
       state.numbers = data.numbers || [];
       state.esimCatalogue = data.esim_catalogue || [];
+      state.trialEsim = data.trial_esim || null;
       state.esims = data.esims || [];
       state.usage = data.usage || null;
       state.activeCalls = data.active_calls || [];

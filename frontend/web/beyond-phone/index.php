@@ -50,7 +50,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <link rel="apple-touch-icon" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
   <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261205-1">
   <title>Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/beyond-phone-20261206.css">
+  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=trial-esim-1">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>"
@@ -582,7 +582,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-          <script src="assets/beyond-phone-20261206-3.js?v=live-beyond-phone"></script>
+          <script src="assets/beyond-phone-20261206-3.js?v=trial-esim-1"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>
