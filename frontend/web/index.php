@@ -492,6 +492,7 @@ $renderHeroWhatsNew = static function (array $items, string $variantClass): stri
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
       <button type="button" data-eco-pick="CA:CAD" style="padding:10px 12px;border-radius:10px;border:2px solid #38bdf8;background:rgba(56,189,248,.14);color:#fff;font-weight:700;cursor:pointer">🇨🇦 Canada (CAD)</button>
       <button type="button" data-eco-pick="US:USD" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(255,255,255,.04);color:#e2e8f0;font-weight:700;cursor:pointer">🇺🇸 United States (USD)</button>
+      <button type="button" data-eco-pick="GLOBAL:USD" style="grid-column:1 / -1;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(255,255,255,.04);color:#e2e8f0;font-weight:700;cursor:pointer">🌍 Global — 113+ Countries (USD)</button>
     </div>
     <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.25);background:rgba(255,255,255,.03);font-size:12.5px;line-height:1.45;cursor:pointer">
       <input type="checkbox" id="bitEcoTermsChk" style="margin-top:3px">
