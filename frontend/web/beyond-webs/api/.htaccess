@@ -1,0 +1,6 @@
+<Files "vpn-proxy.php">
+  <IfModule mod_headers.c>
+    Header always set Content-Security-Policy "default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; frame-ancestors 'self';"
+    Header always set X-Frame-Options "SAMEORIGIN"
+  </IfModule>
+</Files>
