@@ -82,7 +82,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </nav>
 
     <div class="user-controls">
-      <button type="button" id="btnRegionPrefs" class="btn btn-outline btn-sm" title="Region &amp; Currency Preferences">🌎 <span id="regionPrefsLabel">CA · CAD</span></button>
+      <button type="button" id="btnRegionPrefs" class="btn btn-outline btn-sm" title="Region &amp; Currency Preferences"><span id="regionPrefsLabel">🇨🇦 CAD</span></button>
       <?php if ($signedIn): ?>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
         <a class="btn btn-outline btn-sm" href="<?= htmlspecialchars($logoutUrl, ENT_QUOTES, 'UTF-8') ?>">Sign out</a>
@@ -596,15 +596,8 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
           <div class="form-group">
             <label for="guestRegionSelect">Region</label>
             <select id="guestRegionSelect" class="input-select">
-              <option value="CA">Canada (CA)</option>
-              <option value="US">United States (US)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="guestCurrencySelect">Currency</label>
-            <select id="guestCurrencySelect" class="input-select">
-              <option value="CAD">CAD ($)</option>
-              <option value="USD">USD ($)</option>
+              <option value="CA">🇨🇦 Canada (CAD)</option>
+              <option value="US">🇺🇸 United States (USD)</option>
             </select>
           </div>
         </div>
@@ -625,7 +618,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-          <script src="assets/beyond-phone-20261206-3.js?v=20261206-5"></script>
+          <script src="assets/beyond-phone-20261206-3.js?v=20261206-6"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>

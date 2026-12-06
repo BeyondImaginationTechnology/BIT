@@ -1536,7 +1536,9 @@
 
   function setCookieVal(name, value, days = 365) {
     const maxAge = days * 86400;
-    document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+    const host = (window.location && window.location.hostname) ? window.location.hostname : '';
+    const dom = host.endsWith('beyondimagination.co.technology') ? '; domain=.beyondimagination.co.technology' : '';
+    document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/${dom}; SameSite=Lax`;
   }
 
   function loadGuestPrefs() {
@@ -1571,7 +1573,7 @@
     const prefs = state.guestPrefs || loadGuestPrefs();
     state.guestPrefs = prefs;
     const lbl = document.getElementById('regionPrefsLabel');
-    if (lbl) lbl.textContent = `${prefs.region} · ${prefs.currency}`;
+    if (lbl) lbl.textContent = prefs.currency === 'USD' ? '🇺🇸 USD' : '🇨🇦 CAD';
     const wizCountry = document.getElementById('wizCountry');
     const provCountry = document.getElementById('provisionCountry');
     if (wizCountry && !wizCountry.dataset.userTouched) wizCountry.value = prefs.region;
@@ -1593,7 +1595,6 @@
 
     const modal = document.getElementById('guestOnboardingModal');
     const regionSel = document.getElementById('guestRegionSelect');
-    const currSel = document.getElementById('guestCurrencySelect');
     const termsChk = document.getElementById('guestTermsCheckbox');
     const errEl = document.getElementById('guestConsentError');
     const saveBtn = document.getElementById('btnGuestSavePrefs');
@@ -1603,15 +1604,10 @@
       if (!modal) return;
       const p = state.guestPrefs || loadGuestPrefs();
       if (regionSel) regionSel.value = p.region;
-      if (currSel) currSel.value = p.currency;
       if (termsChk) termsChk.checked = Boolean(p.consented);
       if (errEl) errEl.classList.add('hidden');
       modal.classList.remove('hidden');
     };
-
-    regionSel?.addEventListener('change', () => {
-      if (currSel) currSel.value = regionSel.value === 'US' ? 'USD' : 'CAD';
-    });
 
     openBtn?.addEventListener('click', openModal);
 
@@ -1622,11 +1618,11 @@
       }
       if (errEl) errEl.classList.add('hidden');
       const r = regionSel ? regionSel.value : 'CA';
-      const c = currSel ? currSel.value : 'CAD';
+      const c = r === 'US' ? 'USD' : 'CAD';
       saveGuestPrefs(r, c);
       applyGuestPrefsToUi();
       if (modal) modal.classList.add('hidden');
-      showToast(`Preferences saved (${r} · ${c}).`);
+      showToast(`Preferences saved (${r === 'US' ? '🇺🇸 USD' : '🇨🇦 CAD'}).`);
     });
 
     const isSignedIn = document.body?.dataset?.signedIn === '1';
