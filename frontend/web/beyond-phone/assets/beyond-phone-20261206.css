@@ -1379,15 +1379,20 @@ body {
 
 .trial-qr-box {
   flex: 0 0 auto;
-  width: 112px;
-  height: 112px;
-  padding: 6px;
+  width: 88px;
+  height: 88px;
+  padding: 5px;
   border-radius: 10px;
   background: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+#btnToggleEsimForm {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .trial-qr-box img,

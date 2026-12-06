@@ -50,7 +50,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <link rel="apple-touch-icon" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
   <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261206-1">
   <title>Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261206-4">
+  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261206-9">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>"
@@ -233,8 +233,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
 
         <div class="sub-header">
           <h3>5G / LTE Data + Talk &amp; Text Plans</h3>
-          <small>One dedicated phone # across all your devices — instant eSIM data activation across Canada, US, and 130+ countries.</small>
-          <small>Unlimited talk is designed around typical use averaging about 1,000 minutes per user each month; plan limits and standard rates apply.</small>
+          <small>1 Phone #, All Your Devices · Instant eSIM activation across Canada, US &amp; 130+ countries.</small>
         </div>
         <div id="dataPlansGrid" class="device-grid"></div>
         <figure style="margin:20px 0">
@@ -617,7 +616,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-          <script src="assets/beyond-phone-20261206-3.js?v=20261206-8"></script>
+          <script src="assets/beyond-phone-20261206-3.js?v=20261206-9"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>
