@@ -59,7 +59,11 @@ if ($profile['is_bot']) {
 }
 
 $eventType = (string)($data['event_type'] ?? 'page_view');
-if (!in_array($eventType, ['page_view', 'heartbeat'], true)) $eventType = 'page_view';
+if (!in_array($eventType, ['page_view', 'heartbeat', 'playback_view'], true)) $eventType = 'page_view';
+if ($eventType === 'playback_view' && !str_starts_with($path, '/beyond-tv/')) {
+    http_response_code(204);
+    exit;
+}
 $visitorId = beyond_analytics_cookie('beyond_visitor_id', 400 * 86400);
 $sessionId = beyond_analytics_cookie('beyond_visit_session', 30 * 60);
 $visitorHash = beyond_analytics_hash('visitor|' . $visitorId);
@@ -81,18 +85,18 @@ $nowUtc = gmdate('Y-m-d H:i:s');
 try {
     if ($eventType === 'heartbeat') {
         $existing = $pdo->prepare(
-            'SELECT id FROM visitor_traffic WHERE session_hash=? AND path=? ORDER BY occurred_at DESC LIMIT 1'
+            'SELECT id FROM visitor_traffic WHERE event_type=? AND session_hash=? AND path=? ORDER BY occurred_at DESC LIMIT 1'
         );
-        $existing->execute([$sessionHash, $path]);
-    } else {
+        $existing->execute(['page_view', $sessionHash, $path]);
+    } elseif ($eventType === 'page_view') {
         $existing = $pdo->prepare(
             'SELECT id FROM visitor_traffic
-             WHERE session_hash=? AND path=? AND occurred_at>=?
+             WHERE event_type=? AND session_hash=? AND path=? AND occurred_at>=?
              ORDER BY occurred_at DESC LIMIT 1'
         );
-        $existing->execute([$sessionHash, $path, gmdate('Y-m-d H:i:s', time() - 2)]);
+        $existing->execute(['page_view', $sessionHash, $path, gmdate('Y-m-d H:i:s', time() - 2)]);
     }
-    $existingId = (int)($existing->fetchColumn() ?: 0);
+    $existingId = (int)(($existing ?? null)?->fetchColumn() ?: 0);
 
     if ($existingId > 0) {
         $update = $pdo->prepare(
@@ -116,7 +120,7 @@ try {
              client_timezone,occurred_at,last_seen_at)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
         $stmt->execute([
-            'page_view', $path, $title, beyond_analytics_app_slug($path), $visitorHash, $sessionHash,
+            $eventType === 'playback_view' ? 'playback_view' : 'page_view', $path, $title, beyond_analytics_app_slug($path), $visitorHash, $sessionHash,
             $userId, $referrerHost, $referrerPath, $profile['device'], $profile['browser'], $profile['os'],
             $country, $ipAddress, $viewportWidth ?: null, $language, $clientTimezone, $nowUtc, $nowUtc,
         ]);

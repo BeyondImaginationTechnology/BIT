@@ -106,14 +106,14 @@ function beyond_tv_episode_code(array $episode): string
 <section class="title-layout" id="player">
 <div class="title-player">
 <?php if ($currentYoutubeId !== ''): ?>
-<div class="youtube-player-wrap"><iframe class="youtube-player" src="https://www.youtube-nocookie.com/embed/<?= htmlspecialchars($currentYoutubeId) ?>?playsinline=1&amp;rel=0&amp;modestbranding=1" title="<?= htmlspecialchars($currentEpisodeTitle ?: (string) $title['title']) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div class="youtube-player-wrap"><iframe class="youtube-player" src="https://www.youtube-nocookie.com/embed/<?= htmlspecialchars($currentYoutubeId) ?>?enablejsapi=1&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="<?= htmlspecialchars($currentEpisodeTitle ?: (string) $title['title']) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 <?php elseif ($sourceType === 'youtube_playlist_embed' && $youtubePlaylistId !== ''): ?>
-<div class="youtube-player-wrap library-playlist-player"><iframe class="youtube-player" src="https://www.youtube-nocookie.com/embed/videoseries?list=<?= htmlspecialchars($youtubePlaylistId) ?>&amp;index=<?= $currentPlaylistIndex ?>&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="<?= htmlspecialchars((string) $title['title']) ?> <?= htmlspecialchars(beyond_tv_episode_code($currentEpisode ?? [])) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div class="youtube-player-wrap library-playlist-player"><iframe class="youtube-player" src="https://www.youtube-nocookie.com/embed/videoseries?list=<?= htmlspecialchars($youtubePlaylistId) ?>&amp;index=<?= $currentPlaylistIndex ?>&amp;enablejsapi=1&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="<?= htmlspecialchars((string) $title['title']) ?> <?= htmlspecialchars(beyond_tv_episode_code($currentEpisode ?? [])) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 <?php elseif ($currentVideoUrl !== ''): ?>
 <div class="provider-player title-video"><video class="beyond-video" controls playsinline preload="metadata" src="<?= htmlspecialchars($currentVideoUrl) ?>"></video></div>
 <?php elseif ($sourceType === 'youtube_embed' && $youtubeId !== ''): ?>
 <?php $params = http_build_query(['autoplay' => !empty($title['autoplay']) ? 1 : 0, 'mute' => !empty($title['muted']) ? 1 : 0, 'playsinline' => 1, 'rel' => 0, 'start' => $youtubeStart]); ?>
-<div class="youtube-player-wrap"><iframe class="youtube-player" src="https://www.youtube-nocookie.com/embed/<?= htmlspecialchars($youtubeId) ?>?<?= htmlspecialchars($params) ?>" title="<?= htmlspecialchars((string) $title['title']) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div class="youtube-player-wrap"><iframe class="youtube-player" src="https://www.youtube-nocookie.com/embed/<?= htmlspecialchars($youtubeId) ?>?enablejsapi=1&amp;<?= htmlspecialchars($params) ?>" title="<?= htmlspecialchars((string) $title['title']) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 <?php elseif ($sourceType === 'archive_embed' && $archiveId !== ''): ?>
 <div class="youtube-player-wrap"><iframe class="youtube-player" src="https://archive.org/embed/<?= htmlspecialchars($archiveId) ?>" title="<?= htmlspecialchars((string) $title['title']) ?>" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
 <?php elseif ($sourceType === 'watchlist'): ?>
@@ -209,6 +209,6 @@ function beyond_tv_episode_code(array $episode): string
 })();
 </script>
 <script src="/beyond-tv/assets/js/app.js?v=1.1.1"></script>
-<script src="/assets/js/visitor-analytics.js" defer></script>
+<script src="/assets/js/visitor-analytics.js?v=playback-1" defer></script>
 </body>
 </html>

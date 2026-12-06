@@ -78,6 +78,7 @@ try {
         }
         telecom_reply(200, ['status' => 'already_received']);
     }
+    telecom_notify_account($pdo, (int)$target['user_id'], 'sms');
     telecom_reply(200, ['status' => 'routed_to_inbox', 'message_sid' => $sid]);
 } catch (Throwable $e) {
     error_log('Beyond SMS webhook: ' . $e->getMessage());

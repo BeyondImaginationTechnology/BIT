@@ -66,7 +66,7 @@
   };
 
   const send = (eventType = 'page_view') => {
-    fetch('/api/analytics/track.php', {
+    return fetch('/api/analytics/track.php', {
       method: 'POST',
       credentials: 'same-origin',
       keepalive: true,
@@ -75,11 +75,11 @@
     }).catch(() => {});
   };
 
-  if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(() => send('page_view'), {timeout: 1800});
-  } else {
-    window.setTimeout(() => send('page_view'), 450);
-  }
+  const initialView = new Promise((resolve) => {
+    const record = () => resolve(send('page_view'));
+    if ('requestIdleCallback' in window) window.requestIdleCallback(record, {timeout: 1800});
+    else window.setTimeout(record, 450);
+  });
 
   window.setInterval(() => {
     if (document.visibilityState === 'visible') send('heartbeat');
@@ -88,4 +88,47 @@
     if (document.visibilityState === 'visible') send('heartbeat');
   });
   window.addEventListener('pagehide', () => send('heartbeat'), {once: true});
+
+  if (path.startsWith('/beyond-tv/')) {
+    const reportedSources = new WeakMap();
+    document.addEventListener('playing', (event) => {
+      const video = event.target;
+      if (!(video instanceof HTMLVideoElement) || !video.currentSrc) return;
+      if (reportedSources.get(video) === video.currentSrc) return;
+      reportedSources.set(video, video.currentSrc);
+      initialView.then(() => send('playback_view'));
+    }, true);
+
+    const embeds = Array.from(document.querySelectorAll('iframe.youtube-player')).filter((frame) => {
+      const url = new URL(frame.src);
+      return url.hostname === 'www.youtube-nocookie.com' && url.searchParams.get('enablejsapi') === '1';
+    });
+    if (embeds.length) {
+      const connect = () => window.YT.ready(() => {
+        embeds.forEach((frame) => {
+          let lastVideo = null;
+          new window.YT.Player(frame, {
+            events: {
+              onStateChange(event) {
+                if (event.data !== window.YT.PlayerState.PLAYING) return;
+                const videoUrl = event.target.getVideoUrl();
+                if (!videoUrl) return;
+                const videoId = new URL(videoUrl).searchParams.get('v');
+                if (!videoId || lastVideo === videoId) return;
+                lastVideo = videoId;
+                initialView.then(() => send('playback_view'));
+              },
+            },
+          });
+        });
+      });
+      if (window.YT?.ready) connect();
+      else {
+        const api = document.createElement('script');
+        api.src = 'https://www.youtube.com/iframe_api';
+        api.addEventListener('load', () => { if (window.YT?.ready) connect(); }, {once: true});
+        document.head.append(api);
+      }
+    }
+  }
 })();

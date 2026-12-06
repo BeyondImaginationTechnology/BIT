@@ -35,7 +35,7 @@ try {
     $devices = beyond_analytics_grouped($pdo, 'device_type', $summary['start_utc'], $summary['end_utc'], 5);
     $browsers = beyond_analytics_grouped($pdo, 'browser', $summary['start_utc'], $summary['end_utc'], 6);
     $recentStmt = $pdo->query(
-        'SELECT path,page_title,app_slug,visitor_hash,session_hash,device_type,browser,operating_system,
+        'SELECT event_type,path,page_title,app_slug,visitor_hash,session_hash,device_type,browser,operating_system,
                 referrer_host,referrer_path,country_code,ip_address,viewport_width,client_language,
                 client_timezone,occurred_at,last_seen_at,user_id
          FROM visitor_traffic
@@ -131,6 +131,7 @@ require __DIR__ . '/../includes/admin-sidebar.php';
       <article class="tile"><div class="tile-head"><span class="stat-icon">↗</span><span class="metric-trend">Today</span></div><div class="metric-value"><?= number_format((int)$summary['today_views']) ?></div><p>Page views</p></article>
       <article class="tile"><div class="tile-head"><span class="stat-icon">◎</span><span class="metric-trend"><?= $rangeDays ?> days</span></div><div class="metric-value"><?= number_format((int)$summary['range_visitors']) ?></div><p>Unique visitors</p></article>
       <article class="tile"><div class="tile-head"><span class="stat-icon">◫</span><span class="metric-trend"><?= $rangeDays ?> days</span></div><div class="metric-value"><?= number_format((int)$summary['range_views']) ?></div><p>Total page views</p></article>
+      <article class="tile"><div class="metric-value"><?= number_format((int)$summary['playback_views']) ?></div><p>Beyond TV playback starts · <?= $rangeDays ?> days</p></article>
       <article class="tile"><div class="tile-head"><span class="stat-icon">⌁</span><span class="metric-trend">Engagement</span></div><div class="metric-value"><?= number_format((float)$summary['pages_per_session'], 1) ?></div><p>Pages per session</p></article>
       <article class="tile"><div class="tile-head"><span class="stat-icon">ID</span><span class="metric-trend">Beyond ID</span></div><div class="metric-value"><?= number_format((int)$summary['signed_in_views']) ?></div><p>Signed-in page views</p></article>
     </div>
@@ -220,7 +221,7 @@ require __DIR__ . '/../includes/admin-sidebar.php';
       <div class="card-heading"><div><h2>Recent visits</h2><p>Latest page views and last activity, shown in Vancouver time.</p><p class="analytics-retention-note">Visitor analytics are kept for 400 days. IP addresses are removed after 30 days; older visits remain in your reports with the IP marked Redacted.</p></div><span class="badge">30 visits</span></div>
       <div class="analytics-table-wrap">
         <table class="analytics-table">
-          <thead><tr><th>Last seen</th><th>Visitor</th><th>IP · 30-day retention</th><th>Page</th><th>Device</th><th>Source</th><th>Identity</th></tr></thead>
+          <thead><tr><th>Last seen</th><th>Visitor</th><th>IP · 30-day retention</th><th>Activity</th><th>Device</th><th>Source</th><th>Identity</th></tr></thead>
           <tbody>
           <?php if ($recent === []): ?><tr><td colspan="7">No visits recorded yet.</td></tr><?php endif; ?>
           <?php foreach ($recent as $row):
@@ -233,7 +234,7 @@ require __DIR__ . '/../includes/admin-sidebar.php';
               <td><strong><?= e($timeAgo((string)($row['last_seen_at'] ?? $row['occurred_at']))) ?></strong><small class="analytics-cell-detail"><?= e($localTime((string)($row['last_seen_at'] ?? $row['occurred_at']))) ?></small></td>
               <td><strong><?= e($visitorLabel((string)$row['visitor_hash'])) ?></strong><small class="analytics-cell-detail"><?= e($formatApp((string)$row['app_slug'])) ?></small></td>
               <td><code class="analytics-ip"><?= e($visibleIp($row)) ?></code><small class="analytics-cell-detail"><?= e((string)($row['country_code'] ?: '—')) ?></small></td>
-              <td><a href="<?= e((string)$row['path']) ?>" target="_blank" rel="noopener"><code><?= e((string)$row['path']) ?></code></a><small class="analytics-cell-detail"><?= e((string)($row['page_title'] ?: 'Untitled page')) ?></small></td>
+              <td><?php if ($row['event_type'] === 'playback_view'): ?><strong>Playback started</strong><br><?php endif; ?><a href="<?= e((string)$row['path']) ?>" target="_blank" rel="noopener"><code><?= e((string)$row['path']) ?></code></a><small class="analytics-cell-detail"><?= e((string)($row['page_title'] ?: 'Untitled page')) ?></small></td>
               <td><?= e(ucfirst((string)$row['device_type'])) ?> · <?= e((string)$row['browser']) ?><small class="analytics-cell-detail"><?= e((string)$row['operating_system']) ?><?php if ((int)$row['viewport_width'] > 0): ?> · <?= number_format((int)$row['viewport_width']) ?>px<?php endif; ?></small></td>
               <td><?= e($source) ?><small class="analytics-cell-detail"><?= e((string)($row['client_timezone'] ?: 'Unknown timezone')) ?></small></td>
               <td><?= $isYou ? '<span class="badge ok">You</span>' : ($row['user_id'] !== null ? '<span class="badge ok">Signed in</span>' : '<span class="badge">Guest</span>') ?></td>

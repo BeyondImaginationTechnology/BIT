@@ -3,6 +3,26 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../beyond-id/includes/session.php';
 require_once __DIR__ . '/../../includes/ecosystem.php';
+require_once __DIR__ . '/../../beyond-id/includes/functions.php';
+
+function telecom_notify_account(PDO $pdo, int $userId, string $kind): void
+{
+    if ($userId <= 0) return;
+    $notification = match ($kind) {
+        'call' => ['call_notifications', 'Missed call', 'You have a missed call in Beyond Phone.', '/beyond-phone/#call-history-panel'],
+        'sms' => ['sms_notifications', 'New text message', 'You have a new message in Beyond Messages.', '/beyond-messages/'],
+        default => null,
+    };
+    if ($notification === null) return;
+    [$preference, $title, $body, $url] = $notification;
+    try {
+        $stmt = $pdo->prepare("SELECT $preference FROM user_preferences WHERE user_id = ? AND in_app_notifications = 1");
+        $stmt->execute([$userId]);
+        if ((int)$stmt->fetchColumn() === 1) create_notification($pdo, $userId, $title, $body, $url);
+    } catch (Throwable $exception) {
+        error_log('Could not create telecom notification.');
+    }
+}
 
 const BEYOND_HEAD_OFFICE_E164 = '+12364820613';
 const BEYOND_HEAD_OFFICE_DISPLAY = '+1 (236) 482-0613';

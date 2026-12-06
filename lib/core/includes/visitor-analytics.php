@@ -186,11 +186,11 @@ function beyond_analytics_vancouver_bounds(int $days = 1, int $offsetDays = 0): 
     return [$start->setTimezone($utc)->format('Y-m-d H:i:s'), $end->setTimezone($utc)->format('Y-m-d H:i:s')];
 }
 
-function beyond_analytics_count(PDO $pdo, string $expression, string $startUtc, string $endUtc, string $extra = '', array $params = []): int
+function beyond_analytics_count(PDO $pdo, string $expression, string $startUtc, string $endUtc, string $extra = '', array $params = [], string $eventType = 'page_view'): int
 {
-    $sql = "SELECT {$expression} FROM visitor_traffic WHERE occurred_at>=? AND occurred_at<? {$extra}";
+    $sql = "SELECT {$expression} FROM visitor_traffic WHERE event_type=? AND occurred_at>=? AND occurred_at<? {$extra}";
     $stmt = $pdo->prepare($sql);
-    $stmt->execute(array_merge([$startUtc, $endUtc], $params));
+    $stmt->execute(array_merge([$eventType, $startUtc, $endUtc], $params));
     return (int)$stmt->fetchColumn();
 }
 
@@ -210,6 +210,7 @@ function beyond_analytics_summary(PDO $pdo, int $days): array
         'today_views' => beyond_analytics_count($pdo, 'COUNT(*)', $todayStart, $todayEnd),
         'today_visitors' => beyond_analytics_count($pdo, 'COUNT(DISTINCT visitor_hash)', $todayStart, $todayEnd),
         'range_views' => $views,
+        'playback_views' => beyond_analytics_count($pdo, 'COUNT(*)', $rangeStart, $rangeEnd, '', [], 'playback_view'),
         'range_visitors' => beyond_analytics_count($pdo, 'COUNT(DISTINCT visitor_hash)', $rangeStart, $rangeEnd),
         'range_sessions' => $sessions,
         'signed_in_views' => beyond_analytics_count($pdo, 'COUNT(*)', $rangeStart, $rangeEnd, 'AND user_id IS NOT NULL'),
@@ -226,11 +227,11 @@ function beyond_analytics_daily_trend(PDO $pdo, int $days): array
     $utc = new DateTimeZone('UTC');
     $today = new DateTimeImmutable('today', $tz);
     $rows = [];
-    $stmt = $pdo->prepare('SELECT COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS visitors FROM visitor_traffic WHERE occurred_at>=? AND occurred_at<?');
+    $stmt = $pdo->prepare('SELECT COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS visitors FROM visitor_traffic WHERE event_type=? AND occurred_at>=? AND occurred_at<?');
     for ($i = $days - 1; $i >= 0; $i--) {
         $start = $today->modify('-' . $i . ' days');
         $end = $start->modify('+1 day');
-        $stmt->execute([$start->setTimezone($utc)->format('Y-m-d H:i:s'), $end->setTimezone($utc)->format('Y-m-d H:i:s')]);
+        $stmt->execute(['page_view', $start->setTimezone($utc)->format('Y-m-d H:i:s'), $end->setTimezone($utc)->format('Y-m-d H:i:s')]);
         $metric = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['views' => 0, 'visitors' => 0];
         $rows[] = [
             'date' => $start->format('Y-m-d'),
@@ -249,11 +250,11 @@ function beyond_analytics_grouped(PDO $pdo, string $column, string $startUtc, st
     $limit = max(1, min(25, $limit));
     $sql = "SELECT {$column} AS label, COUNT(*) AS views, COUNT(DISTINCT visitor_hash) AS visitors
             FROM visitor_traffic
-            WHERE occurred_at>=? AND occurred_at<? {$where}
+            WHERE event_type=? AND occurred_at>=? AND occurred_at<? {$where}
             GROUP BY {$column}
             ORDER BY views DESC
             LIMIT {$limit}";
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([$startUtc, $endUtc]);
+    $stmt->execute(['page_view', $startUtc, $endUtc]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 }

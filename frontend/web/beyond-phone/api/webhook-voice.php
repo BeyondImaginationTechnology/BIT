@@ -200,10 +200,11 @@ try {
 
             case 'call.hangup':
                 $hangupCause = (string)($telnyxData['hangup_cause'] ?? '');
-                $stmt = $pdo->prepare('SELECT status, started_at, notes FROM beyond_telecom_calls WHERE call_sid = ? LIMIT 1');
+                $stmt = $pdo->prepare('SELECT status, started_at, notes, caller_user_id, callee_user_id FROM beyond_telecom_calls WHERE call_sid = ? LIMIT 1');
                 $stmt->execute([$callSid]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 if (is_array($row)) {
+                    if (in_array($row['status'], ['completed', 'missed'], true)) break;
                     $started = strtotime((string)$row['started_at'] . ' UTC') ?: time();
                     $duration = max(0, time() - $started);
                     $final = ($row['status'] === 'in_progress') ? 'completed' : 'missed';
@@ -211,8 +212,11 @@ try {
                     if ($final === 'missed' && $hangupCause !== '') {
                         $notes = 'Call ended (' . $hangupCause . ') via Beyond West Gateway ' . BEYOND_GATEWAY_DISPLAY;
                     }
-                    $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, duration_seconds = ?, notes = ?, ended_at = ? WHERE call_sid = ?')
-                        ->execute([$final, $duration, $notes, gmdate('Y-m-d H:i:s'), $callSid]);
+                    $update = $pdo->prepare('UPDATE beyond_telecom_calls SET status = ?, duration_seconds = ?, notes = ?, ended_at = ? WHERE call_sid = ? AND status = ?');
+                    $update->execute([$final, $duration, $notes, gmdate('Y-m-d H:i:s'), $callSid, $row['status']]);
+                    if ($update->rowCount() > 0 && $final === 'missed' && (int)$row['caller_user_id'] !== (int)$row['callee_user_id']) {
+                        telecom_notify_account($pdo, (int)$row['callee_user_id'], 'call');
+                    }
                 }
                 break;
         }
