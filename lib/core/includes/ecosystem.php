@@ -458,7 +458,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap");
 #beyond-os-shell{position:relative;top:auto;z-index:100;min-height:64px;padding:max(9px,env(safe-area-inset-top)) 16px 9px;background:rgba(7,8,16,.9);color:#fff;border-bottom:1px solid rgba(255,255,255,.12);backdrop-filter:blur(24px) saturate(1.3);font:600 13px/1.3 "Space Grotesk",Inter,system-ui,sans-serif;box-shadow:0 10px 35px rgba(0,0,0,.18)}
 #beyond-os-shell *{box-sizing:border-box}#beyond-os-shell a{color:inherit;text-decoration:none}
-.bos-development-notice{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 16px;border-bottom:1px solid rgba(251,191,36,.3);background:linear-gradient(90deg,rgba(251,191,36,.1),rgba(245,158,11,.17),rgba(251,191,36,.1));color:#fde68a;font:600 12px/1.4 "Space Grotesk",Inter,system-ui,sans-serif;text-align:center}
+.bos-development-notice{position:relative;z-index:99;display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 16px;border-bottom:1px solid rgba(251,191,36,.3);background:linear-gradient(90deg,rgba(251,191,36,.1),rgba(245,158,11,.17),rgba(251,191,36,.1));color:#fde68a;font:600 12px/1.4 "Space Grotesk",Inter,system-ui,sans-serif;text-align:center}
 .bos-development-notice strong{color:#fff1b8;font-weight:800}
 .bos-development-icon{flex:0 0 auto;font-size:13px}
 html[data-theme="light"] .bos-development-notice{border-color:rgba(180,83,9,.24);background:linear-gradient(90deg,#fffbeb,#fef3c7,#fffbeb);color:#78350f}
