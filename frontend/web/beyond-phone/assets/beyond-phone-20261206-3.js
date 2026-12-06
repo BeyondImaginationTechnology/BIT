@@ -30,6 +30,7 @@
     isPlacingCall: false,
     callTimerId: null,
     callStartedMs: 0,
+    outboundCallLimit: null,
     isMuted: false,
     isOnHold: false,
     isSpeakerOn: true,
@@ -245,7 +246,7 @@
         updateCallUi();
         reportCallState('in_progress').catch((error) => showToast(error.message));
       }
-    } else if (callState === 'ringing') {
+    } else if (callState === 'ringing' && state.currentCall.status !== 'in_progress') {
       state.currentCall.status = 'ringing';
       updateCallUi();
     } else if (['hangup', 'destroy', 'purge', 'ended'].includes(callState)) {
@@ -890,12 +891,18 @@
   }
 
   function startCallTimer() {
+    if (state.callStartedMs) return;
     stopCallTimer();
     state.callStartedMs = Date.now();
+    const sid = state.currentCall.call_sid;
+    const limit = state.outboundCallLimit?.sid === sid ? state.outboundCallLimit.seconds : 0;
     const timerEl = document.getElementById('hudTimer');
     state.callTimerId = setInterval(() => {
       const elapsedSec = Math.floor((Date.now() - state.callStartedMs) / 1000);
       if (timerEl) timerEl.textContent = formatDuration(elapsedSec);
+      if (limit && elapsedSec >= limit && state.currentCall?.call_sid === sid) {
+        hangupCurrentCall('Your one-minute guest call has ended.').catch((err) => showToast(err.message));
+      }
     }, 500);
   }
 
@@ -997,6 +1004,7 @@
 
       state.currentCall = res.call;
       createdCallSid = res.call.call_sid;
+      state.outboundCallLimit = { sid: createdCallSid, seconds: res.call.time_limit_seconds };
       state.isFinishingCall = false;
       state.telnyxCall = state.telnyxClient.newCall({
         callerNumber: res.call.from_number.replace(/\D/g, ''),
@@ -1033,7 +1041,8 @@
     }
   }
 
-  async function hangupCurrentCall() {
+  async function hangupCurrentCall(message) {
+    if (state.isFinishingCall) return;
     const sid = state.currentCall
       ? state.currentCall.call_sid
       : document.getElementById('incomingCallBanner')?.dataset.callSid;
@@ -1044,8 +1053,8 @@
     if (state.currentCall) {
       const finalStatus = state.currentCall.status === 'in_progress' ? 'completed' : 'missed';
       state.isFinishingCall = true;
-      await cleanupWebRtc();
       try {
+        await cleanupWebRtc();
         await reportCallState(finalStatus);
       } catch (err) {
         showToast(err.message);
@@ -1054,7 +1063,7 @@
       state.currentCall = null;
       state.isFinishingCall = false;
       updateCallUi();
-      showToast(finalStatus === 'missed' ? 'Call was not connected.' : 'Call ended.');
+      showToast(message || (finalStatus === 'missed' ? 'Call was not connected.' : 'Call ended.'));
       await refreshState();
       return;
     }

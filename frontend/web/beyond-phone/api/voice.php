@@ -14,10 +14,11 @@ try {
     telecom_init_schema($pdo);
     $user = telecom_resolve_user($pdo, true);
     $userId = (int)$user['user_id'];
+    $isGuest = !empty($user['is_guest']);
 
     if ($method === 'GET') {
         $numbers = telecom_user_numbers($pdo, $userId, true);
-        $esims = telecom_user_esims($pdo, $userId, $numbers);
+        $esims = $isGuest ? [] : telecom_user_esims($pdo, $userId);
 
         // Auto-expire stale ringing calls older than 60 seconds
         $staleCutoff = gmdate('Y-m-d H:i:s', time() - 60);
@@ -165,6 +166,12 @@ try {
     }
 
     $action = trim((string)($input['action'] ?? ''));
+    if ($isGuest && in_array($action, [
+        'generate_number', 'create_number', 'provision_esim', 'order_esim',
+        'set_primary_number', 'update_line_settings', 'release_number',
+    ], true)) {
+        telecom_reply(401, ['error' => 'Sign in with Beyond ID to manage eSIM profiles and phone lines.']);
+    }
 
     if ($action === 'voice_token' || $action === 'webrtc_token') {
         $tok = telecom_telnyx_webrtc_token($userId);
@@ -236,19 +243,21 @@ try {
         if ($linkedNumber === '' && !empty($numbers)) {
             $linkedNumber = $numbers[0]['e164_number'];
         }
+        if (!in_array($linkedNumber, array_column($numbers, 'e164_number'), true)) {
+            telecom_reply(400, ['error' => 'Choose a line available in My Lines.']);
+        }
         $esim = telecom_megaesim_provision($pdo, $userId, $planCode, $linkedNumber);
         telecom_reply(200, [
             'message' => 'Provisioned MegaEsim Data Plan (' . $esim['plan_name'] . ' · Order ' . $esim['order_id'] . ') via BIT Reseller Sandbox.',
             'esim' => $esim,
-            'esims' => telecom_user_esims($pdo, $userId, $numbers),
+            'esims' => telecom_user_esims($pdo, $userId),
         ]);
     }
 
     if ($action === 'accept_base_rate') {
         $currentMonth = gmdate('Y-m');
         telecom_bind_gateway_session($pdo, $currentMonth, $userId, BEYOND_GATEWAY_E164, '0000', 'base_rate_opt_in');
-        $numbers = telecom_user_numbers($pdo, $userId, true);
-        $esims = telecom_user_esims($pdo, $userId, $numbers);
+        $esims = $isGuest ? [] : telecom_user_esims($pdo, $userId);
         telecom_reply(200, [
             'message' => 'Standard base rate ($0.02 CAD/min · $0.02 CAD/SMS) accepted for ' . $currentMonth . '.',
             'usage' => telecom_usage_summary($pdo, $userId, $esims),
@@ -386,6 +395,7 @@ try {
                     'to_formatted' => telecom_format_display($toE164),
                     'gateway_extension' => $selectedLine['extension'],
                     'routing_mode' => 'outbound_webrtc',
+                    'time_limit_seconds' => $isGuest ? 60 : null,
                     'status' => 'ringing',
                     'duration_seconds' => 0,
                     'is_bot_line' => false,

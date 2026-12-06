@@ -33,6 +33,8 @@ $isAdmin = $signedIn && (
 $loginReturnUrl = $isPhoneSubdomain ? 'https://phone.beyondimagination.co.technology/' : $phoneHomeUrl;
 $loginPath = '/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode($loginReturnUrl);
 $loginUrl = $isPhoneSubdomain ? 'https://beyondimagination.co.technology' . $loginPath : $loginPath;
+$logoutUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '')
+    . '/beyond-id/auth/logout.php?from=beyond-phone';
 $adminTelecomUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '') . '/beyond-id/admin/telecom.php';
 $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES, 'UTF-8');
 $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES, 'UTF-8');
@@ -81,6 +83,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     <div class="user-controls">
       <?php if ($signedIn): ?>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
+        <a class="btn btn-outline btn-sm" href="<?= htmlspecialchars($logoutUrl, ENT_QUOTES, 'UTF-8') ?>">Sign out</a>
       <?php else: ?>
         <a class="btn btn-outline btn-sm" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID</a>
       <?php endif; ?>
@@ -118,7 +121,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       <div class="card-header">
         <div>
           <span class="eyebrow">LIVE WEBRTC · BEYOND PHONE</span>
-          <h2>Free Calling Dialer</h2>
+          <h2><?= $signedIn ? 'Free Calling Dialer' : 'Try us for free' ?></h2>
         </div>
         <span id="callStateBadge" class="status-badge status-ready">READY</span>
       </div>
@@ -132,7 +135,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <input type="text" id="dialInput" class="dial-input" placeholder="+1 (236) 482-0613" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
-      <div class="dial-hint" id="dialHint">Call US and Canada numbers with your included free minutes. Plan limits apply. <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" data-sms-mode-link style="color:#38bdf8">Open SMS messages</a>.</div>
+      <div class="dial-hint" id="dialHint"><?= $signedIn ? 'Call US and Canada numbers with your included free minutes. Plan limits apply.' : 'Call US and Canada numbers. Guest calls end after one minute of connected time.' ?> <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" data-sms-mode-link style="color:#38bdf8">Open SMS messages</a>.</div>
       <p class="dial-hint">Planned US East gateway: +1 (786) 850-4670 (North Dade, Florida).</p>
 
       <!-- Active Call HUD -->
@@ -202,7 +205,11 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
             <span class="eyebrow">5G / LTE WIRELESS DATA · INSTANT DIGITAL SIM</span>
             <h2>Plans &amp; eSIM</h2>
           </div>
-          <button type="button" id="btnToggleEsimForm" class="btn btn-accent btn-sm">+ Activate eSIM Profile</button>
+          <?php if ($signedIn): ?>
+            <button type="button" id="btnToggleEsimForm" class="btn btn-accent btn-sm">+ Activate eSIM Profile</button>
+          <?php else: ?>
+            <a class="btn btn-accent btn-sm" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to manage eSIMs</a>
+          <?php endif; ?>
         </div>
 
         <form id="provisionEsimForm" class="provision-form hidden">
@@ -223,12 +230,6 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         </form>
 
         <div class="sub-header">
-          <h3>Your eSIM Profiles</h3>
-          <small>Live eSIM ICCID, SM-DP+ server, activation LPA, and data usage profiles.</small>
-        </div>
-        <div id="esimsList" class="numbers-grid" style="margin-bottom:20px"></div>
-
-        <div class="sub-header">
           <h3>5G / LTE Data + Talk &amp; Text Plans</h3>
           <small>One dedicated phone # across all your devices — instant eSIM data activation across Canada, US, and 130+ countries.</small>
           <small>Unlimited talk is designed around typical use averaging about 1,000 minutes per user each month; plan limits and standard rates apply.</small>
@@ -236,7 +237,15 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <figure style="margin:0 0 20px">
           <img src="assets/beyond-phone-plan-pricing-20261206.svg" width="1600" height="1100" alt="Beyond Phone plan price estimates: 3GB $15, 10GB $35, 20GB $50, 50GB $75, and Canada US Pro unlimited data $80 promotional price, with estimated 3, 6, and 12 month prepaid rates." style="display:block;width:100%;height:auto;border:1px solid #2b3d53;border-radius:16px">
         </figure>
+
         <div id="dataPlansGrid" class="device-grid"></div>
+
+        <div class="sub-header">
+          <h3>Your eSIM Profiles</h3>
+          <small>Live eSIM ICCID, SM-DP+ server, activation LPA, and data usage profiles.</small>
+        </div>
+        <div id="esimsList" class="numbers-grid" style="margin-bottom:20px"></div>
+
         <div class="rates-strip">
           <span><strong>Standard CA/US Pay-As-You-Go Rates:</strong> $0.02 CAD/min Voice · $0.02 CAD/SMS Text · <strong>$0.00</strong> App-to-App Beyond Calls &amp; DMs</span>
         </div>
@@ -261,7 +270,11 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn btn-outline btn-sm" disabled>⇄ Port-In (Coming Soon)</button>
-            <button type="button" id="btnToggleProvisionForm" class="btn btn-primary btn-sm">+ Get Number ($2 CAD)</button>
+            <?php if ($signedIn): ?>
+              <button type="button" id="btnToggleProvisionForm" class="btn btn-primary btn-sm">+ Get Number ($2 CAD)</button>
+            <?php else: ?>
+              <a class="btn btn-primary btn-sm" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in to manage lines</a>
+            <?php endif; ?>
           </div>
         </div>
 
@@ -569,7 +582,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-          <script src="assets/beyond-phone-20261206-3.js"></script>
+          <script src="assets/beyond-phone-20261206-3.js?v=guest-call-limit"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>

@@ -512,6 +512,7 @@ function telecom_resolve_user(PDO $pdo, bool $allowGuestFallback = true): array
                 'email' => 'guest@beyondimagination.co.technology',
                 'role' => 'user',
                 'is_bearer' => false,
+                'is_guest' => true,
             ];
         }
     }
@@ -658,17 +659,17 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
     $userExt = !empty($rows) && !empty($rows[0]['extension']) ? (string)$rows[0]['extension'] : '0613';
     $realRows = [];
     $seenE164 = [];
+    $isAdmin = telecom_is_admin();
 
     foreach ($rows as $row) {
         $e164 = (string)$row['e164_number'];
-        if ($e164 === BEYOND_PERSONAL_MAIN_E164 || preg_match('/^\+1\d{3}555\d{4}$/', $e164)) {
+        if ((!$isAdmin && $e164 === BEYOND_PERSONAL_MAIN_E164) || preg_match('/^\+1\d{3}555\d{4}$/', $e164)) {
             continue;
         }
         $seenE164[$e164] = true;
         $realRows[] = $row;
     }
 
-    $isAdmin = telecom_is_admin();
     $userName = trim((string)($_SESSION['name'] ?? ''));
     $carrierGateways = [
         [
@@ -783,6 +784,21 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
         ];
     }
     return $result;
+}
+
+function telecom_recent_messages(PDO $pdo, int $userId, int $limit, bool $smsOnly = false): array
+{
+    $smsFilter = $smsOnly ? "AND (LOWER(TRIM(channel)) = 'sms'
+        OR (COALESCE(LOWER(TRIM(channel)), '') NOT IN ('sms', 'whatsapp', 'ig_dm', 'fb_dm', 'beyond_dm')
+            AND COALESCE(LOWER(TRIM(routing_mode)), '') NOT IN ('whatsapp_cloud', 'meta_ig_dm', 'meta_fb_dm', 'beyond_dm')))" : '';
+    $stmt = $pdo->prepare("SELECT * FROM beyond_telecom_messages
+        WHERE (sender_user_id = ? OR recipient_user_id = ?)
+          AND from_number NOT IN ('+16135550100', '+16135550199')
+          AND to_number NOT IN ('+16135550100', '+16135550199')
+          $smsFilter
+        ORDER BY id DESC LIMIT $limit");
+    $stmt->execute([$userId, $userId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function telecom_lookup_destination(PDO $pdo, string $targetInput): ?array
@@ -1238,16 +1254,11 @@ function telecom_megaesim_provision(PDO $pdo, int $userId, string $planCode, str
     ];
 }
 
-function telecom_user_esims(PDO $pdo, int $userId, array $userNumbers = []): array
+function telecom_user_esims(PDO $pdo, int $userId): array
 {
     $stmt = $pdo->prepare('SELECT * FROM beyond_telecom_esims WHERE user_id = ? ORDER BY id DESC');
     $stmt->execute([$userId]);
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    if (empty($rows)) {
-        $defaultLinked = $userNumbers[0]['e164_number'] ?? BEYOND_HEAD_OFFICE_E164;
-        return [telecom_megaesim_provision($pdo, $userId, 'mx_ca_10gb_30d', $defaultLinked)];
-    }
 
     $list = [];
     foreach ($rows as $r) {

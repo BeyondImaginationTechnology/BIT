@@ -106,9 +106,7 @@ try {
             $userE164Map[$n['e164_number']] = $n;
         }
 
-        $stmt = $pdo->prepare("SELECT * FROM beyond_telecom_messages WHERE (sender_user_id = ? OR recipient_user_id = ?) AND from_number NOT IN ('+16135550100', '+16135550199') AND to_number NOT IN ('+16135550100', '+16135550199') ORDER BY id DESC LIMIT 300");
-        $stmt->execute([$userId, $userId]);
-        $rows = array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC));
+        $rows = array_reverse(telecom_recent_messages($pdo, $userId, 300));
 
         $threadsMap = [];
         $allMessages = [];
@@ -428,6 +426,9 @@ try {
     }
 
     if ($action === 'generate_number') {
+        if (!empty($user['is_guest'])) {
+            telecom_reply(401, ['error' => 'Sign in with Beyond ID to manage phone lines.']);
+        }
         $areaCode = trim((string)($input['area_code'] ?? '613'));
         $label = substr(trim((string)($input['label'] ?? 'SMS Inbox Line')), 0, 60) ?: 'SMS Line';
         $created = telecom_provision_number($pdo, $userId, $areaCode, $label, 'standard');

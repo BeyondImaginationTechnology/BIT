@@ -81,6 +81,7 @@ if (is_file($frenchLessonsPath)) {
 <!doctype html>
 <html lang="en" data-default-theme="light" data-beyond-splash="off">
 <head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500&amp;family=Barlow+Semi+Condensed:wght@700&amp;display=swap">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>
@@ -2306,9 +2307,9 @@ html[data-theme="light"] .orbit-copy span { color: #4338ca !important; }
 .home-page .hero { position: relative; }
 html[data-theme] .home-page .orbit-copy strong {
   display:block!important;
-  font-family:var(--font-heading),system-ui,sans-serif!important;
+  font-family:"Barlow Semi Condensed",var(--font-heading),system-ui,sans-serif!important;
   font-size:clamp(22px, 2vw, 30px)!important;
-  font-weight:800!important;
+  font-weight:700!important;
   line-height:1.15!important;
   letter-spacing:-0.03em;
   color:var(--edition-title)!important;
@@ -2317,7 +2318,7 @@ html[data-theme] .home-page .orbit-copy strong {
 html[data-theme] .home-page .orbit-copy span {
   display:block;
   margin-top:4px!important;
-  font-family:var(--font-ui),system-ui,sans-serif!important;
+  font-family:"Barlow",var(--font-ui),system-ui,sans-serif!important;
   font-size:14px!important;
   font-weight:500!important;
   line-height:1.4!important;

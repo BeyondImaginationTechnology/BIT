@@ -2,6 +2,7 @@
 require __DIR__ . '/../includes/auth-check.php';
 require_once __DIR__ . '/../includes/functions.php';
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../../beyond-phone/api/telecom-core.php';
 
 $uid = (int)$_SESSION['user_id'];
 try {
@@ -37,14 +38,8 @@ try {
 header('Cache-Control: private, no-store');
 $phoneLines = [];
 try {
-    $lines = $pdo->prepare("SELECT e164_number, is_primary FROM beyond_telecom_numbers
-        WHERE user_id = ? AND status = 'active' ORDER BY is_primary DESC, id ASC");
-    $lines->execute([$uid]);
-    // Beyond Phone excludes generated 555 lines from its public line list.
-    $phoneLines = array_filter(
-        $lines->fetchAll(PDO::FETCH_ASSOC),
-        static fn(array $line): bool => !preg_match('/^\+1\d{3}555\d{4}$/', (string)$line['e164_number'])
-    );
+    $phoneLines = telecom_user_numbers($pdo, $uid, false);
+    usort($phoneLines, static fn(array $a, array $b): int => $b['is_primary'] <=> $a['is_primary']);
 } catch (Throwable $exception) {
     // Phone lines may not be available for every installation.
 }
@@ -59,14 +54,7 @@ try {
 }
 $recentSms = null;
 try {
-    $messages = $pdo->prepare("SELECT from_number, to_number, body, created_at
-        FROM beyond_telecom_messages
-        WHERE (sender_user_id = ? OR recipient_user_id = ?) AND channel = 'sms'
-          AND from_number NOT IN (?, ?) AND to_number NOT IN (?, ?)
-        ORDER BY id DESC LIMIT 3");
-    $testContacts = ['+16135550100', '+16135550199'];
-    $messages->execute([$uid, $uid, ...$testContacts, ...$testContacts]);
-    $recentSms = $messages->fetchAll(PDO::FETCH_ASSOC);
+    $recentSms = telecom_recent_messages($pdo, $uid, 3, true);
 } catch (Throwable $exception) {
     // A dashboard can still load if Messages has not been set up.
 }
@@ -227,6 +215,7 @@ html[data-theme]:not([data-theme="light"]) .id-dashboard .welcome {
             <?php endif; ?>
             <a class="btn primary" href="/beyond-phone/#dialer-panel">Open dialer</a>
             <a class="btn" href="/beyond-phone/#call-history-panel">Call log</a>
+            <?php if ($phoneLines): ?><a class="btn" href="/beyond-phone/#numbers-panel">My Lines</a><?php endif; ?>
         </article>
         <article class="widget">
             <h2>Recent SMS</h2>
