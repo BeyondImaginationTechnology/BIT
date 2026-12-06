@@ -598,7 +598,6 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
             <select id="guestRegionSelect" class="input-select">
               <option value="CA">🇨🇦 Canada (CAD)</option>
               <option value="US">🇺🇸 United States (USD)</option>
-              <option value="GLOBAL">🌍 Global — 113+ Countries (USD)</option>
             </select>
           </div>
         </div>
@@ -619,7 +618,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-          <script src="assets/beyond-phone-20261206-3.js?v=20261206-7"></script>
+          <script src="assets/beyond-phone-20261206-3.js?v=20261206-8"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>

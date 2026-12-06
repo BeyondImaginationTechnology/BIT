@@ -1550,13 +1550,13 @@
       if (!currency) currency = localStorage.getItem('beyond_phone_currency') || '';
       if (!consented) consented = localStorage.getItem('beyond_phone_consent') === '1';
     } catch (_) {}
-    if (region !== 'US' && region !== 'CA' && region !== 'GLOBAL') region = 'CA';
-    if (currency !== 'USD' && currency !== 'CAD') currency = (region === 'US' || region === 'GLOBAL') ? 'USD' : 'CAD';
+    if (region !== 'US' && region !== 'CA') region = 'CA';
+    if (currency !== 'USD' && currency !== 'CAD') currency = region === 'US' ? 'USD' : 'CAD';
     return { region, currency, consented };
   }
 
   function saveGuestPrefs(region, currency) {
-    const r = (region === 'US' || region === 'GLOBAL') ? region : 'CA';
+    const r = region === 'US' ? 'US' : 'CA';
     const c = currency === 'USD' ? 'USD' : 'CAD';
     setCookieVal('beyond_phone_region', r);
     setCookieVal('beyond_phone_currency', c);
@@ -1573,15 +1573,14 @@
     const prefs = state.guestPrefs || loadGuestPrefs();
     state.guestPrefs = prefs;
     const lbl = document.getElementById('regionPrefsLabel');
-    if (lbl) lbl.textContent = prefs.region === 'GLOBAL' ? '🌍 USD' : (prefs.currency === 'USD' ? '🇺🇸 USD' : '🇨🇦 CAD');
+    if (lbl) lbl.textContent = prefs.currency === 'USD' ? '🇺🇸 USD' : '🇨🇦 CAD';
     const wizCountry = document.getElementById('wizCountry');
     const provCountry = document.getElementById('provisionCountry');
-    const provRegion = prefs.region === 'GLOBAL' ? 'US' : prefs.region;
-    if (wizCountry && !wizCountry.dataset.userTouched) wizCountry.value = provRegion;
-    if (provCountry && !provCountry.dataset.userTouched) provCountry.value = provRegion;
+    if (wizCountry && !wizCountry.dataset.userTouched) wizCountry.value = prefs.region;
+    if (provCountry && !provCountry.dataset.userTouched) provCountry.value = prefs.region;
     const outboundSelect = document.getElementById('outboundLineSelect');
     if (outboundSelect && state.numbers && state.numbers.length > 0 && !outboundSelect.dataset.userTouched) {
-      const targetNum = (prefs.region === 'US' || prefs.region === 'GLOBAL') ? '+17868504670' : '+12364820613';
+      const targetNum = prefs.region === 'US' ? '+17868504670' : '+12364820613';
       const hasMatch = state.numbers.some((n) => n.e164_number === targetNum);
       if (hasMatch) outboundSelect.value = targetNum;
     }
@@ -1619,11 +1618,11 @@
       }
       if (errEl) errEl.classList.add('hidden');
       const r = regionSel ? regionSel.value : 'CA';
-      const c = (r === 'US' || r === 'GLOBAL') ? 'USD' : 'CAD';
+      const c = r === 'US' ? 'USD' : 'CAD';
       saveGuestPrefs(r, c);
       applyGuestPrefsToUi();
       if (modal) modal.classList.add('hidden');
-      showToast(`Preferences saved (${r === 'GLOBAL' ? '🌍 Global · USD' : (r === 'US' ? '🇺🇸 USD' : '🇨🇦 CAD')}).`);
+      showToast(`Preferences saved (${r === 'US' ? '🇺🇸 USD' : '🇨🇦 CAD'}).`);
     });
 
     const isSignedIn = document.body?.dataset?.signedIn === '1';
