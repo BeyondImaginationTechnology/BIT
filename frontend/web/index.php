@@ -117,7 +117,7 @@ if (is_file($frenchLessonsPath)) {
     <nav class="nav" aria-label="Primary navigation">
           <!-- 0. Phone -->
           <div class="nav-dropdown align-left">
-            <a href="/beyond-phone/" class="nav-trigger" aria-haspopup="true">Phone <span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em;vertical-align:middle">BETA</span> <span class="nav-arrow" aria-hidden="true">▾</span></a>
+            <a href="/beyond-phone/" class="nav-trigger" aria-haspopup="true">Phone <span class="nav-arrow" aria-hidden="true">▾</span></a>
             <div class="nav-dropdown-menu" role="menu">
               <a href="/beyond-phone/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📞</span><span class="nav-item-text"><strong>Beyond Phone (BETA)</strong><small>US East +1 (786) 850-4670 · Free Test Call</small></span></a>
               <a href="/beyond-messages/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💬</span><span class="nav-item-text"><strong>Beyond Messages</strong><small>SMS, WhatsApp, IG, FB &amp; Beyond DM</small></span></a>
@@ -527,5 +527,155 @@ $renderHeroWhatsNew = static function (array $items, string $variantClass): stri
   modal.style.display='flex';
 })();</script>
 <?php endif; ?>
+<style>
+  #bit-win-toast-stack {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    pointer-events: none;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  .bit-win-toast {
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    background: rgba(32, 32, 32, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    color: #f3f4f6;
+    padding: 12px 14px 14px;
+    pointer-events: auto;
+    transform: translateX(calc(100% + 28px));
+    opacity: 0;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+  }
+  .bit-win-toast.is-visible {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  .bit-win-toast-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #d1d5db;
+  }
+  .bit-win-toast-app {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 500;
+  }
+  .bit-win-toast-badge {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .bit-win-toast-close {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  .bit-win-toast-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  .bit-win-toast-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0 0 2px;
+  }
+  .bit-win-toast-msg {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin: 0;
+    line-height: 1.4;
+  }
+</style>
+<div id="bit-win-toast-stack" aria-live="polite" aria-atomic="true"></div>
+<script>
+(function () {
+  var stack = document.getElementById('bit-win-toast-stack');
+  if (!stack) return;
+
+  window.showBitNotification = function (opts) {
+    opts = opts || {};
+    var appName = opts.appName || 'Beyond';
+    var title = opts.title || 'Beyond Notification';
+    var message = opts.message || '';
+    var duration = typeof opts.duration === 'number' ? opts.duration : 6000;
+
+    var toast = document.createElement('div');
+    toast.className = 'bit-win-toast';
+    toast.setAttribute('role', 'status');
+    toast.innerHTML =
+      '<div class="bit-win-toast-header">' +
+        '<span class="bit-win-toast-app"><span class="bit-win-toast-badge">B</span><span></span></span>' +
+        '<button type="button" class="bit-win-toast-close" aria-label="Close notification">&times;</button>' +
+      '</div>' +
+      '<p class="bit-win-toast-title"></p>' +
+      '<p class="bit-win-toast-msg"></p>';
+
+    toast.querySelector('.bit-win-toast-app span:last-child').textContent = appName;
+    toast.querySelector('.bit-win-toast-title').textContent = title;
+    toast.querySelector('.bit-win-toast-msg').textContent = message;
+
+    var timer = null;
+    function dismiss() {
+      if (timer) clearTimeout(timer);
+      toast.classList.remove('is-visible');
+      setTimeout(function () {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 260);
+    }
+
+    toast.querySelector('.bit-win-toast-close').addEventListener('click', dismiss);
+    toast.addEventListener('mouseenter', function () {
+      if (timer) clearTimeout(timer);
+    });
+    toast.addEventListener('mouseleave', function () {
+      if (duration > 0) timer = setTimeout(dismiss, duration);
+    });
+
+    stack.appendChild(toast);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        toast.classList.add('is-visible');
+      });
+    });
+
+    if (duration > 0) timer = setTimeout(dismiss, duration);
+    return { dismiss: dismiss };
+  };
+
+  setTimeout(function () {
+    window.showBitNotification({
+      appName: 'Beyond',
+      title: 'Beyond',
+      message: 'UI notification test: Windows-style bottom-right toast active on homepage.'
+    });
+  }, 600);
+})();
+</script>
 </body>
 </html>
