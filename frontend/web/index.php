@@ -2862,5 +2862,24 @@ const panel=document.querySelector('.world.'+id+' .world-icon');if(panel)panel.i
 })();
 </script>
 <script src="/assets/js/hero-lab-prototype.js?v=20261202-edition-motion" defer></script>
+<script>
+(function () {
+  var editionNames = {
+    fall: 'Academy', winter: 'Touché', forest: 'Home', ocean: 'Cyber',
+    sunset: 'Creator', dark: 'Gaming', light: 'Core', sentinel: 'Sentinel'
+  };
+  function syncEditionName() {
+    var edition = editionNames[document.documentElement.getAttribute('data-theme')] || 'Core';
+    document.querySelectorAll('[data-edition-name]').forEach(function (node) {
+      node.textContent = 'BIT OS ' + edition;
+    });
+  }
+  new MutationObserver(syncEditionName).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme']
+  });
+  syncEditionName();
+})();
+</script>
 </body>
 </html>

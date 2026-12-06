@@ -33,8 +33,6 @@ $isAdmin = $signedIn && (
 $loginReturnUrl = $isPhoneSubdomain ? 'https://phone.beyondimagination.co.technology/' : $phoneHomeUrl;
 $loginPath = '/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode($loginReturnUrl);
 $loginUrl = $isPhoneSubdomain ? 'https://beyondimagination.co.technology' . $loginPath : $loginPath;
-$registerUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '')
-    . '/beyond-id/auth/register.php?return=' . rawurlencode($loginReturnUrl);
 $adminTelecomUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '') . '/beyond-id/admin/telecom.php';
 $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES, 'UTF-8');
 $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES, 'UTF-8');
@@ -62,7 +60,6 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       </span>
     </a>
 
-    <?php if ($signedIn): ?>
     <nav class="primary-nav" aria-label="Beyond Phone Navigation">
       <div class="phone-mode-switch" role="group" aria-label="Switch between the dialer and SMS messages">
         <a href="#dialer-panel" class="phone-mode-link" aria-current="page">📞 Dialer</a>
@@ -77,11 +74,10 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <a href="<?= htmlspecialchars($adminTelecomUrl, ENT_QUOTES, 'UTF-8') ?>" class="admin-nav-link" title="Beyond Admin Switchboard &amp; Call History">⚙ Admin</a>
       <?php endif; ?>
     </nav>
-    <?php endif; ?>
 
     <div class="user-controls">
+      <span class="gateway-pill" id="gatewayStatusPill">Beyond Voice Gateways</span>
       <?php if ($signedIn): ?>
-        <span class="gateway-pill" id="gatewayStatusPill">Beyond Voice Gateways</span>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
       <?php else: ?>
         <a class="btn btn-outline btn-sm" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID</a>
@@ -89,25 +85,14 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </div>
   </header>
 
-  <?php if (!$signedIn): ?>
-    <main class="wrap main-grid">
-      <section class="card" aria-labelledby="guest-start">
-        <h1 id="guest-start">Start calling free with Beyond Phone</h1>
-        <p>Use your Beyond ID to make US and Canada calls with your included free minutes, send SMS, and manage your phone lines.</p>
-        <p><a class="btn btn-primary" href="<?= htmlspecialchars($registerUrl, ENT_QUOTES, 'UTF-8') ?>">Create a Beyond ID</a></p>
-        <p>Already have an account? <a href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in</a></p>
-      </section>
-      <section class="card" aria-labelledby="guest-next">
-        <h2 id="guest-next">After sign-in</h2>
-        <ol>
-          <li>Open Numbers to see your available lines.</li>
-          <li>Choose a line in the Dialer to place a call.</li>
-          <li>Open Messages to send a text and see replies.</li>
-        </ol>
-        <p>Planned US East gateway: +1 (786) 850-4670 (North Dade, Florida).</p>
-      </section>
-    </main>
-  <?php else: ?>
+  <?php if ($isAdmin): ?>
+    <div class="wrap">
+      <div class="admin-switchboard-bar">
+        <span><strong>Administrator Console:</strong> Gateway Switchboard, IVR Simulator, and Call History telemetry live inside Beyond Admin.</span>
+        <a href="<?= htmlspecialchars($adminTelecomUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline btn-sm">Open Switchboard &amp; Call History ↗</a>
+      </div>
+    </div>
+  <?php endif; ?>
 
   <!-- Incoming Call Alert Bar -->
   <div id="incomingCallBanner" class="incoming-banner hidden" role="alert">
@@ -561,6 +546,5 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <script src="assets/app.js?v=1.5.8"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
-  <?php endif; ?>
 </body>
 </html>
