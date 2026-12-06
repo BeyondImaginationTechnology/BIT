@@ -548,7 +548,7 @@
           </div>
           <div class="device-foot">
             <div class="price-stack">
-              <strong class="device-price">$0 FREE · 7d</strong>
+              <strong class="device-price">$0 FREE · 1 GB · 7d</strong>
             </div>
             ${trialActionHtml}
           </div>
