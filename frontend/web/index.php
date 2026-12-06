@@ -129,7 +129,7 @@ if (is_file($frenchLessonsPath)) {
 
           <!-- 1. Academy -->
           <div class="nav-dropdown align-left">
-            <a href="/academy/" class="nav-trigger" aria-haspopup="true">Academy <span class="nav-arrow" aria-hidden="true">▾</span></a>
+            <a href="/academy/" class="nav-trigger" aria-haspopup="true">Learn <span class="nav-arrow" aria-hidden="true">▾</span></a>
             <div class="nav-dropdown-menu" role="menu">
               <a href="/academy/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🎓</span><span class="nav-item-text"><strong>Beyond Academy</strong><small>Overview & accredited pathways</small></span></a>
               <a href="/academy/verify.php" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📜</span><span class="nav-item-text"><strong>Verify Certificate</strong><small>Validate cryptographic credentials</small></span></a>
@@ -205,7 +205,7 @@ if (is_file($frenchLessonsPath)) {
 
           <!-- 7. Market -->
           <div class="nav-dropdown align-right">
-            <a href="/beyond-market/" class="nav-trigger" aria-haspopup="true">Market <span class="nav-arrow" aria-hidden="true">▾</span></a>
+            <a href="/beyond-market/" class="nav-trigger" aria-haspopup="true">Trade-In <span class="nav-arrow" aria-hidden="true">▾</span></a>
             <div class="nav-dropdown-menu" role="menu">
               <a href="/beyond-market/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🛍️</span><span class="nav-item-text"><strong>Marketplace Home</strong><small>Apps, extensions & tech gear</small></span></a>
               <a href="/beyond-tattoo/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">✒️</span><span class="nav-item-text"><strong>Beyond Tattoo</strong><small>AR camera, 125+ stencils & healing</small></span></a>
