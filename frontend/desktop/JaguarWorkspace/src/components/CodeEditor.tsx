@@ -132,18 +132,16 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                 {tab.isDirty && (
                   <span className="w-2 h-2 rounded-full bg-purple-400 shrink-0" title="Unsaved changes" />
                 )}
-                {tabs.length > 1 && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onCloseTab(tab.id);
-                    }}
-                    className="p-0.5 rounded hover:bg-[#221a3f] text-slate-500 hover:text-slate-200 transition-colors"
-                    title="Close Tab"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                )}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCloseTab(tab.id);
+                  }}
+                  className="p-0.5 rounded hover:bg-[#221a3f] text-slate-500 hover:text-slate-200 transition-colors"
+                  title="Close Tab (Ctrl+W)"
+                >
+                  <X className="w-3 h-3" />
+                </button>
               </div>
             );
           })}

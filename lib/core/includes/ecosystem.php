@@ -868,6 +868,7 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
     { title: "BIT OS", desc: "Sovereign Linux desktop editions", url: "https://os.beyondimagination.co.technology/", icon: "💿", k: "os operating system linux desktop iso" },
     { title: "VPS Cloud Desktop", desc: "1-Click BIT OS cloud workstations", url: "https://host.beyondimagination.co.technology/", icon: "☁️", k: "vps cloud desktop workstation host" },
     { title: "Beyond VPN", desc: "Encrypted browser surfer & tunnel", url: "https://host.beyondimagination.co.technology/vpn.php", icon: "🛡️", k: "vpn mesh tunnel privacy encrypted" },
+    { title: "Beyond Browser", desc: "Chromium desktop & mobile browser, Beyond VPN ready", url: "' . e(beyond_url('beyond-browser/')) . '", icon: "🌐", k: "browser chromium desktop mobile vpn google" },
     { title: "Beyond Market", desc: "Creator marketplace & extensions", url: "' . e(beyond_url('beyond-market/')) . '", icon: "🛍️", k: "market marketplace shop creator commerce" },
     { title: "Wallpapers 4K", desc: "Ultra-HD wallpaper gallery", url: "' . e(beyond_url('beyond-market/#wallpapers')) . '", icon: "🎨", k: "wallpapers art backgrounds 4k" },
     { title: "Beyond ID Wallet", desc: "Centralized bit$ ecosystem rewards", url: "' . e(beyond_url('beyond-id/dashboard/wallet.php')) . '", icon: "💰", k: "wallet bit$ rewards balance earnings" },

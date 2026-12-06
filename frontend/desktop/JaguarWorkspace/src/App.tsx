@@ -11,6 +11,11 @@ import { prepareEditorPatch } from './services/editorPatch';
 import { TestServerModal, TestServerConfig } from './components/TestServerModal';
 import { AdminAuthModal } from './components/AdminAuthModal';
 import {
+  BeyondBrowserPanel,
+  BeyondBrowserCommand,
+  BeyondBrowserState,
+} from './components/BeyondBrowserPanel';
+import {
   BeyondAdminUser,
   getSavedBeyondAdminAuth,
   refreshBeyondAdminKeys,
@@ -123,7 +128,18 @@ export const App: React.FC = () => {
   const [activeTabId, setActiveTabId] = useState<string | undefined>(undefined);
   const [isTerminalOpen, setIsTerminalOpen] = useState<boolean>(false);
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState<boolean>(true);
-  const [appViewMode, setAppViewMode] = useState<'workspace' | 'chat'>('workspace');
+  const [appViewMode, setAppViewMode] = useState<'workspace' | 'chat' | 'browser'>('workspace');
+  const [browserRequestedUrl, setBrowserRequestedUrl] = useState<string | null>(null);
+  const [browserState, setBrowserState] = useState<BeyondBrowserState | null>(null);
+  const [pendingBrowserCommand, setPendingBrowserCommand] = useState<BeyondBrowserCommand | null>(null);
+
+  const handleRunBrowserAction = (cmd: Omit<BeyondBrowserCommand, 'id'>) => {
+    setAppViewMode('browser');
+    setPendingBrowserCommand({
+      ...cmd,
+      id: `bcmd-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    });
+  };
   const [cursorPos, setCursorPos] = useState({ line: 1, column: 1 });
   const [isSaveAsOpen, setIsSaveAsOpen] = useState<boolean>(false);
   const [isTestServerOpen, setIsTestServerOpen] = useState<boolean>(false);
@@ -193,9 +209,11 @@ export const App: React.FC = () => {
     setAdminAuthError(null);
     setAdminSyncMessage(null);
     try {
-      const { user } = await signInBeyondAdmin(email, password);
+      const { user, isAdmin } = await signInBeyondAdmin(email, password);
       setAdminUser(user);
-      setAdminSyncMessage('Admin keys loaded into workspace.');
+      setAdminSyncMessage(
+        isAdmin ? 'Admin profile detected — workspace keys loaded.' : 'Signed in with Beyond ID.'
+      );
     } catch (err: any) {
       setAdminAuthError(err?.message || 'Unable to sign in.');
     } finally {
@@ -211,7 +229,9 @@ export const App: React.FC = () => {
       const res = await refreshBeyondAdminKeys();
       if (res?.user) {
         setAdminUser(res.user);
-        setAdminSyncMessage('Keys refreshed from live.php.');
+        setAdminSyncMessage(
+          res.isAdmin ? 'Admin keys refreshed from live.php.' : 'Beyond ID session verified.'
+        );
       } else {
         setAdminUser(null);
         setAdminAuthError('Session expired. Please sign in again.');
@@ -908,11 +928,13 @@ export const App: React.FC = () => {
     if (activeBaseUrl) {
       const mapped = buildPreviewUrl(activeBaseUrl, activePath);
       if (mapped) {
-        await openInBrowser(mapped);
+        setBrowserRequestedUrl(mapped);
+        setAppViewMode('browser');
         return;
       }
       if (!activePath) {
-        await openInBrowser(activeBaseUrl);
+        setBrowserRequestedUrl(activeBaseUrl);
+        setAppViewMode('browser');
         return;
       }
     }
@@ -999,7 +1021,7 @@ export const App: React.FC = () => {
         handleCreateNewFile();
       } else if (isCtrl && e.key.toLowerCase() === 'w') {
         e.preventDefault();
-        if (activeTabId && tabs.length > 1) handleCloseTab(activeTabId);
+        if (activeTabId) handleCloseTab(activeTabId);
       } else if (isCtrl && e.key.toLowerCase() === 'o') {
         e.preventDefault();
         handleOpenFolder();
@@ -1121,6 +1143,19 @@ export const App: React.FC = () => {
           </>
         )}
 
+        {appViewMode === 'browser' && (
+          <BeyondBrowserPanel
+            requestedUrl={browserRequestedUrl}
+            onRequestedUrlConsumed={() => setBrowserRequestedUrl(null)}
+            command={pendingBrowserCommand}
+            onCommandConsumed={() => setPendingBrowserCommand(null)}
+            onStateChange={setBrowserState}
+            testServerUrl={
+              (testServerConfig.mode === 'external' ? testServerConfig.externalUrl : testServerRunningUrl) || undefined
+            }
+          />
+        )}
+
         <AISidebar
           currentFolder={currentFolder}
           fileTree={fileTree}
@@ -1133,6 +1168,9 @@ export const App: React.FC = () => {
           availableFiles={availableFiles}
           githubToken={githubToken}
           isFullChatMode={appViewMode === 'chat'}
+          isBrowserMode={appViewMode === 'browser'}
+          browserState={browserState}
+          onRunBrowserAction={handleRunBrowserAction}
           onApplyCodeToEditor={handleApplyCodeToEditor}
           onCreateFileFromCode={handleCreateFileFromCode}
           onRunCommandInTerminal={handleRunCommandInTerminal}

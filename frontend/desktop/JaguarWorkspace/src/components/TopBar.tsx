@@ -14,12 +14,13 @@ import {
   Server,
   ShieldCheck,
   LogIn,
+  Globe,
 } from 'lucide-react';
 
 interface TopBarProps {
   currentFolder: string;
-  appViewMode: 'workspace' | 'chat';
-  onChangeViewMode: (mode: 'workspace' | 'chat') => void;
+  appViewMode: 'workspace' | 'chat' | 'browser';
+  onChangeViewMode: (mode: 'workspace' | 'chat' | 'browser') => void;
   onOpenFolder: () => void;
   onNewFile: () => void;
   onNewHtmlSkeleton: () => void;
@@ -281,6 +282,18 @@ export const TopBar: React.FC<TopBarProps> = ({
           <MessageSquare className="w-3.5 h-3.5" />
           <span>Jaguar AI</span>
         </button>
+        <button
+          onClick={() => onChangeViewMode('browser')}
+          className={`px-2.5 py-0.5 rounded flex items-center space-x-1.5 transition-colors ${
+            appViewMode === 'browser'
+              ? 'bg-purple-600 text-white font-semibold shadow-sm'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+          title="Beyond Browser (Embedded preview & web browser with Beyond VPN)"
+        >
+          <Globe className="w-3.5 h-3.5" />
+          <span>Browser</span>
+        </button>
       </div>
 
       {/* Right: Quick Save, Terminal Toggle, AI Sidebar Toggle */}
@@ -348,24 +361,26 @@ export const TopBar: React.FC<TopBarProps> = ({
             >
               <Terminal className="w-3.5 h-3.5" />
             </button>
-
-            <button
-              onClick={onToggleAiSidebar}
-              className={`flex items-center space-x-1.5 px-2.5 py-1 rounded text-xs border transition-colors ${
-                isAiSidebarOpen
-                  ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
-                  : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border-[#382b63]'
-              }`}
-              title={isAiSidebarOpen ? 'Hide Jaguar Assistant' : 'Show Jaguar Assistant'}
-            >
-              <img
-                src="/beyond-ai-logo.png"
-                alt="Jaguar Runtime"
-                className="w-3.5 h-3.5 rounded-xs object-cover"
-              />
-              <span>{isAiSidebarOpen ? 'Hide AI' : 'Show AI'}</span>
-            </button>
           </>
+        )}
+
+        {(appViewMode === 'workspace' || appViewMode === 'browser') && (
+          <button
+            onClick={onToggleAiSidebar}
+            className={`flex items-center space-x-1.5 px-2.5 py-1 rounded text-xs border transition-colors ${
+              isAiSidebarOpen
+                ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
+                : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border-[#382b63]'
+            }`}
+            title={isAiSidebarOpen ? 'Hide Jaguar Assistant' : 'Show Jaguar Assistant'}
+          >
+            <img
+              src="/beyond-ai-logo.png"
+              alt="Jaguar Runtime"
+              className="w-3.5 h-3.5 rounded-xs object-cover"
+            />
+            <span>{isAiSidebarOpen ? 'Hide AI' : 'Show AI'}</span>
+          </button>
         )}
 
         {onOpenAdminAuth && (
@@ -378,8 +393,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             }`}
             title={
               adminUser
-                ? `Signed in as ${adminUser.email} (${adminUser.role}) — Keys synced`
-                : 'Sign in with Beyond Admin account to auto-load AI keys'
+                ? `Signed in as ${adminUser.email} (${adminUser.role})${['admin', 'super_admin'].includes((adminUser.role || '').toLowerCase()) ? ' — Admin keys synced' : ''}`
+                : 'Sign in with Beyond ID (auto-detects admin profile & loads keys)'
             }
           >
             {adminUser ? (
@@ -388,7 +403,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               <LogIn className="w-3.5 h-3.5 text-purple-400" />
             )}
             <span className="max-w-[120px] truncate">
-              {adminUser ? adminUser.name || adminUser.email : 'Admin Sign In'}
+              {adminUser ? adminUser.name || adminUser.email : 'Beyond ID'}
             </span>
           </button>
         )}

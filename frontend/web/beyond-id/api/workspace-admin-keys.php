@@ -209,11 +209,8 @@ if ($method === 'POST') {
         echo json_encode(['ok' => false, 'error' => 'Email verification required']);
         exit;
     }
-    if (!workspace_is_admin_user($user)) {
-        http_response_code(403);
-        echo json_encode(['ok' => false, 'error' => 'Administrator account required']);
-        exit;
-    }
+
+    $isAdmin = workspace_is_admin_user($user);
 
     beyond_rate_limit_clear($pdo, 'api-login-account', $email);
     try {
@@ -224,14 +221,15 @@ if ($method === 'POST') {
         ]);
     } catch (Throwable $e) {
     }
-    log_activity($pdo, (int)$user['id'], 'login_workspace_admin');
+    log_activity($pdo, (int)$user['id'], $isAdmin ? 'login_workspace_admin' : 'login_workspace_beyond_id');
 
     $token = workspace_issue_token((int)$user['id'], (string)$user['email']);
     echo json_encode([
         'ok' => true,
         'token' => $token,
+        'is_admin' => $isAdmin,
         'user' => workspace_user_summary($user),
-        'keys' => workspace_admin_keys_payload(),
+        'keys' => $isAdmin ? workspace_admin_keys_payload() : null,
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -261,16 +259,18 @@ if ($method === 'GET') {
     $stmt->execute([$userId]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$user || !workspace_is_admin_user($user)) {
-        http_response_code(403);
-        echo json_encode(['ok' => false, 'error' => 'Administrator account required']);
+    if (!$user || ($user['status'] ?? 'active') !== 'active') {
+        http_response_code(401);
+        echo json_encode(['ok' => false, 'error' => 'Account unavailable']);
         exit;
     }
 
+    $isAdmin = workspace_is_admin_user($user);
     echo json_encode([
         'ok' => true,
+        'is_admin' => $isAdmin,
         'user' => workspace_user_summary($user),
-        'keys' => workspace_admin_keys_payload(),
+        'keys' => $isAdmin ? workspace_admin_keys_payload() : null,
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 }

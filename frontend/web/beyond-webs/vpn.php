@@ -128,6 +128,7 @@ $csrf = (string)$_SESSION['beyond_webs_csrf'];
       </div>
     </a>
     <div style="display:flex;align-items:center;gap:12px;">
+      <a href="https://beyondimagination.co.technology/beyond-browser/" style="color:#d8cbbd;text-decoration:none;font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);">Beyond Browser ↗</a>
       <a href="./" style="color:#d8cbbd;text-decoration:none;font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);">Back to VPS Desktops ↗</a>
       <span class="vpn-badge" id="appStatusBadge"><i class="vpn-dot"></i> <span id="appStatusText">DISCONNECTED</span></span>
     </div>

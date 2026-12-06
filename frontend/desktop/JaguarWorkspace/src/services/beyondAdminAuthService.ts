@@ -48,11 +48,16 @@ export function applyWorkspaceAdminKeys(keys: Partial<BeyondAdminKeys>): void {
   window.dispatchEvent(new CustomEvent(BEYOND_ADMIN_KEYS_EVENT, { detail: keys }));
 }
 
+export function isBeyondAdminProfile(user: BeyondAdminUser | null | undefined): boolean {
+  const role = (user?.role || '').toLowerCase();
+  return role === 'admin' || role === 'super_admin';
+}
+
 export async function signInBeyondAdmin(
   email: string,
   password: string,
   endpointUrl: string = DEFAULT_API_URL
-): Promise<{ user: BeyondAdminUser; keys: BeyondAdminKeys }> {
+): Promise<{ user: BeyondAdminUser; isAdmin: boolean; keys: BeyondAdminKeys | null }> {
   const res = await fetch(endpointUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -66,7 +71,8 @@ export async function signInBeyondAdmin(
 
   const token = String(data.token || '');
   const user = data.user as BeyondAdminUser;
-  const keys = (data.keys || {}) as BeyondAdminKeys;
+  const isAdmin = Boolean(data.is_admin ?? isBeyondAdminProfile(user));
+  const keys = (data.keys || null) as BeyondAdminKeys | null;
 
   if (token) {
     localStorage.setItem(STORAGE_ADMIN_TOKEN_KEY, token);
@@ -74,14 +80,16 @@ export async function signInBeyondAdmin(
   if (user) {
     localStorage.setItem(STORAGE_ADMIN_USER_KEY, JSON.stringify(user));
   }
-  applyWorkspaceAdminKeys(keys);
+  if (isAdmin && keys) {
+    applyWorkspaceAdminKeys(keys);
+  }
 
-  return { user, keys };
+  return { user, isAdmin, keys };
 }
 
 export async function refreshBeyondAdminKeys(
   endpointUrl: string = DEFAULT_API_URL
-): Promise<{ user: BeyondAdminUser; keys: BeyondAdminKeys } | null> {
+): Promise<{ user: BeyondAdminUser; isAdmin: boolean; keys: BeyondAdminKeys | null } | null> {
   const { token } = getSavedBeyondAdminAuth();
   if (!token) return null;
 
@@ -101,13 +109,16 @@ export async function refreshBeyondAdminKeys(
   }
 
   const user = data.user as BeyondAdminUser;
-  const keys = (data.keys || {}) as BeyondAdminKeys;
+  const isAdmin = Boolean(data.is_admin ?? isBeyondAdminProfile(user));
+  const keys = (data.keys || null) as BeyondAdminKeys | null;
   if (user) {
     localStorage.setItem(STORAGE_ADMIN_USER_KEY, JSON.stringify(user));
   }
-  applyWorkspaceAdminKeys(keys);
+  if (isAdmin && keys) {
+    applyWorkspaceAdminKeys(keys);
+  }
 
-  return { user, keys };
+  return { user, isAdmin, keys };
 }
 
 export function signOutBeyondAdmin(): void {

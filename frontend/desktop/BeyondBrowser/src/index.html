@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beyond Browser</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bb-shell">
+    <!-- Chromium Tab Strip -->
+    <header class="bb-tabstrip">
+      <div class="bb-brand">
+        <span class="bb-logo">B</span>
+        <span class="bb-brand-name">Beyond Browser</span>
+      </div>
+      <div class="bb-tabs" id="bbTabs" role="tablist"></div>
+      <button type="button" class="bb-icon-btn" id="bbNewTabBtn" title="New Tab (Ctrl+T)">+</button>
+      <button type="button" class="bb-icon-btn" id="bbNewIncognitoBtn" title="New Private Tab (Ctrl+Shift+N)">🕵️</button>
+    </header>
+
+    <!-- Navigation & Omnibox -->
+    <nav class="bb-toolbar">
+      <div class="bb-nav-btns">
+        <button type="button" class="bb-icon-btn" id="bbBackBtn" title="Back">←</button>
+        <button type="button" class="bb-icon-btn" id="bbForwardBtn" title="Forward">→</button>
+        <button type="button" class="bb-icon-btn" id="bbReloadBtn" title="Reload (Ctrl+R)">↻</button>
+        <button type="button" class="bb-icon-btn" id="bbHomeBtn" title="Home">⌂</button>
+      </div>
+
+      <form class="bb-omnibox" id="bbOmniboxForm">
+        <span class="bb-security-badge" id="bbSecurityBadge">🔒</span>
+        <input
+          type="text"
+          id="bbAddressInput"
+          class="bb-address-input"
+          placeholder="Search Google or enter URL (Ctrl+L)"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button type="button" class="bb-icon-btn" id="bbBookmarkBtn" title="Bookmark this page">☆</button>
+      </form>
+
+      <div class="bb-right-controls">
+        <button type="button" class="bb-vpn-toggle" id="bbVpnToggle" aria-pressed="false" title="Toggle Beyond VPN Proxy Routing">
+          <span class="bb-vpn-dot"></span>
+          <span class="bb-vpn-label">Beyond VPN: OFF</span>
+        </button>
+        <button type="button" class="bb-icon-btn" id="bbDevToolsBtn" title="Toggle DevTools">🛠️</button>
+        <button type="button" class="bb-icon-btn" id="bbDrawerToggle" title="Bookmarks, History &amp; VPN">☰</button>
+      </div>
+    </nav>
+
+    <div class="bb-bookmarks-bar" id="bbBookmarksBar"></div>
+
+    <div class="bb-workspace">
+      <main class="bb-viewport" id="bbViewport">
+        <!-- New Tab Start Page -->
+        <section class="bb-startpage" id="bbStartPage">
+          <div class="bb-start-hero">
+            <div class="bb-start-badge" id="bbStartVpnBadge">
+              <span class="bb-vpn-dot"></span>
+              <span id="bbStartVpnText">Chromium Engine · Beyond VPN Ready</span>
+            </div>
+            <h1>Beyond Browser</h1>
+            <p id="bbEngineInfo">Chromium Desktop Browser · Beyond VPN Ready</p>
+
+            <form class="bb-start-search" id="bbStartSearchForm">
+              <input type="text" id="bbStartSearchInput" placeholder="Search the web privately or enter a URL..." autocomplete="off">
+              <button type="submit">Go →</button>
+            </form>
+          </div>
+
+          <div class="bb-tiles-section">
+            <h2>Beyond Ecosystem &amp; Quick Launch</h2>
+            <div class="bb-tiles-grid" id="bbQuickTiles"></div>
+          </div>
+
+          <div class="bb-vpn-status-card">
+            <div>
+              <h3>🛡️ Beyond VPN Integration</h3>
+              <p>Toggle <strong>Beyond VPN</strong> in the toolbar to route traffic through Beyond Webs Montreal Datacenter Proxy, or configure a WireGuard / SOCKS5 tunnel in the VPN drawer.</p>
+            </div>
+            <div class="bb-vpn-card-actions">
+              <button type="button" class="bb-btn primary" id="bbCheckIpBtn">Check Egress IP</button>
+              <button type="button" class="bb-btn ghost" id="bbOpenVpnPortalBtn">Open Beyond VPN Portal</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Native Chromium Webviews Mount Here -->
+        <div class="bb-webviews-host" id="bbWebviewsHost" hidden></div>
+      </main>
+
+      <aside class="bb-drawer" id="bbDrawer" hidden>
+        <div class="bb-drawer-tabs">
+          <button type="button" class="active" data-drawer-tab="bookmarks">Bookmarks</button>
+          <button type="button" data-drawer-tab="history">History</button>
+          <button type="button" data-drawer-tab="vpn">VPN</button>
+        </div>
+        <div class="bb-drawer-body" id="bbDrawerBody"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

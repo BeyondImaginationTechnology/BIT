@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.BeyondBrowser" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#C05621</item>
+        <item name="android:navigationBarColor">#0D0A17</item>
+        <item name="android:statusBarColor">#0D0A17</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

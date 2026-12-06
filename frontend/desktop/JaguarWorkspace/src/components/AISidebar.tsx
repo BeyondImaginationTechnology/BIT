@@ -31,6 +31,67 @@ import {
   JaguarRuntimeMode,
   getLanguageFromPath,
 } from '../types/workspace';
+
+const DIAMOND_SNOW_FLAKES = [
+  { left: '6%', size: 10, duration: '13s', delay: '-2s', opacity: 0.16, sway: '12px' },
+  { left: '14%', size: 8, duration: '16s', delay: '-8s', opacity: 0.12, sway: '-10px' },
+  { left: '23%', size: 12, duration: '12s', delay: '-4s', opacity: 0.18, sway: '14px' },
+  { left: '32%', size: 9, duration: '17s', delay: '-11s', opacity: 0.11, sway: '-12px' },
+  { left: '41%', size: 11, duration: '14s', delay: '-6s', opacity: 0.15, sway: '8px' },
+  { left: '52%', size: 8, duration: '15s', delay: '-13s', opacity: 0.13, sway: '-9px' },
+  { left: '61%', size: 13, duration: '11.5s', delay: '-3s', opacity: 0.19, sway: '13px' },
+  { left: '70%', size: 9, duration: '16.5s', delay: '-9s', opacity: 0.12, sway: '-11px' },
+  { left: '79%', size: 11, duration: '13.5s', delay: '-5s', opacity: 0.16, sway: '10px' },
+  { left: '88%', size: 8, duration: '15.5s', delay: '-12s', opacity: 0.13, sway: '-8px' },
+  { left: '94%', size: 10, duration: '12.5s', delay: '-7s', opacity: 0.15, sway: '9px' },
+];
+
+const DiamondSnowBackdrop: React.FC = () => (
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+    {DIAMOND_SNOW_FLAKES.map((flake, idx) => (
+      <svg
+        key={idx}
+        viewBox="0 0 24 24"
+        width={flake.size}
+        height={flake.size}
+        className="diamond-snow-flake text-purple-300"
+        style={
+          {
+            left: flake.left,
+            '--diamond-duration': flake.duration,
+            '--diamond-delay': flake.delay,
+            '--diamond-opacity': flake.opacity,
+            '--diamond-sway': flake.sway,
+          } as React.CSSProperties
+        }
+      >
+        <path
+          d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"
+          fill="currentColor"
+        />
+      </svg>
+    ))}
+  </div>
+);
+
+const RunningJaguarIcon: React.FC = () => (
+  <svg
+    viewBox="0 0 44 22"
+    className="w-8 h-4 text-purple-400 shrink-0 overflow-visible"
+    aria-hidden="true"
+  >
+    <line x1="1" y1="9" x2="9" y2="9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" className="jaguar-streak" />
+    <line x1="3" y1="13" x2="10" y2="13" stroke="currentColor" strokeWidth="1" strokeLinecap="round" className="jaguar-streak" />
+    <g className="jaguar-run-body" fill="currentColor">
+      <path d="M12 9 C9 6, 7 7, 5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="jaguar-tail" />
+      <path d="M12 11 C15 8.5, 25 8.5, 30 9.5 L34 6.5 L36.5 7 L35.5 9.2 L38 10.5 L36.5 12.2 L32.5 12.2 C28 13, 18 13, 12 11 Z" />
+      <path d="M15 11.5 L11.5 17.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="jaguar-leg-back" />
+      <path d="M17.5 11.5 L20.5 17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="jaguar-leg-front" />
+      <path d="M29 11.5 L33.5 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="jaguar-leg-front" />
+      <path d="M27.5 11.5 L24.5 17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="jaguar-leg-back" />
+    </g>
+  </svg>
+);
 import {
   sendJaguarAiQuery,
   buildWorkspaceProjectOverview,
@@ -44,6 +105,7 @@ import {
 } from '../services/jaguarAiService';
 import { readTextFile } from '../services/tauriFs';
 import { BEYOND_ADMIN_KEYS_EVENT, BeyondAdminKeys } from '../services/beyondAdminAuthService';
+import { BeyondBrowserCommand, BeyondBrowserState } from './BeyondBrowserPanel';
 import { fetchGitHubFileContent } from '../services/githubService';
 
 async function readWorkspaceOrGitHubFile(filePath: string, githubToken?: string): Promise<string> {
@@ -91,6 +153,9 @@ interface AISidebarProps {
   availableFiles: ContextFile[];
   githubToken?: string;
   isFullChatMode?: boolean;
+  isBrowserMode?: boolean;
+  browserState?: BeyondBrowserState | null;
+  onRunBrowserAction?: (cmd: Omit<BeyondBrowserCommand, 'id'>) => void;
   onApplyCodeToEditor: (code: string, language: string) => string | null;
   onCreateFileFromCode: (code: string, language?: string) => void;
   onRunCommandInTerminal: (command: string) => void;
@@ -447,6 +512,24 @@ function createDefaultSession(modelId = 'gemini-3.8-flash', mode: JaguarRuntimeM
 
 const STORAGE_SESSIONS_KEY = 'jaguar_workspace_chat_sessions_v2';
 
+function parseBrowserCommand(raw: string): Omit<BeyondBrowserCommand, 'id'> | null {
+  try {
+    const parsed = JSON.parse(raw.trim());
+    if (!parsed || typeof parsed.action !== 'string') return null;
+    const action = parsed.action.toLowerCase();
+    if (!['navigate', 'new_tab', 'reload', 'back', 'forward', 'close_tab', 'vpn'].includes(action)) {
+      return null;
+    }
+    return {
+      action: action as BeyondBrowserCommand['action'],
+      url: typeof parsed.url === 'string' ? parsed.url : undefined,
+      enabled: typeof parsed.enabled === 'boolean' ? parsed.enabled : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const AISidebar: React.FC<AISidebarProps> = ({
   currentFolder,
   fileTree,
@@ -455,6 +538,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   availableFiles,
   githubToken,
   isFullChatMode = false,
+  isBrowserMode = false,
+  browserState = null,
+  onRunBrowserAction,
   onApplyCodeToEditor,
   onCreateFileFromCode,
   onRunCommandInTerminal,
@@ -1009,10 +1095,24 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         textToSend
       );
 
-    const projectOverview =
+    const baseOverview =
       !isFullChatMode && currentFolder && fileTree && fileTree.length > 0 && (includeProjectOverview || isWholeProjectQuery)
         ? buildWorkspaceProjectOverview(currentFolder, fileTree)
         : undefined;
+
+    const browserOverview =
+      onRunBrowserAction && (isBrowserMode || browserState || /\b(browser|navigate|open url|webpage|website|vpn|reload tab|new tab)\b/i.test(textToSend))
+        ? [
+            '[BEYOND BROWSER CONTROL — IN-APP]',
+            browserState
+              ? `Current URL: ${browserState.activeUrl}\nTab Title: ${browserState.activeTitle}\nBeyond VPN: ${browserState.vpnEnabled ? 'ON' : 'OFF'}\nOpen Tabs (${browserState.tabCount}): ${browserState.tabs.map((t) => `${t.title} (${t.url})`).join(' | ')}`
+              : 'Beyond Browser is available inside the app.',
+            'To control Beyond Browser directly, include a fenced code block with language `jaguar-browser` containing a single JSON object:',
+            '{"action":"navigate","url":"https://..."} | {"action":"new_tab","url":"https://..."} | {"action":"reload"} | {"action":"back"} | {"action":"forward"} | {"action":"close_tab"} | {"action":"vpn","enabled":true}',
+          ].join('\n')
+        : undefined;
+
+    const projectOverview = [baseOverview, browserOverview].filter(Boolean).join('\n\n') || undefined;
 
     let effectiveContextFiles = isFullChatMode ? [] : attachedContextFiles;
     if (isWholeProjectQuery && fileTree && fileTree.length > 0) {
@@ -1077,6 +1177,17 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     };
 
     updateActiveSessionMessages((prev) => [...prev, assistantMsg]);
+    if (onRunBrowserAction) {
+      const browserSegments = parseMessageSegments(responseText).filter(
+        (s) => s.type === 'code' && (s.language || '').toLowerCase() === 'jaguar-browser'
+      );
+      for (const seg of browserSegments) {
+        const cmd = parseBrowserCommand(seg.content);
+        if (cmd) {
+          onRunBrowserAction(cmd);
+        }
+      }
+    }
     setIsGenerating(false);
   };
 
@@ -1710,8 +1821,10 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         )}
       </div>
 
-      {/* 7. Chat Message Stream */}
-      <div className="flex-1 overflow-y-auto p-3">
+      {/* 7. Chat Message Stream + 8. Composer (with subtle diamond snow background theme) */}
+      <div className="relative flex-1 flex flex-col min-h-0 overflow-hidden">
+        <DiamondSnowBackdrop />
+        <div className="relative z-10 flex-1 overflow-y-auto p-3">
         <div className={isFullChatMode ? 'max-w-3xl mx-auto w-full space-y-3 py-4' : 'space-y-3'}>
         {messages.length === 0 && isFullChatMode && (
           <div className="text-center py-16 space-y-2 text-slate-400">
@@ -1778,6 +1891,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 const blockKey = `${msg.id}-${idx}`;
                 const isCopied = copiedBlockKey === blockKey;
                 const isPatch = seg.language === 'jaguar-patch';
+                const isBrowserCmd = (seg.language || '').toLowerCase() === 'jaguar-browser';
+                const browserCmd = isBrowserCmd ? parseBrowserCommand(seg.content) : null;
                 const isShell = SHELL_LANGS.has((seg.language || '').toLowerCase());
 
                 return (
@@ -1808,7 +1923,16 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                           )}
                         </button>
 
-                        {isShell ? (
+                        {isBrowserCmd && browserCmd && onRunBrowserAction ? (
+                          <button
+                            onClick={() => onRunBrowserAction(browserCmd)}
+                            className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition-colors"
+                            title="Execute in Beyond Browser"
+                          >
+                            <Globe className="w-3 h-3" />
+                            <span>Run in Browser</span>
+                          </button>
+                        ) : isShell ? (
                           <button
                             onClick={() => onRunCommandInTerminal(seg.content)}
                             className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 transition-colors"
@@ -1855,8 +1979,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         })}
 
         {isGenerating && (
-          <div className="p-2.5 rounded-lg text-xs bg-[#17122b] border border-purple-500/35 text-purple-300 flex items-center space-x-2 animate-pulse">
-            <Sparkles className="w-4 h-4 text-purple-400 animate-spin" />
+          <div className="p-2.5 rounded-lg text-xs bg-[#17122b] border border-purple-500/35 text-purple-300 flex items-center space-x-2.5">
+            <RunningJaguarIcon />
             <span>Querying {currentModelMeta.modelName}...</span>
           </div>
         )}
@@ -1865,7 +1989,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       </div>
 
       {/* 8. Composer */}
-      <div className="p-2.5 bg-[#090714] border-t border-[#261e42]">
+      <div className="relative z-10 p-2.5 bg-[#090714]/90 backdrop-blur-sm border-t border-[#261e42]">
         <div className={isFullChatMode ? 'max-w-3xl mx-auto w-full space-y-1.5' : 'space-y-1.5'}>
         <input
           ref={imageInputRef}
@@ -2004,6 +2128,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           )}
         </div>
         </div>
+      </div>
       </div>
 
       {/* Full-size Image Preview Lightbox */}
