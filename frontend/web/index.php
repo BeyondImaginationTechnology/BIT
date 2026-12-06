@@ -117,13 +117,13 @@ if (is_file($frenchLessonsPath)) {
     <nav class="nav" aria-label="Primary navigation">
           <!-- 0. Phone -->
           <div class="nav-dropdown align-left">
-            <a href="/beyond-phone/" class="nav-trigger" aria-haspopup="true">Phone <span class="nav-arrow" aria-hidden="true">▾</span></a>
+            <a href="/beyond-phone/" class="nav-trigger" aria-haspopup="true">Phone <span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em;vertical-align:middle">BETA</span> <span class="nav-arrow" aria-hidden="true">▾</span></a>
             <div class="nav-dropdown-menu" role="menu">
-              <a href="/beyond-phone/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📞</span><span class="nav-item-text"><strong>Beyond Phone Softphone</strong><small>CAN West Gateway · +1 (604) 258-6909</small></span></a>
-              <a href="/beyond-messages/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💬</span><span class="nav-item-text"><strong>Beyond Messages (SMS)</strong><small>2-way carrier texting &amp; inbox</small></span></a>
-              <a href="/beyond-market/numbers/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🔢</span><span class="nav-item-text"><strong>Virtual Numbers ($1/mo)</strong><small>604 CAN West &amp; regional expansion</small></span></a>
-              <a href="/beyond-market/esim/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🌐</span><span class="nav-item-text"><strong>MegaeSIM Data Plans</strong><small>Instant 5G travel eSIMs</small></span></a>
-              <a href="/beyond-market/phones/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📱</span><span class="nav-item-text"><strong>Buy &amp; Sell Phones</strong><small>Certified iPhones &amp; Androids</small></span></a>
+              <a href="/beyond-phone/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📞</span><span class="nav-item-text"><strong>Beyond Phone (BETA)</strong><small>US East +1 (786) 850-4670 · Free Test Call</small></span></a>
+              <a href="/beyond-messages/" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">💬</span><span class="nav-item-text"><strong>Beyond Messages</strong><small>SMS, WhatsApp, IG, FB &amp; Beyond DM</small></span></a>
+              <a href="/beyond-phone/#plans-esim-panel" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🌐</span><span class="nav-item-text"><strong>Data Plans</strong><small>Free Trial eSIM + 5G/LTE Plans</small></span></a>
+              <a href="/beyond-phone/#numbers-panel" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">🔢</span><span class="nav-item-text"><strong>eSIMs &amp; Numbers</strong><small>1 Phone #, All Your Devices</small></span></a>
+              <a href="/beyond-phone/#buy-sell-panel" class="nav-dropdown-item" role="menuitem"><span class="nav-item-icon">📱</span><span class="nav-item-text"><strong>Trade In</strong><small>iPhones, Androids &amp; Instant Quotes</small></span></a>
             </div>
           </div>
 

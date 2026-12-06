@@ -50,7 +50,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <link rel="apple-touch-icon" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
   <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261206-1">
   <title>Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261206-2">
+  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261206-3">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>"
@@ -60,7 +60,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     <a class="brand" href="<?= htmlspecialchars($phoneHomeUrl, ENT_QUOTES, 'UTF-8') ?>" aria-label="Beyond Phone Home">
       <span class="brand-icon"><img src="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone" alt="" width="34" height="34"></span>
       <span class="brand-text">
-        <strong>BEYOND <b>PHONE</b></strong>
+        <strong>BEYOND <b>PHONE</b> <span class="beta-badge">BETA</span></strong>
         <small>Beyond Phone · Calls, messages &amp; mobile data</small>
       </span>
     </a>

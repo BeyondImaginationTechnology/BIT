@@ -1410,6 +1410,19 @@ body {
   word-break: break-all;
 }
 
+.beta-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ec4899, #8b5cf6);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+}
+
 /* Pop-up Provisioning & Porting Wizard */
 .wizard-backdrop {
   position: fixed;
