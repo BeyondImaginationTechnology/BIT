@@ -2306,15 +2306,21 @@ html[data-theme="light"] .orbit-copy span { color: #4338ca !important; }
 .home-page .hero { position: relative; }
 html[data-theme] .home-page .orbit-copy strong {
   display:block!important;
-  font:600 clamp(22px, 2vw, 30px)/1.15 "Segoe UI", system-ui, sans-serif!important;
-  letter-spacing:0;
+  font-family:var(--font-heading),system-ui,sans-serif!important;
+  font-size:clamp(22px, 2vw, 30px)!important;
+  font-weight:800!important;
+  line-height:1.15!important;
+  letter-spacing:-0.03em;
   color:var(--edition-title)!important;
   text-shadow:var(--edition-halo);
 }
 html[data-theme] .home-page .orbit-copy span {
   display:block;
   margin-top:4px!important;
-  font:500 14px/1.4 "Segoe UI", system-ui, sans-serif!important;
+  font-family:var(--font-ui),system-ui,sans-serif!important;
+  font-size:14px!important;
+  font-weight:500!important;
+  line-height:1.4!important;
   letter-spacing:0!important;
   text-transform:none;
   color:var(--edition-subtitle)!important;
