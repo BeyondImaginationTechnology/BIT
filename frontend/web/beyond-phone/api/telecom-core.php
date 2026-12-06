@@ -267,6 +267,16 @@ function telecom_init_schema(PDO $pdo): void
             created_at TEXT NOT NULL,
             expires_at TEXT NOT NULL
         )");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_trial_pool (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            lpa_code TEXT NOT NULL UNIQUE,
+            label TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'available',
+            claimed_by_key TEXT NOT NULL DEFAULT '',
+            claimed_at TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL
+        )");
     } else {
         $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_numbers (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -372,6 +382,18 @@ function telecom_init_schema(PDO $pdo): void
             created_at DATETIME NOT NULL,
             expires_at DATETIME NOT NULL,
             INDEX idx_esim_user (user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS beyond_telecom_trial_pool (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            lpa_code VARCHAR(255) NOT NULL UNIQUE,
+            label VARCHAR(120) NOT NULL DEFAULT '',
+            status VARCHAR(24) NOT NULL DEFAULT 'available',
+            claimed_by_key VARCHAR(96) NOT NULL DEFAULT '',
+            claimed_at DATETIME NULL,
+            created_at DATETIME NOT NULL,
+            INDEX idx_trial_status (status),
+            INDEX idx_trial_claimer (claimed_by_key)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
 
@@ -1424,19 +1446,111 @@ function telecom_enforce_pstn_quota(PDO $pdo, int $userId, string $kind): void
 }
 
 /**
- * Rotating Free Trial eSIM QR configuration (editable in ../var/config/live.php).
+ * Sync rotating single-use Free Trial eSIM LPAs from live.php into DB pool,
+ * check freshness (only unclaimed LPAs are fresh), and return visitor status.
  */
-function telecom_trial_esim_config(): array
+function telecom_trial_visitor_key(int $userId): string
 {
-    $lpa = trim((string)telecom_config('trial_esim_lpa', ''));
-    $parts = $lpa !== '' ? telecom_parse_lpa_fields($lpa) : ['smdp_address' => '', 'activation_code' => ''];
+    $sid = session_id();
+    if ($userId > 0 && !isset($_SESSION['beyond_guest_id'])) {
+        return 'user:' . $userId;
+    }
+    if ($sid !== '') {
+        return 'sid:' . substr(hash('sha256', $sid), 0, 24);
+    }
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    return 'ip:' . substr(hash('sha256', $ip), 0, 24);
+}
+
+function telecom_trial_esim_sync_pool(PDO $pdo): void
+{
+    $pool = telecom_config('trial_esim_pool', []);
+    if (!is_array($pool)) {
+        $pool = [];
+    }
+    $single = trim((string)telecom_config('trial_esim_lpa', ''));
+    if ($single !== '' && !in_array($single, $pool, true)) {
+        array_unshift($pool, $single);
+    }
+    if (empty($pool)) {
+        return;
+    }
+    $isSqlite = ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite');
+    $sql = $isSqlite
+        ? "INSERT OR IGNORE INTO beyond_telecom_trial_pool (lpa_code, label, status, created_at) VALUES (?, 'Free Trial eSIM', 'available', ?)"
+        : "INSERT IGNORE INTO beyond_telecom_trial_pool (lpa_code, label, status, created_at) VALUES (?, 'Free Trial eSIM', 'available', ?)";
+    $stmt = $pdo->prepare($sql);
+    $now = gmdate('Y-m-d H:i:s');
+    foreach ($pool as $rawLpa) {
+        $lpa = trim((string)$rawLpa);
+        if ($lpa !== '') {
+            $stmt->execute([$lpa, $now]);
+        }
+    }
+}
+
+function telecom_trial_esim_config(?PDO $pdo = null, int $userId = 0): array
+{
+    $freshRemaining = 0;
+    $claimedLpa = '';
+    if ($pdo instanceof PDO) {
+        telecom_trial_esim_sync_pool($pdo);
+        $freshRemaining = (int)$pdo->query("SELECT COUNT(*) FROM beyond_telecom_trial_pool WHERE status = 'available'")->fetchColumn();
+        $vkey = telecom_trial_visitor_key($userId);
+        $cutoff = gmdate('Y-m-d H:i:s', time() - 7 * 86400);
+        $cStmt = $pdo->prepare("SELECT lpa_code FROM beyond_telecom_trial_pool WHERE claimed_by_key = ? AND claimed_at >= ? ORDER BY id DESC LIMIT 1");
+        $cStmt->execute([$vkey, $cutoff]);
+        $claimedLpa = trim((string)($cStmt->fetchColumn() ?: ''));
+    }
+
+    $parts = $claimedLpa !== '' ? telecom_parse_lpa_fields($claimedLpa) : ['smdp_address' => '', 'activation_code' => ''];
     return [
         'enabled' => true,
         'title' => trim((string)telecom_config('trial_esim_title', 'Try Us Free for 7 Days')) ?: 'Try Us Free for 7 Days',
         'subtitle' => trim((string)telecom_config('trial_esim_subtitle', 'Need emergency data? Up to 1 GB free · CA/US 5G/LTE')) ?: 'Need emergency data? Up to 1 GB free · CA/US 5G/LTE',
-        'lpa_code' => $lpa,
+        'lpa_code' => $claimedLpa,
         'smdp_address' => $parts['smdp_address'],
         'activation_code' => $parts['activation_code'],
+        'fresh_remaining' => $freshRemaining,
+        'already_claimed' => $claimedLpa !== '',
         'source_url' => 'https://esimdb.com/canada',
     ];
+}
+
+function telecom_trial_esim_claim(PDO $pdo, int $userId): array
+{
+    telecom_trial_esim_sync_pool($pdo);
+    $vkey = telecom_trial_visitor_key($userId);
+    $cutoff = gmdate('Y-m-d H:i:s', time() - 7 * 86400);
+
+    $existingStmt = $pdo->prepare("SELECT lpa_code FROM beyond_telecom_trial_pool WHERE claimed_by_key = ? AND claimed_at >= ? ORDER BY id DESC LIMIT 1");
+    $existingStmt->execute([$vkey, $cutoff]);
+    $existingLpa = trim((string)($existingStmt->fetchColumn() ?: ''));
+    if ($existingLpa !== '') {
+        return telecom_trial_esim_config($pdo, $userId);
+    }
+
+    $pdo->beginTransaction();
+    try {
+        $nextStmt = $pdo->query("SELECT id, lpa_code FROM beyond_telecom_trial_pool WHERE status = 'available' ORDER BY id ASC LIMIT 1");
+        $row = $nextStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            $pdo->rollBack();
+            telecom_reply(404, ['error' => 'All fresh free trial eSIMs have been claimed. Add more LPAs to trial_esim_pool in live.php or check esimdb.com/canada.']);
+        }
+        $upd = $pdo->prepare("UPDATE beyond_telecom_trial_pool SET status = 'claimed', claimed_by_key = ?, claimed_at = ? WHERE id = ? AND status = 'available'");
+        $upd->execute([$vkey, gmdate('Y-m-d H:i:s'), (int)$row['id']]);
+        if ($upd->rowCount() < 1) {
+            $pdo->rollBack();
+            telecom_reply(409, ['error' => 'That trial eSIM was just claimed by another visitor. Please click again for the next fresh QR.']);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+
+    return telecom_trial_esim_config($pdo, $userId);
 }

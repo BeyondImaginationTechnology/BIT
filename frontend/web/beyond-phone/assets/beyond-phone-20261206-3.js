@@ -516,11 +516,22 @@
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
       const trial = state.trialEsim || {};
       const trialLpa = String(trial.lpa_code || '').trim();
+      const freshRemaining = Number(trial.fresh_remaining || 0);
       const trialTitle = trial.title || 'Try Us Free for 7 Days';
       const trialSub = trial.subtitle || 'Need emergency data? Up to 1 GB free · CA/US 5G/LTE';
       const qrImgHtml = trialLpa
         ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(trialLpa)}" width="128" height="128" alt="Scan Free 7-Day Trial eSIM QR Code" loading="lazy">`
         : buildDeterministicQrSvg('https://esimdb.com/canada');
+      const trialActionHtml = trialLpa
+        ? `<a href="https://esimdb.com/canada" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Free Offers ↗</a>`
+        : (freshRemaining > 0
+          ? `<button type="button" id="btnClaimTrialEsim" class="btn btn-accent btn-sm">Get Fresh QR (${freshRemaining} left)</button>`
+          : `<a href="https://esimdb.com/canada" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Free Offers ↗</a>`);
+      const trialStatusNote = trialLpa
+        ? `<code class="trial-lpa-code">${escapeHtml(trialLpa)}</code>`
+        : (freshRemaining > 0
+          ? `<small>${freshRemaining} fresh single-use QR${freshRemaining === 1 ? '' : 's'} ready. Click <strong>Get Fresh QR</strong> to claim yours.</small>`
+          : `<small>Add <code>trial_esim_pool</code> LPAs in <code>live.php</code> to rotate fresh single-use QRs.</small>`);
       const trialCardHtml = `
         <article class="device-card plan-tier-card trial-esim-card">
           <span class="lto-corner-banner trial-banner">FREE 7-DAY TRIAL</span>
@@ -532,14 +543,14 @@
             <div class="trial-qr-box" title="Scan in Settings → Cellular → Add eSIM">${qrImgHtml}</div>
             <div class="trial-qr-copy">
               <span><strong>Up to 1 GB free emergency data.</strong> Scan in <em>Settings → Cellular → Add eSIM</em>—no card required.</span>
-              ${trialLpa ? `<code class="trial-lpa-code">${escapeHtml(trialLpa)}</code>` : `<small>Add <code>trial_esim_lpa</code> in <code>live.php</code> to rotate offers from <a href="https://esimdb.com/canada" target="_blank" rel="noopener">esimdb.com/canada</a>.</small>`}
+              ${trialStatusNote}
             </div>
           </div>
           <div class="device-foot">
             <div class="price-stack">
               <strong class="device-price">$0 FREE · 7d</strong>
             </div>
-            <a href="https://esimdb.com/canada" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Free Offers ↗</a>
+            ${trialActionHtml}
           </div>
         </article>
       `;
@@ -574,6 +585,24 @@
       }).join('');
 
       dataPlansGrid.innerHTML = trialCardHtml + planCardsHtml;
+
+      const claimTrialBtn = document.getElementById('btnClaimTrialEsim');
+      if (claimTrialBtn) {
+        claimTrialBtn.addEventListener('click', async () => {
+          claimTrialBtn.disabled = true;
+          claimTrialBtn.textContent = 'Checking freshness…';
+          try {
+            const resp = await apiPost({ action: 'claim_trial_esim' });
+            if (resp && resp.trial_esim) state.trialEsim = resp.trial_esim;
+            renderEsims();
+            showToast(resp.message || 'Fresh trial eSIM QR ready!');
+          } catch (err) {
+            showToast(err.message);
+            claimTrialBtn.disabled = false;
+            claimTrialBtn.textContent = 'Get Fresh QR';
+          }
+        });
+      }
     }
 
     if (!esimsList) return;

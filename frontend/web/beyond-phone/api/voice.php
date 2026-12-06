@@ -149,7 +149,7 @@ try {
             'area_codes' => telecom_area_codes(),
             'numbers' => $numbers,
             'esim_catalogue' => telecom_megaesim_catalogue(),
-            'trial_esim' => telecom_trial_esim_config(),
+            'trial_esim' => telecom_trial_esim_config($pdo, $userId),
             'esims' => $esims,
             'usage' => telecom_usage_summary($pdo, $userId, $esims),
             'active_calls' => $activeCalls,
@@ -252,6 +252,14 @@ try {
             'message' => 'Provisioned MegaEsim Data Plan (' . $esim['plan_name'] . ' · Order ' . $esim['order_id'] . ') via BIT Reseller Sandbox.',
             'esim' => $esim,
             'esims' => telecom_user_esims($pdo, $userId),
+        ]);
+    }
+
+    if ($action === 'claim_trial_esim') {
+        $trial = telecom_trial_esim_claim($pdo, $userId);
+        telecom_reply(200, [
+            'message' => 'Fresh single-use trial eSIM QR assigned! Scan it in Settings → Cellular → Add eSIM.',
+            'trial_esim' => $trial,
         ]);
     }
 
