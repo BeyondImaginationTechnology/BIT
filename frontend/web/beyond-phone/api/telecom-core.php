@@ -681,7 +681,7 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
             'label' => 'Beyond US East Gateway (North Dade, FL)',
             'line_type' => 'carrier',
             'port_status' => 'active',
-            'is_primary' => false,
+            'is_primary' => empty($realRows),
         ],
         [
             'id' => 900001,
@@ -692,7 +692,7 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
             'label' => 'Beyond West Gateway (CAN/US West)',
             'line_type' => 'carrier',
             'port_status' => 'active',
-            'is_primary' => empty($realRows),
+            'is_primary' => false,
         ],
         [
             'id' => 900004,
