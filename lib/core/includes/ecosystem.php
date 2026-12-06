@@ -380,6 +380,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
             ['TV', beyond_url('beyond-tv/'), 'tv', true],
             ['Games', beyond_url('beyond-games/'), 'games', true],
             ['VPN', 'https://host.beyondimagination.co.technology/vpn.php', 'vpn', true],
+            ['Browser', beyond_url('beyond-browser/'), 'browser', false],
             ['AI', beyond_url('ai/'), 'ai', true],
             ['OS', 'https://os.beyondimagination.co.technology/', 'os', true],
             ['Market', beyond_url('beyond-market/'), 'market', true],
@@ -612,12 +613,12 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
         if (betaDates[i].ts > now) { target = betaDates[i]; break; }
       }
       if (!target) { betaEl.textContent = "BETA LIVE"; return; }
-      var mins = Math.floor((target.ts - now) / 60000);
-      var d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
-      betaEl.textContent = target.label + " · " + (d > 0 ? d + "d " + h + "h" : h + "h " + m + "m");
+      var secs = Math.floor((target.ts - now) / 1000);
+      var d = Math.floor(secs / 86400), h = Math.floor((secs % 86400) / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
+      betaEl.textContent = target.label + " · " + (d > 0 ? d + "d " + h + "h " + m + "m " + s + "s" : h + "h " + m + "m " + s + "s");
     }
     updateBetaCountdown();
-    setInterval(function(){ if (!document.hidden) updateBetaCountdown(); }, 30000);
+    setInterval(function(){ if (!document.hidden) updateBetaCountdown(); }, 1000);
   }
   var shell = document.getElementById("beyond-os-shell");
   if (!shell) return;
@@ -830,7 +831,7 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
         return;
       }
     } catch (error) {}
-    window.location.assign(chatUrl + "?prompt=" + encodeURIComponent(query.slice(0, 8000)));
+    window.location.assign(chatUrl + "?prompt=" + encodeURIComponent(query.slice(0, 8000)) + "&autosend=1");
   }
 
   var catalog = [
