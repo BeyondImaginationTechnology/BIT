@@ -112,6 +112,20 @@
             android:textSize="15sp"
             android:textStyle="bold" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Select Country"
+            android:textColor="#CBD5E1"
+            android:textSize="13sp" />
+
+        <Spinner
+            android:id="@+id/spinner_country"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
         <Spinner
             android:id="@+id/spinner_area_code"
             android:layout_width="match_parent"

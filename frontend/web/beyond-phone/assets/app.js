@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const API_URL = 'api/voice.php';
+  const API_URL = 'api/voice.php?v=20261206-1';
   const PHONE_SUBDOMAIN = location.hostname.toLowerCase() === 'phone.beyondimagination.co.technology';
 
   function messagesHref(params = {}) {
@@ -275,16 +275,34 @@
   }
 
   function renderAreaCodes() {
-    ['provAreaCode', 'wizAreaCode'].forEach((id) => {
+    [['provAreaCode', 'provCountry'], ['wizAreaCode', 'wizCountry']].forEach(([id, countryId]) => {
       const select = document.getElementById(id);
-      if (!select || select.options.length > 0) return;
-      state.areaCodes.forEach((ac) => {
+      if (!select) return;
+      const previous = select.value;
+      const country = document.getElementById(countryId)?.value || 'CA';
+      select.innerHTML = '';
+      state.areaCodes.filter((ac) => ac.country === country).forEach((ac) => {
         const opt = document.createElement('option');
         opt.value = ac.code;
         opt.textContent = `+1 (${ac.code}) — ${ac.region}`;
         select.appendChild(opt);
       });
+      if ([...select.options].some((option) => option.value === previous)) select.value = previous;
     });
+  }
+
+  function updateSimShippingNote() {
+    const country = document.getElementById('wizCountry')?.value || 'CA';
+    const us = country === 'US';
+    const note = document.getElementById('wizSimShippingNote');
+    if (note) note.textContent = `Physical SIM card: $5 CAD · ${us ? 'U.S. shipping: $10 USD' : 'Canada shipping: Free'}. eSIM is included with data plans.`;
+    const shippingLabel = document.getElementById('wizShippingLabel');
+    const shippingPrice = shippingLabel?.nextElementSibling;
+    if (shippingLabel) shippingLabel.textContent = us ? 'U.S. Shipping' : 'Canada Shipping';
+    if (shippingPrice) shippingPrice.textContent = us ? '$10.00 USD' : 'Free';
+    const provisionCountry = document.getElementById('provCountry')?.value || 'CA';
+    const provisionNote = document.getElementById('provisionSimShippingNote');
+    if (provisionNote) provisionNote.textContent = `Physical SIM card: $5 CAD · ${provisionCountry === 'US' ? 'U.S. shipping: $10 USD' : 'Canada shipping: Free'}.`;
   }
 
   function renderUsageMeters() {
@@ -427,17 +445,20 @@
         '1 Phone # across all your devices',
         'CA/US Talk & Text Included',
         'Unlimited App-to-App Calls & DMs',
-        'Works on Wi-Fi or existing data',
+        'Works on Wi-Fi or existing data · SIM card extra',
         'Add Daily Unlimited Data for $5/day (LTO)',
       ],
       mx_ca_us_unlimited_1d: [
         'Unlimited 24h 5G/LTE Data (CA & US)',
-        'Instant QR eSIM activation',
+        'Works on Wi-Fi',
+        'eSIM included · instant QR activation',
         'Unlimited App-to-App Calls & Text',
         'No contract · activate anytime',
       ],
       mx_ca_us_3gb_30d: [
         '3 GB 5G/LTE Data (CA & US)',
+        'Works on Wi-Fi',
+        'eSIM included',
         '1 Phone # across all your devices',
         'CA/US Talk & Text Included',
         'Unlimited App-to-App + Unified Inbox',
@@ -445,6 +466,8 @@
       ],
       mx_ca_3gb_unlimited_30d: [
         '3 GB 5G/LTE Data (CA & US)',
+        'Works on Wi-Fi',
+        'eSIM included',
         '1 Phone # across all your devices',
         'CA/US Talk & Text Included',
         'Free CA/US Number Port-In',
@@ -452,13 +475,35 @@
       ],
       mx_ca_10gb_30d: [
         '10 GB Nationwide 5G/LTE Data',
+        'Works on Wi-Fi',
+        'eSIM included',
+        '1 Phone # across all your devices',
+        'CA/US Talk & Text Included',
+        'Free CA/US Number Port-In',
+        'Add Daily Unlimited Data for $5/day (LTO)',
+      ],
+      mx_ca_20gb_30d: [
+        '20 GB Nationwide 5G/LTE Data',
+        'Works on Wi-Fi',
+        'eSIM included',
+        '1 Phone # across all your devices',
+        'CA/US Talk & Text Included',
+        'Free CA/US Number Port-In',
+        'Add Daily Unlimited Data for $5/day (LTO)',
+      ],
+      mx_ca_coast_50gb_30d: [
+        '50 GB Nationwide 5G/LTE Data',
+        'Works on Wi-Fi',
+        'eSIM included',
         '1 Phone # across all your devices',
         'CA/US Talk & Text Included',
         'Free CA/US Number Port-In',
         'Add Daily Unlimited Data for $5/day (LTO)',
       ],
       mx_ca_50gb_30d: [
-        'Unlimited 5G/LTE Data (Canada)',
+        'Unlimited 5G/LTE Data (US)',
+        'Works on Wi-Fi',
+        'eSIM included',
         '1 Phone # across all your devices',
         'CA/US Talk & Text Included',
         'Simultaneous Ring + 4-Digit Extensions',
@@ -473,9 +518,11 @@
         .map((p, idx) => {
         const periodLabel = Number(p.validity_days) === 1 ? '/day' : (Number(p.validity_days) < 30 ? `/${escapeHtml(p.validity_days)}d` : '/mo');
         const currentPrice = Number(p.retail_usd || 0);
-        const regularPrice = currentPrice + 5;
+        const regularPrice = Number(p.regular_usd || (currentPrice + 5));
+        const currency = escapeHtml(p.currency || 'USD');
         const feats = planFeaturesMap[p.plan_code] || [p.talk_text || 'High-speed 5G/LTE data'];
         const featsHtml = feats.map((f) => `<li>${escapeHtml(f)}</li>`).join('');
+        const orderable = p.orderable !== false;
         return `
         <article class="device-card plan-tier-card plan-tier-${idx % 6}">
           <span class="lto-corner-banner">LIMITED TIME OFFER</span>
@@ -486,10 +533,10 @@
           <ul class="plan-card-features">${featsHtml}</ul>
           <div class="device-foot">
             <div class="price-stack">
-              <del class="price-was">$${regularPrice.toFixed(0)} CAD${periodLabel}</del>
-              <strong class="device-price">$${currentPrice.toFixed(0)} CAD${periodLabel}</strong>
+              <del class="price-was">$${regularPrice.toFixed(0)} ${currency}${periodLabel}</del>
+              <strong class="device-price">$${currentPrice.toFixed(0)} ${currency}${periodLabel}</strong>
             </div>
-            <button type="button" class="btn btn-accent btn-sm" data-select-plan="${escapeHtml(p.plan_code)}">Activate Plan</button>
+            <button type="button" class="btn btn-accent btn-sm" data-select-plan="${escapeHtml(p.plan_code)}" ${orderable ? '' : 'disabled aria-disabled="true" title="Provider package not configured yet"'}>${orderable ? 'Activate Plan' : 'Pricing Estimate'}</button>
           </div>
         </article>
       `;
@@ -511,10 +558,10 @@
           </div>
           <p class="promo-sub"><strong>One Phone #, All Your Devices.</strong> Ring &amp; text simultaneously on iPhone, Android, tablet &amp; desktop — no contracts.</p>
           <ul class="promo-highlights">
-            <li><strong>$5 CAD/mo</strong> · Dedicated # + CA/US Talk &amp; Text</li>
-            <li><strong>+$5 CAD/day Add-On</strong> · Add Unlimited Daily Data to any plan (Limited Time Offer)</li>
-            <li><strong>$25 CAD/mo</strong> · Canada Talk &amp; Text + 3GB Data</li>
-            <li><strong>$175 CAD/mo</strong> · Unlimited Data + Talk &amp; Text</li>
+            <li><strong>$5 USD/mo</strong> · Dedicated # + CA/US Talk &amp; Text</li>
+            <li><strong>+$5 USD/day Add-On</strong> · Add Unlimited Daily Data to any plan (Limited Time Offer)</li>
+            <li><strong>$25 USD/mo</strong> · North America Talk &amp; Text + 3GB Data</li>
+            <li><strong>$80 USD/mo</strong> · Canada US Pro Unlimited Data + Talk &amp; Text</li>
             <li><strong>$0.00 App-to-App</strong> · Calls, DMs &amp; WhatsApp</li>
             <li><strong>$0.02 CAD/min &amp; SMS</strong> · Standard CA/US Rate</li>
           </ul>
@@ -637,6 +684,16 @@
         if (!isPendingPort && (preferredLine ? n.e164_number === preferredLine : n.is_primary)) {
           opt.selected = true;
         }
+        outboundSelect.appendChild(opt);
+      });
+      [
+        { number: '+12505550100', label: '+1 (250) 555-0100 · Planned West Gateway (placeholder)' },
+        { number: '+12135550100', label: '+1 (213) 555-0100 · Los Angeles West Gateway (placeholder)' },
+      ].forEach((placeholder) => {
+        const opt = document.createElement('option');
+        opt.value = placeholder.number;
+        opt.textContent = placeholder.label;
+        opt.disabled = true;
         outboundSelect.appendChild(opt);
       });
       syncSmsModeLinks();
@@ -1136,16 +1193,24 @@
         btnFinish.classList.toggle('hidden', wizardState.step < 3);
         btnFinish.textContent = 'Confirm & Provision ($2 CAD)';
       }
+      const physicalSimSelected = document.getElementById('wizSimType')?.value === 'physical';
+      document.getElementById('physicalSimFee')?.classList.toggle('hidden', !physicalSimSelected);
+      document.getElementById('shippingFee')?.classList.toggle('hidden', !physicalSimSelected);
 
       if (wizardState.step === 3) {
         const area = document.getElementById('wizAreaCode')?.value || '236';
         const f3 = (document.getElementById('wizFirst3')?.value || '').replace(/\D/g, '') || 'Auto';
         const l4 = (document.getElementById('wizLast4')?.value || '').replace(/\D/g, '') || 'Auto';
         const label = document.getElementById('wizLineLabel')?.value || 'Personal Line';
-        const sim = document.getElementById('wizSimType')?.value === 'physical' ? 'Physical SIM (Shipped)' : 'eSIM (Instant Digital)';
+        const simType = document.getElementById('wizSimType')?.value || 'esim';
+        const country = document.getElementById('wizCountry')?.value || 'CA';
+        const shipping = country === 'US' ? '$10 USD shipping' : 'free Canada shipping';
+        const sim = simType === 'physical'
+          ? `Physical SIM ($5 CAD) · ${shipping}`
+          : 'eSIM (included with data plans · instant digital)';
         const sumEl = document.getElementById('wizGetSummary');
         if (sumEl) {
-          sumEl.innerHTML = `<div><strong>Area Code:</strong> +1 (${escapeHtml(area)})</div><div><strong>Custom First 3 / Last 4:</strong> ${escapeHtml(f3)} / ${escapeHtml(l4)}</div><div><strong>Line Label:</strong> ${escapeHtml(label)}</div><div><strong>SIM Type:</strong> ${escapeHtml(sim)}</div>`;
+          sumEl.innerHTML = `<div><strong>Country:</strong> ${country === 'US' ? 'United States' : 'Canada'}</div><div><strong>Area Code:</strong> +1 (${escapeHtml(area)})</div><div><strong>Custom First 3 / Last 4:</strong> ${escapeHtml(f3)} / ${escapeHtml(l4)}</div><div><strong>Line Label:</strong> ${escapeHtml(label)}</div><div><strong>SIM Type:</strong> ${escapeHtml(sim)}</div>`;
         }
       }
     }
@@ -1157,6 +1222,7 @@
       }
       wizardState.step = startStep;
       renderAreaCodes();
+      updateSimShippingNote();
       if (prefill.area_code && document.getElementById('wizAreaCode')) document.getElementById('wizAreaCode').value = prefill.area_code;
       if (prefill.first3 !== undefined && document.getElementById('wizFirst3')) document.getElementById('wizFirst3').value = prefill.first3;
       if (prefill.last4 !== undefined && document.getElementById('wizLast4')) document.getElementById('wizLast4').value = prefill.last4;
@@ -1173,6 +1239,16 @@
     ['wizAreaCode', 'wizFirst3', 'wizLast4'].forEach((id) => {
       document.getElementById(id)?.addEventListener('input', updateWizardNumberPreview);
       document.getElementById(id)?.addEventListener('change', updateWizardNumberPreview);
+    });
+    ['provCountry', 'wizCountry'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', () => {
+        renderAreaCodes();
+        updateSimShippingNote();
+        updateWizardNumberPreview();
+      });
+    });
+    document.getElementById('wizSimType')?.addEventListener('change', () => {
+      if (wizardState.step === 3) renderWizardStep();
     });
 
     document.getElementById('btnWizBack')?.addEventListener('click', () => {

@@ -1,0 +1,18 @@
+{
+  "name": "Beyond Phone",
+  "short_name": "Beyond Phone",
+  "start_url": "/beyond-phone/",
+  "scope": "/beyond-phone/",
+  "display": "standalone",
+  "background_color": "#0b132b",
+  "theme_color": "#0b132b",
+  "description": "Beyond Phone calls, messages, mobile plans, and eSIM.",
+  "icons": [
+    {
+      "src": "/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

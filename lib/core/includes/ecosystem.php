@@ -317,8 +317,8 @@ function beyond_nav_bootstrap(string $appName, ?array $wallet = null): array {
                 $html = preg_replace('/<\/head>/i', $tag . '</head>', $html, 1) ?? $html;
             }
             if (!str_contains($html, 'beyond-theme-default.js')) {
-                $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261204-shell-editions')) . '" defer></script>'
-                    . '<script src="' . e(beyond_url('assets/js/beyond-locales.js?v=20261127-1')) . '" defer></script>'
+                $themeAssets = '<script src="' . e(beyond_url('assets/js/beyond-theme-default.js?v=20261205-locale')) . '" defer></script>'
+                    . '<script src="' . e(beyond_url('assets/js/beyond-locales.js?v=20261205-locale')) . '" defer></script>'
                     . '<link rel="stylesheet" href="' . e(beyond_url('assets/css/beyond-dark-default.css?v=20261204-shell-editions')) . '">';
                 $html = preg_replace('/<\/head>/i', $themeAssets . '</head>', $html, 1) ?? $html;
             }
@@ -580,7 +580,6 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
 #beyond-os-shell .bos-site-nav{gap:12px;scroll-padding-inline:8px}
 #beyond-os-shell .bos-site-nav-link{font-size:12px;padding:10px 4px}
 /* Replace the section row with a menu whenever its links no longer fit. */
-.bos-development-notice{display:none!important}
 #beyond-os-shell .bos-row{flex-wrap:nowrap!important}
 #beyond-os-shell .bos-site-nav{justify-content:flex-end;overflow:visible;flex:1 1 0;margin-left:auto}
 #beyond-os-shell .bos-sections-toggle{display:none;flex:0 0 44px;width:44px;height:44px;margin-left:auto;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.055);color:#fff;font-size:21px;cursor:pointer}

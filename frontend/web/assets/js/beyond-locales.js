@@ -640,17 +640,27 @@
   }
 
   function selectedLocale() {
+    var supported = Object.keys(dictionaries);
     try {
       var param = (new URLSearchParams(window.location.search)).get('lang') || (new URLSearchParams(window.location.search)).get('locale');
-      if (param && ['en','fr','ht','es','de','pt','zh','ja'].indexOf(param) !== -1) {
-        localStorage.setItem('beyond-locale', param);
-        document.cookie = 'beyond_locale=' + encodeURIComponent(param) + '; path=/; max-age=31536000';
+      if (param && supported.indexOf(param) !== -1) {
+        try {
+          localStorage.setItem('beyond-locale', param);
+          document.cookie = 'beyond_locale=' + encodeURIComponent(param) + '; path=/; max-age=31536000';
+        } catch (error) {}
         return param;
       }
-      return localStorage.getItem('beyond-locale') || 'en';
-    } catch (error) {
-      return 'en';
+      var saved = localStorage.getItem('beyond-locale');
+      if (supported.indexOf(saved) !== -1) return saved;
+    } catch (error) {}
+    if (document.body && document.body.classList.contains('home-page')) {
+      var preferences = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+      for (var i = 0; i < preferences.length; i++) {
+        var language = (preferences[i] || '').toLowerCase().split(/[-_]/)[0];
+        if (supported.indexOf(language) !== -1) return language;
+      }
     }
+    return 'en';
   }
 
   document.addEventListener('beyond:locale-change', function (event) {

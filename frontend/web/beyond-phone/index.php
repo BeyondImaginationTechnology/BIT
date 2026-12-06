@@ -44,8 +44,11 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b132b">
   <meta name="description" content="Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell Phones, and Repair &amp; Unlock.">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
+  <link rel="apple-touch-icon" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
+  <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261205-1">
   <title>Beyond Phone — Dialer, Text/SMS, Numbers, Plans &amp; eSIM, Buy/Sell, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/app.css?v=1.6.6">
+  <link rel="stylesheet" href="assets/beyond-phone-20261206.css">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>"
@@ -53,10 +56,10 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   data-messages-api-url="<?= htmlspecialchars($messagesApiUrl, ENT_QUOTES, 'UTF-8') ?>">
   <header class="topbar wrap">
     <a class="brand" href="<?= htmlspecialchars($phoneHomeUrl, ENT_QUOTES, 'UTF-8') ?>" aria-label="Beyond Phone Home">
-      <span class="brand-icon">📞</span>
+      <span class="brand-icon"><img src="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone" alt="" width="34" height="34"></span>
       <span class="brand-text">
         <strong>BEYOND <b>PHONE</b></strong>
-        <small>WEST +1 (236) 482-0613 · CANADA EAST +1 (613) 304-7810</small>
+        <small>Beyond Phone · Calls, messages &amp; mobile data</small>
       </span>
     </a>
 
@@ -76,7 +79,6 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </nav>
 
     <div class="user-controls">
-      <span class="gateway-pill" id="gatewayStatusPill">Beyond Voice Gateways</span>
       <?php if ($signedIn): ?>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
       <?php else: ?>
@@ -123,11 +125,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
 
       <div class="caller-id-selector">
         <label for="outboundLineSelect">Outbound Caller ID</label>
-        <select id="outboundLineSelect" class="input-select" aria-describedby="outboundMigrationNotice"></select>
-      </div>
-      <div class="dial-hint" id="outboundMigrationNotice">
-        <p>Planned January 1, 2027: West gateway outbound caller ID switches from area code 236 to 250.</p>
-        <p>Los Angeles West gateway coming soon.</p>
+        <select id="outboundLineSelect" class="input-select"></select>
       </div>
 
       <div class="dial-display-box">
@@ -233,7 +231,11 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <div class="sub-header">
           <h3>5G / LTE Data + Talk &amp; Text Plans</h3>
           <small>One dedicated phone # across all your devices — instant eSIM data activation across Canada, US, and 130+ countries.</small>
+          <small>Unlimited talk is designed around typical use averaging about 1,000 minutes per user each month; plan limits and standard rates apply.</small>
         </div>
+        <figure style="margin:0 0 20px">
+          <img src="assets/beyond-phone-plan-pricing-20261206.svg" width="1600" height="1100" alt="Beyond Phone plan price estimates: 3GB $15, 10GB $35, 20GB $50, 50GB $75, and Canada US Pro unlimited data $80 promotional price, with estimated 3, 6, and 12 month prepaid rates." style="display:block;width:100%;height:auto;border:1px solid #2b3d53;border-radius:16px">
+        </figure>
         <div id="dataPlansGrid" class="device-grid"></div>
         <div class="rates-strip">
           <span><strong>Standard CA/US Pay-As-You-Go Rates:</strong> $0.02 CAD/min Voice · $0.02 CAD/SMS Text · <strong>$0.00</strong> App-to-App Beyond Calls &amp; DMs</span>
@@ -266,6 +268,13 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <form id="provisionNumberForm" class="provision-form hidden">
           <div class="form-row">
             <div class="form-group">
+              <label for="provCountry">Country</label>
+              <select id="provCountry" class="input-select">
+                <option value="CA" selected>Canada</option>
+                <option value="US">United States</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label for="provAreaCode">Area Code</label>
               <select id="provAreaCode" class="input-select"></select>
             </div>
@@ -285,6 +294,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
               </select>
             </div>
           </div>
+          <p class="section-lead" id="provisionSimShippingNote">Physical SIM card: $5 CAD · Canada shipping: Free.</p>
           <div class="form-actions" style="align-items:center;justify-content:space-between;flex-wrap:wrap">
             <span class="fee-badge">New Number Fee: <strong>$2.00 CAD</strong></span>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -488,6 +498,13 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <div class="wizard-pane" data-wiz-pane="1">
           <div class="form-row">
             <div class="form-group">
+              <label for="wizCountry">Country</label>
+              <select id="wizCountry" class="input-select">
+                <option value="CA" selected>Canada</option>
+                <option value="US">United States</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label for="wizAreaCode">Area Code</label>
               <select id="wizAreaCode" class="input-select"></select>
             </div>
@@ -516,14 +533,23 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
             </select>
           </div>
           <div class="fee-callout">
-            <span>New Number + SIM Provisioning Fee</span>
+            <span>New Number Provisioning Fee</span>
             <strong>$2.00 CAD</strong>
           </div>
+          <p class="section-lead" id="wizSimShippingNote">Physical SIM card: $5 CAD · Canada shipping: Free.</p>
         </div>
 
         <div class="wizard-pane hidden" data-wiz-pane="3">
           <div class="wizard-summary-box" id="wizGetSummary"></div>
-          <div class="fee-callout" style="margin-top:12px">
+          <div class="fee-callout hidden" id="physicalSimFee" style="margin-top:12px">
+            <span>Physical SIM (if selected)</span>
+            <strong>$5.00 CAD</strong>
+          </div>
+          <div class="fee-callout hidden" id="shippingFee" style="margin-top:8px">
+            <span id="wizShippingLabel">Canada Shipping</span>
+            <strong>Free</strong>
+          </div>
+          <div class="fee-callout" style="margin-top:8px">
             <span>One-Time Activation Fee</span>
             <strong>$2.00 CAD</strong>
           </div>
@@ -543,7 +569,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.5.8"></script>
+          <script src="assets/beyond-phone-20261206-3.js"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
 </body>

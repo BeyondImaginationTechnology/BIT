@@ -218,6 +218,19 @@ try {
 
     if ($action === 'provision_esim' || $action === 'order_esim') {
         $planCode = trim((string)($input['plan_code'] ?? 'mx_ca_us_3gb_30d'));
+        $requestedPlan = null;
+        foreach (telecom_megaesim_catalogue() as $cataloguePlan) {
+            if ($cataloguePlan['plan_code'] === $planCode) {
+                $requestedPlan = $cataloguePlan;
+                break;
+            }
+        }
+        if ($requestedPlan === null) {
+            telecom_reply(404, ['error' => 'Unknown eSIM plan. No order was placed.']);
+        }
+        if (empty($requestedPlan['orderable'])) {
+            telecom_reply(409, ['error' => 'This plan is currently a pricing estimate and cannot be activated yet. No order was placed.']);
+        }
         $linkedNumber = trim((string)($input['linked_number'] ?? ''));
         $numbers = telecom_user_numbers($pdo, $userId, true);
         if ($linkedNumber === '' && !empty($numbers)) {

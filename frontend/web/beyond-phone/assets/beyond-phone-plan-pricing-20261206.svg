@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+  <title id="title">Beyond Phone mobile data plan pricing</title>
+  <desc id="desc">Five monthly data plans with one, three, six, and twelve month prices in US dollars. Multi-month rates are estimates based on prepaid discounts.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.58" stop-color="#0d1b30"/>
+      <stop offset="1" stop-color="#10182b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4ce0c1"/>
+      <stop offset="1" stop-color="#77aefb"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="24" flood-color="#020611" flood-opacity=".32"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1100" fill="url(#bg)"/>
+  <circle cx="1470" cy="35" r="270" fill="#1f79a1" opacity=".08"/>
+  <circle cx="70" cy="1080" r="280" fill="#26c6a3" opacity=".06"/>
+  <path d="M0 205H1600" stroke="#23354d" stroke-width="1"/>
+
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <text x="82" y="83" fill="#f5f8fc" font-size="27" font-weight="800" letter-spacing="2">BEYOND <tspan fill="#55dfc2">PHONE</tspan></text>
+    <text x="82" y="143" fill="#f6f8fc" font-size="42" font-weight="750">Pick your data. Keep your line.</text>
+    <text x="84" y="181" fill="#a9bacb" font-size="19" letter-spacing="1.4">MOBILE DATA PLANS · PRICES IN USD</text>
+    <rect x="1190" y="107" width="326" height="48" rx="24" fill="#142b3a" stroke="#2d776e"/>
+    <circle cx="1217" cy="131" r="6" fill="#55dfc2"/>
+    <text x="1234" y="137" fill="#c6f8eb" font-size="15" font-weight="700" letter-spacing=".6">MULTI-MONTH RATES ARE ESTIMATES</text>
+
+    <text x="82" y="262" fill="#8fa2b7" font-size="14" font-weight="700" letter-spacing="1.2">DATA PLAN</text>
+    <text x="513" y="249" text-anchor="middle" fill="#d4e0ec" font-size="20" font-weight="750">1 MONTH</text>
+    <text x="513" y="274" text-anchor="middle" fill="#8498ad" font-size="14">standard monthly price</text>
+    <text x="798" y="249" text-anchor="middle" fill="#d4e0ec" font-size="20" font-weight="750">3 MONTHS</text>
+    <text x="798" y="274" text-anchor="middle" fill="#55dfc2" font-size="14">EST. 10% PREPAY SAVINGS</text>
+    <text x="1083" y="249" text-anchor="middle" fill="#d4e0ec" font-size="20" font-weight="750">6 MONTHS</text>
+    <text x="1083" y="274" text-anchor="middle" fill="#55dfc2" font-size="14">EST. 15% PREPAY SAVINGS</text>
+    <text x="1368" y="249" text-anchor="middle" fill="#d4e0ec" font-size="20" font-weight="750">12 MONTHS</text>
+    <text x="1368" y="274" text-anchor="middle" fill="#55dfc2" font-size="14">EST. 20% PREPAY SAVINGS</text>
+
+    <g filter="url(#shadow)">
+      <rect x="70" y="300" width="1460" height="640" rx="20" fill="#111e32" stroke="#2b3d53"/>
+    </g>
+
+    <g>
+      <rect x="71" y="301" width="1458" height="127" rx="19" fill="#16253a"/>
+      <rect x="71" y="428" width="1458" height="127" fill="#101c30"/>
+      <rect x="71" y="555" width="1458" height="127" fill="#16253a"/>
+      <rect x="71" y="682" width="1458" height="127" fill="#101c30"/>
+      <rect x="71" y="809" width="1458" height="130" rx="0" fill="#16253a"/>
+      <path d="M370 301V939M655 301V939M940 301V939M1225 301V939" stroke="#2a3b50"/>
+      <path d="M71 428H1529M71 555H1529M71 682H1529M71 809H1529" stroke="#2a3b50"/>
+    </g>
+
+    <g fill="#f1f6fa">
+      <text x="102" y="359" font-size="29" font-weight="800">3 GB</text>
+      <text x="102" y="391" fill="#92a6bb" font-size="15">North America data</text>
+      <text x="102" y="486" font-size="29" font-weight="800">10 GB</text>
+      <text x="102" y="518" fill="#92a6bb" font-size="15">Coast-to-Coast</text>
+      <text x="102" y="613" font-size="29" font-weight="800">20 GB</text>
+      <text x="102" y="645" fill="#92a6bb" font-size="15">Coast-to-Coast</text>
+      <text x="102" y="740" font-size="29" font-weight="800">50 GB</text>
+      <text x="102" y="772" fill="#92a6bb" font-size="15">Coast-to-Coast</text>
+      <text x="102" y="867" font-size="29" font-weight="800">UNLIMITED</text>
+      <text x="102" y="899" fill="#92a6bb" font-size="15">Canada US Pro</text>
+    </g>
+
+    <g text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif">
+      <g fill="#f5f8fc" font-size="31" font-weight="800">
+        <text x="513" y="366">$15 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="513" y="493">$35 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="513" y="620">$50 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="513" y="747">$75 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="513" y="862">$80 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+      </g>
+      <g fill="#657a91" font-size="14">
+        <text x="513" y="394">$45.00 prepaid</text>
+        <text x="513" y="521">$35.00 prepaid</text>
+        <text x="513" y="648">$50.00 prepaid</text>
+        <text x="513" y="775">$75.00 prepaid</text>
+        <text x="513" y="894">$80 promo · $100 regular</text>
+      </g>
+
+      <g fill="#f5f8fc" font-size="31" font-weight="800">
+        <text x="798" y="366">$13.50 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="798" y="493">$31.50 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="798" y="620">$45.00 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="798" y="747">$67.50 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="798" y="874">$72.00 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+      </g>
+      <g fill="#55dfc2" font-size="14" font-weight="650">
+        <text x="798" y="394">$40.50 prepaid</text>
+        <text x="798" y="521">$94.50 prepaid</text>
+        <text x="798" y="648">$135.00 prepaid</text>
+        <text x="798" y="775">$202.50 prepaid</text>
+        <text x="798" y="902">$216.00 prepaid</text>
+      </g>
+
+      <g fill="#f5f8fc" font-size="31" font-weight="800">
+        <text x="1083" y="366">$12.75 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="1083" y="493">$29.75 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="1083" y="620">$42.50 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="1083" y="747">$63.75 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="1083" y="874">$68.00 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+      </g>
+      <g fill="#55dfc2" font-size="14" font-weight="650">
+        <text x="1083" y="394">$76.50 prepaid</text>
+        <text x="1083" y="521">$178.50 prepaid</text>
+        <text x="1083" y="648">$255.00 prepaid</text>
+        <text x="1083" y="775">$382.50 prepaid</text>
+        <text x="1083" y="902">$408.00 prepaid</text>
+      </g>
+
+      <g fill="#f5f8fc" font-size="31" font-weight="800">
+        <text x="1368" y="366">$12.00 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="1368" y="493">$28.00 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="1368" y="620">$40.00 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="1368" y="747">$60.00 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+        <text x="1368" y="874">$64.00 <tspan fill="#9bb0c4" font-size="16" font-weight="600">/mo</tspan></text>
+      </g>
+      <g fill="#55dfc2" font-size="14" font-weight="650">
+        <text x="1368" y="394">$144.00 prepaid</text>
+        <text x="1368" y="521">$336.00 prepaid</text>
+        <text x="1368" y="648">$480.00 prepaid</text>
+        <text x="1368" y="775">$720.00 prepaid</text>
+        <text x="1368" y="902">$768.00 prepaid</text>
+      </g>
+    </g>
+
+    <rect x="82" y="977" width="1436" height="1" fill="#293a50"/>
+    <text x="82" y="1014" fill="#a9bacb" font-size="15">3, 6, and 12 month estimates apply 10%, 15%, and 20% savings to the one-month promo price.</text>
+    <text x="82" y="1043" fill="#71869c" font-size="14">Prepaid totals are shown in each cell. Canada US Pro is $80 promo / $100 regular for one month. Estimate only; confirm provider pricing before publishing.</text>
+    <text x="1515" y="1043" text-anchor="end" fill="#55dfc2" font-size="13" font-weight="750" letter-spacing="1.4">BEYOND PHONE</text>
+  </g>
+</svg>

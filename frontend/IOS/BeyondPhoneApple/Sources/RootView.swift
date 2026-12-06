@@ -1001,21 +1001,30 @@ struct ProvisionLineSheetView: View {
     @EnvironmentObject var store: BeyondPhoneStore
     @Environment(\.dismiss) private var dismiss
 
+    @State private var countryCode = "CA"
     @State private var areaCode = "236"
     @State private var label = "BC Direct Line"
     @State private var lineType = "standard"
     @State private var customExt = ""
     @State private var isCreating = false
 
-    private let areaCodes = ["833", "604", "236", "613", "250", "778", "416", "514", "403", "310", "212", "415", "305"]
+    private let areaCodesByCountry: [String: [String]] = [
+        "CA": ["604", "236", "613", "250", "778", "416", "514", "403"],
+        "US": ["833", "310", "212", "415", "305"]
+    ]
+    private var availableAreaCodes: [String] { areaCodesByCountry[countryCode] ?? [] }
     private let lineTypes = ["standard", "business", "disposable"]
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Region & Area Code") {
+                    Picker("Country", selection: $countryCode) {
+                        Text("Canada").tag("CA")
+                        Text("United States").tag("US")
+                    }
                     Picker("Area Code", selection: $areaCode) {
-                        ForEach(areaCodes, id: \.self) { code in
+                        ForEach(availableAreaCodes, id: \.self) { code in
                             Text("+1 (\(code))").tag(code)
                         }
                     }
@@ -1034,6 +1043,9 @@ struct ProvisionLineSheetView: View {
                     TextField("e.g. 7810 (leave blank for random)", text: $customExt)
                         .keyboardType(.numberPad)
                 }
+            }
+            .onChange(of: countryCode) { _, newCountry in
+                areaCode = areaCodesByCountry[newCountry]?.first ?? "236"
             }
             .navigationTitle("New Virtual Line")
             .navigationBarTitleDisplayMode(.inline)

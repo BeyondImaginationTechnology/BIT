@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
 import android.widget.ArrayAdapter;
+import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -34,7 +35,6 @@ public final class MainActivity extends Activity {
     private static final String AUDIENCE = "beyond-phone-android";
     private static final String SCHEME = "beyondphoneandroid";
     private static final String PREFS = "beyond_phone_prefs";
-    private static final String[] AREA_CODES = {"250", "310", "613", "416", "514", "778", "403", "212", "415", "305"};
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private SharedPreferences prefs;
@@ -42,6 +42,7 @@ public final class MainActivity extends Activity {
     private TextView authStatus;
     private TextView switchboardDetails;
     private EditText inputDialTarget;
+    private Spinner spinnerCountry;
     private Spinner spinnerAreaCode;
     private Button btnAuth;
     private String activeCallSid = "";
@@ -56,11 +57,21 @@ public final class MainActivity extends Activity {
         authStatus = findViewById(R.id.auth_status);
         switchboardDetails = findViewById(R.id.switchboard_details);
         inputDialTarget = findViewById(R.id.input_dial_target);
+        spinnerCountry = findViewById(R.id.spinner_country);
         spinnerAreaCode = findViewById(R.id.spinner_area_code);
         btnAuth = findViewById(R.id.btn_auth);
 
-        ArrayAdapter<String> acAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, AREA_CODES);
-        spinnerAreaCode.setAdapter(acAdapter);
+        ArrayAdapter<String> countryAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                new String[]{"Canada", "United States"});
+        spinnerCountry.setAdapter(countryAdapter);
+        spinnerCountry.setSelection(0);
+        spinnerCountry.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, android.view.View view, int position, long id) {
+                updateAreaCodeOptions(position == 1);
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        updateAreaCodeOptions(false);
 
         btnAuth.setOnClickListener(v -> {
             if (getAccessToken() != null) {
@@ -209,6 +220,14 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> authStatus.setText("Provision error: " + e.getMessage()));
             }
         });
+    }
+
+    private void updateAreaCodeOptions(boolean unitedStates) {
+        String[] areaCodes = unitedStates
+                ? new String[]{"833", "310", "212", "415", "305"}
+                : new String[]{"604", "236", "613", "250", "778", "416", "514", "403"};
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, areaCodes);
+        spinnerAreaCode.setAdapter(adapter);
     }
 
     private void provisionEsim() {

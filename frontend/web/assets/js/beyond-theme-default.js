@@ -48,7 +48,7 @@
     var savedLocale = 'en';
     try {
       var param = (new URLSearchParams(window.location.search)).get('lang') || (new URLSearchParams(window.location.search)).get('locale');
-      savedLocale = param || localStorage.getItem('beyond-locale') || 'en';
+      savedLocale = (isHomepage && root.dataset.locale) || param || localStorage.getItem('beyond-locale') || 'en';
     } catch (error) {}
     each('.bos-locale-picker', function (picker) {
       for (var index = 0; index < picker.options.length; index += 1) if (picker.options[index].value === savedLocale) picker.value = savedLocale;

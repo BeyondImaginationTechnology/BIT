@@ -1043,8 +1043,8 @@ function telecom_megaesim_catalogue(): array
         ],
         [
             'plan_code' => 'mx_ca_10gb_30d',
-            'name' => 'Canada Coast-to-Coast 10GB Talk & Text',
-            'region' => 'Canada Nationwide (5G/LTE)',
+            'name' => 'Coast-to-Coast 10GB Talk & Text',
+            'region' => 'Nationwide (5G/LTE)',
             'data_gb' => 10.0,
             'validity_days' => 30,
             'minutes_limit' => 150,
@@ -1055,15 +1055,44 @@ function telecom_megaesim_catalogue(): array
             'mode' => 'LIVE eSIM',
         ],
         [
+            'plan_code' => 'mx_ca_20gb_30d',
+            'name' => 'Coast-to-Coast 20GB Talk & Text',
+            'region' => 'Nationwide (5G/LTE)',
+            'data_gb' => 20.0,
+            'validity_days' => 30,
+            'minutes_limit' => 150,
+            'sms_limit' => 75,
+            'base_price' => 16.10,
+            'retail_override' => 50.00,
+            'orderable' => false,
+            'mode' => 'ESTIMATED PRICE',
+            'talk_text' => 'Includes Dedicated # · CA/US Talk & Text Included + Unlimited App-to-App',
+        ],
+        [
+            'plan_code' => 'mx_ca_coast_50gb_30d',
+            'name' => 'Coast-to-Coast 50GB Talk & Text',
+            'region' => 'Nationwide (5G/LTE)',
+            'data_gb' => 50.0,
+            'validity_days' => 30,
+            'minutes_limit' => 150,
+            'sms_limit' => 75,
+            'base_price' => 32.00,
+            'retail_override' => 75.00,
+            'orderable' => false,
+            'mode' => 'ESTIMATED PRICE',
+            'talk_text' => 'Includes Dedicated # · CA/US Talk & Text Included + Unlimited App-to-App',
+        ],
+        [
             'plan_code' => 'mx_ca_50gb_30d',
-            'name' => 'Canada Pro Unlimited Data + Talk & Text',
-            'region' => 'Canada Nationwide (5G/LTE)',
+            'name' => 'Canada US Pro Unlimited Data + Talk & Text',
+            'region' => 'United States (5G/LTE)',
             'data_gb' => -1.0,
             'validity_days' => 30,
             'minutes_limit' => 3000,
             'sms_limit' => 1500,
             'base_price' => 92.29,
-            'retail_override' => 175.00,
+            'retail_override' => 80.00,
+            'regular_override' => 100.00,
             'talk_text' => 'Unlimited 5G/LTE Data · Includes Dedicated # · CA/US Talk & Text Included + App-to-App',
             'mode' => 'LIVE eSIM',
         ],
@@ -1081,9 +1110,14 @@ function telecom_megaesim_catalogue(): array
             $withMarkupAndStripe = ($cadCost * 1.30 + $stripeFixedCad) / (1 - $stripeRate);
             $markedUp = (float)ceil($withMarkupAndStripe);
         }
+        if (isset($p['regular_override'])) {
+            $p['regular_usd'] = (float)$p['regular_override'];
+            unset($p['regular_override']);
+        }
         $p['price_usd'] = $markedUp;
         $p['retail_usd'] = $markedUp;
-        $p['currency'] = 'CAD';
+        $p['currency'] = 'USD';
+        $p['orderable'] = (bool)($p['orderable'] ?? true);
     }
     unset($p);
     return $plans;
