@@ -621,10 +621,11 @@
     if (outboundSelect) {
       const prevVal = outboundSelect.value;
       const requestedLine = document.body.dataset.linePrefill || '';
-      const hasRequestedLine = state.numbers.some((n) => n.e164_number === requestedLine);
+      const outboundLines = state.numbers.filter((n) => n.e164_number !== '+18337770504');
+      const hasRequestedLine = outboundLines.some((n) => n.e164_number === requestedLine);
       const preferredLine = prevVal || (hasRequestedLine ? requestedLine : '');
       outboundSelect.innerHTML = '';
-      state.numbers.forEach((n) => {
+      outboundLines.forEach((n) => {
         const isPendingPort = n.port_status === 'pending_port' || n.line_type === 'pending_port';
         const opt = document.createElement('option');
         opt.value = n.e164_number;
@@ -948,12 +949,7 @@
         remoteElement: document.getElementById('remoteAudio'),
       });
       updateCallUi();
-      const fromSelected = outboundSelect ? outboundSelect.value : '';
-      if (fromSelected === '+18337770504') {
-        showToast(`Incoming call from Beyond User (${res.call.to_formatted} via Toll-Free +1 833-777-0504).`);
-      } else {
-        showToast(`Calling ${res.call.to_formatted} through Beyond Voice WebRTC.`);
-      }
+      showToast(`Calling ${res.call.to_formatted} through Beyond Voice WebRTC.`);
       await refreshState();
     } catch (err) {
       state.isFinishingCall = true;

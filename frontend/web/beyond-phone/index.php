@@ -33,6 +33,8 @@ $isAdmin = $signedIn && (
 $loginReturnUrl = $isPhoneSubdomain ? 'https://phone.beyondimagination.co.technology/' : $phoneHomeUrl;
 $loginPath = '/beyond-id/auth/login.php?app=beyond-phone&return=' . rawurlencode($loginReturnUrl);
 $loginUrl = $isPhoneSubdomain ? 'https://beyondimagination.co.technology' . $loginPath : $loginPath;
+$registerUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '')
+    . '/beyond-id/auth/register.php?return=' . rawurlencode($loginReturnUrl);
 $adminTelecomUrl = ($isPhoneSubdomain ? 'https://beyondimagination.co.technology' : '') . '/beyond-id/admin/telecom.php';
 $dialPrefill = htmlspecialchars(trim((string)($_GET['dial'] ?? '')), ENT_QUOTES, 'UTF-8');
 $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES, 'UTF-8');
@@ -56,10 +58,11 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       <span class="brand-icon">📞</span>
       <span class="brand-text">
         <strong>BEYOND <b>PHONE</b></strong>
-        <small>TOLL-FREE +1 (833) 777-0504 · WEST +1 (236) 482-0613 · EAST +1 (613) 304-7810</small>
+        <small>WEST +1 (236) 482-0613 · CANADA EAST +1 (613) 304-7810</small>
       </span>
     </a>
 
+    <?php if ($signedIn): ?>
     <nav class="primary-nav" aria-label="Beyond Phone Navigation">
       <div class="phone-mode-switch" role="group" aria-label="Switch between the dialer and SMS messages">
         <a href="#dialer-panel" class="phone-mode-link" aria-current="page">📞 Dialer</a>
@@ -74,10 +77,11 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <a href="<?= htmlspecialchars($adminTelecomUrl, ENT_QUOTES, 'UTF-8') ?>" class="admin-nav-link" title="Beyond Admin Switchboard &amp; Call History">⚙ Admin</a>
       <?php endif; ?>
     </nav>
+    <?php endif; ?>
 
     <div class="user-controls">
-      <span class="gateway-pill" id="gatewayStatusPill">Toll-Free +1 (833) 777-0504 · ACTIVE</span>
       <?php if ($signedIn): ?>
+        <span class="gateway-pill" id="gatewayStatusPill">Beyond Voice Gateways</span>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
       <?php else: ?>
         <a class="btn btn-outline btn-sm" href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in with Beyond ID</a>
@@ -85,14 +89,25 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </div>
   </header>
 
-  <?php if ($isAdmin): ?>
-    <div class="wrap">
-      <div class="admin-switchboard-bar">
-        <span><strong>Administrator Console:</strong> Gateway Switchboard, IVR Simulator, and Call History telemetry live inside Beyond Admin.</span>
-        <a href="<?= htmlspecialchars($adminTelecomUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline btn-sm">Open Switchboard &amp; Call History ↗</a>
-      </div>
-    </div>
-  <?php endif; ?>
+  <?php if (!$signedIn): ?>
+    <main class="wrap main-grid">
+      <section class="card" aria-labelledby="guest-start">
+        <h1 id="guest-start">Start calling free with Beyond Phone</h1>
+        <p>Use your Beyond ID to make US and Canada calls with your included free minutes, send SMS, and manage your phone lines.</p>
+        <p><a class="btn btn-primary" href="<?= htmlspecialchars($registerUrl, ENT_QUOTES, 'UTF-8') ?>">Create a Beyond ID</a></p>
+        <p>Already have an account? <a href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">Sign in</a></p>
+      </section>
+      <section class="card" aria-labelledby="guest-next">
+        <h2 id="guest-next">After sign-in</h2>
+        <ol>
+          <li>Open Numbers to see your available lines.</li>
+          <li>Choose a line in the Dialer to place a call.</li>
+          <li>Open Messages to send a text and see replies.</li>
+        </ol>
+        <p>Planned US East gateway: +1 (786) 850-4670 (North Dade, Florida).</p>
+      </section>
+    </main>
+  <?php else: ?>
 
   <!-- Incoming Call Alert Bar -->
   <div id="incomingCallBanner" class="incoming-banner hidden" role="alert">
@@ -116,21 +131,26 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       <div class="card-header">
         <div>
           <span class="eyebrow">LIVE WEBRTC · BEYOND PHONE</span>
-          <h2>Dialer &amp; Keypad</h2>
+          <h2>Free Calling Dialer</h2>
         </div>
         <span id="callStateBadge" class="status-badge status-ready">READY</span>
       </div>
 
       <div class="caller-id-selector">
         <label for="outboundLineSelect">Outbound Caller ID</label>
-        <select id="outboundLineSelect" class="input-select"></select>
+        <select id="outboundLineSelect" class="input-select" aria-describedby="outboundMigrationNotice"></select>
+      </div>
+      <div class="dial-hint" id="outboundMigrationNotice">
+        <p>Planned January 1, 2027: West gateway outbound caller ID switches from area code 236 to 250.</p>
+        <p>Los Angeles West gateway coming soon.</p>
       </div>
 
       <div class="dial-display-box">
         <input type="text" id="dialInput" class="dial-input" placeholder="+1 (236) 482-0613" autocomplete="off">
         <button type="button" id="btnBackspace" class="backspace-btn" title="Backspace" aria-label="Backspace">⌫</button>
       </div>
-      <div class="dial-hint" id="dialHint">Dial any 10-digit US/Canada number or open <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" data-sms-mode-link style="color:#38bdf8">SMS messages</a>.</div>
+      <div class="dial-hint" id="dialHint">Call US and Canada numbers with your included free minutes. Plan limits apply. <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" data-sms-mode-link style="color:#38bdf8">Open SMS messages</a>.</div>
+      <p class="dial-hint">Planned US East gateway: +1 (786) 850-4670 (North Dade, Florida).</p>
 
       <!-- Active Call HUD -->
       <div id="activeCallHud" class="active-call-hud hidden">
@@ -538,8 +558,9 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-  <script src="assets/app.js?v=1.5.7"></script>
+  <script src="assets/app.js?v=1.5.8"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
+  <?php endif; ?>
 </body>
 </html>

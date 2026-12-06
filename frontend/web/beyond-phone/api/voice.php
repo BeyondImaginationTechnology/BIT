@@ -292,6 +292,13 @@ try {
 
     if ($action === 'start_call') {
         $numbers = telecom_user_numbers($pdo, $userId, true);
+        if (!telecom_is_admin()) {
+            $numbers = array_values(array_filter($numbers, static fn(array $line): bool =>
+                $line['e164_number'] !== BEYOND_TOLLFREE_E164));
+        }
+        if ($numbers === []) {
+            telecom_reply(409, ['error' => 'No outbound calling line is available.']);
+        }
         $fromNumber = trim((string)($input['from_number'] ?? ''));
         $selectedLine = $numbers[0];
         foreach ($numbers as $n) {
@@ -335,7 +342,7 @@ try {
         $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+12364820613';
         $outboundCallerId = $officeE164;
         $candFrom = (string)($selectedLine['e164_number'] ?? '');
-        if ($candFrom !== '' && (in_array($candFrom, ['+12364820613', '+16042586909', '+18337770504', '+16133047810'], true) || !preg_match('/^\+1\d{3}(?:555|304)\d{4}$/', $candFrom))) {
+        if ($candFrom !== '' && (in_array($candFrom, ['+12364820613', '+16042586909', '+18337770504', '+16133047810', BEYOND_US_EAST_E164], true) || !preg_match('/^\+1\d{3}(?:555|304)\d{4}$/', $candFrom))) {
             $outboundCallerId = $candFrom;
         }
         $callerName = (string)($selectedLine['caller_name'] ?? telecom_line_caller_name($selectedLine, telecom_is_admin(), (string)($user['name'] ?? '')));

@@ -36,6 +36,7 @@ const BEYOND_PERSONAL_MAIN_E164 = '+16042586909';
 const BEYOND_PERSONAL_MAIN_DISPLAY = '+1 (604) 258-6909';
 const BEYOND_CAN_EAST_PENDING_E164 = '+16133047810';
 const BEYOND_CAN_EAST_PENDING_DISPLAY = '+1 (613) 304-7810';
+const BEYOND_US_EAST_E164 = '+17868504670';
 const BEYOND_MEGAESIM_DEFAULT_KEY = 'mx_test_ee19495100b43fef35a7c07e4206a1046faa22d9';
 const BEYOND_TELNYX_DEFAULT_KEY = 'KEY01A217F0395AD2C116B3E1020C50195A_ZBCt8a7am6czHAYZ7S43PO';
 const BEYOND_TELNYX_DEFAULT_CONNECTION_ID = '3101708124050949959';
@@ -670,6 +671,17 @@ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = tru
     $isAdmin = telecom_is_admin();
     $userName = trim((string)($_SESSION['name'] ?? ''));
     $carrierGateways = [
+        [
+            'id' => 900005,
+            'e164_number' => BEYOND_US_EAST_E164,
+            'formatted_number' => '+1 (786) 850-4670',
+            'area_code' => '786',
+            'extension' => '4670',
+            'label' => 'Beyond US East Gateway (North Dade, FL)',
+            'line_type' => 'carrier',
+            'port_status' => 'active',
+            'is_primary' => false,
+        ],
         [
             'id' => 900001,
             'e164_number' => BEYOND_HEAD_OFFICE_E164,
