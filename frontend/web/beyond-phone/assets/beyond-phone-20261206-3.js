@@ -516,14 +516,14 @@
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
       const trial = state.trialEsim || {};
       const trialLpa = String(trial.lpa_code || '').trim();
-      const trialTitle = trial.title || 'Free Trial eSIM (Scan QR)';
-      const trialSub = trial.subtitle || 'Canada Free Data Trial · Rotating Offer';
+      const trialTitle = trial.title || 'Try Us Free for 7 Days';
+      const trialSub = trial.subtitle || 'Need emergency data? Up to 1 GB free · CA/US 5G/LTE';
       const qrImgHtml = trialLpa
-        ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(trialLpa)}" width="128" height="128" alt="Scan Free Trial eSIM QR Code" loading="lazy">`
+        ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(trialLpa)}" width="128" height="128" alt="Scan Free 7-Day Trial eSIM QR Code" loading="lazy">`
         : buildDeterministicQrSvg('https://esimdb.com/canada');
       const trialCardHtml = `
         <article class="device-card plan-tier-card trial-esim-card">
-          <span class="lto-corner-banner trial-banner">FREE TRIAL eSIM</span>
+          <span class="lto-corner-banner trial-banner">FREE 7-DAY TRIAL</span>
           <div class="device-head">
             <strong>${escapeHtml(trialTitle)}</strong>
           </div>
@@ -531,13 +531,13 @@
           <div class="trial-qr-wrap">
             <div class="trial-qr-box" title="Scan in Settings → Cellular → Add eSIM">${qrImgHtml}</div>
             <div class="trial-qr-copy">
-              <span><strong>Scan with phone camera</strong> or in <em>Settings → Cellular → Add eSIM</em> for free trial data.</span>
+              <span><strong>Up to 1 GB free emergency data.</strong> Scan in <em>Settings → Cellular → Add eSIM</em>—no card required.</span>
               ${trialLpa ? `<code class="trial-lpa-code">${escapeHtml(trialLpa)}</code>` : `<small>Add <code>trial_esim_lpa</code> in <code>live.php</code> to rotate offers from <a href="https://esimdb.com/canada" target="_blank" rel="noopener">esimdb.com/canada</a>.</small>`}
             </div>
           </div>
           <div class="device-foot">
             <div class="price-stack">
-              <strong class="device-price">$0 FREE</strong>
+              <strong class="device-price">$0 FREE · 7d</strong>
             </div>
             <a href="https://esimdb.com/canada" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Free Offers ↗</a>
           </div>

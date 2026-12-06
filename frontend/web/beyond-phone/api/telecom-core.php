@@ -1432,8 +1432,8 @@ function telecom_trial_esim_config(): array
     $parts = $lpa !== '' ? telecom_parse_lpa_fields($lpa) : ['smdp_address' => '', 'activation_code' => ''];
     return [
         'enabled' => true,
-        'title' => trim((string)telecom_config('trial_esim_title', 'Free Trial eSIM (Scan QR)')) ?: 'Free Trial eSIM (Scan QR)',
-        'subtitle' => trim((string)telecom_config('trial_esim_subtitle', 'Canada Free Data Trial · Rotating Offer')) ?: 'Canada Free Data Trial · Rotating Offer',
+        'title' => trim((string)telecom_config('trial_esim_title', 'Try Us Free for 7 Days')) ?: 'Try Us Free for 7 Days',
+        'subtitle' => trim((string)telecom_config('trial_esim_subtitle', 'Need emergency data? Up to 1 GB free · CA/US 5G/LTE')) ?: 'Need emergency data? Up to 1 GB free · CA/US 5G/LTE',
         'lpa_code' => $lpa,
         'smdp_address' => $parts['smdp_address'],
         'activation_code' => $parts['activation_code'],
