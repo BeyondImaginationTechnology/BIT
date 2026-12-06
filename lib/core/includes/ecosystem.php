@@ -458,11 +458,13 @@ function beyond_shell_markup(string $appName, array $wallet): string {
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap");
 #beyond-os-shell{position:relative;top:auto;z-index:100;min-height:64px;padding:max(9px,env(safe-area-inset-top)) 16px 9px;background:rgba(7,8,16,.9);color:#fff;border-bottom:1px solid rgba(255,255,255,.12);backdrop-filter:blur(24px) saturate(1.3);font:600 13px/1.3 "Space Grotesk",Inter,system-ui,sans-serif;box-shadow:0 10px 35px rgba(0,0,0,.18)}
 #beyond-os-shell *{box-sizing:border-box}#beyond-os-shell a{color:inherit;text-decoration:none}
-.bos-development-notice{position:relative;z-index:99;display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 16px;border-bottom:1px solid rgba(251,191,36,.3);background:linear-gradient(90deg,rgba(251,191,36,.1),rgba(245,158,11,.17),rgba(251,191,36,.1));color:#fde68a;font:600 12px/1.4 "Space Grotesk",Inter,system-ui,sans-serif;text-align:center}
+.bos-development-notice{position:relative;z-index:99;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;min-height:38px;padding:8px 16px;border-bottom:1px solid rgba(251,191,36,.3);background:linear-gradient(90deg,rgba(251,191,36,.1),rgba(245,158,11,.17),rgba(251,191,36,.1));color:#fde68a;font:600 12px/1.4 "Space Grotesk",Inter,system-ui,sans-serif;text-align:center}
 .bos-development-notice strong{color:#fff1b8;font-weight:800}
 .bos-development-icon{flex:0 0 auto;font-size:13px}
+.bos-beta-countdown{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid rgba(251,191,36,.38);background:rgba(251,191,36,.14);color:#fff1b8;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 html[data-theme="light"] .bos-development-notice{border-color:rgba(180,83,9,.24);background:linear-gradient(90deg,#fffbeb,#fef3c7,#fffbeb);color:#78350f}
 html[data-theme="light"] .bos-development-notice strong{color:#7c2d12}
+html[data-theme="light"] .bos-beta-countdown{border-color:rgba(180,83,9,.28);background:rgba(245,158,11,.16);color:#7c2d12}
 @media(max-width:560px){.bos-development-notice{font-size:11px;padding:8px 12px}}
 #beyond-os-shell .bos-row{width:100%;max-width:none;min-width:0;margin:auto;display:flex;align-items:center;gap:12px}
 #beyond-os-shell .bos-home{color:#a5b4fc;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap}
@@ -594,9 +596,29 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
 #beyond-os-shell.bos-nav-compact .bos-nav-menu{position:static!important;width:100%;max-height:none;margin:0 0 5px;padding:4px;border:0;box-shadow:none;background:rgba(255,255,255,.04)}
 @media(hover:hover){#beyond-os-shell.bos-nav-compact .bos-nav-dropdown:not(.is-open):hover .bos-nav-menu{display:none}}
 </style><nav id="beyond-os-shell" aria-label="Beyond Imagination Technology navigation"><div class="bos-row"><a class="bos-home" href="' . $home . '" aria-label="Beyond Imagination Technology" title="Beyond Imagination Technology">' . $homeIcon . '<span class="bos-home-label">BEYOND IMAGINATION</span></a>' . $appIdentity . $siteNavigation . '<div class="bos-actions">' . $searchAction . $appStoreAction . $navTools . $accountActions . '</div></div></nav>'
-    . '<div class="bos-development-notice" role="status" aria-live="polite"><span class="bos-development-icon" aria-hidden="true">⚠</span><span><strong>Under development:</strong> Some pages and features may be incomplete or change while we work on updates. Thanks for your patience.</span></div>'
+    . '<div class="bos-development-notice" role="status" aria-live="polite"><span class="bos-development-icon" aria-hidden="true">⚠</span><span><strong>Under development:</strong> Some pages and features may be incomplete or change while we work on updates. Thanks for your patience.</span><span class="bos-beta-countdown" data-bos-beta-countdown></span></div>'
     . '<script>
 (function(){
+  var betaEl = document.querySelector("[data-bos-beta-countdown]");
+  if (betaEl) {
+    var betaDates = [
+      { label: "Beta Pre-Release (Jan 1)", ts: Date.parse("2027-01-01T08:00:00Z") },
+      { label: "Beta Soft Release (Feb 1)", ts: Date.parse("2027-02-01T08:00:00Z") },
+      { label: "Seed & Marketing (Oct 1)", ts: Date.parse("2027-10-01T07:00:00Z") }
+    ];
+    function updateBetaCountdown() {
+      var now = Date.now(), target = null;
+      for (var i = 0; i < betaDates.length; i++) {
+        if (betaDates[i].ts > now) { target = betaDates[i]; break; }
+      }
+      if (!target) { betaEl.textContent = "BETA LIVE"; return; }
+      var mins = Math.floor((target.ts - now) / 60000);
+      var d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+      betaEl.textContent = target.label + " · " + (d > 0 ? d + "d " + h + "h" : h + "h " + m + "m");
+    }
+    updateBetaCountdown();
+    setInterval(function(){ if (!document.hidden) updateBetaCountdown(); }, 30000);
+  }
   var shell = document.getElementById("beyond-os-shell");
   if (!shell) return;
 
