@@ -9,9 +9,9 @@
   "description": "Beyond Phone calls, messages, mobile plans, and eSIM.",
   "icons": [
     {
-      "src": "/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/beyond-phone/assets/beyond-phone-icon.png?v=20261207-1",
+      "sizes": "1024x1024",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

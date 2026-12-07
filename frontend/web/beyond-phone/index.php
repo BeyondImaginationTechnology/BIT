@@ -46,9 +46,9 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b132b">
   <meta name="description" content="Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, and Repair &amp; Unlock.">
-  <link rel="icon" type="image/svg+xml" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
-  <link rel="apple-touch-icon" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
-  <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261206-1">
+  <link rel="icon" type="image/png" href="assets/beyond-phone-icon.png?v=20261207-1">
+  <link rel="apple-touch-icon" href="assets/beyond-phone-icon.png?v=20261207-1">
+  <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261207-1">
   <title>Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, Repair &amp; Unlock</title>
   <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261206-14">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
@@ -59,7 +59,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   data-messages-api-url="<?= htmlspecialchars($messagesApiUrl, ENT_QUOTES, 'UTF-8') ?>">
   <header class="topbar wrap">
     <a class="brand" href="<?= htmlspecialchars($phoneHomeUrl, ENT_QUOTES, 'UTF-8') ?>" aria-label="Beyond Phone Home">
-      <span class="brand-icon"><img src="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone" alt="" width="34" height="34"></span>
+      <span class="brand-icon"><img src="assets/beyond-phone-icon.png?v=20261207-1" alt="" width="34" height="34" style="border-radius:8px"></span>
       <span class="brand-text">
         <strong>BEYOND <b>PHONE</b> <span class="beta-badge">BETA</span></strong>
         <small>Beyond Phone · Calls, messages &amp; mobile data</small>
