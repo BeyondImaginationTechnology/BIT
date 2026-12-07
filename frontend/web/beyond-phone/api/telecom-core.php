@@ -1506,8 +1506,8 @@ function telecom_trial_esim_config(?PDO $pdo = null, int $userId = 0): array
     $parts = $claimedLpa !== '' ? telecom_parse_lpa_fields($claimedLpa) : ['smdp_address' => '', 'activation_code' => ''];
     return [
         'enabled' => true,
-        'title' => trim((string)telecom_config('trial_esim_title', 'Try Us Free for 7 Days')) ?: 'Try Us Free for 7 Days',
-        'subtitle' => trim((string)telecom_config('trial_esim_subtitle', 'Need emergency data? Up to 1 GB free · CA/US 5G/LTE')) ?: 'Need emergency data? Up to 1 GB free · CA/US 5G/LTE',
+        'title' => trim((string)telecom_config('trial_esim_title', 'Free 1 GB · 7-Day Trial')) ?: 'Free 1 GB · 7-Day Trial',
+        'subtitle' => trim((string)telecom_config('trial_esim_subtitle', 'Need emergency data? Pick CA, EU, or Global (US)')) ?: 'Need emergency data? Pick CA, EU, or Global (US)',
         'lpa_code' => $claimedLpa,
         'smdp_address' => $parts['smdp_address'],
         'activation_code' => $parts['activation_code'],
@@ -1540,7 +1540,7 @@ function telecom_notify_user_alert(PDO $pdo, int $userId, string $prefKey, strin
     }
 }
 
-function telecom_trial_esim_claim(PDO $pdo, int $userId): array
+function telecom_trial_esim_claim(PDO $pdo, int $userId, string $region = ''): array
 {
     telecom_trial_esim_sync_pool($pdo);
     $vkey = telecom_trial_visitor_key($userId);
@@ -1553,10 +1553,25 @@ function telecom_trial_esim_claim(PDO $pdo, int $userId): array
         return telecom_trial_esim_config($pdo, $userId);
     }
 
+    $regionHint = match (strtoupper(trim($region))) {
+        'CA', 'CAD' => '16F5QBS',
+        'EU' => '1M01AR7',
+        'US', 'GLOBAL' => '1OL4AXI',
+        default => '',
+    };
+
     $pdo->beginTransaction();
     try {
-        $nextStmt = $pdo->query("SELECT id, lpa_code FROM beyond_telecom_trial_pool WHERE status = 'available' ORDER BY id ASC LIMIT 1");
-        $row = $nextStmt->fetch(PDO::FETCH_ASSOC);
+        $row = null;
+        if ($regionHint !== '') {
+            $hintStmt = $pdo->prepare("SELECT id, lpa_code FROM beyond_telecom_trial_pool WHERE status = 'available' AND lpa_code LIKE ? ORDER BY id ASC LIMIT 1");
+            $hintStmt->execute(['%' . $regionHint . '%']);
+            $row = $hintStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        }
+        if (!$row) {
+            $nextStmt = $pdo->query("SELECT id, lpa_code FROM beyond_telecom_trial_pool WHERE status = 'available' ORDER BY id ASC LIMIT 1");
+            $row = $nextStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        }
         if (!$row) {
             $pdo->rollBack();
             telecom_reply(404, ['error' => 'All fresh free trial eSIMs have been claimed. Add more LPAs to trial_esim_pool in live.php or check esimdb.com/canada.']);

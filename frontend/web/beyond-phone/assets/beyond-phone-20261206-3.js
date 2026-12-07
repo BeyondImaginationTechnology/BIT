@@ -517,10 +517,11 @@
       const trial = state.trialEsim || {};
       const trialLpa = String(trial.lpa_code || '').trim();
       const freshRemaining = Number(trial.fresh_remaining || 0);
-      const trialTitle = trial.title || 'Try Us Free for 7 Days';
-      const trialSub = trial.subtitle || 'Need emergency data? Up to 1 GB free · CA/US 5G/LTE';
+      const selectedTrialRegion = state.trialRegion || 'CA';
+      const trialTitle = 'Free 1 GB · 7-Day Trial';
+      const trialSub = trial.subtitle || 'Need emergency data? Pick CA, EU, or Global (US)';
       const qrImgHtml = trialLpa
-        ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(trialLpa)}" width="128" height="128" alt="Scan Free 7-Day Trial eSIM QR Code" loading="lazy">`
+        ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(trialLpa)}" width="128" height="128" alt="Scan Free 1 GB 7-Day Trial eSIM QR Code" loading="lazy">`
         : buildDeterministicQrSvg('https://esimdb.com/canada');
       const trialActionHtml = trialLpa
         ? `<a href="https://esimdb.com/canada" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Free Offers ↗</a>`
@@ -530,15 +531,23 @@
       const trialStatusNote = trialLpa
         ? `<code class="trial-lpa-code">${escapeHtml(trialLpa)}</code>`
         : (freshRemaining > 0
-          ? `<small>${freshRemaining} fresh single-use QR${freshRemaining === 1 ? '' : 's'} ready. Click <strong>Get Fresh QR</strong> to claim yours.</small>`
+          ? `<small>${freshRemaining} fresh single-use QRs ready. Pick a region &amp; click <strong>Get Fresh QR</strong>.</small>`
           : `<small>Add <code>trial_esim_pool</code> LPAs in <code>live.php</code> to rotate fresh single-use QRs.</small>`);
+      const trialRegionTabsHtml = trialLpa ? '' : `
+        <div class="trial-region-tabs" role="group" aria-label="Select Free Trial Region">
+          <button type="button" class="trial-region-pill ${selectedTrialRegion === 'CA' ? 'is-active' : ''}" data-trial-region="CA">🇨🇦 CAD</button>
+          <button type="button" class="trial-region-pill ${selectedTrialRegion === 'EU' ? 'is-active' : ''}" data-trial-region="EU">🇪🇺 EU</button>
+          <button type="button" class="trial-region-pill ${selectedTrialRegion === 'GLOBAL' ? 'is-active' : ''}" data-trial-region="GLOBAL">🌍 Global (US)</button>
+        </div>
+      `;
       const trialCardHtml = `
         <article class="device-card plan-tier-card trial-esim-card">
-          <span class="lto-corner-banner trial-banner">FREE 7-DAY TRIAL</span>
+          <span class="lto-corner-banner trial-banner">FREE 1 GB · 7D</span>
           <div class="device-head">
             <strong>${escapeHtml(trialTitle)}</strong>
           </div>
           <p class="device-meta">${escapeHtml(trialSub)}</p>
+          ${trialRegionTabsHtml}
           <div class="trial-qr-wrap">
             <div class="trial-qr-box" title="Scan in Settings → Cellular → Add eSIM">${qrImgHtml}</div>
             <div class="trial-qr-copy">
@@ -589,13 +598,20 @@
 
       dataPlansGrid.innerHTML = trialCardHtml + planCardsHtml;
 
+      dataPlansGrid.querySelectorAll('[data-trial-region]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.trialRegion = btn.getAttribute('data-trial-region') || 'CA';
+          renderEsims();
+        });
+      });
+
       const claimTrialBtn = document.getElementById('btnClaimTrialEsim');
       if (claimTrialBtn) {
         claimTrialBtn.addEventListener('click', async () => {
           claimTrialBtn.disabled = true;
           claimTrialBtn.textContent = 'Checking freshness…';
           try {
-            const resp = await apiPost({ action: 'claim_trial_esim' });
+            const resp = await apiPost({ action: 'claim_trial_esim', region: state.trialRegion || 'CA' });
             if (resp && resp.trial_esim) state.trialEsim = resp.trial_esim;
             renderEsims();
             showToast(resp.message || 'Fresh trial eSIM QR ready!');

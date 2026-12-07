@@ -256,7 +256,8 @@ try {
     }
 
     if ($action === 'claim_trial_esim') {
-        $trial = telecom_trial_esim_claim($pdo, $userId);
+        $region = trim((string)($input['region'] ?? ''));
+        $trial = telecom_trial_esim_claim($pdo, $userId, $region);
         telecom_reply(200, [
             'message' => 'Fresh single-use trial eSIM QR assigned! Scan it in Settings → Cellular → Add eSIM.',
             'trial_esim' => $trial,
