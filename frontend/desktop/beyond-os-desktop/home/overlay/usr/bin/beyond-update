@@ -1,0 +1,125 @@
+#!/bin/sh
+set -eu
+
+RELEASE_FILE="/etc/beyond-home-release"
+TMP_DIR="/tmp/beyond-update"
+
+VERSION="0.0.0"
+CHANNEL="home"
+MANIFEST_URL="https://beyondimagination.co.technology/releases/bit-os-home/latest.json"
+
+if [ -f "$RELEASE_FILE" ]; then
+    # shellcheck disable=SC1090
+    . "$RELEASE_FILE"
+fi
+
+fetch_file() {
+    url="$1"
+    out="$2"
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "$url" -o "$out"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -qO "$out" "$url"
+    else
+        echo "Error: neither curl nor wget is available." >&2
+        exit 1
+    fi
+}
+
+json_get() {
+    key="$1"
+    file="$2"
+    sed -n "s/.*\"${key}\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$file" | head -n 1
+}
+
+verify_sha256() {
+    file="$1"
+    expected="$2"
+    [ -z "$expected" ] && return 0
+    actual="$(sha256sum "$file" | awk '{print $1}')"
+    if [ "$actual" != "$expected" ]; then
+        echo "Checksum mismatch for $file (expected $expected, got $actual)" >&2
+        exit 1
+    fi
+}
+
+MODE="apply"
+if [ "${1:-}" = "--check" ]; then
+    MODE="check"
+elif [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+    echo "Usage: beyond-update [--check]"
+    exit 0
+fi
+
+rm -rf "$TMP_DIR"
+mkdir -p "$TMP_DIR"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+echo "Checking BIT OS ($CHANNEL) updates from $MANIFEST_URL..."
+fetch_file "$MANIFEST_URL" "$TMP_DIR/latest.json"
+
+REMOTE_VER="$(json_get version "$TMP_DIR/latest.json")"
+ROOTFS_URL="$(json_get rootfs_url "$TMP_DIR/latest.json")"
+ROOTFS_SHA="$(json_get rootfs_sha256 "$TMP_DIR/latest.json")"
+KERNEL_URL="$(json_get kernel_url "$TMP_DIR/latest.json")"
+KERNEL_SHA="$(json_get kernel_sha256 "$TMP_DIR/latest.json")"
+
+if [ -z "$REMOTE_VER" ] || [ -z "$ROOTFS_URL" ]; then
+    echo "Error: invalid update manifest." >&2
+    exit 1
+fi
+
+echo "Current version: $VERSION | Latest version: $REMOTE_VER"
+if [ "$REMOTE_VER" = "$VERSION" ]; then
+    echo "BIT OS Home is already up to date."
+    exit 0
+fi
+
+if [ "$MODE" = "check" ]; then
+    echo "Update available: $VERSION -> $REMOTE_VER"
+    exit 0
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Please run as root (e.g. sudo beyond-update)." >&2
+    exit 1
+fi
+
+if ! touch /etc/.beyond-rw-test 2>/dev/null; then
+    echo "Error: root filesystem is read-only (live USB?). Install to disk first." >&2
+    exit 1
+fi
+rm -f /etc/.beyond-rw-test
+
+echo "Downloading rootfs update ($REMOTE_VER)..."
+fetch_file "$ROOTFS_URL" "$TMP_DIR/rootfs.tar.gz"
+verify_sha256 "$TMP_DIR/rootfs.tar.gz" "$ROOTFS_SHA"
+
+if [ -n "$KERNEL_URL" ]; then
+    echo "Downloading kernel update..."
+    fetch_file "$KERNEL_URL" "$TMP_DIR/bzImage"
+    verify_sha256 "$TMP_DIR/bzImage" "$KERNEL_SHA"
+fi
+
+echo "Applying rootfs update (preserving /home, /etc/fstab, accounts, and grub.cfg)..."
+tar -xzpf "$TMP_DIR/rootfs.tar.gz" -C / \
+    --exclude=./etc/fstab \
+    --exclude=./etc/hostname \
+    --exclude=./etc/passwd \
+    --exclude=./etc/shadow \
+    --exclude=./etc/group \
+    --exclude=./boot/grub/grub.cfg \
+    --exclude=./home/*
+
+if [ -f "$TMP_DIR/bzImage" ] && [ -d /boot ]; then
+    cp -f "$TMP_DIR/bzImage" /boot/bzImage
+fi
+
+cat > "$RELEASE_FILE" <<EOF
+VERSION=$REMOTE_VER
+CHANNEL=$CHANNEL
+MANIFEST_URL=$MANIFEST_URL
+EOF
+
+sync
+echo "BIT OS Home updated to $REMOTE_VER. Please reboot to apply all changes."
