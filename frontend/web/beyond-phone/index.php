@@ -247,7 +247,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <div id="esimsList" class="numbers-grid" style="margin-bottom:20px"></div>
 
         <div class="rates-strip">
-          <span><strong>Standard CA/US Pay-As-You-Go Rates:</strong> $0.02 CAD/min Voice · $0.02 CAD/SMS Text · <strong>$0.00</strong> App-to-App Beyond Calls &amp; DMs</span>
+          <span><strong>Standard CA/US Pay-As-You-Go:</strong> $0.02 CAD/min Voice · $0.02 CAD/SMS Text · <strong>Global Calling (130+ Countries)</strong> Included on 10GB+ Plans · <strong>$0.00</strong> App-to-App</span>
         </div>
       </section>
 
@@ -616,7 +616,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-          <script src="assets/beyond-phone-20261206-3.js?v=20261207-2"></script>
+          <script src="assets/beyond-phone-20261206-3.js?v=20261207-3"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
   <style>
