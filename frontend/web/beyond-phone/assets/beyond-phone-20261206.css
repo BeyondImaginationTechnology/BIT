@@ -130,6 +130,20 @@ body {
   z-index: 200;
 }
 
+@media (max-width: 1180px) {
+  #beyond-os-shell .bos-row {
+    flex-wrap: wrap !important;
+    row-gap: 6px !important;
+  }
+
+  #beyond-os-shell .bos-site-nav {
+    order: 3;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+}
+
 .topbar {
   position: relative;
   z-index: 10;
