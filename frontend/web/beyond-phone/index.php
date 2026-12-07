@@ -50,7 +50,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <link rel="apple-touch-icon" href="/assets/images/bos-logo-mark.svg?v=20261205-beyond-phone">
   <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261206-1">
   <title>Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261206-9">
+  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261206-11">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>"

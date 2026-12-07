@@ -125,7 +125,14 @@ body {
 }
 
 /* Header */
+#beyond-os-shell {
+  position: relative;
+  z-index: 200;
+}
+
 .topbar {
+  position: relative;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1408,6 +1415,23 @@ body {
   gap: 6px;
   font-size: 0.79rem;
   line-height: 1.4;
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .user-controls {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .brand-text strong {
+    font-size: 0.98rem;
+  }
 }
 
 .trial-lpa-code {
