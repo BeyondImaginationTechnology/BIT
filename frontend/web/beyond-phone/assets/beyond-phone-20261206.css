@@ -137,10 +137,13 @@ body {
   }
 
   #beyond-os-shell .bos-site-nav {
-    order: 3;
-    flex: 1 0 100% !important;
+    order: 99 !important;
+    flex: 0 0 100% !important;
     width: 100% !important;
+    max-width: 100% !important;
     margin-left: 0 !important;
+    padding-top: 4px !important;
+    overflow-x: auto !important;
   }
 }
 
