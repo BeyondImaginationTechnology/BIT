@@ -770,6 +770,16 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    /* Remove Cloud OS overlay HUD, tiles drawer, FABs, and keyboard dock for full screen real estate */
+    .hud-trigger-zone,
+    .orientation-banner,
+    .hud-bar,
+    .mobile-kbd-fab-group,
+    .tiles-drawer,
+    .kbd-dock {
+      display: none !important;
+    }
   </style>
 
   <script type="module" crossorigin="anonymous">
