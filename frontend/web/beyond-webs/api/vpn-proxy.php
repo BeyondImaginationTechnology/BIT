@@ -754,6 +754,7 @@ if (stripos($contentType, 'text/html') !== false || stripos($contentType, 'appli
 
     // Only inject the top Beyond VPN bar on top-level page navigations (not inside player iframes)
     if (!$isEmbed) {
+        $regionShort = htmlspecialchars($activeRegion['short'], ENT_QUOTES, 'UTF-8');
         $vpnBar = '
     <div id="beyond-vpn-bar" style="position:fixed;top:0;left:0;right:0;height:42px;background:linear-gradient(90deg,#1c1533,#0c1a30);border-bottom:2px solid #c05621;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;font-size:13px;color:#f5f0eb;z-index:2147483647;box-shadow:0 4px 20px rgba(0,0,0,0.5);">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -762,7 +763,7 @@ if (stripos($contentType, 'text/html') !== false || stripos($contentType, 'appli
           VPN SECURED
         </span>
         <strong style="color:#fff;">Beyond Web Gateway:</strong>
-        <span style="color:#d8cbbd;"><?= htmlspecialchars($activeRegion['short'], ENT_QUOTES, 'UTF-8') ?> Egress</span>
+        <span style="color:#d8cbbd;">' . $regionShort . ' Egress</span>
         <span style="color:#8da3bf;font-size:12px;">(Fortinet / SSL inspection bypassed)</span>
       </div>
       <div style="display:flex;align-items:center;gap:12px;">
