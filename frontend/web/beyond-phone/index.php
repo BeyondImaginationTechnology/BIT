@@ -629,5 +629,11 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       #beyond-os-shell .bos-site-nav { gap: 8px !important; }
     }
   </style>
+  <script>
+    (function(){
+      var img = document.querySelector('#beyond-os-shell .bos-current-icon img') || document.querySelector('#beyond-os-shell img.bos-current-icon');
+      if (img) img.src = '/beyond-phone/assets/beyond-phone-icon.png?v=20261207-1';
+    })();
+  </script>
 </body>
 </html>
