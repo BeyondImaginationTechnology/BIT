@@ -481,7 +481,7 @@ header('Cache-Control: no-store');
             <div class="win-front">
               <div class="vpn-chip">● VPN Dashboard · Protected</div>
               <h4>Beyond VPN Ready</h4>
-              <p>1-click Montreal Datacenter proxy &amp; custom SOCKS5/WireGuard tunnel support built directly into every tab.</p>
+              <p>1-click Toronto Datacenter proxy &amp; custom SOCKS5/WireGuard tunnel support built directly into every tab.</p>
               <div class="mock-stats">
                 <div class="mock-stat">Engine<strong>Chromium</strong></div>
                 <div class="mock-stat">Search<strong>Google</strong></div>

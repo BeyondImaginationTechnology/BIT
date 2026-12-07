@@ -325,6 +325,36 @@
         els.drawerBody.appendChild(row);
       }
     } else if (state.drawerTab === 'history') {
+      const syncBtn = document.createElement('button');
+      syncBtn.type = 'button';
+      syncBtn.className = 'bb-btn primary';
+      syncBtn.style.marginBottom = '8px';
+      syncBtn.textContent = '🔄 Sync Chrome History & Bookmarks';
+      syncBtn.addEventListener('click', async () => {
+        if (!window.beyondBrowser?.syncChrome) return;
+        syncBtn.textContent = 'Syncing...';
+        const res = await window.beyondBrowser.syncChrome();
+        if (res?.history?.length) {
+          const existingUrls = new Set(state.history.map((h) => h.url));
+          const merged = [...state.history];
+          for (const h of res.history) {
+            if (!existingUrls.has(h.url)) merged.push(h);
+          }
+          state.history = merged.slice(0, 120);
+          saveJson(STORAGE_HISTORY, state.history);
+        }
+        if (res?.bookmarks?.length) {
+          const existingBm = new Set(state.bookmarks.map((b) => b.url));
+          for (const bm of res.bookmarks) {
+            if (!existingBm.has(bm.url)) state.bookmarks.push(bm);
+          }
+          saveJson(STORAGE_BOOKMARKS, state.bookmarks);
+          renderBookmarks();
+        }
+        renderDrawer();
+      });
+      els.drawerBody.appendChild(syncBtn);
+
       for (const item of state.history) {
         const row = document.createElement('div');
         row.className = 'bb-drawer-item';
@@ -340,7 +370,21 @@
         <div style="font-size:12px;color:var(--bb-muted);">Leave SOCKS5/HTTP empty to use Beyond Webs Web Proxy, or enter a local WireGuard/SOCKS5 endpoint (e.g. <code>socks5://127.0.0.1:1080</code>).</div>
         <input type="text" id="bbCustomProxyInput" placeholder="socks5://127.0.0.1:1080" value="${state.customProxy.replace(/"/g, '&quot;')}">
         <button type="submit" class="bb-btn primary">Save Tunnel Endpoint</button>
+        <hr style="border:0;border-top:1px solid var(--bb-border);margin:8px 0;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+          <input type="checkbox" id="bbHwAccelToggle" checked>
+          <span>GPU Hardware Acceleration (restart to apply)</span>
+        </label>
       `;
+      const hwToggle = form.querySelector('#bbHwAccelToggle');
+      window.beyondBrowser?.getSettings?.().then((s) => {
+        if (s && typeof s.hardwareAcceleration === 'boolean') {
+          hwToggle.checked = s.hardwareAcceleration;
+        }
+      });
+      hwToggle.addEventListener('change', async () => {
+        await window.beyondBrowser?.setHardwareAcceleration?.(hwToggle.checked);
+      });
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         state.customProxy = form.querySelector('#bbCustomProxyInput').value.trim();
