@@ -130,7 +130,7 @@ body {
   z-index: 200;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1480px) {
   #beyond-os-shell .bos-row {
     flex-wrap: wrap !important;
     row-gap: 6px !important;
@@ -144,6 +144,7 @@ body {
     margin-left: 0 !important;
     padding-top: 4px !important;
     overflow-x: auto !important;
+    justify-content: flex-start !important;
   }
 }
 
