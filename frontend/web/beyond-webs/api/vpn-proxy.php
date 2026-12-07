@@ -137,7 +137,7 @@ if ($targetUrl === '') {
           ONE-CLICK PRE-CONFIGURED WEB VPN ACTIVE
         </div>
         <h1>Beyond Web VPN Surfer</h1>
-        <p>Browse any site through Beyond Webs cloud servers. Requests route through clean datacenter egress IPs in Montreal, bypassing local Fortinet firewalls, network blocks, and SSL inspection.</p>
+        <p>Browse any site through Beyond Webs cloud servers. Requests route through clean datacenter egress IPs in Toronto (northamerica-northeast2), bypassing local Fortinet firewalls, network blocks, and SSL inspection.</p>
         <form class="surfer-form" method="GET" action="<?= htmlspecialchars($proxyScript, ENT_QUOTES, 'UTF-8') ?>">
           <input type="text" name="url" class="surfer-input" placeholder="https://www.playnow.com or any website" value="https://www.playnow.com" required>
           <button type="submit" class="surfer-btn">Surf <span>→</span></button>
@@ -739,7 +739,7 @@ if (stripos($contentType, 'text/html') !== false || stripos($contentType, 'appli
           VPN SECURED
         </span>
         <strong style="color:#fff;">Beyond Web Gateway:</strong>
-        <span style="color:#d8cbbd;">Montreal Datacenter IP</span>
+        <span style="color:#d8cbbd;">Toronto Datacenter IP (CA)</span>
         <span style="color:#8da3bf;font-size:12px;">(Fortinet / SSL inspection bypassed)</span>
       </div>
       <div style="display:flex;align-items:center;gap:12px;">

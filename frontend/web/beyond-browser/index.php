@@ -194,7 +194,7 @@ header('Cache-Control: no-store');
       </div>
       <div class="card">
         <h3>🛡️ Beyond VPN Ready</h3>
-        <p>Route browser tabs through Beyond Webs Montreal Datacenter Proxy or connect a WireGuard tunnel.</p>
+        <p>Route browser tabs through Beyond Webs Toronto Datacenter Proxy (northamerica-northeast2) or connect a WireGuard tunnel.</p>
       </div>
     </section>
   </main>

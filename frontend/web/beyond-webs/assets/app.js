@@ -279,7 +279,7 @@
         <div style="background:#130e28;border:1px solid rgba(192,86,33,0.3);border-radius:20px;padding:40px;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
           <div style="font-size:42px;margin-bottom:14px;">🚀</div>
           <h2 style="font-size:22px;margin-bottom:10px;">Connecting to BIT OS ${targetFlavour}</h2>
-          <p style="color:#9faecb;font-size:14px;line-height:1.5;margin-bottom:0;">Connecting directly to Google Cloud VM in Montreal (10.188.0.x)...</p>
+          <p style="color:#9faecb;font-size:14px;line-height:1.5;margin-bottom:0;">Connecting directly to Google Cloud VM in Toronto (northamerica-northeast2 · 10.188.0.x)...</p>
         </div>
       </div>
     `;

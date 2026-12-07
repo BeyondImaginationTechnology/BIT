@@ -98,7 +98,7 @@ function webs_fetch_vpn(PDO $pdo, int $userId): array
 {
     webs_init_vpn_table($pdo);
     $serverIp = '198.51.100.24';
-    $egressName = 'Montreal Datacenter Gateway (CA)';
+    $egressName = 'Toronto Datacenter Gateway (CA · northamerica-northeast2)';
     try {
         $stmt = $pdo->prepare('SELECT status, protocol, region, virtual_ip, last_connected_at, updated_at FROM beyond_webs_vpn WHERE user_id=? LIMIT 1');
         $stmt->execute([$userId]);

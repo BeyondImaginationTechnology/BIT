@@ -141,12 +141,12 @@ $csrf = (string)$_SESSION['beyond_webs_csrf'];
       </button>
       <h1 style="font-size:32px;margin-bottom:8px;color:#fff;">Beyond Webs VPN</h1>
       <p style="color:#a89f91;font-size:15px;max-width:560px;margin:0 auto 24px;">
-        1-Click zero-configuration mesh routing through Beyond Webs Montreal datacenter (<code>10.188.0.0/20</code>). Bypasses local firewall filters and SSL inspection.
+        1-Click zero-configuration mesh routing through Beyond Webs Toronto datacenter (<code>northamerica-northeast2</code> · <code>10.188.0.0/20</code>). Bypasses local firewall filters and SSL inspection.
       </p>
 
       <div style="display:inline-flex;gap:20px;flex-wrap:wrap;justify-content:center;background:rgba(0,0,0,0.3);padding:14px 28px;border-radius:14px;border:1px solid rgba(255,255,255,0.06);font-size:13px;">
         <div><span>Assigned Mesh IP:</span> <strong id="appVirtualIp" style="color:#c05621;">10.188.4.12</strong></div>
-        <div><span>Datacenter Egress:</span> <strong style="color:#10b981;">Montreal, CA (Clean IP)</strong></div>
+        <div><span>Datacenter Egress:</span> <strong style="color:#10b981;">Toronto, CA (northamerica-northeast2)</strong></div>
         <div><span>Latency:</span> <strong id="appLatency">14 ms</strong></div>
         <div><span>Encryption:</span> <strong style="color:#fff;">ChaCha20-Poly1305</strong></div>
       </div>

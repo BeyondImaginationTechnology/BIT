@@ -146,7 +146,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
           <button class="button ghost" id="heroMobileBtn" type="button" style="border-color:var(--cyan);color:var(--cyan);background:rgba(69,231,255,0.08);">📱 Mobile OS &amp; Play Store <span>→</span></button>
           <a class="button ghost" href="#flavours">All Editions</a>
         </div>
-        <p class="identity"><span>✦</span> Direct low-latency VPC compute in Montreal · Access anytime with your Beyond ID.</p>
+        <p class="identity"><span>✦</span> Direct low-latency VPC compute in Toronto (northamerica-northeast2) · Access anytime with your Beyond ID.</p>
       </div>
       <div class="workspace-preview" aria-label="Illustrative VPS session configuration preview">
         <div class="preview-top"><span class="lights"><i></i><i></i><i></i></span><span>BIT OS · CLOUD ENVIRONMENT</span><b id="previewState">ONLINE · READY</b></div>
@@ -178,7 +178,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
           <p class="eyebrow">BIT OS Cloud Workstations</p>
           <h2>Choose your flavour. Launch in 1 click.</h2>
         </div>
-        <p>Unified high-performance Google Cloud N1 Intel Xeon runner in Montreal with hardware nested virtualization (Intel VT-x /dev/kvm), dedicated 6 vCPUs and 12 GB RAM per guest, and instant sub-second flavor switching.</p>
+        <p>Unified high-performance Google Cloud N1 Intel Xeon runner in Toronto (northamerica-northeast2) with hardware nested virtualization (Intel VT-x /dev/kvm), dedicated 6 vCPUs and 12 GB RAM per guest, and instant sub-second flavor switching.</p>
       </div>
 
       <div class="wizard-spec-banner">
@@ -242,7 +242,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
           <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,0.15);color:#10b981;font-size:12px;font-weight:700;letter-spacing:0.05em;padding:5px 12px;border-radius:999px;width:fit-content;margin-bottom:8px;">
             <i class="vpn-dot" style="background:#10b981;box-shadow:0 0 10px #10b981;"></i> CLOUD WORKSTATION READY
           </div>
-          <strong style="font-size:22px;color:#fff;">Dedicated <span id="currentFlavourTitle" style="color:var(--terracotta);">Home</span> Desktop (Montreal GCP)</strong>
+          <strong style="font-size:22px;color:#fff;">Dedicated <span id="currentFlavourTitle" style="color:var(--terracotta);">Home</span> Desktop (Toronto GCP)</strong>
           <p style="color:#a89f91;font-size:14px;margin-top:4px;">Direct low-latency browser access via noVNC. 6 KVM vCPUs · 12 GB RAM · VirtIO-VGA · Intel HDA Audio · Direct VPC (10.188.0.3).</p>
         </div>
         <div class="vps-1click-actions">
@@ -279,7 +279,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
             </div>
             <div class="vpn-detail-item">
               <span>Cloud Egress</span>
-              <strong>Montreal Datacenter (CA)</strong>
+              <strong>Toronto Datacenter (CA · northamerica-northeast2)</strong>
             </div>
             <div class="vpn-detail-item">
               <span>Mesh Subnet</span>
@@ -343,7 +343,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
       </div>
     </section>
 
-    <section class="how" id="how"><div class="wrap"><p class="eyebrow">1-Click Cloud Workstations</p><div class="how-grid"><h2>Choose. Connect. Work.</h2><div><b>01</b><h3>Select Edition</h3><p>Pick Home, Gaming, Creator, Cyber, Core, Academy, or Sentinel.</p></div><div><b>02</b><h3>1-Click Launch</h3><p>Instantly connect to your dedicated cloud workstation in Montreal.</p></div><div><b>03</b><h3>Full Control</h3><p>Enjoy low-latency high-performance compute directly in your browser.</p></div></div></div></section>
+    <section class="how" id="how"><div class="wrap"><p class="eyebrow">1-Click Cloud Workstations</p><div class="how-grid"><h2>Choose. Connect. Work.</h2><div><b>01</b><h3>Select Edition</h3><p>Pick Home, Gaming, Creator, Cyber, Core, Academy, or Sentinel.</p></div><div><b>02</b><h3>1-Click Launch</h3><p>Instantly connect to your dedicated cloud workstation in Toronto.</p></div><div><b>03</b><h3>Full Control</h3><p>Enjoy low-latency high-performance compute directly in your browser.</p></div></div></div></section>
   </main>
   <footer class="wrap"><span>© <?= date('Y') ?> Beyond Imagination Technology</span><span>Beyond Webs v0.0.1 · BIT OS VPS sessions</span><nav class="app-legal-links" aria-label="Beyond Webs legal information"><a href="/legal/privacy.php?app=Beyond%20Webs">Privacy</a><a href="/legal/terms.php?app=Beyond%20Webs">Terms</a></nav></footer>
   <script src="assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>"></script>

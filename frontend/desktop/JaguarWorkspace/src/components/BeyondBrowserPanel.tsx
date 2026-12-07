@@ -341,7 +341,7 @@ export const BeyondBrowserPanel: React.FC<BeyondBrowserPanelProps> = ({
               ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200 font-semibold'
               : 'bg-[#17122b] border-[#382b63] text-slate-300 hover:bg-[#221a3f]'
           }`}
-          title="Route external pages through Beyond VPN (Montreal Proxy)"
+          title="Route external pages through Beyond VPN (Toronto Proxy)"
         >
           <Shield className={`w-3.5 h-3.5 ${useBeyondVpn ? 'text-emerald-400' : 'text-slate-400'}`} />
           <span>{useBeyondVpn ? 'Beyond VPN ON' : 'VPN'}</span>

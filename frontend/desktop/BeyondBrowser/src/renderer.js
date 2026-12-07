@@ -283,7 +283,7 @@
     els.securityBadge.textContent = state.vpnEnabled ? '🛡️' : (url.startsWith('http://') ? '⚠️' : '🔒');
     els.startVpnBadge.classList.toggle('active', state.vpnEnabled);
     els.startVpnText.textContent = state.vpnEnabled
-      ? (state.customProxy ? `Beyond VPN Tunnel (${state.customProxy})` : 'Beyond VPN Proxy Active · Montreal Datacenter')
+      ? (state.customProxy ? `Beyond VPN Tunnel (${state.customProxy})` : 'Beyond VPN Proxy Active · Toronto Datacenter')
       : 'Chromium Engine · Beyond VPN Ready';
   }
 
