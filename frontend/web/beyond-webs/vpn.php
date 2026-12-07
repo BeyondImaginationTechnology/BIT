@@ -159,8 +159,14 @@ $csrf = (string)$_SESSION['beyond_webs_csrf'];
         <h3>🚀 1-Click Web Surfer (In-Browser Proxy)</h3>
         <p>Surf any blocked site instantly without installing software on your device. Requests route through our server datacenter IP.</p>
 
-        <div style="display:flex;gap:10px;margin-bottom:14px;">
-          <input type="text" id="appSurferInput" class="vpn-surfer-url" placeholder="https://www.playnow.com" value="https://www.playnow.com" style="background:#0e0a1b;border-color:rgba(255,255,255,0.15);color:#fff;">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+          <select id="appRegionSelect" aria-label="VPN Region" style="padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:#0e0a1b;color:#fff;font-size:14px;outline:none;">
+            <option value="toronto">🇨🇦 Toronto (CA)</option>
+            <option value="montreal">🇨🇦 Montréal (CA)</option>
+            <option value="us-east">🇺🇸 US East (SC)</option>
+            <option value="us-west">🇺🇸 US West (OR)</option>
+          </select>
+          <input type="text" id="appSurferInput" class="vpn-surfer-url" placeholder="https://www.playnow.com" value="https://www.playnow.com" style="background:#0e0a1b;border-color:rgba(255,255,255,0.15);color:#fff;flex:1;min-width:200px;">
           <button type="button" class="button primary" id="appSurferBtn">Surf <span>→</span></button>
         </div>
 
@@ -240,7 +246,8 @@ $csrf = (string)$_SESSION['beyond_webs_csrf'];
 
     document.getElementById('appSurferBtn').addEventListener('click', () => {
       let url = document.getElementById('appSurferInput').value.trim() || 'https://www.playnow.com';
-      window.open(`api/vpn-proxy.php?url=${encodeURIComponent(url)}`, '_blank');
+      const region = document.getElementById('appRegionSelect')?.value || 'toronto';
+      window.open(`api/vpn-proxy.php?region=${encodeURIComponent(region)}&url=${encodeURIComponent(url)}`, '_blank');
     });
 
     const qrModal = document.getElementById('appQrModal');

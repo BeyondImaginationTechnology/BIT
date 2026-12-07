@@ -11,6 +11,22 @@ ini_set('display_errors', '0');
 error_reporting(0);
 
 $targetUrl = trim((string)($_GET['url'] ?? ''));
+$vpnRegions = [
+    'toronto'  => ['label' => 'Toronto, CA (northamerica-northeast2)', 'short' => 'Toronto, CA', 'egress' => 'https://beyond-vpn-egress-214111770670.northamerica-northeast2.run.app'],
+    'montreal' => ['label' => 'Montréal, CA (northamerica-northeast1)', 'short' => 'Montréal, CA', 'egress' => 'https://beyond-vpn-egress-214111770670.northamerica-northeast1.run.app'],
+    'us-east'  => ['label' => 'US East, SC (us-east1)', 'short' => 'US East (SC)', 'egress' => 'https://beyond-vpn-egress-214111770670.us-east1.run.app'],
+    'us-west'  => ['label' => 'US West, OR (us-west1)', 'short' => 'US West (OR)', 'egress' => 'https://beyond-vpn-egress-214111770670.us-west1.run.app'],
+];
+$regionKey = strtolower(trim((string)($_GET['region'] ?? ($_COOKIE['bw_vpn_region'] ?? 'toronto'))));
+if (!isset($vpnRegions[$regionKey])) {
+    $regionKey = 'toronto';
+}
+if (isset($_GET['region']) && isset($vpnRegions[$regionKey])) {
+    $isHttpsReq = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    setcookie('bw_vpn_region', $regionKey, ['expires' => time() + 86400 * 30, 'path' => '/', 'secure' => $isHttpsReq, 'httponly' => false, 'samesite' => 'Lax']);
+}
+$activeRegion = $vpnRegions[$regionKey];
 $proxyScript = (string)($_SERVER['SCRIPT_NAME'] ?? '/api/vpn-proxy.php');
 if ($proxyScript === '' || $proxyScript[0] !== '/') {
     $proxyScript = '/api/vpn-proxy.php';
@@ -139,6 +155,11 @@ if ($targetUrl === '') {
         <h1>Beyond Web VPN Surfer</h1>
         <p>Browse any site through Beyond Webs cloud servers. Requests route through clean datacenter egress IPs in Toronto (northamerica-northeast2), bypassing local Fortinet firewalls, network blocks, and SSL inspection.</p>
         <form class="surfer-form" method="GET" action="<?= htmlspecialchars($proxyScript, ENT_QUOTES, 'UTF-8') ?>">
+          <select name="region" aria-label="VPN Region" style="padding:14px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.4);color:#fff;font-size:14px;outline:none;">
+            <?php foreach ($vpnRegions as $rKey => $rInfo): ?>
+              <option value="<?= htmlspecialchars($rKey, ENT_QUOTES, 'UTF-8') ?>"<?= $rKey === $regionKey ? ' selected' : '' ?>><?= htmlspecialchars($rInfo['short'], ENT_QUOTES, 'UTF-8') ?></option>
+            <?php endforeach; ?>
+          </select>
           <input type="text" name="url" class="surfer-input" placeholder="https://www.playnow.com or any website" value="https://www.playnow.com" required>
           <button type="submit" class="surfer-btn">Surf <span>→</span></button>
         </form>
@@ -355,9 +376,11 @@ if (!empty($_SERVER['CONTENT_TYPE']) && $reqMethod === 'POST') {
     $fwdHeaders[] = 'Content-Type: ' . $_SERVER['CONTENT_TYPE'];
 }
 
+$egressFetchUrl = $activeRegion['egress'] . '/proxy?url=' . rawurlencode($targetUrl);
+$fwdHeaders[] = 'X-Beyond-Proxy-Secret: bw_egress_9f4c2a7e8d1b6035a9c4e7f21084d3b6';
 $ch = curl_init();
 curl_setopt_array($ch, [
-    CURLOPT_URL => $targetUrl,
+    CURLOPT_URL => $egressFetchUrl,
     CURLOPT_FOLLOWLOCATION => true,
     CURLOPT_MAXREDIRS => 6,
     CURLOPT_TIMEOUT => 180,
@@ -739,7 +762,7 @@ if (stripos($contentType, 'text/html') !== false || stripos($contentType, 'appli
           VPN SECURED
         </span>
         <strong style="color:#fff;">Beyond Web Gateway:</strong>
-        <span style="color:#d8cbbd;">Toronto Datacenter IP (CA)</span>
+        <span style="color:#d8cbbd;"><?= htmlspecialchars($activeRegion['short'], ENT_QUOTES, 'UTF-8') ?> Egress</span>
         <span style="color:#8da3bf;font-size:12px;">(Fortinet / SSL inspection bypassed)</span>
       </div>
       <div style="display:flex;align-items:center;gap:12px;">

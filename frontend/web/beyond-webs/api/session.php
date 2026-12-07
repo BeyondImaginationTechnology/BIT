@@ -383,9 +383,9 @@ try {
                 . "DNS = 1.1.1.1, 1.0.0.1\n"
                 . "MTU = 1280\n\n"
                 . "[Peer]\n"
-                . "PublicKey = bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=\n"
+                . "PublicKey = xbG3diHttAOCHX2Kt8sJttZEhcTqVDXlzFRJjlc5WBg=\n"
                 . "AllowedIPs = 0.0.0.0/0, ::/0\n"
-                . "Endpoint = engage.cloudflareclient.com:2408\n"
+                . "Endpoint = 35.211.136.60:51820\n"
                 . "PersistentKeepalive = 25\n";
 
             if ($format === 'json' || $format === 'raw') {
@@ -393,7 +393,7 @@ try {
                     'config' => $wgText,
                     'virtual_ip' => $vpn['virtual_ip'],
                     'protocol' => 'wireguard',
-                    'endpoint' => 'engage.cloudflareclient.com:2408'
+                    'endpoint' => '35.211.136.60:51820'
                 ]);
             }
 
