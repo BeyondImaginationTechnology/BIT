@@ -137,6 +137,9 @@ function beyond_app_icon(string $appName): string {
     if ($slug === 'beyond-id') {
         return beyond_url('assets/icons/beyond-id-mark.svg');
     }
+    if ($slug === 'beyond-phone' || $slug === 'phone') {
+        return beyond_url('assets/icons/beyond-phone.svg?v=20261207-1');
+    }
     if ($slug === 'beyond-os' || $slug === 'beyond-imagination' || $slug === '') {
         return beyond_url('assets/images/bos-logo-mark.svg?v=20261206-5pillars');
     }

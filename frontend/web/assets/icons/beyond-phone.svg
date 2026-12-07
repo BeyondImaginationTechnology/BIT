@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Beyond Phone">
+  <defs>
+    <linearGradient id="bpBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="55%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="bpShine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bpBg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M16 2h32a14 14 0 0 1 14 14v12C48 34 16 34 2 28V16A14 14 0 0 1 16 2Z" fill="url(#bpShine)"/>
+  <path d="M23.5 17.5c1.1 0 2.1.6 2.6 1.6l2.2 4.4c.4.8.3 1.8-.3 2.5l-2.4 2.4a18.5 18.5 0 0 0 9.9 9.9l2.4-2.4c.7-.6 1.7-.7 2.5-.3l4.4 2.2c1 .5 1.6 1.5 1.6 2.6v4.1c0 1.7-1.4 3-3.1 2.9-14.4-.9-25.8-12.3-26.7-26.7-.1-1.7 1.2-3.1 2.9-3.1h4Z" fill="#ffffff"/>
+</svg>
