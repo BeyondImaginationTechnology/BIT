@@ -619,5 +619,11 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
           <script src="assets/beyond-phone-20261206-3.js?v=20261206-10"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
+  <style>
+    @media (max-width: 1480px) {
+      #beyond-os-shell .bos-row { flex-wrap: wrap !important; row-gap: 6px !important; }
+      #beyond-os-shell .bos-site-nav { order: 99 !important; flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; margin-left: 0 !important; padding-top: 4px !important; overflow-x: auto !important; justify-content: flex-start !important; }
+    }
+  </style>
 </body>
 </html>
