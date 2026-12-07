@@ -376,14 +376,14 @@ function beyond_shell_markup(string $appName, array $wallet): string {
     if (true) {
         $siteNavItems = [
             ['Phone', 'https://phone.beyondimagination.co.technology/', 'phone', true],
-            ['Academy', beyond_url('academy/'), 'academy', true],
+            ['Learn', beyond_url('academy/'), 'academy', true],
             ['TV', beyond_url('beyond-tv/'), 'tv', true],
             ['Games', beyond_url('beyond-games/'), 'games', true],
             ['VPN', 'https://host.beyondimagination.co.technology/vpn.php', 'vpn', true],
             ['Browser', beyond_url('beyond-browser/'), 'browser', false],
             ['AI', beyond_url('ai/'), 'ai', true],
             ['OS', 'https://os.beyondimagination.co.technology/', 'os', true],
-            ['Trade In', beyond_url('beyond-market/'), 'market', true],
+            ['Trade-In', beyond_url('beyond-market/'), 'market', true],
             ['What’s New', beyond_url('release-notes.php'), 'news', false],
         ];
         $siteNavLinks = '';
