@@ -751,35 +751,6 @@ if (stripos($contentType, 'text/html') !== false || stripos($contentType, 'appli
     } else {
         $buffer = $runtimeShim . $buffer;
     }
-
-    // Only inject the top Beyond VPN bar on top-level page navigations (not inside player iframes)
-    if (!$isEmbed) {
-        $regionShort = htmlspecialchars($activeRegion['short'], ENT_QUOTES, 'UTF-8');
-        $vpnBar = '
-    <div id="beyond-vpn-bar" style="position:fixed;top:0;left:0;right:0;height:42px;background:linear-gradient(90deg,#1c1533,#0c1a30);border-bottom:2px solid #c05621;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;font-size:13px;color:#f5f0eb;z-index:2147483647;box-shadow:0 4px 20px rgba(0,0,0,0.5);">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,0.15);color:#10b981;font-weight:700;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:0.04em;">
-          <span style="width:7px;height:7px;border-radius:50%;background:#10b981;"></span>
-          VPN SECURED
-        </span>
-        <strong style="color:#fff;">Beyond Web Gateway:</strong>
-        <span style="color:#d8cbbd;">' . $regionShort . ' Egress</span>
-        <span style="color:#8da3bf;font-size:12px;">(Fortinet / SSL inspection bypassed)</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;">
-        <span style="color:#fbb05b;font-size:12px;font-family:monospace;">' . htmlspecialchars($effectiveHost, ENT_QUOTES, 'UTF-8') . '</span>
-        <a href="' . htmlspecialchars($proxyScript, ENT_QUOTES, 'UTF-8') . '" style="color:#fff;background:#c05621;text-decoration:none;padding:5px 12px;border-radius:6px;font-weight:600;font-size:12px;">Change URL</a>
-        <a href="../vpn.php" style="color:#a89f91;text-decoration:none;font-size:12px;padding:4px 8px;">Exit App ✖</a>
-      </div>
-    </div>
-    <div style="height:42px;"></div>';
-
-        if (stripos($buffer, '<body') !== false) {
-            $buffer = preg_replace('#<body([^>]*)>#i', '<body$1>' . $vpnBar, $buffer, 1);
-        } else {
-            $buffer = $vpnBar . $buffer;
-        }
-    }
 }
 
 echo $buffer;
