@@ -620,9 +620,13 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
   <style>
-    @media (max-width: 1480px) {
-      #beyond-os-shell .bos-row { flex-wrap: wrap !important; row-gap: 6px !important; }
-      #beyond-os-shell .bos-site-nav { order: 99 !important; flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; margin-left: 0 !important; padding-top: 4px !important; overflow-x: auto !important; justify-content: flex-start !important; }
+    #beyond-os-shell .bos-row { flex-wrap: nowrap !important; gap: 10px !important; }
+    #beyond-os-shell .bos-home { flex: 0 0 auto !important; }
+    #beyond-os-shell .bos-site-nav { order: 0 !important; flex: 1 1 0% !important; min-width: 0 !important; width: auto !important; margin: 0 4px !important; padding-top: 0 !important; overflow-x: auto !important; overflow-y: hidden !important; justify-content: flex-start !important; gap: 10px !important; }
+    #beyond-os-shell .bos-actions { flex: 0 0 auto !important; }
+    @media (max-width: 1280px) {
+      #beyond-os-shell .bos-search-wrap { width: 130px !important; }
+      #beyond-os-shell .bos-site-nav { gap: 8px !important; }
     }
   </style>
 </body>
