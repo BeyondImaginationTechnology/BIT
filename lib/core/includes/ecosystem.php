@@ -138,7 +138,7 @@ function beyond_app_icon(string $appName): string {
         return beyond_url('assets/icons/beyond-id-mark.svg');
     }
     if ($slug === 'beyond-os' || $slug === 'beyond-imagination' || $slug === '') {
-        return beyond_url('assets/images/bos-logo-mark.svg?v=20261028-anim');
+        return beyond_url('assets/images/bos-logo-mark.svg?v=20261206-5pillars');
     }
     if ($slug === 'daily-breath') {
         $dailyBreathIcon = 'dailybreath/assets/icons/dailybreath-mark-v2.png';
@@ -365,7 +365,7 @@ function beyond_shell_markup(string $appName, array $wallet): string {
     $home = e($shellHost === 'id.beyondimagination.co.technology'
         ? 'https://beyondimagination.co.technology/'
         : beyond_url());
-    $homeIcon = '<span class="bos-logo-mark" aria-hidden="true"><img src="' . e(beyond_url('assets/images/bos-logo-mark.svg?v=20261028-anim')) . '" alt=""></span>';
+    $homeIcon = '<span class="bos-logo-mark" aria-hidden="true"><img src="' . e(beyond_url('assets/images/bos-logo-mark.svg?v=20261206-5pillars')) . '" alt=""></span>';
     $currentIconPath = beyond_app_icon($appName);
     $currentIcon = $currentIconPath ? '<img class="bos-current-icon" src="' . e($currentIconPath) . '" alt="">' : '';
     $appIdentity = strcasecmp(trim($appName), 'Beyond OS') === 0
@@ -384,7 +384,6 @@ function beyond_shell_markup(string $appName, array $wallet): string {
             ['TV', beyond_url('beyond-tv/'), 'tv', true],
             ['Games', beyond_url('beyond-games/'), 'games', true],
             ['Learn', beyond_url('academy/'), 'academy', true],
-            ['What’s New', beyond_url('release-notes.php'), 'news', false],
         ];
         $siteNavLinks = '';
         foreach ($siteNavItems as [$label, $href, $section, $hasDropdown]) {

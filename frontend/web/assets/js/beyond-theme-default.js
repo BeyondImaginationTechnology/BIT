@@ -78,6 +78,7 @@
   if (isHomepage) {
     each('[data-edition-step]', function (button) {
       button.addEventListener('click', function () {
+        clearInterval(slideshowTimer);
         var current = themes.indexOf(root.dataset.theme);
         var index = (current + Number(button.dataset.editionStep) + themes.length) % themes.length;
         applyTheme(themes[index]);

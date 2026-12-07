@@ -1,44 +1,58 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title desc">
   <title id="title">Beyond Imagination</title>
-  <desc id="desc">A restrained keyhole gateway surrounded by three luminous atomic orbits with animated floating particles.</desc>
+  <desc id="desc">A restrained keyhole gateway surrounded by three atomic orbits and five luminous particles representing Health, Education, Wallet, Entertainment, and Protection.</desc>
   <defs>
     <linearGradient id="orbit" x1="7" y1="9" x2="41" y2="39" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#62a5ff"/>
       <stop offset=".48" stop-color="#9a6dff"/>
       <stop offset="1" stop-color="#f05ab8"/>
     </linearGradient>
-    <radialGradient id="particleGlow1" cx="50%" cy="50%" r="50%">
+    <!-- 1. Health (#4ee097) -->
+    <radialGradient id="pillarHealth" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="35%" stop-color="#93c5fd" stop-opacity="0.9"/>
-      <stop offset="70%" stop-color="#3b82f6" stop-opacity="0.5"/>
+      <stop offset="38%" stop-color="#4ee097" stop-opacity="0.95"/>
+      <stop offset="72%" stop-color="#10b981" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+    </radialGradient>
+    <!-- 2. Education (#ffd166) -->
+    <radialGradient id="pillarEducation" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="38%" stop-color="#ffd166" stop-opacity="0.95"/>
+      <stop offset="72%" stop-color="#f59e0b" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+    </radialGradient>
+    <!-- 3. Wallet (#5792ff) -->
+    <radialGradient id="pillarWallet" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="38%" stop-color="#5792ff" stop-opacity="0.95"/>
+      <stop offset="72%" stop-color="#3b82f6" stop-opacity="0.55"/>
       <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="particleGlow2" cx="50%" cy="50%" r="50%">
+    <!-- 4. Entertainment (#f2469d) -->
+    <radialGradient id="pillarEntertainment" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="35%" stop-color="#f472b6" stop-opacity="0.9"/>
-      <stop offset="70%" stop-color="#c084fc" stop-opacity="0.5"/>
-      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+      <stop offset="38%" stop-color="#f2469d" stop-opacity="0.95"/>
+      <stop offset="72%" stop-color="#ec4899" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#be185d" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="particleGlow3" cx="50%" cy="50%" r="50%">
+    <!-- 5. Protection (#a78bfa) -->
+    <radialGradient id="pillarProtection" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="35%" stop-color="#fef08a" stop-opacity="0.95"/>
-      <stop offset="70%" stop-color="#fb923c" stop-opacity="0.6"/>
-      <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+      <stop offset="38%" stop-color="#a78bfa" stop-opacity="0.95"/>
+      <stop offset="72%" stop-color="#8b5cf6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#6d28d9" stop-opacity="0"/>
     </radialGradient>
     <path id="orbitTrack" d="M 7.5,24 a 16.5,5.7 0 1,0 33,0 a 16.5,5.7 0 1,0 -33,0 Z"/>
   </defs>
   <style>
-    @keyframes floatSparkle {
-      0%, 100% { transform: translate(0px, 0px) scale(0.9); opacity: 0.5; }
-      50% { transform: translate(1px, -2px) scale(1.3); opacity: 1; }
-    }
     @keyframes pulseAura {
       0%, 100% { opacity: 0.25; transform: scale(1); }
       50% { opacity: 0.5; transform: scale(1.08); }
     }
     .atom-aura { transform-origin: 24px 24px; animation: pulseAura 3s ease-in-out infinite; }
-    .sparkle-1 { transform-origin: 27px 18px; animation: floatSparkle 2.6s ease-in-out infinite; }
-    .sparkle-2 { transform-origin: 20px 29px; animation: floatSparkle 3.4s ease-in-out infinite reverse; }
+    @media (prefers-reduced-motion: reduce) {
+      .atom-aura { animation: none; }
+    }
   </style>
 
   <!-- Luminous inner aura circle -->
@@ -51,43 +65,61 @@
     <ellipse cx="24" cy="24" rx="16.5" ry="5.7" transform="rotate(120 24 24)"/>
   </g>
 
-  <!-- Floating Orbital Particles (Clear, luminous, visible) -->
-  <!-- Orbit 1 Particle (Horizontal 0°) -->
-  <g>
+  <!-- 5 Pillar Orbital Particles -->
+  <!-- 1. Health (0° orbit) -->
+  <g data-pillar="Health">
     <g>
-      <circle r="3.2" fill="url(#particleGlow1)"/>
-      <circle r="1.4" fill="#ffffff"/>
-      <animateMotion dur="4.2s" repeatCount="indefinite">
+      <circle r="3.1" fill="url(#pillarHealth)"/>
+      <circle r="1.35" fill="#d1fae5"/>
+      <animateMotion dur="5.2s" begin="0s" repeatCount="indefinite">
         <mpath href="#orbitTrack"/>
       </animateMotion>
     </g>
   </g>
 
-  <!-- Orbit 2 Particle (Rotated 60°) -->
-  <g transform="rotate(60 24 24)">
+  <!-- 2. Education (60° orbit) -->
+  <g data-pillar="Education" transform="rotate(60 24 24)">
     <g>
-      <circle r="3.2" fill="url(#particleGlow2)"/>
-      <circle r="1.35" fill="#ffffff"/>
-      <animateMotion dur="5.4s" begin="-1.8s" repeatCount="indefinite">
+      <circle r="3.1" fill="url(#pillarEducation)"/>
+      <circle r="1.35" fill="#fef3c7"/>
+      <animateMotion dur="5.2s" begin="-1.04s" repeatCount="indefinite">
         <mpath href="#orbitTrack"/>
       </animateMotion>
     </g>
   </g>
 
-  <!-- Orbit 3 Particle (Rotated 120°) -->
-  <g transform="rotate(120 24 24)">
+  <!-- 3. Wallet (120° orbit) -->
+  <g data-pillar="Wallet" transform="rotate(120 24 24)">
     <g>
-      <circle r="3.2" fill="url(#particleGlow3)"/>
-      <circle r="1.4" fill="#ffffff"/>
-      <animateMotion dur="4.8s" begin="-3.2s" repeatCount="indefinite">
+      <circle r="3.1" fill="url(#pillarWallet)"/>
+      <circle r="1.35" fill="#dbeafe"/>
+      <animateMotion dur="5.2s" begin="-2.08s" repeatCount="indefinite">
         <mpath href="#orbitTrack"/>
       </animateMotion>
     </g>
   </g>
 
-  <!-- Subtle Floating Quantum Sparkles near core -->
-  <circle class="sparkle-1" cx="27.5" cy="18.5" r="1.0" fill="#f0abfc"/>
-  <circle class="sparkle-2" cx="20.5" cy="28.5" r="0.9" fill="#93c5fd"/>
+  <!-- 4. Entertainment (0° orbit, 180° opposite Health) -->
+  <g data-pillar="Entertainment">
+    <g>
+      <circle r="3.1" fill="url(#pillarEntertainment)"/>
+      <circle r="1.35" fill="#fce7f3"/>
+      <animateMotion dur="5.2s" begin="-2.6s" repeatCount="indefinite">
+        <mpath href="#orbitTrack"/>
+      </animateMotion>
+    </g>
+  </g>
+
+  <!-- 5. Protection (60° orbit, 180° opposite Education) -->
+  <g data-pillar="Protection" transform="rotate(60 24 24)">
+    <g>
+      <circle r="3.1" fill="url(#pillarProtection)"/>
+      <circle r="1.35" fill="#ede9fe"/>
+      <animateMotion dur="5.2s" begin="-3.64s" repeatCount="indefinite">
+        <mpath href="#orbitTrack"/>
+      </animateMotion>
+    </g>
+  </g>
 
   <!-- Gateway Keyhole Core -->
   <path d="M24 17.4a4.6 4.6 0 0 0-2.38 8.52l-1.85 5.25h8.46l-1.85-5.25A4.6 4.6 0 0 0 24 17.4Z" fill="none" stroke="#d7d1ff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
