@@ -15,12 +15,22 @@ struct RootView: View {
     @State private var selectedTab: Int = 0
     @State private var dialDigits: String = ""
     @State private var selectedCallerE164: String = ""
+    @State private var selectedInboxE164: String = ""
+    @State private var showArchivedMessages = false
+    @State private var isSelectingMessages = false
+    @State private var selectedThreadKeys: Set<String> = []
+    @State private var isManagingMessages = false
+    @State private var showDeleteConfirmation = false
+    @State private var inboxActionError: String?
+    @State private var lineActionError: String?
+    @State private var linePendingRemoval: VirtualPhoneNumber?
     @State private var showInCallKeypad = false
 
     // Sheets
     @State private var showNewSmsSheet = false
     @State private var showProvisionLineSheet = false
     @State private var showOrderEsimSheet = false
+    @State private var showVoicemailSheet = false
 
     private let keypadRows: [[KeypadKey]] = [
         [KeypadKey(digit: "1", letters: "VOIP"), KeypadKey(digit: "2", letters: "ABC"), KeypadKey(digit: "3", letters: "DEF")],
@@ -29,14 +39,43 @@ struct RootView: View {
         [KeypadKey(digit: "*", letters: "EXT"),  KeypadKey(digit: "0", letters: "+"),   KeypadKey(digit: "#", letters: "SEND")]
     ]
 
+    private var availableLines: [VirtualPhoneNumber] {
+        store.numbers.filter { !$0.isPendingPort }
+    }
+
+    private var defaultLineNumber: String {
+        availableLines.first(where: { $0.e164_number == store.preferredPrimaryNumber })?.e164_number
+            ?? availableLines.first(where: { $0.line_type == "personal" })?.e164_number
+            ?? availableLines.first(where: { $0.is_primary })?.e164_number
+            ?? availableLines.first?.e164_number
+            ?? ""
+    }
+
     private var activeCallerNumber: String {
         if !selectedCallerE164.isEmpty,
-           store.numbers.contains(where: { $0.e164_number == selectedCallerE164 && !$0.isPendingPort }) {
+           availableLines.contains(where: { $0.e164_number == selectedCallerE164 }) {
             return selectedCallerE164
         }
-        return store.numbers.first(where: { $0.is_primary && !$0.isPendingPort })?.e164_number
-            ?? store.numbers.first(where: { !$0.isPendingPort })?.e164_number
-            ?? "+12364820613"
+        return defaultLineNumber
+    }
+
+    private var activeInboxNumber: String {
+        if !selectedInboxE164.isEmpty,
+           availableLines.contains(where: { $0.e164_number == selectedInboxE164 }) {
+            return selectedInboxE164
+        }
+        return defaultLineNumber
+    }
+
+    private var visibleSmsThreads: [SmsThreadItem] {
+        store.threads(on: activeInboxNumber, archived: showArchivedMessages)
+    }
+
+    private var isGregProfile: Bool {
+        let name = auth.userName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return auth.isSignedIn && store.isAdmin
+            && (name.caseInsensitiveCompare("Greg Rosier") == .orderedSame
+                || name.caseInsensitiveCompare("Gregoire Rosier") == .orderedSame)
     }
 
     var body: some View {
@@ -74,7 +113,7 @@ struct RootView: View {
         .tint(.cyan)
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showNewSmsSheet) {
-            NewSmsSheetView(defaultFromLine: activeCallerNumber)
+            NewSmsSheetView(defaultFromLine: activeInboxNumber)
                 .environmentObject(auth)
                 .environmentObject(store)
         }
@@ -91,10 +130,37 @@ struct RootView: View {
         .sheet(isPresented: $showInCallKeypad) {
             inCallKeypadSheet
         }
+        .sheet(isPresented: $showVoicemailSheet) {
+            NavigationStack {
+                ContentUnavailableView(
+                    "Voicemail",
+                    systemImage: "recordingtape",
+                    description: Text("Voicemail playback isn't available in Beyond Phone yet.")
+                )
+                .navigationTitle("Voicemail")
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Done") { showVoicemailSheet = false }
+                    }
+                }
+            }
+        }
         .onChange(of: store.activeCall?.status) { _, status in
             if status != "in_progress" {
                 showInCallKeypad = false
             }
+        }
+        .onChange(of: auth.isSignedIn) { _, _ in
+            selectedCallerE164 = ""
+            selectedInboxE164 = ""
+        }
+        .onChange(of: auth.userEmail) { _, _ in
+            selectedCallerE164 = ""
+            selectedInboxE164 = ""
+        }
+        .onChange(of: activeInboxNumber) { _, _ in
+            selectedThreadKeys = []
+            isSelectingMessages = false
         }
     }
 
@@ -128,9 +194,6 @@ struct RootView: View {
                             .minimumScaleFactor(0.55)
                             .frame(height: 40)
 
-                        Text("Beyond West Gateway (CAN/US West): +1 (236) 482-0613")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
                     }
 
                     Spacer(minLength: 6)
@@ -174,7 +237,7 @@ struct RootView: View {
                         .disabled(dialDigits.isEmpty)
 
                         Button {
-                            guard !dialDigits.isEmpty else { return }
+                            guard !dialDigits.isEmpty, !activeCallerNumber.isEmpty else { return }
                             let from = activeCallerNumber
                             let target = dialDigits
                             Task {
@@ -191,6 +254,7 @@ struct RootView: View {
                                 .clipShape(Circle())
                                 .shadow(color: .green.opacity(0.35), radius: 8, y: 3)
                         }
+                        .disabled(dialDigits.isEmpty || activeCallerNumber.isEmpty)
 
                         Button {
                             if !dialDigits.isEmpty {
@@ -214,16 +278,10 @@ struct RootView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Button {
-                            store.playKeypadTone("0")
-                            dialDigits = "0100"
-                        } label: {
-                            Label("Switchboard IVR (0100)", systemImage: "waveform")
-                        }
+                    Button {
+                        showVoicemailSheet = true
                     } label: {
-                        Image(systemName: "antenna.radiowaves.left.and.right")
-                            .font(.subheadline)
+                        Label("Voicemail", systemImage: "recordingtape")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -293,7 +351,7 @@ struct RootView: View {
                 get: { activeCallerNumber },
                 set: { selectedCallerE164 = $0 }
             )) {
-                ForEach(store.numbers) { (num: VirtualPhoneNumber) in
+                ForEach(store.numbers.filter { !$0.isPendingPort }) { (num: VirtualPhoneNumber) in
                     Text("\(num.formatted_number) (\(num.label))")
                         .tag(num.e164_number)
                 }
@@ -495,15 +553,46 @@ struct RootView: View {
     // MARK: - SMS Messages Tab
     private var messagesTab: some View {
         NavigationStack {
-            Group {
-                if store.smsThreads.isEmpty {
+            VStack(spacing: 0) {
+                if !availableLines.isEmpty {
+                    HStack {
+                        Text("Inbox")
+                            .font(.subheadline.bold())
+                        Spacer()
+                        Picker("Inbox number", selection: Binding(
+                            get: { activeInboxNumber },
+                            set: { selectedInboxE164 = $0 }
+                        )) {
+                            ForEach(availableLines) { (num: VirtualPhoneNumber) in
+                                Text("\(num.formatted_number) (\(num.label))")
+                                    .tag(num.e164_number)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .tint(.cyan)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                }
+
+                Picker("Mailbox", selection: $showArchivedMessages) {
+                    Text("Inbox").tag(false)
+                    Text("Archived").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+
+                if visibleSmsThreads.isEmpty {
                     ContentUnavailableView(
-                        "No Conversations Yet",
+                        showArchivedMessages ? "No Archived Conversations" : "No Conversations Yet",
                         systemImage: "bubble.left.and.bubble.right.fill",
-                        description: Text("Tap the compose icon to text a phone number or an active Beyond extension.")
+                        description: Text(showArchivedMessages
+                            ? "Archived conversations on this line will appear here."
+                            : "No messages on this line. Tap the compose icon to start a conversation.")
                     )
                 } else {
-                    List(store.smsThreads) { (thread: SmsThreadItem) in
+                    List(visibleSmsThreads, selection: $selectedThreadKeys) { (thread: SmsThreadItem) in
                         NavigationLink {
                             SmsConversationView(thread: thread)
                         } label: {
@@ -532,9 +621,48 @@ struct RootView: View {
                             .padding(.vertical, 4)
                         }
                     }
+                    .environment(\.editMode, .constant(isSelectingMessages ? .active : .inactive))
                 }
             }
             .navigationTitle("Messages")
+            .onChange(of: showArchivedMessages) { _, _ in
+                selectedThreadKeys = []
+                isSelectingMessages = false
+            }
+            .safeAreaInset(edge: .bottom) {
+                if isSelectingMessages {
+                    HStack {
+                        Text("\(selectedThreadKeys.count) selected")
+                            .font(.caption)
+                        Spacer()
+                        Button(showArchivedMessages ? "Unarchive" : "Archive") {
+                            performInboxAction(showArchivedMessages ? "unarchive" : "archive")
+                        }
+                        .disabled(selectedThreadKeys.isEmpty || isManagingMessages)
+                        Button("Delete", role: .destructive) {
+                            showDeleteConfirmation = true
+                        }
+                        .disabled(selectedThreadKeys.isEmpty || isManagingMessages)
+                    }
+                    .padding()
+                    .background(.regularMaterial)
+                }
+            }
+            .confirmationDialog("Delete selected conversations?", isPresented: $showDeleteConfirmation) {
+                Button("Delete Conversations", role: .destructive) {
+                    performInboxAction("delete")
+                }
+            } message: {
+                Text("They will be removed from this inbox. New messages can start a new conversation.")
+            }
+            .alert("Inbox Update Failed", isPresented: Binding(
+                get: { inboxActionError != nil },
+                set: { if !$0 { inboxActionError = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(inboxActionError ?? "")
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -544,80 +672,48 @@ struct RootView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showNewSmsSheet = true
-                    } label: {
-                        Image(systemName: "square.and.pencil")
+                    HStack {
+                        Button(isSelectingMessages ? "Done" : "Select") {
+                            isSelectingMessages.toggle()
+                            selectedThreadKeys = []
+                        }
+                        .disabled(visibleSmsThreads.isEmpty || isManagingMessages)
+                        Button {
+                            showNewSmsSheet = true
+                        } label: {
+                            Image(systemName: "square.and.pencil")
+                        }
                     }
                 }
             }
         }
     }
 
-    // MARK: - Virtual Lines Tab
+    private func performInboxAction(_ action: String) {
+        let keys = Array(selectedThreadKeys)
+        guard !keys.isEmpty, !isManagingMessages else { return }
+        isManagingMessages = true
+        Task {
+            inboxActionError = await store.updateInboxThreads(keys, action: action, auth: auth)
+            if inboxActionError == nil {
+                selectedThreadKeys = []
+                isSelectingMessages = false
+            }
+            isManagingMessages = false
+        }
+    }
+
+    // MARK: - Lines Tab
     private var numbersTab: some View {
         NavigationStack {
             List {
-                Section("Head Office & Auto-Attendant") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("+1 (236) 482-0613")
-                                    .font(.title3.bold())
-                                Text("Beyond West Gateway · Main Switchboard Line")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Text("LIVE")
-                                .font(.caption2.bold())
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Color.green.opacity(0.2))
-                                .foregroundStyle(.green)
-                                .clipShape(Capsule())
-                        }
-                        Text("Inbound callers hear: 'For Customer Service, press 1. For Technical Support, press 2. Or enter your party's 4-digit extension.'")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-
-                        HStack(spacing: 12) {
-                            Button {
-                                dialDigits = "8337770504"
-                                selectedTab = 0
-                            } label: {
-                                Label("Dial Toll-Free", systemImage: "phone.badge.waveform.fill")
-                                    .font(.caption.bold())
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.green)
-
-                            if store.isAdmin {
-                                Button {
-                                    Task {
-                                        await store.simulateIncomingCall(auth: auth)
-                                        selectedTab = 0
-                                    }
-                                } label: {
-                                    Label("Simulate Call", systemImage: "bell.and.waves.left.and.right.fill")
-                                        .font(.caption.bold())
-                                }
-                                .buttonStyle(.bordered)
-                                .tint(.cyan)
-                            }
-                        }
-                        .padding(.top, 2)
-                    }
-                    .padding(.vertical, 4)
-                }
-
-                Section("Your Virtual Numbers & Extensions") {
+                Section("Your Numbers & Extensions") {
                     ForEach(store.numbers) { (num: VirtualPhoneNumber) in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Text(num.formatted_number)
                                     .font(.headline)
-                                if num.is_primary {
+                                if num.e164_number == defaultLineNumber {
                                     Text("PRIMARY")
                                         .font(.system(size: 9, weight: .bold))
                                         .padding(.horizontal, 6)
@@ -625,6 +721,10 @@ struct RootView: View {
                                         .background(Color.green.opacity(0.22))
                                         .foregroundStyle(.green)
                                         .clipShape(Capsule())
+                                } else {
+                                    Text("SECONDARY")
+                                        .font(.system(size: 9, weight: .bold))
+                                        .foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Text("EXT \(num.ext)")
@@ -640,9 +740,15 @@ struct RootView: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 Spacer()
-                                if !num.is_primary {
+                                if num.e164_number != defaultLineNumber && !num.isPendingPort && auth.isSignedIn {
                                     Button("Make Primary") {
-                                        Task { await store.setPrimaryNumber(numberId: num.id, auth: auth) }
+                                        Task {
+                                            lineActionError = await store.setPrimaryNumber(num.e164_number, auth: auth)
+                                            if lineActionError == nil {
+                                                selectedCallerE164 = ""
+                                                selectedInboxE164 = ""
+                                            }
+                                        }
                                     }
                                     .font(.caption2.bold())
                                     .buttonStyle(.bordered)
@@ -652,11 +758,11 @@ struct RootView: View {
                         }
                         .padding(.vertical, 4)
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            if store.numbers.count > 1 {
+                            if num.id < 900000 && !num.isPendingPort {
                                 Button(role: .destructive) {
-                                    Task { await store.releaseNumber(numberId: num.id, auth: auth) }
+                                    linePendingRemoval = num
                                 } label: {
-                                    Label("Release", systemImage: "trash")
+                                    Label("Remove from app", systemImage: "trash")
                                 }
                             }
                         }
@@ -664,6 +770,29 @@ struct RootView: View {
                 }
             }
             .navigationTitle("Your Lines")
+            .confirmationDialog(
+                "Remove \(linePendingRemoval?.formatted_number ?? "this line") from Beyond Phone?",
+                isPresented: Binding(
+                    get: { linePendingRemoval != nil },
+                    set: { if !$0 { linePendingRemoval = nil } }
+                )
+            ) {
+                Button("Remove from app", role: .destructive) {
+                    guard let number = linePendingRemoval else { return }
+                    linePendingRemoval = nil
+                    Task { await store.releaseNumber(numberId: number.id, auth: auth) }
+                }
+            } message: {
+                Text("This removes the line from the app. It does not cancel or release the number with your provider.")
+            }
+            .alert("Line Update Failed", isPresented: Binding(
+                get: { lineActionError != nil },
+                set: { if !$0 { lineActionError = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(lineActionError ?? "")
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -680,6 +809,34 @@ struct RootView: View {
     private var esimTab: some View {
         NavigationStack {
             List {
+                if isGregProfile {
+                    Section("My Rogers eSIM") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Text("10 GB / 30 days")
+                                    .font(.headline)
+                                Spacer()
+                                Text("Canada · Rogers Wireless")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            ProgressView(value: 4.4, total: 10)
+                                .tint(.green)
+                            HStack {
+                                Text("5.61 GB remaining")
+                                Spacer()
+                                Text("4.4 GB used")
+                            }
+                            .font(.subheadline)
+                            Text("4G/LTE · Expires December 26, 2026")
+                                .font(.caption)
+                            Text("Usage last reported December 10, 2026. Open your provider account for current usage.")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 6)
+                    }
+                } else {
                 Section("Active MegaEsim Data Profiles") {
                     ForEach(store.esims) { (sim: EsimProfile) in
                         VStack(alignment: .leading, spacing: 10) {
@@ -741,6 +898,7 @@ struct RootView: View {
                         }
                         .padding(.vertical, 6)
                     }
+                }
                 }
             }
             .navigationTitle("Cellular Data")
@@ -934,8 +1092,8 @@ struct NewSmsSheetView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Send From Virtual Line") {
-                    Picker("My Line", selection: $fromLine) {
+                Section("Send From") {
+                    Picker("Number", selection: $fromLine) {
                         ForEach(store.numbers.filter { !$0.isPendingPort }) { (num: VirtualPhoneNumber) in
                             Text("\(num.formatted_number) (EXT \(num.ext))")
                                 .tag(num.e164_number)
@@ -995,25 +1153,25 @@ struct NewSmsSheetView: View {
     }
 }
 
-// MARK: - Provision Virtual Line Sheet
+// MARK: - Find a New Line
 struct ProvisionLineSheetView: View {
     @EnvironmentObject var auth: BeyondPhoneAuth
     @EnvironmentObject var store: BeyondPhoneStore
     @Environment(\.dismiss) private var dismiss
 
     @State private var countryCode = "CA"
-    @State private var areaCode = "236"
-    @State private var label = "BC Direct Line"
-    @State private var lineType = "standard"
-    @State private var customExt = ""
-    @State private var isCreating = false
+    @State private var areaCode = "604"
+    @State private var label = ""
+    @State private var availableNumbers: [AvailablePhoneNumber] = []
+    @State private var isSearching = false
+    @State private var hasSearched = false
+    @State private var searchError: String?
 
     private let areaCodesByCountry: [String: [String]] = [
         "CA": ["604", "236", "613", "250", "778", "416", "514", "403"],
         "US": ["833", "310", "212", "415", "305"]
     ]
     private var availableAreaCodes: [String] { areaCodesByCountry[countryCode] ?? [] }
-    private let lineTypes = ["standard", "business", "disposable"]
 
     var body: some View {
         NavigationStack {
@@ -1031,45 +1189,63 @@ struct ProvisionLineSheetView: View {
                 }
 
                 Section("Line Identity") {
-                    TextField("Line Label (e.g. Primary Mobile, Sales)", text: $label)
-                    Picker("Line Type", selection: $lineType) {
-                        ForEach(lineTypes, id: \.self) { t in
-                            Text(t.capitalized).tag(t)
-                        }
-                    }
+                    TextField("Travel Line", text: $label)
+                    Text("Add this label when linking a number after ordering it from the provider.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
-                Section("Custom 4-Digit Gateway Extension (Optional)") {
-                    TextField("e.g. 7810 (leave blank for random)", text: $customExt)
-                        .keyboardType(.numberPad)
+                Section("Available Telnyx Numbers") {
+                    if isSearching {
+                        ProgressView("Searching live inventory...")
+                    } else if hasSearched && availableNumbers.isEmpty {
+                        Text("No available numbers found for this area code.")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(availableNumbers) { number in
+                        Text(number.formatted_number)
+                    }
+                    Text("Search shows live inventory. A number is added only after a separate provider order and account setup.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Link("Open Telnyx to review pricing and order", destination: URL(string: "https://portal.telnyx.com/")!)
                 }
             }
             .onChange(of: countryCode) { _, newCountry in
-                areaCode = areaCodesByCountry[newCountry]?.first ?? "236"
+                areaCode = areaCodesByCountry[newCountry]?.first ?? "604"
+                availableNumbers = []
+                hasSearched = false
             }
-            .navigationTitle("New Virtual Line")
+            .onChange(of: areaCode) { _, _ in
+                availableNumbers = []
+                hasSearched = false
+            }
+            .navigationTitle("Find a New Line")
             .navigationBarTitleDisplayMode(.inline)
+            .alert("Number Search Failed", isPresented: Binding(
+                get: { searchError != nil },
+                set: { if !$0 { searchError = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(searchError ?? "")
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Generate") {
-                        isCreating = true
-                        let cleanExt = String(customExt.filter(\.isNumber).prefix(4))
+                    Button("Find Numbers") {
+                        isSearching = true
                         Task {
-                            await store.provisionNumber(
-                                areaCode: areaCode,
-                                label: label.isEmpty ? "Virtual Line" : label,
-                                lineType: lineType,
-                                ext: cleanExt,
-                                auth: auth
-                            )
-                            isCreating = false
-                            dismiss()
+                            let result = await store.searchAvailableNumbers(country: countryCode, areaCode: areaCode, auth: auth)
+                            availableNumbers = result ?? []
+                            hasSearched = result != nil
+                            if result == nil { searchError = store.lastRequestError ?? "Could not search Telnyx inventory." }
+                            isSearching = false
                         }
                     }
-                    .disabled(isCreating)
+                    .disabled(isSearching || !auth.isSignedIn)
                 }
             }
         }
@@ -1099,8 +1275,8 @@ struct OrderEsimSheetView: View {
                     }
                 }
 
-                Section("Link to Virtual Number") {
-                    Picker("Virtual Line", selection: $linkedLine) {
+                Section("Link to Number") {
+                    Picker("Line", selection: $linkedLine) {
                         ForEach(store.numbers) { (num: VirtualPhoneNumber) in
                             Text("\(num.formatted_number) · EXT \(num.ext)")
                                 .tag(num.e164_number)

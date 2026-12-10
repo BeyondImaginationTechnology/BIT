@@ -99,6 +99,17 @@ struct SmsMessageItem: Identifiable, Codable, Equatable {
     let created_at: String
 }
 
+struct InboxThreadState: Codable {
+    let archived: Bool
+    let deleted_through_id: Int
+}
+
+struct AvailablePhoneNumber: Identifiable, Codable {
+    var id: String { phone_number }
+    let phone_number: String
+    let formatted_number: String
+}
+
 private final class BeyondNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     static let shared = BeyondNotificationDelegate()
 
@@ -121,6 +132,8 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     @Published var incomingCall: CallRecord?
     @Published var smsThreads: [SmsThreadItem] = []
     @Published var smsMessages: [SmsMessageItem] = []
+    @Published var inboxStates: [String: InboxThreadState] = [:]
+    @Published var preferredPrimaryNumber: String = ""
     @Published var isAdmin = false
     @Published var statusBanner: String = "Toll-Free +1 (833) 777-0504 · West +1 (236) 482-0613 · East +1 (613) 304-7810"
     @Published var isLoading = false
@@ -130,9 +143,12 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
 
     private let voiceEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/voice.php")!
     private let smsEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-messages/api/messages.php")!
+    private let inboxEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-messages/api/inbox-actions.php")!
+    private let linePreferencesEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/line-preferences.php")!
+    private let availableNumbersEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/available-numbers.php")!
     private static let retiredSmsNumbers: Set<String> = ["+16135550100", "+16135550199"]
     private var callTimerTask: Task<Void, Never>?
-    private var lastRequestError: String?
+    private(set) var lastRequestError: String?
     private var telnyxClient: TxClient?
     private var telnyxCall: Call?
     private var incomingTelnyxCall: Call?
@@ -584,6 +600,12 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
            let decoded = try? JSONDecoder().decode([VirtualPhoneNumber].self, from: numsData) {
             numbers = decoded
         }
+        if auth.isSignedIn,
+           let preferences = await authorizedData(url: linePreferencesEndpoint, auth: auth) {
+            preferredPrimaryNumber = preferences["primary_number"] as? String ?? ""
+        } else {
+            preferredPrimaryNumber = ""
+        }
         if let catData = try? JSONSerialization.data(withJSONObject: json["esim_catalogue"] ?? []),
            let decodedCat = try? JSONDecoder().decode([EsimPlanOption].self, from: catData) {
             esimCatalogue = decodedCat
@@ -617,6 +639,17 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     }
 
     func refreshSms(auth: BeyondPhoneAuth) async {
+        if auth.isSignedIn {
+            if let stateJson = await authorizedData(url: inboxEndpoint, auth: auth),
+               let stateData = try? JSONSerialization.data(withJSONObject: stateJson["states"] ?? [:]),
+               let decoded = try? JSONDecoder().decode([String: InboxThreadState].self, from: stateData) {
+                inboxStates = decoded
+            } else {
+                inboxStates = [:]
+            }
+        } else {
+            inboxStates = [:]
+        }
         guard let json = await authorizedData(url: smsEndpoint, auth: auth) else {
             return
         }
@@ -644,7 +677,29 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
     }
 
     func messages(for threadKey: String) -> [SmsMessageItem] {
-        smsMessages.filter { $0.thread_key == threadKey }
+        let cutoff = inboxStates[threadKey]?.deleted_through_id ?? 0
+        return smsMessages.filter { $0.thread_key == threadKey && $0.id > cutoff }
+    }
+
+    func threads(on line: String, archived: Bool) -> [SmsThreadItem] {
+        smsThreads.filter { thread in
+            thread.my_line == line && (inboxStates[thread.thread_key]?.archived ?? false) == archived
+                && !messages(for: thread.thread_key).isEmpty
+        }
+    }
+
+    func updateInboxThreads(_ keys: [String], action: String, auth: BeyondPhoneAuth) async -> String? {
+        guard auth.isSignedIn else { return "Sign in to manage conversations." }
+        guard let _ = await authorizedData(
+            url: inboxEndpoint,
+            method: "POST",
+            payload: ["action": action, "thread_keys": keys],
+            auth: auth
+        ) else {
+            return lastRequestError ?? "Could not update conversations."
+        }
+        await refreshSms(auth: auth)
+        return nil
     }
 
     func placeCall(fromNumber: String, toNumber: String, auth: BeyondPhoneAuth) async {
@@ -768,20 +823,6 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         await refreshVoice(auth: auth)
     }
 
-    func simulateIncomingCall(auth: BeyondPhoneAuth) async {
-        let ext = numbers.first(where: \.is_primary)?.ext ?? numbers.first?.ext ?? ""
-        let payload: [String: Any] = [
-            "action": "simulate_gateway_call",
-            "routing_type": "gateway_extension",
-            "extension": ext
-        ]
-        if let resp = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
-            statusBanner = (resp["message"] as? String) ?? "Incoming test call ringing!"
-            AudioServicesPlaySystemSound(1005)
-            await refreshVoice(auth: auth)
-        }
-    }
-
     func endActiveCall(auth: BeyondPhoneAuth) async {
         guard let current = activeCall else { return }
         let elapsed = callElapsedSeconds
@@ -824,29 +865,37 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         return nil
     }
 
-    func provisionNumber(areaCode: String, label: String, lineType: String, ext: String, auth: BeyondPhoneAuth) async {
-        let payload: [String: Any] = [
-            "action": "generate_number",
-            "area_code": areaCode,
-            "label": label,
-            "line_type": lineType,
-            "preferred_extension": ext
-        ]
-        if let json = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
-            statusBanner = (json["message"] as? String) ?? "Virtual line generated"
-            await refresh(auth: auth)
+    func searchAvailableNumbers(country: String, areaCode: String, auth: BeyondPhoneAuth) async -> [AvailablePhoneNumber]? {
+        guard auth.isSignedIn,
+              var components = URLComponents(url: availableNumbersEndpoint, resolvingAgainstBaseURL: false) else {
+            lastRequestError = "Sign in to search available numbers."
+            return nil
         }
+        components.queryItems = [
+            URLQueryItem(name: "country", value: country),
+            URLQueryItem(name: "area_code", value: areaCode)
+        ]
+        guard let url = components.url,
+              let json = await authorizedData(url: url, auth: auth),
+              let data = try? JSONSerialization.data(withJSONObject: json["numbers"] ?? []),
+              let numbers = try? JSONDecoder().decode([AvailablePhoneNumber].self, from: data) else {
+            return nil
+        }
+        return numbers
     }
 
-    func setPrimaryNumber(numberId: Int, auth: BeyondPhoneAuth) async {
-        let payload: [String: Any] = [
-            "action": "set_primary_number",
-            "number_id": numberId
-        ]
-        if let json = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
-            statusBanner = (json["message"] as? String) ?? "Primary line updated"
-            await refreshVoice(auth: auth)
+    func setPrimaryNumber(_ number: String, auth: BeyondPhoneAuth) async -> String? {
+        guard let json = await authorizedData(
+            url: linePreferencesEndpoint,
+            method: "POST",
+            payload: ["primary_number": number],
+            auth: auth
+        ) else {
+            return lastRequestError ?? "Could not update primary line."
         }
+        preferredPrimaryNumber = json["primary_number"] as? String ?? number
+        statusBanner = "Primary line updated"
+        return nil
     }
 
     func releaseNumber(numberId: Int, auth: BeyondPhoneAuth) async {
@@ -854,8 +903,8 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             "action": "release_number",
             "number_id": numberId
         ]
-        if let json = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
-            statusBanner = (json["message"] as? String) ?? "Virtual number released"
+        if await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) != nil {
+            statusBanner = "Line removed from Beyond Phone. Provider service remains active."
             await refreshVoice(auth: auth)
         }
     }

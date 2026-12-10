@@ -184,32 +184,7 @@ try {
     }
 
     if ($action === 'generate_number' || $action === 'create_number') {
-        $countStmt = $pdo->prepare("SELECT COUNT(*) FROM beyond_telecom_numbers WHERE user_id = ? AND status = 'active'");
-        $countStmt->execute([$userId]);
-        if ((int)$countStmt->fetchColumn() >= 10) {
-            telecom_reply(400, ['error' => 'Maximum of 10 active virtual numbers reached per account.']);
-        }
-
-        $areaCode = trim((string)($input['area_code'] ?? '250'));
-        $label = substr(trim((string)($input['label'] ?? 'Business Line')), 0, 60) ?: 'Virtual Line';
-        $rawLineType = strtolower(trim((string)($input['line_type'] ?? '')));
-        if (in_array($rawLineType, ['standard', 'business', 'disposable', 'personal'], true)) {
-            $lineType = $rawLineType;
-        } elseif (stripos($label, 'personal') !== false) {
-            $lineType = 'personal';
-        } else {
-            $lineType = 'standard';
-        }
-        $customFirst3 = trim((string)($input['custom_first3'] ?? ''));
-        $preferredSuffix = trim((string)($input['custom_last4'] ?? $input['preferred_extension'] ?? $input['extension'] ?? ''));
-        $simType = trim((string)($input['sim_type'] ?? 'esim'));
-
-        $created = telecom_provision_number($pdo, $userId, $areaCode, $label, $lineType, $preferredSuffix, $customFirst3, $simType);
-        telecom_reply(200, [
-            'message' => 'Provisioned ' . strtoupper($created['sim_type'] ?? 'eSIM') . ' line ' . $created['formatted_number'] . ' (EXT ' . $created['extension'] . ') — $2.00 CAD fee.',
-            'number' => $created,
-            'numbers' => telecom_user_numbers($pdo, $userId, false),
-        ]);
+        telecom_reply(501, ['error' => 'Automatic number ordering is not available. Search live Telnyx inventory and review provider pricing before ordering. No number was created.']);
     }
 
     if ($action === 'check_port_eligibility') {
