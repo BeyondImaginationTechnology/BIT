@@ -378,25 +378,52 @@ function beyond_shell_markup(string $appName, array $wallet): string {
     $siteNavigation = '';
     if (true) {
         $siteNavItems = [
-            ['Phone', 'https://phone.beyondimagination.co.technology/', 'phone', true],
-            ['Trade-In', beyond_url('beyond-market/'), 'market', true],
-            ['VPN', 'https://host.beyondimagination.co.technology/vpn.php', 'vpn', true],
-            ['Browser', beyond_url('beyond-browser/'), 'browser', false],
-            ['OS', 'https://os.beyondimagination.co.technology/', 'os', true],
-            ['AI', beyond_url('ai/'), 'ai', true],
-            ['TV', beyond_url('beyond-tv/'), 'tv', true],
-            ['Games', beyond_url('beyond-games/'), 'games', true],
-            ['Learn', beyond_url('academy/'), 'academy', true],
+            ['Web', beyond_url('beyond-browser/'), 'web', [
+                ['Beyond Browser', beyond_url('beyond-browser/'), '🌐', 'Browse the web'],
+                ['BIT OS', 'https://os.beyondimagination.co.technology/', '💿', 'Explore OS editions'],
+                ['Jaguar AI', beyond_url('ai/'), '⚡', 'Chat and create with AI'],
+                ['Cloud Desktop', 'https://host.beyondimagination.co.technology/', '☁️', 'Open Beyond Webs'],
+            ]],
+            ['Play', beyond_url('beyond-tv/'), 'play', [
+                ['Beyond TV', beyond_url('beyond-tv/'), '📺', 'Shows and live channels'],
+                ['Beyond Games', beyond_url('beyond-games/'), '🎮', 'Play original games'],
+                ['Beyond Play', beyond_url('beyond-play/'), '🕹️', 'Your game library'],
+            ]],
+            ['Learn', beyond_url('academy/'), 'learn', [
+                ['Beyond Academy', beyond_url('academy/'), '🎓', 'Courses and certificates'],
+                ['Coding School', beyond_url('coding-school/'), '💻', 'Build practical skills'],
+                ['Beyond French', beyond_url('beyond-french/'), '🇫🇷', 'Language lessons'],
+            ]],
+            ['Earn', beyond_url('beyond-market/'), 'earn', [
+                ['Beyond Market', beyond_url('beyond-market/'), '🛍️', 'Shop and trade in'],
+                ['Sell on Beyond', beyond_url('beyond-market/sell.php'), '💼', 'Creator selling'],
+                ['Wallet', beyond_url('beyond-id/dashboard/wallet.php'), '💰', 'Your bit$ and rewards'],
+            ]],
+            ['Live', 'https://phone.beyondimagination.co.technology/', 'live', [
+                ['Beyond Phone', 'https://phone.beyondimagination.co.technology/', '📞', 'Calls and mobile service'],
+                ['Beyond Messages', beyond_url('beyond-messages/'), '💬', 'Texts and conversations'],
+                ['Beyond Health', beyond_url('beyond-health/'), '💚', 'Health and wellbeing'],
+                ['Beyond Kitchen', beyond_url('beyond-kitchen/'), '🍽️', 'Food and everyday life'],
+            ]],
+            ['Protect', 'https://host.beyondimagination.co.technology/vpn.php', 'protect', [
+                ['Beyond VPN', 'https://host.beyondimagination.co.technology/vpn.php', '🛡️', 'Private connections'],
+                ['Cyber OS', 'https://os.beyondimagination.co.technology/#cyber', '🔐', 'Security tools'],
+                ['Sentinel OS', 'https://os.beyondimagination.co.technology/#sentinel', '🏛️', 'Fleet protection'],
+            ]],
         ];
         $siteNavLinks = '';
-        foreach ($siteNavItems as [$label, $href, $section, $hasDropdown]) {
+        foreach ($siteNavItems as [$label, $href, $section, $menuItems]) {
             $linkClass = 'bos-site-nav-link bos-site-nav-' . e($section);
-            if ($hasDropdown) {
+            if ($menuItems !== []) {
                 $menuId = 'bos-nav-menu-' . e($section);
+                $menuLinks = '';
+                foreach ($menuItems as [$menuLabel, $menuHref, $menuIcon, $menuDescription]) {
+                    $menuLinks .= '<a class="nav-dropdown-item" href="' . e($menuHref) . '" role="menuitem"><span class="nav-item-icon" aria-hidden="true">' . e($menuIcon) . '</span><span class="nav-item-text"><strong>' . e($menuLabel) . '</strong><small>' . e($menuDescription) . '</small></span></a>';
+                }
                 $link = '<div class="bos-nav-dropdown bos-site-nav-' . e($section) . '" data-section="' . e($section) . '"><div class="bos-nav-heading">'
                     . '<a class="' . $linkClass . '" href="' . e($href) . '" aria-haspopup="true" aria-controls="' . $menuId . '">' . e($label) . '</a>'
                     . '<button class="bos-nav-toggle" type="button" aria-label="Show ' . e($label) . ' links" aria-haspopup="true" aria-controls="' . $menuId . '" aria-expanded="false"><span aria-hidden="true">▾</span></button>'
-                    . '</div><div class="bos-nav-menu" id="' . $menuId . '" role="menu" aria-label="' . e($label) . ' links"></div></div>';
+                    . '</div><div class="bos-nav-menu" id="' . $menuId . '" role="menu" aria-label="' . e($label) . ' links">' . $menuLinks . '</div></div>';
             } else {
                 $link = '<a class="' . $linkClass . '" href="' . e($href) . '">' . e($label) . '</a>';
             }
@@ -501,6 +528,12 @@ html[data-theme="light"] .bos-beta-countdown{border-color:rgba(180,83,9,.28);bac
 #beyond-os-shell .bos-site-nav-os{--bos-site-nav-underline:#83a7ff}
 #beyond-os-shell .bos-site-nav-market{--bos-site-nav-underline:#448cff}
 #beyond-os-shell .bos-site-nav-news{--bos-site-nav-underline:#51db78}
+#beyond-os-shell .bos-site-nav-web{--bos-site-nav-underline:#83a7ff}
+#beyond-os-shell .bos-site-nav-play{--bos-site-nav-underline:#f2469d}
+#beyond-os-shell .bos-site-nav-learn{--bos-site-nav-underline:#ffd16b}
+#beyond-os-shell .bos-site-nav-earn{--bos-site-nav-underline:#448cff}
+#beyond-os-shell .bos-site-nav-live{--bos-site-nav-underline:#51db78}
+#beyond-os-shell .bos-site-nav-protect{--bos-site-nav-underline:#a78bfa}
 #beyond-os-shell .bos-home img,#beyond-os-shell .bos-current-icon{width:30px;height:30px;border-radius:99px;object-fit:cover;border:1px solid rgba(255,255,255,.18)}
 #beyond-os-shell .bos-logo-mark{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;min-width:38px;overflow:visible;background:transparent!important;border:none!important;box-shadow:none!important}
 #beyond-os-shell .bos-logo-mark img{display:block;width:36px;height:36px;border:0;border-radius:0;object-fit:contain;filter:drop-shadow(0 0 10px rgba(154,109,255,.45))}
@@ -626,9 +659,8 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
   if (!shell) return;
 
   function initializeSiteMenus() {
-    var sourceNav = document.querySelector("body.home-page > .top.site-header .nav");
     var nav = shell.querySelector(".bos-site-nav");
-    if (!sourceNav || !nav) return;
+    if (!nav) return;
     var sectionsToggle = shell.querySelector(".bos-sections-toggle");
 
     function closeSections() {
@@ -654,15 +686,6 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
       if (!opening) { closeSections(); return; }
       shell.classList.add("bos-sections-open");
       sectionsToggle.setAttribute("aria-expanded", "true");
-    });
-
-    var sourceMenus = {};
-    sourceNav.querySelectorAll(".nav-dropdown").forEach(function(source) {
-      var trigger = source.querySelector(".nav-trigger");
-      var menu = source.querySelector(".nav-dropdown-menu");
-      if (!trigger || !menu) return;
-      var label = trigger.textContent.replace("▾", "").trim().toLowerCase();
-      sourceMenus[label] = menu;
     });
 
     function setExpanded(item, expanded) {
@@ -707,8 +730,7 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
       var link = item.querySelector(".bos-site-nav-link");
       var toggle = item.querySelector(".bos-nav-toggle");
       var menu = item.querySelector(".bos-nav-menu");
-      var sourceMenu = link && sourceMenus[link.textContent.trim().toLowerCase()];
-      if (!sourceMenu || !toggle || !menu) {
+      if (!toggle || !menu || !menu.querySelector(".nav-dropdown-item")) {
         if (toggle) toggle.remove();
         if (menu) menu.remove();
         if (link) {
@@ -717,10 +739,6 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
         }
         return;
       }
-
-      sourceMenu.querySelectorAll(".nav-dropdown-item").forEach(function(entry) {
-        menu.appendChild(entry.cloneNode(true));
-      });
 
       item.addEventListener("mouseenter", function() { positionMenu(item); });
       toggle.addEventListener("focus", function() { positionMenu(item); });

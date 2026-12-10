@@ -2,6 +2,8 @@
   'use strict';
 
   const API_URL = document.body.dataset.messagesApiUrl || '/beyond-messages/api/messages.php';
+  const DEFAULT_SMS_GATEWAY = '+18337770504';
+  const SMS_CARRIER_LINES = new Set(['+12364820613', '+16042586909', DEFAULT_SMS_GATEWAY, '+16133047810', '+17868504670']);
   const embeddedSms = document.getElementById('device-sms');
 
   let state = {
@@ -41,6 +43,11 @@
       .replace(/"/g, '&quot;');
   }
 
+  function smsGatewayDisplay(lineNumber) {
+    const sender = SMS_CARRIER_LINES.has(lineNumber) ? lineNumber : DEFAULT_SMS_GATEWAY;
+    return state.numbers.find((n) => n.e164_number === sender)?.formatted_number || '+1 (833) 777-0504';
+  }
+
   async function apiGet() {
     const res = await fetch(API_URL, { credentials: 'same-origin' });
     const data = await res.json();
@@ -78,10 +85,12 @@
       if (state.selectedLine === n.e164_number) opt.selected = true;
       select.appendChild(opt);
     });
+    const gatewayPill = document.getElementById('smsGatewayPill');
+    if (gatewayPill) gatewayPill.textContent = `SMS Gateway: ${smsGatewayDisplay(state.selectedLine)}`;
     syncPhoneModeLinks();
 
     if (simBody && state.numbers.length > 0 && simBody.value.includes('@7810')) {
-      simBody.value = `@${state.numbers[0].extension} Hey! Testing incoming Beyond Gateway (+1-236-482-0613) SMS routing to my virtual inbox.`;
+      simBody.value = `@${state.numbers[0].extension} Hey! Testing incoming Beyond Gateway SMS routing to my virtual inbox.`;
     }
   }
 
@@ -149,10 +158,15 @@
 
     const peerDisplay = thread ? thread.peer_formatted : state.selectedPeer;
     const peerRaw = thread ? thread.peer_number : state.selectedPeer;
-    const myLineDisplay = thread ? `${thread.my_line_formatted} (EXT ${thread.my_extension})` : (state.numbers[0]?.formatted_number || '');
+    const selectedNumber = state.numbers.find((n) => n.e164_number === state.selectedLine)
+      || state.numbers.find((n) => n.e164_number === DEFAULT_SMS_GATEWAY);
+    const myLineDisplay = thread ? `${thread.my_line_formatted} (EXT ${thread.my_extension})` : (selectedNumber?.formatted_number || '');
+    const gatewayDisplay = smsGatewayDisplay(state.selectedLine || thread?.my_line || '');
+    const gatewayPill = document.getElementById('smsGatewayPill');
+    if (gatewayPill) gatewayPill.textContent = `SMS Gateway: ${gatewayDisplay}`;
 
     title.textContent = peerDisplay;
-    eyebrow.textContent = `LINE: ${myLineDisplay} · VIA BEYOND GATEWAY +1-236-482-0613`;
+    eyebrow.textContent = `LINE: ${myLineDisplay} · VIA BEYOND GATEWAY ${gatewayDisplay}`;
     if (callBtn) {
       const line = thread?.my_line || state.selectedLine;
       const lineQuery = line ? `&line=${encodeURIComponent(line)}` : '';
@@ -211,7 +225,7 @@
 
     document.getElementById('activeLineSelect')?.addEventListener('change', (e) => {
       state.selectedLine = e.target.value;
-      syncPhoneModeLinks();
+      renderLines();
       renderThreads();
       renderActiveChat();
     });
@@ -257,7 +271,7 @@
       const body = (bodyInput?.value || '').trim();
       const activeThread = state.threads.find((t) => t.thread_key === state.selectedThreadKey);
       const toNumber = activeThread ? activeThread.peer_number : (state.selectedPeer || document.getElementById('newRecipientInput')?.value || '');
-      const fromLine = state.selectedLine || (activeThread ? activeThread.my_line : (state.numbers[0]?.e164_number || ''));
+      const fromLine = state.selectedLine || (activeThread ? activeThread.my_line : DEFAULT_SMS_GATEWAY);
 
       if (!toNumber || !body) {
         showToast('Select a recipient and enter an SMS message.');

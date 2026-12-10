@@ -165,8 +165,8 @@ try {
         telecom_reply(200, [
             'user' => $user,
             'gateway' => [
-                'e164_number' => BEYOND_GATEWAY_E164,
-                'formatted_number' => BEYOND_GATEWAY_DISPLAY,
+                'e164_number' => BEYOND_TOLLFREE_E164,
+                'formatted_number' => BEYOND_TOLLFREE_DISPLAY,
                 'sms_keyword_syntax' => '@<4-digit-ext> Your message (e.g. @7810 Hello)',
                 'session_sticky_enabled' => true,
             ],
@@ -198,12 +198,18 @@ try {
         $fromNumber = trim((string)($input['from_number'] ?? ''));
         $channel = messages_normalize_channel((string)($input['channel'] ?? 'sms'));
         $selectedLine = $numbers[0];
-        foreach ($numbers as $n) {
-            if ($n['e164_number'] === $fromNumber || $n['is_primary']) {
-                $selectedLine = $n;
-                if ($n['e164_number'] === $fromNumber) {
+        if ($fromNumber === '') {
+            foreach ($numbers as $n) {
+                if ($n['e164_number'] === BEYOND_TOLLFREE_E164) {
+                    $selectedLine = $n;
                     break;
                 }
+            }
+        }
+        foreach ($numbers as $n) {
+            if ($n['e164_number'] === $fromNumber) {
+                $selectedLine = $n;
+                break;
             }
         }
 
@@ -321,9 +327,8 @@ try {
             telecom_reply(400, ['error' => 'Invalid recipient phone number or 4-digit extension.']);
         }
         $messagingProfileId = trim((string)telecom_config('telnyx_messaging_profile_id', BEYOND_TELNYX_DEFAULT_MESSAGING_PROFILE_ID));
-        $officeE164 = defined('BEYOND_HEAD_OFFICE_E164') ? BEYOND_HEAD_OFFICE_E164 : '+12364820613';
-        $smsSender = $officeE164;
-        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], ['+12364820613', '+16042586909', '+18337770504', '+16133047810'], true)) {
+        $smsSender = BEYOND_TOLLFREE_E164;
+        if (!empty($selectedLine['e164_number']) && in_array($selectedLine['e164_number'], [BEYOND_GATEWAY_E164, BEYOND_HEAD_OFFICE_E164, BEYOND_TOLLFREE_E164, BEYOND_CAN_EAST_PENDING_E164, BEYOND_US_EAST_E164], true)) {
             $smsSender = $selectedLine['e164_number'];
         }
         $dispatch = telecom_telnyx_dispatch('messages', array_filter([
@@ -357,7 +362,7 @@ try {
         ]);
 
         telecom_reply(200, [
-            'message' => 'SMS dispatched via Beyond Gateway ' . BEYOND_GATEWAY_DISPLAY . ' (Sticky reply session bound to EXT ' . $selectedLine['extension'] . ').',
+            'message' => 'SMS dispatched via Beyond Gateway ' . telecom_format_display($smsSender) . ' (Sticky reply session bound to EXT ' . $selectedLine['extension'] . ').',
             'thread_key' => $selectedLine['e164_number'] . '|' . $toE164,
             'peer_number' => $toE164,
         ]);

@@ -21,7 +21,7 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#06141f">
-  <meta name="description" content="Beyond Messages — Multi-Line Cloud SMS Inbox, Telnyx Single-Gateway Keyword & Session Router (+1-236-482-0613).">
+  <meta name="description" content="Beyond Messages — Multi-Line Cloud SMS Inbox with toll-free and regional gateways.">
   <title>Beyond Messages — Cloud SMS &amp; Telnyx Gateway Inbox</title>
   <link rel="stylesheet" href="assets/app.css?v=1.3.0">
 </head>
@@ -45,7 +45,7 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
     </nav>
 
     <div class="user-controls">
-      <span class="gateway-pill">Telnyx SMS Gateway: +1-236-482-0613</span>
+      <span class="gateway-pill" id="smsGatewayPill">Default SMS Gateway: +1 (833) 777-0504</span>
       <?php if ($signedIn): ?>
         <span class="user-badge"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
       <?php else: ?>
@@ -139,6 +139,6 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   </main>
 
   <div id="toastNotice" class="toast hidden" role="status"></div>
-  <script src="assets/app.js?v=1.3.0"></script>
+  <script src="assets/app.js?v=1.3.1"></script>
 </body>
 </html>
