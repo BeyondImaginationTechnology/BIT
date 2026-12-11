@@ -528,6 +528,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
         method: String = "GET",
         payload: [String: Any]? = nil,
         auth: BeyondPhoneAuth,
+        reportError: Bool = true,
         onError: ((String) -> Void)? = nil
     ) async -> [String: Any]? {
         lastRequestError = nil
@@ -547,7 +548,9 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
 
             guard let (data, resp) = try? await URLSession.shared.data(for: req),
                   let http = resp as? HTTPURLResponse else {
-                onError?("No response from Beyond Messages. Check the conversation before retrying.")
+                if reportError {
+                    onError?("No response from Beyond Messages. Check the conversation before retrying.")
+                }
                 return nil
             }
 
@@ -564,13 +567,17 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             if let errJson = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                let errMsg = errJson["error"] as? String {
                 lastRequestError = errMsg
-                statusBanner = errMsg
-                onError?(errMsg)
+                if reportError {
+                    statusBanner = errMsg
+                    onError?(errMsg)
+                }
             } else {
-                let errMsg = "Beyond Gateway error (HTTP \(http.statusCode))"
+                let errMsg = "Beyond Gateway returned an unexpected response (HTTP \(http.statusCode))"
                 lastRequestError = errMsg
-                statusBanner = errMsg
-                onError?(errMsg)
+                if reportError {
+                    statusBanner = errMsg
+                    onError?(errMsg)
+                }
             }
             return nil
         }
@@ -601,7 +608,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
             numbers = decoded
         }
         if auth.isSignedIn,
-           let preferences = await authorizedData(url: linePreferencesEndpoint, auth: auth) {
+           let preferences = await authorizedData(url: linePreferencesEndpoint, auth: auth, reportError: false) {
             preferredPrimaryNumber = preferences["primary_number"] as? String ?? ""
         } else {
             preferredPrimaryNumber = ""
@@ -640,7 +647,7 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
 
     func refreshSms(auth: BeyondPhoneAuth) async {
         if auth.isSignedIn {
-            if let stateJson = await authorizedData(url: inboxEndpoint, auth: auth),
+            if let stateJson = await authorizedData(url: inboxEndpoint, auth: auth, reportError: false),
                let stateData = try? JSONSerialization.data(withJSONObject: stateJson["states"] ?? [:]),
                let decoded = try? JSONDecoder().decode([String: InboxThreadState].self, from: stateData) {
                 inboxStates = decoded
