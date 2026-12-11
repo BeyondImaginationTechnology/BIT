@@ -768,6 +768,27 @@ struct RootView: View {
                         }
                     }
                 }
+                if isGregProfile {
+                    Section("Personal Mobile Line") {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("+1 (672) 389-7953")
+                                    .font(.headline)
+                                Spacer()
+                                Text("FIZZ TRIAL")
+                                    .font(.system(size: 9, weight: .bold))
+                                    .foregroundStyle(.orange)
+                            }
+                            Text("15-day Canadian mobile eSIM · Trial ends December 26, 2026")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Text("Managed by Fizz. Install the eSIM to receive calls and texts on this number. It is not connected to Beyond Phone calling or messaging.")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
             }
             .navigationTitle("Your Lines")
             .confirmationDialog(
