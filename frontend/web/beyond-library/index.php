@@ -1,0 +1,346 @@
+<?php
+declare(strict_types=1);
+$layoutFile = dirname(__DIR__, 3) . '/lib/core/includes/app-layout.php';
+if (!is_file($layoutFile)) $layoutFile = dirname(__DIR__) . '/includes/app-layout.php';
+if (is_file($layoutFile)) require_once $layoutFile;
+$wallet = beyond_nav_bootstrap('Beyond Library');
+?>
+<!doctype html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('beyond-theme');document.documentElement.dataset.theme=['dark','light','sunset','ocean','forest'].includes(t)?t:'dark';}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a11">
+<title>Beyond Library | Personal Vault &amp; File Library</title>
+<meta name="description" content="Your private, persistent local vault for downloaded and saved audio, video, documents, and images across Beyond Media.">
+<link rel="manifest" href="<?=e(beyond_url('manifest.webmanifest'))?>">
+<link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
+</head>
+<body class="bos-page lib-page">
+<main class="bos-main lib-main">
+  <section class="bos-hero lib-hero">
+    <div class="lib-hero-copy">
+      <span class="bos-kicker">Beyond Library · Personal Vault</span>
+      <h1>Your Private<br><em>File Library.</em></h1>
+      <p>Store, organize, preview, and export all your downloaded and saved files across Beyond Media. Files stay in your browser's private IndexedDB vault—never uploaded.</p>
+      <div class="bos-actions">
+        <label class="bos-btn lib-primary" for="libFileInput"><span>＋</span> Add files to vault</label>
+        <a class="bos-btn secondary" href="/beyond-media/"><span>◀</span> Back to Beyond Media</a>
+      </div>
+      <div class="lib-stats">
+        <span><b id="statCount">0</b> saved files</span>
+        <span><b id="statSize">0 B</b> used</span>
+        <span><b>100%</b> private local vault</span>
+      </div>
+    </div>
+    <div class="lib-dropzone" id="libDropzone">
+      <input id="libFileInput" type="file" multiple hidden>
+      <div class="lib-drop-inner">
+        <span class="lib-drop-icon">🗄️</span>
+        <strong>Drop files here</strong>
+        <small>MP3, MP4, WebM, PDF, PNG, JPG, TXT &amp; more</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="lib-panel">
+    <div class="lib-toolbar">
+      <input id="libSearch" type="search" placeholder="Search saved files by name or type…">
+      <div class="lib-filters" role="group" aria-label="Filter library files">
+        <button class="active" type="button" data-lib-filter="all">All</button>
+        <button type="button" data-lib-filter="audio">Audio</button>
+        <button type="button" data-lib-filter="video">Video</button>
+        <button type="button" data-lib-filter="document">Documents</button>
+        <button type="button" data-lib-filter="image">Images</button>
+        <button type="button" data-lib-filter="favorites">Favorites ★</button>
+      </div>
+      <div class="lib-actions-bar">
+        <select id="libSort" aria-label="Sort files">
+          <option value="newest">Newest first</option>
+          <option value="name">Name (A–Z)</option>
+          <option value="size">Largest first</option>
+        </select>
+        <button type="button" class="lib-btn-outline" id="libExportAll">Export all</button>
+        <button type="button" class="lib-btn-danger" id="libClearAll">Clear vault</button>
+      </div>
+    </div>
+
+    <div class="lib-grid" id="libGrid"></div>
+    <p class="lib-empty" id="libEmpty">Your vault is empty. Drop files above or click <b>Add files to vault</b> to save audio, video, PDFs, or images locally.</p>
+  </section>
+</main>
+
+<dialog id="libPreviewDialog">
+  <div class="lib-dialog-head">
+    <strong id="libPreviewTitle">Preview</strong>
+    <button class="lib-dialog-close" type="button" aria-label="Close">×</button>
+  </div>
+  <div id="libPreviewBody"></div>
+</dialog>
+
+<script>
+const DB_NAME = 'BeyondLibraryVault', DB_VERSION = 1, STORE_NAME = 'files';
+let db = null, allFiles = [], activeFilter = 'all', activeObjectUrl = null;
+const q = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+
+function openVault() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains(STORE_NAME)) {
+        d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+function getAllVaultFiles() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function saveVaultFile(record) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function deleteVaultFile(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function clearVaultStore() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function classifyType(mime, name) {
+  const m = (mime || '').toLowerCase(), n = (name || '').toLowerCase();
+  if (m.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|flac|aac)$/.test(n)) return 'audio';
+  if (m.startsWith('video/') || /\.(mp4|webm|mov|mkv)$/.test(n)) return 'video';
+  if (m.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/.test(n)) return 'image';
+  return 'document';
+}
+
+function typeIcon(kind) {
+  return { audio: '🎵', video: '🎬', image: '🖼️', document: '📄' }[kind] || '📁';
+}
+
+function formatBytes(n) {
+  if (!Number.isFinite(Number(n)) || n <= 0) return '0 B';
+  const u = ['B', 'KB', 'MB', 'GB'];
+  let i = 0;
+  while (n >= 1024 && i < 3) { n /= 1024; i++; }
+  return n.toFixed(i ? 1 : 0) + ' ' + u[i];
+}
+
+async function addFiles(fileList) {
+  for (const file of fileList) {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    await saveVaultFile({
+      id,
+      name: file.name,
+      type: file.type || 'application/octet-stream',
+      kind: classifyType(file.type, file.name),
+      size: file.size,
+      favorite: false,
+      addedAt: Date.now(),
+      blob: file
+    });
+  }
+  await refreshVault();
+}
+
+async function refreshVault() {
+  allFiles = await getAllVaultFiles();
+  q('#statCount').textContent = allFiles.length;
+  const totalBytes = allFiles.reduce((sum, f) => sum + (f.size || 0), 0);
+  q('#statSize').textContent = formatBytes(totalBytes);
+  renderGrid();
+}
+
+function renderGrid() {
+  const term = q('#libSearch').value.trim().toLowerCase();
+  const sort = q('#libSort').value;
+  let list = allFiles.filter(f => {
+    const matchFilter = activeFilter === 'all'
+      || (activeFilter === 'favorites' ? f.favorite : f.kind === activeFilter);
+    const matchSearch = !term || f.name.toLowerCase().includes(term) || f.kind.includes(term);
+    return matchFilter && matchSearch;
+  });
+
+  if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+  else if (sort === 'size') list.sort((a, b) => (b.size || 0) - (a.size || 0));
+  else list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+
+  const grid = q('#libGrid');
+  q('#libEmpty').hidden = list.length > 0;
+  grid.innerHTML = list.map(f => `
+    <article class="lib-card" data-id="${esc(f.id)}">
+      <div class="lib-card-top">
+        <span class="lib-badge">${typeIcon(f.kind)} ${esc(f.kind)}</span>
+        <button type="button" class="lib-fav ${f.favorite ? 'on' : ''}" data-fav="${esc(f.id)}" title="Favorite">★</button>
+      </div>
+      <h3>${esc(f.name)}</h3>
+      <p>${formatBytes(f.size)} · ${new Date(f.addedAt).toLocaleDateString()}</p>
+      <div class="lib-card-actions">
+        <button type="button" data-preview="${esc(f.id)}">Preview</button>
+        <button type="button" data-download="${esc(f.id)}">Save</button>
+        <button type="button" class="danger" data-delete="${esc(f.id)}">Delete</button>
+      </div>
+    </article>
+  `).join('');
+}
+
+q('#libFileInput').addEventListener('change', e => {
+  if (e.target.files?.length) addFiles(e.target.files);
+  e.target.value = '';
+});
+
+const dz = q('#libDropzone');
+['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+dz.addEventListener('drop', e => {
+  if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+});
+dz.addEventListener('click', () => q('#libFileInput').click());
+
+document.querySelectorAll('[data-lib-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-lib-filter]').forEach(b => b.classList.toggle('active', b === btn));
+    activeFilter = btn.dataset.libFilter;
+    renderGrid();
+  });
+});
+
+q('#libSearch').addEventListener('input', renderGrid);
+q('#libSort').addEventListener('change', renderGrid);
+
+q('#libGrid').addEventListener('click', async e => {
+  const favBtn = e.target.closest('[data-fav]');
+  if (favBtn) {
+    const item = allFiles.find(f => f.id === favBtn.dataset.fav);
+    if (item) { item.favorite = !item.favorite; await saveVaultFile(item); await refreshVault(); }
+    return;
+  }
+  const delBtn = e.target.closest('[data-delete]');
+  if (delBtn) {
+    await deleteVaultFile(delBtn.dataset.delete);
+    await refreshVault();
+    return;
+  }
+  const dlBtn = e.target.closest('[data-download]');
+  if (dlBtn) {
+    const item = allFiles.find(f => f.id === dlBtn.dataset.download);
+    if (item?.blob) {
+      const url = URL.createObjectURL(item.blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = item.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+    return;
+  }
+  const prevBtn = e.target.closest('[data-preview]');
+  if (prevBtn) {
+    const item = allFiles.find(f => f.id === prevBtn.dataset.preview);
+    if (!item?.blob) return;
+    if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+    activeObjectUrl = URL.createObjectURL(item.blob);
+    q('#libPreviewTitle').textContent = item.name;
+    const body = q('#libPreviewBody');
+    if (item.kind === 'audio') body.innerHTML = `<audio controls autoplay src="${activeObjectUrl}" style="width:100%"></audio>`;
+    else if (item.kind === 'video') body.innerHTML = `<video controls autoplay playsinline src="${activeObjectUrl}" style="width:100%;max-height:65vh;border-radius:12px"></video>`;
+    else if (item.kind === 'image') body.innerHTML = `<img src="${activeObjectUrl}" alt="" style="max-width:100%;max-height:65vh;border-radius:12px;display:block;margin:auto">`;
+    else body.innerHTML = `<iframe src="${activeObjectUrl}" style="width:100%;height:65vh;border:0;border-radius:12px;background:#fff"></iframe>`;
+    q('#libPreviewDialog').showModal();
+  }
+});
+
+q('#libExportAll').addEventListener('click', () => {
+  allFiles.forEach((item, idx) => {
+    setTimeout(() => {
+      const url = URL.createObjectURL(item.blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = item.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }, idx * 250);
+  });
+});
+
+q('#libClearAll').addEventListener('click', async () => {
+  if (!allFiles.length) return;
+  if (confirm(`Remove all ${allFiles.length} files from your local vault?`)) {
+    await clearVaultStore();
+    await refreshVault();
+  }
+});
+
+q('.lib-dialog-close').addEventListener('click', () => q('#libPreviewDialog').close());
+q('#libPreviewDialog').addEventListener('click', e => { if (e.target === q('#libPreviewDialog')) q('#libPreviewDialog').close(); });
+
+openVault().then(refreshVault);
+</script>
+
+<style>
+.lib-main{width:min(1320px,calc(100% - 28px));padding-bottom:60px}
+.lib-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;background:radial-gradient(circle at 86% 12%,rgba(0,240,255,.22),transparent 30%),linear-gradient(135deg,#080f2a,#171238 58%,#27103b)}
+.lib-hero-copy h1{font-size:clamp(2.8rem,6vw,5rem);line-height:.95;letter-spacing:-.05em}
+.lib-hero-copy h1 em{font-style:normal;background:linear-gradient(90deg,#00f0ff,#7c4dff,#ff2e93);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lib-stats{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.lib-stats span{padding:8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.05);color:#aeb6d5;font-size:.8rem}
+.lib-stats b{color:#fff}
+.lib-dropzone{display:grid;place-items:center;min-height:240px;padding:24px;border:2px dashed rgba(0,240,255,.35);border-radius:24px;background:rgba(10,14,34,.65);text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.lib-dropzone.dragover,.lib-dropzone:hover{border-color:#00f0ff;background:rgba(0,240,255,.08)}
+.lib-drop-inner{display:grid;gap:8px;justify-items:center}
+.lib-drop-icon{font-size:2.6rem}
+.lib-drop-inner small{color:var(--bos-muted)}
+.lib-panel{margin:20px 0;padding:clamp(20px,3vw,32px);border:1px solid var(--bos-line);border-radius:24px;background:rgba(18,18,45,.76)}
+.lib-toolbar{display:grid;gap:14px;margin-bottom:20px}
+.lib-toolbar input,.lib-toolbar select{padding:12px 14px;border:1px solid var(--bos-line);border-radius:12px;background:#080c25;color:#fff;font:inherit}
+.lib-filters{display:flex;flex-wrap:wrap;gap:8px}
+.lib-filters button{padding:8px 14px;border:1px solid var(--bos-line);border-radius:999px;background:rgba(255,255,255,.04);color:#aeb5d2;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
+.lib-filters button.active{border-color:#00f0ff;background:linear-gradient(135deg,#00c4ff,#6d4aff);color:#fff}
+.lib-actions-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lib-btn-outline,.lib-btn-danger{padding:10px 14px;border-radius:12px;font:inherit;font-size:.84rem;font-weight:800;cursor:pointer;border:1px solid var(--bos-line);background:rgba(255,255,255,.06);color:#fff}
+.lib-btn-danger{border-color:rgba(255,77,109,.4);color:#ff6b8b}
+.lib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lib-card{padding:16px;border:1px solid var(--bos-line);border-radius:16px;background:#090d22;display:grid;gap:8px}
+.lib-card-top{display:flex;justify-content:space-between;align-items:center}
+.lib-badge{font-size:.72rem;font-weight:900;text-transform:uppercase;color:#00f0ff}
+.lib-fav{border:0;background:none;color:#5d6484;font-size:1.2rem;cursor:pointer}
+.lib-fav.on{color:#ffb84d}
+.lib-card h3{margin:0;font-size:1rem;word-break:break-word}
+.lib-card p{margin:0;color:var(--bos-muted);font-size:.8rem}
+.lib-card-actions{display:flex;gap:10px;margin-top:4px}
+.lib-card-actions button{border:0;background:rgba(255,255,255,.08);color:#fff;padding:6px 10px;border-radius:8px;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}
+.lib-card-actions button.danger{color:#ff6b8b}
+.lib-empty{text-align:center;color:var(--bos-muted);padding:32px 12px}
+#libPreviewDialog{width:min(780px,calc(100% - 28px));padding:22px;border:1px solid rgba(255,255,255,.2);border-radius:20px;background:#0e122b;color:#fff}
+#libPreviewDialog::backdrop{background:rgba(2,4,13,.8);backdrop-filter:blur(8px)}
+.lib-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.lib-dialog-close{border:0;background:none;color:#fff;font-size:1.8rem;cursor:pointer}
+@media(max-width:880px){.lib-hero{grid-template-columns:1fr}.lib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.lib-grid{grid-template-columns:1fr}}
+</style>
+<?php bos_page_end(); ?>
