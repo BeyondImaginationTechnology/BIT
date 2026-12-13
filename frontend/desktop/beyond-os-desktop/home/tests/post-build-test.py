@@ -24,6 +24,8 @@ with tempfile.TemporaryDirectory(prefix="beyond-home-hook-") as temporary:
     assert (target / "usr/lib/os-release").read_text() == identity
     assert not (target / "etc/init.d/S40xorg").exists()
     assert (target / "etc/init.d/S99beyond-home").exists()
+    assert (target / "usr/bin/beyond-update").stat().st_mode & 0o111
+    assert (target / "etc/beyond-home-release").read_text().startswith("VERSION=")
     assert (target / "home/home/Documents/Welcome.txt").exists()
     assert (target / "etc/issue").read_text().startswith("BIT OS Home v0.2")
 print("PASS: target identity, single display startup, and welcome document")

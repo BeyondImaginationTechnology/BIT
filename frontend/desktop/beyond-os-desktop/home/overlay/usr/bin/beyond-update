@@ -1,125 +1,128 @@
 #!/bin/sh
+# Development updater for an installed BIT OS Home system.
 set -eu
 
-RELEASE_FILE="/etc/beyond-home-release"
-TMP_DIR="/tmp/beyond-update"
+RELEASE_FILE=/etc/beyond-home-release
+VERSION=0.0.0
+CHANNEL=home
+MANIFEST_URL=https://beyondimagination.co.technology/releases/bit-os-home/latest.json
+[ ! -r "$RELEASE_FILE" ] || . "$RELEASE_FILE"
 
-VERSION="0.0.0"
-CHANNEL="home"
-MANIFEST_URL="https://beyondimagination.co.technology/releases/bit-os-home/latest.json"
+mode=check
+if [ "$#" -gt 0 ]; then mode="$1"; fi
+case "$mode" in
+  --check|--apply) ;;
+  --help|-h) echo 'Usage: beyond-update [--check|--apply]'; exit 0 ;;
+  *) echo 'Usage: beyond-update [--check|--apply]' >&2; exit 2 ;;
+esac
 
-if [ -f "$RELEASE_FILE" ]; then
-    # shellcheck disable=SC1090
-    . "$RELEASE_FILE"
-fi
-
-fetch_file() {
-    url="$1"
-    out="$2"
-    if command -v curl >/dev/null 2>&1; then
-        curl -fsSL "$url" -o "$out"
-    elif command -v wget >/dev/null 2>&1; then
-        wget -qO "$out" "$url"
-    else
-        echo "Error: neither curl nor wget is available." >&2
-        exit 1
-    fi
+fail() { echo "beyond-update: $*" >&2; exit 1; }
+fetch() {
+  case "$1" in https://*) ;; *) fail "update URLs must use HTTPS" ;; esac
+  curl --fail --location --proto '=https' --proto-redir '=https' \
+    --retry 2 --silent --show-error "$1" -o "$2"
 }
-
 json_get() {
-    key="$1"
-    file="$2"
-    sed -n "s/.*\"${key}\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$file" | head -n 1
+  sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$2" | head -n 1
+}
+check_digest() {
+  printf '%s\n' "$1" | grep -Eq '^[0-9a-fA-F]{64}$' ||
+    fail "missing or invalid SHA-256 for $2"
+}
+verify_file() {
+  printf '%s  %s\n' "$2" "$1" | sha256sum -c --status ||
+    fail "SHA-256 verification failed for $1"
 }
 
-verify_sha256() {
-    file="$1"
-    expected="$2"
-    [ -z "$expected" ] && return 0
-    actual="$(sha256sum "$file" | awk '{print $1}')"
-    if [ "$actual" != "$expected" ]; then
-        echo "Checksum mismatch for $file (expected $expected, got $actual)" >&2
-        exit 1
-    fi
+case "$MANIFEST_URL" in https://*) ;; *) fail "manifest URL must use HTTPS" ;; esac
+command -v curl >/dev/null 2>&1 || fail "curl is required"
+work=$(mktemp -d /tmp/beyond-update.XXXXXX)
+mounted_esp=
+cleanup() {
+  if [ -n "$mounted_esp" ]; then umount "$mounted_esp" || true; fi
+  rm -rf "$work"
 }
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
 
-MODE="apply"
-if [ "${1:-}" = "--check" ]; then
-    MODE="check"
-elif [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
-    echo "Usage: beyond-update [--check]"
-    exit 0
+fetch "$MANIFEST_URL" "$work/latest.json"
+remote_version=$(json_get version "$work/latest.json")
+rootfs_url=$(json_get rootfs_url "$work/latest.json")
+rootfs_sha=$(json_get rootfs_sha256 "$work/latest.json")
+kernel_url=$(json_get kernel_url "$work/latest.json")
+kernel_sha=$(json_get kernel_sha256 "$work/latest.json")
+[ -n "$remote_version" ] && [ -n "$rootfs_url" ] && [ -n "$kernel_url" ] ||
+  fail "manifest lacks a version, rootfs, or kernel URL"
+printf '%s\n' "$remote_version" | grep -Eq '^[0-9]+([.][0-9]+){1,3}$' ||
+  fail "manifest version is invalid"
+check_digest "$rootfs_sha" rootfs
+check_digest "$kernel_sha" kernel
+case "$rootfs_url:$kernel_url" in https://*:https://*) ;; *) fail "payload URLs must use HTTPS" ;; esac
+
+echo "BIT OS Home $VERSION; available $remote_version"
+if [ "$remote_version" = "$VERSION" ]; then
+  echo "Already up to date."
+  exit 0
 fi
-
-rm -rf "$TMP_DIR"
-mkdir -p "$TMP_DIR"
-trap 'rm -rf "$TMP_DIR"' EXIT
-
-echo "Checking BIT OS ($CHANNEL) updates from $MANIFEST_URL..."
-fetch_file "$MANIFEST_URL" "$TMP_DIR/latest.json"
-
-REMOTE_VER="$(json_get version "$TMP_DIR/latest.json")"
-ROOTFS_URL="$(json_get rootfs_url "$TMP_DIR/latest.json")"
-ROOTFS_SHA="$(json_get rootfs_sha256 "$TMP_DIR/latest.json")"
-KERNEL_URL="$(json_get kernel_url "$TMP_DIR/latest.json")"
-KERNEL_SHA="$(json_get kernel_sha256 "$TMP_DIR/latest.json")"
-
-if [ -z "$REMOTE_VER" ] || [ -z "$ROOTFS_URL" ]; then
-    echo "Error: invalid update manifest." >&2
-    exit 1
+if [ "$mode" = --check ]; then
+  echo "Update available. Use --apply on an installed system after reviewing the release."
+  exit 0
 fi
+[ "$(id -u)" -eq 0 ] || fail "--apply requires root"
+touch /etc/.beyond-update-rw-test 2>/dev/null ||
+  fail "root filesystem is read-only; install Home to disk first"
+rm -f /etc/.beyond-update-rw-test
 
-echo "Current version: $VERSION | Latest version: $REMOTE_VER"
-if [ "$REMOTE_VER" = "$VERSION" ]; then
-    echo "BIT OS Home is already up to date."
-    exit 0
-fi
+# Match the EFI loader's GRUB root PARTUUID to this running root. This avoids
+# replacing another BIT OS edition's kernel on a shared EFI partition.
+root_device=$(findmnt -n -o SOURCE /)
+[ -b "$root_device" ] || fail "cannot identify the installed root partition"
+root_uuid=$(blkid -s PARTUUID -o value "$root_device")
+[ -n "$root_uuid" ] || fail "cannot read the installed root PARTUUID"
+parent=$(lsblk -n -o PKNAME "$root_device" | head -n 1)
+[ -n "$parent" ] || fail "cannot identify the installed disk"
+disk="/dev/$parent"
+esp_guid=c12a7328-f81f-11d2-ba4b-00a0c93ec93b
+esp=$(lsblk -nrpo NAME,PARTTYPE "$disk" |
+  awk -v type="$esp_guid" 'tolower($2) == type { print $1; exit }')
+[ -b "$esp" ] || fail "cannot locate the EFI System Partition"
+mkdir "$work/esp"
+mount "$esp" "$work/esp" || fail "cannot mount the EFI System Partition"
+mounted_esp="$work/esp"
+home_efi=
+for candidate in "$mounted_esp/EFI/BITOS/Home" "$mounted_esp/EFI/BITOS"; do
+  if [ -f "$candidate/grub.cfg" ] &&
+     grep -Fq "root=PARTUUID=$root_uuid" "$candidate/grub.cfg"; then
+    home_efi="$candidate"
+    break
+  fi
+done
+[ -n "$home_efi" ] && [ -f "$home_efi/bzImage" ] ||
+  fail "no Home EFI loader matches the running root partition"
 
-if [ "$MODE" = "check" ]; then
-    echo "Update available: $VERSION -> $REMOTE_VER"
-    exit 0
-fi
+fetch "$rootfs_url" "$work/rootfs.tar.gz"
+verify_file "$work/rootfs.tar.gz" "$rootfs_sha"
+fetch "$kernel_url" "$work/bzImage"
+verify_file "$work/bzImage" "$kernel_sha"
+tar -tzf "$work/rootfs.tar.gz" >/dev/null || fail "rootfs archive is invalid"
+tar -tzf "$work/rootfs.tar.gz" | while IFS= read -r entry; do
+  case "$entry" in
+    /*|../*|*/../*|..|*/..) fail "rootfs archive contains a path outside /" ;;
+  esac
+done
 
-if [ "$(id -u)" -ne 0 ]; then
-    echo "Please run as root (e.g. sudo beyond-update)." >&2
-    exit 1
-fi
-
-if ! touch /etc/.beyond-rw-test 2>/dev/null; then
-    echo "Error: root filesystem is read-only (live USB?). Install to disk first." >&2
-    exit 1
-fi
-rm -f /etc/.beyond-rw-test
-
-echo "Downloading rootfs update ($REMOTE_VER)..."
-fetch_file "$ROOTFS_URL" "$TMP_DIR/rootfs.tar.gz"
-verify_sha256 "$TMP_DIR/rootfs.tar.gz" "$ROOTFS_SHA"
-
-if [ -n "$KERNEL_URL" ]; then
-    echo "Downloading kernel update..."
-    fetch_file "$KERNEL_URL" "$TMP_DIR/bzImage"
-    verify_sha256 "$TMP_DIR/bzImage" "$KERNEL_SHA"
-fi
-
-echo "Applying rootfs update (preserving /home, /etc/fstab, accounts, and grub.cfg)..."
-tar -xzpf "$TMP_DIR/rootfs.tar.gz" -C / \
-    --exclude=./etc/fstab \
-    --exclude=./etc/hostname \
-    --exclude=./etc/passwd \
-    --exclude=./etc/shadow \
-    --exclude=./etc/group \
-    --exclude=./boot/grub/grub.cfg \
-    --exclude=./home/*
-
-if [ -f "$TMP_DIR/bzImage" ] && [ -d /boot ]; then
-    cp -f "$TMP_DIR/bzImage" /boot/bzImage
-fi
-
+echo "Applying $remote_version to rootfs and $home_efi/bzImage..."
+tar -xzpf "$work/rootfs.tar.gz" -C / \
+  --exclude=./etc/fstab --exclude=./etc/hostname \
+  --exclude=./etc/passwd --exclude=./etc/shadow --exclude=./etc/group \
+  --exclude=./etc/beyond-home-release --exclude='./home/*'
+cp "$home_efi/bzImage" "$home_efi/bzImage.previous"
+cp "$work/bzImage" "$home_efi/bzImage.next"
+mv -f "$home_efi/bzImage.next" "$home_efi/bzImage"
 cat > "$RELEASE_FILE" <<EOF
-VERSION=$REMOTE_VER
+VERSION=$remote_version
 CHANNEL=$CHANNEL
 MANIFEST_URL=$MANIFEST_URL
 EOF
-
 sync
-echo "BIT OS Home updated to $REMOTE_VER. Please reboot to apply all changes."
+echo "BIT OS Home updated to $remote_version. Reboot to use the new kernel."

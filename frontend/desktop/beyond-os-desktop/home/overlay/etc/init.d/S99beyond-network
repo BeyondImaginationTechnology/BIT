@@ -1,0 +1,14 @@
+#!/bin/sh
+# DHCP may take time or have no wired link. Keep it off the desktop boot path.
+case "$1" in
+  start)
+    start-stop-daemon -S -b -m -p /run/beyond-network.pid \
+      -x /usr/bin/beyond-network-dhcp
+    ;;
+  stop)
+    start-stop-daemon -K -p /run/beyond-network.pid || true
+    rm -f /run/beyond-network.pid
+    ;;
+  restart) "$0" stop; "$0" start ;;
+  *) echo "Usage: $0 {start|stop|restart}" >&2; exit 1 ;;
+esac

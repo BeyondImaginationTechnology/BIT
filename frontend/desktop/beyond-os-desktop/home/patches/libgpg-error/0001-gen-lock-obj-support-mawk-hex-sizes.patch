@@ -1,0 +1,31 @@
+From 4a4d99c6310c4b5d97efc215a616ba916cd7e79e Mon Sep 17 00:00:00 2001
+From: BIT OS <bit-os@beyondimagination.co.technology>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] gen-lock-obj: convert objdump hex size in the shell
+
+mawk does not parse the 0x-prefixed objdump size with int(), so it emits
+a zero-byte mutex and libgpg-error aborts at runtime. POSIX shell printf
+handles the conversion for both mawk and gawk hosts.
+
+---
+ src/gen-lock-obj.sh | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/src/gen-lock-obj.sh b/src/gen-lock-obj.sh
+index 2267a14..d0b613f 100755
+--- a/src/gen-lock-obj.sh
++++ b/src/gen-lock-obj.sh
+@@ -76,4 +76,9 @@
+-  ac_mtx_size=$($OBJDUMP -t conftest.$ac_objext \
+-         | $AWK $AWK_OPTION '
+-/mtx$/ { mtx_size = int("0x" $5) }
+-END { print mtx_size }')
++  ac_mtx_size_hex=$($OBJDUMP -t conftest.$ac_objext \
++         | $AWK '/mtx$/ { print $5; exit }')
++  case $ac_mtx_size_hex in
++    ''|*[!0-9a-fA-F]*) echo "Invalid mutex size: $ac_mtx_size_hex"; exit 1 ;;
++  esac
++  ac_mtx_size=$(printf '%d' "0x$ac_mtx_size_hex")
++  if test "$ac_mtx_size" -le 0; then
++    echo "Invalid mutex size: $ac_mtx_size"; exit 1
++  fi

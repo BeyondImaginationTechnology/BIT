@@ -142,27 +142,28 @@ fi
 
 target_uuid=$(blkid -s PARTUUID -o value "$target_root" || true)
 [ -n "$target_uuid" ] || fail "could not read target partition UUID"
+efi_directory=/EFI/BITOS/Home
 install -d /tmp/bit-target-esp
 if [ "$target_esp_new" = true ]; then
   mkfs.vfat -F 32 -n BITOS_EFI "$target_esp"
 fi
 mount "$target_esp" /tmp/bit-target-esp
-install -d /tmp/bit-target-esp/EFI/BITOS
+install -d "/tmp/bit-target-esp$efi_directory"
 if [ "$source_kind" = usb ]; then
   source_esp=$(lsblk -nrpo NAME,PARTTYPE "$source_disk" | awk -v type="$efi_guid" 'tolower($2) == type { print $1; exit }')
   [ -n "$source_esp" ] && [ -b "$source_esp" ] || fail "could not locate the installer EFI partition"
   install -d /tmp/bit-source-esp
   mount -o ro "$source_esp" /tmp/bit-source-esp
-  cp /tmp/bit-source-esp/EFI/BOOT/bootx64.efi /tmp/bit-target-esp/EFI/BITOS/bootx64.efi
-  cp /tmp/bit-source-esp/bzImage /tmp/bit-target-esp/EFI/BITOS/bzImage
+  cp /tmp/bit-source-esp/EFI/BOOT/bootx64.efi "/tmp/bit-target-esp$efi_directory/bootx64.efi"
+  cp /tmp/bit-source-esp/bzImage "/tmp/bit-target-esp$efi_directory/bzImage"
   umount /tmp/bit-source-esp
 else
   rm -f /tmp/bit-home-bootx64.efi
   mcopy -i /boot/fat.efi ::EFI/BOOT/bootx64.efi /tmp/bit-home-bootx64.efi
-  cp /tmp/bit-home-bootx64.efi /tmp/bit-target-esp/EFI/BITOS/bootx64.efi
-  cp /boot/bzImage /tmp/bit-target-esp/EFI/BITOS/bzImage
+  cp /tmp/bit-home-bootx64.efi "/tmp/bit-target-esp$efi_directory/bootx64.efi"
+  cp /boot/bzImage "/tmp/bit-target-esp$efi_directory/bzImage"
 fi
-sed "s/%PARTUUID%/$target_uuid/g" /usr/share/beyond-home/grub-installed.cfg.in > /tmp/bit-target-esp/EFI/BITOS/grub.cfg
+sed "s/%PARTUUID%/$target_uuid/g" /usr/share/beyond-home/grub-installed.cfg.in > "/tmp/bit-target-esp$efi_directory/grub.cfg"
 sync
 umount /tmp/bit-target-esp
 
@@ -173,6 +174,6 @@ efi_vars=/sys/firmware/efi/efivars
 if ! grep -qs " $efi_vars efivarfs " /proc/mounts; then
   mount -t efivarfs efivarfs "$efi_vars" || fail "could not mount UEFI variable storage"
 fi
-efibootmgr -c -d "$target_disk" -p "$esp_number" -L "BIT OS Home" -l '\EFI\BITOS\bootx64.efi'
+efibootmgr -c -d "$target_disk" -p "$esp_number" -L "BIT OS Home" -l '\EFI\BITOS\Home\bootx64.efi'
 notice "Installation completed. Remove the USB and choose BIT OS Home from UEFI boot options."
 exec /sbin/reboot -f

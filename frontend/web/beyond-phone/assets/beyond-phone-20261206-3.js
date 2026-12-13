@@ -717,6 +717,166 @@
     });
   }
 
+  const INTL_GATEWAY_CODES = [
+    { code: '+44', country: 'United Kingdom', ext: 'Ext 4401 · London Gateway' },
+    { code: '+33', country: 'France', ext: 'Ext 3301 · Paris Gateway' },
+    { code: '+49', country: 'Germany', ext: 'Ext 4901 · Frankfurt Gateway' },
+    { code: '+34', country: 'Spain', ext: 'Ext 3401 · Madrid Gateway' },
+    { code: '+39', country: 'Italy', ext: 'Ext 3901 · Milan Gateway' },
+    { code: '+31', country: 'Netherlands', ext: 'Ext 3101 · Amsterdam Gateway' },
+    { code: '+46', country: 'Sweden', ext: 'Ext 4601 · Stockholm Gateway' },
+    { code: '+47', country: 'Norway', ext: 'Ext 4701 · Oslo Gateway' },
+    { code: '+45', country: 'Denmark', ext: 'Ext 4501 · Copenhagen Gateway' },
+    { code: '+41', country: 'Switzerland', ext: 'Ext 4101 · Zurich Gateway' },
+    { code: '+353', country: 'Ireland', ext: 'Ext 3531 · Dublin Gateway' },
+    { code: '+351', country: 'Portugal', ext: 'Ext 3511 · Lisbon Gateway' },
+    { code: '+48', country: 'Poland', ext: 'Ext 4801 · Warsaw Gateway' },
+    { code: '+30', country: 'Greece', ext: 'Ext 3001 · Athens Gateway' },
+    { code: '+90', country: 'Turkey', ext: 'Ext 9001 · Istanbul Gateway' },
+    { code: '+52', country: 'Mexico', ext: 'Ext 5201 · Mexico City Gateway' },
+    { code: '+55', country: 'Brazil', ext: 'Ext 5501 · São Paulo Gateway' },
+    { code: '+54', country: 'Argentina', ext: 'Ext 5401 · Buenos Aires Gateway' },
+    { code: '+57', country: 'Colombia', ext: 'Ext 5701 · Bogotá Gateway' },
+    { code: '+56', country: 'Chile', ext: 'Ext 5601 · Santiago Gateway' },
+    { code: '+509', country: 'Haiti', ext: 'Ext 5091 · Port-au-Prince Gateway' },
+    { code: '+1876', country: 'Jamaica', ext: 'Ext 8761 · Kingston Gateway' },
+    { code: '+1809', country: 'Dominican Republic', ext: 'Ext 8091 · Santo Domingo Gateway' },
+    { code: '+61', country: 'Australia', ext: 'Ext 6101 · Sydney Gateway' },
+    { code: '+64', country: 'New Zealand', ext: 'Ext 6401 · Auckland Gateway' },
+    { code: '+81', country: 'Japan', ext: 'Ext 8101 · Tokyo Gateway' },
+    { code: '+82', country: 'South Korea', ext: 'Ext 8201 · Seoul Gateway' },
+    { code: '+65', country: 'Singapore', ext: 'Ext 6501 · Singapore Gateway' },
+    { code: '+852', country: 'Hong Kong', ext: 'Ext 8521 · HK Gateway' },
+    { code: '+91', country: 'India', ext: 'Ext 9101 · Mumbai Gateway' },
+    { code: '+63', country: 'Philippines', ext: 'Ext 6301 · Manila Gateway' },
+    { code: '+971', country: 'UAE', ext: 'Ext 9711 · Dubai Gateway' },
+    { code: '+966', country: 'Saudi Arabia', ext: 'Ext 9661 · Riyadh Gateway' },
+    { code: '+27', country: 'South Africa', ext: 'Ext 2701 · Johannesburg Gateway' },
+    { code: '+234', country: 'Nigeria', ext: 'Ext 2341 · Lagos Gateway' },
+    { code: '+254', country: 'Kenya', ext: 'Ext 2541 · Nairobi Gateway' },
+  ];
+
+  let gatewayPickerBound = false;
+
+  function renderGatewaySelector(outboundLines, activeValue) {
+    const dropdown = document.getElementById('outboundGatewayDropdown');
+    const btn = document.getElementById('outboundGatewayBtn');
+    const menu = document.getElementById('outboundGatewayMenu');
+    const labelEl = document.getElementById('outboundGatewayLabel');
+    const pillEl = document.getElementById('outboundGatewayPill');
+    const outboundSelect = document.getElementById('outboundLineSelect');
+    if (!dropdown || !btn || !menu || !labelEl || !pillEl || !outboundSelect) return;
+
+    const activeLine = outboundLines.find((n) => n.e164_number === activeValue) || outboundLines[0];
+    if (activeLine) {
+      labelEl.textContent = `${activeLine.formatted_number} · ${activeLine.label}`;
+      pillEl.textContent = 'Ready';
+      pillEl.className = 'gateway-status-pill pill-ready';
+    }
+
+    const activeItemsHtml = outboundLines.map((n) => {
+      const isPendingPort = n.port_status === 'pending_port' || n.line_type === 'pending_port';
+      const isSelected = n.e164_number === activeValue;
+      const sub = `${n.label}${n.is_primary ? ' · Primary' : ''}`;
+      return `
+        <button type="button" class="gateway-option ${isSelected ? 'is-selected' : ''} ${isPendingPort ? 'is-disabled' : ''}"
+          data-gateway-type="line" data-value="${escapeHtml(n.e164_number)}" ${isPendingPort ? 'disabled' : ''}>
+          <div class="gateway-option-main">
+            <span class="gateway-option-title">${escapeHtml(n.formatted_number)}</span>
+            <span class="gateway-option-sub">${escapeHtml(sub)}</span>
+          </div>
+          <span class="gateway-status-pill ${isPendingPort ? 'pill-placeholder' : 'pill-ready'}">${isPendingPort ? 'Pending' : 'Ready'}</span>
+        </button>`;
+    }).join('');
+
+    const plannedHtml = [
+      { number: '+12505550100', title: '+1 (250) 555-0100', sub: 'Planned West Gateway · Placeholder' },
+      { number: '+12135550100', title: '+1 (213) 555-0100', sub: 'Los Angeles West Gateway · Placeholder' },
+    ].map((p) => `
+      <button type="button" class="gateway-option is-disabled" data-gateway-type="planned" disabled>
+        <div class="gateway-option-main">
+          <span class="gateway-option-title">${escapeHtml(p.title)}</span>
+          <span class="gateway-option-sub">${escapeHtml(p.sub)}</span>
+        </div>
+        <span class="gateway-status-pill pill-placeholder">Placeholder</span>
+      </button>
+    `).join('');
+
+    const intlHtml = INTL_GATEWAY_CODES.map((c) => `
+      <button type="button" class="gateway-option" data-gateway-type="intl" data-code="${escapeHtml(c.code)}" data-country="${escapeHtml(c.country)}">
+        <div class="gateway-option-main">
+          <span class="gateway-option-title">${escapeHtml(c.code)} · ${escapeHtml(c.country)}</span>
+          <span class="gateway-option-sub">${escapeHtml(c.ext)} · Paid Intl / 10GB+</span>
+        </div>
+        <span class="gateway-status-pill pill-intl">Paid Intl</span>
+      </button>
+    `).join('');
+
+    menu.innerHTML = `
+      <div class="gateway-group-label">ACTIVE BEYOND GATEWAYS</div>
+      ${activeItemsHtml}
+      <div class="gateway-group-label">PLANNED / REGIONAL GATEWAYS</div>
+      ${plannedHtml}
+      <div class="gateway-group-label gateway-group-intl">
+        <span>INTERNATIONAL CALLING · 30+ COUNTRY CODES &amp; EXTENSIONS</span>
+        <span class="gateway-group-badge">PAID INTL</span>
+      </div>
+      ${intlHtml}
+    `;
+
+    menu.querySelectorAll('.gateway-option[data-gateway-type="line"]').forEach((optBtn) => {
+      optBtn.addEventListener('click', () => {
+        const val = optBtn.getAttribute('data-value') || '';
+        outboundSelect.value = val;
+        outboundSelect.dispatchEvent(new Event('change'));
+        const picked = outboundLines.find((n) => n.e164_number === val);
+        if (picked) {
+          labelEl.textContent = `${picked.formatted_number} · ${picked.label}`;
+          pillEl.textContent = 'Ready';
+          pillEl.className = 'gateway-status-pill pill-ready';
+        }
+        menu.querySelectorAll('.gateway-option').forEach((el) => el.classList.remove('is-selected'));
+        optBtn.classList.add('is-selected');
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    menu.querySelectorAll('.gateway-option[data-gateway-type="intl"]').forEach((optBtn) => {
+      optBtn.addEventListener('click', () => {
+        const code = optBtn.getAttribute('data-code') || '';
+        const country = optBtn.getAttribute('data-country') || '';
+        const dialInput = document.getElementById('dialInput');
+        if (dialInput) {
+          dialInput.value = `${code} `;
+          dialInput.focus();
+        }
+        const dialHint = document.getElementById('dialHint');
+        if (dialHint) {
+          dialHint.innerHTML = `<strong>${escapeHtml(country)} (${escapeHtml(code)})</strong> selected — Paid International / 10GB+ Global Calling plan required for outbound termination.`;
+        }
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    if (!gatewayPickerBound) {
+      gatewayPickerBound = true;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', isOpen);
+        btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+      });
+      document.addEventListener('click', (e) => {
+        if (!dropdown.contains(e.target)) {
+          menu.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  }
+
   function renderNumbers() {
     const outboundSelect = document.getElementById('outboundLineSelect');
     const simTargetExt = document.getElementById('simTargetExt');
@@ -754,6 +914,7 @@
         outboundSelect.appendChild(opt);
       });
       syncSmsModeLinks();
+      renderGatewaySelector(outboundLines, outboundSelect.value);
     }
 
     if (simTargetExt) {

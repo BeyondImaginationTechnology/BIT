@@ -1030,9 +1030,12 @@ int main(int argc, char **argv)
         SDL_FreeSurface(shot);
     } else {
         bool running = true;
+        time_t last_clock_minute = -1;
         while (running) {
             SDL_Event event;
-            while (SDL_PollEvent(&event)) {
+            bool redraw = false;
+            if (SDL_WaitEventTimeout(&event, 250)) do {
+                redraw = true;
                 if (event.type == SDL_QUIT) {
                     if (page != NOTES || !dirty || save_note()) running = false;
                 } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
@@ -1196,9 +1199,12 @@ int main(int argc, char **argv)
                         } else if (key==SDLK_RETURN && n+1<sizeof note) { note[n]='\n'; note[n+1]=0; dirty=true; }
                     }
                 }
+            } while (SDL_PollEvent(&event));
+            time_t clock_minute = time(NULL) / 60;
+            if (redraw || clock_minute != last_clock_minute) {
+                draw();
+                last_clock_minute = clock_minute;
             }
-            draw();
-            SDL_Delay(33);
         }
     }
     TTF_CloseFont(small_font); TTF_CloseFont(font); TTF_CloseFont(title_font);

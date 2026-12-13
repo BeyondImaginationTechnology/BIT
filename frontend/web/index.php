@@ -610,6 +610,30 @@ $renderHeroWhatsNew = static function (array $items, string $variantClass): stri
     margin: 0;
     line-height: 1.4;
   }
+  .bit-win-toast-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+  }
+  .bit-win-toast-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: #3b82f6;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .bit-win-toast-btn:hover {
+    background: #2563eb;
+    color: #ffffff;
+  }
 </style>
 <div id="bit-win-toast-stack" aria-live="polite" aria-atomic="true"></div>
 <script>
@@ -638,6 +662,17 @@ $renderHeroWhatsNew = static function (array $items, string $variantClass): stri
     toast.querySelector('.bit-win-toast-app span:last-child').textContent = appName;
     toast.querySelector('.bit-win-toast-title').textContent = title;
     toast.querySelector('.bit-win-toast-msg').textContent = message;
+
+    if (opts.actionLabel && opts.actionUrl) {
+      var actions = document.createElement('div');
+      actions.className = 'bit-win-toast-actions';
+      var btn = document.createElement('a');
+      btn.className = 'bit-win-toast-btn';
+      btn.href = opts.actionUrl;
+      btn.textContent = opts.actionLabel;
+      actions.appendChild(btn);
+      toast.appendChild(actions);
+    }
 
     var timer = null;
     function dismiss() {
@@ -670,8 +705,10 @@ $renderHeroWhatsNew = static function (array $items, string $variantClass): stri
   setTimeout(function () {
     window.showBitNotification({
       appName: 'Beyond',
-      title: 'Beyond',
-      message: 'UI notification test: Windows-style bottom-right toast active on homepage.'
+      title: 'Beyond Browser',
+      message: 'A new update is available. Download the latest Beyond Browser.',
+      actionLabel: 'Download',
+      actionUrl: '/beyond-browser/'
     });
   }, 600);
 })();

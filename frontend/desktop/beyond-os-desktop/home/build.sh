@@ -38,6 +38,7 @@ else
     defconfig=beyond_home_x86_64_defconfig
 fi
 chmod +x "$home_source/board/x86_64/post-build.sh"
+chmod +x "$home_source/board/x86_64/post-fakeroot.sh"
 chmod +x "$home_source/board/x86_64/post-image-uefi.sh"
 make -C "$source_dir" O="$output" BR2_EXTERNAL="$home_source" BR2_JLEVEL="${BR2_JLEVEL:-2}" "$defconfig"
 python3 "$home_source/tools/verify-config.py" "$home_source/configs/$defconfig" "$output/.config"
@@ -55,10 +56,15 @@ else
     target="${action/build/all}"
 fi
 make -C "$source_dir" O="$output" BR2_EXTERNAL="$home_source" BR2_JLEVEL="${BR2_JLEVEL:-2}" "$target"
+lock_header="$output/host/x86_64-buildroot-linux-musl/sysroot/usr/include/gpg-error.h"
+grep -Fq 'volatile char _priv[40];' "$lock_header" || {
+    echo "libgpg-error generated an invalid x86_64 musl mutex layout." >&2
+    exit 1
+}
 if [[ "$action" == build ]]; then
     (
         cd "$output/images"
-        sha256sum bzImage rootfs.ext2 > SHA256SUMS
+        sha256sum bzImage rootfs.ext2 rootfs.tar.gz > SHA256SUMS
     )
     cp "$output/.config" "$output/images/beyond-home.config"
     printf 'Beyond OS Home 0.2 images: %s/images\n' "$output"

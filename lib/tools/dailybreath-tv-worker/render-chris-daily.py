@@ -23,6 +23,21 @@ def parse_args():
     return parser.parse_args(values)
 
 
+def separate_lamp_from_mug() -> None:
+    """Move the desk lamp to the back-left corner of the desk so it never overlaps the coffee mug."""
+    lamp_names = (
+        "Concept_Lamp_Base",
+        "Concept_Lamp_Arm",
+        "Concept_Lamp_Bulb",
+        "Concept_Lamp_Shade",
+    )
+    for name in lamp_names:
+        obj = bpy.data.objects.get(name)
+        if obj:
+            obj.location.x -= 0.28
+            obj.location.y += 0.24
+
+
 def set_text(name: str, value: str) -> None:
     obj = bpy.data.objects.get(name)
     if obj and obj.type == "FONT":
@@ -198,6 +213,7 @@ def main():
         wide_cam.data.lens = 42.0
         scene.camera = wide_cam
 
+    separate_lamp_from_mug()
     set_text("DB_Study_Verse_Title", "TODAY’S VERSE")
     set_text("DB_Study_Verse_Reference", args.reference.upper())
     if args.passage:

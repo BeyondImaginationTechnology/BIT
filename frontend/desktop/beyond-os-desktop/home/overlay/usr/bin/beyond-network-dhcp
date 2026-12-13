@@ -1,0 +1,16 @@
+#!/bin/sh
+# udev may still be naming the wired interface when this service starts.
+attempt=0
+while [ "$attempt" -lt 10 ]; do
+  for path in /sys/class/net/*; do
+    interface=$(basename "$path")
+    [ "$interface" = lo ] && continue
+    [ -e "$path/device" ] || continue
+    [ -d "$path/wireless" ] && continue
+    ip link set "$interface" up || continue
+    exec udhcpc -i "$interface"
+  done
+  attempt=$((attempt + 1))
+  sleep 1
+done
+exit 0

@@ -685,15 +685,44 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
             error.textContent = err instanceof Error ? err.message : 'The suggestion could not be saved.';
         } finally { submit.disabled = false; }
     });
+    function autoSelectModelForPrompt(promptText) {
+        if (!modelSelect) return;
+        const p = String(promptText || '').trim();
+        if (!p || isDrawPrompt(p)) { modelSelect.value = ''; return; }
+        if (p.length > 260 || /\b(architect|refactor|audit|deep dive|comprehensive|full stack|system design|strategy)\b/i.test(p)) {
+            modelSelect.value = 'jaguar-modal-llama-70b';
+        } else if (p.length > 120 || /\b(code|debug|function|script|php|python|typescript|react|sql|api|bug|error|regex|algorithm)\b/i.test(p)) {
+            modelSelect.value = 'jaguar-modal-nemotron-30b';
+        } else if (/\b(explain|how does|why|summarize|plan|outline|write)\b/i.test(p)) {
+            modelSelect.value = 'jaguar-modal-gemma-12b';
+        } else {
+            modelSelect.value = '';
+        }
+        try { sessionStorage.setItem('jaguar_web_model', modelSelect.value); } catch {}
+    }
+
     let shellQuestion = '';
     try {
         shellQuestion = sessionStorage.getItem('beyond_shell_jaguar_question') || '';
         sessionStorage.removeItem('beyond_shell_jaguar_question');
     } catch {}
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlPrompt = urlParams.get('prompt');
+    const autoSendUrlPrompt = urlParams.get('autosend') === '1';
+    if (!shellQuestion && urlPrompt && autoSendUrlPrompt) {
+        shellQuestion = urlPrompt.slice(0, 8000);
+    }
+    if (shellQuestion && !languageGate.hidden) {
+        language = sessionStorage.getItem('jaguar_language') || 'en';
+        document.documentElement.lang = language;
+        languageGate.hidden = true;
+    }
     function submitShellQuestion() {
         if (!shellQuestion || !languageGate.hidden) return;
-        input.value = shellQuestion;
+        const q = shellQuestion;
         shellQuestion = '';
+        autoSelectModelForPrompt(q);
+        input.value = q;
         form.requestSubmit();
     }
 
@@ -715,8 +744,7 @@ $appBasePath = $scriptDirectory === '/' || $scriptDirectory === '.' ? '' : rtrim
     }
     renderWelcome();
     refreshConversations();
-    const urlPrompt = new URLSearchParams(window.location.search).get('prompt');
-    if (urlPrompt) { input.value = urlPrompt.slice(0, 8000); input.focus(); }
+    if (urlPrompt && !autoSendUrlPrompt) { input.value = urlPrompt.slice(0, 8000); input.focus(); }
     const restoredDraft = sessionStorage.getItem('jaguar_draft');
     if (restoredDraft) { input.value = restoredDraft; sessionStorage.removeItem('jaguar_draft'); input.focus(); }
     submitShellQuestion();

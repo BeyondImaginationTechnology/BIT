@@ -12,4 +12,4 @@ sed "s/%PARTUUID%/$part_uuid/g" "$board_dir/genimage-uefi.cfg.in" > "$BINARIES_D
 support/scripts/genimage.sh -c "$BINARIES_DIR/genimage-uefi.cfg"
 cp "$BINARIES_DIR/rootfs.iso9660" "$BINARIES_DIR/bitHomeos.iso.new"
 mv -f "$BINARIES_DIR/bitHomeos.iso.new" "$BINARIES_DIR/bitHomeos.iso"
-sha256sum "$BINARIES_DIR/bit-os-home-0.2-installer.img" "$BINARIES_DIR/bitHomeos.iso" "$root_image" > "$BINARIES_DIR/SHA256SUMS"
+sha256sum "$BINARIES_DIR/bit-os-home-0.2-installer.img" "$BINARIES_DIR/bitHomeos.iso" "$root_image" "$BINARIES_DIR/rootfs.tar.gz" "$BINARIES_DIR/bzImage" > "$BINARIES_DIR/SHA256SUMS"

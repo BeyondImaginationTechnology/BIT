@@ -50,7 +50,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <link rel="apple-touch-icon" href="assets/beyond-phone-icon.png?v=20261207-1">
   <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261207-1">
   <title>Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, Repair &amp; Unlock</title>
-  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261207-2">
+  <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261207-10">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
 <body data-dial-prefill="<?= $dialPrefill ?>" data-line-prefill="<?= $linePrefill ?>"
@@ -129,8 +129,24 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
       </div>
 
       <div class="caller-id-selector">
-        <label for="outboundLineSelect">Outbound Caller ID</label>
-        <select id="outboundLineSelect" class="input-select"></select>
+        <div class="gateway-selector-head">
+          <label for="outboundGatewayBtn">Outbound Gateway &amp; Caller ID</label>
+          <span class="gateway-key-hint">Global Calling · 30+ Country Codes</span>
+        </div>
+        <select id="outboundLineSelect" class="hidden" aria-hidden="true"></select>
+        <div id="outboundGatewayDropdown" class="gateway-model-picker">
+          <button type="button" id="outboundGatewayBtn" class="gateway-model-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="gateway-trigger-left">
+              <span class="gateway-status-dot"></span>
+              <span id="outboundGatewayLabel" class="gateway-trigger-title">+1 (786) 850-4670 · Beyond US East Gateway</span>
+            </span>
+            <span class="gateway-trigger-right">
+              <span id="outboundGatewayPill" class="gateway-status-pill pill-ready">Ready</span>
+              <span class="gateway-chevron" aria-hidden="true">▾</span>
+            </span>
+          </button>
+          <div id="outboundGatewayMenu" class="gateway-model-menu hidden" role="listbox" aria-label="Beyond Gateways and International Country Codes"></div>
+        </div>
       </div>
 
       <div class="dial-display-box">
@@ -206,6 +222,12 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
           <div>
             <span class="eyebrow">5G / LTE WIRELESS DATA · INSTANT DIGITAL SIM</span>
             <h2>Data Plans</h2>
+          </div>
+          <div class="plan-term-toggle" id="planTermToggle" role="group" aria-label="Billing Term">
+            <button type="button" class="plan-term-btn is-active" data-term="1">1 Mo</button>
+            <button type="button" class="plan-term-btn" data-term="3">3 Mo <span class="term-save">-10%</span></button>
+            <button type="button" class="plan-term-btn" data-term="6">6 Mo <span class="term-save">-15%</span></button>
+            <button type="button" class="plan-term-btn" data-term="12">12 Mo <span class="term-save">-25%</span></button>
           </div>
           <?php if ($signedIn): ?>
             <button type="button" id="btnToggleEsimForm" class="btn btn-accent btn-sm">+ Activate eSIM Profile</button>
@@ -616,7 +638,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
   <div id="toastNotice" class="toast hidden" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@telnyx/webrtc@2.28.2/lib/bundle.js"></script>
-          <script src="assets/beyond-phone-20261206-3.js?v=20261207-3"></script>
+          <script src="assets/beyond-phone-20261206-3.js?v=20261207-10"></script>
   <script src="<?= htmlspecialchars($messagesScriptUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
   <script src="assets/device.js?v=1.3"></script>
   <style>
@@ -632,7 +654,7 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <script>
     (function(){
       var img = document.querySelector('#beyond-os-shell .bos-current-icon img') || document.querySelector('#beyond-os-shell img.bos-current-icon');
-      if (img) img.src = '/beyond-phone/assets/beyond-phone-icon.png?v=20261207-1';
+      if (img) img.src = 'assets/beyond-phone-icon.png?v=20261207-1';
     })();
   </script>
 </body>

@@ -1,0 +1,4 @@
+#!/bin/sh
+# The modesetting module uses GBM symbols but its Buildroot build does not
+# record a libgbm dependency. Export GBM before X.Org loads the module.
+LD_PRELOAD=/usr/lib/libgbm.so.1 exec /usr/bin/Xorg "$@"

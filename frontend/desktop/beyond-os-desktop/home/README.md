@@ -1,5 +1,33 @@
 # Build BIT OS Home v0.2
 
+## Hardware and boot patch in source
+
+The EFI executable now checks for a GRUB configuration beside itself before
+using the ISO menu. This lets the same executable find the USB installer menu
+under EFI/BOOT and the installed menu under EFI/BITOS/Home. An installed Home entry
+still uses the target partition's PARTUUID; the installer adds its own UEFI
+entry and does not format a selected existing EFI partition.
+
+The desktop no longer forces X.Org's fbdev driver. X.Org selects its
+modesetting driver on supported hardware; the launcher exports GBM so the
+Buildroot modesetting module loads correctly. The fbdev fallback still needs
+separate validation.
+The kernel requests Intel i915 and simple DRM support. Home redraws when input
+arrives or its clock minute changes instead of continuously repainting an idle
+desktop. DHCP starts after the desktop process and runs in the background.
+
+The rebuilt USB image reached the Home desktop in UEFI QEMU testing. Installed
+boot, physical Intel graphics, networking, and input latency still need
+hardware validation before updating a physical installation.
+
+The Home image includes a development beyond-update command. It checks for a
+manifest by default; applying an update requires --apply, HTTPS URLs, SHA-256
+digests for both rootfs and kernel, and an installed EFI loader whose GRUB
+root PARTUUID matches the running system. It updates that loader's kernel on
+the EFI partition. The rootfs update is in-place and has no automatic rollback;
+the manifest is not signed. Test it on disposable installed disks before using
+it on a physical installation.
+
 This is Beyond OS's own Linux build, with no parent distribution root filesystem.
 Buildroot compiles the toolchain, Linux kernel and selected userspace software
 from upstream sources. The repository supplies the Home product layer.
@@ -66,7 +94,7 @@ A graphical installer, Secure Boot signing, encryption, update signing, and a
 supported Windows USB-writing application remain release gates; they are not
 claimed as completed by this development source.
 
-The UEFI ISO has reached the Home desktop in QEMU/OVMF testing. Installation is
+The UEFI ISO and GPT USB image reached the Home desktop in QEMU/OVMF testing. Installation is
 not yet validated, so use disposable VM disks until the UEFI install and hardware
 acceptance gates in `RELEASE.md` pass. Its initial filesystem is 2 GB;
 installation expands it to fill the explicit target partition.
