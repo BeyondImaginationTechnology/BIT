@@ -512,42 +512,39 @@
       ],
     };
 
+    const termToggle = document.getElementById('planTermToggle');
+    if (termToggle && !termToggle.dataset.bound) {
+      termToggle.dataset.bound = '1';
+      termToggle.querySelectorAll('.plan-term-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.planTermMonths = Number(btn.getAttribute('data-term') || 1);
+          termToggle.querySelectorAll('.plan-term-btn').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          renderEsims();
+        });
+      });
+    }
+
     const dataPlansGrid = document.getElementById('dataPlansGrid');
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
+      const termMonths = Number(state.planTermMonths || 1);
+      const termDiscountMap = { 1: 1, 3: 0.9, 6: 0.85, 12: 0.75 };
+      const termFactor = termDiscountMap[termMonths] || 1;
       const trial = state.trialEsim || {};
       const trialLpa = String(trial.lpa_code || '').trim();
-      const freshRemaining = Number(trial.fresh_remaining || 0);
-      const selectedTrialRegion = state.trialRegion || 'CA';
-      const trialTitle = 'Free 1 GB · 7-Day Trial';
-      const trialSub = trial.subtitle || 'Need emergency data? Pick CA, EU, or Global (US)';
-      const qrImgHtml = trialLpa
-        ? `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(trialLpa)}" width="128" height="128" alt="Scan Free 1 GB 7-Day Trial eSIM QR Code" loading="lazy">`
-        : buildDeterministicQrSvg('https://esimdb.com/canada');
-      const trialActionHtml = trialLpa
-        ? `<a href="https://esimdb.com/canada" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Free Offers ↗</a>`
-        : (freshRemaining > 0
-          ? `<button type="button" id="btnClaimTrialEsim" class="btn btn-accent btn-sm">Get Fresh QR (${freshRemaining} left)</button>`
-          : `<a href="https://esimdb.com/canada" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Free Offers ↗</a>`);
-      const trialStatusNote = trialLpa
-        ? `<code class="trial-lpa-code">${escapeHtml(trialLpa)}</code>`
-        : (freshRemaining > 0
-          ? `<small>${freshRemaining} fresh single-use QRs ready. Pick a region &amp; click <strong>Get Fresh QR</strong>.</small>`
-          : `<small>Add <code>trial_esim_pool</code> LPAs in <code>live.php</code> to rotate fresh single-use QRs.</small>`);
-      const trialRegionTabsHtml = trialLpa ? '' : `
-        <div class="trial-region-tabs" role="group" aria-label="Select Free Trial Region">
-          <button type="button" class="trial-region-pill ${selectedTrialRegion === 'CA' ? 'is-active' : ''}" data-trial-region="CA">🇨🇦 CAD</button>
-          <button type="button" class="trial-region-pill ${selectedTrialRegion === 'EU' ? 'is-active' : ''}" data-trial-region="EU">🇪🇺 EU</button>
-          <button type="button" class="trial-region-pill ${selectedTrialRegion === 'GLOBAL' ? 'is-active' : ''}" data-trial-region="GLOBAL">🌍 Global (US)</button>
-        </div>
-      `;
+      const factualGlobalLpa = trialLpa || 'LPA:1$smdp.io$GLOBAL-US-1GB-FREE';
+      const trialTitle = 'Free Trial eSIM · 1 GB (US) / 300 MB 3d (CA)';
+      const trialSub = 'US Customers: 1 GB Free (AT&T / Verizon) · CA Customers: 300 MB / 3 Days Free';
+      const qrImgHtml = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(factualGlobalLpa)}" width="128" height="128" alt="Scan Free Trial eSIM QR Code" loading="lazy">`;
+      const trialActionHtml = `<a href="#esims-panel" class="btn btn-accent btn-sm">Scan QR to Activate</a>`;
+      const trialStatusNote = `<code class="trial-lpa-code">${escapeHtml(factualGlobalLpa)}</code><small>Factual Global (US) eSIM QR · Rotated manually once used.</small>`;
       const trialCardHtml = `
         <article class="device-card plan-tier-card trial-esim-card">
-          <span class="lto-corner-banner trial-banner">FREE 1 GB · 7D</span>
+          <span class="lto-corner-banner trial-banner">FREE 1 GB · GLOBAL US</span>
           <div class="device-head">
             <strong>${escapeHtml(trialTitle)}</strong>
           </div>
           <p class="device-meta">${escapeHtml(trialSub)}</p>
-          ${trialRegionTabsHtml}
           <div class="trial-qr-wrap">
             <div class="trial-qr-box" title="Scan in Settings → Cellular → Add eSIM">${qrImgHtml}</div>
             <div class="trial-qr-copy">
@@ -571,11 +568,11 @@
         const baseCurrency = String(p.currency || 'USD').toUpperCase();
         const targetCurrency = (state.guestPrefs && state.guestPrefs.currency) ? String(state.guestPrefs.currency).toUpperCase() : baseCurrency;
         const fx = (baseCurrency === 'USD' && targetCurrency === 'CAD') ? 1.4266 : ((baseCurrency === 'CAD' && targetCurrency === 'USD') ? (1 / 1.4266) : 1);
-        const currentPrice = Math.ceil(Number(p.retail_usd || 0) * fx);
+        const currentPrice = Math.ceil(Number(p.retail_usd || 0) * fx * termFactor);
         const regularPrice = Math.ceil(Number(p.regular_usd || (Number(p.retail_usd || 0) + 5)) * fx);
         const currency = escapeHtml(targetCurrency);
         const feats = planFeaturesMap[p.plan_code] || [p.talk_text || 'High-speed 5G/LTE data'];
-        const featsHtml = feats.map((f) => `<li>${escapeHtml(f)}</li>`).join('');
+        const featsHtml = feats.map((f) => `<li>${escapeHtml(f)}</li>`).join('') + `<li>International Calling &amp; Text (130+ Countries)</li><li><strong>Limited Time Offer:</strong> eSIM Included Free</li>`;
         const orderable = p.orderable !== false;
         return `
         <article class="device-card plan-tier-card plan-tier-${idx % 6}">
@@ -583,7 +580,7 @@
           <div class="device-head">
             <strong>${escapeHtml(p.name)}</strong>
           </div>
-          <p class="device-meta">${escapeHtml(p.region)}</p>
+          <p class="device-meta">International · 130+ Countries</p>
           <ul class="plan-card-features">${featsHtml}</ul>
           <div class="device-foot">
             <div class="price-stack">

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, clipboard, ipcMain, session, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -28,6 +28,85 @@ if (initialSettings.hardwareAcceleration === false) {
 
 let mainWindow = null;
 
+function isWebUrl(value) {
+  try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
+}
+
+function visiblePageUrl(value) {
+  if (!isWebUrl(value)) return '';
+  const url = new URL(value);
+  if (url.hostname === 'host.beyondimagination.co.technology' && url.pathname === '/api/vpn-proxy.php') {
+    const target = url.searchParams.get('url');
+    if (isWebUrl(target)) return target;
+  }
+  return value;
+}
+
+function sendToBrowser(channel, value) {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, value);
+}
+
+function attachPageControls(contents) {
+  contents.setWindowOpenHandler(({ url }) => {
+    if (isWebUrl(url)) sendToBrowser('beyond:open-tab', url);
+    return { action: 'deny' };
+  });
+
+  contents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+    const key = input.key.toLowerCase();
+    let action = null;
+    if (input.control && input.shift && key === 't') action = 'reopen-tab';
+    else if (input.control && input.shift && key === 'n') action = 'private-tab';
+    else if (input.control && key === 't') action = 'new-tab';
+    else if (input.control && key === 'w') action = 'close-tab';
+    else if (input.control && key === 'l') action = 'focus-address';
+    else if (input.control && key === 'r' || key === 'f5') action = 'reload';
+    else if (input.control && key === 'tab') action = input.shift ? 'previous-tab' : 'next-tab';
+    else if (input.alt && key === 'arrowleft') action = 'back';
+    else if (input.alt && key === 'arrowright') action = 'forward';
+    if (action) {
+      event.preventDefault();
+      sendToBrowser('beyond:shortcut', action);
+    }
+  });
+
+  contents.on('context-menu', (event, params) => {
+    const items = [];
+    const pageUrl = visiblePageUrl(params.pageURL || contents.getURL());
+    if (isWebUrl(params.linkURL)) {
+      items.push({ label: 'Open link in new tab', click: () => sendToBrowser('beyond:open-tab', params.linkURL) });
+      items.push({ label: 'Copy link address', click: () => clipboard.writeText(params.linkURL) });
+    }
+    if (params.mediaType === 'image' && isWebUrl(params.srcURL)) {
+      if (items.length) items.push({ type: 'separator' });
+      items.push({ label: 'Open image in new tab', click: () => sendToBrowser('beyond:open-tab', params.srcURL) });
+      items.push({ label: 'Copy image address', click: () => clipboard.writeText(params.srcURL) });
+    }
+    if (params.isEditable) {
+      if (items.length) items.push({ type: 'separator' });
+      items.push({ role: 'undo', enabled: Boolean(params.editFlags.canUndo) });
+      items.push({ role: 'redo', enabled: Boolean(params.editFlags.canRedo) });
+      items.push({ type: 'separator' });
+      items.push({ role: 'cut', enabled: Boolean(params.editFlags.canCut) });
+      items.push({ role: 'copy', enabled: Boolean(params.editFlags.canCopy) });
+      items.push({ role: 'paste', enabled: Boolean(params.editFlags.canPaste) });
+      items.push({ role: 'selectAll', enabled: Boolean(params.editFlags.canSelectAll) });
+    } else if (params.selectionText) {
+      if (items.length) items.push({ type: 'separator' });
+      items.push({ role: 'copy' });
+    }
+    if (items.length) items.push({ type: 'separator' });
+    items.push({ label: 'Back', enabled: contents.canGoBack(), click: () => contents.goBack() });
+    items.push({ label: 'Forward', enabled: contents.canGoForward(), click: () => contents.goForward() });
+    items.push({ label: 'Refresh', click: () => contents.reload() });
+    items.push({ type: 'separator' });
+    items.push({ label: 'Copy page address', enabled: Boolean(pageUrl), click: () => clipboard.writeText(pageUrl) });
+    items.push({ label: 'Add page to Favorites', enabled: Boolean(pageUrl), click: () => sendToBrowser('beyond:favorite-page', pageUrl) });
+    Menu.buildFromTemplate(items).popup({ window: mainWindow });
+  });
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1360,
@@ -37,6 +116,10 @@ function createWindow() {
     backgroundColor: '#0d0a17',
     title: 'Beyond Browser',
     autoHideMenuBar: true,
+    ...(process.platform === 'win32' ? {
+      titleBarStyle: 'hidden',
+      titleBarOverlay: { color: '#1e0e1a', symbolColor: '#f7f2ea', height: 64 }
+    } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -46,6 +129,13 @@ function createWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
+
+  mainWindow.webContents.on('will-attach-webview', (_event, webPreferences) => {
+    delete webPreferences.preload;
+    webPreferences.nodeIntegration = false;
+    webPreferences.contextIsolation = true;
+  });
+  mainWindow.webContents.on('did-attach-webview', (_event, contents) => attachPageControls(contents));
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -172,4 +262,18 @@ ipcMain.handle('beyond:open-external', async (_event, url) => {
   if (typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://'))) {
     await shell.openExternal(url);
   }
+});
+
+ipcMain.handle('beyond:show-tab-menu', async (event, id) => {
+  if (event.sender !== mainWindow?.webContents || typeof id !== 'string') return;
+  const action = (name) => () => sendToBrowser('beyond:tab-action', { id, name });
+  Menu.buildFromTemplate([
+    { label: 'New tab', click: () => sendToBrowser('beyond:shortcut', 'new-tab') },
+    { type: 'separator' },
+    { label: 'Reload tab', click: action('reload') },
+    { label: 'Duplicate tab', click: action('duplicate') },
+    { type: 'separator' },
+    { label: 'Close tab', click: action('close') },
+    { label: 'Close other tabs', click: action('close-others') }
+  ]).popup({ window: mainWindow });
 });

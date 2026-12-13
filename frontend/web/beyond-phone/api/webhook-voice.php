@@ -130,6 +130,7 @@ try {
     // ---------------------------------------------------------------
     if ($eventType !== '' && $callControlId !== '') {
         $from = telecom_normalize_e164((string)($telnyxData['from'] ?? ''));
+        $to = telecom_normalize_e164((string)($telnyxData['to'] ?? ''));
         $connectionId = (string)($telnyxData['connection_id'] ?? '');
         $webrtcConnId = trim((string)telecom_config('telnyx_webrtc_connection_id', BEYOND_TELNYX_DEFAULT_WEBRTC_CONNECTION_ID));
         $isWebRtcConn = ($webrtcConnId !== '' && $connectionId === $webrtcConnId);
@@ -168,6 +169,13 @@ try {
                     $line = is_array($session) ? telecom_lookup_destination($pdo, (string)$session['virtual_number']) : null;
                     if (is_array($line)) {
                         voice_route_to_line($pdo, $callControlId, $from, $line, 'gateway_smart_match');
+                    } elseif ($to !== '' && $to !== BEYOND_TOLLFREE_E164) {
+                        $directLine = telecom_lookup_destination($pdo, $to) ?? telecom_lookup_destination($pdo, BEYOND_GATEWAY_E164);
+                        if (is_array($directLine)) {
+                            voice_route_to_line($pdo, $callControlId, $from, $directLine, 'direct_number');
+                        } else {
+                            voice_gather($callControlId, 'Welcome to Beyond Imagination Technology. For Customer Service, press 1. For Technical Support, press 2. Or enter your party\'s 4-digit extension.', 1);
+                        }
                     } else {
                         voice_gather($callControlId, 'Welcome to Beyond Imagination Technology. For Customer Service, press 1. For Technical Support, press 2. Or enter your party\'s 4-digit extension.', 1);
                     }

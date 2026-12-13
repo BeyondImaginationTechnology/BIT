@@ -15,7 +15,10 @@ import {
   ShieldCheck,
   LogIn,
   Globe,
+  PanelLeft,
+  Download,
 } from 'lucide-react';
+import { openInBrowser } from '../services/tauriFs';
 
 interface TopBarProps {
   currentFolder: string;
@@ -34,6 +37,8 @@ interface TopBarProps {
   isDirty: boolean;
   isTerminalOpen: boolean;
   onToggleTerminal: () => void;
+  isExplorerOpen?: boolean;
+  onToggleExplorer?: () => void;
   isAiSidebarOpen: boolean;
   onToggleAiSidebar: () => void;
   adminUser?: { email: string; name: string; role: string } | null;
@@ -57,6 +62,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   isDirty,
   isTerminalOpen,
   onToggleTerminal,
+  isExplorerOpen = true,
+  onToggleExplorer,
   isAiSidebarOpen,
   onToggleAiSidebar,
   adminUser = null,
@@ -216,6 +223,24 @@ export const TopBar: React.FC<TopBarProps> = ({
                   {isAiSidebarOpen ? 'Open' : 'Hidden'}
                 </span>
               </button>
+
+              <div className="h-[1px] bg-[#261e42] my-1" />
+
+              <button
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  openInBrowser(
+                    'https://beyondimagination.co.technology/releases/jaguar-workspace/Beyond-1_Workspace_1.0.4_x64-setup.exe'
+                  );
+                }}
+                className="w-full px-3 py-1.5 hover:bg-[#221a3f] flex items-center justify-between text-left transition-colors"
+              >
+                <span className="flex items-center space-x-2">
+                  <Download className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Download Update</span>
+                </span>
+                <span className="text-[10px] text-amber-300 font-mono">v1.0.4</span>
+              </button>
             </div>
           )}
         </div>
@@ -349,7 +374,24 @@ export const TopBar: React.FC<TopBarProps> = ({
             )}
 
             <div className="h-4 w-[1px] bg-[#261e42] mx-0.5" />
+          </>
+        )}
 
+        {(appViewMode === 'workspace' || appViewMode === 'browser') && (
+          <>
+            {onToggleExplorer && (
+              <button
+                onClick={onToggleExplorer}
+                className={`p-1.5 rounded text-xs border transition-colors ${
+                  isExplorerOpen
+                    ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
+                    : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-400 border-[#382b63]'
+                }`}
+                title={isExplorerOpen ? 'Hide Left Sidebar' : 'Show Left Sidebar'}
+              >
+                <PanelLeft className="w-3.5 h-3.5" />
+              </button>
+            )}
             <button
               onClick={onToggleTerminal}
               className={`p-1.5 rounded text-xs border transition-colors ${
@@ -361,12 +403,9 @@ export const TopBar: React.FC<TopBarProps> = ({
             >
               <Terminal className="w-3.5 h-3.5" />
             </button>
-          </>
-        )}
 
-        {(appViewMode === 'workspace' || appViewMode === 'browser') && (
-          <button
-            onClick={onToggleAiSidebar}
+            <button
+              onClick={onToggleAiSidebar}
             className={`flex items-center space-x-1.5 px-2.5 py-1 rounded text-xs border transition-colors ${
               isAiSidebarOpen
                 ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
@@ -381,6 +420,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             />
             <span>{isAiSidebarOpen ? 'Hide AI' : 'Show AI'}</span>
           </button>
+          </>
         )}
 
         {onOpenAdminAuth && (

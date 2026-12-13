@@ -1,5 +1,6 @@
-(() => {
-  const HOME_URL = 'beyond://home';
+(async () => {
+  document.body.classList.toggle('bb-windows', window.beyondBrowser?.platform === 'win32');
+  const HOME_URL = 'https://beyondimagination.co.technology/';
   const VPN_PROXY_BASE = 'https://host.beyondimagination.co.technology/api/vpn-proxy.php?url=';
   const VPN_PORTAL_URL = 'https://host.beyondimagination.co.technology/vpn.php';
 
@@ -26,6 +27,7 @@
 
   const state = {
     tabs: [],
+    closedTabs: [],
     activeTabId: null,
     vpnEnabled: localStorage.getItem(STORAGE_VPN) === '1',
     customProxy: localStorage.getItem(STORAGE_PROXY) || '',
@@ -36,6 +38,10 @@
 
   const els = {
     tabs: document.getElementById('bbTabs'),
+    tabstrip: document.getElementById('bbTabstrip'),
+    tabsToggle: document.getElementById('bbTabsToggle'),
+    tabCount: document.getElementById('bbTabCount'),
+    shellReloadBtn: document.getElementById('bbShellReloadBtn'),
     newTabBtn: document.getElementById('bbNewTabBtn'),
     newIncognitoBtn: document.getElementById('bbNewIncognitoBtn'),
     backBtn: document.getElementById('bbBackBtn'),
@@ -46,6 +52,8 @@
     addressInput: document.getElementById('bbAddressInput'),
     securityBadge: document.getElementById('bbSecurityBadge'),
     bookmarkBtn: document.getElementById('bbBookmarkBtn'),
+    favoritesBtn: document.getElementById('bbFavoritesBtn'),
+    favoritesMenu: document.getElementById('bbFavoritesMenu'),
     vpnToggle: document.getElementById('bbVpnToggle'),
     devToolsBtn: document.getElementById('bbDevToolsBtn'),
     drawerToggle: document.getElementById('bbDrawerToggle'),
@@ -90,7 +98,7 @@
     if (/^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/i.test(trimmed)) {
       return 'https://' + trimmed;
     }
-    return 'https://www.google.com/search?q=' + encodeURIComponent(trimmed);
+    return 'https://beyondimagination.co.technology/ai/chat.php?prompt=' + encodeURIComponent(trimmed);
   }
 
   function extractDisplayUrl(url) {
@@ -118,6 +126,18 @@
     return state.tabs.find((t) => t.id === state.activeTabId) || null;
   }
 
+  function showTabs(open) {
+    els.tabstrip.hidden = !open;
+    els.tabsToggle.setAttribute('aria-expanded', String(open));
+  }
+
+  function switchTab(id) {
+    if (!state.tabs.some((tab) => tab.id === id)) return;
+    state.activeTabId = id;
+    showTabs(false);
+    render();
+  }
+
   function createWebviewForTab(tab) {
     const wv = document.createElement('webview');
     wv.setAttribute('partition', tab.incognito ? 'beyond-incognito' : 'persist:beyond');
@@ -133,6 +153,13 @@
         renderTabs();
       }
     });
+    wv.addEventListener('did-finish-load', () => {
+      try {
+        if (new URL(wv.getURL()).origin === new URL(HOME_URL).origin) {
+          wv.insertCSS('#beyond-os-shell { display: none !important; }').catch(() => {});
+        }
+      } catch {}
+    });
 
     els.webviewsHost.appendChild(wv);
     tab.webview = wv;
@@ -140,6 +167,10 @@
 
   function syncFromWebview(tab, rawUrl) {
     const displayUrl = extractDisplayUrl(rawUrl);
+    if (!state.vpnEnabled && rawUrl.startsWith(VPN_PROXY_BASE)) {
+      tab.webview.src = displayUrl;
+      return;
+    }
     tab.url = displayUrl;
     if (!tab.incognito && displayUrl !== HOME_URL) {
       state.history.unshift({ title: tab.title || displayUrl, url: displayUrl, ts: Date.now() });
@@ -164,9 +195,7 @@
     createWebviewForTab(tab);
     state.tabs.push(tab);
     state.activeTabId = id;
-    if (url !== HOME_URL) {
-      tab.webview.src = buildTargetUrl(url);
-    }
+    tab.webview.src = buildTargetUrl(url);
     render();
   }
 
@@ -174,6 +203,7 @@
     const idx = state.tabs.findIndex((t) => t.id === id);
     if (idx === -1) return;
     const [removed] = state.tabs.splice(idx, 1);
+    if (!removed.incognito) state.closedTabs.push({ url: removed.url, title: removed.title });
     removed.webview?.remove();
     if (removed.incognito && !state.tabs.some((t) => t.incognito)) {
       window.beyondBrowser?.clearPrivateData();
@@ -185,6 +215,7 @@
     if (state.activeTabId === id) {
       state.activeTabId = state.tabs[Math.min(idx, state.tabs.length - 1)].id;
     }
+    if (state.tabs.length === 1) showTabs(false);
     render();
   }
 
@@ -193,11 +224,6 @@
     if (!tab) return;
     const normalized = normalizeUrl(rawInput);
     tab.url = normalized;
-    if (normalized === HOME_URL) {
-      tab.title = tab.incognito ? 'Private Tab' : 'New Tab';
-      render();
-      return;
-    }
     tab.webview.src = buildTargetUrl(normalized);
     render();
   }
@@ -222,7 +248,7 @@
 
   function toggleBookmark() {
     const tab = activeTab();
-    if (!tab || tab.url === HOME_URL) return;
+    if (!tab) return;
     const idx = state.bookmarks.findIndex((b) => b.url === tab.url);
     if (idx >= 0) {
       state.bookmarks.splice(idx, 1);
@@ -236,12 +262,14 @@
 
   function renderTabs() {
     els.tabs.innerHTML = '';
+    els.tabCount.textContent = String(state.tabs.length);
     for (const tab of state.tabs) {
       const el = document.createElement('div');
       el.className = 'bb-tab' + (tab.id === state.activeTabId ? ' active' : '') + (tab.incognito ? ' incognito' : '');
-      el.addEventListener('click', () => {
-        state.activeTabId = tab.id;
-        render();
+      el.addEventListener('click', () => switchTab(tab.id));
+      el.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+        window.beyondBrowser?.showTabMenu?.(tab.id);
       });
 
       const icon = document.createElement('span');
@@ -255,6 +283,7 @@
       close.type = 'button';
       close.className = 'bb-tab-close';
       close.textContent = '×';
+      close.title = `Close ${tab.title}`;
       close.addEventListener('click', (e) => {
         e.stopPropagation();
         closeTab(tab.id);
@@ -268,15 +297,13 @@
   function renderToolbar() {
     const tab = activeTab();
     const url = tab ? tab.url : HOME_URL;
-    const isHome = url === HOME_URL;
-
-    els.addressInput.value = isHome ? '' : url;
-    els.backBtn.disabled = isHome || !tab?.webview?.canGoBack?.();
-    els.forwardBtn.disabled = isHome || !tab?.webview?.canGoForward?.();
+    els.addressInput.value = url;
+    els.backBtn.disabled = !tab?.webview?.canGoBack?.();
+    els.forwardBtn.disabled = !tab?.webview?.canGoForward?.();
 
     const isBookmarked = state.bookmarks.some((b) => b.url === url);
     els.bookmarkBtn.textContent = isBookmarked ? '★' : '☆';
-    els.bookmarkBtn.disabled = isHome;
+    els.bookmarkBtn.disabled = !tab;
 
     els.vpnToggle.setAttribute('aria-pressed', String(state.vpnEnabled));
     els.vpnToggle.querySelector('.bb-vpn-label').textContent = state.vpnEnabled ? 'Beyond VPN: ON' : 'Beyond VPN: OFF';
@@ -289,19 +316,19 @@
 
   function renderViewport() {
     const tab = activeTab();
-    const isHome = !tab || tab.url === HOME_URL;
-    els.startPage.hidden = !isHome;
-    els.webviewsHost.hidden = isHome;
+    els.startPage.hidden = true;
+    els.webviewsHost.hidden = false;
 
     for (const t of state.tabs) {
       if (t.webview) {
-        t.webview.classList.toggle('active', !isHome && t.id === state.activeTabId);
+        t.webview.classList.toggle('active', t.id === state.activeTabId);
       }
     }
   }
 
   function renderBookmarks() {
     els.bookmarksBar.innerHTML = '';
+    els.favoritesMenu.innerHTML = '';
     for (const bm of state.bookmarks) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -309,7 +336,18 @@
       btn.textContent = bm.title;
       btn.addEventListener('click', () => navigate(bm.url));
       els.bookmarksBar.appendChild(btn);
+      const favorite = document.createElement('button');
+      favorite.type = 'button';
+      favorite.textContent = `★ ${bm.title}`;
+      favorite.title = bm.url;
+      favorite.addEventListener('click', () => {
+        navigate(bm.url);
+        els.favoritesMenu.hidden = true;
+        els.favoritesBtn.setAttribute('aria-expanded', 'false');
+      });
+      els.favoritesMenu.appendChild(favorite);
     }
+    if (state.bookmarks.length === 0) els.favoritesMenu.textContent = 'No favorites yet. Use ☆ to save this page.';
   }
 
   function renderDrawer() {
@@ -418,10 +456,18 @@
 
   els.newTabBtn.addEventListener('click', () => createTab(HOME_URL, false));
   els.newIncognitoBtn.addEventListener('click', () => createTab(HOME_URL, true));
+  els.tabsToggle.addEventListener('click', () => showTabs(els.tabstrip.hidden));
+  els.shellReloadBtn.addEventListener('click', () => activeTab()?.webview?.reload());
   els.backBtn.addEventListener('click', () => activeTab()?.webview?.goBack());
   els.forwardBtn.addEventListener('click', () => activeTab()?.webview?.goForward());
   els.reloadBtn.addEventListener('click', () => activeTab()?.webview?.reload());
   els.homeBtn.addEventListener('click', () => navigate(HOME_URL));
+  document.querySelectorAll('.bb-sections a, .bb-shell-link').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigate(link.href);
+    });
+  });
   els.omniboxForm.addEventListener('submit', (e) => {
     e.preventDefault();
     navigate(els.addressInput.value);
@@ -432,6 +478,17 @@
     els.startSearchInput.value = '';
   });
   els.bookmarkBtn.addEventListener('click', toggleBookmark);
+  els.favoritesBtn.addEventListener('click', () => {
+    els.favoritesMenu.hidden = !els.favoritesMenu.hidden;
+    els.favoritesBtn.setAttribute('aria-expanded', String(!els.favoritesMenu.hidden));
+  });
+  document.addEventListener('click', (e) => {
+    if (!els.favoritesMenu.contains(e.target) && !els.favoritesBtn.contains(e.target)) {
+      els.favoritesMenu.hidden = true;
+      els.favoritesBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (!els.tabstrip.contains(e.target) && !els.tabsToggle.contains(e.target)) showTabs(false);
+  });
   els.vpnToggle.addEventListener('click', toggleVpn);
   els.devToolsBtn.addEventListener('click', () => {
     const wv = activeTab()?.webview;
@@ -458,21 +515,76 @@
     });
   });
 
-  window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.key.toLowerCase() === 't') {
-      e.preventDefault();
-      createTab(HOME_URL, false);
-    } else if (e.ctrlKey && e.key.toLowerCase() === 'w') {
-      e.preventDefault();
-      if (state.activeTabId) closeTab(state.activeTabId);
-    } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
-      e.preventDefault();
+  function handleShortcut(action) {
+    if (action === 'new-tab') createTab(HOME_URL, false);
+    else if (action === 'private-tab') createTab(HOME_URL, true);
+    else if (action === 'close-tab' && state.activeTabId) closeTab(state.activeTabId);
+    else if (action === 'reopen-tab') {
+      const closed = state.closedTabs.pop();
+      if (closed) createTab(closed.url, false);
+    } else if (action === 'focus-address') {
       els.addressInput.focus();
       els.addressInput.select();
+    } else if (action === 'next-tab' || action === 'previous-tab') {
+      const index = state.tabs.findIndex((tab) => tab.id === state.activeTabId);
+      switchTab(state.tabs[(index + (action === 'previous-tab' ? state.tabs.length - 1 : 1)) % state.tabs.length].id);
+    } else if (action === 'back') {
+      if (activeTab()?.webview?.canGoBack?.()) activeTab().webview.goBack();
+    } else if (action === 'forward') {
+      if (activeTab()?.webview?.canGoForward?.()) activeTab().webview.goForward();
+    } else if (action === 'reload') {
+      activeTab()?.webview?.reload();
+    }
+  }
+
+  window.beyondBrowser?.onOpenTab?.((url) => {
+    if (/^https?:\/\//i.test(url)) createTab(url, false);
+  });
+  window.beyondBrowser?.onShortcut?.(handleShortcut);
+  window.beyondBrowser?.onFavoritePage?.((url) => {
+    const displayUrl = extractDisplayUrl(url);
+    if (!/^https?:\/\//i.test(displayUrl) || state.bookmarks.some((bm) => bm.url === displayUrl)) return;
+    const tab = activeTab();
+    state.bookmarks.push({ title: tab?.title || displayUrl, url: displayUrl });
+    saveJson(STORAGE_BOOKMARKS, state.bookmarks);
+    renderBookmarks();
+    renderToolbar();
+  });
+  window.beyondBrowser?.onTabAction?.(({ id, name }) => {
+    const tab = state.tabs.find((entry) => entry.id === id);
+    if (!tab) return;
+    if (name === 'reload') tab.webview?.reload();
+    else if (name === 'duplicate') createTab(tab.url, tab.incognito);
+    else if (name === 'close') closeTab(id);
+    else if (name === 'close-others') {
+      for (const other of [...state.tabs]) {
+        if (other.id !== id) closeTab(other.id);
+      }
+      switchTab(id);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const key = e.key.toLowerCase();
+    let action = null;
+    if (e.ctrlKey && e.shiftKey && key === 't') action = 'reopen-tab';
+    else if (e.ctrlKey && e.shiftKey && key === 'n') action = 'private-tab';
+    else if (e.ctrlKey && key === 't') action = 'new-tab';
+    else if (e.ctrlKey && key === 'w') action = 'close-tab';
+    else if (e.ctrlKey && key === 'l') action = 'focus-address';
+    else if (e.ctrlKey && key === 'r' || key === 'f5') action = 'reload';
+    else if (e.ctrlKey && key === 'tab') action = e.shiftKey ? 'previous-tab' : 'next-tab';
+    else if (e.altKey && key === 'arrowleft') action = 'back';
+    else if (e.altKey && key === 'arrowright') action = 'forward';
+    if (action) {
+      e.preventDefault();
+      handleShortcut(action);
+    } else if (key === 'escape') {
+      showTabs(false);
     }
   });
 
   renderQuickTiles();
-  applyDesktopProxy();
+  await applyDesktopProxy().catch(() => {});
   createTab(HOME_URL, false);
 })();

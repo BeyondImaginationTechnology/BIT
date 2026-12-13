@@ -135,6 +135,14 @@ const JAGUAR_RUNTIME_CONTEXT_LIMITS: ContextLimits = {
   totalMax: 22000,
 };
 
+// The flagship 70B endpoint has an 8k-token runtime window. Prioritize the
+// source the user is working on, while still leaving room for related files.
+const FLAGSHIP_JAGUAR_CONTEXT_LIMITS: ContextLimits = {
+  activeMax: 22000,
+  attachedMax: 10000,
+  totalMax: 23800,
+};
+
 const PHP_PROXY_CONTEXT_LIMITS: ContextLimits = {
   activeMax: 14000,
   attachedMax: 6000,
@@ -247,13 +255,6 @@ function buildProjectContext(
   const seen = new Set<string>();
   let remainingBudget = limits.totalMax;
 
-  if (projectOverview && remainingBudget > 0) {
-    const overviewLimit = Math.min(24000, Math.floor(limits.totalMax * 0.35), remainingBudget);
-    const formattedOverview = sliceWithTruncationMarker(projectOverview, overviewLimit, 'project overview');
-    blocks.push(formattedOverview);
-    remainingBudget -= formattedOverview.length;
-  }
-
   if (activeFileName && activeFileContent && remainingBudget > 200) {
     seen.add(activeFileName);
     const allowed = Math.min(limits.activeMax, remainingBudget);
@@ -283,6 +284,14 @@ function buildProjectContext(
         `*(Note: ${omittedFiles} additional attached file(s) omitted to stay within context budget.)*`
       );
     }
+  }
+
+  // A project map is navigation metadata. Keep it after the actual source so
+  // code review requests do not lose the active file to a long folder tree.
+  if (projectOverview && remainingBudget > 200) {
+    const overviewLimit = Math.min(4000, Math.floor(limits.totalMax * 0.18), remainingBudget);
+    const formattedOverview = sliceWithTruncationMarker(projectOverview, overviewLimit, 'project overview');
+    blocks.push(`### Workspace Map\n${formattedOverview}`);
   }
 
   return blocks.join('\n\n');
@@ -1128,6 +1137,8 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
     ? DIRECT_CLOUD_CONTEXT_LIMITS
     : isLocalOpenAi
     ? LOCAL_OLLAMA_CONTEXT_LIMITS
+    : modelId === 'jaguar-modal-llama-70b'
+    ? FLAGSHIP_JAGUAR_CONTEXT_LIMITS
     : JAGUAR_RUNTIME_CONTEXT_LIMITS;
 
   const historySliceLimit = isDirectCloudWithKey ? 16000 : isLocalOpenAi ? 6000 : 4000;
@@ -1189,7 +1200,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
         messages: chatMessages.slice(-24),
         project_context:
           mode === 'code' && projectContext
-            ? sliceWithTruncationMarker(projectContext, 22500, 'project context')
+            ? sliceWithTruncationMarker(projectContext, 23800, 'project context')
             : undefined,
       }),
       signal: AbortSignal.timeout(95000),

@@ -12,7 +12,7 @@ import {
   Server,
   Lock,
 } from 'lucide-react';
-import { openInBrowser } from '../services/tauriFs';
+import { openInBrowser, openBeyondWebview, startBrowserProxy } from '../services/tauriFs';
 
 export interface BrowserTab {
   id: string;
@@ -110,6 +110,13 @@ export const BeyondBrowserPanel: React.FC<BeyondBrowserPanelProps> = ({
   const activeTab = tabs.find((t) => t.id === activeTabId) || tabs[0];
   const [addressInput, setAddressInput] = useState<string>(activeTab.url);
   const [useBeyondVpn, setUseBeyondVpn] = useState<boolean>(false);
+  const [proxyPort, setProxyPort] = useState<number | null>(null);
+
+  useEffect(() => {
+    startBrowserProxy().then((port) => {
+      if (port) setProxyPort(port);
+    });
+  }, []);
 
   useEffect(() => {
     setAddressInput(activeTab.url);
@@ -233,6 +240,8 @@ export const BeyondBrowserPanel: React.FC<BeyondBrowserPanelProps> = ({
   const iframeSrc =
     useBeyondVpn && !isLocalUrl && /^https?:\/\//i.test(activeTab.url)
       ? `${BEYOND_VPN_PROXY}?url=${encodeURIComponent(activeTab.url)}`
+      : !isLocalUrl && proxyPort && /^https?:\/\//i.test(activeTab.url)
+      ? `http://127.0.0.1:${proxyPort}/?url=${encodeURIComponent(activeTab.url)}`
       : activeTab.url;
 
   return (
@@ -349,6 +358,16 @@ export const BeyondBrowserPanel: React.FC<BeyondBrowserPanelProps> = ({
 
         <button
           type="button"
+          onClick={() => openBeyondWebview(activeTab.url)}
+          className="flex items-center space-x-1 px-2.5 py-1 rounded-md text-xs bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/50 text-purple-100 font-medium transition-colors shrink-0"
+          title="Open in native Beyond WebView window (bypasses X-Frame-Options)"
+        >
+          <Globe className="w-3.5 h-3.5 text-purple-300" />
+          <span>WebView</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => openInBrowser(activeTab.url)}
           className="flex items-center space-x-1 px-2.5 py-1 rounded-md text-xs bg-[#17122b] hover:bg-[#221a3f] border border-[#382b63] text-slate-300 transition-colors shrink-0"
           title="Open current URL in system browser"
@@ -385,7 +404,7 @@ export const BeyondBrowserPanel: React.FC<BeyondBrowserPanelProps> = ({
       {/* Embedded Web Viewport */}
       <div className="flex-1 bg-white relative overflow-hidden">
         <iframe
-          key={`${activeTab.id}-${activeTab.reloadNonce}-${useBeyondVpn ? 'vpn' : 'direct'}`}
+          key={`${activeTab.id}-${activeTab.reloadNonce}-${proxyPort ?? 'direct'}-${useBeyondVpn ? 'vpn' : 'local'}`}
           src={iframeSrc}
           title={activeTab.title}
           className="w-full h-full border-0 bg-white"

@@ -217,6 +217,10 @@ def jaguar_nemotron_api():
         "A100-80GB",
         {
             "JAGUAR_MODEL_ID": "meta-llama/Llama-3.3-70B-Instruct",
+            # The 70B A100 endpoint is the workspace's deep-review option.
+            # Eight thousand input tokens holds a normal source file plus the
+            # selected related files without the former 4k truncation.
+            "JAGUAR_MAX_INPUT_TOKENS": "8192",
             "JAGUAR_SYSTEM_PROMPT": (
                 "You are Meta Llama 3.3 (70B Instruct), the flagship open-weights model running on "
                 "Beyond-1 Cloud (Jaguar Runtime) inside Beyond-1 Workspace by Beyond Imagination Technology (BIT). "

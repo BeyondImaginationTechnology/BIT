@@ -30,6 +30,9 @@ elif [ -r /usr/share/beyond-imagination-os/flavour ] &&
   filesystem_label=BEYOND_GAMING
 fi
 product="BIT OS $edition"
+# Each edition needs its own loader, kernel, and GRUB menu on a shared ESP.
+efi_directory="/EFI/BITOS/$edition"
+efi_loader="\\EFI\\BITOS\\$edition\\bootx64.efi"
 
 fail() { printf '%s\n' "Installer stopped: $*" >&2; exit 1; }
 notice() { printf '%s\n' "$*"; }
@@ -172,23 +175,23 @@ if [ "$target_esp_new" = true ]; then
   mkfs.vfat -F 32 -n BITOS_EFI "$target_esp"
 fi
 mount "$target_esp" /tmp/bit-target-esp
-install -d /tmp/bit-target-esp/EFI/BITOS
+install -d "/tmp/bit-target-esp$efi_directory"
 if [ "$source_kind" = usb ]; then
   source_esp=$(lsblk -nrpo NAME,PARTTYPE "$source_disk" | awk -v type="$efi_guid" 'tolower($2) == type { print $1; exit }')
   [ -n "$source_esp" ] && [ -b "$source_esp" ] || fail "could not locate the installer EFI partition"
   install -d /tmp/bit-source-esp
   mount -o ro "$source_esp" /tmp/bit-source-esp
-  cp /tmp/bit-source-esp/EFI/BOOT/bootx64.efi /tmp/bit-target-esp/EFI/BITOS/bootx64.efi
-  cp /tmp/bit-source-esp/bzImage /tmp/bit-target-esp/EFI/BITOS/bzImage
+  cp /tmp/bit-source-esp/EFI/BOOT/bootx64.efi "/tmp/bit-target-esp$efi_directory/bootx64.efi"
+  cp /tmp/bit-source-esp/bzImage "/tmp/bit-target-esp$efi_directory/bzImage"
   umount /tmp/bit-source-esp
 else
   rm -f /tmp/bit-core-bootx64.efi
   mcopy -i /boot/fat.efi ::EFI/BOOT/bootx64.efi /tmp/bit-core-bootx64.efi
-  cp /tmp/bit-core-bootx64.efi /tmp/bit-target-esp/EFI/BITOS/bootx64.efi
-  cp /boot/bzImage /tmp/bit-target-esp/EFI/BITOS/bzImage
+  cp /tmp/bit-core-bootx64.efi "/tmp/bit-target-esp$efi_directory/bootx64.efi"
+  cp /boot/bzImage "/tmp/bit-target-esp$efi_directory/bzImage"
 fi
 sed -e "s/%PARTUUID%/$target_uuid/g" -e "s/%PRODUCT%/$product $release/g" \
-  /usr/share/beyond-core/grub-installed.cfg.in > /tmp/bit-target-esp/EFI/BITOS/grub.cfg
+  /usr/share/beyond-core/grub-installed.cfg.in > "/tmp/bit-target-esp$efi_directory/grub.cfg"
 sync
 umount /tmp/bit-target-esp
 
@@ -199,6 +202,6 @@ efi_vars=/sys/firmware/efi/efivars
 if ! grep -qs " $efi_vars efivarfs " /proc/mounts; then
   mount -t efivarfs efivarfs "$efi_vars" || fail "could not mount UEFI variable storage"
 fi
-efibootmgr -c -d "$target_disk" -p "$esp_number" -L "$product" -l '\EFI\BITOS\bootx64.efi'
+efibootmgr -c -d "$target_disk" -p "$esp_number" -L "$product" -l "$efi_loader"
 notice "Installation completed. Remove the USB and choose $product from UEFI boot options."
 exec /sbin/reboot -f

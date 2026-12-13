@@ -109,6 +109,188 @@ async fn execute_cmd(command: String, cwd: Option<String>) -> Result<String, Str
     .map_err(|e| format!("Command task failed: {}", e))?
 }
 
+static BROWSER_PROXY_PORT: std::sync::OnceLock<u16> = std::sync::OnceLock::new();
+
+#[tauri::command]
+async fn start_browser_proxy() -> Result<u16, String> {
+    if let Some(&port) = BROWSER_PROXY_PORT.get() {
+        return Ok(port);
+    }
+    let listener = std::net::TcpListener::bind("127.0.0.1:0")
+        .map_err(|e| format!("Failed to bind local browser proxy: {}", e))?;
+    let port = listener
+        .local_addr()
+        .map_err(|e| format!("Failed to read proxy port: {}", e))?
+        .port();
+    let _ = BROWSER_PROXY_PORT.set(port);
+
+    std::thread::spawn(move || {
+        use std::io::{Read, Write};
+        for stream in listener.incoming().flatten() {
+            std::thread::spawn(move || {
+                let mut stream = stream;
+                let mut buf = [0u8; 4096];
+                let n = match stream.read(&mut buf) {
+                    Ok(n) if n > 0 => n,
+                    _ => return,
+                };
+                let req = String::from_utf8_lossy(&buf[..n]);
+                let first_line = req.lines().next().unwrap_or("");
+                let path = first_line.split_whitespace().nth(1).unwrap_or("/");
+                let decode_pct = |enc: &str| -> String {
+                    let mut out = String::new();
+                    let bytes = enc.as_bytes();
+                    let mut i = 0;
+                    while i < bytes.len() {
+                        if bytes[i] == b'%' && i + 2 < bytes.len() {
+                            if let Ok(hex) = u8::from_str_radix(
+                                std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or(""),
+                                16,
+                            ) {
+                                out.push(hex as char);
+                                i += 3;
+                                continue;
+                            }
+                        } else if bytes[i] == b'+' {
+                            out.push(' ');
+                            i += 1;
+                            continue;
+                        }
+                        out.push(bytes[i] as char);
+                        i += 1;
+                    }
+                    out
+                };
+
+                let mut target_url = path
+                    .split("url=")
+                    .nth(1)
+                    .map(|raw| decode_pct(raw.split('&').next().unwrap_or("")))
+                    .unwrap_or_default();
+
+                if target_url.is_empty() {
+                    let referer_url = req
+                        .lines()
+                        .find(|l| l.to_ascii_lowercase().starts_with("referer:"))
+                        .and_then(|l| l.split("url=").nth(1))
+                        .map(|raw| decode_pct(raw.split('&').next().unwrap_or("")))
+                        .unwrap_or_default();
+                    if let Some(scheme_end) = referer_url.find("://") {
+                        let rest = &referer_url[scheme_end + 3..];
+                        let origin_end = rest.find('/').map(|i| scheme_end + 3 + i).unwrap_or(referer_url.len());
+                        let origin = &referer_url[..origin_end];
+                        let rel = if path.starts_with('/') { path.to_string() } else { format!("/{}", path) };
+                        target_url = format!("{}{}", origin, rel);
+                    }
+                }
+
+                if !target_url.starts_with("http://") && !target_url.starts_with("https://") {
+                    let _ = stream.write_all(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 11\r\n\r\nInvalid URL");
+                    return;
+                }
+
+                let mut cmd = std::process::Command::new("curl.exe");
+                #[cfg(target_os = "windows")]
+                {
+                    use std::os::windows::process::CommandExt;
+                    cmd.creation_flags(0x08000000);
+                }
+                let output = cmd
+                    .args([
+                        "-sL",
+                        "-D",
+                        "-",
+                        "-A",
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+                        &target_url,
+                    ])
+                    .output();
+
+                let Ok(out) = output else {
+                    let _ = stream.write_all(b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 11\r\n\r\nProxy Error");
+                    return;
+                };
+
+                let raw = out.stdout;
+                let split_pos = raw
+                    .windows(4)
+                    .rposition(|w| w == b"\r\n\r\n")
+                    .map(|p| (p, 4))
+                    .or_else(|| raw.windows(2).rposition(|w| w == b"\n\n").map(|p| (p, 2)));
+
+                let (headers_str, body) = match split_pos {
+                    Some((pos, sep_len)) => (
+                        String::from_utf8_lossy(&raw[..pos]).to_string(),
+                        &raw[pos + sep_len..],
+                    ),
+                    None => (String::new(), raw.as_slice()),
+                };
+
+                let mut content_type = "text/html; charset=utf-8".to_string();
+                for line in headers_str.lines() {
+                    if let Some((k, v)) = line.split_once(':') {
+                        if k.trim().eq_ignore_ascii_case("content-type") {
+                            content_type = v.trim().to_string();
+                        }
+                    }
+                }
+
+                let final_body: Vec<u8> = if content_type.to_lowercase().contains("text/html") {
+                    let html = String::from_utf8_lossy(body);
+                    let base_tag = format!("<base href=\"{}\">", target_url.replace('"', "&quot;"));
+                    if let Some(idx) = html.to_lowercase().find("<head>") {
+                        let mut patched = String::with_capacity(html.len() + base_tag.len());
+                        patched.push_str(&html[..idx + 6]);
+                        patched.push_str(&base_tag);
+                        patched.push_str(&html[idx + 6..]);
+                        patched.into_bytes()
+                    } else {
+                        format!("{}{}", base_tag, html).into_bytes()
+                    }
+                } else {
+                    body.to_vec()
+                };
+
+                let resp_headers = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Length: {}\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n",
+                    content_type,
+                    final_body.len()
+                );
+                let _ = stream.write_all(resp_headers.as_bytes());
+                let _ = stream.write_all(&final_body);
+            });
+        }
+    });
+
+    Ok(port)
+}
+
+#[tauri::command]
+async fn open_beyond_webview(app: tauri::AppHandle, url: String) -> Result<bool, String> {
+    use tauri::Manager;
+    let target = url.trim().to_string();
+    let parsed: tauri::Url = target
+        .parse()
+        .map_err(|e| format!("Invalid URL for Beyond WebView: {}", e))?;
+    if let Some(win) = app.get_webview_window("beyond-browser-view") {
+        let _ = win.navigate(parsed);
+        let _ = win.show();
+        let _ = win.set_focus();
+        return Ok(true);
+    }
+    tauri::WebviewWindowBuilder::new(
+        &app,
+        "beyond-browser-view",
+        tauri::WebviewUrl::External(parsed),
+    )
+    .title("Beyond Browser")
+    .inner_size(1200.0, 800.0)
+    .resizable(true)
+    .build()
+    .map_err(|e| format!("Failed to open Beyond WebView: {}", e))?;
+    Ok(true)
+}
+
 #[tauri::command]
 async fn open_in_browser(path: String) -> Result<bool, String> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -510,6 +692,8 @@ fn main() {
             read_file_data_url,
             rename_path,
             delete_path,
+            start_browser_proxy,
+            open_beyond_webview,
             open_in_browser,
             start_php_server,
             stop_php_server,

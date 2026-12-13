@@ -127,6 +127,7 @@ export const App: React.FC = () => {
   const [tabs, setTabs] = useState<EditorTab[]>([]);
   const [activeTabId, setActiveTabId] = useState<string | undefined>(undefined);
   const [isTerminalOpen, setIsTerminalOpen] = useState<boolean>(false);
+  const [isExplorerOpen, setIsExplorerOpen] = useState<boolean>(true);
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState<boolean>(true);
   const [appViewMode, setAppViewMode] = useState<'workspace' | 'chat' | 'browser'>('workspace');
   const [browserRequestedUrl, setBrowserRequestedUrl] = useState<string | null>(null);
@@ -1079,6 +1080,8 @@ export const App: React.FC = () => {
         isDirty={!!activeTab?.isDirty}
         isTerminalOpen={isTerminalOpen}
         onToggleTerminal={() => setIsTerminalOpen(!isTerminalOpen)}
+        isExplorerOpen={isExplorerOpen}
+        onToggleExplorer={() => setIsExplorerOpen(!isExplorerOpen)}
         isAiSidebarOpen={isAiSidebarOpen}
         onToggleAiSidebar={() => setIsAiSidebarOpen(!isAiSidebarOpen)}
         adminUser={adminUser}
@@ -1091,35 +1094,39 @@ export const App: React.FC = () => {
 
       {/* Main Workspace Area */}
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
-        {appViewMode === 'workspace' && (
-          <>
-            <FileExplorer
-              tree={fileTree}
-              activeFilePath={activeTab?.path}
-              workspaceSource={workspaceSource}
-              githubRepo={githubRepo}
-              githubToken={githubToken}
-              isLoadingTree={isLoadingTree}
-              treeError={treeError}
-              onSelectFile={handleOpenFile}
-              onOpenFolder={handleOpenFolder}
-              onOpenFolderPath={handleOpenFolderPath}
-              onSwitchWorkspaceSource={handleSwitchWorkspaceSource}
-              onLoadGitHubRepo={(repoInput, branch) => loadGitHubTreeInternal(repoInput, branch)}
-              onChangeGitHubBranch={(branch) => {
-                if (githubRepo) {
-                  loadGitHubTreeInternal(`${githubRepo.owner}/${githubRepo.repo}`, branch);
-                }
-              }}
-              onUpdateGitHubToken={handleUpdateGitHubToken}
-              onRefreshTree={handleRefreshTree}
-              onCreateNewFile={(name, parentDir) => handleCreateNewFile(name, undefined, parentDir)}
-              onCreateNewFolder={handleCreateNewFolder}
-              onRenameNode={handleRenameNode}
-              onDeleteNode={handleDeleteNode}
-            />
-
-            <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        {isExplorerOpen && (appViewMode === 'workspace' || appViewMode === 'browser') && (
+          <FileExplorer
+            tree={fileTree}
+            activeFilePath={activeTab?.path}
+            workspaceSource={workspaceSource}
+            githubRepo={githubRepo}
+            githubToken={githubToken}
+            isLoadingTree={isLoadingTree}
+            treeError={treeError}
+            onSelectFile={(node) => {
+              handleOpenFile(node);
+              if (appViewMode === 'browser') setAppViewMode('workspace');
+            }}
+            onOpenFolder={handleOpenFolder}
+            onOpenFolderPath={handleOpenFolderPath}
+            onSwitchWorkspaceSource={handleSwitchWorkspaceSource}
+            onLoadGitHubRepo={(repoInput, branch) => loadGitHubTreeInternal(repoInput, branch)}
+            onChangeGitHubBranch={(branch) => {
+              if (githubRepo) {
+                loadGitHubTreeInternal(`${githubRepo.owner}/${githubRepo.repo}`, branch);
+              }
+            }}
+            onUpdateGitHubToken={handleUpdateGitHubToken}
+            onRefreshTree={handleRefreshTree}
+            onCreateNewFile={(name, parentDir) => handleCreateNewFile(name, undefined, parentDir)}
+            onCreateNewFolder={handleCreateNewFolder}
+            onRenameNode={handleRenameNode}
+            onDeleteNode={handleDeleteNode}
+          />
+        )}
+        {isExplorerOpen && (appViewMode === 'workspace' || appViewMode === 'browser') && (
+          <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+            {appViewMode === 'workspace' ? (
               <CodeEditor
                 tabs={tabs}
                 activeTabId={activeTabId}
@@ -1131,29 +1138,27 @@ export const App: React.FC = () => {
                 onNewFile={() => handleCreateNewFile()}
                 onNewHtmlSkeleton={handleNewHtmlSkeleton}
               />
-
-              <TerminalPanel
-                workingDir={currentFolder}
-                isOpen={isTerminalOpen}
-                onToggle={() => setIsTerminalOpen(!isTerminalOpen)}
-                pendingCommand={pendingTerminalCommand}
-                onCommandConsumed={() => setPendingTerminalCommand(null)}
+            ) : (
+              <BeyondBrowserPanel
+                requestedUrl={browserRequestedUrl}
+                onRequestedUrlConsumed={() => setBrowserRequestedUrl(null)}
+                command={pendingBrowserCommand}
+                onCommandConsumed={() => setPendingBrowserCommand(null)}
+                onStateChange={setBrowserState}
+                testServerUrl={
+                  (testServerConfig.mode === 'external' ? testServerConfig.externalUrl : testServerRunningUrl) || undefined
+                }
               />
-            </div>
-          </>
-        )}
+            )}
 
-        {appViewMode === 'browser' && (
-          <BeyondBrowserPanel
-            requestedUrl={browserRequestedUrl}
-            onRequestedUrlConsumed={() => setBrowserRequestedUrl(null)}
-            command={pendingBrowserCommand}
-            onCommandConsumed={() => setPendingBrowserCommand(null)}
-            onStateChange={setBrowserState}
-            testServerUrl={
-              (testServerConfig.mode === 'external' ? testServerConfig.externalUrl : testServerRunningUrl) || undefined
-            }
-          />
+            <TerminalPanel
+              workingDir={currentFolder}
+              isOpen={isTerminalOpen}
+              onToggle={() => setIsTerminalOpen(!isTerminalOpen)}
+              pendingCommand={pendingTerminalCommand}
+              onCommandConsumed={() => setPendingTerminalCommand(null)}
+            />
+          </div>
         )}
 
         <AISidebar

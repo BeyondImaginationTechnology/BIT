@@ -1,12 +1,13 @@
 {
   "name": "beyond-browser-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Beyond Browser — Chromium-based desktop browser (Electron) with Beyond VPN integration.",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder",
-    "build:win": "electron-builder --win",
+    "build:win": "node scripts/build-win.cjs",
+    "build:win:portable": "electron-builder --win zip --config.electronDist=./node_modules/electron/dist --config.win.signAndEditExecutable=false",
     "build:mac": "electron-builder --mac",
     "build:linux": "electron-builder --linux"
   },
@@ -19,6 +20,10 @@
   "build": {
     "appId": "technology.co.beyondimagination.beyondbrowser",
     "productName": "Beyond Browser",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
     "directories": {
       "output": "dist"
     },

@@ -146,6 +146,25 @@ export async function deletePath(path: string): Promise<boolean> {
   return true;
 }
 
+export async function startBrowserProxy(): Promise<number | null> {
+  if (isTauriAvailable()) {
+    try {
+      return await invoke<number>('start_browser_proxy');
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+export async function openBeyondWebview(url: string): Promise<boolean> {
+  if (isTauriAvailable()) {
+    return await invoke<boolean>('open_beyond_webview', { url });
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+  return true;
+}
+
 export async function openInBrowser(path: string): Promise<boolean> {
   if (isTauriAvailable()) {
     try {

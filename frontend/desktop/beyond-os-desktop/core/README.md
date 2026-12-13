@@ -40,6 +40,10 @@ Use the [compressed ISO](https://os.beyondimagination.co.technology/releases/cor
 The installer offers a selected Linux partition alongside another operating
 system, or an explicitly confirmed whole non-USB disk. It does not select a
 disk automatically or replace another boot manager.
+Core and its Creator/Gaming profiles now install their EFI files in separate
+edition directories. Build each profile with a separate BEYOND_BUILD_DIR;
+the build script rejects a directory already configured for another profile.
+See ../INSTALLATION_AUDIT.md for the multi-edition validation matrix.
 
 ## Build on Linux
 

@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('beyondBrowser', {
+  platform: process.platform,
   versions: {
     electron: process.versions.electron,
     chrome: process.versions.chrome,
@@ -11,5 +12,10 @@ contextBridge.exposeInMainWorld('beyondBrowser', {
   syncChrome: () => ipcRenderer.invoke('beyond:sync-chrome'),
   setProxy: (partition, proxyRules) => ipcRenderer.invoke('beyond:set-proxy', { partition, proxyRules }),
   clearPrivateData: () => ipcRenderer.invoke('beyond:clear-private-data'),
-  openExternal: (url) => ipcRenderer.invoke('beyond:open-external', url)
+  openExternal: (url) => ipcRenderer.invoke('beyond:open-external', url),
+  onOpenTab: (callback) => ipcRenderer.on('beyond:open-tab', (_event, url) => callback(url)),
+  onShortcut: (callback) => ipcRenderer.on('beyond:shortcut', (_event, action) => callback(action)),
+  onFavoritePage: (callback) => ipcRenderer.on('beyond:favorite-page', (_event, url) => callback(url)),
+  showTabMenu: (id) => ipcRenderer.invoke('beyond:show-tab-menu', id),
+  onTabAction: (callback) => ipcRenderer.on('beyond:tab-action', (_event, action) => callback(action))
 });

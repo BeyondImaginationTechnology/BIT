@@ -8,25 +8,20 @@
 </head>
 <body>
   <div class="bb-shell">
-    <!-- Chromium Tab Strip -->
-    <header class="bb-tabstrip">
+    <!-- Beyond OS shell: browser controls and address search share one bar. -->
+    <header class="bb-osbar">
       <div class="bb-brand">
-        <span class="bb-logo">B</span>
-        <span class="bb-brand-name">Beyond Browser</span>
+        <span class="bb-logo">✧</span>
+        <span class="bb-brand-name">BEYOND IMAGINATION</span>
       </div>
-      <div class="bb-tabs" id="bbTabs" role="tablist"></div>
-      <button type="button" class="bb-icon-btn" id="bbNewTabBtn" title="New Tab (Ctrl+T)">+</button>
-      <button type="button" class="bb-icon-btn" id="bbNewIncognitoBtn" title="New Private Tab (Ctrl+Shift+N)">🕵️</button>
-    </header>
-
-    <!-- Navigation & Omnibox -->
-    <nav class="bb-toolbar">
-      <div class="bb-nav-btns">
-        <button type="button" class="bb-icon-btn" id="bbBackBtn" title="Back">←</button>
-        <button type="button" class="bb-icon-btn" id="bbForwardBtn" title="Forward">→</button>
-        <button type="button" class="bb-icon-btn" id="bbReloadBtn" title="Reload (Ctrl+R)">↻</button>
-        <button type="button" class="bb-icon-btn" id="bbHomeBtn" title="Home">⌂</button>
-      </div>
+      <nav class="bb-sections" aria-label="Beyond sections">
+        <a href="https://beyondimagination.co.technology/">Web</a>
+        <a href="https://beyondimagination.co.technology/beyond-games/">Play</a>
+        <a href="https://beyondimagination.co.technology/academy/">Learn</a>
+        <a href="https://beyondimagination.co.technology/beyond-market/">Earn</a>
+        <a href="https://beyondimagination.co.technology/beyond-tv/">Live</a>
+        <a href="https://host.beyondimagination.co.technology/vpn.php">Protect</a>
+      </nav>
 
       <form class="bb-omnibox" id="bbOmniboxForm">
         <span class="bb-security-badge" id="bbSecurityBadge">🔒</span>
@@ -34,14 +29,22 @@
           type="text"
           id="bbAddressInput"
           class="bb-address-input"
-          placeholder="Search Google or enter URL (Ctrl+L)"
+          placeholder="Ask Jaguar, search the web, or enter a URL"
           autocomplete="off"
           spellcheck="false"
         >
         <button type="button" class="bb-icon-btn" id="bbBookmarkBtn" title="Bookmark this page">☆</button>
       </form>
 
+      <button type="button" class="bb-shell-control" id="bbShellReloadBtn" title="Refresh (Ctrl+R or F5)" aria-label="Refresh page">↻</button>
+      <button type="button" class="bb-shell-control bb-tabs-toggle" id="bbTabsToggle" aria-expanded="false" aria-controls="bbTabstrip" title="Tabs">▣ <span id="bbTabCount">1</span></button>
+
+      <button type="button" class="bb-favorites-toggle" id="bbFavoritesBtn" aria-expanded="false" aria-controls="bbFavoritesMenu" title="Favorites">★ <span>Favorites</span></button>
+      <div class="bb-favorites-menu" id="bbFavoritesMenu" hidden></div>
+
       <div class="bb-right-controls">
+        <a class="bb-shell-link" href="https://beyondimagination.co.technology/beyond-apps/">Beyond Apps →</a>
+        <a class="bb-shell-link bb-id-link" href="https://beyondimagination.co.technology/beyond-id/">Beyond ID</a>
         <button type="button" class="bb-vpn-toggle" id="bbVpnToggle" aria-pressed="false" title="Toggle Beyond VPN Proxy Routing">
           <span class="bb-vpn-dot"></span>
           <span class="bb-vpn-label">Beyond VPN: OFF</span>
@@ -49,7 +52,19 @@
         <button type="button" class="bb-icon-btn" id="bbDevToolsBtn" title="Toggle DevTools">🛠️</button>
         <button type="button" class="bb-icon-btn" id="bbDrawerToggle" title="Bookmarks, History &amp; VPN">☰</button>
       </div>
-    </nav>
+    </header>
+
+    <div class="bb-tabstrip" id="bbTabstrip" hidden>
+      <div class="bb-nav-btns">
+        <button type="button" class="bb-icon-btn" id="bbBackBtn" title="Back">←</button>
+        <button type="button" class="bb-icon-btn" id="bbForwardBtn" title="Forward">→</button>
+        <button type="button" class="bb-icon-btn" id="bbReloadBtn" title="Reload (Ctrl+R)">↻</button>
+        <button type="button" class="bb-icon-btn" id="bbHomeBtn" title="Home">⌂</button>
+      </div>
+      <div class="bb-tabs" id="bbTabs" role="tablist"></div>
+      <button type="button" class="bb-icon-btn" id="bbNewTabBtn" title="New Tab (Ctrl+T)">+</button>
+      <button type="button" class="bb-icon-btn" id="bbNewIncognitoBtn" title="New Private Tab (Ctrl+Shift+N)">🕵️</button>
+    </div>
 
     <div class="bb-bookmarks-bar" id="bbBookmarksBar"></div>
 

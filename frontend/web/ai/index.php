@@ -121,7 +121,7 @@ a{color:inherit}
   <nav class="nav" aria-label="Primary navigation">
     <a class="active" href="<?=e(beyond_url('ai/'))?>">Beyond-1 AI</a>
     <a href="chat.php">Jaguar Chat</a>
-    <a href="/releases/jaguar-workspace/Beyond-1_Workspace_1.0.3_x64-setup.exe" download>Workspace v1.0.3 (.exe)</a>
+    <a href="/releases/jaguar-workspace/Beyond-1_Workspace_1.0.4_x64-setup.exe" download>Workspace v1.0.4 (.exe)</a>
     <a href="https://www.instagram.com/beyond1drops/" target="_blank" rel="noopener noreferrer">@beyond1drops</a>
     <a href="https://os.beyondimagination.co.technology/">OS</a>
   </nav>
@@ -135,7 +135,7 @@ a{color:inherit}
       <p class="lead">One unified AI runtime powering <strong>Jaguar Web Chat</strong>, <strong>Beyond-1 Workspace IDE</strong>, local offline models, and daily 60-second AI drops on <strong>@beyond1drops</strong>.</p>
       <div class="actions">
         <a class="button primary" href="chat.php">Open Jaguar Web Chat →</a>
-        <a class="button" href="/releases/jaguar-workspace/Beyond-1_Workspace_1.0.3_x64-setup.exe" download>Download Workspace v1.0.3 (.exe)</a>
+        <a class="button" href="/releases/jaguar-workspace/Beyond-1_Workspace_1.0.4_x64-setup.exe" download>Download Workspace v1.0.4 (.exe)</a>
         <a class="button" href="<?=e(beyond_url('academy/'))?>">Explore Academy</a>
       </div>
       <div class="pill-row" aria-label="Supported models">
@@ -159,11 +159,11 @@ a{color:inherit}
     <div class="panel-grid">
       <article class="feature-box">
         <div>
-          <span class="kicker">⚡ Beyond-1 Workspace v1.0.3</span>
+          <span class="kicker">⚡ Beyond-1 Workspace v1.0.4</span>
           <h2>Desktop IDE + Jaguar AI + Beyond Browser</h2>
           <p>Switch between a full Monaco code editor, distraction-free Jaguar AI chat with screenshot vision, and an embedded Beyond Browser with Beyond VPN.</p>
           <div class="actions" style="margin-top:20px;">
-            <a class="button primary" href="/releases/jaguar-workspace/Beyond-1_Workspace_1.0.3_x64-setup.exe" download>⬇ Download Windows Setup (.exe)</a>
+            <a class="button primary" href="/releases/jaguar-workspace/Beyond-1_Workspace_1.0.4_x64-setup.exe" download>⬇ Download Windows Setup (.exe)</a>
             <a class="button" href="chat.php">Try Web Chat →</a>
           </div>
         </div>

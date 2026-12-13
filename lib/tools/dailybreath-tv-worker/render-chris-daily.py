@@ -6,6 +6,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import textwrap
 import bpy
 from mathutils import Vector
 
@@ -217,7 +218,13 @@ def main():
     set_text("DB_Study_Verse_Title", "TODAY’S VERSE")
     set_text("DB_Study_Verse_Reference", args.reference.upper())
     if args.passage:
-        set_text("DB_Study_Verse_Passage", args.passage)
+        wrapped = textwrap.fill(args.passage.strip(), width=38)
+        set_text("DB_Study_Verse_Passage", wrapped)
+        passage_obj = bpy.data.objects.get("DB_Study_Verse_Passage")
+        if passage_obj and passage_obj.type == "FONT":
+            lines = wrapped.count("\n") + 1
+            if lines > 4:
+                passage_obj.data.size = max(0.055, 0.075 * (4.0 / lines))
 
     for action in bpy.data.actions:
         if action.name == "Chris_Seated_Talking_6s":

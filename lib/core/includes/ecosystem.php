@@ -534,6 +534,14 @@ html[data-theme="light"] .bos-beta-countdown{border-color:rgba(180,83,9,.28);bac
 #beyond-os-shell .bos-site-nav-earn{--bos-site-nav-underline:#448cff}
 #beyond-os-shell .bos-site-nav-live{--bos-site-nav-underline:#51db78}
 #beyond-os-shell .bos-site-nav-protect{--bos-site-nav-underline:#a78bfa}
+html[data-theme="light"] #beyond-os-shell .bos-site-nav-link{color:#172554!important}
+html[data-theme="light"] #beyond-os-shell .bos-site-nav-link:hover,html[data-theme="light"] #beyond-os-shell .bos-site-nav-link:focus-visible{color:#1d4ed8!important}
+html[data-theme="light"] #beyond-os-shell .bos-site-nav-web{--bos-site-nav-underline:#1d4ed8}
+html[data-theme="light"] #beyond-os-shell .bos-site-nav-play{--bos-site-nav-underline:#be185d}
+html[data-theme="light"] #beyond-os-shell .bos-site-nav-learn{--bos-site-nav-underline:#92400e}
+html[data-theme="light"] #beyond-os-shell .bos-site-nav-earn{--bos-site-nav-underline:#1e40af}
+html[data-theme="light"] #beyond-os-shell .bos-site-nav-live{--bos-site-nav-underline:#166534}
+html[data-theme="light"] #beyond-os-shell .bos-site-nav-protect{--bos-site-nav-underline:#6d28d9}
 #beyond-os-shell .bos-home img,#beyond-os-shell .bos-current-icon{width:30px;height:30px;border-radius:99px;object-fit:cover;border:1px solid rgba(255,255,255,.18)}
 #beyond-os-shell .bos-logo-mark{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;min-width:38px;overflow:visible;background:transparent!important;border:none!important;box-shadow:none!important}
 #beyond-os-shell .bos-logo-mark img{display:block;width:36px;height:36px;border:0;border-radius:0;object-fit:contain;filter:drop-shadow(0 0 10px rgba(154,109,255,.45))}

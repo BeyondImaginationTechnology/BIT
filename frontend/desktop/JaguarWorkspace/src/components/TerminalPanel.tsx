@@ -185,6 +185,21 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
                 {preset}
               </button>
             ))}
+            <span className="text-slate-600 mx-1">|</span>
+            {[
+              { label: 'Codex CLI', bin: 'codex' },
+              { label: 'Antigravity', bin: 'agy' },
+              { label: 'Gemini CLI', bin: 'gemini' },
+            ].map((agent) => (
+              <button
+                key={agent.bin}
+                onClick={() => handleRunCommand(agent.bin)}
+                className="px-2 py-0.5 bg-purple-500/15 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 rounded text-[10px] font-medium transition-colors"
+                title={`cd into project and launch ${agent.label} (${agent.bin})`}
+              >
+                ⚡ {agent.label}
+              </button>
+            ))}
           </div>
         </div>
 

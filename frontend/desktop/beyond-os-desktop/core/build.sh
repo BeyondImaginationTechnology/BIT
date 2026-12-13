@@ -33,6 +33,14 @@ else
     output="$build_area/output"
     defconfig=beyond_core_x86_64_defconfig
 fi
+if [[ -f "$output/.config" ]]; then
+    configured_profile=$(sed -n 's/^BR2_BEYOND_PROFILE_ID="\([^"]*\)"/\1/p' "$output/.config" | head -n 1)
+    if [[ -z "$configured_profile" ]]; then configured_profile=core; fi
+    [[ "$configured_profile" == "$profile" ]] || {
+        echo "Build directory $output belongs to $configured_profile; use a separate BEYOND_BUILD_DIR for $profile." >&2
+        exit 1
+    }
+fi
 chmod +x "$core_source/board/x86_64/post-build.sh"
 chmod +x "$core_source/board/x86_64/post-image-uefi.sh"
 make -C "$source_dir" O="$output" BR2_EXTERNAL="$core_source" "$defconfig" BR2_BEYOND_PROFILE_ID="$profile"

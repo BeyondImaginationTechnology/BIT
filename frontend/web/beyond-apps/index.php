@@ -18,7 +18,7 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
   <link rel="manifest" href="<?=e(beyond_url('manifest.webmanifest'))?>">
   <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
 </head>
-<body class="bos-page">
+<body class="bos-page beyond-apps-page">
 <main class="bos-main app-store-main beyond-apps-main">
 
   <!-- Hero Header -->
@@ -276,6 +276,25 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
 
 <style>
 /* Beyond Apps Premium Polish Styles */
+/* The directory uses light cards in every OS edition. Keep their text and page
+   surface on the same light palette while the shared shell follows the edition. */
+body.bos-page.beyond-apps-page{
+  --bg:#f4f6fc;
+  --panel:#ffffff;
+  --text:#171a26;
+  --muted:#475569;
+  --line:#d8dce7;
+  --primary:#5968db;
+  --accent:#d13a87;
+  --pink:#d13a87;
+  --surface-strong:#ffffff;
+  --surface-deep:#eef1f7;
+  --theme-glow:rgba(89,104,219,.13);
+  --accent-soft:#5b50a7;
+  --on-primary:#ffffff;
+  background:radial-gradient(circle at 82% 0,var(--theme-glow),transparent 32rem),var(--bg);
+  color:var(--text);
+}
 .beyond-apps-main{width:min(1360px,calc(100% - 28px));margin:auto;padding-bottom:80px}
 .beyond-apps-hero{
   position:relative;
