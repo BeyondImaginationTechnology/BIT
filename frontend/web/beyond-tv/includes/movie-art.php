@@ -216,6 +216,25 @@ function beyond_tv_omdb_poster(array $item, array $config): ?string
     return $poster !== '' && strcasecmp($poster, 'N/A') !== 0 ? $poster : null;
 }
 
+function beyond_tv_tvmaze_poster(array $item): ?string
+{
+    if (($item['type'] ?? '') === 'movie') {
+        return null;
+    }
+    $title = trim((string)($item['title'] ?? ''));
+    $title = preg_replace('/\s*[·:]\s*Season\s+\d+.*$/iu', '', $title) ?: $title;
+    $title = preg_replace('/\s*\((?:19|20)\d{2}\)\s*$/u', '', $title) ?: $title;
+    if ($title === '') {
+        return null;
+    }
+    $response = beyond_tv_poster_json('https://api.tvmaze.com/singlesearch/shows?' . http_build_query(['q' => $title]));
+    $image = trim((string)($response['image']['medium'] ?? $response['image']['original'] ?? ''));
+    if ($image !== '' && str_starts_with($image, 'http://')) {
+        $image = 'https://' . substr($image, 7);
+    }
+    return $image !== '' ? $image : null;
+}
+
 function beyond_tv_poster_url(array $item): ?string
 {
     $slug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($item['slug'] ?? '')));
@@ -244,7 +263,8 @@ function beyond_tv_poster_url(array $item): ?string
         return !empty($cached['url']) ? (string)$cached['url'] : null;
     }
 
-    $poster = beyond_tv_tmdb_poster($item, $config)
+    $poster = beyond_tv_tvmaze_poster($item)
+        ?? beyond_tv_tmdb_poster($item, $config)
         ?? beyond_tv_omdb_poster($item, $config);
     $cache[$slug] = [
         'url' => $poster,

@@ -151,6 +151,27 @@ function beyond_tv_episode_code(array $episode): string
 <?php if (!empty($title['source_label'])): ?><p class="source-note"><span class="source-pill"><?= htmlspecialchars(strtoupper((string) $title['source_label'])) ?></span></p><?php endif; ?>
 <p class="rights-note"><a href="/beyond-tv/source-safety.php?<?=htmlspecialchars(http_build_query(['page'=>'https://beyondimagination.co.technology'.($_SERVER['REQUEST_URI']??'/beyond-tv/browse.php'),'title'=>(string)$title['title'],'source'=>(string)($currentVideoUrl?:($title['candidate_url']??''))]))?>">Source details & report</a> · Testing · Rights unverified</p>
 <?php if ($youtubePlaylistId !== ''): ?><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=<?= htmlspecialchars($youtubePlaylistId) ?>">Open official collection ↗</a><?php endif; ?>
+<?php
+$cleanSearchTitle = trim((string)preg_replace('/\s*[·:]\s*Season\s+\d+.*$/iu', '', (string)($title['title'] ?? '')));
+$searchYear = trim((string)($title['year'] ?? ''));
+$trailerQuery = trim($cleanSearchTitle . ' ' . $searchYear . ' official trailer');
+$showtimeQuery = trim($cleanSearchTitle . ' ' . $searchYear . ' cinema showtimes near me');
+$libraryQuery = trim($cleanSearchTitle);
+?>
+<div class="availability-links" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:8px;">
+  <span class="kicker" style="font-size:.72rem;letter-spacing:.08em;opacity:.8;">TRAILERS, CINEMA &amp; LIBRARY AVAILABILITY</span>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=<?= urlencode($trailerQuery) ?>">🎬 Watch Trailer ↗</a>
+    <?php if (($title['type'] ?? '') === 'movie'): ?>
+      <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/search?q=<?= urlencode($showtimeQuery) ?>">🎟️ Local Cinema Showtimes ↗</a>
+    <?php endif; ?>
+    <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://vpl.bibliocommons.com/v2/search?query=<?= urlencode($libraryQuery) ?>&amp;searchType=smart">📚 Local Library (DVD/Blu-ray/Book) ↗</a>
+    <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.worldcat.org/search?q=<?= urlencode($libraryQuery) ?>">🌐 WorldCat Branch Availability ↗</a>
+  </div>
+  <?php if (!empty($title['studio'])): ?>
+    <p style="margin:4px 0 0;font-size:.82rem;opacity:.85;">Source Studio: <?php if (!empty($title['studio_url'])): ?><a href="<?= htmlspecialchars((string)$title['studio_url']) ?>" target="_blank" rel="noopener"><?= htmlspecialchars((string)$title['studio']) ?> ↗</a><?php else: ?><strong><?= htmlspecialchars((string)$title['studio']) ?></strong><?php endif; ?></p>
+  <?php endif; ?>
+</div>
 </aside>
 </section>
 

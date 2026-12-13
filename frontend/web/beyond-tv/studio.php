@@ -46,7 +46,9 @@ if (!in_array($initialSet, ['theater', 'newsroom', 'retro', 'orbital'], true)) {
 // Resolve proper live API endpoint for this channel
 $apiEndpoint = (string)($activeChannel['sync_endpoint'] ?? $activeChannel['schedule_endpoint'] ?? $activeChannel['stream_endpoint'] ?? '');
 if (!$apiEndpoint) {
-    if ($slug === 'yugioh-tv') {
+    if ($slug === 'beyond-tv-live') {
+        $apiEndpoint = '/beyond-tv/api/main-live.php';
+    } elseif ($slug === 'yugioh-tv') {
         $apiEndpoint = '/beyond-tv/api/anime-live.php';
     } elseif ($slug === 'beyond-cartoons') {
         $apiEndpoint = '/beyond-tv/api/beyond-cartoons-live.php';

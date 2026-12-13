@@ -535,7 +535,7 @@ $homeChannelIcons = [
     </header>
 
     <div class="home-live-player">
-      <iframe id="homeBeyondTvPlayer" src="<?=htmlspecialchars($tvBase)?>embed-player.php?slug=beyond-after-dark" title="Beyond After Dark live on Beyond TV" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+      <iframe id="homeBeyondTvPlayer" src="<?=htmlspecialchars($tvBase)?>embed-player.php?slug=beyond-tv-live" title="Beyond TV Live 24-Hour Broadcast" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
       <img id="homeBeyondTvImage" style="display:none;width:100%;height:100%;object-fit:cover;" alt="Daily Breath TV artwork">
       <div id="homeBeyondTvFallbackSlate" class="home-fallback-slate" hidden aria-live="polite">
         <div class="fallback-slate-card">

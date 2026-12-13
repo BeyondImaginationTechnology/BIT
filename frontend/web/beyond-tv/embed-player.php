@@ -235,6 +235,28 @@ function playCurrent(){
       if (player) player.dataset.tradition = item.tradition || 'bible';
       fallbackSlate.hidden = false;
     }
+  } else if (/archive\.org/i.test(item.url || '')) {
+    if (image) image.style.display = 'none';
+    video.pause();
+    video.removeAttribute('src');
+    video.style.display = 'none';
+    if (fallbackSlate) {
+      const badgeEl = document.getElementById('fallbackBadge');
+      const refEl = document.getElementById('fallbackReference');
+      const verseEl = document.getElementById('fallbackVerse');
+      const devTitleEl = document.getElementById('fallbackDevotionalTitle');
+      const devTextEl = document.getElementById('fallbackDevotionalText');
+      const sourceEl = document.getElementById('fallbackSource');
+      if (badgeEl) badgeEl.textContent = 'COMING SOON · ORIGINAL PROGRAMMING';
+      if (refEl) refEl.textContent = item.title || 'Scheduled Broadcast';
+      if (verseEl) verseEl.textContent = 'Original Beyond TV programming is in production for this slot.';
+      if (devTitleEl) devTitleEl.textContent = 'Browse Source Library';
+      if (devTextEl) devTextEl.textContent = 'Unverified Internet Archive streams have been moved out of the frontline live player. YouTube-linked official channels remain live.';
+      if (sourceEl) sourceEl.textContent = 'Beyond TV · Original Broadcast Slate';
+      fallbackSlate.hidden = false;
+    }
+    showStatus((item.title || 'Program') + ' · Coming Soon');
+    return;
   } else {
     if (fallbackSlate) fallbackSlate.hidden = true;
     if (image) image.style.display = 'none';
