@@ -34,10 +34,10 @@ function bos_app_platforms(string $title, string $copy=''): array {
     if (str_contains($haystack, 'beyond kitchen') || str_contains($haystack, 'kitchen rush')) return ['Web','Apple','Google'];
     if (str_contains($haystack, 'beyond health')) return ['Web','Apple'];
     if (str_contains($haystack, 'beyond tattoo') || str_contains($haystack, 'tattoo master')) return ['Web','Apple'];
-    if (str_contains($haystack, 'beyond french') || str_contains($haystack, 'french quest')) return ['Web','Apple'];
-    if (str_contains($haystack, 'beyond math')) return ['Web','Apple'];
+    if (str_contains($haystack, 'beyond french') || str_contains($haystack, 'french academy') || str_contains($haystack, 'french quest')) return ['Web','Apple'];
+    if (str_contains($haystack, 'beyond math') || str_contains($haystack, 'math academy')) return ['Web','Apple'];
     if (str_contains($haystack, 'beyond tv')) return ['Web','Apple','Google'];
-    if (str_contains($haystack, 'coding school')) return ['Web','Apple','Google'];
+    if (str_contains($haystack, 'coding school') || str_contains($haystack, 'coding academy')) return ['Web','Apple','Google'];
     if (str_contains($haystack, 'beyond skate')) return ['Desktop','Apple','Google'];
     if (str_contains($haystack, 'chromium') || str_contains($haystack, 'beyond ai') || str_contains($haystack, 'jaguar') || str_contains($haystack, 'bit os')) return ['Desktop','Web'];
     if (str_contains($haystack, 'beyond webs')) return ['Web','Desktop'];

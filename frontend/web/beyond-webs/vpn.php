@@ -6,8 +6,8 @@ header('Cache-Control: no-store');
 
 $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
 $configuredOrigin = rtrim((string)getenv('BEYOND_WEBS_ORIGIN'), '/');
-$isDedicatedHost = in_array($host, ['host.beyondimagination.co.technology', 'hosting.beyondimagination.co.technology'], true);
-$websOrigin = $configuredOrigin !== '' ? $configuredOrigin : ($isDedicatedHost ? 'https://host.beyondimagination.co.technology' : '');
+$isDedicatedHost = in_array($host, ['web.beyondimagination.co.technology', 'hosting.beyondimagination.co.technology'], true);
+$websOrigin = $configuredOrigin !== '' ? $configuredOrigin : ($isDedicatedHost ? 'https://web.beyondimagination.co.technology' : '');
 $returnTo = $websOrigin !== '' ? $websOrigin . '/vpn.php' : '/beyond-webs/vpn.php';
 $identityOrigin = 'https://beyondimagination.co.technology';
 
@@ -139,9 +139,9 @@ $csrf = (string)$_SESSION['beyond_webs_csrf'];
       <button type="button" class="vpn-power-btn" id="appPowerBtn" title="Click to Connect/Disconnect">
         ⌁
       </button>
-      <h1 style="font-size:32px;margin-bottom:8px;color:#fff;">Beyond Webs VPN</h1>
+      <h1 style="font-size:32px;margin-bottom:8px;color:#fff;">Beyond Web VPN</h1>
       <p style="color:#a89f91;font-size:15px;max-width:560px;margin:0 auto 24px;">
-        1-Click zero-configuration mesh routing through Beyond Webs Toronto datacenter (<code>northamerica-northeast2</code> · <code>10.188.0.0/20</code>). Bypasses local firewall filters and SSL inspection.
+        1-Click zero-configuration mesh routing through Beyond Web Toronto datacenter (<code>northamerica-northeast2</code> · <code>10.188.0.0/20</code>). Bypasses local firewall filters and SSL inspection.
       </p>
 
       <div style="display:inline-flex;gap:20px;flex-wrap:wrap;justify-content:center;background:rgba(0,0,0,0.3);padding:14px 28px;border-radius:14px;border:1px solid rgba(255,255,255,0.06);font-size:13px;">
@@ -259,7 +259,7 @@ $csrf = (string)$_SESSION['beyond_webs_csrf'];
         const data = await res.json();
         qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(data.config || '')}`;
       } catch (_) {
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent('https://host.beyondimagination.co.technology/api/session.php?action=vpn-config')}`;
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent('https://web.beyondimagination.co.technology/api/session.php?action=vpn-config')}`;
       }
     });
     document.getElementById('appCloseQrBtn').addEventListener('click', () => qrModal.classList.remove('active'));

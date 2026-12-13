@@ -196,7 +196,7 @@ public final class MainActivity extends Activity {
                 body.put("code", code);
                 body.put("code_verifier", verifier);
                 body.put("device_id", getDeviceId());
-                body.put("device_name", "Beyond Webs on " + Build.MODEL);
+                body.put("device_name", "Beyond Web on " + Build.MODEL);
                 body.put("token_version", "0.4");
 
                 JSONObject resp = httpJson("POST", BASE_URL + "/beyond-id/api/mobile-token.php", null, body, 20000);
@@ -360,7 +360,7 @@ public final class MainActivity extends Activity {
                 + "<form id='f' method='post' action='" + gatewayOrigin + "/auth/exchange'>"
                 + "<input type='hidden' name='ticket' value='" + ticket + "'></form>"
                 + "<script>document.getElementById('f').submit();</script></body></html>";
-        desktopWebView.loadDataWithBaseURL("https://host.beyondimagination.co.technology", html, "text/html", "UTF-8", null);
+        desktopWebView.loadDataWithBaseURL("https://web.beyondimagination.co.technology", html, "text/html", "UTF-8", null);
     }
 
     private void closeRemoteDesktop() {

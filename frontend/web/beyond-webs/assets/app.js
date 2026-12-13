@@ -358,7 +358,7 @@
       const data = await res.json();
       qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(data.config || '')}`;
     } catch (_) {
-      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent('https://host.beyondimagination.co.technology/api/session.php?action=vpn-config')}`;
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent('https://web.beyondimagination.co.technology/api/session.php?action=vpn-config')}`;
     }
   });
   $('#closeQrBtn')?.addEventListener('click', () => qrModal?.classList.remove('active'));

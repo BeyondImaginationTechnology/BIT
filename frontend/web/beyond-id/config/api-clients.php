@@ -67,13 +67,13 @@ return [
         'scopes' => ['profile:read', 'email:read', 'wallet:read', 'wallet:write', 'account:delete'],
     ],
     'beyond-webs-ios' => [
-        'name' => 'Beyond Webs VPS for Apple',
+        'name' => 'Beyond Web VPS for Apple',
         'app_slug' => 'beyond-webs',
         'scheme' => 'beyondwebs',
         'scopes' => ['profile:read', 'email:read', 'vps:manage', 'account:delete'],
     ],
     'beyond-webs-android' => [
-        'name' => 'Beyond Webs VPS for Android',
+        'name' => 'Beyond Web VPS for Android',
         'app_slug' => 'beyond-webs',
         'scheme' => 'beyondwebsandroid',
         'scopes' => ['profile:read', 'email:read', 'vps:manage', 'account:delete'],

@@ -11,7 +11,7 @@ struct BrowserTab: Identifiable {
 @MainActor
 final class BrowserStore: ObservableObject {
     static let homeURL = "https://www.google.com"
-    static let vpnProxyBase = "https://host.beyondimagination.co.technology/api/vpn-proxy.php?url="
+    static let vpnProxyBase = "https://web.beyondimagination.co.technology/api/vpn-proxy.php?url="
 
     @Published var tabs: [BrowserTab] = [
         BrowserTab(title: "Beyond Browser", urlString: homeURL, isPrivate: false)

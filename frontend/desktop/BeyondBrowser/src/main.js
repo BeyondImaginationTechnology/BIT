@@ -35,7 +35,7 @@ function isWebUrl(value) {
 function visiblePageUrl(value) {
   if (!isWebUrl(value)) return '';
   const url = new URL(value);
-  if (url.hostname === 'host.beyondimagination.co.technology' && url.pathname === '/api/vpn-proxy.php') {
+  if (url.hostname === 'web.beyondimagination.co.technology' && url.pathname === '/api/vpn-proxy.php') {
     const target = url.searchParams.get('url');
     if (isWebUrl(target)) return target;
   }

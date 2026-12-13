@@ -318,7 +318,7 @@ function buildSystemInstruction(mode: JaguarRuntimeMode = 'code'): string {
     '6) Beyond Tattoo: Stencil vectorizer & Needle Bot companion. ' +
     '7) DailyBreath & Beyond TV: Mindfulness, vagus nerve audio & ambient TV. ' +
     '8) Beyond Phone & Beyond Messages: Unified telecom & messaging. ' +
-    '9) Beyond Webs / Beyond OS: KVM cloud micro-VM runner & OS editions. ' +
+    '9) Beyond Web / Beyond OS: KVM cloud micro-VM runner & OS editions. ' +
     'IMPORTANT CONTEXT RULE: If a file snippet contains a `[...truncated...]` marker, ONLY the prompt preview was shortened to fit context limits—the actual file on disk is COMPLETE and NOT truncated. Never claim the file on disk is cut off or output a truncated replacement file. ' +
     PATCH_INSTRUCTION + ' ';
 
@@ -399,7 +399,7 @@ export function resolveBeyondEcosystemResponse(
       `4. **Beyond Tattoo & Needle Bot**: Vector tattoo stencil studio, thermal printer pipeline, iPad Apple Pencil tools, and studio companion AI.\n` +
       `5. **DailyBreath & Beyond TV**: Breathwork cadences, vagus nerve audio, Chris/Dovi/Moe study guides, and 24/7 ambient channels.\n` +
       `6. **Beyond Phone & Beyond Messages**: Integrated voice calling and encrypted messaging across Web & iOS.\n` +
-      `7. **Beyond Webs & Beyond OS**: Unified KVM cloud micro-VM runner and signature OS editions.\n` +
+      `7. **Beyond Web & Beyond OS**: Unified KVM cloud micro-VM runner and signature OS editions.\n` +
       `8. **Beyond Market, Beyond Games, Beyond Health, Beyond Kitchen & Beyond Baby Names**: Full suite of consumer & creator web/mobile apps.`
     );
   }
@@ -463,11 +463,11 @@ export function resolveBeyondEcosystemResponse(
     );
   }
 
-  // 9. Beyond Webs & Beyond OS
+  // 9. Beyond Web & Beyond OS
   if (/\b(beyond\s+webs|beyond\s+os|micro[- ]?vms?|kvm\s+runner)\b/i.test(lower)) {
     return (
-      `### Beyond Webs & Beyond OS — Cloud Infrastructure\n\n` +
-      `**Beyond Webs** provides containerized and KVM virtualization infrastructure for BIT:\n\n` +
+      `### Beyond Web & Beyond OS — Cloud Infrastructure\n\n` +
+      `**Beyond Web** provides containerized and KVM virtualization infrastructure for BIT:\n\n` +
       `- **Unified KVM Runner**: Executes isolated micro-VMs and OS images safely.\n` +
       `- **Beyond OS Signature Editions**: Specialized builds across Core, Creator, Cyber, Gaming, Academy, Home, Sentinel, and Touché.\n` +
       `- **Zero-Trust Isolation**: Process namespaces and hardware virtualization boundaries.`
@@ -593,7 +593,7 @@ function resolveConversationalOrIdentityReply(options: JaguarAiQueryOptions): st
       `${statusLead} I'm **Jaguar Adapter (Offline Ecosystem Engine)** inside Beyond-1 Workspace.${contextLine}\n\n` +
       `**What I can do right here offline:**\n` +
       `- Inspect or review your active file (try **"explain this file"** or **"review this"**)\n` +
-      `- Answer questions on BIT apps (**Beyond Academy**, **Beyond Tattoo**, **DailyBreath**, **Beyond ID**, **BIT$**, **Beyond Webs/OS**)\n` +
+      `- Answer questions on BIT apps (**Beyond Academy**, **Beyond Tattoo**, **DailyBreath**, **Beyond ID**, **BIT$**, **Beyond Web/OS**)\n` +
       `- Generate starter templates, code snippets, math, and CLI commands\n\n` +
       `⚡ *Want live neural AI chat? Pick **Beyond-1 Cloud Runtime (8B)**, **Gemma 3 12B (Beyond-1 Cloud)**, or **Google Gemini 3.8 Flash** in the Model Selector above.*`
     );

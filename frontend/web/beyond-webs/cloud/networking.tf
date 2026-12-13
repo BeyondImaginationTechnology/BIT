@@ -8,7 +8,7 @@ terraform {
 }
 
 variable "network_self_link" {
-  description = "VPC network used by the Beyond Webs seat VMs and the Cloud Run gateway."
+  description = "VPC network used by the Beyond Web seat VMs and the Cloud Run gateway."
   type        = string
 }
 

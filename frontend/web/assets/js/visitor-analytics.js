@@ -13,7 +13,7 @@
     'beyond-market': 'Beyond Marketplace', 'beyond-sell': 'Beyond Sell',
     'beyond-jobs': 'Beyond Jobs', 'beyond-games': 'Beyond Games',
     'beyond-tv': 'Beyond TV', 'beyond-media': 'Beyond Media',
-    'beyond-casino': 'Beyond Casino', 'beyond-webs': 'Beyond Webs',
+    'beyond-casino': 'Beyond Casino', 'beyond-webs': 'Beyond Web',
     'ai': 'Jaguar AI', 'beyond': 'BIT OS'
   };
   const segment = (window.location.pathname || '/').split('/').filter(Boolean)[0] || '';

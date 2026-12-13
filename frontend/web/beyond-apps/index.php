@@ -29,7 +29,7 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
       <p class="beyond-hero-sub">Explore the unified catalog of Beyond products. Daily wellness, multilingual education, digital commerce, original games, and desktop computing—seamlessly connected with your Beyond ID.</p>
       
       <div class="beyond-hero-highlights" aria-label="Ecosystem highlights">
-        <span class="beyond-highlight-pill"><strong>30+</strong> Apps & Experiences</span>
+        <span class="beyond-highlight-pill"><strong>30</strong> Apps &amp; Experiences</span>
         <span class="beyond-highlight-pill"><strong>4</strong> Platforms</span>
         <span class="beyond-highlight-pill"><strong>100%</strong> Free or Demo Ready</span>
         <span class="beyond-highlight-pill"><strong>bit$</strong> Ecosystem Rewards</span>
@@ -53,7 +53,7 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
       </div>
       <strong>Web Apps</strong>
       <span>Open instantly in any browser</span>
-      <small class="platform-tile-count">24 apps</small>
+      <small class="platform-tile-count">— apps</small>
     </a>
     <a href="#catalog-tools" data-platform-choice="Desktop" class="platform-tile" aria-label="Desktop applications">
       <div class="platform-tile-head">
@@ -62,7 +62,7 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
       </div>
       <strong>Desktop</strong>
       <span>Windows · macOS · Linux</span>
-      <small class="platform-tile-count">9 apps</small>
+      <small class="platform-tile-count">— apps</small>
     </a>
     <a href="#catalog-tools" data-platform-choice="Apple" class="platform-tile" aria-label="Apple iOS applications">
       <div class="platform-tile-head">
@@ -71,7 +71,7 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
       </div>
       <strong>Apple</strong>
       <span>iPhone · iPad · App Store</span>
-      <small class="platform-tile-count">10 apps</small>
+      <small class="platform-tile-count">— apps</small>
     </a>
     <a href="#catalog-tools" data-platform-choice="Google" class="platform-tile" aria-label="Android applications">
       <div class="platform-tile-head">
@@ -80,7 +80,7 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
       </div>
       <strong>Google</strong>
       <span>Android · Play Store · APK</span>
-      <small class="platform-tile-count">8 apps</small>
+      <small class="platform-tile-count">— apps</small>
     </a>
   </section>
 
@@ -91,6 +91,21 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
       <h2>Featured Spotlight</h2>
     </div>
     <div class="beyond-spotlight-grid">
+      <article class="spotlight-card spotlight-browser">
+        <div class="spotlight-visual">
+          <img src="<?=e(beyond_url('assets/icons/app-store/beyond-browser.svg'))?>" alt="Beyond Browser logo" width="64" height="64">
+        </div>
+        <div class="spotlight-body">
+          <span class="spotlight-tag">Desktop browser · BIT OS shell</span>
+          <h3>Beyond Browser</h3>
+          <p>Browse with the Beyond Imagination navigation shell, Jaguar address search, tabs, Favorites, and optional Beyond VPN.</p>
+          <div class="spotlight-meta">
+            <span class="spotlight-platform">Windows · macOS · Linux</span>
+            <a class="spotlight-action" href="<?=e(beyond_url('beyond-browser/'))?>">Explore Browser →</a>
+          </div>
+        </div>
+      </article>
+
       <article class="spotlight-card spotlight-dailybreath">
         <div class="spotlight-visual">
           <img src="<?=e(beyond_url('dailybreath/assets/icons/dailybreath-mark-v2.png'))?>" alt="DailyBreath logo" width="64" height="64">
@@ -106,32 +121,17 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
         </div>
       </article>
 
-      <article class="spotlight-card spotlight-kitchen">
+      <article class="spotlight-card spotlight-phone">
         <div class="spotlight-visual">
-          <img src="<?=e(beyond_url('beyond-kitchen/assets/kitchen-mark.svg'))?>" alt="Beyond Kitchen logo" width="64" height="64">
+          <img src="<?=e(beyond_url('assets/icons/app-store/beyond-phone.png'))?>" alt="Beyond Phone logo" width="64" height="64">
         </div>
         <div class="spotlight-body">
-          <span class="spotlight-tag">Culinary & Culture</span>
-          <h3>Beyond Kitchen</h3>
-          <p>Discover fresh daily recipes, authentic Haitian cuisine, dynamic ingredient scaling, nutritional profiles, and kitchen rush games.</p>
+          <span class="spotlight-tag">Calls · Messages · Mobile data</span>
+          <h3>Beyond Phone</h3>
+          <p>Call, text, manage your number, and explore eSIM data plans through one connected phone workspace.</p>
           <div class="spotlight-meta">
-            <span class="spotlight-platform">Web · iOS · Android</span>
-            <a class="spotlight-action" href="<?=e(beyond_url('beyond-kitchen/'))?>">Launch Kitchen →</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="spotlight-card spotlight-os">
-        <div class="spotlight-visual">
-          <img src="<?=e(beyond_url('os/assets/bit-os-logo-v1.png'))?>" alt="BIT OS logo" width="64" height="64">
-        </div>
-        <div class="spotlight-body">
-          <span class="spotlight-tag">Operating System & AI</span>
-          <h3>BIT OS & Jaguar</h3>
-          <p>The unified desktop environment for connected learning, creator workflows, and Jaguar AI runtime assistance.</p>
-          <div class="spotlight-meta">
-            <span class="spotlight-platform">Desktop · Web</span>
-            <a class="spotlight-action" href="<?=e(beyond_url('os/'))?>">Explore BIT OS →</a>
+            <span class="spotlight-platform">Web · Mobile</span>
+            <a class="spotlight-action" href="<?=e(beyond_url('beyond-phone/'))?>">Open Beyond Phone →</a>
           </div>
         </div>
       </article>
@@ -171,7 +171,7 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
     </div>
     
     <div class="catalog-status-bar">
-      <p class="catalog-result" id="catalogResult" aria-live="polite">Showing all 33 products</p>
+      <p class="catalog-result" id="catalogResult" aria-live="polite">Showing all 30 products</p>
       <button id="resetFilters" type="button" class="reset-filter-btn" style="display:none">Reset filters</button>
     </div>
   </section>
@@ -208,11 +208,11 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
       <p>Interactive language lessons, mathematics academies, world civilizations, space exploration, and software engineering.</p>
     </div>
     <div class="bos-grid">
-      <?=bos_app_card('Beyond French','Daily lessons, four-language prerecorded audio, smart dictionary, practice labs, and Academy.','beyond-french/','BF','Open web app','assets/icons/app-store/beyond-french.jpg')?>
-      <?=bos_app_card('Beyond Math Academy','5 modules · 10 lessons each · interactive problem solving and step-by-step challenges.','beyond-math/academy.php','BM','Open Academy','beyond-math/assets/img/beyond-math-logo.webp')?>
-      <?=bos_app_card('Beyond Ancient Academy','50 narrated world-history lessons, 3D artifact labs, primary source analysis, and exams.','beyond-ancient/academy.php','BA','Open Academy','assets/icons/app-store/beyond-ancient.jpg')?>
-      <?=bos_app_card('Beyond Space','Space Academy, 3D Solar System explorer, astronomy missions, space facts and celestial charts.','beyond-space/','BS','Explore Space','assets/icons/app-store/beyond-space.jpg')?>
-      <?=bos_app_card('Beyond Coding School','Web, iOS, Android, SVG, game development and full-stack software pathways.','coding-school/','</>','Open School','@glyph')?>
+      <?=bos_app_card('French Academy','Daily lessons, four-language prerecorded audio, smart dictionary, and practice labs.','beyond-french/academy.php','BF','Open Academy','assets/icons/app-store/beyond-french.jpg')?>
+      <?=bos_app_card('Math Academy','5 modules · 10 lessons each · interactive problem solving and step-by-step challenges.','beyond-math/academy.php','BM','Open Academy','beyond-math/assets/img/beyond-math-logo.webp')?>
+      <?=bos_app_card('History Academy','50 narrated world-history lessons, 3D artifact labs, primary source analysis, and exams.','beyond-ancient/academy.php','BA','Open Academy','assets/icons/app-store/beyond-ancient.jpg')?>
+      <?=bos_app_card('Space Academy','Astronomy lessons, 3D Solar System exploration, space missions, and celestial charts.','beyond-space/academy.php','BS','Open Academy','assets/icons/app-store/beyond-space.jpg')?>
+      <?=bos_app_card('Coding Academy','Web, iOS, Android, SVG, game development and full-stack software pathways.','coding-school/','</>','Open Academy','@glyph')?>
     </div>
   </section>
 
@@ -220,16 +220,13 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
   <section class="bos-section" id="earn">
     <div class="bos-section-head">
       <span class="bos-kicker">03 · Earn</span>
-      <h2>Wallet, Commerce & Careers</h2>
-      <p>Manage ecosystem bit$, shop original creator goods, follow market valuations and unlock career opportunities.</p>
+      <h2>Wallet &amp; Commerce</h2>
+      <p>Manage ecosystem bit$, shop creator goods, and run your storefront.</p>
     </div>
     <div class="bos-grid">
       <?=bos_app_card('Beyond Wallet','Spend bit$, review ledger activity, monitor crypto addresses, and manage your Beyond finances.','beyond-id/dashboard/wallet.php','BW','Open Wallet','assets/icons/app-store/beyond-wallet.png')?>
       <?=bos_app_card('Beyond Marketplace','Discover, buy, and collect original creator assets, digital goods, and merchandise with bit$.','beyond-market/','MP','Open Market','assets/icons/app-store/beyond-marketplace.png')?>
-      <?=bos_app_card('Beyond Finance','Review your wallet balance, bit$ rewards, USD/CAD estimates, and transaction activity.','beyond-id/dashboard/wallet.php','BF','Open Finance','assets/icons/app-store/beyond-wallet.png')?>
       <?=bos_app_card('Beyond Sell','Creator merchant storefronts, product listings, bit$ checkouts, and customer orders.','beyond-sell/','$$$','Seller Tools','assets/icons/app-store/beyond-marketplace.png')?>
-      <?=bos_app_card('Beyond Jobs','Match jobs to your pathway, build a résumé and cover letter, and plan free training.','beyond-jobs/','💼','Build Career','assets/icons/app-store/beyond-work.png')?>
-      <?=bos_app_card('Career Pathways','Build job-ready verified skills through structured Coding School certificate pathways.','coding-school/','🎯','Explore Pathways','assets/icons/app-store/beyond-work.png')?>
     </div>
   </section>
 
@@ -264,7 +261,7 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
       <?=bos_app_card('Beyond TV','16 curated channels, verified streaming, on-demand video catalogue, and live broadcast schedule.','beyond-tv/','📺','Watch TV','beyond-tv/assets/img/beyond-tv-logo.webp')?>
       <?=bos_app_card('Beyond AI (Jaguar)','Jaguar AI for explaining concepts, teaching languages, and coding across the Beyond ecosystem.','ai/','🐆','Open Jaguar','ai/assets/jaguar-eye-v0.2.png')?>
       <?=bos_app_card('BIT OS','The unified Beyond operating environment for connected home, learning, creating, and organizational work.','os/','🖥️','Explore OS','os/assets/bit-os-logo-v1.png')?>
-      <?=bos_app_card('Beyond Webs (VPS)','High-performance VPS cloud computing sessions with BIT OS and developer tools pre-installed.','https://host.beyondimagination.co.technology/','☁️','Open VPS','@glyph')?>
+      <?=bos_app_card('Beyond Web (VPS)','High-performance VPS cloud computing sessions with BIT OS and developer tools pre-installed.','https://web.beyondimagination.co.technology/','☁️','Open VPS','@glyph')?>
       <?=bos_app_card('Beyond Music','Stream open catalogs, live lo-fi radio, and private offline audio vaults.','beyond-music/','🎵','Listen now','assets/icons/app-store/beyond-music.png')?>
       <?=bos_app_card('Beyond Media','Watch Beyond TV, preview private media, and access licensed creator downloads.','beyond-media/','🎬','Open Media','@glyph')?>
       <?=bos_app_card('Canvas Studio','Design custom apparel, mugs, posters, stickers, and physical products with in-browser tools.','beyond-market/#canvas-studio','🎨','Shop & Create','@glyph')?>
@@ -841,6 +838,13 @@ window.addEventListener('DOMContentLoaded', () => {
   const clearAllFilters = document.getElementById('clearAllFilters');
   const platformButtons = document.querySelectorAll('.catalog-filter');
   const platformTiles = document.querySelectorAll('[data-platform-choice]');
+
+  platformTiles.forEach(tile => {
+    const platform = tile.dataset.platformChoice;
+    const count = cards.filter(card => (card.dataset.platforms || '').split('|').includes(platform)).length;
+    const label = tile.querySelector('.platform-tile-count');
+    if (label) label.textContent = `${count} app${count === 1 ? '' : 's'}`;
+  });
 
   let activePlatform = 'all';
 

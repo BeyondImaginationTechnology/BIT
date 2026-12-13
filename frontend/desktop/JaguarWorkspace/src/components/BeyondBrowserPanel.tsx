@@ -50,7 +50,7 @@ interface BeyondBrowserPanelProps {
 }
 
 const HOME_URL = 'https://beyondimagination.co.technology/ai/chat.php';
-const BEYOND_VPN_PROXY = 'https://host.beyondimagination.co.technology/api/vpn-proxy.php';
+const BEYOND_VPN_PROXY = 'https://web.beyondimagination.co.technology/api/vpn-proxy.php';
 
 const BOOKMARKS = [
   { label: 'Jaguar Chat', url: 'https://beyondimagination.co.technology/ai/chat.php' },

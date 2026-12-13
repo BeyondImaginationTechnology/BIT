@@ -382,7 +382,10 @@ function beyond_shell_markup(string $appName, array $wallet): string {
                 ['Beyond Browser', beyond_url('beyond-browser/'), '🌐', 'Browse the web'],
                 ['BIT OS', 'https://os.beyondimagination.co.technology/', '💿', 'Explore OS editions'],
                 ['Jaguar AI', beyond_url('ai/'), '⚡', 'Chat and create with AI'],
-                ['Cloud Desktop', 'https://host.beyondimagination.co.technology/', '☁️', 'Open Beyond Webs'],
+                ['Cloud Desktop', 'https://web.beyondimagination.co.technology/', '☁️', 'Open Beyond Web'],
+                ['Hosting', 'https://web.beyondimagination.co.technology/#hosting', '🖥️', 'Web hosting & domains'],
+                ['VPN/VPS', 'https://web.beyondimagination.co.technology/vpn.php', '🛡️', 'Encrypted VPN & cloud VPS'],
+                ['Cloud Storage', 'https://web.beyondimagination.co.technology/#storage', '💾', 'Encrypted cloud storage'],
             ]],
             ['Play', beyond_url('beyond-tv/'), 'play', [
                 ['Beyond TV', beyond_url('beyond-tv/'), '📺', 'Shows and live channels'],
@@ -405,8 +408,8 @@ function beyond_shell_markup(string $appName, array $wallet): string {
                 ['Beyond Health', beyond_url('beyond-health/'), '💚', 'Health and wellbeing'],
                 ['Beyond Kitchen', beyond_url('beyond-kitchen/'), '🍽️', 'Food and everyday life'],
             ]],
-            ['Protect', 'https://host.beyondimagination.co.technology/vpn.php', 'protect', [
-                ['Beyond VPN', 'https://host.beyondimagination.co.technology/vpn.php', '🛡️', 'Private connections'],
+            ['Protect', 'https://web.beyondimagination.co.technology/vpn.php', 'protect', [
+                ['Beyond VPN', 'https://web.beyondimagination.co.technology/vpn.php', '🛡️', 'Private connections'],
                 ['Cyber OS', 'https://os.beyondimagination.co.technology/#cyber', '🔐', 'Security tools'],
                 ['Sentinel OS', 'https://os.beyondimagination.co.technology/#sentinel', '🏛️', 'Fleet protection'],
             ]],
@@ -895,8 +898,8 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
     { title: "Jaguar Chat", desc: "Multi-turn reasoning assistant", url: "' . e(beyond_url('ai/chat.php')) . '", icon: "💬", k: "chat jaguar assistant reasoning conversation prompt" },
     { title: "Jaguar Code Studio", desc: "Interactive coding & tests", url: "' . e(beyond_url('ai/code.php')) . '", icon: "💻", k: "code studio syntax programming prompt" },
     { title: "BIT OS", desc: "Sovereign Linux desktop editions", url: "https://os.beyondimagination.co.technology/", icon: "💿", k: "os operating system linux desktop iso" },
-    { title: "VPS Cloud Desktop", desc: "1-Click BIT OS cloud workstations", url: "https://host.beyondimagination.co.technology/", icon: "☁️", k: "vps cloud desktop workstation host" },
-    { title: "Beyond VPN", desc: "Encrypted browser surfer & tunnel", url: "https://host.beyondimagination.co.technology/vpn.php", icon: "🛡️", k: "vpn mesh tunnel privacy encrypted" },
+    { title: "VPS Cloud Desktop", desc: "1-Click BIT OS cloud workstations", url: "https://web.beyondimagination.co.technology/", icon: "☁️", k: "vps cloud desktop workstation host" },
+    { title: "Beyond VPN", desc: "Encrypted browser surfer & tunnel", url: "https://web.beyondimagination.co.technology/vpn.php", icon: "🛡️", k: "vpn mesh tunnel privacy encrypted" },
     { title: "Beyond Browser", desc: "Chromium desktop & mobile browser, Beyond VPN ready", url: "' . e(beyond_url('beyond-browser/')) . '", icon: "🌐", k: "browser chromium desktop mobile vpn google" },
     { title: "Beyond Market", desc: "Creator marketplace & extensions", url: "' . e(beyond_url('beyond-market/')) . '", icon: "🛍️", k: "market marketplace shop creator commerce" },
     { title: "Wallpapers 4K", desc: "Ultra-HD wallpaper gallery", url: "' . e(beyond_url('beyond-market/#wallpapers')) . '", icon: "🎨", k: "wallpapers art backgrounds 4k" },

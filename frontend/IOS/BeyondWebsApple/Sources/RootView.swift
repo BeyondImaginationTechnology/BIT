@@ -109,7 +109,7 @@ struct RootView: View {
                 .padding(20)
             }
             .background(Color(red: 0.031, green: 0.043, blue: 0.094).ignoresSafeArea())
-            .navigationTitle("Beyond Webs")
+            .navigationTitle("Beyond Web")
             .toolbar {
                 if auth.isSignedIn {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -1099,7 +1099,7 @@ struct WebVPNSurferSheet: View {
                 .background(Color(red: 0.08, green: 0.11, blue: 0.18))
 
                 let encodedTarget = urlText.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-                let proxyURL = URL(string: "https://host.beyondimagination.co.technology/api/vpn-proxy.php?url=\(encodedTarget)") ?? URL(string: "https://host.beyondimagination.co.technology/vpn.php")!
+                let proxyURL = URL(string: "https://web.beyondimagination.co.technology/api/vpn-proxy.php?url=\(encodedTarget)") ?? URL(string: "https://web.beyondimagination.co.technology/vpn.php")!
 
                 VPNWebView(url: proxyURL)
             }

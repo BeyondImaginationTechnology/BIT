@@ -27,7 +27,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: beyondwebs.technology.co.beyondimagination
         PRODUCT_MODULE_NAME: BeyondWebs
-        PRODUCT_NAME: Beyond Webs
+        PRODUCT_NAME: Beyond Web
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1,2"

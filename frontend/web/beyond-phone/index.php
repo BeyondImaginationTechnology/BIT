@@ -45,11 +45,11 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b132b">
-  <meta name="description" content="Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, and Repair &amp; Unlock.">
+  <meta name="description" content="Beyond Data — Instant 5G/LTE eSIMs, Global Data Plans &amp; Bonus Calling/Messages.">
   <link rel="icon" type="image/png" href="assets/beyond-phone-icon.png?v=20261207-1">
   <link rel="apple-touch-icon" href="assets/beyond-phone-icon.png?v=20261207-1">
   <link rel="manifest" href="/beyond-phone/manifest.webmanifest?v=20261207-1">
-  <title>Beyond Phone — Dialer, Text/SMS, eSIMs, Data Plans, Trade In, Repair &amp; Unlock</title>
+  <title>Beyond Data — Instant 5G/LTE eSIMs, Global Data Plans &amp; Bonus Calling</title>
   <link rel="stylesheet" href="assets/beyond-phone-20261206.css?v=20261207-10">
   <link rel="stylesheet" href="assets/device.css?v=2.1">
 </head>
@@ -58,22 +58,22 @@ $linePrefill = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   data-signed-in="<?= $signedIn ? '1' : '0' ?>"
   data-messages-api-url="<?= htmlspecialchars($messagesApiUrl, ENT_QUOTES, 'UTF-8') ?>">
   <header class="topbar wrap">
-    <a class="brand" href="<?= htmlspecialchars($phoneHomeUrl, ENT_QUOTES, 'UTF-8') ?>" aria-label="Beyond Phone Home">
+    <a class="brand" href="<?= htmlspecialchars($phoneHomeUrl, ENT_QUOTES, 'UTF-8') ?>" aria-label="Beyond Data Home">
       <span class="brand-icon"><img src="assets/beyond-phone-icon.png?v=20261207-1" alt="" width="34" height="34" style="border-radius:8px"></span>
       <span class="brand-text">
-        <strong>BEYOND <b>PHONE</b> <span class="beta-badge">BETA</span></strong>
-        <small>Beyond Phone · Calls, messages &amp; mobile data</small>
+        <strong>BEYOND <b>DATA</b> <span class="beta-badge">5G eSIM</span></strong>
+        <small>Instant 5G/LTE eSIMs · 130+ Countries · Bonus Dialer &amp; Messages</small>
       </span>
     </a>
 
-    <nav class="primary-nav" aria-label="Beyond Phone Navigation">
-      <div class="phone-mode-switch" role="group" aria-label="Switch between the dialer and SMS messages">
-        <a href="#dialer-panel" class="phone-mode-link" aria-current="page">📞 Dialer</a>
-        <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" class="phone-mode-link" data-sms-mode-link title="Open the Messages app">💬 Messages</a>
-      </div>
-      <a href="#plans-esim-panel">Data Plans</a>
-      <?php if ($signedIn): ?><a href="#call-history-panel">Call history</a><?php endif; ?>
+    <nav class="primary-nav" aria-label="Beyond Data Navigation">
+      <a href="#plans-esim-panel" aria-current="page">Data Plans</a>
       <a href="#numbers-panel">eSIMs</a>
+      <div class="phone-mode-switch" role="group" aria-label="Bonus Calling and Messages">
+        <a href="#dialer-panel" class="phone-mode-link" title="Bonus Free Calling Dialer">📞 Dialer</a>
+        <a href="<?= htmlspecialchars($messagesAppUrl, ENT_QUOTES, 'UTF-8') ?>" class="phone-mode-link" data-sms-mode-link title="Bonus Messages app">💬 Messages</a>
+      </div>
+      <?php if ($signedIn): ?><a href="#call-history-panel">Call history</a><?php endif; ?>
       <a href="#buy-sell-panel">Trade In</a>
       <a href="#repair-unlock-panel">Repair &amp; Unlock</a>
       <?php if ($isAdmin): ?>

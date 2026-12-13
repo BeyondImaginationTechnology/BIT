@@ -12,7 +12,7 @@ dns.setDefaultResultOrder('ipv4first');
 const profiles = JSON.parse(await readFile(new URL('./machine-profiles.json', import.meta.url), 'utf8')).profiles;
 const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
 const appOrigin = (process.env.BEYOND_WEBS_APP_ORIGIN || '').replace(/\/$/, '');
-const lookupUrl = (process.env.BEYOND_WEBS_LOOKUP_URL || '').replace('https://hosting.beyondimagination.co.technology/', 'https://host.beyondimagination.co.technology/');
+const lookupUrl = (process.env.BEYOND_WEBS_LOOKUP_URL || '').replace('https://hosting.beyondimagination.co.technology/', 'https://web.beyondimagination.co.technology/');
 const provisionerSecret = process.env.BEYOND_WEBS_PROVISIONER_SECRET || '';
 const ticketSecret = process.env.BEYOND_WEBS_GATEWAY_TICKET_SECRET || '';
 const cookieSecret = process.env.BEYOND_WEBS_GATEWAY_COOKIE_SECRET || '';
@@ -553,11 +553,11 @@ async function exchangeTicket(req, res) {
   const origin = String(req.headers.origin || '');
   const allowedOrigins = new Set([
     appOrigin,
-    'https://host.beyondimagination.co.technology',
+    'https://web.beyondimagination.co.technology',
     'https://hosting.beyondimagination.co.technology',
     'https://beyondimagination.co.technology',
   ]);
-  if (origin && origin !== 'null' && !allowedOrigins.has(origin)) return json(res, 403, { error: 'Unexpected Beyond Webs origin.' });
+  if (origin && origin !== 'null' && !allowedOrigins.has(origin)) return json(res, 403, { error: 'Unexpected Beyond Web origin.' });
   const raw = await readBody(req, 4096);
   let ticket = '';
   if ((req.headers['content-type'] || '').startsWith('application/x-www-form-urlencoded')) ticket = new URLSearchParams(raw).get('ticket') || '';
@@ -600,7 +600,7 @@ async function exchangeTicket(req, res) {
   const cookie = signJwt({ aud: 'beyond-webs-session', sub: claims.sub, rid: claims.rid, ip: targetIp, flavour, iat: Math.floor(Date.now() / 1000), exp: sessionExpiry }, cookieSecret);
   const maxAge = Math.max(1, sessionExpiry - Math.floor(Date.now() / 1000));
   const gatewayHost = req.headers.host || 'beyond-webs-gateway-214111770670.northamerica-northeast2.run.app';
-  const playerRedirect = `${appOrigin || 'https://host.beyondimagination.co.technology'}/player.html?host=${encodeURIComponent(gatewayHost)}&token=${encodeURIComponent(cookie)}&autoconnect=true&resize=scale&path=websockify&flavour=${encodeURIComponent(flavour || '')}`;
+  const playerRedirect = `${appOrigin || 'https://web.beyondimagination.co.technology'}/player.html?host=${encodeURIComponent(gatewayHost)}&token=${encodeURIComponent(cookie)}&autoconnect=true&resize=scale&path=websockify&flavour=${encodeURIComponent(flavour || '')}`;
   res.writeHead(303, {
     location: playerRedirect,
     'set-cookie': `BW_GATEWAY=${cookie}; Path=/; Max-Age=${maxAge}; Secure; HttpOnly; SameSite=Lax`,
@@ -615,7 +615,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/_health') return json(res, 200, { ok: true });
     if (url.pathname === '/auth/exchange') {
       if (req.method === 'POST') return await exchangeTicket(req, res);
-      res.writeHead(302, { location: appOrigin || 'https://host.beyondimagination.co.technology' });
+      res.writeHead(302, { location: appOrigin || 'https://web.beyondimagination.co.technology' });
       res.end();
       return;
     }
@@ -634,7 +634,7 @@ const server = http.createServer(async (req, res) => {
     if (target.claims.exp <= Date.now() / 1000) return json(res, 401, { error: 'Desktop session expired.' });
     if (url.pathname === '/' || url.pathname === '/player.html') {
       const gatewayHost = req.headers.host || 'beyond-webs-gateway-214111770670.northamerica-northeast2.run.app';
-      const playerRedirect = `${appOrigin || 'https://host.beyondimagination.co.technology'}/player.html?host=${encodeURIComponent(gatewayHost)}&token=${encodeURIComponent(url.searchParams.get('token') || '')}&autoconnect=true&resize=scale&path=websockify`;
+      const playerRedirect = `${appOrigin || 'https://web.beyondimagination.co.technology'}/player.html?host=${encodeURIComponent(gatewayHost)}&token=${encodeURIComponent(url.searchParams.get('token') || '')}&autoconnect=true&resize=scale&path=websockify`;
       res.writeHead(302, { location: playerRedirect, 'cache-control': 'no-store' });
       res.end();
       return;
@@ -642,7 +642,7 @@ const server = http.createServer(async (req, res) => {
     const path = requestPath(req);
     proxyHttp(req, res, target, path);
   } catch (error) {
-    console.error('Beyond Webs request error:', url.pathname, error.message);
+    console.error('Beyond Web request error:', url.pathname, error.message);
     const isInternal = url.pathname.startsWith('/internal/');
     const isTimeout = error.name === 'TimeoutError' || String(error.message).includes('timeout');
     const status = isTimeout ? 504 : error.message.includes('expired') ? 401 : (error.message.includes('configured') || isInternal) ? 503 : 400;
@@ -682,4 +682,4 @@ server.on('upgrade', async (req, socket, head) => {
   }
 });
 
-server.listen(port, '0.0.0.0', () => console.log(`Beyond Webs cloud control listening on ${port}`));
+server.listen(port, '0.0.0.0', () => console.log(`Beyond Web cloud control listening on ${port}`));

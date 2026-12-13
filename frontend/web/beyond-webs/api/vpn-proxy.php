@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Beyond Webs - One-Click Web VPN Proxy Gateway
- * Routes web traffic, embeds, HLS playlists, and media streams through Beyond Webs
+ * Beyond Web - One-Click Web VPN Proxy Gateway
+ * Routes web traffic, embeds, HLS playlists, and media streams through Beyond Web
  * cloud servers, bypassing local network firewalls and SSL inspection (e.g. Fortinet).
  */
 
@@ -153,7 +153,7 @@ if ($targetUrl === '') {
           ONE-CLICK PRE-CONFIGURED WEB VPN ACTIVE
         </div>
         <h1>Beyond Web VPN Surfer</h1>
-        <p>Browse any site through Beyond Webs cloud servers. Requests route through clean datacenter egress IPs in Toronto (northamerica-northeast2), bypassing local Fortinet firewalls, network blocks, and SSL inspection.</p>
+        <p>Browse any site through Beyond Web cloud servers. Requests route through clean datacenter egress IPs in Toronto (northamerica-northeast2), bypassing local Fortinet firewalls, network blocks, and SSL inspection.</p>
         <form class="surfer-form" method="GET" action="<?= htmlspecialchars($proxyScript, ENT_QUOTES, 'UTF-8') ?>">
           <select name="region" aria-label="VPN Region" style="padding:14px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:rgba(0,0,0,0.4);color:#fff;font-size:14px;outline:none;">
             <?php foreach ($vpnRegions as $rKey => $rInfo): ?>

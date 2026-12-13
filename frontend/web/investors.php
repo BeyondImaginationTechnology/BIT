@@ -260,7 +260,7 @@ html[data-theme="dark"] .participate-tag,html[data-theme="sunset"] .participate-
         <span class="eyebrow">Beyond Imagination Technology · Investor &amp; Partner Brief · Fall 2026</span>
         <h1>Useful apps.<span>A shared operating foundation.</span></h1>
         <div class="hero-copy">
-            <p>BIT connects 5 core pillars — health, education, wallet &amp; creator commerce, entertainment, and cybersecurity protection — through Beyond ID. The platform foundation is now proven across 7 independent Cloud OS VM flavors on Google Cloud, the custom Beyond Webs Player, and Jaguar Runtime 3.0 model-neutral AI.</p>
+            <p>BIT connects 5 core pillars — health, education, wallet &amp; creator commerce, entertainment, and cybersecurity protection — through Beyond ID. The platform foundation is now proven across 7 independent Cloud OS VM flavors on Google Cloud, the custom Beyond Web Player, and Jaguar Runtime 3.0 model-neutral AI.</p>
             <div class="hero-actions">
                 <a class="button" href="#participate">Ways to Support &amp; Invest →</a>
                 <a class="button secondary" href="https://os.beyondimagination.co.technology/">Explore 7 Cloud OS Flavors</a>
@@ -314,7 +314,7 @@ html[data-theme="dark"] .participate-tag,html[data-theme="sunset"] .participate-
             <article class="thesis-card">
                 <span class="index">03 · THE FOUNDATION</span>
                 <h3>One relationship across products.</h3>
-                <p>Beyond ID, bit$ rewards, Cloud Run Direct VPC gateways, and the cosmic Beyond Webs Player unify user sessions from browser to cloud VM without third-party friction or account fragmentation.</p>
+                <p>Beyond ID, bit$ rewards, Cloud Run Direct VPC gateways, and the cosmic Beyond Web Player unify user sessions from browser to cloud VM without third-party friction or account fragmentation.</p>
             </article>
         </div>
     </section>
@@ -392,7 +392,7 @@ html[data-theme="dark"] .participate-tag,html[data-theme="sunset"] .participate-
             </article>
             <article class="model-card">
                 <h3>Cloud OS Hosting &amp; Managed VPS</h3>
-                <p>Compute subscriptions for Google Cloud VM editions (Gaming, Cyber, Sentinel) delivered via Beyond Webs Player and HostDeal VPS provisioning.</p>
+                <p>Compute subscriptions for Google Cloud VM editions (Gaming, Cyber, Sentinel) delivered via Beyond Web Player and HostDeal VPS provisioning.</p>
                 <small>Infrastructure &amp; seat revenue</small>
             </article>
             <article class="model-card">
@@ -415,7 +415,7 @@ html[data-theme="dark"] .participate-tag,html[data-theme="sunset"] .participate-
             <article class="focus">
                 <span class="eyebrow">BIT 3.0 Platform Milestone</span>
                 <h3>From Cloud VMs to Bare-Metal Candidates.</h3>
-                <p>Beyond Imagination OS operates all 7 purpose-built editions as independent UEFI VM instances on Google Cloud, paired with the newly designed Beyond Webs Player and Cloud Run provisioning gateway. Physical installer ISOs, USB creator wizards, and SHA-256 manifests for Core v0.2 and Sentinel v0.1 are validated end-to-end.</p>
+                <p>Beyond Imagination OS operates all 7 purpose-built editions as independent UEFI VM instances on Google Cloud, paired with the newly designed Beyond Web Player and Cloud Run provisioning gateway. Physical installer ISOs, USB creator wizards, and SHA-256 manifests for Core v0.2 and Sentinel v0.1 are validated end-to-end.</p>
             </article>
             <div class="milestones">
                 <article class="milestone">
@@ -492,7 +492,7 @@ html[data-theme="dark"] .participate-tag,html[data-theme="sunset"] .participate-
                 <h3>Contribute Code &amp; Content</h3>
                 <p>Are you a developer, Linux systems engineer, UI/UX designer, or educator? Help us expand BIT OS flavors, develop web apps, and build rich learning materials.</p>
                 <ul class="participate-list">
-                    <li><strong>Beyond Webs Player Apps:</strong> Build and package responsive web apps, tools, and open-source games for the cosmic player.</li>
+                    <li><strong>Beyond Web Player Apps:</strong> Build and package responsive web apps, tools, and open-source games for the cosmic player.</li>
                     <li><strong>OS Flavors &amp; Kernels:</strong> Enhance UEFI candidates, ISO creators, and hardware driver compatibility across Core and Sentinel.</li>
                     <li><strong>Curriculum &amp; Localization:</strong> Author lessons, interactive simulations, and translations for our learning academies.</li>
                 </ul>

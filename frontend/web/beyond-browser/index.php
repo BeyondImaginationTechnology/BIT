@@ -424,7 +424,7 @@ header('Cache-Control: no-store');
       <nav class="nav-links" aria-label="Beyond Browser navigation">
         <a href="#features">Features</a>
         <a href="#security">Security</a>
-        <a href="https://host.beyondimagination.co.technology/vpn.php">VPN</a>
+        <a href="https://web.beyondimagination.co.technology/vpn.php">VPN</a>
         <a href="https://beyondimagination.co.technology/">Ecosystem</a>
         <a href="https://beyondimagination.co.technology/help-center.php">Support</a>
       </nav>

@@ -141,7 +141,7 @@ function safe_return_path(?string $path, string $fallback = '../dashboard/'): st
     $websOrigins = array_unique(array_filter([
         rtrim((string)getenv('BEYOND_WEBS_ORIGIN'), '/'),
         'https://hosting.beyondimagination.co.technology',
-        'https://host.beyondimagination.co.technology',
+        'https://web.beyondimagination.co.technology',
         'https://phone.beyondimagination.co.technology',
     ]));
     foreach ($websOrigins as $websOrigin) {
@@ -151,7 +151,7 @@ function safe_return_path(?string $path, string $fallback = '../dashboard/'): st
             if ($originParts && $returnParts
                 && ($originParts['scheme'] ?? '') === 'https'
                 && ($returnParts['scheme'] ?? '') === 'https'
-                && in_array($originParts['host'] ?? '', ['hosting.beyondimagination.co.technology', 'host.beyondimagination.co.technology', 'phone.beyondimagination.co.technology'], true)
+                && in_array($originParts['host'] ?? '', ['hosting.beyondimagination.co.technology', 'web.beyondimagination.co.technology', 'phone.beyondimagination.co.technology'], true)
                 && ($returnParts['host'] ?? '') === ($originParts['host'] ?? '')
                 && !isset($returnParts['user']) && !isset($returnParts['pass'])) return $path;
         }
@@ -293,7 +293,7 @@ function beyond_app_catalog(): array {
         'beyond-ancient' => ['name' => 'Beyond Ancient', 'url' => '/beyond-ancient/', 'mark' => 'AN', 'permissions' => ['profile:read', 'progress:write']],
         'beyond-market' => ['name' => 'Beyond Market', 'url' => '/beyond-market/', 'mark' => 'MK', 'permissions' => ['profile:read', 'wallet:read', 'commerce:write']],
         'beyond-sell' => ['name' => 'Beyond Sell', 'url' => '/beyond-sell/', 'mark' => 'SL', 'permissions' => ['profile:read', 'seller:write', 'wallet:read']],
-        'beyond-webs' => ['name' => 'Beyond Webs', 'url' => '/beyond-webs/', 'mark' => 'BW', 'permissions' => ['profile:read', 'email:read', 'vps:manage']],
+        'beyond-webs' => ['name' => 'Beyond Web', 'url' => '/beyond-webs/', 'mark' => 'BW', 'permissions' => ['profile:read', 'email:read', 'vps:manage']],
     ];
 }
 

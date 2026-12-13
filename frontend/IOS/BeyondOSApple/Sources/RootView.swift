@@ -103,7 +103,7 @@ struct RootView: View {
                 .padding(20)
             }
             .background(Color(red: 0.031, green: 0.043, blue: 0.094).ignoresSafeArea())
-            .navigationTitle("Beyond Webs")
+            .navigationTitle("Beyond Web")
             .toolbar {
                 if auth.isSignedIn {
                     ToolbarItem(placement: .topBarTrailing) {

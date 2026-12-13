@@ -178,6 +178,12 @@ body.id-dashboard{--base:#f4f7fc;--surface:#fff;--ink:#172334;--quiet:#526176;--
             <?php endif; ?>
             <a class="btn orders-link" href="/beyond-sell/orders.php">View orders</a>
         </article>
+        <article class="widget">
+            <h2>Beyond Health</h2>
+            <p>Health profile (age, blood type), past-year water &amp; YTD trackers.</p>
+            <a class="btn primary" href="health.php">Open Health Hub</a>
+            <a class="btn" href="/beyond-health/">Full Health App</a>
+        </article>
     </section>
 
 </main>

@@ -18,5 +18,5 @@ The shell includes a Refresh button and a Tabs menu. Right click a page for navi
 - Linux (`.AppImage`): `npm run build:linux`
 
 ## Beyond VPN Integration
-- **1-Click Beyond VPN**: Routes tabs through Beyond Webs Toronto Datacenter Proxy (`https://host.beyondimagination.co.technology/api/vpn-proxy.php`).
+- **1-Click Beyond VPN**: Routes tabs through Beyond Web Toronto Datacenter Proxy (`https://web.beyondimagination.co.technology/api/vpn-proxy.php`).
 - **Custom SOCKS5 / HTTP Tunnel**: Open the `☰` drawer → `VPN` tab to configure a local WireGuard/SOCKS5 proxy (`session.setProxy`) for native Chromium-level tunneling.

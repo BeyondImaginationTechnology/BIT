@@ -125,7 +125,7 @@ final class BeyondWebsAuth: NSObject, ObservableObject, ASWebAuthenticationPrese
                     return
                 }
                 guard let callback else {
-                    self.message = "Beyond ID did not return to Beyond Webs."
+                    self.message = "Beyond ID did not return to Beyond Web."
                     return
                 }
                 let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
@@ -241,7 +241,7 @@ final class BeyondWebsAuth: NSObject, ObservableObject, ASWebAuthenticationPrese
             "code": code,
             "code_verifier": verifier,
             "device_id": deviceIdentifier(),
-            "device_name": "Beyond Webs on \(UIDevice.current.model)",
+            "device_name": "Beyond Web on \(UIDevice.current.model)",
             "token_version": "0.4"
         ])
 

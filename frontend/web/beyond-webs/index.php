@@ -12,8 +12,8 @@ $releasedFlavours = is_array($flavourCatalog['flavours'] ?? null)
 
 $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
 $configuredOrigin = rtrim((string)getenv('BEYOND_WEBS_ORIGIN'), '/');
-$isDedicatedHost = in_array($host, ['host.beyondimagination.co.technology', 'hosting.beyondimagination.co.technology'], true);
-$websOrigin = $configuredOrigin !== '' ? $configuredOrigin : ($isDedicatedHost ? 'https://host.beyondimagination.co.technology' : '');
+$isDedicatedHost = in_array($host, ['web.beyondimagination.co.technology', 'hosting.beyondimagination.co.technology'], true);
+$websOrigin = $configuredOrigin !== '' ? $configuredOrigin : ($isDedicatedHost ? 'https://web.beyondimagination.co.technology' : '');
 $returnTo = $websOrigin !== '' ? $websOrigin . '/' : '/beyond-webs/';
 $identityOrigin = 'https://beyondimagination.co.technology';
 
@@ -70,7 +70,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
 </head>
 <body data-request-token="<?= htmlspecialchars((string)($_SESSION['beyond_webs_csrf'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
   <header class="site-header">
-    <a class="brand" href="<?= $websOrigin !== '' ? '/' : '/beyond-webs/' ?>" aria-label="Beyond Webs home"><span class="brand-mark">B</span><span>BEYOND <b>WEBS</b><small>VPS SESSION CONTROL</small></span></a>
+    <a class="brand" href="<?= $websOrigin !== '' ? '/' : '/beyond-webs/' ?>" aria-label="Beyond Web home"><span class="brand-mark">B</span><span>BEYOND <b>WEB</b><small>VPS SESSION CONTROL</small></span></a>
     <nav class="desktop-nav" aria-label="Primary navigation">
       <a href="https://beyondimagination.co.technology/" class="nav-home-link" title="Back to Beyond Imagination Home"><span>🏠</span> Home</a>
       <a href="https://os.beyondimagination.co.technology/" title="Explore All BIT OS Editions">OS</a>
@@ -114,7 +114,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
   <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop"></div>
   <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation Drawer">
     <div class="mobile-drawer-header">
-      <div class="brand"><span class="brand-mark">B</span><span>BEYOND <b>WEBS</b></span></div>
+      <div class="brand"><span class="brand-mark">B</span><span>BEYOND <b>WEB</b></span></div>
       <button class="mobile-drawer-close" id="mobileDrawerClose" aria-label="Close Navigation Menu" type="button">✕</button>
     </div>
     <nav class="mobile-drawer-nav">
@@ -258,7 +258,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
     <section class="section wrap vpn-section" id="vpn">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Beyond Webs Mesh & Web Gateway</p>
+          <p class="eyebrow">Beyond Web Mesh & Web Gateway</p>
           <h2>Beyond VPN · 1-Click Setup & Download SaaS</h2>
         </div>
         <p>Zero-configuration private tunnel. Surf privately right inside your browser, or download pre-configured 1-click profiles for Windows, Mac, iOS, and Android.</p>
@@ -345,7 +345,7 @@ $loginUrl = $identityOrigin . '/beyond-id/auth/login.php?app=beyond-webs&return=
 
     <section class="how" id="how"><div class="wrap"><p class="eyebrow">1-Click Cloud Workstations</p><div class="how-grid"><h2>Choose. Connect. Work.</h2><div><b>01</b><h3>Select Edition</h3><p>Pick Home, Gaming, Creator, Cyber, Core, Academy, or Sentinel.</p></div><div><b>02</b><h3>1-Click Launch</h3><p>Instantly connect to your dedicated cloud workstation in Toronto.</p></div><div><b>03</b><h3>Full Control</h3><p>Enjoy low-latency high-performance compute directly in your browser.</p></div></div></div></section>
   </main>
-  <footer class="wrap"><span>© <?= date('Y') ?> Beyond Imagination Technology</span><span>Beyond Webs v0.0.1 · BIT OS VPS sessions</span><nav class="app-legal-links" aria-label="Beyond Webs legal information"><a href="/legal/privacy.php?app=Beyond%20Webs">Privacy</a><a href="/legal/terms.php?app=Beyond%20Webs">Terms</a></nav></footer>
+  <footer class="wrap"><span>© <?= date('Y') ?> Beyond Imagination Technology</span><span>Beyond Web v0.0.1 · BIT OS VPS sessions</span><nav class="app-legal-links" aria-label="Beyond Web legal information"><a href="/legal/privacy.php?app=Beyond%20Webs">Privacy</a><a href="/legal/terms.php?app=Beyond%20Webs">Terms</a></nav></footer>
   <script src="assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>"></script>
 
   <!-- Mobile QR Code Modal -->

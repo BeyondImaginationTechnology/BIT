@@ -70,6 +70,6 @@ try {
 
     webs_gateway_reply(200, ['active' => true, 'private_ip' => $ip, 'session_expires_at' => $expires]);
 } catch (Throwable $exception) {
-    error_log('Beyond Webs gateway lookup failed: ' . $exception->getMessage());
+    error_log('Beyond Web gateway lookup failed: ' . $exception->getMessage());
     webs_gateway_reply(503, ['active' => false]);
 }

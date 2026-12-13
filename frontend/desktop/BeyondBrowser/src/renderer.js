@@ -1,8 +1,8 @@
 (async () => {
   document.body.classList.toggle('bb-windows', window.beyondBrowser?.platform === 'win32');
   const HOME_URL = 'https://beyondimagination.co.technology/';
-  const VPN_PROXY_BASE = 'https://host.beyondimagination.co.technology/api/vpn-proxy.php?url=';
-  const VPN_PORTAL_URL = 'https://host.beyondimagination.co.technology/vpn.php';
+  const VPN_PROXY_BASE = 'https://web.beyondimagination.co.technology/api/vpn-proxy.php?url=';
+  const VPN_PORTAL_URL = 'https://web.beyondimagination.co.technology/vpn.php';
 
   const STORAGE_BOOKMARKS = 'beyond_desktop_bookmarks_v1';
   const STORAGE_HISTORY = 'beyond_desktop_history_v1';
@@ -11,7 +11,7 @@
 
   const QUICK_TILES = [
     { title: 'Beyond OS', subtitle: 'Web Shell', url: 'https://beyondimagination.co.technology/os/', icon: '🖥️' },
-    { title: 'Beyond Webs', subtitle: 'Cloud VPS', url: 'https://host.beyondimagination.co.technology/', icon: '☁️' },
+    { title: 'Beyond Web', subtitle: 'Cloud VPS', url: 'https://web.beyondimagination.co.technology/', icon: '☁️' },
     { title: 'Beyond VPN', subtitle: 'Mesh Gateway', url: VPN_PORTAL_URL, icon: '🛡️' },
     { title: 'Beyond TV', subtitle: 'Streaming', url: 'https://beyondimagination.co.technology/beyond-tv/', icon: '📺' },
     { title: 'Beyond Games', subtitle: 'Arcade', url: 'https://beyondimagination.co.technology/beyond-games/', icon: '🎮' },
@@ -405,7 +405,7 @@
       form.className = 'bb-proxy-form';
       form.innerHTML = `
         <div style="font-size:13px;font-weight:700;">Beyond VPN Transport</div>
-        <div style="font-size:12px;color:var(--bb-muted);">Leave SOCKS5/HTTP empty to use Beyond Webs Web Proxy, or enter a local WireGuard/SOCKS5 endpoint (e.g. <code>socks5://127.0.0.1:1080</code>).</div>
+        <div style="font-size:12px;color:var(--bb-muted);">Leave SOCKS5/HTTP empty to use Beyond Web Web Proxy, or enter a local WireGuard/SOCKS5 endpoint (e.g. <code>socks5://127.0.0.1:1080</code>).</div>
         <input type="text" id="bbCustomProxyInput" placeholder="socks5://127.0.0.1:1080" value="${state.customProxy.replace(/"/g, '&quot;')}">
         <button type="submit" class="bb-btn primary">Save Tunnel Endpoint</button>
         <hr style="border:0;border-top:1px solid var(--bb-border);margin:8px 0;">

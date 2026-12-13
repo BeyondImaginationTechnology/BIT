@@ -27,7 +27,7 @@ import java.util.List;
 
 public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://www.google.com";
-    private static final String VPN_PROXY_BASE = "https://host.beyondimagination.co.technology/api/vpn-proxy.php?url=";
+    private static final String VPN_PROXY_BASE = "https://web.beyondimagination.co.technology/api/vpn-proxy.php?url=";
     private static final String PREFS = "beyond_browser_prefs";
     private static final String KEY_VPN_ENABLED = "vpn_enabled";
 

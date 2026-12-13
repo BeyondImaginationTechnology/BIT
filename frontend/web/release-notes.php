@@ -149,7 +149,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
       <article class="progress-card complete">
         <span>CLOUD INFRASTRUCTURE</span>
         <h3>Mobile + 12GB KVM &amp; Cloud Run</h3>
-        <p>Unified the Mobile and 12GB KVM switcher in Beyond Webs, bumped the Cloud Run seat gateway to v0.2.0, and expanded the hosting dashboard to full-width layout.</p>
+        <p>Unified the Mobile and 12GB KVM switcher in Beyond Web, bumped the Cloud Run seat gateway to v0.2.0, and expanded the hosting dashboard to full-width layout.</p>
       </article>
       <article class="progress-card active">
         <span>AI, MATH &amp; IDENTITY</span>
@@ -248,7 +248,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
       <article class="progress-card complete">
         <span>CLOUD PLATFORM</span>
         <h3>7 Cloud VM Flavors & Web Player</h3>
-        <p>Independent Compute Engine VM instances for Gaming, Sentinel, Core, Home, Creator, Academy, and Cyber live on Google Cloud, paired with Direct VPC Cloud Run seat gateway and cosmic noVNC Beyond Webs Player.</p>
+        <p>Independent Compute Engine VM instances for Gaming, Sentinel, Core, Home, Creator, Academy, and Cyber live on Google Cloud, paired with Direct VPC Cloud Run seat gateway and cosmic noVNC Beyond Web Player.</p>
       </article>
     </div>
 
@@ -364,7 +364,7 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
     <div class="archive-banner">
       <span class="bos-kicker">Archive Edition · October 15, 2026 Milestone</span>
       <h2>BIT 3.0 Platform Release Notes</h2>
-      <p>The foundational BIT 3.0 platform release that established 7 independent OS VM flavors on Google Cloud, customer-facing Beyond Webs Player, 7 dynamic themes with animated particle backgrounds, expanded Beyond TV EPG, and streamlined production workflows.</p>
+      <p>The foundational BIT 3.0 platform release that established 7 independent OS VM flavors on Google Cloud, customer-facing Beyond Web Player, 7 dynamic themes with animated particle backgrounds, expanded Beyond TV EPG, and streamlined production workflows.</p>
       <div class="bos-actions">
         <a class="bos-btn secondary" href="#cloud-and-flavours">7 OS Flavors</a>
         <a class="bos-btn secondary" href="#themes">Dynamic Themes</a>
@@ -377,17 +377,17 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
 
   <!-- BIT 3.0 Archive Content: 7 Flavors -->
   <section class="bos-section" id="cloud-and-flavours">
-    <span class="bos-kicker">BIT OS Flavors & Beyond Webs · Cloud Platform</span>
+    <span class="bos-kicker">BIT OS Flavors & Beyond Web · Cloud Platform</span>
     <h2>7 OS Flavors, Custom Web Player, and Cloud Run Control.</h2>
-    <p>Beyond Imagination OS operates all 7 purpose-built editions (Gaming, Core, Home, Creator, Academy, Cyber, Sentinel) as independent UEFI VM instances on Google Cloud, paired with the newly designed customer-facing Beyond Webs Player and an automated Cloud Run provisioning gateway.</p>
+    <p>Beyond Imagination OS operates all 7 purpose-built editions (Gaming, Core, Home, Creator, Academy, Cyber, Sentinel) as independent UEFI VM instances on Google Cloud, paired with the newly designed customer-facing Beyond Web Player and an automated Cloud Run provisioning gateway.</p>
     <div class="progress-grid">
       <article class="progress-card complete"><span>AVAILABLE</span><h3>7 Cloud VM Flavors</h3><p>Independent Compute Engine VM instances for Gaming, Core, Home, Creator, Academy, Cyber, and Sentinel with persistent UEFI boot disks.</p></article>
-      <article class="progress-card complete"><span>AVAILABLE</span><h3>Beyond Webs Player</h3><p>Immersive cosmic noVNC web player with zero third-party chrome, floating auto-hiding HUD, Gamepad API controller detection, and Pointer Lock.</p></article>
+      <article class="progress-card complete"><span>AVAILABLE</span><h3>Beyond Web Player</h3><p>Immersive cosmic noVNC web player with zero third-party chrome, floating auto-hiding HUD, Gamepad API controller detection, and Pointer Lock.</p></article>
       <article class="progress-card complete"><span>AVAILABLE</span><h3>Cloud Run Gateway</h3><p>Serverless Provisioner & Gateway with Direct VPC egress, private seat networking, and 45-second HMAC ticket authentication.</p></article>
       <article class="progress-card complete"><span>VALIDATED</span><h3>Gaming & Sentinel v0.1</h3><p>Published UEFI installer images, live ISOs, Windows USB creator companions, and verified SHA-256 manifests.</p></article>
     </div>
     <div class="bos-actions">
-      <a class="bos-btn" href="<?=e(beyond_url('player.html'))?>">Launch Beyond Webs Player</a>
+      <a class="bos-btn" href="<?=e(beyond_url('player.html'))?>">Launch Beyond Web Player</a>
       <a class="bos-btn secondary" href="https://hosting.beyondimagination.co.technology/">Open VPS Control</a>
       <a class="bos-btn secondary" href="https://os.beyondimagination.co.technology/#gaming-preview">Get Gaming v0.1 Downloads</a>
     </div>

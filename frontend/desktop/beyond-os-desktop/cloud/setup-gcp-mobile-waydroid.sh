@@ -199,7 +199,7 @@ install_switcher_service() {
       cp "$SCRIPT_PATH" /opt/bitos/setup-gcp-mobile-waydroid.sh
     fi
   else
-    curl -fsSL https://host.beyondimagination.co.technology/setup.sh -o /opt/bitos/setup-gcp-mobile-waydroid.sh || true
+    curl -fsSL https://web.beyondimagination.co.technology/setup.sh -o /opt/bitos/setup-gcp-mobile-waydroid.sh || true
   fi
   chmod +x /opt/bitos/setup-gcp-mobile-waydroid.sh 2>/dev/null || true
 

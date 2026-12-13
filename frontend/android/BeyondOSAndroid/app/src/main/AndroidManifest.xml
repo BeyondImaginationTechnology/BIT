@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
-        android:label="Beyond Webs VPS"
+        android:label="Beyond Web VPS"
         android:supportsRtl="true"
         android:theme="@style/Theme.BeyondOS"
         android:usesCleartextTraffic="false">
@@ -26,7 +26,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="host.beyondimagination.co.technology" />
+                <data android:scheme="https" android:host="web.beyondimagination.co.technology" />
             </intent-filter>
         </activity>
     </application>

@@ -89,7 +89,7 @@ function webs_init_vpn_table(PDO $pdo): void
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         }
     } catch (Throwable $e) {
-        error_log('Beyond Webs VPN/Bot schema creation warning: ' . $e->getMessage());
+        error_log('Beyond Web VPN/Bot schema creation warning: ' . $e->getMessage());
     }
     $initialized = true;
 }
@@ -206,7 +206,7 @@ function webs_signed_json(string $url, array $payload): array
     curl_close($curl);
     $decoded = is_string($response) ? json_decode($response, true) : null;
     if ($status < 200 || $status >= 300 || !is_array($decoded)) {
-        error_log('Beyond Webs provisioner request failed status=' . $status . ' curl=' . $error);
+        error_log('Beyond Web provisioner request failed status=' . $status . ' curl=' . $error);
         throw new RuntimeException('The VPS provider could not complete this session action.');
     }
     return $decoded;
@@ -401,7 +401,7 @@ try {
                 header('Content-Type: application/octet-stream');
                 header('Content-Disposition: attachment; filename="BeyondWebsVPN-1ClickConnect.cmd"');
                 echo "@echo off\r\n";
-                echo "title Beyond Webs VPN - 1-Click Connect\r\n";
+                echo "title Beyond Web VPN - 1-Click Connect\r\n";
                 echo "color 0B\r\n";
                 echo "echo ========================================================\r\n";
                 echo "echo   BEYOND WEBS VPN - ONE-CLICK PRE-CONFIGURED CONNECT\r\n";
@@ -421,14 +421,14 @@ try {
                 echo "    \"C:\\Program Files\\WireGuard\\wireguard.exe\" /installtunnelservice \"%CONF%\"\r\n";
                 echo "    echo.\r\n";
                 echo "    echo ========================================================\r\n";
-                echo "    echo   SUCCESS! Beyond Webs VPN is now CONNECTED.\r\n";
+                echo "    echo   SUCCESS! Beyond Web VPN is now CONNECTED.\r\n";
                 echo "    echo   Your connection is routed through Beyond Datacenter.\r\n";
                 echo "    echo ========================================================\r\n";
                 echo ") else (\r\n";
                 echo "    echo WireGuard client not found. Launching 1-click silent install...\r\n";
                 echo "    winget install WireGuard.WireGuard --silent --accept-source-agreements --accept-package-agreements\r\n";
                 echo "    \"C:\\Program Files\\WireGuard\\wireguard.exe\" /installtunnelservice \"%CONF%\"\r\n";
-                echo "    echo [OK] WireGuard installed and Beyond Webs VPN activated!\r\n";
+                echo "    echo [OK] WireGuard installed and Beyond Web VPN activated!\r\n";
                 echo ")\r\n";
                 echo "echo.\r\n";
                 echo "echo Press any key to exit this window...\r\n";
@@ -514,10 +514,10 @@ try {
             $currentHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
             if ($configuredWebsOrigin !== '') {
                 $playerBaseUrl = $configuredWebsOrigin . '/player.html';
-            } elseif (in_array($currentHost, ['host.beyondimagination.co.technology', 'hosting.beyondimagination.co.technology'], true)) {
+            } elseif (in_array($currentHost, ['web.beyondimagination.co.technology', 'hosting.beyondimagination.co.technology'], true)) {
                 $playerBaseUrl = 'https://' . $currentHost . '/player.html';
             } elseif ($currentHost === '' || $currentHost === 'beyondimagination.co.technology' || $currentHost === 'www.beyondimagination.co.technology') {
-                $playerBaseUrl = 'https://host.beyondimagination.co.technology/player.html';
+                $playerBaseUrl = 'https://web.beyondimagination.co.technology/player.html';
             } else {
                 $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
                 $appBase = '';
@@ -649,7 +649,7 @@ try {
                             'zone' => $existing['provider_zone'],
                         ]);
                     } catch (Throwable $cleanupException) {
-                        error_log('Beyond Webs stopped VM cleanup on reconfigure failed: ' . $cleanupException->getMessage());
+                        error_log('Beyond Web stopped VM cleanup on reconfigure failed: ' . $cleanupException->getMessage());
                     }
                 }
             }
@@ -766,11 +766,11 @@ try {
                         'instance_name' => $provider['instance_name'], 'zone' => $provider['zone'],
                     ]);
                 } catch (Throwable $cleanupException) {
-                    error_log('Beyond Webs orphan session cleanup failed for request ' . (string)$request['request_id']);
+                    error_log('Beyond Web orphan session cleanup failed for request ' . (string)$request['request_id']);
                 }
             }
             $pdo->prepare('UPDATE beyond_webs_requests SET status=?, updated_at=? WHERE user_id=? AND status=\'provisioning\'')->execute([$priorStatus, gmdate('Y-m-d H:i:s'), $userId]);
-            error_log('Beyond Webs start failed for request ' . (string)$request['request_id'] . ': ' . $exception->getMessage());
+            error_log('Beyond Web start failed for request ' . (string)$request['request_id'] . ': ' . $exception->getMessage());
             webs_reply(503, ['error' => $exception instanceof RuntimeException ? $exception->getMessage() : 'The VPS session could not be started.']);
         }
         $request = webs_fetch_request($pdo, $userId);
@@ -790,7 +790,7 @@ try {
             $used = $started === false ? 0 : max(0, time() - $started);
             $pdo->prepare("UPDATE beyond_webs_requests SET status='stopped', usage_seconds=usage_seconds+?, stopped_at=?, provider_private_ip=NULL, updated_at=? WHERE user_id=? AND status='running'")->execute([$used, $now, $now, $userId]);
         } catch (Throwable $exception) {
-            error_log('Beyond Webs stop failed for request ' . (string)$request['request_id'] . ': ' . $exception->getMessage());
+            error_log('Beyond Web stop failed for request ' . (string)$request['request_id'] . ': ' . $exception->getMessage());
             webs_reply(503, ['error' => 'The VPS provider could not stop this session.']);
         }
         $request = webs_fetch_request($pdo, $userId);
@@ -799,6 +799,6 @@ try {
 
     webs_reply(422, ['error' => 'Unsupported session action.']);
 } catch (Throwable $exception) {
-    error_log('Beyond Webs request unavailable: ' . $exception->getMessage());
+    error_log('Beyond Web request unavailable: ' . $exception->getMessage());
     webs_reply(500, ['error' => $exception->getMessage()]);
 }

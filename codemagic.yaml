@@ -1462,7 +1462,7 @@ workflows:
           - Internal Testers
 
   ios-beyond-webs-testflight:
-    name: Beyond Webs iOS TestFlight
+    name: Beyond Web iOS TestFlight
     max_build_duration: 120
     instance_type: mac_mini_m2
     working_directory: frontend/IOS/BeyondWebsApple

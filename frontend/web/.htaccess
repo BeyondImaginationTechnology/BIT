@@ -96,9 +96,9 @@ DirectoryIndex index.php index.html
   RewriteCond %{HTTP_HOST} ^breathe\.beyondimagination\.co\.technology$ [NC]
   RewriteRule ^(?:index\.php)?$ /dailybreath/ [R=302,L]
 
-  # Redirect hosting.beyondimagination.co.technology to host.beyondimagination.co.technology
-  RewriteCond %{HTTP_HOST} ^hosting\.beyondimagination\.co\.technology$ [NC]
-  RewriteRule ^(.*)$ https://host.beyondimagination.co.technology/$1 [R=301,L]
+  # Redirect hosting. and host.beyondimagination.co.technology to web.beyondimagination.co.technology
+  RewriteCond %{HTTP_HOST} ^(?:hosting|host)\.beyondimagination\.co\.technology$ [NC]
+  RewriteRule ^(.*)$ https://web.beyondimagination.co.technology/$1 [R=301,L]
 
   # Redirect non-OS sections requested on os. subdomain back to main domain
   RewriteCond %{HTTP_HOST} ^os\.beyondimagination\.co\.technology$ [NC]

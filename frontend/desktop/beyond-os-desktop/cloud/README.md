@@ -4,16 +4,16 @@ This directory documents the browser-only Google Cloud test path for Core. It
 is a single-session QEMU validation harness, not the production multi-user VPS
 profile or session broker.
 
-## Beyond Webs services
+## Beyond Web services
 
 `beyond-webs/cloud/` contains a Cloud Run provisioner and a noVNC WebSocket
 gateway. Deploy the same container as two services, setting `SERVICE_MODE` to
 `provisioner` and `gateway` respectively. Give only the provisioner service
 account Compute Engine permissions. The gateway needs VPC egress to the seat
-VMs and HTTPS access to the Beyond Webs lookup endpoint; it does not need
+VMs and HTTPS access to the Beyond Web lookup endpoint; it does not need
 Compute Engine IAM permissions.
 
-The provisioner accepts signed server-to-server calls from the Beyond Webs PHP
+The provisioner accepts signed server-to-server calls from the Beyond Web PHP
 API. It creates one private-address Compute Engine VM for a request, attaches
 the configured machine profile, enforces a maximum run duration (default four
 hours, which stops the VM), and waits for noVNC to answer on the private VPC
@@ -53,7 +53,7 @@ checks complete.
 
 ### Required PHP environment
 
-Configure these on the Beyond Webs PHP host. Generate separate random secrets
+Configure these on the Beyond Web PHP host. Generate separate random secrets
 of at least 32 characters for each secret variable; the values are shared only
 between the named services and PHP endpoints.
 
@@ -69,7 +69,7 @@ BEYOND_WEBS_BILLING_ENABLED=false
 ```
 
 The gateway service receives `SERVICE_MODE=gateway`, `BEYOND_WEBS_APP_ORIGIN`
-set to the exact Beyond Webs HTTPS origin, `BEYOND_WEBS_LOOKUP_URL` set to
+set to the exact Beyond Web HTTPS origin, `BEYOND_WEBS_LOOKUP_URL` set to
 `https://hosting.beyondimagination.co.technology/api/gateway-lookup.php`,
 `BEYOND_WEBS_GATEWAY_TICKET_SECRET`, and
 `BEYOND_WEBS_GATEWAY_COOKIE_SECRET` (the same value as PHP's
@@ -109,11 +109,11 @@ The VM must not expose VNC or noVNC directly to the public internet. The
 browser endpoint should require the Google account used for the test project.
 Use an incognito window on shared computers and sign out when testing ends.
 
-For Beyond Webs production, use one isolated Compute Engine VM per active seat.
+For Beyond Web production, use one isolated Compute Engine VM per active seat.
 The initial product targets are Launch (4 vCPU, 16 GB RAM, 256 GB SSD), Build
 (8 vCPU, 32 GB RAM, 512 GB SSD), and Power (16 vCPU, 64 GB RAM, 1 TB SSD).
 These are requested targets only; verify machine availability, disk pricing,
-GPU quota, and region support before provisioning. The Beyond Webs provisioner
+GPU quota, and region support before provisioning. The Beyond Web provisioner
 and gateway are documented above; this section describes the local prototype
 harness and its intended network boundary.
 

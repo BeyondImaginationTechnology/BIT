@@ -80,7 +80,7 @@ private struct GatewayDesktopWebView: UIViewRepresentable {
         </body>
         </html>
         """
-        webView.loadHTMLString(bootstrapHTML, baseURL: URL(string: "https://host.beyondimagination.co.technology"))
+        webView.loadHTMLString(bootstrapHTML, baseURL: URL(string: "https://web.beyondimagination.co.technology"))
         return webView
     }
 

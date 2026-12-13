@@ -45,7 +45,7 @@ final class BeyondWebsStore: ObservableObject {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse else {
-                errorMessage = "Could not reach Beyond Webs."
+                errorMessage = "Could not reach Beyond Web."
                 return
             }
             let decoded = try JSONDecoder().decode(BeyondWebsStateResponse.self, from: data)
