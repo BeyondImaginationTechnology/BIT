@@ -96,7 +96,8 @@ $totalCatalogueCount = count($videoCatalog) + count($musicCatalog);
             ?>
               <a class="carousel-card" href="<?=e($href)?>" <?=$isExternal ? 'target="_blank" rel="noopener"' : ''?>>
                 <?php if(!$isMusic && !empty($item['thumbnail'])):?>
-                  <img loading="lazy" src="<?=e((string)$item['thumbnail'])?>" alt="">
+                  <img loading="lazy" src="<?=e((string)$item['thumbnail'])?>" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+                  <div class="catalogue-art" hidden style="background:<?=e((string)($item['gradient']??'linear-gradient(135deg,#1c1535,#52285f)'))?>"><span><?=e((string)($item['icon']??'▶'))?></span></div>
                 <?php else:?>
                   <div class="catalogue-art" style="background:<?=e((string)($item['gradient']??'linear-gradient(135deg,#1c1535,#52285f)'))?>"><span><?=e((string)($item['icon']??'▶'))?></span></div>
                 <?php endif;?>
@@ -125,7 +126,8 @@ $totalCatalogueCount = count($videoCatalog) + count($musicCatalog);
       ?>
         <a class="catalogue-card" data-catalogue-group="<?=e($group)?>" data-catalogue-search="<?=e($searchText)?>" href="<?=e($href)?>" <?=$isExternal ? 'target="_blank" rel="noopener"' : ''?>>
           <?php if(!$isMusic && !empty($item['thumbnail'])):?>
-            <img loading="lazy" src="<?=e((string)$item['thumbnail'])?>" alt="">
+            <img loading="lazy" src="<?=e((string)$item['thumbnail'])?>" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+            <div class="catalogue-art" hidden style="background:<?=e((string)($item['gradient']??'linear-gradient(135deg,#1c1535,#52285f)'))?>"><span><?=e((string)($item['icon']??'▶'))?></span></div>
           <?php else:?>
             <div class="catalogue-art" style="background:<?=e((string)($item['gradient']??'linear-gradient(135deg,#1c1535,#52285f)'))?>"><span><?=e((string)($item['icon']??'▶'))?></span></div>
           <?php endif;?>
