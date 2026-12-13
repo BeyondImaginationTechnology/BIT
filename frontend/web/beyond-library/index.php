@@ -70,6 +70,48 @@ $wallet = beyond_nav_bootstrap('Beyond Library');
     <div class="lib-grid" id="libGrid"></div>
     <p class="lib-empty" id="libEmpty">Your vault is empty. Drop files above or click <b>Add files to vault</b> to save audio, video, PDFs, or images locally.</p>
   </section>
+
+  <section class="lib-panel" id="collection-tracker">
+    <div class="col-head">
+      <div>
+        <span class="bos-kicker">Physical &amp; Digital Catalog</span>
+        <h2>Games, Books, DVDs &amp; Blu-rays</h2>
+      </div>
+      <span class="col-count"><b id="colCount">0</b> items cataloged</span>
+    </div>
+
+    <form class="col-form" id="colForm">
+      <input id="colTitle" type="text" required placeholder="Title (e.g. Elden Ring, Dune, The Dark Knight 4K)">
+      <select id="colType" aria-label="Media type">
+        <option value="Game">🎮 Game</option>
+        <option value="Book">📚 Book</option>
+        <option value="DVD">💿 DVD</option>
+        <option value="Blu-ray">📀 Blu-ray</option>
+        <option value="Vinyl / CD">🎵 Vinyl / CD</option>
+        <option value="Digital">💾 Digital</option>
+      </select>
+      <input id="colMeta" type="text" placeholder="Platform / Format / Author (optional)">
+      <select id="colStatus" aria-label="Status">
+        <option value="Owned">Owned</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+        <option value="Wishlist">Wishlist</option>
+      </select>
+      <button class="bos-btn lib-primary" type="submit">＋ Add item</button>
+    </form>
+
+    <div class="lib-filters" id="colFilters" role="group" aria-label="Filter collection">
+      <button class="active" type="button" data-col-filter="all">All</button>
+      <button type="button" data-col-filter="Game">🎮 Games</button>
+      <button type="button" data-col-filter="Book">📚 Books</button>
+      <button type="button" data-col-filter="DVD">💿 DVDs</button>
+      <button type="button" data-col-filter="Blu-ray">📀 Blu-rays</button>
+      <button type="button" data-col-filter="Vinyl / CD">🎵 Vinyl / CD</button>
+    </div>
+
+    <div class="lib-grid" id="colGrid" style="margin-top:16px"></div>
+    <p class="lib-empty" id="colEmpty">No games, books, DVDs, or Blu-rays cataloged yet. Add your first item above.</p>
+  </section>
 </main>
 
 <dialog id="libPreviewDialog">
@@ -81,8 +123,8 @@ $wallet = beyond_nav_bootstrap('Beyond Library');
 </dialog>
 
 <script>
-const DB_NAME = 'BeyondLibraryVault', DB_VERSION = 1, STORE_NAME = 'files';
-let db = null, allFiles = [], activeFilter = 'all', activeObjectUrl = null;
+const DB_NAME = 'BeyondLibraryVault', DB_VERSION = 2, STORE_NAME = 'files', COL_STORE = 'collection';
+let db = null, allFiles = [], allCollection = [], activeFilter = 'all', activeColFilter = 'all', activeObjectUrl = null;
 const q = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 
@@ -91,9 +133,8 @@ function openVault() {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = e => {
       const d = e.target.result;
-      if (!d.objectStoreNames.contains(STORE_NAME)) {
-        d.createObjectStore(STORE_NAME, { keyPath: 'id' });
-      }
+      if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      if (!d.objectStoreNames.contains(COL_STORE)) d.createObjectStore(COL_STORE, { keyPath: 'id' });
     };
     req.onsuccess = e => { db = e.target.result; resolve(db); };
     req.onerror = e => reject(e.target.error);
@@ -365,7 +406,95 @@ q('#libClearAll').addEventListener('click', async () => {
 q('.lib-dialog-close').addEventListener('click', () => q('#libPreviewDialog').close());
 q('#libPreviewDialog').addEventListener('click', e => { if (e.target === q('#libPreviewDialog')) q('#libPreviewDialog').close(); });
 
-openVault().then(refreshVault);
+openVault().then(async () => { await refreshVault(); await refreshCollection(); });
+
+function colIcon(type) {
+  return { 'Game': '🎮', 'Book': '📚', 'DVD': '💿', 'Blu-ray': '📀', 'Vinyl / CD': '🎵', 'Digital': '💾' }[type] || '📦';
+}
+
+function getAllCollection() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(COL_STORE, 'readonly');
+    const req = tx.objectStore(COL_STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function saveCollectionItem(item) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(COL_STORE, 'readwrite');
+    tx.objectStore(COL_STORE).put(item);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function deleteCollectionItem(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(COL_STORE, 'readwrite');
+    tx.objectStore(COL_STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function refreshCollection() {
+  allCollection = (await getAllCollection()).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+  q('#colCount').textContent = allCollection.length;
+  renderCollection();
+}
+
+function renderCollection() {
+  const list = allCollection.filter(item => activeColFilter === 'all' || item.type === activeColFilter);
+  q('#colEmpty').hidden = list.length > 0;
+  q('#colGrid').innerHTML = list.map(item => `
+    <article class="lib-card">
+      <div class="lib-card-top">
+        <span class="lib-badge">${colIcon(item.type)} ${esc(item.type)}</span>
+        <span class="col-status">${esc(item.status)}</span>
+      </div>
+      <h3>${esc(item.title)}</h3>
+      <p>${item.meta ? esc(item.meta) + ' · ' : ''}${new Date(item.addedAt).toLocaleDateString()}</p>
+      <div class="lib-card-actions">
+        <button type="button" class="danger" data-col-del="${esc(item.id)}">Remove</button>
+      </div>
+    </article>
+  `).join('');
+}
+
+q('#colForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = q('#colTitle').value.trim();
+  if (!title) return;
+  await saveCollectionItem({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title,
+    type: q('#colType').value,
+    meta: q('#colMeta').value.trim(),
+    status: q('#colStatus').value,
+    addedAt: Date.now()
+  });
+  q('#colTitle').value = '';
+  q('#colMeta').value = '';
+  await refreshCollection();
+});
+
+document.querySelectorAll('[data-col-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-col-filter]').forEach(b => b.classList.toggle('active', b === btn));
+    activeColFilter = btn.dataset.colFilter;
+    renderCollection();
+  });
+});
+
+q('#colGrid').addEventListener('click', async e => {
+  const del = e.target.closest('[data-col-del]');
+  if (del) {
+    await deleteCollectionItem(del.dataset.colDel);
+    await refreshCollection();
+  }
+});
 </script>
 
 <style>
@@ -412,6 +541,15 @@ openVault().then(refreshVault);
 .reader-text.dark{background:#121528;color:#e8ecf8}
 .reader-text.sepia{background:#f4ecd8;color:#433422}
 .reader-text.light{background:#ffffff;color:#1a1a1a}
+.col-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:16px}
+.col-head h2{margin:.2rem 0 0;font-size:clamp(1.5rem,3vw,2.1rem)}
+.col-count{font-size:.85rem;color:var(--bos-muted)}
+.col-count b{color:#fff}
+.col-form{display:grid;grid-template-columns:1.4fr .8fr 1.1fr .8fr auto;gap:10px;margin-bottom:16px}
+.col-form input,.col-form select{padding:11px 13px;border:1px solid var(--bos-line);border-radius:12px;background:#080c25;color:#fff;font:inherit}
+.col-status{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:#aeb6d5}
+@media(max-width:920px){.col-form{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.col-form{grid-template-columns:1fr}}
 @media(max-width:880px){.lib-hero{grid-template-columns:1fr}.lib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.lib-grid{grid-template-columns:1fr}}
 </style>
