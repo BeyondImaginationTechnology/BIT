@@ -391,6 +391,8 @@ function beyond_shell_markup(string $appName, array $wallet): string {
                 ['Beyond TV', beyond_url('beyond-tv/'), '📺', 'Shows and live channels'],
                 ['Beyond Games', beyond_url('beyond-games/'), '🎮', 'Play original games'],
                 ['Beyond Play', beyond_url('beyond-play/'), '🕹️', 'Your game library'],
+                ['Beyond Media', beyond_url('beyond-media/'), '🎬', 'Movies, music & radio'],
+                ['Beyond Library', beyond_url('beyond-library/'), '📚', 'Books, comics & archives'],
             ]],
             ['Learn', beyond_url('academy/'), 'learn', [
                 ['Beyond Academy', beyond_url('academy/'), '🎓', 'Courses and certificates'],
