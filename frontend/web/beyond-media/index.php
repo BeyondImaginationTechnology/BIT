@@ -28,7 +28,15 @@ $musicCatalog = [
     ['title' => 'Audius Open Streaming', 'subtitle' => 'Independent Artists & Electronic Sets', 'genre' => 'Audius · Stream', 'icon' => '💿', 'gradient' => 'linear-gradient(135deg,#42275a,#734b6d)', 'href' => 'https://audius.co/', 'external' => true],
 ];
 
-$catalogueGroups = ['Movies', 'Music', 'Shows', 'Anime', 'Kids', 'Family', 'After Dark'];
+$ebookCatalog = [
+    ['title' => 'Beyond Library eBook Reader', 'subtitle' => 'Open EPUB, PDF & TXT files in your private vault', 'genre' => 'Reader · Vault', 'icon' => '📚', 'gradient' => 'linear-gradient(135deg,#0f2027,#2c5364)', 'href' => '/beyond-library/', 'external' => false],
+    ['title' => 'Project Gutenberg (70,000+ eBooks)', 'subtitle' => 'Free Public Domain EPUB & Kindle Books', 'genre' => 'Public Domain · EPUB', 'icon' => '📖', 'gradient' => 'linear-gradient(135deg,#1e3c72,#2a5298)', 'href' => 'https://www.gutenberg.org/', 'external' => true],
+    ['title' => 'Standard Ebooks', 'subtitle' => 'Carefully formatted public domain literature', 'genre' => 'Classic · EPUB', 'icon' => '✒️', 'gradient' => 'linear-gradient(135deg,#2c3e50,#4ca1af)', 'href' => 'https://standardebooks.org/ebooks', 'external' => true],
+    ['title' => 'Internet Archive Books & Texts', 'subtitle' => 'Open-access books, comics & historical texts', 'genre' => 'Archive · PDF/EPUB', 'icon' => '🏛️', 'gradient' => 'linear-gradient(135deg,#3a1c71,#d76d77)', 'href' => 'https://archive.org/details/texts', 'external' => true],
+    ['title' => 'Open Library', 'subtitle' => 'Borrow & read millions of books online', 'genre' => 'Open Library', 'icon' => '🔖', 'gradient' => 'linear-gradient(135deg,#134e5e,#71b280)', 'href' => 'https://openlibrary.org/', 'external' => true],
+];
+
+$catalogueGroups = ['Movies', 'Music', 'eBooks', 'Shows', 'Anime', 'Kids', 'Family', 'After Dark'];
 $groupedCatalogue = array_fill_keys($catalogueGroups, []);
 foreach ($videoCatalog as $item) {
     $grp = (string)($item['_media_group'] ?? 'Shows');
@@ -37,7 +45,8 @@ foreach ($videoCatalog as $item) {
     }
 }
 $groupedCatalogue['Music'] = $musicCatalog;
-$totalCatalogueCount = count($videoCatalog) + count($musicCatalog);
+$groupedCatalogue['eBooks'] = $ebookCatalog;
+$totalCatalogueCount = count($videoCatalog) + count($musicCatalog) + count($ebookCatalog);
 ?>
 <!doctype html><html lang="en"><head>
 <script>(function(){try{var t=localStorage.getItem('beyond-theme');document.documentElement.dataset.theme=['dark','light','sunset','ocean','forest'].includes(t)?t:'dark';}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
@@ -46,7 +55,7 @@ $totalCatalogueCount = count($videoCatalog) + count($musicCatalog);
 <link rel="manifest" href="<?=e(beyond_url('manifest.webmanifest'))?>"><link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
 </head><body class="bos-page media-page">
 <main class="bos-main media-main">
-  <section class="bos-hero media-hero"><div class="media-hero-copy"><span class="bos-kicker">Beyond Media · One connected library</span><h1>Watch. Listen.<br><em>Explore everything.</em></h1><p>Movies, shows, Beyond Music, private local playback, and openly licensed downloads—all in one scrollable catalogue.</p><div class="bos-actions"><a class="bos-btn media-primary" href="#video-catalogue"><span>▶</span> Browse Movies &amp; Music</a><a class="bos-btn secondary" href="/beyond-library/"><span>🗄️</span> Open Beyond Library</a></div><div class="media-stats"><span><b><?=$totalCatalogueCount?></b> catalogue titles</span><span><b>28</b> live channels</span><span><b>CC0</b> open music</span></div></div><div class="media-orbit" aria-hidden="true"><div class="media-core"><span>▶</span><b>BEYOND</b><small>MEDIA</small></div><i class="orbit-one"><span>TV</span></i><i class="orbit-two"><span>♫</span></i><i class="orbit-three"><span>⌕</span></i><div class="media-wave"></div></div></section>
+  <section class="bos-hero media-hero"><div class="media-hero-copy"><span class="bos-kicker">Beyond Media 0.1.0 · One connected library</span><h1>Watch. Listen.<br><em>Explore everything.</em></h1><p>Movies, shows, Beyond Music, private local playback, and openly licensed downloads—all in one scrollable catalogue.</p><div class="bos-actions"><a class="bos-btn media-primary" href="#video-catalogue"><span>▶</span> Browse Movies &amp; Music</a><a class="bos-btn secondary" href="/beyond-library/"><span>🗄️</span> Open Beyond Library</a></div><div class="media-stats"><span><b><?=$totalCatalogueCount?></b> catalogue titles</span><span><b>28</b> live channels</span><span><b>CC0</b> open music</span></div></div><div class="media-orbit" aria-hidden="true"><div class="media-core"><span>▶</span><b>BEYOND</b><small>MEDIA</small></div><i class="orbit-one"><span>TV</span></i><i class="orbit-two"><span>♫</span></i><i class="orbit-three"><span>⌕</span></i><div class="media-wave"></div></div></section>
 
   <section class="media-links"><a href="/beyond-tv/"><span>▶</span><div><b>Beyond TV</b><small>28 live and focused channels</small></div><i>Watch now →</i></a><a href="/beyond-library/"><span>🗄️</span><div><b>Beyond Library</b><small>Personal vault &amp; saved local files</small></div><i>Open vault →</i></a><a href="#video-catalogue"><span>⌕</span><div><b>Movies &amp; Music</b><small>Scrollable carousels &amp; unified search</small></div><i>Explore titles ↓</i></a></section>
 
@@ -87,7 +96,7 @@ $totalCatalogueCount = count($videoCatalog) + count($musicCatalog);
           </div>
           <div class="carousel-track">
             <?php foreach($items as $item):
-              $isMusic = ($group === 'Music');
+              $isMusic = ($group === 'Music' || $group === 'eBooks');
               $isExternal = $isMusic && !empty($item['external']);
               $href = $isMusic ? (string)$item['href'] : '/beyond-tv/title.php?slug=' . urlencode((string)$item['slug']);
               $badge = $isMusic ? (string)$item['genre'] : ($group . ' · ' . (string)($item['rating'] ?? 'NR'));

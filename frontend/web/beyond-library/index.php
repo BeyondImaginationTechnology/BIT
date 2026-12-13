@@ -39,7 +39,7 @@ $wallet = beyond_nav_bootstrap('Beyond Library');
       <div class="lib-drop-inner">
         <span class="lib-drop-icon">🗄️</span>
         <strong>Drop files here</strong>
-        <small>MP3, MP4, WebM, PDF, PNG, JPG, TXT &amp; more</small>
+        <small>MP3, MP4, WebM, EPUB, PDF, TXT, PNG &amp; more</small>
       </div>
     </div>
   </section>
@@ -51,6 +51,7 @@ $wallet = beyond_nav_bootstrap('Beyond Library');
         <button class="active" type="button" data-lib-filter="all">All</button>
         <button type="button" data-lib-filter="audio">Audio</button>
         <button type="button" data-lib-filter="video">Video</button>
+        <button type="button" data-lib-filter="ebook">eBooks 📚</button>
         <button type="button" data-lib-filter="document">Documents</button>
         <button type="button" data-lib-filter="image">Images</button>
         <button type="button" data-lib-filter="favorites">Favorites ★</button>
@@ -140,11 +141,13 @@ function classifyType(mime, name) {
   if (m.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|flac|aac)$/.test(n)) return 'audio';
   if (m.startsWith('video/') || /\.(mp4|webm|mov|mkv)$/.test(n)) return 'video';
   if (m.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/.test(n)) return 'image';
+  if (m === 'application/epub+zip' || /\.(epub|mobi|azw3)$/.test(n)) return 'ebook';
+  if (m === 'application/pdf' || /\.(pdf|txt|md)$/.test(n)) return 'ebook';
   return 'document';
 }
 
 function typeIcon(kind) {
-  return { audio: '🎵', video: '🎬', image: '🖼️', document: '📄' }[kind] || '📁';
+  return { audio: '🎵', video: '🎬', image: '🖼️', ebook: '📚', document: '📄' }[kind] || '📁';
 }
 
 function formatBytes(n) {
@@ -272,10 +275,73 @@ q('#libGrid').addEventListener('click', async e => {
     if (item.kind === 'audio') body.innerHTML = `<audio controls autoplay src="${activeObjectUrl}" style="width:100%"></audio>`;
     else if (item.kind === 'video') body.innerHTML = `<video controls autoplay playsinline src="${activeObjectUrl}" style="width:100%;max-height:65vh;border-radius:12px"></video>`;
     else if (item.kind === 'image') body.innerHTML = `<img src="${activeObjectUrl}" alt="" style="max-width:100%;max-height:65vh;border-radius:12px;display:block;margin:auto">`;
+    else if (item.kind === 'ebook') openEbookReader(item, body, activeObjectUrl);
     else body.innerHTML = `<iframe src="${activeObjectUrl}" style="width:100%;height:65vh;border:0;border-radius:12px;background:#fff"></iframe>`;
     q('#libPreviewDialog').showModal();
   }
 });
+
+let readerFontSize = 18, readerTheme = 'dark';
+function openEbookReader(item, container, objectUrl) {
+  const name = (item.name || '').toLowerCase();
+  if (name.endsWith('.pdf')) {
+    container.innerHTML = `<iframe src="${objectUrl}" style="width:100%;height:70vh;border:0;border-radius:12px;background:#fff"></iframe>`;
+    return;
+  }
+  if (name.endsWith('.epub')) {
+    container.innerHTML = `
+      <div class="reader-bar">
+        <button type="button" id="epubPrev">‹ Prev</button>
+        <button type="button" id="epubNext">Next ›</button>
+        <button type="button" id="readerSmaller">A-</button>
+        <button type="button" id="readerLarger">A+</button>
+        <select id="readerThemeSel"><option value="dark">Dark</option><option value="sepia">Sepia</option><option value="light">Light</option></select>
+      </div>
+      <div id="epubViewer" style="width:100%;height:64vh;border-radius:12px;overflow:hidden;background:#121528"></div>`;
+    const loadEpub = () => {
+      const book = ePub(item.blob);
+      const rendition = book.renderTo('epubViewer', { width: '100%', height: '100%' });
+      rendition.display();
+      q('#epubPrev').onclick = () => rendition.prev();
+      q('#epubNext').onclick = () => rendition.next();
+      q('#readerSmaller').onclick = () => { readerFontSize = Math.max(12, readerFontSize - 2); rendition.themes.fontSize(readerFontSize + 'px'); };
+      q('#readerLarger').onclick = () => { readerFontSize = Math.min(30, readerFontSize + 2); rendition.themes.fontSize(readerFontSize + 'px'); };
+      q('#readerThemeSel').onchange = e => {
+        const bg = { dark: '#121528', sepia: '#f4ecd8', light: '#ffffff' }[e.target.value];
+        const fg = { dark: '#e8ecf8', sepia: '#433422', light: '#1a1a1a' }[e.target.value];
+        rendition.themes.default({ body: { background: bg, color: fg } });
+      };
+    };
+    if (window.ePub) loadEpub();
+    else {
+      const s1 = document.createElement('script');
+      s1.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s1.onload = () => {
+        const s2 = document.createElement('script');
+        s2.src = 'https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js';
+        s2.onload = loadEpub;
+        document.head.appendChild(s2);
+      };
+      document.head.appendChild(s1);
+    }
+    return;
+  }
+  // TXT / MD reader
+  item.blob.text().then(text => {
+    container.innerHTML = `
+      <div class="reader-bar">
+        <button type="button" id="readerSmaller">A-</button>
+        <button type="button" id="readerLarger">A+</button>
+        <select id="readerThemeSel"><option value="dark">Dark</option><option value="sepia">Sepia</option><option value="light">Light</option></select>
+      </div>
+      <div id="textReader" class="reader-text dark">${esc(text).replace(/\n/g, '<br>')}</div>`;
+    const box = q('#textReader');
+    box.style.fontSize = readerFontSize + 'px';
+    q('#readerSmaller').onclick = () => { readerFontSize = Math.max(12, readerFontSize - 2); box.style.fontSize = readerFontSize + 'px'; };
+    q('#readerLarger').onclick = () => { readerFontSize = Math.min(30, readerFontSize + 2); box.style.fontSize = readerFontSize + 'px'; };
+    q('#readerThemeSel').onchange = e => { box.className = 'reader-text ' + e.target.value; };
+  });
+}
 
 q('#libExportAll').addEventListener('click', () => {
   allFiles.forEach((item, idx) => {
@@ -340,6 +406,12 @@ openVault().then(refreshVault);
 #libPreviewDialog::backdrop{background:rgba(2,4,13,.8);backdrop-filter:blur(8px)}
 .lib-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .lib-dialog-close{border:0;background:none;color:#fff;font-size:1.8rem;cursor:pointer}
+.reader-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.reader-bar button,.reader-bar select{padding:6px 12px;border-radius:8px;border:1px solid var(--bos-line);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
+.reader-text{height:64vh;overflow:auto;padding:24px;border-radius:12px;line-height:1.75;font-family:Georgia,serif}
+.reader-text.dark{background:#121528;color:#e8ecf8}
+.reader-text.sepia{background:#f4ecd8;color:#433422}
+.reader-text.light{background:#ffffff;color:#1a1a1a}
 @media(max-width:880px){.lib-hero{grid-template-columns:1fr}.lib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.lib-grid{grid-template-columns:1fr}}
 </style>
