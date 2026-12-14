@@ -54,12 +54,6 @@ return [
         'scheme' => 'jaguarandroid',
         'scopes' => ['profile:read'],
     ],
-    'beyond-pay-ios' => [
-        'name' => 'Beyond Pay Wallet for Apple',
-        'app_slug' => 'beyond-wallet',
-        'scheme' => 'beyondpay',
-        'scopes' => ['profile:read', 'email:read', 'wallet:read', 'wallet:write', 'account:delete'],
-    ],
     'beyond-kitchen-ios' => [
         'name' => 'Beyond Kitchen for Apple',
         'app_slug' => 'beyond-kitchen',
