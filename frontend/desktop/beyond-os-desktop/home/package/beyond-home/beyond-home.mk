@@ -26,6 +26,8 @@ define BEYOND_HOME_INSTALL_TARGET_CMDS
 		$(TARGET_DIR)/usr/share/beyond-home/wallpaper-movie-night.bmp
 	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_BEYOND_HOME_PATH)/assets/wallpaper-home-v0.1.bmp \
 		$(TARGET_DIR)/usr/share/beyond-home/wallpaper-rainforest.bmp
+	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_BEYOND_HOME_PATH)/assets/wallpaper-emerald-jaguar.bmp \
+		$(TARGET_DIR)/usr/share/beyond-home/wallpaper-emerald-jaguar.bmp
 	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_BEYOND_HOME_PATH)/board/x86_64/grub.cfg.in \
 		$(TARGET_DIR)/usr/share/beyond-home/grub.cfg.in
 	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_BEYOND_HOME_PATH)/overlay/usr/share/beyond-home/grub-installed.cfg.in \

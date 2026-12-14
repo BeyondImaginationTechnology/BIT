@@ -37,10 +37,13 @@ static int pointer_x = -1, pointer_y = -1;
 #ifndef BIT_EDITION_CYBER
 static SDL_Texture *wallpaper_texture;
 static int wallpaper_width, wallpaper_height;
-static SDL_Texture *wallpaper_options[2];
-static int wallpaper_option_width[2], wallpaper_option_height[2];
+#define WALLPAPER_COUNT 3
+static SDL_Texture *wallpaper_options[WALLPAPER_COUNT];
+static int wallpaper_option_width[WALLPAPER_COUNT], wallpaper_option_height[WALLPAPER_COUNT];
 static int selected_wallpaper;
 static char wallpaper_preference_path[PATH_CAP];
+static int screen_width = W, screen_height = H;
+static float screen_scale_x = 1.0f, screen_scale_y = 1.0f;
 #endif
 static TTF_Font *small_font, *font, *title_font;
 static enum Page page = HOME;
@@ -240,7 +243,7 @@ static int battery_percent(void)
 
 static bool set_wallpaper(int choice, bool save)
 {
-    if (choice < 0 || choice >= 2 || !wallpaper_options[choice]) return false;
+    if (choice < 0 || choice >= WALLPAPER_COUNT || !wallpaper_options[choice]) return false;
     selected_wallpaper = choice;
     wallpaper_texture = wallpaper_options[choice];
     wallpaper_width = wallpaper_option_width[choice];
@@ -251,7 +254,8 @@ static bool set_wallpaper(int choice, bool save)
         if (n < 0 || (size_t)n >= sizeof temporary) return false;
         FILE *file = fopen(temporary, "wb");
         if (!file) return false;
-        const char *value = choice == 0 ? "movie-night\n" : "rainforest\n";
+        const char *value = choice == 0 ? "movie-night\n" :
+                            choice == 1 ? "rainforest\n" : "emerald-jaguar\n";
         bool okay = fputs(value, file) >= 0;
         if (fclose(file)) okay = false;
         if (!okay || rename(temporary, wallpaper_preference_path)) {
@@ -266,9 +270,10 @@ static void load_wallpapers(void)
 {
     const char *paths[] = {
         "/usr/share/beyond-home/wallpaper-movie-night.bmp",
-        "/usr/share/beyond-home/wallpaper-rainforest.bmp"
+        "/usr/share/beyond-home/wallpaper-rainforest.bmp",
+        "/usr/share/beyond-home/wallpaper-emerald-jaguar.bmp"
     };
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < WALLPAPER_COUNT; i++) {
         SDL_Surface *surface = SDL_LoadBMP(paths[i]);
         if (!surface) continue;
         wallpaper_option_width[i] = surface->w;
@@ -276,14 +281,20 @@ static void load_wallpapers(void)
         wallpaper_options[i] = SDL_CreateTextureFromSurface(renderer, surface);
         SDL_FreeSurface(surface);
     }
+    selected_wallpaper = 2;
     FILE *file = *wallpaper_preference_path ? fopen(wallpaper_preference_path, "rb") : NULL;
     if (file) {
         char value[32] = "";
-        if (fgets(value, sizeof value, file) && !strncmp(value, "rainforest", 10))
-            selected_wallpaper = 1;
+        if (fgets(value, sizeof value, file)) {
+            if (!strncmp(value, "movie-night", 11)) selected_wallpaper = 0;
+            else if (!strncmp(value, "rainforest", 10)) selected_wallpaper = 1;
+        }
         fclose(file);
     }
-    if (!set_wallpaper(selected_wallpaper, false)) set_wallpaper(1 - selected_wallpaper, false);
+    if (!set_wallpaper(selected_wallpaper, false)) {
+        for (int i = 0; i < WALLPAPER_COUNT; i++)
+            if (set_wallpaper(i, false)) break;
+    }
 }
 
 #endif
@@ -620,7 +631,14 @@ static void launch_terminal(void)
                "-fg", "#eff2ff", "-fa", "DejaVu Sans Mono", "-fs", "12",
                "-e", "bit-cyber-menu", (char *)NULL);
 #else
-        execlp("xterm", "xterm", "-T", "Beyond Terminal", "-bg", "#090d16",
+        char geometry[32];
+        snprintf(geometry, sizeof geometry, "%dx%d+4+4",
+                 (screen_width - 20) / 11, (screen_height - 110) / 20);
+        setenv("LANG", "C.UTF-8", 1);
+        setenv("LC_ALL", "C.UTF-8", 1);
+        setenv("NCURSES_NO_UTF8_ACS", "1", 1);
+        execlp("xterm", "xterm", "-u8", "-geometry", geometry,
+               "-T", "Beyond Terminal", "-bg", "#090d16",
                "-fg", "#eff2ff", "-fa", "DejaVu Sans Mono", "-fs", "12", (char *)NULL);
 #endif
         _exit(127);
@@ -638,10 +656,14 @@ static void launch_system_tool(const char *title, const char *program)
 #ifndef _WIN32
     pid_t child = fork();
     if (child == 0) {
+        char geometry[32];
+        snprintf(geometry, sizeof geometry, "%dx%d+4+4",
+                 (screen_width - 20) / 11, (screen_height - 110) / 20);
         setenv("LANG", "C.UTF-8", 1);
         setenv("LC_ALL", "C.UTF-8", 1);
         setenv("NCURSES_NO_UTF8_ACS", "1", 1);
-        execlp("xterm", "xterm", "-u8", "-T", title, "-bg", "#0c1820",
+        execlp("xterm", "xterm", "-u8", "-geometry", geometry,
+               "-T", title, "-bg", "#0c1820",
                "-fg", "#eff8f3", "-fa", "DejaVu Sans Mono", "-fs", "12",
                "-e", program, (char *)NULL);
         _exit(127);
@@ -666,9 +688,33 @@ static void launch_browser_url(const char *url)
     pid_t child = fork();
     if (child == 0) {
         close(report[0]);
-        /* Prefer the software path on the live image's basic VGA adapter. */
-        setenv("WEBKIT_DISABLE_COMPOSITING_MODE", "1", 0);
-        execlp("MiniBrowser", "MiniBrowser", url, (char *)NULL);
+        const char *home_dir = getenv("HOME");
+        char cookies_path[PATH_CAP] = "";
+        if (home_dir && *home_dir) {
+            char local_dir[PATH_CAP], state_dir[PATH_CAP], log_path[PATH_CAP];
+            char share_dir[PATH_CAP], browser_dir[PATH_CAP];
+            if (join_path(local_dir, sizeof local_dir, home_dir, ".local") &&
+                join_path(state_dir, sizeof state_dir, local_dir, "state") &&
+                join_path(log_path, sizeof log_path, state_dir, "beyond-browser.log") &&
+                join_path(share_dir, sizeof share_dir, local_dir, "share") &&
+                join_path(browser_dir, sizeof browser_dir, share_dir, "beyond-browser") &&
+                join_path(cookies_path, sizeof cookies_path, browser_dir, "cookies.sqlite")) {
+                mkdir(local_dir, 0700);
+                mkdir(state_dir, 0700);
+                mkdir(share_dir, 0700);
+                mkdir(browser_dir, 0700);
+                int log_fd = open(log_path, O_WRONLY | O_CREAT | O_APPEND, 0600);
+                if (log_fd >= 0) {
+                    dup2(log_fd, STDOUT_FILENO);
+                    dup2(log_fd, STDERR_FILENO);
+                    close(log_fd);
+                }
+            }
+        }
+        if (*cookies_path)
+            execlp("MiniBrowser", "MiniBrowser", "--cookies-file", cookies_path, url, (char *)NULL);
+        else
+            execlp("MiniBrowser", "MiniBrowser", url, (char *)NULL);
         int launch_error = errno;
         (void)write(report[1], &launch_error, sizeof launch_error);
         _exit(127);
@@ -684,7 +730,7 @@ static void launch_browser_url(const char *url)
     do { received = read(report[0], &launch_error, sizeof launch_error); } while (received < 0 && errno == EINTR);
     close(report[0]);
     if (received > 0) snprintf(status, sizeof status, "Browser could not start: %s", strerror(launch_error));
-    else snprintf(status, sizeof status, "Browser opened with software rendering. If the page stays blank, check network and WebKit logs.");
+    else snprintf(status, sizeof status, "Browser opened. Diagnostics are in ~/.local/state/beyond-browser.log.");
 #else
     (void)url;
     snprintf(status, sizeof status, "Browser is included in the Linux image.");
@@ -901,7 +947,18 @@ static void draw(void)
 #else
     if (wallpaper_texture) {
         SDL_Rect desktop = {0, 0, W, H};
-        SDL_RenderCopy(renderer, wallpaper_texture, NULL, &desktop);
+        SDL_Rect source = {0, 0, wallpaper_width, wallpaper_height};
+        double display_aspect = (double)screen_width / screen_height;
+        double image_aspect = (double)wallpaper_width / wallpaper_height;
+        if (image_aspect > display_aspect) {
+            source.w = (int)(wallpaper_height * display_aspect + 0.5);
+            source.x = selected_wallpaper == 2 ? wallpaper_width - source.w :
+                       (wallpaper_width - source.w) / 2;
+        } else if (image_aspect < display_aspect) {
+            source.h = (int)(wallpaper_width / display_aspect + 0.5);
+            source.y = (wallpaper_height - source.h) / 2;
+        }
+        SDL_RenderCopy(renderer, wallpaper_texture, &source, &desktop);
         glass(0, 0, W, H, 5, 15, 10, 24);
     } else {
         for (int y = 0; y < H; y++) {
@@ -973,8 +1030,8 @@ static void draw(void)
         if (page == WALLPAPERS) {
             text(font, "Choose a scene for your desktop", 54, 220, white);
             text(small_font, "Your choice is saved on this device.", 54, 256, muted);
-            for (int i = 0; i < 2; i++) {
-                SDL_Rect card = {54 + i * 588, 292, 560, 300};
+            for (int i = 0; i < WALLPAPER_COUNT; i++) {
+                SDL_Rect card = {54 + i * 395, 292, 370, 300};
                 bool hovered = pointer_x >= card.x && pointer_x < card.x + card.w &&
                                pointer_y >= card.y && pointer_y < card.y + card.h;
                 rounded_glass(card.x, card.y, card.w, card.h,
@@ -987,10 +1044,11 @@ static void draw(void)
                 SDL_Rect preview = {card.x + 12, card.y + 12, card.w - 24, 214};
                 if (wallpaper_options[i]) SDL_RenderCopy(renderer, wallpaper_options[i], NULL, &preview);
                 else rounded_glass(preview.x, preview.y, preview.w, preview.h, 16, 45, 30, 255, 8);
-                text(font, i == 0 ? "Movie night" : "Amazon rainforest", card.x + 18, card.y + 239, white);
-                text(small_font, i == 0 ? "A quiet, leafy room" : "Emerald canopy at sunrise",
+                text(font, i == 0 ? "Movie night" : i == 1 ? "Amazon rainforest" : "Emerald jaguar",
+                     card.x + 18, card.y + 239, white);
+                text(small_font, i == 0 ? "A quiet, leafy room" : i == 1 ? "Emerald canopy at sunrise" : "The Home signature scene",
                      card.x + 18, card.y + 270, muted);
-                if (i == selected_wallpaper) text(small_font, "CURRENT", card.x + 448, card.y + 251, accent);
+                if (i == selected_wallpaper) text(small_font, "CURRENT", card.x + 275, card.y + 251, accent);
             }
         } else if (page == FILES) {
             if (media_mode && entry_count == 0)
@@ -1153,7 +1211,16 @@ int main(int argc, char **argv)
     if (!window) { fprintf(stderr, "%s\n", SDL_GetError()); return 1; }
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
     if (!renderer) { fprintf(stderr, "%s\n", SDL_GetError()); return 1; }
+#ifndef BIT_EDITION_CYBER
+    SDL_GetWindowSize(window, &screen_width, &screen_height);
+    if (screen_width <= 0) screen_width = W;
+    if (screen_height <= 0) screen_height = H;
+    screen_scale_x = (float)screen_width / W;
+    screen_scale_y = (float)screen_height / H;
+    SDL_RenderSetScale(renderer, screen_scale_x, screen_scale_y);
+#else
     SDL_RenderSetLogicalSize(renderer, W, H);
+#endif
 #ifndef BIT_EDITION_CYBER
     char config_dir[PATH_CAP];
     if (join_path(config_dir, sizeof config_dir, home_directory, ".config/beyond-home"))
@@ -1185,6 +1252,22 @@ int main(int argc, char **argv)
             bool redraw = false;
             if (SDL_WaitEventTimeout(&event, 250)) do {
                 redraw = true;
+#ifndef BIT_EDITION_CYBER
+                if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+                    SDL_GetWindowSize(window, &screen_width, &screen_height);
+                    if (screen_width <= 0) screen_width = W;
+                    if (screen_height <= 0) screen_height = H;
+                    screen_scale_x = (float)screen_width / W;
+                    screen_scale_y = (float)screen_height / H;
+                    SDL_RenderSetScale(renderer, screen_scale_x, screen_scale_y);
+                } else if (event.type == SDL_MOUSEBUTTONDOWN || event.type == SDL_MOUSEBUTTONUP) {
+                    event.button.x = (int)(event.button.x / screen_scale_x);
+                    event.button.y = (int)(event.button.y / screen_scale_y);
+                } else if (event.type == SDL_MOUSEMOTION) {
+                    event.motion.x = (int)(event.motion.x / screen_scale_x);
+                    event.motion.y = (int)(event.motion.y / screen_scale_y);
+                }
+#endif
                 if (event.type == SDL_QUIT) {
                     if (page != NOTES || !dirty || save_note()) running = false;
                 } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
@@ -1263,13 +1346,17 @@ int main(int argc, char **argv)
                             }
                         } else if (x >= 50 && x <= 160 && y >= 90 && y <= 134) go_home();
                     } else if (page == WALLPAPERS) {
-                        if (x >= 54 && x < 614 && y >= 292 && y < 592) {
-                            if (set_wallpaper(0, true)) snprintf(status, sizeof status, "Movie night wallpaper selected.");
-                            else snprintf(status, sizeof status, "Could not save the wallpaper choice.");
-                        } else if (x >= 642 && x < 1202 && y >= 292 && y < 592) {
-                            if (set_wallpaper(1, true)) snprintf(status, sizeof status, "Amazon rainforest wallpaper selected.");
-                            else snprintf(status, sizeof status, "Could not save the wallpaper choice.");
-                        } else if (x >= 50 && x <= 160 && y >= 90 && y <= 134) go_home();
+                        bool picked = false;
+                        for (int i = 0; i < WALLPAPER_COUNT; i++) {
+                            int left = 54 + i * 395;
+                            if (x >= left && x < left + 370 && y >= 292 && y < 592) {
+                                if (set_wallpaper(i, true)) snprintf(status, sizeof status, "Wallpaper selected.");
+                                else snprintf(status, sizeof status, "Could not save the wallpaper choice.");
+                                picked = true;
+                                break;
+                            }
+                        }
+                        if (!picked && x >= 50 && x <= 160 && y >= 90 && y <= 134) go_home();
                     } else if (page != HOME &&
                                ((x >= 50 && x <= 160 && y >= 90 && y <= 134) ||
                                 (x >= 17 && x <= 167 && y >= 748 && y <= 791))) go_home();

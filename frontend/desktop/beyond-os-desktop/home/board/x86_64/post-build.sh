@@ -31,6 +31,9 @@ HOME_URL="https://beyondimagination.co.technology/"
 EOF
 install -d -m 0755 "$target/usr/lib" "$target/home/home/Documents" "$target/home/home/Media"
 install -d -m 0700 "$target/etc/NetworkManager/system-connections"
+# NetworkManager writes the active DNS servers here, including on the live USB.
+# Buildroot's /run/resolv.conf target does not exist in this image.
+ln -snf /run/NetworkManager/resolv.conf "$target/etc/resolv.conf"
 rm -f "$target/usr/lib/os-release"
 cp "$target/etc/os-release" "$target/usr/lib/os-release"
 printf '%s\n' 'Welcome to BIT OS Home v0.2.' 'This VM development image is built from upstream Linux components.' > "$target/home/home/Documents/Welcome.txt"
