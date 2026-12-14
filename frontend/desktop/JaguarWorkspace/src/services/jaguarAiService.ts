@@ -34,6 +34,8 @@ export const JAGUAR_MODAL_ENDPOINTS: Record<string, string> = {
   'jaguar-modal-gemma-12b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-gemma.modal.run',
   'jaguar-modal-nemotron-30b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-nemotron.modal.run',
   'jaguar-modal-llama-70b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-llama70b.modal.run',
+  'jaguar-modal-gpt-oss-20b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-gptoss20b.modal.run',
+  'jaguar-modal-gpt-oss-120b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-gptoss120b.modal.run',
 };
 
 export const JAGUAR_MODAL_URL_STORAGE_PREFIX = 'jaguar_modal_url_';
@@ -1130,8 +1132,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
       modelId.startsWith('openrouter-') ||
       modelId.startsWith('groq-') ||
       modelId.startsWith('mistral-') ||
-      modelId.startsWith('nvidia-') ||
-      modelId.startsWith('openai-'));
+      modelId.startsWith('nvidia-'));
   const isLocalOpenAi = modelId.startsWith('ollama-') || modelId === 'lm-studio-local';
 
   const activeLimits: ContextLimits = isDirectCloudWithKey
@@ -1475,35 +1476,6 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
           },
           body: JSON.stringify({
             model: nvidiaModel,
-            messages: openAiMessages,
-          }),
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          const text = data?.choices?.[0]?.message?.content;
-          if (text) return text;
-        }
-      } catch {
-        // Fall through
-      }
-    }
-    return sendJaguarAiQuery({ ...options, modelId: 'jaguar-runtime-cloud' });
-  }
-
-  // 5b. OpenAI GPT Models
-  if (modelId.startsWith('openai-')) {
-    if (apiKey) {
-      const openaiModel = modelId.replace('openai-', '');
-      try {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model: openaiModel,
             messages: openAiMessages,
           }),
         });
