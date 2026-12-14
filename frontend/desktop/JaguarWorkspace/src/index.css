@@ -159,12 +159,16 @@
 /* Light Purple Theme (White background, deep purple text) */
 html[data-workspace-theme="light"] body,
 html[data-workspace-theme="light"] .bg-\[\#07060e\],
-html[data-workspace-theme="light"] .bg-\[\#090714\] {
+html[data-workspace-theme="light"] .bg-\[\#090714\],
+html[data-workspace-theme="light"] .bg-\[\#090714\]\/90 {
   background-color: #ffffff !important;
   color: #2e1065 !important;
 }
 
+html[data-workspace-theme="light"] header,
+html[data-workspace-theme="light"] footer,
 html[data-workspace-theme="light"] .bg-\[\#0d0a1a\],
+html[data-workspace-theme="light"] .bg-\[\#0d0a1a\]\/90,
 html[data-workspace-theme="light"] .bg-\[\#0b0816\],
 html[data-workspace-theme="light"] .bg-\[\#120e24\],
 html[data-workspace-theme="light"] .bg-\[\#130e24\],
