@@ -1,0 +1,8 @@
+#!/bin/sh
+# Keep the Home shell visible if the SDL process exits unexpectedly.
+while :; do
+  /usr/bin/beyond-home
+  result=$?
+  printf '%s Home shell exited with status %s; restarting.\n' "$(date -u)" "$result" >&2
+  sleep 3
+done

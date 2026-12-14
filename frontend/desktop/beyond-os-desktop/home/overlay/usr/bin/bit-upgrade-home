@@ -1,0 +1,155 @@
+#!/bin/sh
+# Offline Home system refresh from the USB image. Keeps /home and Windows intact.
+set -eu
+set -o pipefail
+
+efi_guid=c12a7328-f81f-11d2-ba4b-00a0c93ec93b
+linux_guid=0fc63daf-8483-4772-8e79-3d69d8477de4
+linux_x86_guid=4f68bce3-e8cd-4db1-96e7-fbcaf984b709
+source_mount=/tmp/bit-upgrade-source
+source_esp_mount=/tmp/bit-upgrade-source-esp
+target_mount=/tmp/bit-upgrade-target
+target_esp_mount=/tmp/bit-upgrade-target-esp
+
+fail() { printf 'Home update stopped: %s\n' "$*" >&2; exit 1; }
+parent_disk() { printf '/dev/%s\n' "$(lsblk -n -o PKNAME "$1" | head -n 1)"; }
+part_type() { lsblk -n -o PARTTYPE "$1" | head -n 1 | tr '[:upper:]' '[:lower:]'; }
+cleanup() {
+  for path in "$target_esp_mount" "$target_mount" "$source_esp_mount" "$source_mount"; do
+    if grep -qs " $path " /proc/mounts; then umount "$path" || true; fi
+  done
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+[ "$(id -u)" -eq 0 ] || fail 'boot the USB update entry; root login stays disabled'
+[ -d /sys/firmware/efi ] || fail 'UEFI boot is required'
+grep -qw 'bit.upgrade=1' /proc/cmdline || fail 'boot the USB update entry'
+source_root=$(findmnt -n -o SOURCE / || true)
+[ -b "$source_root" ] || fail 'cannot identify the USB root partition'
+source_disk=$(parent_disk "$source_root")
+[ -b "$source_disk" ] || fail 'cannot identify the USB disk'
+[ "$(lsblk -n -o TRAN "$source_disk" | head -n 1)" = usb ] ||
+  fail 'the update entry must run from a USB disk'
+
+install -d "$source_mount" "$source_esp_mount" "$target_mount" "$target_esp_mount"
+mount -o ro,noload "$source_root" "$source_mount" || fail 'cannot mount USB root'
+grep -Fq 'NAME="Beyond OS Home Edition"' "$source_mount/etc/os-release" ||
+  fail 'USB does not contain BIT OS Home'
+source_esp=$(lsblk -nrpo NAME,PARTTYPE "$source_disk" |
+  awk -v type="$efi_guid" 'tolower($2) == type { print $1; exit }')
+[ -b "$source_esp" ] || fail 'cannot identify USB EFI partition'
+mount -o ro "$source_esp" "$source_esp_mount" || fail 'cannot mount USB EFI partition'
+[ -s "$source_esp_mount/bzImage" ] &&
+  [ -s "$source_esp_mount/EFI/BOOT/bootx64.efi" ] ||
+  fail 'USB EFI files are incomplete'
+
+printf '\nBIT OS Home offline update\n'
+printf 'USB source: %s on %s\n' "$source_root" "$source_disk"
+printf 'Available disks and partitions:\n'
+lsblk -o NAME,SIZE,TYPE,FSTYPE,PARTTYPE,MODEL,MOUNTPOINTS
+printf '\nInstalled Home partition (example: /dev/nvme0n1p4): '
+IFS= read -r target_root
+[ -b "$target_root" ] || fail 'target is not a block device'
+[ "$(lsblk -n -o TYPE "$target_root" | head -n 1)" = part ] ||
+  fail 'choose an existing Home partition, not a whole disk'
+[ "$target_root" != "$source_root" ] || fail 'cannot update the USB source'
+target_disk=$(parent_disk "$target_root")
+[ "$target_disk" != "$source_disk" ] || fail 'cannot update the USB disk'
+root_type=$(part_type "$target_root")
+case "$root_type" in
+  "$linux_guid"|"$linux_x86_guid") ;;
+  *) fail 'target is not a Linux GPT partition; Windows partitions are refused' ;;
+esac
+[ "$(blkid -s TYPE -o value "$target_root" || true)" = ext4 ] ||
+  fail 'installed Home root must be ext4'
+findmnt -rn -S "$target_root" >/dev/null 2>&1 && fail 'target is already mounted'
+
+printf 'EFI System Partition on %s (example: /dev/nvme0n1p1): ' "$target_disk"
+IFS= read -r target_esp
+[ -b "$target_esp" ] || fail 'EFI partition is not a block device'
+[ "$(parent_disk "$target_esp")" = "$target_disk" ] ||
+  fail 'EFI partition must be on the same internal disk'
+[ "$(part_type "$target_esp")" = "$efi_guid" ] ||
+  fail 'chosen partition is not an EFI System Partition'
+[ "$(blkid -s TYPE -o value "$target_esp" || true)" = vfat ] ||
+  fail 'EFI System Partition must contain a FAT filesystem'
+findmnt -rn -S "$target_esp" >/dev/null 2>&1 && fail 'EFI partition is already mounted'
+
+mount -o ro,noload "$target_root" "$target_mount" || fail 'cannot inspect installed Home'
+grep -Fq 'NAME="Beyond OS Home Edition"' "$target_mount/etc/os-release" ||
+  fail 'target does not identify as BIT OS Home'
+[ -x "$target_mount/usr/bin/beyond-home" ] || fail 'Home desktop is missing on target'
+printf '\nInstalled system:\n'
+cat "$target_mount/etc/os-release"
+printf 'Target free space:\n'
+df -h "$target_mount"
+root_uuid=$(blkid -s PARTUUID -o value "$target_root" || true)
+[ -n "$root_uuid" ] || fail 'cannot read installed Home PARTUUID'
+umount "$target_mount"
+
+printf '\nThis will refresh Home system files on %s, preserve /home and saved\n' "$target_root"
+printf 'network profiles, and add a dedicated Home UEFI entry on %s.\n' "$target_esp"
+printf 'Windows partitions will not be mounted or written.\n'
+printf 'Type exactly UPDATE %s to continue: ' "$target_root"
+IFS= read -r confirmation
+[ "$confirmation" = "UPDATE $target_root" ] || fail 'confirmation did not match'
+
+mount "$target_root" "$target_mount" || fail 'cannot mount installed Home read-write'
+free_kb=$(df -Pk "$target_mount" | awk 'NR == 2 { print $4 }')
+[ "$free_kb" -ge 1048576 ] || fail 'need at least 1 GiB free for a system backup and update'
+backup_dir="$target_mount/home/home/Backups/bit-home-$(date +%Y%m%d-%H%M%S)"
+install -d -m 0700 "$backup_dir"
+printf 'Backing up current Home system to %s ...\n' "$backup_dir"
+set --
+for path in bin sbin lib usr etc var opt root; do
+  [ ! -e "$target_mount/$path" ] || set -- "$@" "$path"
+done
+tar -C "$target_mount" -czpf "$backup_dir/system.tar.gz" "$@" ||
+  fail 'system backup failed; update not started'
+mount "$target_esp" "$target_esp_mount" || fail 'cannot mount internal EFI partition'
+install -d -m 0700 "$backup_dir/efi"
+for file in EFI/BITOS/Home/bootx64.efi EFI/BITOS/Home/bzImage \
+            EFI/BITOS/Home/grub.cfg EFI/BITOS/bootx64.efi EFI/BITOS/grub.cfg; do
+  if [ -f "$target_esp_mount/$file" ]; then
+    install -d "$backup_dir/efi/$(dirname "$file")"
+    cp -p "$target_esp_mount/$file" "$backup_dir/efi/$file"
+  fi
+done
+
+printf 'Copying new Home system files ...\n'
+tar -C "$source_mount" --one-file-system \
+  --exclude='./home' --exclude='./etc/fstab' --exclude='./etc/hostname' \
+  --exclude='./etc/passwd' --exclude='./etc/shadow' \
+  --exclude='./etc/group' --exclude='./etc/gshadow' \
+  --exclude='./etc/NetworkManager/system-connections' \
+  --exclude='./var/lib/NetworkManager' --exclude='./var/log' \
+  -cpf - . | tar -C "$target_mount" -xpf - ||
+  fail "system copy failed; backup is in $backup_dir"
+install -d -m 0700 "$target_mount/etc/NetworkManager/system-connections"
+install -d -m 0755 "$target_mount/var/lib/NetworkManager"
+
+home_efi="$target_esp_mount/EFI/BITOS/Home"
+install -d "$home_efi"
+cp "$source_esp_mount/EFI/BOOT/bootx64.efi" "$home_efi/bootx64.efi.next"
+cp "$source_esp_mount/bzImage" "$home_efi/bzImage.next"
+sed "s/%PARTUUID%/$root_uuid/g" \
+  "$source_mount/usr/share/beyond-home/grub-installed.cfg.in" > "$home_efi/grub.cfg.next"
+mv -f "$home_efi/bootx64.efi.next" "$home_efi/bootx64.efi"
+mv -f "$home_efi/bzImage.next" "$home_efi/bzImage"
+mv -f "$home_efi/grub.cfg.next" "$home_efi/grub.cfg"
+sync
+
+efi_vars=/sys/firmware/efi/efivars
+if ! grep -qs " $efi_vars efivarfs " /proc/mounts; then
+  mount -t efivarfs efivarfs "$efi_vars" ||
+    fail "system copied, but UEFI variables could not be mounted; backup is in $backup_dir"
+fi
+esp_number=$(lsblk -n -o PARTN "$target_esp" | head -n 1)
+efibootmgr -c -d "$target_disk" -p "$esp_number" \
+  -L 'BIT OS Home' -l '\EFI\BITOS\Home\bootx64.efi' ||
+  fail "system copied, but UEFI boot entry failed; backup is in $backup_dir"
+
+printf '\nHome system refresh complete. Your /home files and Windows partition were kept.\n'
+printf 'Backup: %s\n' "${backup_dir#"$target_mount"}"
+printf 'Remove the USB, then reboot and choose BIT OS Home in UEFI boot options.\n'

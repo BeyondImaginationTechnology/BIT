@@ -1,0 +1,20 @@
+#!/bin/sh
+# Restart X.Org after a crash and retain its log under /var/log.
+set -u
+child=
+stop() {
+  [ -z "$child" ] || { kill "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true; }
+  exit 0
+}
+trap stop TERM INT HUP
+while :; do
+  /usr/bin/xinit /usr/bin/beyond-session -- /usr/bin/beyond-xorg :0 vt1 \
+    -logfile /var/log/Xorg.0.log -nolisten tcp -auth "$XAUTHORITY" &
+  child=$!
+  wait "$child"
+  result=$?
+  child=
+  printf '%s Desktop session exited with status %s; restarting in five seconds.\n' \
+    "$(date -u)" "$result" >&2
+  sleep 5
+done

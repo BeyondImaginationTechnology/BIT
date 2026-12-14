@@ -2,6 +2,7 @@
 # DHCP may take time or have no wired link. Keep it off the desktop boot path.
 case "$1" in
   start)
+    pidof NetworkManager >/dev/null 2>&1 && exit 0
     start-stop-daemon -S -b -m -p /run/beyond-network.pid \
       -x /usr/bin/beyond-network-dhcp
     ;;

@@ -1,0 +1,7 @@
+config BR2_PACKAGE_CODEX_CLI
+	bool "Codex CLI"
+	depends on BR2_x86_64
+	help
+	  Official x86_64 musl Codex CLI binary. Sign in interactively as the
+	  Home user after network connectivity is working. No credentials are
+	  included in the image.

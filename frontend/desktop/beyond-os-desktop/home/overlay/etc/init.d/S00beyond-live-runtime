@@ -14,5 +14,7 @@ case "$(awk '$2 == "/" { print $4 }' /proc/mounts)" in
     ln -s /run/lock /var/lock
     mount -t tmpfs -o mode=0755 tmpfs /home
     cp -a /run/beyond-home-seed/. /home/
+    # Live Wi-Fi profiles are temporary; installed Home keeps them on disk.
+    mount -t tmpfs -o mode=0700 tmpfs /etc/NetworkManager/system-connections
     ;;
 esac

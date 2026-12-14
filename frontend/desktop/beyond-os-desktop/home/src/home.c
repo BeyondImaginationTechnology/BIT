@@ -29,7 +29,7 @@
 #define W 1280
 #define H 800
 
-enum Page { HOME, LAUNCHER, FILES, NOTES, ABOUT, VIEWER, WALLPAPERS };
+enum Page { HOME, LAUNCHER, FILES, NOTES, ABOUT, VIEWER, WALLPAPERS, POWER_MENU };
 typedef struct { char name[256]; bool directory; } Entry;
 typedef struct { char name[256]; char path[PATH_CAP]; bool directory; int x, y; } DesktopIcon;
 static SDL_Renderer *renderer;
@@ -45,6 +45,8 @@ static char wallpaper_preference_path[PATH_CAP];
 static TTF_Font *small_font, *font, *title_font;
 static enum Page page = HOME;
 static char note[NOTE_CAP], status[256], directory[PATH_CAP], note_path[PATH_CAP];
+static char last_status[256];
+static time_t status_since;
 static char file_text[NOTE_CAP], file_title[256];
 static Entry entries[ENTRY_CAP];
 #ifndef BIT_EDITION_CYBER
@@ -61,6 +63,9 @@ static bool file_dragged;
 static int entry_count, scroll, selected;
 static bool dirty, note_writable = true;
 static bool media_mode;
+#ifndef BIT_EDITION_CYBER
+static int pending_power;
+#endif
 static const SDL_Color white = {239, 242, 255, 255};
 static const SDL_Color muted = {153, 170, 195, 255};
 #ifdef BIT_EDITION_CYBER
@@ -93,15 +98,24 @@ static const char *subtitles[] = {"Record authorization before network discovery
 #define HOME_COPY "Your desktop for everyday work and play."
 #define FOUNDATION_NOTE "HOME 0.2 PREVIEW  /  FILES, NOTES, WEB AND MEDIA"
 #define UPCOMING_NOTE "Choose a tile to begin. Tab and Enter work with the keyboard."
-#define CARD_COUNT 7
+#define CARD_COUNT 8
 #define CARD_WIDTH 371
 #define CARD_HEIGHT 124
-static const char *titles[] = {"Files", "Notes", "Browser", "Media", "Terminal", "About Home", "Wallpaper"};
+static const char *titles[] = {"Files", "Notes", "Browser", "Media", "Terminal", "About Home", "Wallpaper", "Codex CLI"};
 static const char *subtitles[] = {"Browse your files", "Write a note",
                                   "Explore the web", "Play your media",
                                   "Open the terminal", "System information",
-                                  "Set desktop scene"};
-static const char *symbols[] = {"F", "N", "W", "M", ">", "i", "W"};
+                                  "Set desktop scene", "Repair with Jaguar AI"};
+static const char *symbols[] = {"F", "N", "W", "M", ">", "i", "W", "*"};
+static const char *nav_titles[] = {"Web", "Play", "Learn", "Earn", "Live", "Protect"};
+static const char *nav_urls[] = {
+    "https://beyondimagination.co.technology/",
+    "https://beyondimagination.co.technology/beyond-games/",
+    "https://beyondimagination.co.technology/academy/",
+    "https://beyondimagination.co.technology/beyond-market/",
+    "https://beyondimagination.co.technology/beyond-tv/",
+    "https://web.beyondimagination.co.technology/vpn.php"
+};
 #endif
 
 static void box(int x, int y, int w, int h, int r, int g, int b)
@@ -182,6 +196,46 @@ static void draw_home_leaf(int cx, int cy)
     SDL_RenderDrawLine(renderer, cx + 6, cy, cx - 7, cy + 7);
     SDL_RenderDrawLine(renderer, cx - 3, cy + 3, cx - 2, cy - 2);
     SDL_RenderDrawLine(renderer, cx, cy, cx + 3, cy - 4);
+}
+
+static bool network_link_active(void)
+{
+    DIR *devices = opendir("/sys/class/net");
+    if (!devices) return false;
+    bool active = false;
+    struct dirent *entry;
+    while ((entry = readdir(devices))) {
+        if (entry->d_name[0] == '.' || !strcmp(entry->d_name, "lo")) continue;
+        char path[PATH_CAP], state[16];
+        if (snprintf(path, sizeof path, "/sys/class/net/%s/operstate", entry->d_name) >= (int)sizeof path) continue;
+        FILE *file = fopen(path, "r");
+        if (!file) continue;
+        bool up = fgets(state, sizeof state, file) && !strncmp(state, "up", 2);
+        fclose(file);
+        if (up) { active = true; break; }
+    }
+    closedir(devices);
+    return active;
+}
+
+static int battery_percent(void)
+{
+    DIR *supplies = opendir("/sys/class/power_supply");
+    if (!supplies) return -1;
+    int percent = -1;
+    struct dirent *entry;
+    while ((entry = readdir(supplies))) {
+        if (strncmp(entry->d_name, "BAT", 3)) continue;
+        char path[PATH_CAP];
+        if (snprintf(path, sizeof path, "/sys/class/power_supply/%s/capacity", entry->d_name) >= (int)sizeof path) continue;
+        FILE *file = fopen(path, "r");
+        if (!file) continue;
+        if (fscanf(file, "%d", &percent) != 1 || percent < 0 || percent > 100) percent = -1;
+        fclose(file);
+        break;
+    }
+    closedir(supplies);
+    return percent;
 }
 
 static bool set_wallpaper(int choice, bool save)
@@ -480,7 +534,7 @@ static bool desktop_pin_entry(int index)
         !path_is_in_home(path) || stat(path, &info) ||
         (!S_ISDIR(info.st_mode) && !S_ISREG(info.st_mode))) return false;
     if (find_desktop_icon(path) >= 0) {
-        snprintf(status, sizeof status, "%s is already on the Desktop.", entries[index].name);
+        snprintf(status, sizeof status, "%.220s is already on the Desktop.", entries[index].name);
         return true;
     }
     int slot = desktop_icon_count;
@@ -491,7 +545,7 @@ static bool desktop_pin_entry(int index)
         return false;
     }
     save_desktop_layout();
-    snprintf(status, sizeof status, "Added %s to the Desktop.", entries[index].name);
+    snprintf(status, sizeof status, "Added %.220s to the Desktop.", entries[index].name);
     return true;
 }
 #endif
@@ -579,7 +633,28 @@ static void launch_terminal(void)
 }
 
 #ifndef BIT_EDITION_CYBER
-static void launch_browser(void)
+static void launch_system_tool(const char *title, const char *program)
+{
+#ifndef _WIN32
+    pid_t child = fork();
+    if (child == 0) {
+        setenv("LANG", "C.UTF-8", 1);
+        setenv("LC_ALL", "C.UTF-8", 1);
+        setenv("NCURSES_NO_UTF8_ACS", "1", 1);
+        execlp("xterm", "xterm", "-u8", "-T", title, "-bg", "#0c1820",
+               "-fg", "#eff8f3", "-fa", "DejaVu Sans Mono", "-fs", "12",
+               "-e", program, (char *)NULL);
+        _exit(127);
+    }
+    if (child < 0) snprintf(status, sizeof status, "Could not open %s: %s", title, strerror(errno));
+    else snprintf(status, sizeof status, "%s opened.", title);
+#else
+    (void)program;
+    snprintf(status, sizeof status, "%s is available in the Linux image.", title);
+#endif
+}
+
+static void launch_browser_url(const char *url)
 {
 #ifndef _WIN32
     int report[2];
@@ -593,7 +668,7 @@ static void launch_browser(void)
         close(report[0]);
         /* Prefer the software path on the live image's basic VGA adapter. */
         setenv("WEBKIT_DISABLE_COMPOSITING_MODE", "1", 0);
-        execlp("MiniBrowser", "MiniBrowser", "https://os.beyondimagination.co.technology/", (char *)NULL);
+        execlp("MiniBrowser", "MiniBrowser", url, (char *)NULL);
         int launch_error = errno;
         (void)write(report[1], &launch_error, sizeof launch_error);
         _exit(127);
@@ -611,8 +686,27 @@ static void launch_browser(void)
     if (received > 0) snprintf(status, sizeof status, "Browser could not start: %s", strerror(launch_error));
     else snprintf(status, sizeof status, "Browser opened with software rendering. If the page stays blank, check network and WebKit logs.");
 #else
+    (void)url;
     snprintf(status, sizeof status, "Browser is included in the Linux image.");
 #endif
+}
+
+static void launch_browser(void)
+{
+    launch_browser_url("https://os.beyondimagination.co.technology/");
+}
+
+static void request_power(bool restart)
+{
+#ifndef _WIN32
+    int result = system(restart ? "/usr/bin/sudo -n /sbin/reboot" :
+                                  "/usr/bin/sudo -n /sbin/poweroff");
+    if (result != 0) snprintf(status, sizeof status, "Power request failed. Open Terminal for details.");
+#else
+    (void)restart;
+    snprintf(status, sizeof status, "Power controls are available in the Linux image.");
+#endif
+    page = HOME;
 }
 
 static bool media_file(const char *path)
@@ -676,7 +770,8 @@ static void activate(int card)
     }
     else if (card == 4) launch_terminal();
     else if (card == 5) { page = ABOUT; status[0] = 0; }
-    else { page = WALLPAPERS; status[0] = 0; }
+    else if (card == 6) { page = WALLPAPERS; status[0] = 0; }
+    else launch_system_tool("BIT OS Codex CLI", "bit-codex");
 #endif
 }
 
@@ -749,7 +844,10 @@ static void draw_desktop_icon(int index)
     if (n > 15) {
         memcpy(label, icon->name, 12);
         memcpy(label + 12, "...", 4);
-    } else snprintf(label, sizeof label, "%s", icon->name);
+    } else {
+        memcpy(label, icon->name, n);
+        label[n] = 0;
+    }
     text(small_font, label, x - 8, y + 53, white);
 }
 
@@ -779,12 +877,21 @@ static void draw_launcher(void)
         SDL_RenderSetClipRect(renderer, NULL);
     }
     glass(19, 665, 546, 61, 255, 255, 255, 19);
-    text(small_font, "Drag files from Files onto Desktop to pin them", 42, 684, muted);
+    rounded_glass(38, 674, 130, 43, 27, 72, 55, 255, 9);
+    rounded_glass(185, 674, 159, 43, 39, 52, 72, 255, 9);
+    rounded_glass(361, 674, 181, 43, 71, 37, 45, 255, 9);
+    text(small_font, "ADMIN SETUP", 50, 686, white);
+    text(small_font, "RESTART", 224, 686, white);
+    text(small_font, "SHUT DOWN", 398, 686, white);
 }
 #endif
 
 static void draw(void)
 {
+    if (strcmp(status, last_status)) {
+        snprintf(last_status, sizeof last_status, "%s", status);
+        status_since = time(NULL);
+    }
 #ifdef BIT_EDITION_CYBER
     for (int y = 0; y < H; y++) box(0, y, W, 1, 9 + y/110, 13 + y/100, 22 + y/60);
     box(0, 0, W, 64, 12, 18, 30);
@@ -848,8 +955,21 @@ static void draw(void)
         rounded_glass(50, 90, 110, 44, 68, 132, 181, 195, 8);
 #endif
         text(font, "Home", 72, 99, white);
-        const char *heading = page == FILES ? (media_mode ? "Media" : "Files") : page == NOTES ? "Notes" : page == VIEWER ? file_title : page == WALLPAPERS ? "Wallpaper" : "About Home";
+        const char *heading = page == FILES ? (media_mode ? "Media" : "Files") : page == NOTES ? "Notes" : page == VIEWER ? file_title : page == WALLPAPERS ? "Wallpaper" : page == POWER_MENU ? "Power" : "About Home";
         text(title_font, heading, 50, 153, white);
+#ifndef BIT_EDITION_CYBER
+        if (page == POWER_MENU) {
+            rounded_glass(260, 276, 760, 250, 13, 38, 40, 245, 16);
+            text(font, pending_power == 0 ? "Choose a power action" :
+                       pending_power == 1 ? "Restart this computer?" : "Shut down this computer?",
+                 315, 318, white);
+            text(small_font, "Open work should be saved first.", 315, 358, muted);
+            rounded_glass(317, 418, 270, 62, 28, 71, 58, 255, 10);
+            rounded_glass(692, 418, 270, 62, 74, 37, 49, 255, 10);
+            text(font, pending_power ? "Cancel" : "Restart", 382, 432, white);
+            text(font, pending_power ? "Confirm" : "Shut down", 750, 432, white);
+        } else
+#endif
         if (page == WALLPAPERS) {
             text(font, "Choose a scene for your desktop", 54, 220, white);
             text(small_font, "Your choice is saved on this device.", 54, 256, muted);
@@ -926,36 +1046,65 @@ static void draw(void)
     box(0, 751, W, 49, 12, 18, 30);
     text(small_font, *status ? status : "Beyond Imagination Technology", 50, 768, muted);
 #else
-    if (wallpaper_options[1] && wallpaper_option_width[1] > 0 && wallpaper_option_height[1] > 0) {
-        int crop_height = wallpaper_option_height[1] / 6;
-        if (crop_height < 1) crop_height = 1;
-        SDL_Rect foliage = {0, wallpaper_option_height[1] - crop_height,
-                            wallpaper_option_width[1], crop_height};
-        SDL_Rect taskbar = {0, 740, W, 60};
-        SDL_RenderCopy(renderer, wallpaper_options[1], &foliage, &taskbar);
+    /* Browser-style OS navigation shell with local Home controls. */
+    box(0, 740, W, 60, 25, 14, 28);
+    box(0, 740, W, 2, 77, 40, 64);
+    bool start_hovered = pointer_x >= 16 && pointer_x < 191 && pointer_y >= 748 && pointer_y < 792;
+    rounded_glass(16, 748, 175, 44, start_hovered || page == LAUNCHER ? 50 : 38,
+                  start_hovered || page == LAUNCHER ? 74 : 48,
+                  start_hovered || page == LAUNCHER ? 61 : 48, 255, 10);
+    draw_home_leaf(39, 770);
+    text(small_font, "BEYOND", 58, 751, white);
+    text(small_font, "IMAGINATION", 58, 770, white);
+    const int nav_colors[6][3] = {
+        {167, 139, 250}, {242, 70, 157}, {255, 209, 107},
+        {68, 140, 255}, {81, 219, 120}, {150, 177, 255}
+    };
+    for (int i = 0; i < 6; i++) {
+        int x = 202 + i * 65;
+        if (pointer_x >= x && pointer_x < x + 62 && pointer_y >= 748 && pointer_y < 792)
+            rounded_glass(x, 748, 62, 44, 70, 42, 63, 255, 8);
+        text(small_font, nav_titles[i], x + 5, 758, white);
+        box(x + 5, 783, i == 5 ? 53 : 39, 3,
+            nav_colors[i][0], nav_colors[i][1], nav_colors[i][2]);
     }
-    glass(0, 740, W, 60, 3, 32, 18, 158);
-    glass(0, 740, W, 2, 160, 255, 192, 210);
-    bool start_hovered = pointer_x >= 17 && pointer_x < 167 && pointer_y >= 748 && pointer_y < 791;
-    rounded_glass(17, 748, 150, 43, start_hovered ? 35 : 24,
-                  start_hovered ? 140 : 111, start_hovered ? 82 : 61,
-                  start_hovered ? 255 : 236, 11);
-    rounded_glass(19, 750, 146, 2, 200, 255, 218, 212, 1);
-    draw_home_leaf(43, 770);
-    text(small_font, "START", 72, 761, white);
+    const char *local_items[] = {"Files", "Notes", "Apps"};
     for (int i = 0; i < 3; i++) {
-        int x = 183 + i * 57;
-        bool hovered = pointer_x >= x && pointer_x < x + 48 && pointer_y >= 749 && pointer_y < 791;
-        rounded_glass(x, 749, 48, 42, hovered ? 17 : 9, hovered ? 85 : 59,
-                      hovered ? 53 : 34, hovered ? 250 : 208, 9);
-        rounded_glass(x + 2, 751, 44, 2, 141, 255, 183, hovered ? 230 : 170, 1);
-        draw_taskbar_glyph(x + 24, 770, i);
+        int x = 603 + i * 88;
+        bool hovered = pointer_x >= x && pointer_x < x + 80 && pointer_y >= 748 && pointer_y < 792;
+        rounded_glass(x, 748, 80, 44, hovered ? 52 : 33, hovered ? 67 : 43,
+                      hovered ? 72 : 52, 255, 9);
+        if (i == 0) draw_taskbar_glyph(x + 19, 770, 0);
+        text(small_font, local_items[i], x + (i == 0 ? 36 : 14), 761, white);
     }
-    SDL_Rect status_clip = {376, 744, 650, 49};
-    SDL_RenderSetClipRect(renderer, &status_clip);
-    text(small_font, *status ? status : "Beyond Imagination Technology", 376, 761, white);
-    SDL_RenderSetClipRect(renderer, NULL);
-    text(small_font, clock, 1055, 761, white);
+    if (*status) {
+        rounded_glass(598, 692, 280, 43, 15, 44, 48, 242, 9);
+        SDL_Rect toast_clip = {608, 696, 262, 34};
+        SDL_RenderSetClipRect(renderer, &toast_clip);
+        text(small_font, status, 608, 703, white);
+        SDL_RenderSetClipRect(renderer, NULL);
+    }
+    bool online = network_link_active();
+    bool network_hovered = pointer_x >= 873 && pointer_x < 965 && pointer_y >= 748 && pointer_y < 792;
+    rounded_glass(873, 748, 92, 44, network_hovered ? 28 : 15,
+                  network_hovered ? 81 : 49, network_hovered ? 71 : 61, 255, 8);
+    text(small_font, online ? "Online" : "Offline", 882, 761, online ? accent : muted);
+    bool volume_hovered = pointer_x >= 972 && pointer_x < 1025 && pointer_y >= 748 && pointer_y < 792;
+    rounded_glass(972, 748, 53, 44, volume_hovered ? 28 : 15,
+                  volume_hovered ? 81 : 49, volume_hovered ? 71 : 61, 255, 8);
+    text(small_font, "VOL", 981, 761, white);
+    bool power_hovered = pointer_x >= 1032 && pointer_x < 1115 && pointer_y >= 748 && pointer_y < 792;
+    rounded_glass(1032, 748, 83, 44, power_hovered ? 91 : 68,
+                  power_hovered ? 48 : 35, power_hovered ? 60 : 47, 255, 8);
+    text(small_font, "Power", 1047, 761, white);
+    int battery = battery_percent();
+    char battery_text[16];
+    if (battery >= 0) snprintf(battery_text, sizeof battery_text, "%d%%", battery);
+    else snprintf(battery_text, sizeof battery_text, "AC");
+    text(small_font, battery_text, 1125, 761, white);
+    char nav_clock[32] = "";
+    if (local) strftime(nav_clock, sizeof nav_clock, "%H:%M", local);
+    text(small_font, nav_clock, 1200, 761, white);
 #endif
     SDL_RenderPresent(renderer);
 }
@@ -1041,16 +1190,39 @@ int main(int argc, char **argv)
                 } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
                     int x = event.button.x, y = event.button.y;
 #ifndef BIT_EDITION_CYBER
-                    if (y >= 749 && y < 791 && x >= 17 && x < 167) {
+                    if (y >= 748 && y < 792 && x >= 16 && x < 191) {
                         if (page == HOME) page = LAUNCHER;
                         else if (page == LAUNCHER) page = HOME;
                         else go_home();
                         continue;
                     }
-                    if (y >= 749 && y < 791 && x >= 183 && x < 345) {
-                        int shortcut = (x - 183) / 57;
-                        if (page != HOME) go_home();
-                        if (page == HOME) activate(shortcut == 0 ? 0 : shortcut == 1 ? 2 : 3);
+                    if (y >= 748 && y < 792 && x >= 202 && x < 589) {
+                        int section = (x - 202) / 65;
+                        if (x < 202 + section * 65 + 62) launch_browser_url(nav_urls[section]);
+                        continue;
+                    }
+                    if (y >= 748 && y < 792 && x >= 603 && x < 859) {
+                        int shortcut = (x - 603) / 88;
+                        if (x < 603 + shortcut * 88 + 80) {
+                            if (shortcut == 2) { page = LAUNCHER; pending_power = 0; }
+                            else {
+                                if (page != HOME) go_home();
+                                if (page == HOME) activate(shortcut);
+                            }
+                        }
+                        continue;
+                    }
+                    if (y >= 748 && y < 792 && x >= 873 && x < 965) {
+                        launch_system_tool("BIT OS Network", "nmtui");
+                        continue;
+                    }
+                    if (y >= 748 && y < 792 && x >= 972 && x < 1025) {
+                        launch_system_tool("BIT OS Volume", "alsamixer");
+                        continue;
+                    }
+                    if (y >= 748 && y < 792 && x >= 1032 && x < 1115) {
+                        page = POWER_MENU;
+                        pending_power = 0;
                         continue;
                     }
                     if (page == HOME) {
@@ -1074,7 +1246,22 @@ int main(int argc, char **argv)
                                 selected = card;
                                 activate(card);
                             }
+                        } else if (y >= 674 && y < 717) {
+                            if (x >= 38 && x < 168)
+                                launch_system_tool("BIT OS Admin Setup", "bit-admin-setup");
+                            else if (x >= 185 && x < 344) { page = POWER_MENU; pending_power = 1; }
+                            else if (x >= 361 && x < 542) { page = POWER_MENU; pending_power = 2; }
                         } else page = HOME;
+                    } else if (page == POWER_MENU) {
+                        if (y >= 418 && y < 480) {
+                            if (x >= 317 && x < 587) {
+                                if (pending_power) pending_power = 0;
+                                else pending_power = 1;
+                            } else if (x >= 692 && x < 962) {
+                                if (pending_power) request_power(pending_power == 1);
+                                else pending_power = 2;
+                            }
+                        } else if (x >= 50 && x <= 160 && y >= 90 && y <= 134) go_home();
                     } else if (page == WALLPAPERS) {
                         if (x >= 54 && x < 614 && y >= 292 && y < 592) {
                             if (set_wallpaper(0, true)) snprintf(status, sizeof status, "Movie night wallpaper selected.");
@@ -1201,6 +1388,10 @@ int main(int argc, char **argv)
                 }
             } while (SDL_PollEvent(&event));
             time_t clock_minute = time(NULL) / 60;
+            if (*status && status_since && time(NULL) - status_since >= 6) {
+                status[0] = 0;
+                redraw = true;
+            }
             if (redraw || clock_minute != last_clock_minute) {
                 draw();
                 last_clock_minute = clock_minute;

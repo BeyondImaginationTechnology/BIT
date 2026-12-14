@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+printf 'BIT OS Home administrator setup\n'
+printf 'Your password is entered locally and is not included in the USB image.\n'
+exec sudo -n /usr/bin/bit-set-admin-password
