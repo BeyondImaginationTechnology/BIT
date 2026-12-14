@@ -2,6 +2,11 @@ import SwiftUI
 
 struct WalletHomeView: View {
     @EnvironmentObject private var store: WalletStore
+    @EnvironmentObject private var auth: BeyondPayAuth
+
+    private var activeProfile: BeyondIDProfile? {
+        store.connectedProfile ?? auth.profile
+    }
 
     var body: some View {
         WalletScreen(title: "Wallet") {
@@ -114,12 +119,47 @@ struct WalletHomeView: View {
             }
 
             WalletPanel {
-                Eyebrow(text: "Premium access")
-                Text(store.hasPremiumAccess ? "Beyond ID connected" : "Beyond ID unlocks premium wallet tools")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(.white)
-                Text("Wallet balance, markets, and crypto viewing are free. Cash, card controls, managing watched addresses, and full activity require Beyond ID.")
-                    .foregroundStyle(.secondary)
+                Eyebrow(text: store.hasPremiumAccess ? "Connected Beyond ID Profile" : "Beyond ID Profile")
+                if store.hasPremiumAccess, let profile = activeProfile {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            Circle()
+                                .fill(Color.walletMint.opacity(0.2))
+                            Text(String(profile.resolvedName.prefix(1)).uppercased())
+                                .font(.title3.weight(.black))
+                                .foregroundStyle(Color.walletMint)
+                        }
+                        .frame(width: 44, height: 44)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(profile.resolvedName)
+                                .font(.title3.weight(.bold))
+                                .foregroundStyle(.white)
+                            if let email = profile.email, !email.isEmpty {
+                                Text(email)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Text("Beyond ID #\(profile.id)")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        Text("ID #\(profile.id)")
+                            .font(.caption2.weight(.bold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.walletMint.opacity(0.18), in: Capsule())
+                            .foregroundStyle(Color.walletMint)
+                    }
+                } else {
+                    Text(store.hasPremiumAccess ? "Beyond ID connected" : "Connect Beyond ID to sync your profile")
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(.white)
+                    Text("Wallet balance, markets, and crypto viewing are free. Cash, banks, card controls, and full activity sync with your Beyond ID profile.")
+                        .foregroundStyle(.secondary)
+                }
 
                 Button {
                     if store.hasPremiumAccess {

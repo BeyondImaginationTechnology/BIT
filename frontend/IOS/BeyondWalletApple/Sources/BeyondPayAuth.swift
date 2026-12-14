@@ -9,6 +9,7 @@ import UIKit
 final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresentationContextProviding {
     @Published private(set) var isSignedIn = false
     @Published private(set) var userID: Int?
+    @Published private(set) var profile: BeyondIDProfile?
     @Published private(set) var message: String?
     var onStateChange: (() -> Void)?
 
@@ -34,7 +35,9 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
     func restoreSession() async {
         guard let token = await usableAccessToken() else { return }
         do {
-            userID = try await accountID(for: token)
+            let loaded = try await fetchProfile(for: token)
+            userID = loaded.id
+            profile = loaded
             isSignedIn = true
             message = "Beyond ID connected."
             onStateChange?()
@@ -115,6 +118,7 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
         UserDefaults.standard.removeObject(forKey: expiresAtKey)
         isSignedIn = false
         userID = nil
+        profile = nil
         message = "Signed out. Free market tools and offline preview remain active."
         onStateChange?()
 
@@ -136,6 +140,7 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
         UserDefaults.standard.removeObject(forKey: expiresAtKey)
         isSignedIn = false
         userID = nil
+        profile = nil
         message = "Your Beyond ID session expired. Connect again to access premium wallet features."
         onStateChange?()
     }
@@ -215,7 +220,7 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
                 return
             }
 
-            let accountID = try await accountID(for: token)
+            let loadedProfile = try await fetchProfile(for: token)
             guard KeychainToken.save(token, service: service, account: account),
                   KeychainToken.save(refresh, service: service, account: refreshAccount) else {
                 message = "Could not store Beyond ID session securely."
@@ -223,7 +228,8 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
             }
 
             UserDefaults.standard.set(Date().timeIntervalSince1970 + Double(payload?.expiresIn ?? 900), forKey: expiresAtKey)
-            userID = accountID
+            userID = loadedProfile.id
+            profile = loadedProfile
             isSignedIn = true
             message = "Connected to Beyond ID. Syncing wallet accounts..."
             onStateChange?()
@@ -240,7 +246,7 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
         return value
     }
 
-    private func accountID(for token: String) async throws -> Int {
+    private func fetchProfile(for token: String) async throws -> BeyondIDProfile {
         var request = URLRequest(url: baseURL.appending(path: "beyond-id/api/mobile-session.php"))
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue(audience, forHTTPHeaderField: "X-Beyond-App")
@@ -250,7 +256,35 @@ final class BeyondPayAuth: NSObject, ObservableObject, ASWebAuthenticationPresen
         guard http.statusCode == 200 else { throw AuthError.invalidResponse }
         let session = try JSONDecoder().decode(BeyondPaySessionResponse.self, from: data)
         guard session.ok, session.authenticated, session.user.id > 0 else { throw AuthError.invalidResponse }
-        return session.user.id
+        return session.user
+    }
+}
+
+struct BeyondIDProfile: Codable, Equatable {
+    let id: Int
+    let name: String?
+    let firstName: String?
+    let lastName: String?
+    let displayName: String?
+    let email: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case name
+        case firstName = "first_name"
+        case lastName = "last_name"
+        case displayName = "display_name"
+        case email
+    }
+
+    var resolvedName: String {
+        let candidates = [displayName, name, firstName]
+        for item in candidates {
+            if let trimmed = item?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty {
+                return trimmed
+            }
+        }
+        return "Beyond ID #\(id)"
     }
 }
 
@@ -262,9 +296,7 @@ private enum AuthError: Error, Equatable {
 private struct BeyondPaySessionResponse: Decodable {
     let ok: Bool
     let authenticated: Bool
-    let user: Account
-
-    struct Account: Decodable { let id: Int }
+    let user: BeyondIDProfile
 }
 
 private struct BeyondPayTokenResponse: Decodable {

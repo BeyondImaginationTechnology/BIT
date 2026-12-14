@@ -6,6 +6,7 @@ final class WalletStore: ObservableObject {
     @Published private(set) var cashAccounts = CashAccount.seed
     @Published private(set) var bankAccounts = BankAccount.seed
     @Published private(set) var groceryBudget = GroceryBudget.seed
+    @Published private(set) var connectedProfile: BeyondIDProfile?
     @Published private(set) var transactions = WalletTransaction.seed
     @Published private(set) var cryptoAccounts = CryptoWatchAccount.seed
     @Published private(set) var marketAssets = MarketAsset.seed
@@ -127,6 +128,7 @@ final class WalletStore: ObservableObject {
             guard payload.ok else { return }
 
             if let newRewards = payload.rewards { rewards = newRewards }
+            if let newUser = payload.user { connectedProfile = newUser }
             if let newCash = payload.cashAccounts, !newCash.isEmpty { cashAccounts = newCash }
             if let newBanks = payload.bankAccounts, !newBanks.isEmpty { bankAccounts = newBanks }
             if let newBudget = payload.groceryBudget { groceryBudget = newBudget }
@@ -177,6 +179,7 @@ final class WalletStore: ObservableObject {
     func disconnectBeyondID() {
         auth?.signOut()
         previewHasBeyondID = false
+        connectedProfile = nil
         statusMessage = "Beyond ID disconnected"
     }
 

@@ -294,27 +294,53 @@ if ($method === 'GET') {
 
     $bankAccounts = [];
     $groceryBudget = null;
+    $bridgePlan = null;
     if (function_exists('beyond_bank_accounts_state')) {
         try {
             $bankAccounts = beyond_bank_accounts_state($pdo, $userId);
             if (function_exists('beyond_grocery_budget_state')) {
                 $groceryBudget = beyond_grocery_budget_state($pdo, $userId, $bankAccounts, false);
             }
+            if (function_exists('beyond_bridge_plan_state')) {
+                $bridgePlan = beyond_bridge_plan_state($pdo, $userId);
+            }
         } catch (Throwable $e) {
             error_log('Beyond Wallet API bank sync: ' . $e->getMessage());
         }
+    }
+
+    $userProfile = null;
+    try {
+        $uStmt = $pdo->prepare('SELECT u.id, u.name, u.first_name, u.last_name, u.email, p.display_name FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.id = ? LIMIT 1');
+        $uStmt->execute([$userId]);
+        $uRow = $uStmt->fetch(PDO::FETCH_ASSOC);
+        if ($uRow) {
+            $includeEmail = $claims === null || in_array('email:read', $claims['scopes'] ?? [], true);
+            $userProfile = [
+                'id' => (int)($uRow['id'] ?? $userId),
+                'name' => (string)($uRow['name'] ?? ''),
+                'first_name' => (string)($uRow['first_name'] ?? ''),
+                'last_name' => (string)($uRow['last_name'] ?? ''),
+                'display_name' => (string)($uRow['display_name'] ?? ''),
+                'email' => $includeEmail ? (string)($uRow['email'] ?? '') : null,
+            ];
+        }
+    } catch (Throwable $e) {
+        error_log('Beyond Wallet API profile load: ' . $e->getMessage());
     }
 
     echo json_encode([
         'ok' => true,
         'authenticated' => true,
         'user_id' => $userId,
+        'user' => $userProfile,
         'bits_per_usd' => 1000,
         'usd_cad_rate' => $usdCadRate,
         'rewards' => $wallet,
         'cash_accounts' => $cashAccounts,
         'bank_accounts' => $bankAccounts,
         'grocery_budget' => $groceryBudget,
+        'bridge_plan' => $bridgePlan,
         'card_program' => $cardProgram,
         'crypto_accounts' => $cryptoAccounts,
         'transactions' => $transactions,
@@ -482,6 +508,19 @@ try {
             'ok' => true,
             'message' => 'Kitchen grocery budget updated.',
             'grocery_budget' => $budget,
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'save_bridge_plan') {
+        if (!function_exists('beyond_bridge_plan_save')) {
+            throw new RuntimeException('Bridge plan service is not available.');
+        }
+        $plan = beyond_bridge_plan_save($pdo, $userId, $body);
+        echo json_encode([
+            'ok' => true,
+            'message' => 'Signed-in bridge budget plan saved.',
+            'bridge_plan' => $plan,
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         exit;
     }

@@ -621,6 +621,7 @@ struct WalletApiResponse: Decodable {
     let ok: Bool
     let authenticated: Bool?
     let userId: Int?
+    let user: BeyondIDProfile?
     let bitsPerUsd: Decimal?
     let usdCadRate: Decimal?
     let rewards: RewardWallet?
@@ -637,6 +638,7 @@ struct WalletApiResponse: Decodable {
         case ok
         case authenticated
         case userId = "user_id"
+        case user
         case bitsPerUsd = "bits_per_usd"
         case usdCadRate = "usd_cad_rate"
         case rewards
