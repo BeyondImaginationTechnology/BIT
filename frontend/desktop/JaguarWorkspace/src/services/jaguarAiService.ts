@@ -38,6 +38,12 @@ export const JAGUAR_MODAL_ENDPOINTS: Record<string, string> = {
   'jaguar-modal-gpt-oss-120b': 'https://beyondimaginationtechnology--llama-jaguar-v0-2-gptoss120b.modal.run',
 };
 
+export function prewarmJaguarCloudEndpoint(modelId: string): void {
+  const url = JAGUAR_CLOUD_ENDPOINTS[modelId];
+  if (!url) return;
+  fetch(`${url.replace(/\/+$/, '')}/health`, { method: 'GET' }).catch(() => {});
+}
+
 export const JAGUAR_MODAL_URL_STORAGE_PREFIX = 'jaguar_modal_url_';
 
 const BEYOND_CHAT_PROXY_URL = 'https://beyondimagination.co.technology/ai/api/chat.php';
