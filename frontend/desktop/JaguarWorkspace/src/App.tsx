@@ -130,7 +130,7 @@ export const App: React.FC = () => {
   const [isExplorerOpen, setIsExplorerOpen] = useState<boolean>(true);
   const [isRightBrowserOpen, setIsRightBrowserOpen] = useState<boolean>(false);
   const [availableUpdate, setAvailableUpdate] = useState<{ version: string; url: string; notes?: string } | null>(null);
-  const CURRENT_APP_VERSION = '1.0.5';
+  const CURRENT_APP_VERSION = '1.0.6';
 
   const compareSemver = (a: string, b: string): number => {
     const pa = a.split('.').map((n) => parseInt(n, 10) || 0);

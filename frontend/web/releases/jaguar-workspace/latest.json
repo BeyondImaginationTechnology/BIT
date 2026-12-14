@@ -1,5 +1,5 @@
 {
-  "version": "1.0.5",
-  "url": "https://beyondimagination.co.technology/releases/jaguar-workspace/Beyond-1_Workspace_1.0.5_x64-setup.exe",
-  "notes": "Silent /health pre-warm, Atom loading + timer, Core (Light) default, 6 BIT themes, PanelRight Browser."
+  "version": "1.0.6",
+  "url": "https://beyondimagination.co.technology/releases/jaguar-workspace/Beyond-1_Workspace_1.0.6_x64-setup.exe",
+  "notes": "In-app Auto-Updater, 1-minute /health Modal warm-up, Atom loading + timer, Core (Light) default, 6 BIT themes."
 }

@@ -244,7 +244,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                     onCheckForUpdates();
                   } else {
                     openInBrowser(
-                      'https://beyondimagination.co.technology/releases/jaguar-workspace/Beyond-1_Workspace_1.0.5_x64-setup.exe'
+                      'https://beyondimagination.co.technology/releases/jaguar-workspace/Beyond-1_Workspace_1.0.6_x64-setup.exe'
                     );
                   }
                 }}
@@ -255,7 +255,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <span>{availableUpdate ? `Install Update v${availableUpdate.version}` : 'Check for Updates'}</span>
                 </span>
                 <span className="text-[10px] text-amber-300 font-mono">
-                  {availableUpdate ? 'NEW' : 'v1.0.5'}
+                  {availableUpdate ? 'NEW' : 'v1.0.6'}
                 </span>
               </button>
             </div>
