@@ -74,22 +74,18 @@ const DiamondSnowBackdrop: React.FC = () => (
   </div>
 );
 
-const RunningJaguarIcon: React.FC = () => (
+const AtomLoadingIcon: React.FC = () => (
   <svg
-    viewBox="0 0 44 22"
-    className="w-8 h-4 text-purple-400 shrink-0 overflow-visible"
+    viewBox="0 0 32 32"
+    className="w-5 h-5 text-purple-400 shrink-0"
     aria-hidden="true"
   >
-    <line x1="1" y1="9" x2="9" y2="9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" className="jaguar-streak" />
-    <line x1="3" y1="13" x2="10" y2="13" stroke="currentColor" strokeWidth="1" strokeLinecap="round" className="jaguar-streak" />
-    <g className="jaguar-run-body" fill="currentColor">
-      <path d="M12 9 C9 6, 7 7, 5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="jaguar-tail" />
-      <path d="M12 11 C15 8.5, 25 8.5, 30 9.5 L34 6.5 L36.5 7 L35.5 9.2 L38 10.5 L36.5 12.2 L32.5 12.2 C28 13, 18 13, 12 11 Z" />
-      <path d="M15 11.5 L11.5 17.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="jaguar-leg-back" />
-      <path d="M17.5 11.5 L20.5 17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="jaguar-leg-front" />
-      <path d="M29 11.5 L33.5 17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="jaguar-leg-front" />
-      <path d="M27.5 11.5 L24.5 17.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="jaguar-leg-back" />
+    <g className="atom-spin" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <ellipse cx="16" cy="16" rx="12" ry="4.5" transform="rotate(0 16 16)" opacity="0.9" />
+      <ellipse cx="16" cy="16" rx="12" ry="4.5" transform="rotate(60 16 16)" opacity="0.75" />
+      <ellipse cx="16" cy="16" rx="12" ry="4.5" transform="rotate(120 16 16)" opacity="0.6" />
     </g>
+    <circle cx="16" cy="16" r="2.6" fill="currentColor" />
   </svg>
 );
 import {
@@ -639,6 +635,19 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
   const [inputText, setInputText] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!isGenerating) {
+      setElapsedSeconds(0);
+      return;
+    }
+    setElapsedSeconds(0);
+    const timer = window.setInterval(() => {
+      setElapsedSeconds((s) => s + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isGenerating]);
   const [includeActiveFile, setIncludeActiveFile] = useState(true);
   const [includeProjectOverview, setIncludeProjectOverview] = useState(false);
   const [selectedContextPaths, setSelectedContextPaths] = useState<string[]>([]);
@@ -2008,8 +2017,21 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
         {isGenerating && (
           <div className="p-2.5 rounded-lg text-xs bg-[#17122b] border border-purple-500/35 text-purple-300 flex items-center space-x-2.5">
-            <RunningJaguarIcon />
-            <span>Querying {currentModelMeta.modelName}...</span>
+            <AtomLoadingIcon />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 font-medium">
+                <span className="truncate">
+                  {elapsedSeconds < 4
+                    ? 'Preparing context & prompt...'
+                    : elapsedSeconds < 13
+                    ? `Connecting to ${currentModelMeta.modelName}...`
+                    : elapsedSeconds < 30
+                    ? 'Thinking & reasoning...'
+                    : 'Warming up / generating response...'}
+                </span>
+                <span className="font-mono text-[11px] opacity-80 shrink-0">{elapsedSeconds}s</span>
+              </div>
+            </div>
           </div>
         )}
         <div ref={messagesEndRef} />
