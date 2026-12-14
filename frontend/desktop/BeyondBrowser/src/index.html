@@ -11,16 +11,59 @@
     <!-- Beyond OS shell: browser controls and address search share one bar. -->
     <header class="bb-osbar">
       <div class="bb-brand">
-        <span class="bb-logo">✧</span>
+        <img class="bb-logo-img" src="icon.png" alt="Beyond Browser">
         <span class="bb-brand-name">BEYOND IMAGINATION</span>
       </div>
       <nav class="bb-sections" aria-label="Beyond sections">
-        <a href="https://beyondimagination.co.technology/">Web</a>
-        <a href="https://beyondimagination.co.technology/beyond-games/">Play</a>
-        <a href="https://beyondimagination.co.technology/academy/">Learn</a>
-        <a href="https://beyondimagination.co.technology/beyond-market/">Earn</a>
-        <a href="https://beyondimagination.co.technology/beyond-tv/">Live</a>
-        <a href="https://web.beyondimagination.co.technology/vpn.php">Protect</a>
+        <div class="bb-nav-item">
+          <a href="https://beyondimagination.co.technology/">Web</a>
+          <div class="bb-nav-dropdown">
+            <a href="https://beyondimagination.co.technology/">Beyond Home</a>
+            <a href="https://beyondimagination.co.technology/os/">Beyond OS</a>
+            <a href="https://web.beyondimagination.co.technology/">Beyond Web (Cloud)</a>
+            <a href="https://beyondimagination.co.technology/beyond-webs/">Beyond Webs</a>
+          </div>
+        </div>
+        <div class="bb-nav-item">
+          <a href="https://beyondimagination.co.technology/beyond-games/">Play</a>
+          <div class="bb-nav-dropdown">
+            <a href="https://beyondimagination.co.technology/beyond-games/">Beyond Games</a>
+            <a href="https://beyondimagination.co.technology/beyond-skate/">Beyond Skate</a>
+            <a href="https://beyondimagination.co.technology/beyond-space/">Beyond Space</a>
+          </div>
+        </div>
+        <div class="bb-nav-item">
+          <a href="https://beyondimagination.co.technology/academy/">Learn</a>
+          <div class="bb-nav-dropdown">
+            <a href="https://beyondimagination.co.technology/academy/">Beyond Academy</a>
+            <a href="https://beyondimagination.co.technology/beyond-french/">Beyond French</a>
+            <a href="https://beyondimagination.co.technology/dailybreath/">Daily Breath</a>
+          </div>
+        </div>
+        <div class="bb-nav-item">
+          <a href="https://beyondimagination.co.technology/beyond-market/">Earn</a>
+          <div class="bb-nav-dropdown">
+            <a href="https://beyondimagination.co.technology/beyond-market/">Beyond Market</a>
+            <a href="https://beyondimagination.co.technology/beyond-sell/">Beyond Sell</a>
+            <a href="https://beyondimagination.co.technology/beyond-id/dashboard/wallet.php">Beyond Wallet (BIT$)</a>
+          </div>
+        </div>
+        <div class="bb-nav-item">
+          <a href="https://beyondimagination.co.technology/beyond-tv/">Live</a>
+          <div class="bb-nav-dropdown">
+            <a href="https://beyondimagination.co.technology/beyond-tv/">Beyond TV</a>
+            <a href="https://beyondimagination.co.technology/beyond-phone/">Beyond Phone</a>
+            <a href="https://beyondimagination.co.technology/beyond-messages/">Beyond Messages</a>
+          </div>
+        </div>
+        <div class="bb-nav-item">
+          <a href="https://web.beyondimagination.co.technology/vpn.php">Protect</a>
+          <div class="bb-nav-dropdown">
+            <a href="https://web.beyondimagination.co.technology/vpn.php">Beyond VPN Portal</a>
+            <a href="https://beyondimagination.co.technology/beyond-id/dashboard/health.php">Beyond Health (ID)</a>
+            <a href="https://beyondimagination.co.technology/beyond-id/dashboard/security.php">Security &amp; Privacy</a>
+          </div>
+        </div>
       </nav>
 
       <form class="bb-omnibox" id="bbOmniboxForm">
@@ -45,16 +88,28 @@
       <div class="bb-right-controls">
         <a class="bb-shell-link" href="https://beyondimagination.co.technology/beyond-apps/">Beyond Apps →</a>
         <a class="bb-shell-link bb-id-link" href="https://beyondimagination.co.technology/beyond-id/">Beyond ID</a>
+        <button type="button" class="bb-session-toggle" id="bbSessionBtn" title="Switch between Signed-In Beyond ID and Guest Session">
+          <span class="bb-session-icon">👤</span>
+          <span class="bb-session-label">Signed In</span>
+        </button>
         <button type="button" class="bb-vpn-toggle" id="bbVpnToggle" aria-pressed="false" title="Toggle Beyond VPN Proxy Routing">
           <span class="bb-vpn-dot"></span>
           <span class="bb-vpn-label">Beyond VPN: OFF</span>
         </button>
+        <select id="bbThemeSelect" class="bb-theme-select" title="Browser Theme" aria-label="Browser Theme">
+          <option value="light">☀️ Core Light</option>
+          <option value="sunset">🌇 Sunset</option>
+          <option value="dark">🌙 Dark</option>
+          <option value="ocean">🌊 Ocean</option>
+          <option value="forest">🌲 Forest</option>
+        </select>
+        <button type="button" class="bb-icon-btn" id="bbUpdateBtn" title="Check for Updates">🔄</button>
         <button type="button" class="bb-icon-btn" id="bbDevToolsBtn" title="Toggle DevTools">🛠️</button>
         <button type="button" class="bb-icon-btn" id="bbDrawerToggle" title="Bookmarks, History &amp; VPN">☰</button>
       </div>
     </header>
 
-    <div class="bb-tabstrip" id="bbTabstrip" hidden>
+    <div class="bb-tabstrip" id="bbTabstrip">
       <div class="bb-nav-btns">
         <button type="button" class="bb-icon-btn" id="bbBackBtn" title="Back">←</button>
         <button type="button" class="bb-icon-btn" id="bbForwardBtn" title="Forward">→</button>
@@ -73,9 +128,15 @@
         <!-- New Tab Start Page -->
         <section class="bb-startpage" id="bbStartPage">
           <div class="bb-start-hero">
-            <div class="bb-start-badge" id="bbStartVpnBadge">
-              <span class="bb-vpn-dot"></span>
-              <span id="bbStartVpnText">Chromium Engine · Beyond VPN Ready</span>
+            <img class="bb-start-logo" src="icon.png" alt="Beyond Browser">
+            <div class="bb-start-badges">
+              <div class="bb-start-badge" id="bbStartVpnBadge">
+                <span class="bb-vpn-dot"></span>
+                <span id="bbStartVpnText">Chromium Engine · Beyond VPN Ready</span>
+              </div>
+              <button type="button" class="bb-start-badge bb-start-session" id="bbStartSessionPill" title="Switch Guest / Signed-In Session">
+                <span id="bbStartSessionText">👤 Signed In (Beyond ID)</span>
+              </button>
             </div>
             <h1>Beyond Browser</h1>
             <p id="bbEngineInfo">Chromium Desktop Browser · Beyond VPN Ready</p>

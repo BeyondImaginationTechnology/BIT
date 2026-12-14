@@ -1,18 +1,9 @@
 # BIT
 
-Migration folder map:
-
-| Current server folder | BIT workspace folder |
-| --- | --- |
-| `www/` | `frontend/` |
-| `var/` | `backend/` |
-
-`lib/` holds shared code and resources.
-
-The main site entry point is `frontend/web/index.php`.
-
 ## Recent website notes
 
+- **Beyond Health & Beyond Kitchen → Beyond ID**: Integrated into Beyond ID (`frontend/web/beyond-id/dashboard/health.php` & `frontend/web/beyond-id/api/health.php`) with unified auth, BIT$ wallet rewards, a **Beyond ID Health Profile** (age, DOB, blood type, height, weight, allergies, medications, conditions), **YTD / Past-Year Trackers** (water, steps, dental, check-ins), and **Ecosystem Recommendations** (Beyond Kitchen missing calories, 05:45 AM wake-up, VIU #40 bus schedule). Standalone iOS/Android apps for Beyond Health and Beyond Kitchen are retired for now.
+- **Beyond Browser Icon**: Updated the Beyond Browser icon (center silver-white keyhole + 5 Chrome-inspired orbital flux lines) across `frontend/android/BeyondBrowserAndroid/`, `frontend/web/beyond-browser/`, and `frontend/desktop/BeyondBrowser/build/icon.png`.
 - Homepage section links (Phone, Academy, TV, Games, VPN, AI, OS, Market, and What’s New) live in the shared OS shell with colored underlines; the duplicate homepage header navigation is hidden.
 - Homepage theme initialization respects a visitor's saved theme before applying a page default.
 - Beyond Phone and Beyond Messages share the OS shell, with responsive Dialer and SMS mode links.

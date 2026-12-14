@@ -4,6 +4,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/db.php';
 
+$bankSyncInclude = __DIR__ . '/../includes/bank-sync.php';
+if (is_file($bankSyncInclude)) {
+    require_once $bankSyncInclude;
+}
+
 header('Content-Type: application/json; charset=utf-8');
 
 $uid = (int)($_SESSION['user_id'] ?? 0);
@@ -130,14 +135,27 @@ if ($action === 'load') {
 
         // Ecosystem Recommendations: Calories (Beyond Kitchen / Food Logs), Wake-Up, Bus Schedule
         $todayDate = date('Y-m-d');
-        $foodStmt = $pdo->prepare('SELECT metrics_json FROM health_logs WHERE user_id = ? AND category = ? AND logged_at LIKE ?');
-        $foodStmt->execute([$uid, 'food', $todayDate . '%']);
+        $foodStmt = $pdo->prepare('SELECT id, title, detail, metrics_json, logged_at AS date FROM health_logs WHERE user_id = ? AND category = ? ORDER BY logged_at DESC LIMIT 30');
+        $foodStmt->execute([$uid, 'food']);
         $consumedCalories = 0;
+        $consumedProtein = 0;
+        $foodLogs = [];
         while ($fRow = $foodStmt->fetch()) {
-            if (!empty($fRow['metrics_json'])) {
-                $m = json_decode((string)$fRow['metrics_json'], true);
-                $consumedCalories += (int)($m['calories'] ?? 0);
+            $m = !empty($fRow['metrics_json']) ? (json_decode((string)$fRow['metrics_json'], true) ?: []) : [];
+            $cals = (int)($m['calories'] ?? 0);
+            $prot = (int)($m['proteinGrams'] ?? 0);
+            if (str_starts_with((string)$fRow['date'], $todayDate)) {
+                $consumedCalories += $cals;
+                $consumedProtein += $prot;
             }
+            $foodLogs[] = [
+                'id' => $fRow['id'],
+                'title' => $fRow['title'],
+                'detail' => $fRow['detail'],
+                'calories' => $cals,
+                'proteinGrams' => $prot,
+                'date' => $fRow['date'],
+            ];
         }
         $targetCalories = 2200;
         if (!empty($medicalProfile['weightKg']) && !empty($medicalProfile['heightCm']) && !empty($medicalProfile['age'])) {
@@ -147,15 +165,31 @@ if ($action === 'load') {
         }
         $missingCalories = max(0, $targetCalories - $consumedCalories);
 
+        $bankAccounts = function_exists('beyond_bank_accounts_state') ? beyond_bank_accounts_state($pdo, $uid) : [];
+        $groceryBudget = function_exists('beyond_grocery_budget_state') ? beyond_grocery_budget_state($pdo, $uid, $bankAccounts, false) : null;
+        $bridgePlan = function_exists('beyond_bridge_plan_state') ? beyond_bridge_plan_state($pdo, $uid) : null;
+
+        $connectedServices = [
+            ['id' => 'apple-health', 'name' => 'Apple HealthKit & Steps', 'status' => count($stepLogs) > 0 ? 'Connected' : 'Ready', 'summary' => number_format((int)$stepsYtdRow['steps']) . ' steps YTD'],
+            ['id' => 'hydration', 'name' => 'Hydration & Water Log', 'status' => $waterGlassesPastYear > 0 ? 'Connected' : 'Ready', 'summary' => ($waterGlassesPastYear * 8) . ' oz (365d)'],
+            ['id' => 'dental', 'name' => 'Beyond Dental Hygiene', 'status' => $dentalYtdCount > 0 ? 'Connected' : 'Ready', 'summary' => $dentalYtdCount . ' sessions YTD'],
+            ['id' => 'vision', 'name' => 'Vision & Optometry Rx', 'status' => count($visionPrescriptions) > 0 ? 'Connected' : 'Ready', 'summary' => count($visionPrescriptions) . ' prescriptions'],
+            ['id' => 'practitioner', 'name' => 'Practitioner & Clinic Q&A', 'status' => count($practitionerQuestions) > 0 ? 'Connected' : 'Ready', 'summary' => count($practitionerQuestions) . ' questions'],
+            ['id' => 'checkins', 'name' => 'Check-ins & Daily Rhythm', 'status' => $checkinsYtdCount > 0 ? 'Connected' : 'Ready', 'summary' => $checkinsYtdCount . ' check-ins · ' . count($routines) . ' routines'],
+            ['id' => 'kitchen', 'name' => 'Beyond Kitchen & Bridge Budget', 'status' => 'Connected', 'summary' => $consumedCalories . ' / ' . $targetCalories . ' kcal today'],
+            ['id' => 'wallet', 'name' => 'Beyond Pay Wallet Sync', 'status' => count($bankAccounts) > 0 ? 'Connected' : 'Ready', 'summary' => number_format($walletBalance, 2) . ' BIT$'],
+        ];
+
         $recommendations = [
             'wakeUpTime' => '05:45 AM',
             'windDownTime' => '10:00 PM',
             'busSchedule' => '3:45 PM pack-up · 4:00 PM #40 Bus (VIU → 19 Nicol St) for 5:00 PM dinner',
             'targetCalories' => $targetCalories,
             'consumedCalories' => $consumedCalories,
+            'consumedProtein' => $consumedProtein,
             'missingCalories' => $missingCalories,
             'kitchenSuggestion' => $missingCalories > 0
-                ? "You need ~{$missingCalories} kcal more today. Open Beyond Kitchen for a balanced dinner."
+                ? "You need ~{$missingCalories} kcal more today. Log a Beyond Kitchen meal below."
                 : 'Daily calorie target reached!',
         ];
 
@@ -166,6 +200,11 @@ if ($action === 'load') {
             'walletBalance' => $walletBalance,
             'medicalProfile' => $medicalProfile,
             'recommendations' => $recommendations,
+            'connectedServices' => $connectedServices,
+            'foodLogs' => $foodLogs,
+            'bankAccounts' => $bankAccounts,
+            'groceryBudget' => $groceryBudget,
+            'bridgePlan' => $bridgePlan,
             'ytd' => [
                 'waterGlassesPastYear' => $waterGlassesPastYear,
                 'waterOzPastYear' => $waterGlassesPastYear * 8,
@@ -449,7 +488,35 @@ if ($action === 'reward' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([$uid, $memberId, $glasses, $isOvernight, $loggedDate]);
         }
 
+        if (!empty($input['foodLog']) && is_array($input['foodLog'])) {
+            $fl = $input['foodLog'];
+            $stmt = $pdo->prepare($upsertSql('health_logs', ['user_id', 'id', 'member_id', 'category', 'title', 'detail', 'attachment_label', 'metrics_json', 'logged_at'], ['user_id', 'id']));
+            $metrics = [
+                'calories' => max(0, (int)($fl['calories'] ?? 0)),
+                'proteinGrams' => max(0, (int)($fl['proteinGrams'] ?? 0)),
+            ];
+            $stmt->execute([
+                $uid,
+                (string)($fl['id'] ?? uniqid('food_', true)),
+                (string)($fl['memberID'] ?? 'self'),
+                'food',
+                (string)($fl['title'] ?? 'Meal'),
+                (string)($fl['detail'] ?? ''),
+                null,
+                json_encode($metrics),
+                (string)($fl['date'] ?? date('c')),
+            ]);
+        }
+
         $pdo->commit();
+
+        if (!empty($input['bridgePlan']) && is_array($input['bridgePlan']) && function_exists('beyond_bridge_plan_save')) {
+            beyond_bridge_plan_save($pdo, $uid, $input['bridgePlan']);
+        }
+        if (!empty($input['groceryBudget']) && is_array($input['groceryBudget']) && function_exists('beyond_grocery_budget_save')) {
+            beyond_grocery_budget_save($pdo, $uid, $input['groceryBudget']);
+        }
+
         echo json_encode(['ok' => true, 'credited' => $credited, 'balance' => $newBalance]);
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {

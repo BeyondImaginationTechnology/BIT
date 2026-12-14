@@ -10,11 +10,15 @@
   const STORAGE_PROXY = 'beyond_desktop_socks_proxy_v1';
 
   const QUICK_TILES = [
+    { title: 'Beyond ID', subtitle: 'Account & Wallet', url: 'https://beyondimagination.co.technology/beyond-id/dashboard/', icon: '🪪' },
+    { title: 'Beyond Health', subtitle: 'Profile & Trackers', url: 'https://beyondimagination.co.technology/beyond-id/dashboard/health.php', icon: '❤️' },
     { title: 'Beyond OS', subtitle: 'Web Shell', url: 'https://beyondimagination.co.technology/os/', icon: '🖥️' },
     { title: 'Beyond Web', subtitle: 'Cloud VPS', url: 'https://web.beyondimagination.co.technology/', icon: '☁️' },
     { title: 'Beyond VPN', subtitle: 'Mesh Gateway', url: VPN_PORTAL_URL, icon: '🛡️' },
     { title: 'Beyond TV', subtitle: 'Streaming', url: 'https://beyondimagination.co.technology/beyond-tv/', icon: '📺' },
     { title: 'Beyond Games', subtitle: 'Arcade', url: 'https://beyondimagination.co.technology/beyond-games/', icon: '🎮' },
+    { title: 'Beyond Phone', subtitle: 'Dialer & Lines', url: 'https://beyondimagination.co.technology/beyond-phone/', icon: '📞' },
+    { title: 'Beyond Messages', subtitle: 'SMS & Chat', url: 'https://beyondimagination.co.technology/beyond-messages/', icon: '💬' },
     { title: 'Google', subtitle: 'Web Search', url: 'https://www.google.com', icon: '🔍' }
   ];
 
@@ -28,6 +32,7 @@
   const state = {
     tabs: [],
     closedTabs: [],
+    sessionMode: localStorage.getItem('bb_session_mode') || 'signed-in',
     activeTabId: null,
     vpnEnabled: localStorage.getItem(STORAGE_VPN) === '1',
     customProxy: localStorage.getItem(STORAGE_PROXY) || '',
@@ -55,6 +60,7 @@
     favoritesBtn: document.getElementById('bbFavoritesBtn'),
     favoritesMenu: document.getElementById('bbFavoritesMenu'),
     vpnToggle: document.getElementById('bbVpnToggle'),
+    sessionBtn: document.getElementById('bbSessionBtn'),
     devToolsBtn: document.getElementById('bbDevToolsBtn'),
     drawerToggle: document.getElementById('bbDrawerToggle'),
     bookmarksBar: document.getElementById('bbBookmarksBar'),
@@ -138,9 +144,14 @@
     render();
   }
 
+  function getActivePartition(tab) {
+    if (tab && tab.incognito) return 'beyond-incognito';
+    return state.sessionMode === 'guest' ? 'beyond-guest' : 'persist:beyond';
+  }
+
   function createWebviewForTab(tab) {
     const wv = document.createElement('webview');
-    wv.setAttribute('partition', tab.incognito ? 'beyond-incognito' : 'persist:beyond');
+    wv.setAttribute('partition', getActivePartition(tab));
     wv.setAttribute('allowpopups', '');
 
     wv.addEventListener('did-navigate', (e) => syncFromWebview(tab, e.url));
@@ -215,7 +226,7 @@
     if (state.activeTabId === id) {
       state.activeTabId = state.tabs[Math.min(idx, state.tabs.length - 1)].id;
     }
-    if (state.tabs.length === 1) showTabs(false);
+    if (state.tabs.length === 1) showTabs(true);
     render();
   }
 
@@ -452,6 +463,103 @@
     renderBookmarks();
     renderViewport();
     renderDrawer();
+  }
+
+  function updateSessionUI() {
+    const isGuest = state.sessionMode === 'guest';
+    if (els.sessionBtn) {
+      els.sessionBtn.classList.toggle('is-guest', isGuest);
+      const icon = els.sessionBtn.querySelector('.bb-session-icon');
+      const label = els.sessionBtn.querySelector('.bb-session-label');
+      if (icon) icon.textContent = isGuest ? '🎭' : '👤';
+      if (label) label.textContent = isGuest ? 'Guest' : 'Signed In';
+    }
+    const startSessionText = document.getElementById('bbStartSessionText');
+    if (startSessionText) {
+      startSessionText.textContent = isGuest ? '🎭 Guest Session (Ephemeral)' : '👤 Signed In (Beyond ID)';
+    }
+  }
+
+  const startSessionPill = document.getElementById('bbStartSessionPill');
+  if (startSessionPill && els.sessionBtn) {
+    startSessionPill.addEventListener('click', () => els.sessionBtn.click());
+  }
+
+  if (els.sessionBtn) {
+    els.sessionBtn.addEventListener('click', async () => {
+      const wasGuest = state.sessionMode === 'guest';
+      state.sessionMode = wasGuest ? 'signed-in' : 'guest';
+      localStorage.setItem('bb_session_mode', state.sessionMode);
+      updateSessionUI();
+      if (wasGuest && window.beyondBrowser?.clearGuestData) {
+        await window.beyondBrowser.clearGuestData();
+      }
+      // Switch active tab's partition in-place instead of spawning extra tabs
+      const current = activeTab();
+      if (current && current.webview) {
+        current.webview.setAttribute('partition', getActivePartition(current));
+        current.webview.reload();
+      }
+    });
+  }
+  updateSessionUI();
+
+  const themeSelect = document.getElementById('bbThemeSelect');
+  function applyTheme(theme) {
+    const t = theme || 'light';
+    document.body.setAttribute('data-bb-theme', t);
+    localStorage.setItem('bb_theme', t);
+    if (themeSelect) themeSelect.value = t;
+  }
+  applyTheme(localStorage.getItem('bb_theme') || 'light');
+  if (themeSelect) {
+    themeSelect.addEventListener('change', (e) => applyTheme(e.target.value));
+  }
+
+  // Hover-to-open tab switcher on #bbTabsToggle
+  let tabHoverTimer = null;
+  if (els.tabsToggle && els.tabstrip) {
+    els.tabsToggle.addEventListener('mouseenter', () => {
+      clearTimeout(tabHoverTimer);
+      showTabs(true);
+    });
+    els.tabsToggle.addEventListener('mouseleave', () => {
+      tabHoverTimer = setTimeout(() => {
+        if (!els.tabstrip.matches(':hover')) showTabs(false);
+      }, 180);
+    });
+    els.tabstrip.addEventListener('mouseenter', () => clearTimeout(tabHoverTimer));
+    els.tabstrip.addEventListener('mouseleave', () => {
+      tabHoverTimer = setTimeout(() => showTabs(false), 180);
+    });
+  }
+
+  const updateBtn = document.getElementById('bbUpdateBtn');
+  let updateReadyToInstall = false;
+  if (updateBtn && window.beyondBrowser) {
+    window.beyondBrowser.onUpdateStatus?.(({ status, detail }) => {
+      updateBtn.title = detail || 'Check for Updates';
+      if (status === 'ready') {
+        updateReadyToInstall = true;
+        updateBtn.textContent = '⬇️';
+      } else if (status === 'checking' || status === 'available') {
+        updateBtn.textContent = '⏳';
+      } else {
+        updateBtn.textContent = '🔄';
+      }
+    });
+    updateBtn.addEventListener('click', async () => {
+      if (updateReadyToInstall) {
+        window.beyondBrowser.installUpdate?.();
+        return;
+      }
+      updateBtn.textContent = '⏳';
+      const res = await window.beyondBrowser.checkForUpdates?.();
+      if (res && !res.ok && res.message) {
+        updateBtn.title = res.message;
+        updateBtn.textContent = '🔄';
+      }
+    });
   }
 
   els.newTabBtn.addEventListener('click', () => createTab(HOME_URL, false));

@@ -1,4 +1,10 @@
 const { app, BrowserWindow, Menu, clipboard, ipcMain, session, shell } = require('electron');
+let autoUpdater = null;
+try {
+  ({ autoUpdater } = require('electron-updater'));
+} catch (_) {
+  autoUpdater = null;
+}
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -258,6 +264,13 @@ ipcMain.handle('beyond:clear-private-data', async () => {
   return { ok: true };
 });
 
+ipcMain.handle('beyond:clear-guest-data', async () => {
+  const guestSession = session.fromPartition('beyond-guest');
+  await guestSession.clearStorageData();
+  await guestSession.clearCache();
+  return { ok: true };
+});
+
 ipcMain.handle('beyond:open-external', async (_event, url) => {
   if (typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://'))) {
     await shell.openExternal(url);
@@ -276,4 +289,42 @@ ipcMain.handle('beyond:show-tab-menu', async (event, id) => {
     { label: 'Close tab', click: action('close') },
     { label: 'Close other tabs', click: action('close-others') }
   ]).popup({ window: mainWindow });
+});
+
+if (autoUpdater) {
+  autoUpdater.autoDownload = true;
+  const emitUpdateStatus = (status, detail = '') => {
+    sendToBrowser('beyond:update-status', { status, detail });
+  };
+  autoUpdater.on('checking-for-update', () => emitUpdateStatus('checking', 'Checking for updates...'));
+  autoUpdater.on('update-available', (info) => emitUpdateStatus('available', `Downloading v${info?.version || 'new'}...`));
+  autoUpdater.on('update-not-available', () => emitUpdateStatus('up-to-date', 'You are on the latest version.'));
+  autoUpdater.on('update-downloaded', (info) => emitUpdateStatus('ready', `v${info?.version || ''} ready — click to restart`));
+  autoUpdater.on('error', (err) => emitUpdateStatus('error', err?.message || 'Update check failed'));
+
+  app.whenReady().then(() => {
+    if (app.isPackaged) {
+      setTimeout(() => {
+        autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+      }, 4000);
+    }
+  });
+}
+
+ipcMain.handle('beyond:check-updates', async () => {
+  if (!autoUpdater || !app.isPackaged) {
+    return { ok: false, status: 'dev', message: 'Auto-update runs in packaged builds.' };
+  }
+  try {
+    await autoUpdater.checkForUpdates();
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, message: err?.message || 'Update check failed' };
+  }
+});
+
+ipcMain.handle('beyond:install-update', () => {
+  if (autoUpdater && app.isPackaged) {
+    autoUpdater.quitAndInstall();
+  }
 });

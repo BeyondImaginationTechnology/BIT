@@ -1,6 +1,6 @@
 {
   "name": "beyond-browser-desktop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Beyond Browser — Chromium-based desktop browser (Electron) with Beyond VPN integration.",
   "main": "src/main.js",
   "scripts": {
@@ -25,9 +25,15 @@
       "package.json"
     ],
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://beyondimagination.co.technology/releases/beyond-browser/"
     },
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         "nsis"
       ]
@@ -44,5 +50,8 @@
       ],
       "category": "Network"
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

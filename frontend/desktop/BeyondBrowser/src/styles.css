@@ -684,3 +684,197 @@ html, body {
   color: #fff;
   font-size: 12px;
 }
+
+.bb-session-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  background: rgba(168, 85, 247, 0.16);
+  color: #f3e8ff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bb-session-toggle.is-guest {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.18);
+  color: #fef3c7;
+}
+
+.bb-start-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.bb-start-badges {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.bb-start-session {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.bb-nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.bb-nav-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 190px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #141423;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  z-index: 999;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bb-nav-item:hover .bb-nav-dropdown,
+.bb-nav-item:focus-within .bb-nav-dropdown {
+  display: flex;
+}
+
+.bb-nav-dropdown a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: #e5e7eb;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: none !important;
+  white-space: nowrap;
+}
+
+.bb-nav-dropdown a:hover {
+  background: rgba(168, 85, 247, 0.22);
+  color: #fff;
+}
+
+.bb-logo-img {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.bb-theme-select {
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body[data-bb-theme="light"] {
+  background: #f4f7fc;
+  color: #172334;
+}
+
+body[data-bb-theme="light"] .bb-shell,
+body[data-bb-theme="light"] .bb-osbar,
+body[data-bb-theme="light"] .bb-tabstrip,
+body[data-bb-theme="light"] .bb-bookmarks-bar {
+  background: #ffffff;
+  color: #172334;
+  border-color: rgba(23, 35, 52, 0.12);
+}
+
+body[data-bb-theme="light"] .bb-startpage {
+  background: radial-gradient(circle at 85% 0%, #e0f2fe, transparent 40%), #f4f7fc;
+  color: #172334;
+}
+
+body[data-bb-theme="light"] .bb-tile,
+body[data-bb-theme="light"] .bb-vpn-status-card,
+body[data-bb-theme="light"] .bb-start-badge {
+  background: #ffffff;
+  color: #172334;
+  border-color: rgba(23, 35, 52, 0.12);
+}
+
+body[data-bb-theme="light"] .bb-theme-select {
+  background: #eef2f7;
+  color: #172334;
+  border-color: rgba(23, 35, 52, 0.16);
+}
+
+body[data-bb-theme="ocean"] .bb-startpage {
+  background: radial-gradient(circle at 80% 0%, #0ea5e933, transparent 45%), #091526;
+}
+
+body[data-bb-theme="forest"] .bb-startpage {
+  background: radial-gradient(circle at 80% 0%, #10b98133, transparent 45%), #091a14;
+}
+
+body[data-bb-theme="dark"] .bb-startpage {
+  background: #0b0d14;
+}
+
+body[data-bb-theme="light"] .bb-sections a,
+body[data-bb-theme="light"] .bb-nav-item > a,
+body[data-bb-theme="light"] .bb-shell-link,
+body[data-bb-theme="light"] .bb-icon-btn,
+body[data-bb-theme="light"] .bb-shell-control,
+body[data-bb-theme="light"] .bb-btn.ghost {
+  color: #172334 !important;
+}
+
+body[data-bb-theme="light"] .bb-btn.ghost {
+  border-color: rgba(23, 35, 52, 0.22);
+  background: #f1f5f9;
+}
+
+body[data-bb-theme="light"] .bb-session-toggle {
+  color: #4c1d95;
+  background: #ede9fe;
+  border-color: rgba(109, 40, 217, 0.35);
+}
+
+body[data-bb-theme="light"] .bb-session-toggle.is-guest {
+  color: #78350f;
+  background: #fef3c7;
+  border-color: rgba(217, 119, 6, 0.4);
+}
+
+/* Ensure all toolbar interactive controls are clickable inside -webkit-app-region: drag */
+.bb-theme-select,
+.bb-session-toggle,
+.bb-nav-item,
+.bb-nav-dropdown,
+.bb-tabs-toggle,
+.bb-shell-control,
+.bb-shell-link {
+  -webkit-app-region: no-drag;
+}
+
+/* Sleek hover/click floating tab switcher under the Tabs button */
+.bb-tabs-popover-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
