@@ -573,9 +573,41 @@
   document.querySelectorAll('.bb-sections a, .bb-shell-link').forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      navigate(link.href);
+      const action = link.dataset.browserAction;
+      if (!action) {
+        navigate(link.href);
+        return;
+      }
+      if (action === 'tabs' || action === 'toggle-tabs') showTabs(els.tabstrip.hidden);
+      else if (action === 'new-tab') createTab(HOME_URL, false);
+      else if (action === 'new-incognito') createTab(HOME_URL, true);
+      else if (action === 'clear-private') window.beyondBrowser?.clearPrivateData?.();
+      else if (action === 'back') activeTab()?.webview?.goBack();
+      else if (action === 'forward') activeTab()?.webview?.goForward();
+      else if (action === 'reload') activeTab()?.webview?.reload();
+      else if (action === 'open-history') els.drawerToggle?.click();
+      else if (action === 'bookmark') els.bookmarkBtn?.click();
+      else if (action === 'open-bookmarks') els.drawerToggle?.click();
+      else if (action === 'devtools') els.devToolsBtn?.click();
+      else if (action === 'updates') document.getElementById('bbUpdateBtn')?.click();
+      else if (action === 'home') navigate(HOME_URL);
+      else if (action === 'toggle-vpn') els.vpnToggle?.click();
     });
   });
+
+  // Hovering "Tabs" in top bar also reveals the tab strip
+  const navTabs = document.getElementById('bbNavTabs');
+  if (navTabs && els.tabstrip) {
+    navTabs.addEventListener('mouseenter', () => {
+      clearTimeout(tabHoverTimer);
+      showTabs(true);
+    });
+    navTabs.addEventListener('mouseleave', () => {
+      tabHoverTimer = setTimeout(() => {
+        if (!els.tabstrip.matches(':hover')) showTabs(false);
+      }, 180);
+    });
+  }
   els.omniboxForm.addEventListener('submit', (e) => {
     e.preventDefault();
     navigate(els.addressInput.value);

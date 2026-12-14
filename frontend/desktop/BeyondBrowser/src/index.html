@@ -14,54 +14,51 @@
         <img class="bb-logo-img" src="icon.png" alt="Beyond Browser">
         <span class="bb-brand-name">BEYOND IMAGINATION</span>
       </div>
-      <nav class="bb-sections" aria-label="Beyond sections">
-        <div class="bb-nav-item">
-          <a href="https://beyondimagination.co.technology/">Web</a>
-          <div class="bb-nav-dropdown">
-            <a href="https://beyondimagination.co.technology/">Beyond Home</a>
-            <a href="https://beyondimagination.co.technology/os/">Beyond OS</a>
-            <a href="https://web.beyondimagination.co.technology/">Beyond Web (Cloud)</a>
-            <a href="https://beyondimagination.co.technology/beyond-webs/">Beyond Webs</a>
+      <nav class="bb-sections" aria-label="Browser actions">
+        <div class="bb-nav-item" id="bbNavTabs">
+          <a href="#tabs" data-browser-action="tabs">Tabs</a>
+          <div class="bb-nav-dropdown" id="bbNavTabsDropdown">
+            <a href="#new-tab" data-browser-action="new-tab">+ New Tab (Ctrl+T)</a>
+            <a href="#toggle-tabs" data-browser-action="toggle-tabs">Show / Hide Tab Strip</a>
           </div>
         </div>
         <div class="bb-nav-item">
-          <a href="https://beyondimagination.co.technology/beyond-games/">Play</a>
+          <a href="#private" data-browser-action="new-incognito">Private</a>
           <div class="bb-nav-dropdown">
-            <a href="https://beyondimagination.co.technology/beyond-games/">Beyond Games</a>
-            <a href="https://beyondimagination.co.technology/beyond-skate/">Beyond Skate</a>
-            <a href="https://beyondimagination.co.technology/beyond-space/">Beyond Space</a>
+            <a href="#new-incognito" data-browser-action="new-incognito">🕵️ New Private Tab (Ctrl+Shift+N)</a>
+            <a href="#clear-private" data-browser-action="clear-private">🧹 Clear Private Data</a>
           </div>
         </div>
         <div class="bb-nav-item">
-          <a href="https://beyondimagination.co.technology/academy/">Learn</a>
+          <a href="#history" data-browser-action="history">History</a>
           <div class="bb-nav-dropdown">
-            <a href="https://beyondimagination.co.technology/academy/">Beyond Academy</a>
-            <a href="https://beyondimagination.co.technology/beyond-french/">Beyond French</a>
-            <a href="https://beyondimagination.co.technology/dailybreath/">Daily Breath</a>
+            <a href="#back" data-browser-action="back">← Back</a>
+            <a href="#forward" data-browser-action="forward">→ Forward</a>
+            <a href="#reload" data-browser-action="reload">↻ Reload Page</a>
+            <a href="#open-history" data-browser-action="open-history">🕘 Full History</a>
           </div>
         </div>
         <div class="bb-nav-item">
-          <a href="https://beyondimagination.co.technology/beyond-market/">Earn</a>
+          <a href="#bookmarks" data-browser-action="bookmark">Bookmarks</a>
           <div class="bb-nav-dropdown">
-            <a href="https://beyondimagination.co.technology/beyond-market/">Beyond Market</a>
-            <a href="https://beyondimagination.co.technology/beyond-sell/">Beyond Sell</a>
-            <a href="https://beyondimagination.co.technology/beyond-id/dashboard/wallet.php">Beyond Wallet (BIT$)</a>
+            <a href="#bookmark" data-browser-action="bookmark">⭐ Bookmark This Page</a>
+            <a href="#open-bookmarks" data-browser-action="open-bookmarks">📑 Open Bookmarks</a>
           </div>
         </div>
         <div class="bb-nav-item">
-          <a href="https://beyondimagination.co.technology/beyond-tv/">Live</a>
+          <a href="#tools" data-browser-action="devtools">Tools</a>
           <div class="bb-nav-dropdown">
-            <a href="https://beyondimagination.co.technology/beyond-tv/">Beyond TV</a>
-            <a href="https://beyondimagination.co.technology/beyond-phone/">Beyond Phone</a>
-            <a href="https://beyondimagination.co.technology/beyond-messages/">Beyond Messages</a>
+            <a href="#devtools" data-browser-action="devtools">🛠️ Toggle DevTools</a>
+            <a href="#updates" data-browser-action="updates">🔄 Check for Updates</a>
+            <a href="#home" data-browser-action="home">🏠 New Tab Start Page</a>
           </div>
         </div>
         <div class="bb-nav-item">
-          <a href="https://web.beyondimagination.co.technology/vpn.php">Protect</a>
+          <a href="#vpn" data-browser-action="toggle-vpn">VPN</a>
           <div class="bb-nav-dropdown">
-            <a href="https://web.beyondimagination.co.technology/vpn.php">Beyond VPN Portal</a>
-            <a href="https://beyondimagination.co.technology/beyond-id/dashboard/health.php">Beyond Health (ID)</a>
-            <a href="https://beyondimagination.co.technology/beyond-id/dashboard/security.php">Security &amp; Privacy</a>
+            <a href="#toggle-vpn" data-browser-action="toggle-vpn">🛡️ Toggle Beyond VPN</a>
+            <a href="https://web.beyondimagination.co.technology/vpn.php">🌐 Beyond VPN Portal</a>
+            <a href="https://api.ipify.org?format=json">📍 Check Egress IP</a>
           </div>
         </div>
       </nav>
@@ -79,8 +76,8 @@
         <button type="button" class="bb-icon-btn" id="bbBookmarkBtn" title="Bookmark this page">☆</button>
       </form>
 
-      <button type="button" class="bb-shell-control" id="bbShellReloadBtn" title="Refresh (Ctrl+R or F5)" aria-label="Refresh page">↻</button>
-      <button type="button" class="bb-shell-control bb-tabs-toggle" id="bbTabsToggle" aria-expanded="false" aria-controls="bbTabstrip" title="Tabs">▣ <span id="bbTabCount">1</span></button>
+      <button type="button" class="bb-shell-control" id="bbShellReloadBtn" title="Refresh (Ctrl+R or F5)" aria-label="Refresh page" hidden>↻</button>
+      <button type="button" class="bb-shell-control bb-tabs-toggle" id="bbTabsToggle" aria-expanded="false" aria-controls="bbTabstrip" title="Tabs" hidden>▣ <span id="bbTabCount">1</span></button>
 
       <button type="button" class="bb-favorites-toggle" id="bbFavoritesBtn" aria-expanded="false" aria-controls="bbFavoritesMenu" title="Favorites">★ <span>Favorites</span></button>
       <div class="bb-favorites-menu" id="bbFavoritesMenu" hidden></div>
@@ -103,8 +100,8 @@
           <option value="ocean">🌊 Ocean</option>
           <option value="forest">🌲 Forest</option>
         </select>
-        <button type="button" class="bb-icon-btn" id="bbUpdateBtn" title="Check for Updates">🔄</button>
-        <button type="button" class="bb-icon-btn" id="bbDevToolsBtn" title="Toggle DevTools">🛠️</button>
+        <button type="button" class="bb-icon-btn" id="bbUpdateBtn" title="Check for Updates" hidden>🔄</button>
+        <button type="button" class="bb-icon-btn" id="bbDevToolsBtn" title="Toggle DevTools" hidden>🛠️</button>
         <button type="button" class="bb-icon-btn" id="bbDrawerToggle" title="Bookmarks, History &amp; VPN">☰</button>
       </div>
     </header>
