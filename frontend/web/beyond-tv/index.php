@@ -466,8 +466,30 @@ html[data-tv-theme="sunset"] .footer a{color:#ffc1a2 !important}
 .fallback-devotional-text{margin:0 0 8px 0;font-size:clamp(11px,1.1vw,13px);line-height:1.48;color:#dde4d7;text-shadow:0 1px 6px rgba(0,0,0,.85);max-height:85px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .fallback-source{font-size:10px;color:rgba(245,215,127,.75);letter-spacing:.08em;text-transform:uppercase}
 </style></head><body class="btv">
+<?php if (function_exists('render_beyond_bar')) { render_beyond_bar('Beyond TV'); } ?>
 <header class="btv-nav"><a class="btv-brand" href="/beyond-tv/"><img src="/beyond-tv/assets/img/beyond-tv-logo.webp" alt="" width="44" height="44"><span>BEYOND <em>TV</em></span></a><nav class="btv-primary-nav" aria-label="Beyond TV"><a href="/">Home</a><a href="/beyond-tv/" aria-current="page">Watch</a><a href="/beyond-tv/live-tv.php">Guide</a><a href="/beyond-tv/studio.php" style="color:#c4b5fd;font-weight:900;">🎙️ 3D Studio</a><a href="/beyond-tv/browse.php">Browse</a><a href="/beyond-tv/source-safety.php">Source Safety</a><a href="#membership">Membership</a></nav><nav class="btv-actions"><a class="btv-btn btv-home-btn" href="/">Home</a><button class="btv-theme-toggle" type="button" data-tv-theme-toggle aria-label="Change theme">🌅</button><?php if($signedIn):?><a class="btv-btn primary" href="/beyond-id/dashboard/">Beyond ID</a><?php else:?><a class="btv-btn primary" href="/beyond-id/auth/login.php?return=/beyond-tv/">Sign in</a><?php endif;?></nav></header>
 <main>
+<?php
+$posterCatalog = json_decode((string)@file_get_contents(__DIR__ . '/data/catalog.json'), true) ?: [];
+$posterCarouselItems = array_slice($posterCatalog, 0, 18);
+?>
+<section class="btv-shell" aria-label="Featured Poster Carousel" style="margin-top:16px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    <strong style="font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;color:#e2e8f0;">Featured Posters · Browse &amp; Play</strong>
+    <a href="/beyond-tv/browse.php" style="font-size:.82rem;color:#c4b5fd;text-decoration:none;font-weight:700;">View Full Library →</a>
+  </div>
+  <div style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;">
+    <?php foreach($posterCarouselItems as $pItem):
+      $pSlug = (string)($pItem['slug'] ?? '');
+      $pUrl = '/beyond-tv/api/poster.php?slug=' . rawurlencode($pSlug);
+    ?>
+      <a href="/beyond-tv/title.php?slug=<?=urlencode($pSlug)?>" style="flex:0 0 132px;scroll-snap-align:start;text-decoration:none;color:#fff;display:flex;flex-direction:column;gap:6px;">
+        <div style="aspect-ratio:2/3;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:<?=htmlspecialchars((string)($pItem['gradient'] ?? '#111'))?> url('<?=htmlspecialchars($pUrl)?>') center/cover no-repeat;box-shadow:0 8px 20px rgba(0,0,0,.4);"></div>
+        <span style="font-size:.76rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?=htmlspecialchars((string)($pItem['title'] ?? 'Title'))?></span>
+      </a>
+    <?php endforeach; ?>
+  </div>
+</section>
  <section class="btv-shell" aria-label="Beyond TV release" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:11px 16px;border:1px solid rgba(255,205,176,.18);border-radius:999px;background:rgba(49,20,48,.72);color:#f8d8ca;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase"><span>Beyond TV Web <?=htmlspecialchars($releaseVersion)?></span><span style="color:#d5b7e7">Web build <?=$releaseBuild?></span></section>
 <section class="btv-shell" style="margin-top:14px;">
   <a href="/beyond-tv/studio.php" style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(168,85,247,.25));border:1px solid rgba(168,85,247,.45);color:#fff;text-decoration:none;gap:14px;box-shadow:0 8px 25px rgba(0,0,0,.3);transition:all .2s ease;">
