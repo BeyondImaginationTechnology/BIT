@@ -39,8 +39,8 @@ interface TopBarProps {
   onToggleTerminal: () => void;
   isExplorerOpen?: boolean;
   onToggleExplorer?: () => void;
-  themeMode?: 'dark' | 'light' | 'emerald' | 'ocean';
-  onChangeTheme?: (theme: 'dark' | 'light' | 'emerald' | 'ocean') => void;
+  themeMode?: 'dark' | 'light' | 'emerald' | 'ocean' | 'sunset' | 'winter';
+  onChangeTheme?: (theme: 'dark' | 'light' | 'emerald' | 'ocean' | 'sunset' | 'winter') => void;
   isAiSidebarOpen: boolean;
   onToggleAiSidebar: () => void;
   adminUser?: { email: string; name: string; role: string } | null;
@@ -66,7 +66,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleTerminal,
   isExplorerOpen = true,
   onToggleExplorer,
-  themeMode = 'dark',
+  themeMode = 'light',
   onChangeTheme,
   isAiSidebarOpen,
   onToggleAiSidebar,
@@ -426,15 +426,17 @@ export const TopBar: React.FC<TopBarProps> = ({
         {onChangeTheme && (
           <select
             value={themeMode}
-            onChange={(e) => onChangeTheme(e.target.value as 'dark' | 'light' | 'emerald' | 'ocean')}
+            onChange={(e) => onChangeTheme(e.target.value as 'dark' | 'light' | 'emerald' | 'ocean' | 'sunset' | 'winter')}
             className="px-2 py-1 rounded text-xs border bg-[#17122b] hover:bg-[#221a3f] text-purple-200 border-[#382b63] focus:outline-none cursor-pointer"
             title="Switch BIT Workspace Theme"
             aria-label="Workspace Theme"
           >
-            <option value="dark">Purple (Default)</option>
             <option value="light">Core (Light)</option>
+            <option value="dark">Purple</option>
             <option value="emerald">Emerald</option>
             <option value="ocean">Ocean</option>
+            <option value="sunset">Sunset</option>
+            <option value="winter">Winter</option>
           </select>
         )}
 

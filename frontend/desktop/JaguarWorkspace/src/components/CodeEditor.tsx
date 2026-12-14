@@ -13,7 +13,7 @@ interface CodeEditorProps {
   onOpenFolder?: () => void;
   onNewFile?: () => void;
   onNewHtmlSkeleton?: () => void;
-  themeMode?: 'dark' | 'light' | 'emerald' | 'ocean';
+  themeMode?: 'dark' | 'light' | 'emerald' | 'ocean' | 'sunset' | 'winter';
 }
 
 export const CodeEditor: React.FC<CodeEditorProps> = ({

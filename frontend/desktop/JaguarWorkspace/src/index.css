@@ -286,3 +286,79 @@ html[data-workspace-theme="ocean"] .text-purple-300,
 html[data-workspace-theme="ocean"] .text-purple-400 {
   color: #60a5fa !important;
 }
+
+/* Sunset Theme */
+html[data-workspace-theme="sunset"] body,
+html[data-workspace-theme="sunset"] .bg-\[\#07060e\],
+html[data-workspace-theme="sunset"] .bg-\[\#090714\] {
+  background-color: #16090e !important;
+  color: #fff7ed !important;
+}
+
+html[data-workspace-theme="sunset"] .bg-\[\#0d0a1a\],
+html[data-workspace-theme="sunset"] .bg-\[\#0d0a1a\]\/90,
+html[data-workspace-theme="sunset"] .bg-\[\#0a0816\],
+html[data-workspace-theme="sunset"] .bg-\[\#0b0816\],
+html[data-workspace-theme="sunset"] .bg-\[\#120e24\],
+html[data-workspace-theme="sunset"] .bg-\[\#130e24\],
+html[data-workspace-theme="sunset"] .bg-\[\#130f24\],
+html[data-workspace-theme="sunset"] .bg-\[\#140f26\] {
+  background-color: #240f17 !important;
+  color: #ffedd5 !important;
+}
+
+html[data-workspace-theme="sunset"] .bg-\[\#17122b\],
+html[data-workspace-theme="sunset"] .bg-\[\#221a3f\],
+html[data-workspace-theme="sunset"] .bg-\[\#241633\] {
+  background-color: #361722 !important;
+  color: #fed7aa !important;
+}
+
+html[data-workspace-theme="sunset"] .border-\[\#261e42\],
+html[data-workspace-theme="sunset"] .border-\[\#382b63\],
+html[data-workspace-theme="sunset"] .border-\[\#4c3a85\] {
+  border-color: #5c2438 !important;
+}
+
+html[data-workspace-theme="sunset"] .text-purple-300,
+html[data-workspace-theme="sunset"] .text-purple-400 {
+  color: #fb923c !important;
+}
+
+/* Winter Theme */
+html[data-workspace-theme="winter"] body,
+html[data-workspace-theme="winter"] .bg-\[\#07060e\],
+html[data-workspace-theme="winter"] .bg-\[\#090714\] {
+  background-color: #091018 !important;
+  color: #f0f9ff !important;
+}
+
+html[data-workspace-theme="winter"] .bg-\[\#0d0a1a\],
+html[data-workspace-theme="winter"] .bg-\[\#0d0a1a\]\/90,
+html[data-workspace-theme="winter"] .bg-\[\#0a0816\],
+html[data-workspace-theme="winter"] .bg-\[\#0b0816\],
+html[data-workspace-theme="winter"] .bg-\[\#120e24\],
+html[data-workspace-theme="winter"] .bg-\[\#130e24\],
+html[data-workspace-theme="winter"] .bg-\[\#130f24\],
+html[data-workspace-theme="winter"] .bg-\[\#140f26\] {
+  background-color: #0f1b28 !important;
+  color: #e0f2fe !important;
+}
+
+html[data-workspace-theme="winter"] .bg-\[\#17122b\],
+html[data-workspace-theme="winter"] .bg-\[\#221a3f\],
+html[data-workspace-theme="winter"] .bg-\[\#241633\] {
+  background-color: #17293c !important;
+  color: #bae6fd !important;
+}
+
+html[data-workspace-theme="winter"] .border-\[\#261e42\],
+html[data-workspace-theme="winter"] .border-\[\#382b63\],
+html[data-workspace-theme="winter"] .border-\[\#4c3a85\] {
+  border-color: #264361 !important;
+}
+
+html[data-workspace-theme="winter"] .text-purple-300,
+html[data-workspace-theme="winter"] .text-purple-400 {
+  color: #38bdf8 !important;
+}

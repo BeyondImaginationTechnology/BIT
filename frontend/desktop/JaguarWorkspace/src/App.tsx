@@ -128,13 +128,13 @@ export const App: React.FC = () => {
   const [activeTabId, setActiveTabId] = useState<string | undefined>(undefined);
   const [isTerminalOpen, setIsTerminalOpen] = useState<boolean>(false);
   const [isExplorerOpen, setIsExplorerOpen] = useState<boolean>(true);
-  const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'emerald' | 'ocean'>(() => {
+  const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'emerald' | 'ocean' | 'sunset' | 'winter'>(() => {
     try {
       const saved = localStorage.getItem('jaguar_workspace_theme');
-      if (saved === 'light' || saved === 'emerald' || saved === 'ocean') return saved;
-      return 'dark';
+      if (saved === 'dark' || saved === 'light' || saved === 'emerald' || saved === 'ocean' || saved === 'sunset' || saved === 'winter') return saved;
+      return 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
   useEffect(() => {
