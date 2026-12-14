@@ -457,8 +457,89 @@
     }
   }
 
+  function renderTabsDropdown() {
+    const dd = document.getElementById('bbNavTabsDropdown');
+    if (!dd) return;
+    dd.innerHTML = '';
+    state.tabs.forEach((tab) => {
+      const row = document.createElement('div');
+      row.className = 'bb-dd-tab-row' + (tab.id === state.activeTabId ? ' is-active' : '');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bb-dd-tab-btn';
+      btn.textContent = (tab.incognito ? '🕵️ ' : '🌐 ') + (tab.title || 'New Tab');
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        activateTab(tab.id);
+      });
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'bb-dd-tab-close';
+      closeBtn.textContent = '×';
+      closeBtn.title = 'Close Tab';
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeTab(tab.id);
+      });
+      row.appendChild(btn);
+      row.appendChild(closeBtn);
+      dd.appendChild(row);
+    });
+    const sep = document.createElement('div');
+    sep.className = 'bb-dd-sep';
+    dd.appendChild(sep);
+
+    const newTabLink = document.createElement('a');
+    newTabLink.href = '#new-tab';
+    newTabLink.textContent = '+ New Tab (Ctrl+T)';
+    newTabLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      createTab(HOME_URL, false);
+    });
+    dd.appendChild(newTabLink);
+  }
+
+  function renderHistoryDropdown() {
+    const dd = document.getElementById('bbNavHistoryDropdown');
+    if (!dd) return;
+    dd.innerHTML = '';
+    const recent = (state.history || []).slice(0, 5);
+    if (recent.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'bb-dd-tab-btn';
+      empty.style.opacity = '0.6';
+      empty.textContent = 'No recent URLs yet';
+      dd.appendChild(empty);
+    } else {
+      recent.forEach((item) => {
+        const a = document.createElement('a');
+        a.href = item.url || '#';
+        a.textContent = '🌐 ' + (item.title || item.url);
+        a.title = item.url || '';
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (item.url) navigate(item.url);
+        });
+        dd.appendChild(a);
+      });
+    }
+    const sep = document.createElement('div');
+    sep.className = 'bb-dd-sep';
+    dd.appendChild(sep);
+    const full = document.createElement('a');
+    full.href = '#open-history';
+    full.textContent = '🕘 Full History';
+    full.addEventListener('click', (e) => {
+      e.preventDefault();
+      els.drawerToggle?.click();
+    });
+    dd.appendChild(full);
+  }
+
   function render() {
     renderTabs();
+    renderTabsDropdown();
+    renderHistoryDropdown();
     renderToolbar();
     renderBookmarks();
     renderViewport();

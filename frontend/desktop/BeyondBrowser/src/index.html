@@ -30,11 +30,8 @@
           </div>
         </div>
         <div class="bb-nav-item">
-          <a href="#history" data-browser-action="history">History</a>
-          <div class="bb-nav-dropdown">
-            <a href="#back" data-browser-action="back">← Back</a>
-            <a href="#forward" data-browser-action="forward">→ Forward</a>
-            <a href="#reload" data-browser-action="reload">↻ Reload Page</a>
+          <a href="#history" data-browser-action="open-history">History</a>
+          <div class="bb-nav-dropdown" id="bbNavHistoryDropdown">
             <a href="#open-history" data-browser-action="open-history">🕘 Full History</a>
           </div>
         </div>
@@ -48,17 +45,22 @@
         <div class="bb-nav-item">
           <a href="#tools" data-browser-action="devtools">Tools</a>
           <div class="bb-nav-dropdown">
+            <a href="#back" data-browser-action="back">← Back</a>
+            <a href="#forward" data-browser-action="forward">→ Forward</a>
+            <a href="#reload" data-browser-action="reload">↻ Reload Page</a>
             <a href="#devtools" data-browser-action="devtools">🛠️ Toggle DevTools</a>
             <a href="#updates" data-browser-action="updates">🔄 Check for Updates</a>
             <a href="#home" data-browser-action="home">🏠 New Tab Start Page</a>
-          </div>
-        </div>
-        <div class="bb-nav-item">
-          <a href="#vpn" data-browser-action="toggle-vpn">VPN</a>
-          <div class="bb-nav-dropdown">
-            <a href="#toggle-vpn" data-browser-action="toggle-vpn">🛡️ Toggle Beyond VPN</a>
-            <a href="https://web.beyondimagination.co.technology/vpn.php">🌐 Beyond VPN Portal</a>
-            <a href="https://api.ipify.org?format=json">📍 Check Egress IP</a>
+            <div class="bb-dd-sep"></div>
+            <div class="bb-dd-theme-row">
+              <select id="bbThemeSelect" class="bb-theme-select" title="Browser Theme" aria-label="Browser Theme">
+                <option value="light">☀️ Core Light</option>
+                <option value="sunset">🌇 Sunset</option>
+                <option value="dark">🌙 Dark</option>
+                <option value="ocean">🌊 Ocean</option>
+                <option value="forest">🌲 Forest</option>
+              </select>
+            </div>
           </div>
         </div>
       </nav>
@@ -84,7 +86,6 @@
 
       <div class="bb-right-controls">
         <a class="bb-shell-link" href="https://beyondimagination.co.technology/beyond-apps/">Beyond Apps →</a>
-        <a class="bb-shell-link bb-id-link" href="https://beyondimagination.co.technology/beyond-id/">Beyond ID</a>
         <button type="button" class="bb-session-toggle" id="bbSessionBtn" title="Switch between Signed-In Beyond ID and Guest Session">
           <span class="bb-session-icon">👤</span>
           <span class="bb-session-label">Signed In</span>
@@ -93,13 +94,6 @@
           <span class="bb-vpn-dot"></span>
           <span class="bb-vpn-label">Beyond VPN: OFF</span>
         </button>
-        <select id="bbThemeSelect" class="bb-theme-select" title="Browser Theme" aria-label="Browser Theme">
-          <option value="light">☀️ Core Light</option>
-          <option value="sunset">🌇 Sunset</option>
-          <option value="dark">🌙 Dark</option>
-          <option value="ocean">🌊 Ocean</option>
-          <option value="forest">🌲 Forest</option>
-        </select>
         <button type="button" class="bb-icon-btn" id="bbUpdateBtn" title="Check for Updates" hidden>🔄</button>
         <button type="button" class="bb-icon-btn" id="bbDevToolsBtn" title="Toggle DevTools" hidden>🛠️</button>
         <button type="button" class="bb-icon-btn" id="bbDrawerToggle" title="Bookmarks, History &amp; VPN">☰</button>
