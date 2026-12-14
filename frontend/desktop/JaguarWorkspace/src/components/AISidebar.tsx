@@ -571,6 +571,10 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   const [selectedModelId, setSelectedModelId] = useState<string>('jaguar-modal-llama-70b');
   useEffect(() => {
     prewarmJaguarCloudEndpoint(selectedModelId);
+    const keepWarm = window.setInterval(() => {
+      if (!document.hidden) prewarmJaguarCloudEndpoint(selectedModelId);
+    }, 60_000);
+    return () => window.clearInterval(keepWarm);
   }, [selectedModelId]);
   const runtimeMode: JaguarRuntimeMode = 'code';
 
