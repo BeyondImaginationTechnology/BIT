@@ -42,6 +42,8 @@ interface TopBarProps {
   onToggleExplorer?: () => void;
   themeMode?: 'dark' | 'light' | 'emerald' | 'ocean' | 'sunset' | 'winter';
   onChangeTheme?: (theme: 'dark' | 'light' | 'emerald' | 'ocean' | 'sunset' | 'winter') => void;
+  availableUpdate?: { version: string; url: string; notes?: string } | null;
+  onCheckForUpdates?: () => void;
   isAiSidebarOpen: boolean;
   onToggleAiSidebar: () => void;
   adminUser?: { email: string; name: string; role: string } | null;
@@ -69,6 +71,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleExplorer,
   themeMode = 'light',
   onChangeTheme,
+  availableUpdate = null,
+  onCheckForUpdates,
   isAiSidebarOpen,
   onToggleAiSidebar,
   adminUser = null,
@@ -234,17 +238,25 @@ export const TopBar: React.FC<TopBarProps> = ({
               <button
                 onClick={() => {
                   setIsMenuOpen(false);
-                  openInBrowser(
-                    'https://beyondimagination.co.technology/releases/jaguar-workspace/Beyond-1_Workspace_1.0.5_x64-setup.exe'
-                  );
+                  if (availableUpdate) {
+                    openInBrowser(availableUpdate.url);
+                  } else if (onCheckForUpdates) {
+                    onCheckForUpdates();
+                  } else {
+                    openInBrowser(
+                      'https://beyondimagination.co.technology/releases/jaguar-workspace/Beyond-1_Workspace_1.0.5_x64-setup.exe'
+                    );
+                  }
                 }}
                 className="w-full px-3 py-1.5 hover:bg-[#221a3f] flex items-center justify-between text-left transition-colors"
               >
                 <span className="flex items-center space-x-2">
                   <Download className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Download Update</span>
+                  <span>{availableUpdate ? `Install Update v${availableUpdate.version}` : 'Check for Updates'}</span>
                 </span>
-                <span className="text-[10px] text-amber-300 font-mono">v1.0.5</span>
+                <span className="text-[10px] text-amber-300 font-mono">
+                  {availableUpdate ? 'NEW' : 'v1.0.5'}
+                </span>
               </button>
             </div>
           )}
@@ -418,6 +430,17 @@ export const TopBar: React.FC<TopBarProps> = ({
             >
               <PanelRight className="w-3.5 h-3.5" />
             </button>
+
+        {availableUpdate && (
+          <button
+            onClick={() => openInBrowser(availableUpdate.url)}
+            className="flex items-center space-x-1 px-2 py-1 rounded text-xs border bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-amber-500/50 font-semibold transition-colors animate-pulse"
+            title={availableUpdate.notes || `Download Beyond-1 Workspace v${availableUpdate.version}`}
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Update v{availableUpdate.version}</span>
+          </button>
+        )}
 
         {onChangeTheme && (
           <select

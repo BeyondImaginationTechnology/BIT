@@ -129,6 +129,40 @@ export const App: React.FC = () => {
   const [isTerminalOpen, setIsTerminalOpen] = useState<boolean>(false);
   const [isExplorerOpen, setIsExplorerOpen] = useState<boolean>(true);
   const [isRightBrowserOpen, setIsRightBrowserOpen] = useState<boolean>(false);
+  const [availableUpdate, setAvailableUpdate] = useState<{ version: string; url: string; notes?: string } | null>(null);
+  const CURRENT_APP_VERSION = '1.0.5';
+
+  const compareSemver = (a: string, b: string): number => {
+    const pa = a.split('.').map((n) => parseInt(n, 10) || 0);
+    const pb = b.split('.').map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const diff = (pa[i] || 0) - (pb[i] || 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  };
+
+  const checkForUpdates = async (manual: boolean = false) => {
+    try {
+      const res = await fetch(
+        `https://beyondimagination.co.technology/releases/jaguar-workspace/latest.json?t=${Date.now()}`,
+        { cache: 'no-store' }
+      );
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.version && data?.url && compareSemver(String(data.version), CURRENT_APP_VERSION) > 0) {
+        setAvailableUpdate({ version: String(data.version), url: String(data.url), notes: data.notes });
+      } else if (manual) {
+        window.alert(`You are on the latest version (v${CURRENT_APP_VERSION}).`);
+      }
+    } catch {
+      if (manual) window.alert('Unable to check for updates right now.');
+    }
+  };
+
+  useEffect(() => {
+    checkForUpdates(false);
+  }, []);
   const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'emerald' | 'ocean' | 'sunset' | 'winter'>(() => {
     try {
       const saved = localStorage.getItem('jaguar_workspace_theme');
@@ -1107,6 +1141,8 @@ export const App: React.FC = () => {
         onToggleExplorer={() => setIsExplorerOpen(!isExplorerOpen)}
         themeMode={themeMode}
         onChangeTheme={setThemeMode}
+        availableUpdate={availableUpdate}
+        onCheckForUpdates={() => checkForUpdates(true)}
         isAiSidebarOpen={appViewMode === 'chat' ? isRightBrowserOpen : isAiSidebarOpen}
         onToggleAiSidebar={() => {
           if (appViewMode === 'chat') {
