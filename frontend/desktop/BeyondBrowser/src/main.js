@@ -5,6 +5,8 @@ try {
 } catch (_) {
   autoUpdater = null;
 }
+// The Linux AppImage has no published update feed yet.
+const autoUpdateSupported = process.platform !== 'linux';
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -33,9 +35,33 @@ if (initialSettings.hardwareAcceleration === false) {
 }
 
 let mainWindow = null;
+let rendererReady = false;
+const pendingUrls = [];
 
 function isWebUrl(value) {
   try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
+}
+
+function openUrlsFromArgs(argv) {
+  for (const url of argv) {
+    if (!isWebUrl(url)) continue;
+    if (rendererReady) sendToBrowser('beyond:open-tab', url);
+    else pendingUrls.push(url);
+  }
+}
+
+const hasInstanceLock = app.requestSingleInstanceLock();
+if (!hasInstanceLock) {
+  app.quit();
+} else {
+  openUrlsFromArgs(process.argv.slice(1));
+  app.on('second-instance', (_event, argv) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+    openUrlsFromArgs(argv.slice(1));
+  });
 }
 
 function visiblePageUrl(value) {
@@ -114,6 +140,7 @@ function attachPageControls(contents) {
 }
 
 function createWindow() {
+  rendererReady = false;
   mainWindow = new BrowserWindow({
     width: 1360,
     height: 860,
@@ -149,6 +176,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (!hasInstanceLock) return;
   createWindow();
 
   app.on('activate', () => {
@@ -156,6 +184,11 @@ app.whenReady().then(() => {
       createWindow();
     }
   });
+});
+
+ipcMain.handle('beyond:take-startup-urls', () => {
+  rendererReady = true;
+  return pendingUrls.splice(0);
 });
 
 app.on('window-all-closed', () => {
@@ -303,7 +336,7 @@ if (autoUpdater) {
   autoUpdater.on('error', (err) => emitUpdateStatus('error', err?.message || 'Update check failed'));
 
   app.whenReady().then(() => {
-    if (app.isPackaged) {
+    if (app.isPackaged && autoUpdateSupported) {
       setTimeout(() => {
         autoUpdater.checkForUpdatesAndNotify().catch(() => {});
       }, 4000);
@@ -312,6 +345,9 @@ if (autoUpdater) {
 }
 
 ipcMain.handle('beyond:check-updates', async () => {
+  if (!autoUpdateSupported) {
+    return { ok: false, status: 'unavailable', message: 'Linux updates are not published yet.' };
+  }
   if (!autoUpdater || !app.isPackaged) {
     return { ok: false, status: 'dev', message: 'Auto-update runs in packaged builds.' };
   }
@@ -324,7 +360,7 @@ ipcMain.handle('beyond:check-updates', async () => {
 });
 
 ipcMain.handle('beyond:install-update', () => {
-  if (autoUpdater && app.isPackaged) {
+  if (autoUpdater && app.isPackaged && autoUpdateSupported) {
     autoUpdater.quitAndInstall();
   }
 });

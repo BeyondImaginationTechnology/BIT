@@ -852,5 +852,7 @@
 
   renderQuickTiles();
   await applyDesktopProxy().catch(() => {});
-  createTab(HOME_URL, false);
+  const startupUrls = await window.beyondBrowser?.takeStartupUrls?.().catch(() => []) || [];
+  if (startupUrls.length) startupUrls.forEach((url) => createTab(url, false));
+  else createTab(HOME_URL, false);
 })();

@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('beyondBrowser', {
   installUpdate: () => ipcRenderer.invoke('beyond:install-update'),
   onUpdateStatus: (callback) => ipcRenderer.on('beyond:update-status', (_event, data) => callback(data)),
   openExternal: (url) => ipcRenderer.invoke('beyond:open-external', url),
+  takeStartupUrls: () => ipcRenderer.invoke('beyond:take-startup-urls'),
   onOpenTab: (callback) => ipcRenderer.on('beyond:open-tab', (_event, url) => callback(url)),
   onShortcut: (callback) => ipcRenderer.on('beyond:shortcut', (_event, action) => callback(action)),
   onFavoritePage: (callback) => ipcRenderer.on('beyond:favorite-page', (_event, url) => callback(url)),
