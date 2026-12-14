@@ -128,6 +128,7 @@ export const App: React.FC = () => {
   const [activeTabId, setActiveTabId] = useState<string | undefined>(undefined);
   const [isTerminalOpen, setIsTerminalOpen] = useState<boolean>(false);
   const [isExplorerOpen, setIsExplorerOpen] = useState<boolean>(true);
+  const [isRightBrowserOpen, setIsRightBrowserOpen] = useState<boolean>(false);
   const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'emerald' | 'ocean' | 'sunset' | 'winter'>(() => {
     try {
       const saved = localStorage.getItem('jaguar_workspace_theme');
@@ -1106,8 +1107,14 @@ export const App: React.FC = () => {
         onToggleExplorer={() => setIsExplorerOpen(!isExplorerOpen)}
         themeMode={themeMode}
         onChangeTheme={setThemeMode}
-        isAiSidebarOpen={isAiSidebarOpen}
-        onToggleAiSidebar={() => setIsAiSidebarOpen(!isAiSidebarOpen)}
+        isAiSidebarOpen={appViewMode === 'chat' ? isRightBrowserOpen : isAiSidebarOpen}
+        onToggleAiSidebar={() => {
+          if (appViewMode === 'chat') {
+            setIsRightBrowserOpen((v) => !v);
+          } else {
+            setIsAiSidebarOpen((v) => !v);
+          }
+        }}
         adminUser={adminUser}
         onOpenAdminAuth={() => {
           setAdminAuthError(null);
@@ -1198,7 +1205,7 @@ export const App: React.FC = () => {
           availableFiles={availableFiles}
           githubToken={githubToken}
           isFullChatMode={appViewMode === 'chat'}
-          isBrowserMode={appViewMode === 'browser'}
+          isBrowserMode={appViewMode === 'browser' || (appViewMode === 'chat' && isRightBrowserOpen)}
           browserState={browserState}
           onRunBrowserAction={handleRunBrowserAction}
           onApplyCodeToEditor={handleApplyCodeToEditor}
@@ -1207,6 +1214,21 @@ export const App: React.FC = () => {
           isOpen={appViewMode === 'chat' ? true : isAiSidebarOpen}
           onClose={() => setIsAiSidebarOpen(false)}
         />
+
+        {appViewMode === 'chat' && isRightBrowserOpen && (
+          <div className="w-[440px] xl:w-[520px] shrink-0 h-full border-l border-[#261e42] flex flex-col min-w-0">
+            <BeyondBrowserPanel
+              requestedUrl={browserRequestedUrl}
+              onRequestedUrlConsumed={() => setBrowserRequestedUrl(null)}
+              command={pendingBrowserCommand}
+              onCommandConsumed={() => setPendingBrowserCommand(null)}
+              onStateChange={setBrowserState}
+              testServerUrl={
+                (testServerConfig.mode === 'external' ? testServerConfig.externalUrl : testServerRunningUrl) || undefined
+              }
+            />
+          </div>
+        )}
       </div>
 
       {/* Status Bar */}
