@@ -207,6 +207,12 @@ html[data-workspace-theme="light"] .text-purple-400 {
   color: #6b21a8 !important;
 }
 
+html[data-workspace-theme="light"] .text-emerald-200,
+html[data-workspace-theme="light"] .text-emerald-300,
+html[data-workspace-theme="light"] .text-emerald-400 {
+  color: #065f46 !important;
+}
+
 html[data-workspace-theme="light"] ::-webkit-scrollbar-track {
   background: #f7f4ff;
 }
