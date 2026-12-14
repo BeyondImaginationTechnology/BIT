@@ -157,6 +157,7 @@ body.id-dashboard{--base:#f4f7fc;--surface:#fff;--ink:#172334;--quiet:#526176;--
             <?php if ($publicUrl): ?><a class="btn" href="<?= e($publicUrl) ?>">Public profile</a><?php endif; ?>
             <a class="btn market-link" href="settings.php?view=preferences">Preferences</a>
             <a class="btn orders-link" href="/beyond-sell/orders.php">My orders</a>
+            <a class="btn" href="horoscope.php">Horoscope</a>
             <a class="btn academy-link" href="profile.php">Profile</a>
             <a class="btn settings-link" href="settings.php">Settings</a>
 
@@ -262,6 +263,12 @@ body.id-dashboard{--base:#f4f7fc;--surface:#fff;--ink:#172334;--quiet:#526176;--
             </blockquote>
             <a class="btn primary" href="/dailybreath/?faith=<?= e($faithTradition) ?>">Open Daily Breath</a>
             <a class="btn" href="profile.php#faith-profile">Faith Profile</a>
+        </article>
+        <article class="widget">
+            <h2>Beyond Space · Horoscope</h2>
+            <p>Daily cosmic reading, sun sign finder, and sign compatibility from Beyond Space.</p>
+            <a class="btn primary" href="horoscope.php">Open Horoscope Hub</a>
+            <a class="btn" href="/beyond-space/#horoscope">Full Beyond Space App</a>
         </article>
     </section>
 
