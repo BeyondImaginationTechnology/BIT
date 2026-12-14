@@ -484,7 +484,7 @@ $posterCarouselItems = array_slice($posterCatalog, 0, 18);
       $pUrl = '/beyond-tv/api/poster.php?slug=' . rawurlencode($pSlug);
     ?>
       <a href="/beyond-tv/title.php?slug=<?=urlencode($pSlug)?>" style="flex:0 0 132px;scroll-snap-align:start;text-decoration:none;color:#fff;display:flex;flex-direction:column;gap:6px;">
-        <div style="aspect-ratio:2/3;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:<?=htmlspecialchars((string)($pItem['gradient'] ?? '#111'))?> url('<?=htmlspecialchars($pUrl)?>') center/cover no-repeat;box-shadow:0 8px 20px rgba(0,0,0,.4);"></div>
+        <div style="aspect-ratio:2/3;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:<?=htmlspecialchars((string)($pItem['gradient'] ?? '#111'))?>;box-shadow:0 8px 20px rgba(0,0,0,.4);"><img src="<?=htmlspecialchars($pUrl)?>" alt="<?=htmlspecialchars((string)($pItem['title'] ?? 'Poster'))?>" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
         <span style="font-size:.76rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?=htmlspecialchars((string)($pItem['title'] ?? 'Title'))?></span>
       </a>
     <?php endforeach; ?>
