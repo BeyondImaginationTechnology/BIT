@@ -145,7 +145,7 @@ export const App: React.FC = () => {
   const checkForUpdates = async (manual: boolean = false) => {
     try {
       const res = await fetch(
-        `https://beyondimagination.co.technology/releases/jaguar-workspace/latest.json?t=${Date.now()}`,
+        `https://beyondimagination.co.technology/releases/jaguar-workspace/latest.php?t=${Date.now()}`,
         { cache: 'no-store' }
       );
       if (!res.ok) return;
