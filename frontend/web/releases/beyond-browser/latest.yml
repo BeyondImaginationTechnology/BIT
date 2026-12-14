@@ -1,7 +1,7 @@
-version: 1.0.4
+version: 1.0.5
 files:
-  - url: Beyond Browser Setup 1.0.4.exe
-    sha512: HjTomBP3UPc+sMzSX6A3s8Q0kgB9Dh5X7y90RkjhK87DWKwp3EMuBZlD5BXB951sqeEhCLj1MsoCEkmsWa3U6w==
-path: Beyond Browser Setup 1.0.4.exe
-sha512: HjTomBP3UPc+sMzSX6A3s8Q0kgB9Dh5X7y90RkjhK87DWKwp3EMuBZlD5BXB951sqeEhCLj1MsoCEkmsWa3U6w==
-releaseDate: '2026-12-14T21:18:35.076Z'
+  - url: Beyond Browser Setup 1.0.5.exe
+    sha512: 2K4ZbCrdZhQTMz2uiiWoOWfeFdYKf1X84ebHhN/mwk0103qCaetHIM9WLPPPznv24mbHZSmhfnW2CTwDQFeRzQ==
+path: Beyond Browser Setup 1.0.5.exe
+sha512: 2K4ZbCrdZhQTMz2uiiWoOWfeFdYKf1X84ebHhN/mwk0103qCaetHIM9WLPPPznv24mbHZSmhfnW2CTwDQFeRzQ==
+releaseDate: '2026-12-14T21:39:19.845Z'

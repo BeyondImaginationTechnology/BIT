@@ -443,6 +443,63 @@
       });
       els.drawerBody.appendChild(form);
     }
+    if (state.drawerTab === 'tools') {
+      const box = document.createElement('div');
+      box.className = 'bb-drawer-tools';
+      box.style.display = 'flex';
+      box.style.flexDirection = 'column';
+      box.style.gap = '10px';
+      box.innerHTML = `
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="bb-btn ghost" id="bbDrawerBack">← Back</button>
+          <button type="button" class="bb-btn ghost" id="bbDrawerFwd">→ Forward</button>
+          <button type="button" class="bb-btn ghost" id="bbDrawerReload">↻ Reload</button>
+          <button type="button" class="bb-btn ghost" id="bbDrawerHome">🏠 Home</button>
+        </div>
+        <button type="button" class="bb-btn ghost" id="bbDrawerDevTools">🛠️ Toggle DevTools</button>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:12px;font-weight:700;opacity:0.8">Browser Theme</label>
+          <select id="bbThemeSelect" class="bb-theme-select" aria-label="Browser Theme">
+            <option value="light">☀️ Core Light</option>
+            <option value="sunset">🌇 Sunset</option>
+            <option value="dark">🌙 Dark</option>
+            <option value="ocean">🌊 Ocean</option>
+            <option value="forest">🌲 Forest</option>
+          </select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.12)">
+          <button type="button" class="bb-btn primary" id="bbDrawerUpdateBtn">🔄 Check for Updates</button>
+          <small id="bbDrawerUpdateStatus" style="font-size:12px;opacity:0.85"></small>
+        </div>
+      `;
+      box.querySelector('#bbDrawerBack').addEventListener('click', () => activeTab()?.webview?.goBack());
+      box.querySelector('#bbDrawerFwd').addEventListener('click', () => activeTab()?.webview?.goForward());
+      box.querySelector('#bbDrawerReload').addEventListener('click', () => activeTab()?.webview?.reload());
+      box.querySelector('#bbDrawerHome').addEventListener('click', () => navigate(HOME_URL));
+      box.querySelector('#bbDrawerDevTools').addEventListener('click', () => els.devToolsBtn?.click());
+
+      const sel = box.querySelector('#bbThemeSelect');
+      sel.value = localStorage.getItem('bb_theme') || 'light';
+      sel.addEventListener('change', (e) => {
+        document.body.setAttribute('data-bb-theme', e.target.value);
+        localStorage.setItem('bb_theme', e.target.value);
+      });
+
+      const updBtn = box.querySelector('#bbDrawerUpdateBtn');
+      const updStatus = box.querySelector('#bbDrawerUpdateStatus');
+      updBtn.addEventListener('click', async () => {
+        if (updateReadyToInstall) {
+          window.beyondBrowser?.installUpdate?.();
+          return;
+        }
+        updStatus.textContent = 'Checking for updates...';
+        const res = await window.beyondBrowser?.checkForUpdates?.();
+        if (res && !res.ok) {
+          updStatus.textContent = res.message || 'Update check failed.';
+        }
+      });
+      els.drawerBody.appendChild(box);
+    }
   }
 
   function renderQuickTiles() {
@@ -676,19 +733,7 @@
     });
   });
 
-  // Hovering "Tabs" in top bar also reveals the tab strip
-  const navTabs = document.getElementById('bbNavTabs');
-  if (navTabs && els.tabstrip) {
-    navTabs.addEventListener('mouseenter', () => {
-      clearTimeout(tabHoverTimer);
-      showTabs(true);
-    });
-    navTabs.addEventListener('mouseleave', () => {
-      tabHoverTimer = setTimeout(() => {
-        if (!els.tabstrip.matches(':hover')) showTabs(false);
-      }, 180);
-    });
-  }
+
   els.omniboxForm.addEventListener('submit', (e) => {
     e.preventDefault();
     navigate(els.addressInput.value);

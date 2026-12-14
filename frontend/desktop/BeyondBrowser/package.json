@@ -1,6 +1,6 @@
 {
   "name": "beyond-browser-desktop",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Beyond Browser — Chromium-based desktop browser (Electron) with Beyond VPN integration.",
   "main": "src/main.js",
   "scripts": {
