@@ -571,7 +571,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   isOpen,
   onClose,
 }) => {
-  const [selectedModelId, setSelectedModelId] = useState<string>('gemini-3.8-flash');
+  const [selectedModelId, setSelectedModelId] = useState<string>('jaguar-modal-llama-70b');
   const runtimeMode: JaguarRuntimeMode = 'code';
 
   // Multi-provider API Keys state
