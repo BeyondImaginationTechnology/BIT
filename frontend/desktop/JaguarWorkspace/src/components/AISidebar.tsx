@@ -90,6 +90,7 @@ const AtomLoadingIcon: React.FC = () => (
 );
 import {
   sendJaguarAiQuery,
+  prewarmJaguarCloudEndpoint,
   buildWorkspaceProjectOverview,
   checkJaguarRuntimeHealth,
   checkJaguarLocalHealth,
@@ -568,6 +569,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   onClose,
 }) => {
   const [selectedModelId, setSelectedModelId] = useState<string>('jaguar-modal-llama-70b');
+  useEffect(() => {
+    prewarmJaguarCloudEndpoint(selectedModelId);
+  }, [selectedModelId]);
   const runtimeMode: JaguarRuntimeMode = 'code';
 
   // Multi-provider API Keys state
