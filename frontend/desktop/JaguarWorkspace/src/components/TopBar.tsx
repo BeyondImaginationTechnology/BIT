@@ -39,6 +39,8 @@ interface TopBarProps {
   onToggleTerminal: () => void;
   isExplorerOpen?: boolean;
   onToggleExplorer?: () => void;
+  themeMode?: 'dark' | 'light' | 'emerald' | 'ocean';
+  onChangeTheme?: (theme: 'dark' | 'light' | 'emerald' | 'ocean') => void;
   isAiSidebarOpen: boolean;
   onToggleAiSidebar: () => void;
   adminUser?: { email: string; name: string; role: string } | null;
@@ -64,6 +66,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleTerminal,
   isExplorerOpen = true,
   onToggleExplorer,
+  themeMode = 'dark',
+  onChangeTheme,
   isAiSidebarOpen,
   onToggleAiSidebar,
   adminUser = null,
@@ -230,7 +234,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 onClick={() => {
                   setIsMenuOpen(false);
                   openInBrowser(
-                    'https://beyondimagination.co.technology/releases/jaguar-workspace/Beyond-1_Workspace_1.0.4_x64-setup.exe'
+                    'https://beyondimagination.co.technology/releases/jaguar-workspace/Beyond-1_Workspace_1.0.5_x64-setup.exe'
                   );
                 }}
                 className="w-full px-3 py-1.5 hover:bg-[#221a3f] flex items-center justify-between text-left transition-colors"
@@ -239,7 +243,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <Download className="w-3.5 h-3.5 text-amber-400" />
                   <span>Download Update</span>
                 </span>
-                <span className="text-[10px] text-amber-300 font-mono">v1.0.4</span>
+                <span className="text-[10px] text-amber-300 font-mono">v1.0.5</span>
               </button>
             </div>
           )}
@@ -377,11 +381,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           </>
         )}
 
-        {(appViewMode === 'workspace' || appViewMode === 'browser') && (
-          <>
-            {onToggleExplorer && (
-              <button
-                onClick={onToggleExplorer}
+        {onToggleExplorer && (
+          <button
+            onClick={onToggleExplorer}
                 className={`p-1.5 rounded text-xs border transition-colors ${
                   isExplorerOpen
                     ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
@@ -420,7 +422,20 @@ export const TopBar: React.FC<TopBarProps> = ({
             />
             <span>{isAiSidebarOpen ? 'Hide AI' : 'Show AI'}</span>
           </button>
-          </>
+
+        {onChangeTheme && (
+          <select
+            value={themeMode}
+            onChange={(e) => onChangeTheme(e.target.value as 'dark' | 'light' | 'emerald' | 'ocean')}
+            className="px-2 py-1 rounded text-xs border bg-[#17122b] hover:bg-[#221a3f] text-purple-200 border-[#382b63] focus:outline-none cursor-pointer"
+            title="Switch BIT Workspace Theme"
+            aria-label="Workspace Theme"
+          >
+            <option value="dark">Purple (Default)</option>
+            <option value="light">Core (Light)</option>
+            <option value="emerald">Emerald</option>
+            <option value="ocean">Ocean</option>
+          </select>
         )}
 
         {onOpenAdminAuth && (

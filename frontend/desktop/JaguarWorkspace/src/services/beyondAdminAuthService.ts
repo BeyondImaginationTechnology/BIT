@@ -124,4 +124,13 @@ export async function refreshBeyondAdminKeys(
 export function signOutBeyondAdmin(): void {
   localStorage.removeItem(STORAGE_ADMIN_TOKEN_KEY);
   localStorage.removeItem(STORAGE_ADMIN_USER_KEY);
+  localStorage.removeItem('gemini_api_key');
+  localStorage.removeItem('jaguar_ai_api_key');
+  localStorage.removeItem('nvidia_api_key');
+  localStorage.removeItem('jaguar_runtime_token');
+  window.dispatchEvent(
+    new CustomEvent(BEYOND_ADMIN_KEYS_EVENT, {
+      detail: { gemini: '', nvidia: '', jaguarToken: '' },
+    })
+  );
 }

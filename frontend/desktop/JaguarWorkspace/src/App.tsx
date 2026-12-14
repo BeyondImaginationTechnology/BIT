@@ -128,6 +128,21 @@ export const App: React.FC = () => {
   const [activeTabId, setActiveTabId] = useState<string | undefined>(undefined);
   const [isTerminalOpen, setIsTerminalOpen] = useState<boolean>(false);
   const [isExplorerOpen, setIsExplorerOpen] = useState<boolean>(true);
+  const [themeMode, setThemeMode] = useState<'dark' | 'light' | 'emerald' | 'ocean'>(() => {
+    try {
+      const saved = localStorage.getItem('jaguar_workspace_theme');
+      if (saved === 'light' || saved === 'emerald' || saved === 'ocean') return saved;
+      return 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+  useEffect(() => {
+    document.documentElement.setAttribute('data-workspace-theme', themeMode);
+    try {
+      localStorage.setItem('jaguar_workspace_theme', themeMode);
+    } catch {}
+  }, [themeMode]);
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState<boolean>(true);
   const [appViewMode, setAppViewMode] = useState<'workspace' | 'chat' | 'browser'>('workspace');
   const [browserRequestedUrl, setBrowserRequestedUrl] = useState<string | null>(null);
@@ -164,7 +179,7 @@ export const App: React.FC = () => {
     };
   });
   const [workspaceSource, setWorkspaceSource] = useState<'local' | 'github'>(() =>
-    localStorage.getItem('jaguar_workspace_source') === 'github' ? 'github' : 'local'
+    localStorage.getItem('jaguar_workspace_source') === 'local' ? 'local' : 'github'
   );
   const [githubRepo, setGithubRepo] = useState<GitHubRepoSource | null>(null);
   const [githubToken, setGithubToken] = useState<string>(
@@ -203,6 +218,13 @@ export const App: React.FC = () => {
         }
       })
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (workspaceSource === 'github' && !githubRepo && !isLoadingTree) {
+      const savedRepo = localStorage.getItem('jaguar_github_repo') || 'BeyondImaginationTechnology/BIT';
+      loadGitHubTreeInternal(savedRepo);
+    }
   }, []);
 
   const handleAdminSignIn = async (email: string, password: string) => {
@@ -1082,6 +1104,8 @@ export const App: React.FC = () => {
         onToggleTerminal={() => setIsTerminalOpen(!isTerminalOpen)}
         isExplorerOpen={isExplorerOpen}
         onToggleExplorer={() => setIsExplorerOpen(!isExplorerOpen)}
+        themeMode={themeMode}
+        onChangeTheme={setThemeMode}
         isAiSidebarOpen={isAiSidebarOpen}
         onToggleAiSidebar={() => setIsAiSidebarOpen(!isAiSidebarOpen)}
         adminUser={adminUser}
@@ -1094,7 +1118,7 @@ export const App: React.FC = () => {
 
       {/* Main Workspace Area */}
       <div className="flex-1 flex min-h-0 overflow-hidden relative">
-        {isExplorerOpen && (appViewMode === 'workspace' || appViewMode === 'browser') && (
+        {isExplorerOpen && (
           <FileExplorer
             tree={fileTree}
             activeFilePath={activeTab?.path}
@@ -1137,6 +1161,7 @@ export const App: React.FC = () => {
                 onOpenFolder={handleOpenFolder}
                 onNewFile={() => handleCreateNewFile()}
                 onNewHtmlSkeleton={handleNewHtmlSkeleton}
+                themeMode={themeMode}
               />
             ) : (
               <BeyondBrowserPanel

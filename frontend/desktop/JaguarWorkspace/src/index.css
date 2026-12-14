@@ -155,3 +155,129 @@
     animation: none;
   }
 }
+
+/* Light Purple Theme (White background, deep purple text) */
+html[data-workspace-theme="light"] body,
+html[data-workspace-theme="light"] .bg-\[\#07060e\],
+html[data-workspace-theme="light"] .bg-\[\#090714\] {
+  background-color: #ffffff !important;
+  color: #2e1065 !important;
+}
+
+html[data-workspace-theme="light"] .bg-\[\#0d0a1a\],
+html[data-workspace-theme="light"] .bg-\[\#0b0816\],
+html[data-workspace-theme="light"] .bg-\[\#120e24\],
+html[data-workspace-theme="light"] .bg-\[\#130e24\],
+html[data-workspace-theme="light"] .bg-\[\#130f24\],
+html[data-workspace-theme="light"] .bg-\[\#140f26\] {
+  background-color: #f7f4ff !important;
+  color: #2e1065 !important;
+}
+
+html[data-workspace-theme="light"] .bg-\[\#17122b\],
+html[data-workspace-theme="light"] .bg-\[\#221a3f\],
+html[data-workspace-theme="light"] .bg-\[\#241633\] {
+  background-color: #efeafd !important;
+  color: #3b0764 !important;
+}
+
+html[data-workspace-theme="light"] .border-\[\#261e42\],
+html[data-workspace-theme="light"] .border-\[\#382b63\],
+html[data-workspace-theme="light"] .border-\[\#4c3a85\] {
+  border-color: #dfd4f7 !important;
+}
+
+html[data-workspace-theme="light"] .text-slate-100,
+html[data-workspace-theme="light"] .text-slate-200,
+html[data-workspace-theme="light"] .text-slate-300,
+html[data-workspace-theme="light"] .text-purple-100,
+html[data-workspace-theme="light"] .text-purple-200 {
+  color: #2e1065 !important;
+}
+
+html[data-workspace-theme="light"] .text-slate-400,
+html[data-workspace-theme="light"] .text-slate-500,
+html[data-workspace-theme="light"] .text-purple-300,
+html[data-workspace-theme="light"] .text-purple-400 {
+  color: #6b21a8 !important;
+}
+
+html[data-workspace-theme="light"] ::-webkit-scrollbar-track {
+  background: #f7f4ff;
+}
+
+html[data-workspace-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #d8c8f7;
+}
+
+/* Emerald Theme */
+html[data-workspace-theme="emerald"] body,
+html[data-workspace-theme="emerald"] .bg-\[\#07060e\],
+html[data-workspace-theme="emerald"] .bg-\[\#090714\] {
+  background-color: #05120f !important;
+  color: #ecfdf5 !important;
+}
+
+html[data-workspace-theme="emerald"] .bg-\[\#0d0a1a\],
+html[data-workspace-theme="emerald"] .bg-\[\#0b0816\],
+html[data-workspace-theme="emerald"] .bg-\[\#120e24\],
+html[data-workspace-theme="emerald"] .bg-\[\#130e24\],
+html[data-workspace-theme="emerald"] .bg-\[\#130f24\],
+html[data-workspace-theme="emerald"] .bg-\[\#140f26\] {
+  background-color: #091d18 !important;
+  color: #d1fae5 !important;
+}
+
+html[data-workspace-theme="emerald"] .bg-\[\#17122b\],
+html[data-workspace-theme="emerald"] .bg-\[\#221a3f\],
+html[data-workspace-theme="emerald"] .bg-\[\#241633\] {
+  background-color: #0f2c24 !important;
+  color: #a7f3d0 !important;
+}
+
+html[data-workspace-theme="emerald"] .border-\[\#261e42\],
+html[data-workspace-theme="emerald"] .border-\[\#382b63\],
+html[data-workspace-theme="emerald"] .border-\[\#4c3a85\] {
+  border-color: #1a473a !important;
+}
+
+html[data-workspace-theme="emerald"] .text-purple-300,
+html[data-workspace-theme="emerald"] .text-purple-400 {
+  color: #34d399 !important;
+}
+
+/* Ocean Theme */
+html[data-workspace-theme="ocean"] body,
+html[data-workspace-theme="ocean"] .bg-\[\#07060e\],
+html[data-workspace-theme="ocean"] .bg-\[\#090714\] {
+  background-color: #050d1a !important;
+  color: #eff6ff !important;
+}
+
+html[data-workspace-theme="ocean"] .bg-\[\#0d0a1a\],
+html[data-workspace-theme="ocean"] .bg-\[\#0b0816\],
+html[data-workspace-theme="ocean"] .bg-\[\#120e24\],
+html[data-workspace-theme="ocean"] .bg-\[\#130e24\],
+html[data-workspace-theme="ocean"] .bg-\[\#130f24\],
+html[data-workspace-theme="ocean"] .bg-\[\#140f26\] {
+  background-color: #091529 !important;
+  color: #dbeafe !important;
+}
+
+html[data-workspace-theme="ocean"] .bg-\[\#17122b\],
+html[data-workspace-theme="ocean"] .bg-\[\#221a3f\],
+html[data-workspace-theme="ocean"] .bg-\[\#241633\] {
+  background-color: #0f223d !important;
+  color: #bfdbfe !important;
+}
+
+html[data-workspace-theme="ocean"] .border-\[\#261e42\],
+html[data-workspace-theme="ocean"] .border-\[\#382b63\],
+html[data-workspace-theme="ocean"] .border-\[\#4c3a85\] {
+  border-color: #1d3a63 !important;
+}
+
+html[data-workspace-theme="ocean"] .text-purple-300,
+html[data-workspace-theme="ocean"] .text-purple-400 {
+  color: #60a5fa !important;
+}

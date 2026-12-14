@@ -13,6 +13,7 @@ interface CodeEditorProps {
   onOpenFolder?: () => void;
   onNewFile?: () => void;
   onNewHtmlSkeleton?: () => void;
+  themeMode?: 'dark' | 'light' | 'emerald' | 'ocean';
 }
 
 export const CodeEditor: React.FC<CodeEditorProps> = ({
@@ -25,6 +26,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   onOpenFolder,
   onNewFile,
   onNewHtmlSkeleton,
+  themeMode = 'dark',
 }) => {
   const activeTab = tabs.find((t) => t.id === activeTabId);
 
@@ -185,7 +187,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
             height="100%"
             language={language}
             value={activeTab.content}
-            theme="beyond-purple-dark"
+            theme={themeMode === 'light' ? 'vs' : 'beyond-purple-dark'}
             beforeMount={handleBeforeMount}
             onMount={handleEditorMount}
             onChange={(value) => onChangeContent(value || '')}

@@ -177,6 +177,30 @@ export const FREE_LLM_MODELS: JaguarModelMeta[] = [
     status: 'Ready',
   },
   {
+    id: 'openai-gpt-4o',
+    vendor: 'OpenAI',
+    provider: 'OpenAI API',
+    modelFamily: 'GPT-4o',
+    modelName: 'OpenAI GPT-4o (Vision + Code)',
+    version: '4o',
+    size: '128K Context / Multimodal',
+    license: 'OpenAI Terms',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
+    id: 'openai-o3-mini',
+    vendor: 'OpenAI',
+    provider: 'OpenAI API',
+    modelFamily: 'o3-mini',
+    modelName: 'OpenAI o3-mini (Reasoning)',
+    version: 'o3-mini',
+    size: '200K Context / Reasoning',
+    license: 'OpenAI Terms',
+    capability: 'Cloud / API Key',
+    status: 'Ready',
+  },
+  {
     id: 'jaguar-offline-assistant',
     vendor: 'Beyond-1',
     provider: 'Jaguar Offline Engine',
@@ -557,6 +581,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     groq: '',
     mistral: '',
     nvidia: '',
+    openai: '',
     jaguarToken: '',
   });
 
@@ -667,13 +692,14 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     const groq = localStorage.getItem('groq_api_key') || '';
     const mistral = localStorage.getItem('mistral_api_key') || '';
     const nvidia = localStorage.getItem('nvidia_api_key') || '';
+    const openai = localStorage.getItem('openai_api_key') || '';
     const jaguarToken = localStorage.getItem('jaguar_runtime_token') || '';
     const savedUrl = localStorage.getItem('jaguar_runtime_url') || 'http://127.0.0.1:8088';
 
     const savedUrl30b =
       localStorage.getItem('jaguar_runtime_url_30b') || JAGUAR_LOCAL_RUNTIME_DEFAULTS['jaguar-runtime-local-30b'];
 
-    setKeys({ gemini, openrouter, groq, mistral, nvidia, jaguarToken });
+    setKeys({ gemini, openrouter, groq, mistral, nvidia, openai, jaguarToken });
     setRuntimeUrl(savedUrl);
     setRuntimeUrl30b(savedUrl30b);
 
@@ -735,6 +761,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       groq: 'groq_api_key',
       mistral: 'mistral_api_key',
       nvidia: 'nvidia_api_key',
+      openai: 'openai_api_key',
       jaguarToken: 'jaguar_runtime_token',
     };
     if (storageMap[field]) {
@@ -1082,6 +1109,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     else if (selectedModelId.startsWith('groq-')) effectiveKey = keys.groq;
     else if (selectedModelId.startsWith('mistral-')) effectiveKey = keys.mistral;
     else if (selectedModelId.startsWith('nvidia-')) effectiveKey = keys.nvidia;
+    else if (selectedModelId.startsWith('openai-')) effectiveKey = keys.openai;
     else if (
       selectedModelId === 'jaguar-runtime-local' ||
       selectedModelId === 'jaguar-runtime-local-30b' ||
