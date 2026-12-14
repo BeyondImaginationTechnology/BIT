@@ -263,7 +263,7 @@ $renderHeroWhatsNew = static function (array $items, string $variantClass): stri
         }
         $html .= '</div><button type="button" class="hwn-btn" data-hwn-next aria-label="Next update">›</button></div></div>';
     } else {
-        $html .= '<div class="hwn-cal-row">' . $calBtn . '</div>';
+        $html .= '';
     }
     $html .= '<div class="hwn-track">';
     foreach ($items as $idx => $item) {
@@ -529,7 +529,7 @@ $renderHeroWhatsNew = static function (array $items, string $variantClass): stri
 <style>
   #bit-win-toast-stack {
     position: fixed;
-    right: 20px;
+    left: 20px;
     bottom: 20px;
     z-index: 99999;
     display: flex;
