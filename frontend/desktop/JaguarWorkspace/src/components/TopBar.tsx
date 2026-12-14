@@ -16,6 +16,7 @@ import {
   LogIn,
   Globe,
   PanelLeft,
+  PanelRight,
   Download,
 } from 'lucide-react';
 import { openInBrowser } from '../services/tauriFs';
@@ -408,20 +409,15 @@ export const TopBar: React.FC<TopBarProps> = ({
 
             <button
               onClick={onToggleAiSidebar}
-            className={`flex items-center space-x-1.5 px-2.5 py-1 rounded text-xs border transition-colors ${
-              isAiSidebarOpen
-                ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
-                : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border-[#382b63]'
-            }`}
-            title={isAiSidebarOpen ? 'Hide Jaguar Assistant' : 'Show Jaguar Assistant'}
-          >
-            <img
-              src="/beyond-ai-logo.png"
-              alt="Jaguar Runtime"
-              className="w-3.5 h-3.5 rounded-xs object-cover"
-            />
-            <span>{isAiSidebarOpen ? 'Hide AI' : 'Show AI'}</span>
-          </button>
+              className={`p-1.5 rounded text-xs border transition-colors ${
+                isAiSidebarOpen
+                  ? 'bg-purple-500/20 text-purple-200 border-purple-500/45'
+                  : 'bg-[#17122b] hover:bg-[#221a3f] text-slate-400 border-[#382b63]'
+              }`}
+              title={isAiSidebarOpen ? 'Hide Right Sidebar' : 'Show Right Sidebar'}
+            >
+              <PanelRight className="w-3.5 h-3.5" />
+            </button>
 
         {onChangeTheme && (
           <select
