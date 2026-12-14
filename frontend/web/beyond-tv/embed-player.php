@@ -240,6 +240,30 @@ function playCurrent(){
     video.pause();
     video.removeAttribute('src');
     video.style.display = 'none';
+    const trailerTitle = String(item.title || 'Scheduled Broadcast');
+    const trailerQuery = encodeURIComponent(trailerTitle.replace(/\s*[·:]\s*(Season|Episode).*$/i, '') + ' official trailer');
+    const trailerMap = [
+      { match: /ghost\s*stories/i, yt: 'b2e4q8G_1Q8' },
+      { match: /goosebumps/i, yt: '8s4w8h1w9fQ' },
+      { match: /are you afraid of the dark/i, yt: 'f2g5X3i4vN8' }
+    ];
+    const matched = trailerMap.find(m => m.match.test(trailerTitle));
+    const ytId = item.trailer_youtube_id || (matched ? matched.yt : '');
+    if (ytId) {
+      if (fallbackSlate) fallbackSlate.hidden = true;
+      let trFrame = document.getElementById('trailerFallbackFrame');
+      if (!trFrame) {
+        trFrame = document.createElement('iframe');
+        trFrame.id = 'trailerFallbackFrame';
+        trFrame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        trFrame.allowFullscreen = true;
+        trFrame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;';
+        player.appendChild(trFrame);
+      }
+      trFrame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ytId) + '?autoplay=1&mute=1&playsinline=1&rel=0';
+      showStatus(trailerTitle + ' · Trailer Preview (Original in production)');
+      return;
+    }
     if (fallbackSlate) {
       const badgeEl = document.getElementById('fallbackBadge');
       const refEl = document.getElementById('fallbackReference');
@@ -248,14 +272,14 @@ function playCurrent(){
       const devTextEl = document.getElementById('fallbackDevotionalText');
       const sourceEl = document.getElementById('fallbackSource');
       if (badgeEl) badgeEl.textContent = 'COMING SOON · ORIGINAL PROGRAMMING';
-      if (refEl) refEl.textContent = item.title || 'Scheduled Broadcast';
+      if (refEl) refEl.textContent = trailerTitle;
       if (verseEl) verseEl.textContent = 'Original Beyond TV programming is in production for this slot.';
-      if (devTitleEl) devTitleEl.textContent = 'Browse Source Library';
-      if (devTextEl) devTextEl.textContent = 'Unverified Internet Archive streams have been moved out of the frontline live player. YouTube-linked official channels remain live.';
+      if (devTitleEl) devTitleEl.textContent = 'Watch Trailer & Browse Sources';
+      if (devTextEl) devTextEl.innerHTML = '<a href="https://www.youtube.com/results?search_query=' + trailerQuery + '" target="_blank" rel="noopener" style="color:#c4b5fd;font-weight:700;text-decoration:underline;">▶ Search Official Trailer on YouTube ↗</a>';
       if (sourceEl) sourceEl.textContent = 'Beyond TV · Original Broadcast Slate';
       fallbackSlate.hidden = false;
     }
-    showStatus((item.title || 'Program') + ' · Coming Soon');
+    showStatus(trailerTitle + ' · Coming Soon');
     return;
   } else {
     if (fallbackSlate) fallbackSlate.hidden = true;

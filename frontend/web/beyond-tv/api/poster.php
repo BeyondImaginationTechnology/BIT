@@ -40,6 +40,7 @@ $allowedHosts = [
     'img.youtube.com',
     'upload.wikimedia.org',
     'static.tvmaze.com',
+    'cdn.watchmode.com',
 ];
 $isLocalAsset = $host === '' && preg_match('#^/(?:assets|beyond-tv)/#', $path) === 1;
 if (!$poster || (!in_array($host, $allowedHosts, true) && !$isLocalAsset)) {

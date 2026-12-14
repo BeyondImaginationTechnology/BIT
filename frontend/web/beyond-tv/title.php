@@ -159,8 +159,11 @@ $showtimeQuery = trim($cleanSearchTitle . ' ' . $searchYear . ' cinema showtimes
 $libraryQuery = trim($cleanSearchTitle);
 ?>
 <div class="availability-links" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:8px;">
-  <span class="kicker" style="font-size:.72rem;letter-spacing:.08em;opacity:.8;">TRAILERS, CINEMA &amp; LIBRARY AVAILABILITY</span>
+  <span class="kicker" style="font-size:.72rem;letter-spacing:.08em;opacity:.8;">WHERE TO WATCH, TRAILERS &amp; LIBRARY AVAILABILITY</span>
   <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <?php if (!empty($title['watch_url'])): ?>
+      <a class="btn" target="_blank" rel="noopener" href="<?= htmlspecialchars((string)$title['watch_url']) ?>">▶ Watch Free on <?= htmlspecialchars((string)($title['provider'] ?? 'Partner')) ?> ↗</a>
+    <?php endif; ?>
     <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=<?= urlencode($trailerQuery) ?>">🎬 Watch Trailer ↗</a>
     <?php if (($title['type'] ?? '') === 'movie'): ?>
       <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/search?q=<?= urlencode($showtimeQuery) ?>">🎟️ Local Cinema Showtimes ↗</a>
