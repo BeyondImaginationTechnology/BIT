@@ -39,7 +39,7 @@ export const JAGUAR_MODAL_ENDPOINTS: Record<string, string> = {
 };
 
 export function prewarmJaguarCloudEndpoint(modelId: string): void {
-  const url = JAGUAR_CLOUD_ENDPOINTS[modelId];
+  const url = JAGUAR_MODAL_ENDPOINTS[modelId];
   if (!url) return;
   fetch(`${url.replace(/\/+$/, '')}/health`, { method: 'GET' }).catch(() => {});
 }
