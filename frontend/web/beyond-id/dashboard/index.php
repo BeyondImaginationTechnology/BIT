@@ -5,6 +5,29 @@ require __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../../beyond-phone/api/telecom-core.php';
 
 $uid = (int)$_SESSION['user_id'];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_faith_tradition') {
+    if (verify_csrf_token($_POST['csrf'] ?? null)) {
+        $nextFaith = strtolower(trim((string)($_POST['faith_tradition'] ?? 'bible')));
+        if (!in_array($nextFaith, ['bible', 'torah', 'quran'], true)) {
+            $nextFaith = 'bible';
+        }
+        $_SESSION['beyond_faith_tradition'] = $nextFaith;
+        try {
+            $isSqlite = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+            $insertIgnore = $isSqlite
+                ? 'INSERT OR IGNORE INTO profiles (user_id) VALUES (?)'
+                : 'INSERT IGNORE INTO profiles (user_id) VALUES (?)';
+            $pdo->prepare($insertIgnore)->execute([$uid]);
+            $pdo->prepare('UPDATE profiles SET faith_tradition=? WHERE user_id=?')->execute([$nextFaith, $uid]);
+        } catch (Throwable $ignored) {
+            // Keep session preference if profiles.faith_tradition migration has not run yet.
+        }
+    }
+    header('Location: index.php');
+    exit;
+}
+
 try {
     $stmt = $pdo->prepare('SELECT u.first_name,u.last_name,u.email,u.role,u.email_verified,u.timezone,p.display_name,p.interests,p.goals,p.profile_completed_at,p.username,p.public_profile_enabled,p.creator_verified_at,p.seller_verified_at FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=? LIMIT 1');
     $stmt->execute([$uid]);
@@ -79,6 +102,40 @@ try {
 
 $badges = beyond_badges_for_user($user, $user, $academyBadges);
 $publicUrl = !empty($user['username']) ? '/u/' . rawurlencode((string)$user['username']) : '';
+
+$faithTradition = strtolower(trim((string)($_SESSION['beyond_faith_tradition'] ?? 'bible')));
+try {
+    $faithStmt = $pdo->prepare('SELECT faith_tradition FROM profiles WHERE user_id=? LIMIT 1');
+    $faithStmt->execute([$uid]);
+    $dbFaith = strtolower(trim((string)$faithStmt->fetchColumn()));
+    if (in_array($dbFaith, ['bible', 'torah', 'quran'], true)) {
+        $faithTradition = $dbFaith;
+        $_SESSION['beyond_faith_tradition'] = $faithTradition;
+    }
+} catch (Throwable $ignored) {
+}
+if (!in_array($faithTradition, ['bible', 'torah', 'quran'], true)) {
+    $faithTradition = 'bible';
+}
+
+$dailyVerse = [
+    'text' => 'Be still, and know that I am God.',
+    'reference' => 'Psalm 46:10',
+];
+try {
+    $verseHelper = dirname(__DIR__, 2) . '/dailybreath/includes/verse-of-day.php';
+    $sacredHelper = dirname(__DIR__, 2) . '/dailybreath/includes/sacred-text.php';
+    if (is_file($sacredHelper)) require_once $sacredHelper;
+    if (is_file($verseHelper)) {
+        require_once $verseHelper;
+        $loadedVerse = dailybreath_interfaith_verse_of_day($pdo, $faithTradition, 'en', date('Y-m-d'));
+        if (!empty($loadedVerse['text'])) {
+            $dailyVerse = $loadedVerse;
+        }
+    }
+} catch (Throwable $ignored) {
+}
+$faithRtl = in_array($faithTradition, ['torah', 'quran'], true);
 ?>
 <!doctype html>
 <html lang="en" data-theme="light" data-default-theme="light">
@@ -183,6 +240,28 @@ body.id-dashboard{--base:#f4f7fc;--surface:#fff;--ink:#172334;--quiet:#526176;--
             <p>Health profile (age, blood type), past-year water &amp; YTD trackers.</p>
             <a class="btn primary" href="health.php">Open Health Hub</a>
             <a class="btn" href="/beyond-health/">Full Health App</a>
+        </article>
+        <article class="widget" id="beyond-faith-widget">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+                <h2 style="margin:0">Beyond Faith</h2>
+                <small style="color:var(--quiet);font-weight:700">Daily Breath</small>
+            </div>
+            <form method="post" style="margin-bottom:12px">
+                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="action" value="save_faith_tradition">
+                <label style="display:block;font-size:12px;color:var(--quiet);font-weight:700;margin-bottom:4px" for="dashboard-faith-select">Faith profile</label>
+                <select id="dashboard-faith-select" name="faith_tradition" onchange="this.form.submit()" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--edge);background:var(--base);color:var(--ink);font-weight:600">
+                    <option value="bible" <?= $faithTradition === 'bible' ? 'selected' : '' ?>>Christian · Bible (Chris)</option>
+                    <option value="torah" <?= $faithTradition === 'torah' ? 'selected' : '' ?>>Jewish · Torah / Tanakh (Dovi)</option>
+                    <option value="quran" <?= $faithTradition === 'quran' ? 'selected' : '' ?>>Muslim · Quran (Moe)</option>
+                </select>
+            </form>
+            <blockquote style="margin:0 0 14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));border:1px solid var(--edge)">
+                <p style="margin:0 0 6px;color:var(--ink);font-size:14px;line-height:1.45"<?= $faithRtl ? ' dir="rtl"' : '' ?>><?= e((string)($dailyVerse['text'] ?? '')) ?></p>
+                <strong style="font-size:12px;color:var(--accent)"><?= e((string)($dailyVerse['reference'] ?? '')) ?></strong>
+            </blockquote>
+            <a class="btn primary" href="/dailybreath/?faith=<?= e($faithTradition) ?>">Open Daily Breath</a>
+            <a class="btn" href="profile.php#faith-profile">Faith Profile</a>
         </article>
     </section>
 

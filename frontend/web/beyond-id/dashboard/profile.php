@@ -38,6 +38,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
         $avatar = isset($_POST['avatar']) && is_string($_POST['avatar']) ? trim($_POST['avatar']) : null;
         $removeAvatar = isset($_POST['remove_avatar']);
         $interests = implode(',', array_slice(array_unique(array_filter(array_map('trim', $_POST['interests'] ?? []))), 0, 8));
+        $faithTradition = strtolower(trim((string)($_POST['faith_tradition'] ?? 'bible')));
+        if (!in_array($faithTradition, ['bible', 'torah', 'quran'], true)) {
+            $faithTradition = 'bible';
+        }
+        $_SESSION['beyond_faith_tradition'] = $faithTradition;
 
         if ($displayName === '') {
             $error = 'Display name is required.';
@@ -63,6 +68,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$error) {
                 }
                 $pdo->prepare('UPDATE profiles SET display_name=?,phone=?,birthdate=?,address_line1=?,address_line2=?,country=?,province=?,city=?,postal_code=?,interests=?,goals=?,bio=?,username=?,public_profile_enabled=?,creator_links=?,profile_completed_at=CASE WHEN ? IS NULL THEN profile_completed_at ELSE COALESCE(profile_completed_at,?) END WHERE user_id=?')
                     ->execute([$displayName, $phone, $birthdate ?: null, $address1, $address2, $country, $province, $city, $postalCode, $interests, $goals, $bio, $username ?: null, $publicProfile, $creatorLinks, $completedAt, $completedAt, $uid]);
+                try {
+                    $pdo->prepare('UPDATE profiles SET faith_tradition=? WHERE user_id=?')->execute([$faithTradition, $uid]);
+                } catch (Throwable $ignored) {
+                    // Column may not exist yet before migration runs.
+                }
 
                 $pdo->prepare($insertIgnore("INSERT INTO beyond_wallets(user_id,balance,currency,status) VALUES (?,0,'BITS','active')"))->execute([$uid]);
                 $walletSql = 'SELECT id FROM beyond_wallets WHERE user_id=?' . ($isSqlite ? '' : ' FOR UPDATE');
@@ -155,6 +165,16 @@ $jaguarPrompt = 'Help me complete my Beyond ID profile. Ask me one short questio
                 <div class="choices"><?php foreach ($options as $option): ?><label class="choice"><input type="checkbox" name="interests[]" value="<?= e($option) ?>" <?= in_array($option, $selected, true) ? 'checked' : '' ?>><?= e($option) ?></label><?php endforeach; ?></div>
                 <div class="form-grid"><label class="wide">Goals<textarea name="goals" placeholder="Learn consistently, build healthier habits, grow my business..."><?= e($profile['goals'] ?? '') ?></textarea></label><label class="wide">About you<textarea name="bio"><?= e($profile['bio'] ?? '') ?></textarea></label></div>
             </fieldset>
+            <fieldset id="faith-profile"><legend>Beyond Faith Profile</legend><p class="hint">Parent brand for Daily Breath. Choose your faith tradition to personalize your Verse of the Day on Beyond ID and Daily Breath.</p><div class="form-grid">
+                <?php $currentFaith = in_array(strtolower((string)($profile['faith_tradition'] ?? $_SESSION['beyond_faith_tradition'] ?? 'bible')), ['bible', 'torah', 'quran'], true) ? strtolower((string)($profile['faith_tradition'] ?? $_SESSION['beyond_faith_tradition'] ?? 'bible')) : 'bible'; ?>
+                <label class="wide">Faith tradition
+                    <select name="faith_tradition">
+                        <option value="bible" <?= $currentFaith === 'bible' ? 'selected' : '' ?>>Christian · Bible (Chris)</option>
+                        <option value="torah" <?= $currentFaith === 'torah' ? 'selected' : '' ?>>Jewish · Torah / Tanakh (Dovi)</option>
+                        <option value="quran" <?= $currentFaith === 'quran' ? 'selected' : '' ?>>Muslim · Quran (Moe)</option>
+                    </select>
+                </label>
+            </div></fieldset>
             <fieldset><legend>Public Beyond ID</legend><p class="hint">Create a shareable profile for badges, certificates, creator links, and public app presence.</p><div class="form-grid">
                 <label>Public username<input name="username" pattern="[a-z0-9-]{3,40}" placeholder="your-name" value="<?= e($profile['username'] ?? '') ?>"></label>
                 <label class="wide">Creator links<textarea name="creator_links" placeholder="https://example.com&#10;https://instagram.com/yourname"><?= e($profile['creator_links'] ?? '') ?></textarea></label>
