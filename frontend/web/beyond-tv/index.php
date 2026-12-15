@@ -467,7 +467,6 @@ html[data-tv-theme="sunset"] .footer a{color:#ffc1a2 !important}
 .fallback-source{font-size:10px;color:rgba(245,215,127,.75);letter-spacing:.08em;text-transform:uppercase}
 </style></head><body class="btv">
 <?php if (function_exists('render_beyond_bar')) { render_beyond_bar('Beyond TV'); } ?>
-<header class="btv-nav"><a class="btv-brand" href="/beyond-tv/"><img src="/beyond-tv/assets/img/beyond-tv-logo.webp" alt="" width="44" height="44"><span>BEYOND <em>TV</em></span></a><nav class="btv-primary-nav" aria-label="Beyond TV"><a href="/">Home</a><a href="/beyond-tv/" aria-current="page">Watch</a><a href="/beyond-tv/live-tv.php">Guide</a><a href="/beyond-tv/studio.php" style="color:#c4b5fd;font-weight:900;">🎙️ 3D Studio</a><a href="/beyond-tv/browse.php">Browse</a><a href="/beyond-tv/source-safety.php">Source Safety</a><a href="#membership">Membership</a></nav><nav class="btv-actions"><a class="btv-btn btv-home-btn" href="/">Home</a><button class="btv-theme-toggle" type="button" data-tv-theme-toggle aria-label="Change theme">🌅</button><?php if($signedIn):?><a class="btv-btn primary" href="/beyond-id/dashboard/">Beyond ID</a><?php else:?><a class="btv-btn primary" href="/beyond-id/auth/login.php?return=/beyond-tv/">Sign in</a><?php endif;?></nav></header>
 <main>
 <?php
 $posterCatalog = json_decode((string)@file_get_contents(__DIR__ . '/data/catalog.json'), true) ?: [];
