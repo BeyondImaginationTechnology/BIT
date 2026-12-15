@@ -491,3 +491,66 @@ document.querySelectorAll('[data-my-list]').forEach(button=>button.addEventListe
 
   schedule(stage.querySelector('[data-home-channel].active'));
 })();
+
+// Persistent Mini-PiP Player across Beyond TV & Beyond Ecosystem pages
+(function initBeyondTvMiniPip(){
+  const PIP_SRC_KEY = 'beyond-tv:pip-src';
+  const PIP_LABEL_KEY = 'beyond-tv:pip-label';
+  const PIP_ON_KEY = 'beyond-tv:pip-active';
+  const params = new URLSearchParams(window.location.search);
+  const pageSlug = params.get('slug') || params.get('channel') || '';
+  const isTitlePage = /\/beyond-tv\/title\.php$/i.test(window.location.pathname);
+  if (pageSlug) {
+    try {
+      const src = isTitlePage
+        ? (window.location.pathname + window.location.search)
+        : ('/beyond-tv/embed-player.php?slug=' + encodeURIComponent(pageSlug));
+      localStorage.setItem(PIP_SRC_KEY, src);
+      localStorage.setItem(PIP_LABEL_KEY, document.title.split('|')[0].trim() || pageSlug);
+    } catch (e) {}
+  }
+
+  function renderPip(src, label) {
+    if (!src || document.getElementById('btvMiniPip')) return;
+    const box = document.createElement('div');
+    box.id = 'btvMiniPip';
+    box.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:9999;width:320px;background:#090d1f;border:1px solid rgba(168,85,247,.5);border-radius:14px;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.65);font-family:Inter,system-ui,sans-serif;';
+    box.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(17,22,48,.95);color:#fff;font-size:11px;font-weight:800;">' +
+        '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;">📺 ' + String(label || 'Beyond TV PiP').replace(/[<>&"]/g, '') + '</span>' +
+        '<div style="display:flex;gap:8px;align-items:center;">' +
+          '<a href="' + src.replace(/"/g, '&quot;') + '" style="color:#c4b5fd;text-decoration:none;">Expand ↗</a>' +
+          '<button type="button" id="btvPipClose" style="background:none;border:0;color:#94a3b8;cursor:pointer;font-size:14px;line-height:1;">✕</button>' +
+        '</div>' +
+      '</div>' +
+      '<iframe src="' + src.replace(/"/g, '&quot;') + '" style="width:100%;height:180px;border:0;display:block;background:#000;" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+    document.body.appendChild(box);
+    document.getElementById('btvPipClose').onclick = () => {
+      try { localStorage.setItem(PIP_ON_KEY, '0'); } catch (e) {}
+      box.remove();
+    };
+  }
+
+  try {
+    if (localStorage.getItem(PIP_ON_KEY) === '1') {
+      const savedSrc = localStorage.getItem(PIP_SRC_KEY) || '/beyond-tv/embed-player.php?slug=beyond-tv-live';
+      const savedLabel = localStorage.getItem(PIP_LABEL_KEY) || 'Beyond TV PiP';
+      if (!window.location.href.includes(savedSrc)) {
+        renderPip(savedSrc, savedLabel);
+      }
+    }
+  } catch (e) {}
+
+  window.BeyondTVPiP = {
+    open: (src, label) => {
+      const s = src || localStorage.getItem(PIP_SRC_KEY) || '/beyond-tv/embed-player.php?slug=beyond-tv-live';
+      const l = label || localStorage.getItem(PIP_LABEL_KEY) || 'Beyond TV PiP';
+      try {
+        localStorage.setItem(PIP_SRC_KEY, s);
+        localStorage.setItem(PIP_LABEL_KEY, l);
+        localStorage.setItem(PIP_ON_KEY, '1');
+      } catch (e) {}
+      renderPip(s, l);
+    }
+  };
+})();
