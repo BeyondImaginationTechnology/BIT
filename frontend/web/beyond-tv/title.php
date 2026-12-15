@@ -142,6 +142,7 @@ function beyond_tv_episode_code(array $episode): string
 <span class="source-pill"><?= ($title['type'] ?? '') === 'movie' ? 'FREE MOVIE' : 'TV SHOW' ?></span>
 <h1><?= htmlspecialchars((string) $title['title']) ?></h1>
 <?php if ($signedIn && !empty($title['slug'])): ?><button class="btn btn-secondary" type="button" data-my-list data-list-type="title" data-list-slug="<?=htmlspecialchars($slug)?>" data-list-token="<?=htmlspecialchars(beyond_tv_my_list_token())?>" aria-pressed="<?=$titleInMyList?'true':'false'?>"><?=$titleInMyList?'✓ Added to My List':'＋ My List'?></button><?php elseif (!$signedIn && !empty($title['slug'])): ?><a class="btn btn-secondary" href="/beyond-id/auth/login.php?return=<?=urlencode($_SERVER['REQUEST_URI']??'/beyond-tv/browse.php')?>">Sign in to save</a><?php endif; ?>
+<button class="btn btn-secondary" type="button" onclick="window.BeyondTVPiP?.open()">📌 Mini PiP</button>
 <p class="title-meta"><?= htmlspecialchars((string) ($title['year'] ?? '')) ?> · <?= htmlspecialchars((string) ($title['rating'] ?? 'NR')) ?><?php if (!empty($title['runtime'])): ?> · <?= htmlspecialchars((string) $title['runtime']) ?><?php endif; ?></p>
 <p><?= htmlspecialchars((string) ($title['description'] ?? '')) ?></p>
 <p><strong><?= htmlspecialchars((string) ($title['genre'] ?? '')) ?></strong></p>
