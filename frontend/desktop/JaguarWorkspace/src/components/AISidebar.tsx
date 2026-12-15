@@ -658,7 +658,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   }, [isGenerating]);
   const [includeActiveFile, setIncludeActiveFile] = useState(true);
   const [includeProjectOverview, setIncludeProjectOverview] = useState(false);
-  const [useWebGrounding, setUseWebGrounding] = useState(false);
   const [selectedContextPaths, setSelectedContextPaths] = useState<string[]>([]);
   const [loadedContextCache, setLoadedContextCache] = useState<Record<string, ContextFile>>({});
   const [contextFilter, setContextFilter] = useState('');
@@ -1211,7 +1210,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       projectOverview,
       history: currentHistory,
       images: imagesToSend,
-      useWebGrounding,
     });
 
     const assistantMsg: ChatMessage = {
@@ -1302,20 +1300,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
           {/* Settings & Keys Overflow Menu */}
           <div className="relative" ref={settingsMenuRef}>
-            <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
             <button
               onClick={() => setIsSettingsMenuOpen(!isSettingsMenuOpen)}
               className="p-1 rounded bg-[#17122b] hover:bg-[#221a3f] text-slate-300 border border-[#382b63]"
@@ -1326,21 +1310,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
             {isSettingsMenuOpen && (
               <div className="absolute right-0 top-8 w-56 bg-[#0d0a1a] border border-[#382b63] rounded-lg shadow-2xl py-1 text-xs text-slate-200 z-50">
-                <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                <button
                   onClick={() => {
                     setIsSettingsMenuOpen(false);
                     setShowKeyRequestDrawer(true);
@@ -1350,21 +1320,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   <Key className="w-3.5 h-3.5 text-purple-400" />
                   <span>Configure API Keys...</span>
                 </button>
-                <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                <button
                   onClick={() => {
                     setIsSettingsMenuOpen(false);
                     setShowModalEndpointsPanel(true);
@@ -1374,21 +1330,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   <Globe className="w-3.5 h-3.5 text-purple-400" />
                   <span>Beyond-1 Cloud Endpoints...</span>
                 </button>
-                <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                <button
                   onClick={() => {
                     setIsSettingsMenuOpen(false);
                     handleNewSession();
@@ -1398,21 +1340,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   <Plus className="w-3.5 h-3.5 text-purple-400" />
                   <span>New Chat Thread</span>
                 </button>
-                <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                <button
                   onClick={() => {
                     setIsSettingsMenuOpen(false);
                     updateActiveSessionMessages(() => []);
@@ -1427,20 +1355,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           </div>
 
           {!isFullChatMode && onClose && (
-            <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
             <button
               onClick={onClose}
               className="p-1 rounded bg-[#17122b] hover:bg-[#221a3f] text-slate-400 hover:text-slate-100 border border-[#382b63]"
@@ -1457,20 +1371,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         <div className="bg-[#07060e] border-b border-[#261e42] p-2 space-y-1 max-h-44 overflow-y-auto text-xs">
           <div className="flex items-center justify-between text-[10px] text-slate-400 uppercase font-semibold px-1 pb-1">
             <span>Saved Chat Threads</span>
-            <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
             <button
               onClick={handleNewSession}
               className="text-purple-400 hover:underline flex items-center space-x-0.5"
@@ -1498,21 +1398,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   {s.messages.length} msgs · {s.updatedAt}
                 </div>
               </div>
-              <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+              <button
                 onClick={(e) => handleDeleteSession(s.id, e)}
                 className="p-1 text-slate-500 hover:text-rose-400 rounded"
                 title="Delete Thread"
@@ -1589,21 +1475,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               {sortedModels
                 .filter((m) => m.availability === 'ready')
                 .map((m) => (
-                  <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                  <button
                     key={m.id}
                     onClick={() => handleSelectModel(m)}
                     className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#221a3f] transition-colors ${
@@ -1630,21 +1502,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               {sortedModels
                 .filter((m) => m.availability === 'needs_key')
                 .map((m) => (
-                  <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                  <button
                     key={m.id}
                     onClick={() => handleSelectModel(m)}
                     className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#1a253a] transition-colors ${
@@ -1676,21 +1534,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               {sortedModels
                 .filter((m) => m.availability === 'needs_local')
                 .map((m) => (
-                  <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                  <button
                     key={m.id}
                     onClick={() => handleSelectModel(m)}
                     className={`w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#17122b] transition-colors ${
@@ -1720,21 +1564,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               <div className="text-[11px] leading-snug">{keyRequestMessage}</div>
             </div>
             {currentModelMeta.availability === 'needs_key' && (
-              <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+              <button
                 onClick={() => setShowKeyRequestDrawer(true)}
                 className="px-2 py-0.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[9px] shrink-0"
               >
@@ -1873,21 +1703,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               <span className="text-[10px] text-slate-400 font-mono">
                 Saved securely in local storage
               </span>
-              <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+              <button
                 onClick={() => {
                   setShowKeyRequestDrawer(false);
                   setKeyRequestMessage(null);
@@ -1921,21 +1737,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             ))}
             <div className="flex items-center justify-between pt-1">
               <span className="text-[10px] text-slate-400 font-mono">Empty = default endpoint</span>
-              <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+              <button
                 onClick={() => setShowModalEndpointsPanel(false)}
                 className="px-2.5 py-1 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded text-[10px] transition-colors"
               >
@@ -2002,21 +1804,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 className="inline-flex items-center space-x-1 px-1.5 py-0.5 bg-purple-500/15 border border-purple-500/35 rounded text-[10px] text-purple-200 font-mono"
               >
                 <span className="truncate max-w-[120px]">{f.name}</span>
-                <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                <button
                   onClick={() => toggleContextFile(f.path, f.name)}
                   className="hover:text-rose-300"
                   title="Remove file"
@@ -2116,21 +1904,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               {msg.images && msg.images.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {msg.images.map((img) => (
-                    <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                    <button
                       key={img.id}
                       type="button"
                       onClick={() => setPreviewImage(img)}
@@ -2176,21 +1950,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                         {seg.language || 'code'}
                       </span>
                       <div className="flex items-center space-x-1.5">
-                        <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                        <button
                           onClick={() => handleCopyCode(seg.content, blockKey)}
                           className="flex items-center space-x-1 px-1.5 py-0.5 rounded hover:bg-[#221a3f] text-slate-300 transition-colors"
                           title="Copy Code"
@@ -2209,21 +1969,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                         </button>
 
                         {isBrowserCmd && browserCmd && onRunBrowserAction ? (
-                          <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                          <button
                             onClick={() => onRunBrowserAction(browserCmd)}
                             className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition-colors"
                             title="Execute in Beyond Browser"
@@ -2232,21 +1978,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                             <span>Run in Browser</span>
                           </button>
                         ) : isShell ? (
-                          <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                          <button
                             onClick={() => onRunCommandInTerminal(seg.content)}
                             className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 transition-colors"
                             title="Run in Terminal"
@@ -2256,21 +1988,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                           </button>
                         ) : (
                           <>
-                            <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                            <button
                               onClick={() => handleApplyCode(seg.content, seg.language || '', blockKey)}
                               className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition-colors"
                               title="Review changes to the active file"
@@ -2355,21 +2073,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   alt={img.name}
                   className="h-12 w-16 object-cover rounded-xs"
                 />
-                <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                <button
                   type="button"
                   onClick={() =>
                     setAttachedImages((prev) => prev.filter((item) => item.id !== img.id))
@@ -2387,20 +2091,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         <div className="flex items-center justify-between">
           {!isFullChatMode ? (
           <div className="relative" ref={quickPromptsRef}>
-            <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
             <button
               onClick={() => setIsQuickPromptsOpen(!isQuickPromptsOpen)}
               className="flex items-center space-x-1 px-2 py-0.5 rounded bg-[#17122b] hover:bg-[#221a3f] border border-[#382b63] text-[10px] text-purple-300 transition-colors"
@@ -2417,21 +2107,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                   1-Click Workspace Prompts
                 </div>
                 {quickPromptsList.map((item) => (
-                  <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                  <button
                     key={item.label}
                     onClick={() => {
                       setIsQuickPromptsOpen(false);
@@ -2491,20 +2167,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           />
 
           {isGenerating ? (
-            <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
             <button
               onClick={handleStop}
               className="p-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded transition-colors"
@@ -2513,20 +2175,6 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               <Square className="w-4 h-4" />
             </button>
           ) : (
-            <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
             <button
               onClick={() => handleSend()}
               disabled={!inputText.trim() && attachedImages.length === 0}
@@ -2554,21 +2202,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             <div className="px-4 py-2.5 border-b border-[#261e42] bg-[#130f24] flex items-center justify-between text-xs">
               <span className="font-mono text-purple-200 truncate">{previewImage.name}</span>
               <div className="flex items-center space-x-2">
-                <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                <button
                   type="button"
                   onClick={() => {
                     setAttachedImages((prev) =>
@@ -2580,21 +2214,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                 >
                   Re-attach to Prompt
                 </button>
-                <label
-              className="flex items-center space-x-1 cursor-pointer hover:text-slate-200 shrink-0"
-              title="Enable Google Search Grounding for live web answers (Gemini models)"
-            >
-              <input
-                type="checkbox"
-                checked={useWebGrounding}
-                onChange={(e) => setUseWebGrounding(e.target.checked)}
-                className="rounded bg-[#17122b] border-[#382b63] text-purple-500"
-              />
-              <Globe className="w-3 h-3 text-purple-400" />
-              <span>Web</span>
-            </label>
-
-            <button
+                <button
                   type="button"
                   onClick={() => setPreviewImage(null)}
                   className="p-1 text-slate-400 hover:text-slate-100 rounded hover:bg-[#221a3f]"

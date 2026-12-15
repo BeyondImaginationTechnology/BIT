@@ -15,6 +15,7 @@ export interface JaguarAiQueryOptions {
   projectOverview?: string;
   history?: ChatMessage[];
   images?: ChatImageAttachment[];
+  useWebGrounding?: boolean;
 }
 
 export interface RuntimeHealthStatus {
@@ -1323,6 +1324,7 @@ export async function sendJaguarAiQuery(options: JaguarAiQueryOptions): Promise<
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents,
+            ...(options.useWebGrounding ? { tools: [{ google_search: {} }] } : {}),
           }),
         });
 
