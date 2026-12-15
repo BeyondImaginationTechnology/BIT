@@ -297,4 +297,4 @@ $stationPlayerUrl = 'https://www.youtube-nocookie.com/embed/live_stream?channel=
 <?php if($slug==='beyond-french'): ?><p><a href="/beyond-tv/channel.php?slug=preschool-francais">Looking for French shows for young children? Visit Préscolaire Français →</a></p><?php endif; ?>
 </section>
 <?php endif; ?>
-</main><?php if($isDailyBreathChannel): ?><script>window.BeyondTVAdBreakExperience='breath-hourglass';</script><?php elseif($slug==='redbull-tv'): ?><script>window.BeyondTVAdBreakExperience='tattoo-stencil';</script><?php endif; ?><script src="/beyond-tv/assets/js/video-ads.js?v=1.3.0"></script><script src="/beyond-tv/assets/js/app.js?v=1.1.1"></script><script src="/assets/js/visitor-analytics.js" defer></script></body></html>
+</main><?php if($isDailyBreathChannel): ?><script>window.BeyondTVAdBreakExperience='breath-hourglass';</script><?php elseif($slug==='redbull-tv'): ?><script>window.BeyondTVAdBreakExperience='tattoo-stencil';</script><?php endif; ?><script src="/beyond-tv/assets/js/video-ads.js?v=1.3.0"></script><script src="/beyond-tv/assets/js/app.js?v=1.2.0"></script><script src="/assets/js/visitor-analytics.js" defer></script></body></html>

@@ -233,7 +233,7 @@ $libraryQuery = trim($cleanSearchTitle);
   } catch (error) {}
 })();
 </script>
-<script src="/beyond-tv/assets/js/app.js?v=1.1.1"></script>
+<script src="/beyond-tv/assets/js/app.js?v=1.2.0"></script>
 <script src="/assets/js/visitor-analytics.js?v=playback-1" defer></script>
 </body>
 </html>
