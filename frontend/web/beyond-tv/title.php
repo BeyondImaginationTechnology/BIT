@@ -98,6 +98,14 @@ function beyond_tv_episode_code(array $episode): string
 <meta name="theme-color" content="#070914">
 <title><?= htmlspecialchars((string) $title['title']) ?><?= $currentEpisodeIsPlayable && $currentEpisodeTitle !== '' ? ' · ' . htmlspecialchars(beyond_tv_episode_code($currentEpisode ?? []) . ' ' . $currentEpisodeTitle) : '' ?> | Beyond TV</title>
 <link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.0.7">
+<?php if (!empty($_GET['pip'])): ?>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden!important;background:#000!important;height:100%!important}
+  .beyond-bar,.tv-header,.app-back,.title-info,.episode-catalog,.current-episode-bar,.playlist-actions,footer{display:none!important}
+  .page.shell.title-page{padding:0!important;margin:0!important;max-width:none!important;height:100%!important}
+  .title-layout,.title-player,.youtube-player-wrap,.provider-player,.title-video,video,iframe{width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important}
+</style>
+<?php endif; ?>
 </head>
 <body class="tv-app">
 <?php include __DIR__ . '/partials/header.php'; ?>

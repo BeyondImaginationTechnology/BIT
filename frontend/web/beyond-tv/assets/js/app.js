@@ -503,7 +503,7 @@ document.querySelectorAll('[data-my-list]').forEach(button=>button.addEventListe
   if (pageSlug) {
     try {
       const src = isTitlePage
-        ? (window.location.pathname + window.location.search)
+        ? (window.location.pathname + window.location.search + (window.location.search ? '&' : '?') + 'pip=1')
         : ('/beyond-tv/embed-player.php?slug=' + encodeURIComponent(pageSlug));
       localStorage.setItem(PIP_SRC_KEY, src);
       localStorage.setItem(PIP_LABEL_KEY, document.title.split('|')[0].trim() || pageSlug);
