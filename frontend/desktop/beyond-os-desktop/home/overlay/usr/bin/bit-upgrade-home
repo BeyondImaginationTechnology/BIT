@@ -33,7 +33,7 @@ source_disk=$(parent_disk "$source_root")
   fail 'the update entry must run from a USB disk'
 
 install -d "$source_mount" "$source_esp_mount" "$target_mount" "$target_esp_mount"
-mount -o ro,noload "$source_root" "$source_mount" || fail 'cannot mount USB root'
+mount -o bind / "$source_mount" || fail 'cannot bind-mount USB root'
 grep -Fq 'NAME="Beyond OS Home Edition"' "$source_mount/etc/os-release" ||
   fail 'USB does not contain BIT OS Home'
 source_esp=$(lsblk -nrpo NAME,PARTTYPE "$source_disk" |
