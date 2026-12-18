@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="55%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#090d1f"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="45%"><stop offset="0%" stop-color="#fbbf24" stop-opacity="0.4"/><stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <rect width="400" height="600" fill="url(#glow)"/>
+  <circle cx="200" cy="230" r="110" fill="none" stroke="#fcd34d" stroke-width="2" stroke-dasharray="6 6" opacity="0.6"/>
+  <circle cx="200" cy="230" r="78" fill="none" stroke="#fde68a" stroke-width="1.5" opacity="0.45"/>
+  <path d="M200 135 L212 218 L295 230 L212 242 L200 325 L188 242 L105 230 L188 218 Z" fill="#fde68a" opacity="0.85"/>
+  <text x="200" y="64" text-anchor="middle" fill="#fcd34d" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="800" letter-spacing="4">BEYOND ORIGINALS</text>
+  <text x="200" y="452" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="34" font-weight="900">BEYOND</text>
+  <text x="200" y="492" text-anchor="middle" fill="#fde68a" font-family="Inter,system-ui,sans-serif" font-size="32" font-weight="900">BABY NAMES</text>
+  <text x="200" y="544" text-anchor="middle" fill="#cbd5e1" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">HERITAGE · MEANINGS · ORIGINS</text>
+</svg>

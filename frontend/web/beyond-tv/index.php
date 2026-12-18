@@ -479,11 +479,13 @@ html[data-tv-theme="sunset"] .footer a{color:#ffc1a2 !important}
 $posterCatalog = json_decode((string)@file_get_contents(__DIR__ . '/data/catalog.json'), true) ?: [];
 $reviewsData = json_decode((string)@file_get_contents(__DIR__ . '/data/reviews.json'), true) ?: [];
 $publishedReviewSlugs = array_keys(array_filter($reviewsData, static fn($r) => is_array($r) && ($r['status'] ?? '') === 'published'));
-$featuredItems = array_values(array_filter($posterCatalog, static fn($i) => !empty($i['poster_url']) || !empty($i['thumbnail'])));
+$featuredItems = array_values(array_filter($posterCatalog, static fn($i) => empty($i['is_original']) && (!empty($i['poster_url']) || !empty($i['thumbnail']))));
 usort($featuredItems, static fn($a, $b) => (!empty($b['new_addition']) <=> !empty($a['new_addition'])) ?: ((string)($b['approved_at'] ?? '') <=> (string)($a['approved_at'] ?? '')));
+$originalsItems = array_values(array_filter($posterCatalog, static fn($i) => !empty($i['is_original']) || ($i['channel_slug'] ?? '') === 'beyond-after-dark' || in_array((string)($i['slug'] ?? ''), $publishedReviewSlugs, true)));
+usort($originalsItems, static fn($a, $b) => (!empty($b['is_original']) <=> !empty($a['is_original'])));
 $posterRows = [
     'Featured' => array_slice($featuredItems, 0, 24),
-    'Beyond Originals' => array_values(array_filter($posterCatalog, static fn($i) => !empty($i['is_original']) || ($i['channel_slug'] ?? '') === 'beyond-after-dark' || in_array((string)($i['slug'] ?? ''), $publishedReviewSlugs, true))),
+    'Beyond Originals' => $originalsItems,
 ];
 foreach ($posterRows as $rowTitle => $rowItems):
     if (empty($rowItems)) continue;

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0c4a6e"/><stop offset="60%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="45%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <rect width="400" height="600" fill="url(#glow)"/>
+  <circle cx="200" cy="225" r="105" fill="none" stroke="#7dd3fc" stroke-width="1.5" opacity="0.45"/>
+  <circle cx="200" cy="225" r="70" fill="none" stroke="#7dd3fc" stroke-width="1.5" opacity="0.65"/>
+  <path d="M140 245 Q170 205 200 225 T260 215" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <text x="200" y="64" text-anchor="middle" fill="#7dd3fc" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="800" letter-spacing="4">BEYOND ORIGINALS</text>
+  <text x="200" y="452" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="36" font-weight="900">BEYOND</text>
+  <text x="200" y="494" text-anchor="middle" fill="#7dd3fc" font-family="Inter,system-ui,sans-serif" font-size="34" font-weight="900">WEATHER</text>
+  <text x="200" y="544" text-anchor="middle" fill="#cbd5e1" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">GLOBAL RADAR &amp; FORECASTS</text>
+</svg>

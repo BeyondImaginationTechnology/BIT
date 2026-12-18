@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="55%" stop-color="#1c1917"/><stop offset="100%" stop-color="#090d1f"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="45%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.38"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <rect width="400" height="600" fill="url(#glow)"/>
+  <rect x="135" y="160" width="22" height="125" rx="3" fill="#fcd34d" opacity="0.75"/>
+  <rect x="189" y="160" width="22" height="125" rx="3" fill="#fcd34d" opacity="0.85"/>
+  <rect x="243" y="160" width="22" height="125" rx="3" fill="#fcd34d" opacity="0.75"/>
+  <polygon points="115,155 200,110 285,155" fill="#fde68a" opacity="0.9"/>
+  <rect x="115" y="290" width="170" height="14" rx="3" fill="#fde68a" opacity="0.9"/>
+  <text x="200" y="64" text-anchor="middle" fill="#fcd34d" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="800" letter-spacing="4">BEYOND ORIGINALS</text>
+  <text x="200" y="452" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="36" font-weight="900">BEYOND</text>
+  <text x="200" y="494" text-anchor="middle" fill="#fcd34d" font-family="Inter,system-ui,sans-serif" font-size="28" font-weight="900">HISTORY FACTS</text>
+  <text x="200" y="544" text-anchor="middle" fill="#cbd5e1" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600">ANCIENT WORLD &amp; ARCHIVES</text>
+</svg>
