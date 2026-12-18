@@ -25,7 +25,20 @@ if (!$poster && $useCoverFallback) {
     exit;
 }
 if (!$poster) {
-    $poster = '/beyond-tv/assets/img/beyond-tv-promo.webp';
+    $titleText = htmlspecialchars((string)($item['title'] ?? 'Beyond TV'), ENT_XML1, 'UTF-8');
+    $yearText = htmlspecialchars((string)($item['year'] ?? ''), ENT_XML1, 'UTF-8');
+    $genreText = htmlspecialchars((string)($item['genre'] ?? 'Beyond TV'), ENT_XML1, 'UTF-8');
+    header('Content-Type: image/svg+xml; charset=utf-8');
+    header('Cache-Control: public, max-age=86400');
+    echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">'
+        . '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#090d1f"/></linearGradient></defs>'
+        . '<rect width="400" height="600" fill="url(#g)"/>'
+        . '<rect x="18" y="18" width="364" height="564" rx="18" fill="none" stroke="rgba(196,181,253,0.35)" stroke-width="2"/>'
+        . '<text x="34" y="64" fill="#a78bfa" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="800" letter-spacing="2">BEYOND TV</text>'
+        . '<foreignObject x="34" y="190" width="332" height="260"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#fff;font-family:Inter,system-ui,sans-serif;font-size:32px;font-weight:900;line-height:1.15;">' . $titleText . '</div></foreignObject>'
+        . '<text x="34" y="546" fill="#cbd5e1" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700">' . $genreText . ($yearText !== '' ? ' · ' . $yearText : '') . '</text>'
+        . '</svg>';
+    exit;
 }
 
 $host = strtolower((string)parse_url((string)$poster, PHP_URL_HOST));
@@ -41,6 +54,11 @@ $allowedHosts = [
     'upload.wikimedia.org',
     'static.tvmaze.com',
     'cdn.watchmode.com',
+    'is1-ssl.mzstatic.com',
+    'is2-ssl.mzstatic.com',
+    'is3-ssl.mzstatic.com',
+    'is4-ssl.mzstatic.com',
+    'is5-ssl.mzstatic.com',
 ];
 $isLocalAsset = $host === '' && preg_match('#^/(?:assets|beyond-tv)/#', $path) === 1;
 if (!$poster || (!in_array($host, $allowedHosts, true) && !$isLocalAsset)) {

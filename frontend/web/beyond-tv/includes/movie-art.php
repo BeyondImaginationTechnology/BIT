@@ -235,6 +235,38 @@ function beyond_tv_tvmaze_poster(array $item): ?string
     return $image !== '' ? $image : null;
 }
 
+function beyond_tv_itunes_poster(array $item): ?string
+{
+    $title = trim((string)($item['title'] ?? ''));
+    $title = preg_replace('/\s*[·:]\s*Season\s+\d+.*$/iu', '', $title) ?: $title;
+    $title = preg_replace('/\s*\((?:19|20)\d{2}\)\s*$/u', '', $title) ?: $title;
+    if ($title === '') {
+        return null;
+    }
+    $media = ($item['type'] ?? '') === 'movie' ? 'movie' : 'tvShow';
+    $response = beyond_tv_poster_json('https://itunes.apple.com/search?' . http_build_query([
+        'term' => $title,
+        'media' => $media,
+        'limit' => 3,
+    ]));
+    foreach ((array)($response['results'] ?? []) as $res) {
+        $art = trim((string)($res['artworkUrl100'] ?? ''));
+        if ($art !== '') {
+            return preg_replace('/\/\d+x\d+bb\./', '/600x900bb.', $art) ?: $art;
+        }
+    }
+    return null;
+}
+
+function beyond_tv_archive_thumbnail(array $item): ?string
+{
+    $archiveId = preg_replace('/[^A-Za-z0-9_.-]/', '', (string)($item['archive_id'] ?? ''));
+    if ($archiveId === '' || $archiveId === 'comedy-collection') {
+        return null;
+    }
+    return 'https://archive.org/services/img/' . rawurlencode($archiveId);
+}
+
 function beyond_tv_poster_url(array $item): ?string
 {
     $slug = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($item['slug'] ?? '')));
@@ -264,8 +296,10 @@ function beyond_tv_poster_url(array $item): ?string
     }
 
     $poster = beyond_tv_tvmaze_poster($item)
+        ?? beyond_tv_itunes_poster($item)
         ?? beyond_tv_tmdb_poster($item, $config)
-        ?? beyond_tv_omdb_poster($item, $config);
+        ?? beyond_tv_omdb_poster($item, $config)
+        ?? beyond_tv_archive_thumbnail($item);
     $cache[$slug] = [
         'url' => $poster,
         'checked_at' => time(),
