@@ -1,0 +1,18 @@
+{
+  "home-alone-1990": {
+    "status": "draft",
+    "score": 8.5,
+    "verdict": "A holiday slapstick classic that still lands.",
+    "reviewer": "Beyond TV",
+    "published_at": "2026-12-17",
+    "body": "Write the full review here. Paragraphs separated by blank lines.",
+    "pros": [
+      "Iconic set pieces",
+      "Strong John Williams score"
+    ],
+    "cons": [
+      "Violence is cartoonish to the extreme"
+    ],
+    "video_review_youtube_id": ""
+  }
+}

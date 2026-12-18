@@ -4,9 +4,9 @@
   "build": 2001,
   "released": "2026-09-26",
   "web": {
-    "version": "1.1.1",
-    "build": 2002,
-    "released": "2026-09-29",
+    "version": "1.1.2",
+    "build": 2003,
+    "released": "2026-12-17",
     "status": "available",
     "price": "free"
   },

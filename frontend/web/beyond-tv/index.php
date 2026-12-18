@@ -470,25 +470,46 @@ html[data-tv-theme="sunset"] .footer a{color:#ffc1a2 !important}
 <main>
 <?php
 $posterCatalog = json_decode((string)@file_get_contents(__DIR__ . '/data/catalog.json'), true) ?: [];
-$posterCarouselItems = array_slice($posterCatalog, 0, 18);
+$reviewsData = json_decode((string)@file_get_contents(__DIR__ . '/data/reviews.json'), true) ?: [];
+$publishedReviewSlugs = array_keys(array_filter($reviewsData, static fn($r) => is_array($r) && ($r['status'] ?? '') === 'published'));
+$posterRows = [
+    'Featured Posters · Browse & Play' => array_slice($posterCatalog, 0, 18),
+    'Beyond TV Reviews' => array_values(array_filter($posterCatalog, static fn($i) => in_array((string)($i['slug'] ?? ''), $publishedReviewSlugs, true))),
+    'Free on Tubi & Pluto TV' => array_values(array_filter($posterCatalog, static fn($i) => !empty($i['watch_url']))),
+    'Comedy' => array_slice(array_values(array_filter($posterCatalog, static fn($i) => stripos((string)($i['genre'] ?? ''), 'comedy') !== false)), 0, 18),
+    'Family & Animation' => array_slice(array_values(array_filter($posterCatalog, static fn($i) => stripos((string)($i['genre'] ?? ''), 'family') !== false || stripos((string)($i['genre'] ?? ''), 'animation') !== false)), 0, 18),
+    'After Dark & Mystery' => array_slice(array_values(array_filter($posterCatalog, static fn($i) => ($i['channel_slug'] ?? '') === 'beyond-after-dark' || stripos((string)($i['genre'] ?? ''), 'horror') !== false || stripos((string)($i['genre'] ?? ''), 'mystery') !== false)), 0, 18),
+];
+foreach ($posterRows as $rowTitle => $rowItems):
+    if (empty($rowItems)) continue;
 ?>
-<section class="btv-shell" aria-label="Featured Poster Carousel" style="margin-top:16px;">
+<section class="btv-shell" aria-label="<?=htmlspecialchars($rowTitle)?>" style="margin-top:16px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-    <strong style="font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;color:#e2e8f0;">Featured Posters · Browse &amp; Play</strong>
+    <strong style="font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;color:#e2e8f0;"><?=htmlspecialchars($rowTitle)?></strong>
     <a href="/beyond-tv/browse.php" style="font-size:.82rem;color:#c4b5fd;text-decoration:none;font-weight:700;">View Full Library →</a>
   </div>
   <div style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;">
-    <?php foreach($posterCarouselItems as $pItem):
+    <?php foreach($rowItems as $pItem):
       $pSlug = (string)($pItem['slug'] ?? '');
       $pUrl = '/beyond-tv/api/poster.php?slug=' . rawurlencode($pSlug);
+      $pBadge = !empty($pItem['provider']) ? strtoupper((string)$pItem['provider']) : (!empty($pItem['watch_url']) ? 'FREE' : '');
+      if ($pBadge === '' && in_array($pSlug, $publishedReviewSlugs, true) && isset($reviewsData[$pSlug]['score'])) {
+        $pBadge = '★ ' . rtrim(rtrim(number_format((float)$reviewsData[$pSlug]['score'], 1, '.', ''), '0'), '.');
+      }
     ?>
-      <a href="/beyond-tv/title.php?slug=<?=urlencode($pSlug)?>" style="flex:0 0 132px;scroll-snap-align:start;text-decoration:none;color:#fff;display:flex;flex-direction:column;gap:6px;">
-        <div style="aspect-ratio:2/3;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:<?=htmlspecialchars((string)($pItem['gradient'] ?? '#111'))?>;box-shadow:0 8px 20px rgba(0,0,0,.4);"><img src="<?=htmlspecialchars($pUrl)?>" alt="<?=htmlspecialchars((string)($pItem['title'] ?? 'Poster'))?>" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+      <a href="/beyond-tv/title.php?slug=<?=urlencode($pSlug)?>" style="flex:0 0 132px;width:132px;scroll-snap-align:start;text-decoration:none;color:#fff;display:flex;flex-direction:column;gap:6px;">
+        <div style="position:relative;width:132px;aspect-ratio:2/3;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:<?=htmlspecialchars((string)($pItem['gradient'] ?? '#111'))?>;box-shadow:0 8px 20px rgba(0,0,0,.4);">
+          <img src="<?=htmlspecialchars($pUrl)?>" alt="<?=htmlspecialchars((string)($pItem['title'] ?? 'Poster'))?>" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <?php if ($pBadge !== ''): ?>
+            <span style="position:absolute;top:6px;left:6px;padding:2px 6px;border-radius:6px;background:rgba(15,23,42,.88);border:1px solid rgba(196,181,253,.45);color:#e9d5ff;font-size:10px;font-weight:800;letter-spacing:.04em;"><?=htmlspecialchars($pBadge)?></span>
+          <?php endif; ?>
+        </div>
         <span style="font-size:.76rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?=htmlspecialchars((string)($pItem['title'] ?? 'Title'))?></span>
       </a>
     <?php endforeach; ?>
   </div>
 </section>
+<?php endforeach; ?>
  <section class="btv-shell" aria-label="Beyond TV release" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:11px 16px;border:1px solid rgba(255,205,176,.18);border-radius:999px;background:rgba(49,20,48,.72);color:#f8d8ca;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase"><span>Beyond TV Web <?=htmlspecialchars($releaseVersion)?></span><span style="color:#d5b7e7">Web build <?=$releaseBuild?></span></section>
 <section class="btv-shell" style="margin-top:14px;">
   <a href="/beyond-tv/studio.php" style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(168,85,247,.25));border:1px solid rgba(168,85,247,.45);color:#fff;text-decoration:none;gap:14px;box-shadow:0 8px 25px rgba(0,0,0,.3);transition:all .2s ease;">

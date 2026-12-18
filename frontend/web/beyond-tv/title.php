@@ -30,6 +30,8 @@ if (!$title) {
 }
 $signedIn = !empty($_SESSION['user_id']);
 $titleInMyList = $signedIn && !empty($title['slug']) ? beyond_tv_my_list_has((int)$_SESSION['user_id'], 'title', $slug) : false;
+$reviews = json_decode((string)@file_get_contents(__DIR__ . '/data/reviews.json'), true) ?: [];
+$review = (is_array($reviews[$slug] ?? null) && ($reviews[$slug]['status'] ?? '') === 'published') ? $reviews[$slug] : null;
 
 $sourceType = (string) ($title['source_type'] ?? 'none');
 $archiveId = preg_replace('/[^A-Za-z0-9_.-]/', '', (string) ($title['archive_id'] ?? ''));
@@ -98,14 +100,6 @@ function beyond_tv_episode_code(array $episode): string
 <meta name="theme-color" content="#070914">
 <title><?= htmlspecialchars((string) $title['title']) ?><?= $currentEpisodeIsPlayable && $currentEpisodeTitle !== '' ? ' · ' . htmlspecialchars(beyond_tv_episode_code($currentEpisode ?? []) . ' ' . $currentEpisodeTitle) : '' ?> | Beyond TV</title>
 <link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.0.7">
-<?php if (!empty($_GET['pip'])): ?>
-<style>
-  html,body{margin:0;padding:0;overflow:hidden!important;background:#000!important;height:100%!important}
-  .beyond-bar,.tv-header,.app-back,.title-info,.episode-catalog,.current-episode-bar,.playlist-actions,footer{display:none!important}
-  .page.shell.title-page{padding:0!important;margin:0!important;max-width:none!important;height:100%!important}
-  .title-layout,.title-player,.youtube-player-wrap,.provider-player,.title-video,video,iframe{width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important}
-</style>
-<?php endif; ?>
 </head>
 <body class="tv-app">
 <?php include __DIR__ . '/partials/header.php'; ?>
@@ -150,7 +144,6 @@ function beyond_tv_episode_code(array $episode): string
 <span class="source-pill"><?= ($title['type'] ?? '') === 'movie' ? 'FREE MOVIE' : 'TV SHOW' ?></span>
 <h1><?= htmlspecialchars((string) $title['title']) ?></h1>
 <?php if ($signedIn && !empty($title['slug'])): ?><button class="btn btn-secondary" type="button" data-my-list data-list-type="title" data-list-slug="<?=htmlspecialchars($slug)?>" data-list-token="<?=htmlspecialchars(beyond_tv_my_list_token())?>" aria-pressed="<?=$titleInMyList?'true':'false'?>"><?=$titleInMyList?'✓ Added to My List':'＋ My List'?></button><?php elseif (!$signedIn && !empty($title['slug'])): ?><a class="btn btn-secondary" href="/beyond-id/auth/login.php?return=<?=urlencode($_SERVER['REQUEST_URI']??'/beyond-tv/browse.php')?>">Sign in to save</a><?php endif; ?>
-<button class="btn btn-secondary" type="button" onclick="window.BeyondTVPiP?.open()">📌 Mini PiP</button>
 <p class="title-meta"><?= htmlspecialchars((string) ($title['year'] ?? '')) ?> · <?= htmlspecialchars((string) ($title['rating'] ?? 'NR')) ?><?php if (!empty($title['runtime'])): ?> · <?= htmlspecialchars((string) $title['runtime']) ?><?php endif; ?></p>
 <p><?= htmlspecialchars((string) ($title['description'] ?? '')) ?></p>
 <p><strong><?= htmlspecialchars((string) ($title['genre'] ?? '')) ?></strong></p>
@@ -186,6 +179,98 @@ $libraryQuery = trim($cleanSearchTitle);
 </div>
 </aside>
 </section>
+
+<?php if ($review):
+  $reviewScore = max(0.0, min(10.0, (float)($review['score'] ?? 0)));
+  $reviewScoreText = rtrim(rtrim(number_format($reviewScore, 1, '.', ''), '0'), '.');
+  $filledStars = (int)round($reviewScore / 2);
+  $starBar = str_repeat('★', $filledStars) . str_repeat('☆', max(0, 5 - $filledStars));
+  $reviewVerdict = trim((string)($review['verdict'] ?? ''));
+  $reviewAuthor = trim((string)($review['reviewer'] ?? 'Beyond TV')) ?: 'Beyond TV';
+  $reviewDate = trim((string)($review['published_at'] ?? ''));
+  $reviewBodyRaw = trim((string)($review['body'] ?? ''));
+  $reviewParagraphs = $reviewBodyRaw !== '' ? preg_split('/\R{2,}/u', $reviewBodyRaw) : [];
+  $reviewPros = is_array($review['pros'] ?? null) ? array_values(array_filter($review['pros'], static fn($v): bool => trim((string)$v) !== '')) : [];
+  $reviewCons = is_array($review['cons'] ?? null) ? array_values(array_filter($review['cons'], static fn($v): bool => trim((string)$v) !== '')) : [];
+  $reviewVideoId = preg_replace('/[^A-Za-z0-9_-]/', '', (string)($review['video_review_youtube_id'] ?? ''));
+  $reviewSchema = [
+      '@context' => 'https://schema.org',
+      '@type' => 'Review',
+      'itemReviewed' => array_filter([
+          '@type' => ($title['type'] ?? '') === 'show' ? 'TVSeries' : 'Movie',
+          'name' => (string)($title['title'] ?? ''),
+          'dateCreated' => trim((string)($title['year'] ?? '')) !== '' ? (string)$title['year'] : null,
+      ], static fn($v): bool => $v !== null),
+      'reviewRating' => [
+          '@type' => 'Rating',
+          'ratingValue' => $reviewScore,
+          'bestRating' => 10,
+          'worstRating' => 0,
+      ],
+      'author' => [
+          '@type' => 'Organization',
+          'name' => $reviewAuthor,
+      ],
+      'reviewBody' => $reviewVerdict,
+  ];
+  if ($reviewDate !== '') {
+      $reviewSchema['datePublished'] = $reviewDate;
+  }
+?>
+<section class="beyond-review-card" aria-labelledby="beyond-review-heading" style="margin:24px 0;padding:24px;border-radius:20px;background:rgba(13,17,36,.84);border:1px solid rgba(168,85,247,.32);backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,0,0,.42);">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.1);">
+    <div>
+      <span class="kicker" style="display:inline-block;font-size:.74rem;letter-spacing:.1em;color:#c4b5fd;font-weight:800;">BEYOND TV REVIEW</span>
+      <h2 id="beyond-review-heading" style="margin:6px 0 4px;font-size:clamp(1.2rem,2.2vw,1.6rem);color:#fff;"><?= htmlspecialchars($reviewVerdict !== '' ? $reviewVerdict : (string)($title['title'] ?? 'Review')) ?></h2>
+      <p style="margin:0;font-size:.85rem;color:#94a3b8;">By <strong style="color:#e2e8f0;"><?= htmlspecialchars($reviewAuthor) ?></strong><?php if ($reviewDate !== ''): ?> · <?= htmlspecialchars($reviewDate) ?><?php endif; ?></p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:12px 16px;border-radius:14px;background:rgba(99,102,241,.18);border:1px solid rgba(129,140,248,.4);min-width:120px;text-align:right;">
+      <strong style="font-size:1.75rem;line-height:1;color:#fff;"><?= htmlspecialchars($reviewScoreText) ?><span style="font-size:.95rem;color:#c4b5fd;font-weight:700;">/10</span></strong>
+      <span aria-label="<?= htmlspecialchars($reviewScoreText) ?> out of 10" style="color:#fbbf24;font-size:.95rem;letter-spacing:.08em;"><?= $starBar ?></span>
+    </div>
+  </div>
+  <?php if (!empty($reviewParagraphs)): ?>
+    <div style="display:flex;flex-direction:column;gap:12px;color:#e2e8f0;line-height:1.68;font-size:.96rem;margin-bottom:18px;">
+      <?php foreach ($reviewParagraphs as $paragraph):
+        $trimmedParagraph = trim((string)$paragraph);
+        if ($trimmedParagraph === '') continue;
+      ?>
+        <p style="margin:0;"><?= htmlspecialchars($trimmedParagraph) ?></p>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+  <?php if ($reviewPros || $reviewCons): ?>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:<?= $reviewVideoId !== '' ? '18px' : '0' ?>;">
+      <?php if ($reviewPros): ?>
+        <div style="padding:14px 16px;border-radius:14px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.28);">
+          <strong style="display:block;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#86efac;margin-bottom:8px;">What Works</strong>
+          <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:#e2e8f0;font-size:.9rem;">
+            <?php foreach ($reviewPros as $pro): ?>
+              <li><?= htmlspecialchars((string)$pro) ?></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      <?php endif; ?>
+      <?php if ($reviewCons): ?>
+        <div style="padding:14px 16px;border-radius:14px;background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.28);">
+          <strong style="display:block;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#fda4af;margin-bottom:8px;">What Doesn't</strong>
+          <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:#e2e8f0;font-size:.9rem;">
+            <?php foreach ($reviewCons as $con): ?>
+              <li><?= htmlspecialchars((string)$con) ?></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      <?php endif; ?>
+    </div>
+  <?php endif; ?>
+  <?php if ($reviewVideoId !== ''): ?>
+    <div class="youtube-player-wrap" style="aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#000;border:1px solid rgba(255,255,255,.12);">
+      <iframe class="youtube-player" src="https://www.youtube-nocookie.com/embed/<?= htmlspecialchars($reviewVideoId) ?>?playsinline=1&amp;rel=0&amp;modestbranding=1" title="Video review" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;height:100%;border:0;display:block;"></iframe>
+    </div>
+  <?php endif; ?>
+</section>
+<script type="application/ld+json"><?= json_encode($reviewSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
+<?php endif; ?>
 
 <?php if (($title['type'] ?? '') === 'show'): ?>
 <section class="episode-catalog season-library" aria-labelledby="episode-library-heading">
