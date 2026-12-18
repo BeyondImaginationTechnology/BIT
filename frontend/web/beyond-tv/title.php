@@ -99,7 +99,7 @@ function beyond_tv_episode_code(array $episode): string
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070914">
 <title><?= htmlspecialchars((string) $title['title']) ?><?= $currentEpisodeIsPlayable && $currentEpisodeTitle !== '' ? ' · ' . htmlspecialchars(beyond_tv_episode_code($currentEpisode ?? []) . ' ' . $currentEpisodeTitle) : '' ?> | Beyond TV</title>
-<link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.0.7">
+<link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.0.8">
 </head>
 <body class="tv-app">
 <?php include __DIR__ . '/partials/header.php'; ?>
@@ -144,9 +144,12 @@ function beyond_tv_episode_code(array $episode): string
 <span class="source-pill"><?= ($title['type'] ?? '') === 'movie' ? 'FREE MOVIE' : 'TV SHOW' ?></span>
 <h1><?= htmlspecialchars((string) $title['title']) ?></h1>
 <?php if ($signedIn && !empty($title['slug'])): ?><button class="btn btn-secondary" type="button" data-my-list data-list-type="title" data-list-slug="<?=htmlspecialchars($slug)?>" data-list-token="<?=htmlspecialchars(beyond_tv_my_list_token())?>" aria-pressed="<?=$titleInMyList?'true':'false'?>"><?=$titleInMyList?'✓ Added to My List':'＋ My List'?></button><?php elseif (!$signedIn && !empty($title['slug'])): ?><a class="btn btn-secondary" href="/beyond-id/auth/login.php?return=<?=urlencode($_SERVER['REQUEST_URI']??'/beyond-tv/browse.php')?>">Sign in to save</a><?php endif; ?>
-<p class="title-meta"><?= htmlspecialchars((string) ($title['year'] ?? '')) ?> · <?= htmlspecialchars((string) ($title['rating'] ?? 'NR')) ?><?php if (!empty($title['runtime'])): ?> · <?= htmlspecialchars((string) $title['runtime']) ?><?php endif; ?></p>
+<p class="title-meta"><?= htmlspecialchars((string) ($title['year'] ?? '')) ?> · <?= htmlspecialchars((string) ($title['rating'] ?? 'NR')) ?><?php if (!empty($title['runtime'])): ?> · <?= htmlspecialchars((string) $title['runtime']) ?><?php endif; ?><?php if (!empty($title['user_rating'])): ?> · ★ <?= htmlspecialchars((string) $title['user_rating']) ?>/10<?php endif; ?><?php if (!empty($title['critic_score'])): ?> · Critics <?= (int) $title['critic_score'] ?>%<?php endif; ?></p>
 <p><?= htmlspecialchars((string) ($title['description'] ?? '')) ?></p>
 <p><strong><?= htmlspecialchars((string) ($title['genre'] ?? '')) ?></strong></p>
+<?php if (!empty($title['cast']) && is_array($title['cast'])): ?>
+<p style="font-size:.86rem;color:#cbd5e1;"><strong>Cast &amp; Artists:</strong> <?= htmlspecialchars(implode(', ', array_slice($title['cast'], 0, 8))) ?></p>
+<?php endif; ?>
 <?php if (($title['type'] ?? '') === 'show'): ?>
 <p class="catalog-summary"><strong><?= count($episodeSeasons) ?> season<?= count($episodeSeasons) === 1 ? '' : 's' ?></strong> · <?= count($episodeLibrary) ?> episode<?= count($episodeLibrary) === 1 ? '' : 's' ?> listed<?php if ($playableEpisodeCount > 0): ?> · <?= $playableEpisodeCount ?> playable<?php endif; ?></p>
 <?php endif; ?>
@@ -166,13 +169,21 @@ $libraryQuery = trim($cleanSearchTitle);
     <?php if (!empty($title['watch_url'])): ?>
       <a class="btn" target="_blank" rel="noopener" href="<?= htmlspecialchars((string)$title['watch_url']) ?>">▶ Watch Free on <?= htmlspecialchars((string)($title['provider'] ?? 'Partner')) ?> ↗</a>
     <?php endif; ?>
-    <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=<?= urlencode($trailerQuery) ?>">🎬 Watch Trailer ↗</a>
+    <?php if (!empty($title['trailer_youtube_id'])): ?>
+      <button class="btn btn-secondary" type="button" onclick="const w=document.getElementById('officialTrailerEmbed');if(w){w.hidden=!w.hidden;}">🎬 Watch Official Trailer</button>
+    <?php endif; ?>
+    <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=<?= urlencode($trailerQuery) ?>">🔎 Search Trailer on YouTube ↗</a>
     <?php if (($title['type'] ?? '') === 'movie'): ?>
       <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/search?q=<?= urlencode($showtimeQuery) ?>">🎟️ Local Cinema Showtimes ↗</a>
     <?php endif; ?>
     <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://vpl.bibliocommons.com/v2/search?query=<?= urlencode($libraryQuery) ?>&amp;searchType=smart">📚 Local Library (DVD/Blu-ray/Book) ↗</a>
     <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.worldcat.org/search?q=<?= urlencode($libraryQuery) ?>">🌐 WorldCat Branch Availability ↗</a>
   </div>
+  <?php if (!empty($title['trailer_youtube_id'])): ?>
+    <div id="officialTrailerEmbed" hidden style="margin-top:8px;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#000;border:1px solid rgba(255,255,255,.14);">
+      <iframe src="https://www.youtube-nocookie.com/embed/<?= htmlspecialchars((string)$title['trailer_youtube_id']) ?>?playsinline=1&amp;rel=0" title="Official Trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="width:100%;height:100%;border:0;display:block;"></iframe>
+    </div>
+  <?php endif; ?>
   <?php if (!empty($title['studio'])): ?>
     <p style="margin:4px 0 0;font-size:.82rem;opacity:.85;">Source Studio: <?php if (!empty($title['studio_url'])): ?><a href="<?= htmlspecialchars((string)$title['studio_url']) ?>" target="_blank" rel="noopener"><?= htmlspecialchars((string)$title['studio']) ?> ↗</a><?php else: ?><strong><?= htmlspecialchars((string)$title['studio']) ?></strong><?php endif; ?></p>
   <?php endif; ?>

@@ -912,6 +912,29 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
     { title: "What\'s New", desc: "Ecosystem release notes & updates", url: "' . e(beyond_url('release-notes.php')) . '", icon: "✨", k: "what is new updates releases changelog notes" },
     { title: "Help & Support", desc: "Guides, FAQs & community help", url: "' . e(beyond_url('help-center.php')) . '", icon: "❓", k: "help support faq contact documentation" }
   ];
+  var tvTitles = ' . (static function (): string {
+      $tvPath = dirname(__DIR__, 3) . '/frontend/web/beyond-tv/data/catalog.json';
+      $tvRaw = is_file($tvPath) ? json_decode((string)@file_get_contents($tvPath), true) : [];
+      if (!is_array($tvRaw)) return '[]';
+      $out = [];
+      foreach ($tvRaw as $t) {
+          $s = (string)($t['slug'] ?? '');
+          $n = (string)($t['title'] ?? '');
+          if ($s === '' || $n === '') continue;
+          $y = (string)($t['year'] ?? '');
+          $g = (string)($t['genre'] ?? '');
+          $castStr = is_array($t['cast'] ?? null) ? implode(' ', $t['cast']) : (string)($t['cast'] ?? '');
+          $out[] = [
+              'title' => $n,
+              'desc' => trim(($t['type'] ?? '') === 'movie' ? "Movie" : "TV Show") . ($y !== '' ? " · {$y}" : '') . ($g !== '' ? " · {$g}" : ''),
+              'url' => beyond_url('beyond-tv/title.php?slug=' . urlencode($s)),
+              'icon' => (string)($t['icon'] ?? '🎬'),
+              'k' => strtolower($n . ' ' . $y . ' ' . $g . ' ' . $castStr . ' beyond tv'),
+          ];
+      }
+      return json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?: '[]';
+  })() . ';
+  catalog = catalog.concat(tvTitles);
 
   var selectedIndex = -1;
 

@@ -28,7 +28,7 @@ $currentHour = (int)(new DateTimeImmutable('now', $timezone))->format('G');
 <meta name="theme-color" content="#070914">
 <title>Full <?=count($channels)?>-Channel Guide | Beyond TV</title>
 <meta name="description" content="Browse Beyond TV live schedules and upcoming channel programming previews.">
-<link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.0.7">
+<link rel="stylesheet" href="/beyond-tv/assets/css/app.css?v=3.0.8">
 <style>
   .pluto-shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}
   .pluto-rail{position:sticky;top:84px;background:rgba(13,17,36,.88);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}

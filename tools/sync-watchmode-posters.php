@@ -6,7 +6,7 @@ declare(strict_types=1);
  * watch_url links via Watchmode API.
  *
  * Usage:
- *   WATCHMODE_API_KEY=your_key php tools/sync-watchmode-posters.php [--limit=25]
+ *   WATCHMODE_API_KEY=your_key php tools/sync-watchmode-posters.php [--limit=400]
  */
 
 $apiKey = getenv('WATCHMODE_API_KEY') ?: ($argv[1] ?? '');
@@ -15,7 +15,7 @@ if ($apiKey === '' || str_starts_with($apiKey, '--')) {
     exit(1);
 }
 
-$limit = 25;
+$limit = 400;
 foreach ($argv as $arg) {
     if (preg_match('/^--limit=(\d+)$/', $arg, $m)) {
         $limit = max(1, (int)$m[1]);
@@ -45,19 +45,21 @@ foreach ($catalog as &$item) {
     if ($processed >= $limit) {
         break;
     }
-    if (!empty($item['poster_url']) && !empty($item['watch_url'])) {
+    if (!empty($item['poster_url']) && !empty($item['trailer_youtube_id']) && !empty($item['user_rating']) && !empty($item['cast'])) {
         continue;
     }
     $title = trim((string)($item['title'] ?? ''));
     if ($title === '') {
         continue;
     }
+    $cleanTitle = trim((string)preg_replace('/\s*\((?:19|20)\d{2}\)\s*$/u', '', $title));
+    $cleanTitle = trim((string)preg_replace('/\s*[·:]\s*Season\s+\d+.*$/iu', '', $cleanTitle));
 
     $processed++;
     $searchUrl = 'https://api.watchmode.com/v1/search/?' . http_build_query([
         'apiKey' => $apiKey,
         'search_field' => 'name',
-        'search_value' => $title,
+        'search_value' => $cleanTitle,
     ]);
     $searchRes = wm_get_json($searchUrl);
     $wmId = $searchRes['title_results'][0]['id'] ?? null;
@@ -69,7 +71,7 @@ foreach ($catalog as &$item) {
 
     $detailsUrl = "https://api.watchmode.com/v1/title/{$wmId}/details/?" . http_build_query([
         'apiKey' => $apiKey,
-        'append_to_response' => 'sources',
+        'append_to_response' => 'sources,cast_and_crew',
     ]);
     $details = wm_get_json($detailsUrl);
     if (!is_array($details)) {
@@ -78,6 +80,31 @@ foreach ($catalog as &$item) {
 
     if (empty($item['poster_url']) && !empty($details['poster'])) {
         $item['poster_url'] = (string)$details['poster'];
+    }
+    if (!empty($details['plot_overview']) && (empty($item['description']) || str_contains((string)$item['description'], 'Internet Archive collection'))) {
+        $item['description'] = (string)$details['plot_overview'];
+    }
+    if (!empty($details['trailer']) && preg_match('/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/', (string)$details['trailer'], $tm)) {
+        $item['trailer_youtube_id'] = $tm[1];
+    }
+    if (!empty($details['user_rating'])) {
+        $item['user_rating'] = (float)$details['user_rating'];
+    }
+    if (!empty($details['critic_score'])) {
+        $item['critic_score'] = (int)$details['critic_score'];
+    }
+    if (!empty($details['cast_and_crew']) && is_array($details['cast_and_crew'])) {
+        $castNames = [];
+        foreach ($details['cast_and_crew'] as $person) {
+            $pName = trim((string)($person['full_name'] ?? $person['name'] ?? ''));
+            if ($pName !== '' && !in_array($pName, $castNames, true)) {
+                $castNames[] = $pName;
+            }
+            if (count($castNames) >= 12) break;
+        }
+        if ($castNames) {
+            $item['cast'] = $castNames;
+        }
     }
 
     foreach ((array)($details['sources'] ?? []) as $src) {

@@ -467,18 +467,21 @@ html[data-tv-theme="sunset"] .footer a{color:#ffc1a2 !important}
 .fallback-source{font-size:10px;color:rgba(245,215,127,.75);letter-spacing:.08em;text-transform:uppercase}
 </style></head><body class="btv">
 <?php if (function_exists('render_beyond_bar')) { render_beyond_bar('Beyond TV'); } ?>
+<nav class="btv-shell" aria-label="Beyond TV" style="display:flex;align-items:center;gap:8px;overflow-x:auto;padding:10px 14px;margin:10px auto 4px;border-radius:999px;background:rgba(13,17,36,.72);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px rgba(255,255,255,.18),0 10px 26px rgba(0,0,0,.3);">
+  <a href="/beyond-tv/" style="padding:6px 14px;border-radius:999px;background:linear-gradient(155deg,rgba(139,53,255,.88),rgba(45,124,255,.88));border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap;">Watch</a>
+  <a href="/beyond-tv/live-tv.php" style="padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#e2e8f0;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;">Guide</a>
+  <a href="/beyond-tv/studio.php" style="padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#ddd6fe;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;">🎙️ 3D Studio</a>
+  <a href="/beyond-tv/browse.php" style="padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#e2e8f0;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;">Browse</a>
+  <a href="/beyond-tv/source-safety.php" style="padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#e2e8f0;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;">Source Safety</a>
+</nav>
 <main>
 <?php
 $posterCatalog = json_decode((string)@file_get_contents(__DIR__ . '/data/catalog.json'), true) ?: [];
 $reviewsData = json_decode((string)@file_get_contents(__DIR__ . '/data/reviews.json'), true) ?: [];
 $publishedReviewSlugs = array_keys(array_filter($reviewsData, static fn($r) => is_array($r) && ($r['status'] ?? '') === 'published'));
 $posterRows = [
-    'Featured Posters · Browse & Play' => array_slice($posterCatalog, 0, 18),
-    'Beyond TV Reviews' => array_values(array_filter($posterCatalog, static fn($i) => in_array((string)($i['slug'] ?? ''), $publishedReviewSlugs, true))),
-    'Free on Tubi & Pluto TV' => array_values(array_filter($posterCatalog, static fn($i) => !empty($i['watch_url']))),
-    'Comedy' => array_slice(array_values(array_filter($posterCatalog, static fn($i) => stripos((string)($i['genre'] ?? ''), 'comedy') !== false)), 0, 18),
-    'Family & Animation' => array_slice(array_values(array_filter($posterCatalog, static fn($i) => stripos((string)($i['genre'] ?? ''), 'family') !== false || stripos((string)($i['genre'] ?? ''), 'animation') !== false)), 0, 18),
-    'After Dark & Mystery' => array_slice(array_values(array_filter($posterCatalog, static fn($i) => ($i['channel_slug'] ?? '') === 'beyond-after-dark' || stripos((string)($i['genre'] ?? ''), 'horror') !== false || stripos((string)($i['genre'] ?? ''), 'mystery') !== false)), 0, 18),
+    'Featured' => array_slice($posterCatalog, 0, 24),
+    'Beyond Originals' => array_values(array_filter($posterCatalog, static fn($i) => !empty($i['is_original']) || ($i['channel_slug'] ?? '') === 'beyond-after-dark' || in_array((string)($i['slug'] ?? ''), $publishedReviewSlugs, true))),
 ];
 foreach ($posterRows as $rowTitle => $rowItems):
     if (empty($rowItems)) continue;
