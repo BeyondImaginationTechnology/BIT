@@ -635,7 +635,7 @@
     var primaryLabel = document.querySelector('.bos-app-store .bos-app-store-label, .bos-app-store-label-full');
     if (primaryLabel && primaryLabel.textContent !== appLabelValue) primaryLabel.textContent = appLabelValue;
 
-    document.querySelectorAll('#beyond-os-shell .bos-home-label').forEach(function (label) { if (label.textContent !== 'BEYOND IMAGINATION') label.textContent = 'BEYOND IMAGINATION'; });
+    document.querySelectorAll('#beyond-os-shell .bos-home-label').forEach(function (label) { if (label.textContent !== 'BEYOND IMAGINATION TECHNOLOGY') label.textContent = 'BEYOND IMAGINATION TECHNOLOGY'; });
     translateCommon(locale);
   }
 
