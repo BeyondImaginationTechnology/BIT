@@ -570,7 +570,7 @@
 				DEVELOPMENT_TEAM = FK9QM3VUNH;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Sources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "The Day Breath";
+				INFOPLIST_KEY_CFBundleDisplayName = "Daily Breath";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -580,9 +580,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination;
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath;
 				PRODUCT_MODULE_NAME = DailyBreath;
-				PRODUCT_NAME = "The Day Breath";
+				PRODUCT_NAME = "Daily Breath";
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -599,7 +599,7 @@
 				DEVELOPMENT_TEAM = FK9QM3VUNH;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Sources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "The Day Breath";
+				INFOPLIST_KEY_CFBundleDisplayName = "Daily Breath";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -609,9 +609,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination;
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath;
 				PRODUCT_MODULE_NAME = DailyBreath;
-				PRODUCT_NAME = "The Day Breath";
+				PRODUCT_NAME = "Daily Breath";
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -628,7 +628,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.tests;
 				PRODUCT_MODULE_NAME = DailyBreathTests;
 				PRODUCT_NAME = TheDailyBreathTests;
 				SDKROOT = iphoneos;
@@ -647,7 +647,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.tests;
 				PRODUCT_MODULE_NAME = DailyBreathTests;
 				PRODUCT_NAME = TheDailyBreathTests;
 				SDKROOT = iphoneos;
@@ -713,7 +713,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 2.4.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -774,7 +774,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 2.4.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -803,7 +803,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination.Clip;
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.Clip;
 				PRODUCT_MODULE_NAME = DailyBreathClip;
 				PRODUCT_NAME = "The Day Breath Clip";
 				SDKROOT = iphoneos;
@@ -832,7 +832,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination.Clip;
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.Clip;
 				PRODUCT_MODULE_NAME = DailyBreathClip;
 				PRODUCT_NAME = "The Day Breath Clip";
 				SDKROOT = iphoneos;
@@ -856,7 +856,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination.widget;
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.widget;
 				PRODUCT_MODULE_NAME = DailyBreathWidget;
 				PRODUCT_NAME = "The Day Breath Widget";
 				SDKROOT = iphoneos;
@@ -881,7 +881,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = thedaybreath.technology.co.beyondimagination.widget;
+				PRODUCT_BUNDLE_IDENTIFIER = technology.co.beyondimagination.thedailybreath.widget;
 				PRODUCT_MODULE_NAME = DailyBreathWidget;
 				PRODUCT_NAME = "The Day Breath Widget";
 				SDKROOT = iphoneos;

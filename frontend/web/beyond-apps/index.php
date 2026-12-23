@@ -293,27 +293,29 @@ body.bos-page.beyond-apps-page{
   color:var(--text);
 }
 .beyond-apps-main{width:min(1360px,calc(100% - 28px));margin:auto;padding-bottom:80px}
-.beyond-apps-hero{
+html[data-theme] body.bos-page.beyond-apps-page .beyond-apps-hero{
   position:relative;
   isolation:isolate;
   overflow:hidden;
   padding:clamp(32px,5vw,60px);
-  background:radial-gradient(circle at 88% 12%,rgba(139,92,246,.25),transparent 38%),radial-gradient(circle at 10% 90%,rgba(233,68,159,.18),transparent 32%),linear-gradient(135deg,#ffffff 0%,#f0f3ff 56%,#faeef5 100%);
-  border:1px solid rgba(139,92,246,.2);
-  border-radius:28px;
-  box-shadow:0 24px 70px rgba(48,59,106,.1);
+  background:radial-gradient(circle at 88% 12%,rgba(139,92,246,.22),transparent 38%),radial-gradient(circle at 10% 90%,rgba(233,68,159,.16),transparent 32%),linear-gradient(135deg,#ffffff 0%,#f0f3ff 56%,#faeef5 100%)!important;
+  border:1px solid rgba(139,92,246,.22)!important;
+  border-top:1.5px solid #ffffff!important;
+  border-radius:28px!important;
+  box-shadow:0 24px 70px rgba(48,59,106,.1)!important;
+  color:#171a26!important;
 }
 .beyond-hero-content{position:relative;z-index:2;max-width:880px}
-.beyond-hero-badge{
+html[data-theme] body.bos-page.beyond-apps-page .beyond-hero-badge{
   display:inline-flex;
   align-items:center;
   gap:8px;
   padding:6px 14px;
   border:1px solid rgba(112,103,232,.3);
   border-radius:999px;
-  background:rgba(255,255,255,.8);
+  background:rgba(255,255,255,.9);
   backdrop-filter:blur(10px);
-  color:#6356e5;
+  color:#5b4ce0!important;
   font-size:11px;
   font-weight:900;
   letter-spacing:.08em;
@@ -332,7 +334,7 @@ body.bos-page.beyond-apps-page{
   0%,100%{transform:scale(1);opacity:1}
   50%{transform:scale(1.25);opacity:.7}
 }
-.beyond-apps-hero h1{
+html[data-theme] body.bos-page.beyond-apps-page .beyond-apps-hero h1{
   margin:16px 0 12px;
   font-size:clamp(36px,5.5vw,68px);
   font-weight:800;
@@ -341,12 +343,14 @@ body.bos-page.beyond-apps-page{
   background:linear-gradient(135deg,#151828 0%,#3b2d68 60%,#7c3aed 100%);
   background-clip:text;
   -webkit-background-clip:text;
-  color:transparent;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent;
+  text-shadow:none!important;
 }
-.beyond-hero-sub{
+html[data-theme] body.bos-page.beyond-apps-page .beyond-hero-sub{
   font-size:clamp(15px,1.8vw,18px);
   line-height:1.55;
-  color:#4f5870;
+  color:#475569!important;
   margin:0 0 22px;
 }
 .beyond-hero-highlights{
@@ -355,19 +359,36 @@ body.bos-page.beyond-apps-page{
   gap:9px;
   margin-bottom:24px;
 }
-.beyond-highlight-pill{
+html[data-theme] body.bos-page.beyond-apps-page .beyond-highlight-pill{
   display:inline-flex;
   align-items:center;
   gap:6px;
   padding:7px 13px;
-  border:1px solid rgba(200,207,225,.7);
+  border:1px solid rgba(148,163,184,.42);
   border-radius:999px;
-  background:rgba(255,255,255,.65);
+  background:rgba(255,255,255,.86);
   backdrop-filter:blur(8px);
   font-size:12px;
-  color:#374151;
+  color:#1e293b!important;
 }
-.beyond-highlight-pill strong{color:#7c3aed;font-weight:800}
+html[data-theme] body.bos-page.beyond-apps-page .beyond-highlight-pill strong{color:#6d28d9!important;font-weight:800}
+html[data-theme] body.bos-page.beyond-apps-page .beyond-apps-hero .bos-btn:not(.secondary){
+  color:#ffffff!important;
+}
+html[data-theme] body.bos-page.beyond-apps-page .beyond-apps-hero .bos-btn.secondary{
+  background:rgba(255,255,255,.92)!important;
+  color:#0f172a!important;
+  border:1px solid rgba(30,40,75,.18)!important;
+  border-top-color:#ffffff!important;
+  box-shadow:inset 0 1.5px 1px #ffffff,inset 0 -1px 2px rgba(45,55,90,.08),0 4px 14px rgba(45,55,90,.1)!important;
+  text-shadow:none!important;
+}
+html[data-theme] body.bos-page.beyond-apps-page .beyond-apps-hero .bos-btn.secondary:hover{
+  background:#ffffff!important;
+  color:#0f172a!important;
+  border-color:rgba(124,58,237,.55)!important;
+  box-shadow:inset 0 2px 1.5px #ffffff,0 8px 22px rgba(124,58,237,.16)!important;
+}
 
 /* Platform Tiles */
 .platform-tiles{
@@ -670,7 +691,7 @@ body.bos-page.beyond-apps-page{
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:16px;
 }
-.app-store-main .bos-card{
+html[data-theme] body.bos-page.beyond-apps-page .app-store-main .bos-card{
   position:relative;
   isolation:isolate;
   display:grid;
@@ -679,18 +700,22 @@ body.bos-page.beyond-apps-page{
   gap:16px;
   min-height:144px;
   padding:18px 18px 16px;
-  border:1px solid #e2e8f0;
-  border-radius:20px;
-  background:#ffffff;
-  box-shadow:0 8px 24px rgba(35,48,84,.06);
+  border:1px solid #e2e8f0!important;
+  border-top:1.5px solid #ffffff!important;
+  border-radius:20px!important;
+  background:#ffffff!important;
+  color:#0f172a!important;
+  box-shadow:0 8px 24px rgba(35,48,84,.06)!important;
   text-decoration:none;
   transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
   overflow:hidden;
 }
-.app-store-main .bos-card:hover,.app-store-main .bos-card:focus-visible{
+html[data-theme] body.bos-page.beyond-apps-page .app-store-main .bos-card:hover,
+html[data-theme] body.bos-page.beyond-apps-page .app-store-main .bos-card:focus-visible{
   transform:translateY(-4px);
-  border-color:var(--collection);
-  box-shadow:0 16px 36px color-mix(in srgb,var(--collection) 18%,transparent);
+  background:#ffffff!important;
+  border-color:var(--collection)!important;
+  box-shadow:0 16px 36px color-mix(in srgb,var(--collection) 18%,transparent)!important;
 }
 .app-store-main .bos-card-icon{
   width:52px;
@@ -713,16 +738,17 @@ body.bos-page.beyond-apps-page{
 }
 .app-store-main .bos-card-brand-icon{padding:4px;background:#ffffff}
 .app-store-main .bos-card-brand-icon img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px}
-.app-store-main .bos-card strong{
+html[data-theme] body.bos-page.beyond-apps-page .app-store-main .bos-card strong{
   display:block;
   font-size:16px;
   font-weight:800;
   letter-spacing:-.02em;
-  color:#0f172a;
+  color:#0f172a!important;
+  text-shadow:none!important;
 }
-.app-store-main .bos-card p{
+html[data-theme] body.bos-page.beyond-apps-page .app-store-main .bos-card p{
   margin:5px 0 12px;
-  color:#64748b;
+  color:#475569!important;
   font-size:12.5px;
   line-height:1.45;
 }

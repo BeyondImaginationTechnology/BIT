@@ -28,6 +28,8 @@
     flashfoodDeals: [],
     claimedFlashfoodIds: new Set(),
     flashfoodCategory: 'All',
+    bridgePlan: null,
+    bridgeActivePass: 'run-1',
     walletSync: {
       loaded: false,
       authenticated: false,
@@ -49,6 +51,7 @@
   const schedulePlanKey = 'beyond-kitchen-schedule-plan-v1';
   const pantryOwnedKey = 'beyond-kitchen-pantry-v1';
   const flashfoodClaimedKey = 'beyond-kitchen-flashfood-v1';
+  const bridgePlanKey = 'beyond-kitchen-bridge-plan-v1';
   const localBanksKey = 'beyond-kitchen-local-banks-v1';
 
   const grid = $('#recipeGrid');
@@ -75,6 +78,7 @@
   const thriftyToggle = $('#thriftyToggle');
   const cravingInput = $('#cravingInput');
   const bankSyncBanner = $('#bankSyncBanner');
+  const bridgePlanCard = $('#bridgePlanCard');
 
   let carouselSlides = [];
   let carouselDots = [];
@@ -824,6 +828,7 @@
 
   function refreshBudgetViews() {
     renderBankSyncBanner();
+    renderBridgePlanCard();
     renderBudgetControls();
     renderPayBudgetMeter();
     renderAccommodatedRecipes();
@@ -937,6 +942,10 @@
             if (['biweekly', 'weekly', 'single'].includes(gb.pay_cycle)) state.payCycle = gb.pay_cycle;
             if (Number(gb.pay_period_budget) > 0) state.payPeriodBudget = Math.round(Number(gb.pay_period_budget));
             if (Number(gb.meal_budget) > 0) state.mealBudget = Math.round(Number(gb.meal_budget));
+          }
+          if (data.bridge_plan && typeof data.bridge_plan === 'object' && Array.isArray(data.bridge_plan.envelopes)) {
+            state.bridgePlan = data.bridge_plan;
+            try { localStorage.setItem(bridgePlanKey, JSON.stringify(state.bridgePlan)); } catch (e) {}
           }
         }
       }
@@ -1173,6 +1182,168 @@
         <button type="button" class="primary-button" data-autobuild-groceries>
           ✦ Make Budget Groceries (${money(state.payCycle === 'single' ? state.mealBudget : state.payPeriodBudget, 0)}) →
         </button>
+      </div>
+    `;
+  }
+
+  const BRIDGE_PASS_CHECKLISTS = {
+    'run-1': {
+      title: 'Run 1 · Wed Dec 16 · Consolidated Superstore / Walmart (Uber Eats)',
+      subtitle: 'Single checkout w/ Uber One ($0 delivery) + Grocery Promo (~$135.45–$145.45 net)',
+      items: [
+        { id: 'r1-sausage', label: 'MarcAngelo Italian Sausages (1 bag · 1.4 kg / 20 links)', est: '$14.00' },
+        { id: 'r1-cereal-milk', label: 'Cinnamon Toast Crunch (1 Family Size box) + 4L Milk (1 jug)', est: '$13.00' },
+        { id: 'r1-eggs-bacon', label: 'Large White Eggs (1 × 30-egg flat) + Sliced Bacon (2 packs)', est: '$24.00' },
+        { id: 'r1-potatoes', label: 'Russet Potatoes (1 × 10 lb bag)', est: '$6.00' },
+        { id: 'r1-oj', label: 'Orange Juice or Smoothie (1 large jug)', est: '$8.00' },
+        { id: 'r1-chicken-rice', label: 'Chicken Fried Rice Kit (~1 kg chicken, 2 kg rice, 750g peas & carrots, soy sauce)', est: '$24.00' },
+        { id: 'r1-nachos', label: 'Nachos First Half (1 large tortilla chips + 1 pack shredded cheese)', est: '$10.50' },
+        { id: 'r1-oreos', label: 'Christie Oreo Cookies (1 Family Size pack)', est: '$5.50' },
+        { id: 'r1-bread-pop', label: 'Value White Bread (2 loaves) + Microwave Popcorn (1 × 3-pack)', est: '$7.25' },
+        { id: 'r1-cookware', label: 'Basic Cookware (1 nonstick frying pan + 1 saucepan/pot + spatula)', est: '$12.00' },
+        { id: 'r1-toiletries', label: 'Household & Toiletries (soap, shampoo, toothpaste, brush, deodorant, TP)', est: '$10.00' }
+      ]
+    },
+    'wine': {
+      title: 'Wine Stop · Wed Dec 16 · BCLIQUOR Dunbar St (3453 Dunbar St, In-Person)',
+      subtitle: 'Stop in-person on way home to avoid ~$20 private-store markup & delivery ID fee ($33.00)',
+      items: [
+        { id: 'w-manischewitz', label: '1 × Manischewitz Concord Kosher Wine (750 mL, SKU 5561)', est: '~$18.00' },
+        { id: 'w-red', label: '1 × Value Red Wine (750 mL, e.g. Diabolica Red or table red)', est: '~$15.00' }
+      ]
+    },
+    'run-2': {
+      title: 'Run 2 · Sat Dec 26 · Mid-Point Restock (Uber Eats w/ Uber One)',
+      subtitle: 'Funded in remaining cash pool (~$106.00–$126.20 delivered)',
+      items: [
+        { id: 'r2-sausage', label: '2nd bag MarcAngelo Italian Sausages (1.4 kg)', est: '$14.00' },
+        { id: 'r2-eggs-bacon', label: '12-egg carton + 2 packs sliced bacon', est: '$14.00' },
+        { id: 'r2-potatoes', label: '2nd 10 lb bag Russet Potatoes', est: '$6.00' },
+        { id: 'r2-beef-pasta', label: '1.5 kg ground beef + 2 bags pasta + 2 jars pasta sauce', est: '$30.00' },
+        { id: 'r2-salmon', label: '1 bag frozen Wild Pacific Salmon fillets (680g–900g)', est: '$13.00' },
+        { id: 'r2-nacho', label: '2nd bag tortilla chips + 1 jar salsa', est: '$8.50' },
+        { id: 'r2-bread-pop', label: 'Remaining 2 loaves white bread + 2nd box microwave popcorn', est: '$7.25' }
+      ]
+    }
+  };
+
+  function getBridgePlan() {
+    if (!state.bridgePlan) {
+      state.bridgePlan = JSON.parse(JSON.stringify(recipesApi.DEFAULT_BRIDGE_PLAN));
+    }
+    return state.bridgePlan;
+  }
+
+  function saveBridgePlan(persistServer = true) {
+    const plan = getBridgePlan();
+    try {
+      localStorage.setItem(bridgePlanKey, JSON.stringify(plan));
+    } catch (e) {}
+    if (persistServer && state.walletSync.authenticated) {
+      fetch(walletApiEndpoint(), {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save_bridge_plan', ...plan })
+      }).catch(() => {});
+    }
+  }
+
+  function renderBridgePlanCard() {
+    if (!bridgePlanCard) return;
+    const plan = getBridgePlan();
+    const summary = recipesApi.computeBridgePlanSummary(plan);
+    const checkedSet = new Set(Array.isArray(plan.checked_items) ? plan.checked_items : []);
+    const activeChecklist = BRIDGE_PASS_CHECKLISTS[state.bridgeActivePass] || BRIDGE_PASS_CHECKLISTS['run-1'];
+    const authLabel = state.walletSync.authenticated
+      ? 'Signed-In Beyond ID · Synced to Wallet'
+      : 'Local Bridge Plan · Connect Beyond ID to sync';
+
+    bridgePlanCard.innerHTML = `
+      <div class="bridge-plan-header">
+        <div>
+          <span class="eyebrow">${escapeHtml(authLabel)}</span>
+          <h3>${escapeHtml(plan.title || '$445.97 Bridge Budget (Dec 14 – Jan 6)')}</h3>
+          <p>Track your running balance, Uber One credits ($0 delivery + 5% ride credit), travel caps, and two-pass grocery runs through ${escapeHtml(plan.next_loan_date || '2026-01-06')}.</p>
+          ${Number.isFinite(Number(plan.td_balance)) ? `<p class="bridge-deposit-line"><strong>Liquid + Dec 16 Net:</strong> ${money(Number(plan.td_balance) || 0, 2)} TD + ${money(Number(plan.cash_on_hand) || 0, 2)} Cash + (${money(Number(plan.dec16_assistance) || 0, 2)} Assistance − ${money(Number(plan.dec16_deduction) || 0, 2)} Deduction − ${money(Number(plan.dec16_rent) || 0, 2)} Rent) = <strong>${money(summary.runningBalance, 2)}</strong></p>` : ''}
+          ${Array.isArray(plan.on_hand_food) && plan.on_hand_food.length ? `<p class="bridge-onhand-line"><strong>On hand now (Dec 14–15):</strong> ${plan.on_hand_food.map(escapeHtml).join(' · ')}</p>` : ''}
+        </div>
+        <div class="bridge-buffer-pill${summary.isOver ? ' over' : ''}">
+          <span>Jan 6 Cash Buffer</span>
+          <strong>${summary.remainingBuffer >= 0 ? '+' : '-'}${money(Math.abs(summary.remainingBuffer), 2)} CAD</strong>
+          <small>${summary.rolledOver > 0 ? `Includes +${money(summary.rolledOver, 2)} rolled over` : `Out of ${money(summary.runningBalance, 2)}`}</small>
+        </div>
+      </div>
+
+      <div class="bridge-top-controls">
+        <label>Running Balance (CAD)
+          <input type="number" min="0" step="1" value="${escapeHtml(summary.runningBalance)}" data-bridge-field="running_balance">
+        </label>
+        <label>Uber One 5% Ride Credit
+          <input type="number" min="0" step="0.05" value="${escapeHtml(plan.uber_ride_credit ?? 2.15)}" data-bridge-field="uber_ride_credit">
+        </label>
+        <label>Grocery Promo Discount
+          <input type="number" min="0" step="1" value="${escapeHtml(plan.grocery_promo_discount ?? 35)}" data-bridge-field="grocery_promo_discount">
+        </label>
+        <label class="bridge-uber-toggle">
+          <input type="checkbox" data-bridge-uber-one ${plan.uber_one_active ? 'checked' : ''}>
+          <span><strong>Uber One Active</strong><small>$0 grocery delivery + 5% ride credits</small></span>
+        </label>
+      </div>
+
+      <div class="bridge-envelopes-grid">
+        ${summary.rows.map((env) => `
+          <div class="bridge-env-row">
+            <div class="bridge-env-info">
+              <strong>${escapeHtml(env.label)}</strong>
+              <small>${escapeHtml(env.note || '')}</small>
+            </div>
+            <div class="bridge-env-inputs">
+              <label>Cap $
+                <input type="number" min="0" step="0.25" value="${escapeHtml(env.cap)}" data-bridge-env-cap="${escapeHtml(env.id)}">
+              </label>
+              <label>Actual $
+                <input type="number" min="0" step="0.25" value="${env.hasActual ? escapeHtml(env.actual) : ''}" placeholder="—" data-bridge-env-actual="${escapeHtml(env.id)}">
+              </label>
+              <span class="bridge-env-delta${env.delta > 0 ? ' positive' : env.delta < 0 ? ' negative' : ''}">
+                ${env.hasActual ? (env.delta >= 0 ? `+${money(env.delta, 2)} saved` : `${money(env.delta, 2)} over`) : `Cap ${money(env.cap, 2)}`}
+              </span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="bridge-pass-section">
+        <div class="bridge-pass-tabs" role="tablist" aria-label="Bridge grocery and wine passes">
+          <button type="button" class="filter-chip${state.bridgeActivePass === 'run-1' ? ' active' : ''}" data-bridge-pass="run-1">Run 1 · Dec 16 Superstore/Walmart</button>
+          <button type="button" class="filter-chip${state.bridgeActivePass === 'wine' ? ' active' : ''}" data-bridge-pass="wine">Wine Stop · BCLIQUOR Dunbar</button>
+          <button type="button" class="filter-chip${state.bridgeActivePass === 'run-2' ? ' active' : ''}" data-bridge-pass="run-2">Run 2 · Dec 26 Restock</button>
+        </div>
+        <div class="bridge-pass-panel">
+          <div class="bridge-pass-head">
+            <div>
+              <strong>${escapeHtml(activeChecklist.title)}</strong>
+              <small>${escapeHtml(activeChecklist.subtitle)}</small>
+            </div>
+          </div>
+          <ul class="bridge-checklist">
+            ${activeChecklist.items.map((item) => {
+              const checked = checkedSet.has(item.id);
+              return `<li>
+                <label>
+                  <input type="checkbox" data-bridge-check="${escapeHtml(item.id)}" ${checked ? 'checked' : ''}>
+                  <span class="${checked ? 'is-owned-line' : ''}">${escapeHtml(item.label)}</span>
+                </label>
+                <strong>${escapeHtml(item.est)}</strong>
+              </li>`;
+            }).join('')}
+          </ul>
+        </div>
+      </div>
+
+      <div class="bridge-plan-actions">
+        <button type="button" class="primary-button" data-bridge-apply-planner>Apply Run 1 ($140) + Uber One to Recipe Planner</button>
+        <button type="button" class="secondary-button" data-bridge-reset>Reset to $420 Plan</button>
       </div>
     `;
   }
@@ -1753,6 +1924,30 @@
         announce(`Showing recipes that pair with ${deal.title}.`);
       }
     }
+    if (target.matches('[data-bridge-pass]')) {
+      state.bridgeActivePass = target.dataset.bridgePass;
+      renderBridgePlanCard();
+      return;
+    }
+    if (target.matches('[data-bridge-apply-planner]')) {
+      const plan = getBridgePlan();
+      const run1 = plan.envelopes.find((e) => e.id === 'run-1');
+      state.payCycle = 'biweekly';
+      state.payPeriodBudget = Math.round(Number(run1?.cap) || 140);
+      state.mealBudget = 18;
+      state.deliveryServiceId = plan.uber_one_active ? 'ubereats' : state.deliveryServiceId;
+      state.thrifty = true;
+      refreshBudgetViews();
+      announce('Applied Run 1 ($140) and Uber One grocery settings to your recipe planner.');
+      return;
+    }
+    if (target.matches('[data-bridge-reset]')) {
+      state.bridgePlan = JSON.parse(JSON.stringify(recipesApi.DEFAULT_BRIDGE_PLAN));
+      saveBridgePlan(true);
+      renderBridgePlanCard();
+      announce('Reset Bridge Budget to the $420 Dec 13 – Jan 6 baseline.');
+      return;
+    }
     if (target.matches('[data-shopping-clear]')) {
       state.shoppingRecipeIds.clear();
       state.scheduledPlan.clear();
@@ -1764,6 +1959,56 @@
 
   document.addEventListener('change', (event) => {
     const target = event.target;
+    if (target.matches('[data-bridge-field]')) {
+      const plan = getBridgePlan();
+      const key = target.dataset.bridgeField;
+      const val = Number(target.value);
+      if (Number.isFinite(val) && val >= 0) {
+        plan[key] = val;
+        saveBridgePlan(true);
+        renderBridgePlanCard();
+      }
+      return;
+    }
+    if (target.matches('[data-bridge-uber-one]')) {
+      const plan = getBridgePlan();
+      plan.uber_one_active = target.checked;
+      saveBridgePlan(true);
+      renderBridgePlanCard();
+      return;
+    }
+    if (target.matches('[data-bridge-env-cap]')) {
+      const plan = getBridgePlan();
+      const env = plan.envelopes.find((e) => e.id === target.dataset.bridgeEnvCap);
+      const val = Number(target.value);
+      if (env && Number.isFinite(val) && val >= 0) {
+        env.cap = val;
+        saveBridgePlan(true);
+        renderBridgePlanCard();
+      }
+      return;
+    }
+    if (target.matches('[data-bridge-env-actual]')) {
+      const plan = getBridgePlan();
+      const env = plan.envelopes.find((e) => e.id === target.dataset.bridgeEnvActual);
+      if (env) {
+        env.actual = target.value.trim() === '' ? null : Math.max(0, Number(target.value) || 0);
+        saveBridgePlan(true);
+        renderBridgePlanCard();
+      }
+      return;
+    }
+    if (target.matches('[data-bridge-check]')) {
+      const plan = getBridgePlan();
+      const set = new Set(Array.isArray(plan.checked_items) ? plan.checked_items : []);
+      const id = target.dataset.bridgeCheck;
+      if (target.checked) set.add(id);
+      else set.delete(id);
+      plan.checked_items = [...set];
+      saveBridgePlan(true);
+      renderBridgePlanCard();
+      return;
+    }
     if (target.matches('[data-bank-source]')) {
       state.walletSync.sourceMode = target.value;
       state.walletSync.autoSync = target.value !== 'fixed';
@@ -1945,6 +2190,10 @@
         if (Array.isArray(savedFlashfood)) {
           state.claimedFlashfoodIds = new Set(savedFlashfood.filter((id) => state.flashfoodDeals.some((d) => d.id === id)));
         }
+        const savedBridge = JSON.parse(localStorage.getItem(bridgePlanKey) || 'null');
+        if (savedBridge && typeof savedBridge === 'object' && Array.isArray(savedBridge.envelopes)) {
+          state.bridgePlan = savedBridge;
+        }
       } catch (error) {
         // Start with an empty list when saved data cannot be read.
       }
@@ -1962,6 +2211,7 @@
         }
       } catch (e) {}
       renderBankSyncBanner();
+      renderBridgePlanCard();
       renderBudgetControls();
       renderPayBudgetMeter();
       renderAccommodatedRecipes();

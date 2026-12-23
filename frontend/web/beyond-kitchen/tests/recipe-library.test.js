@@ -155,3 +155,20 @@ test('flashfood surplus deals enrich regional pricing, match recipes, and deduct
   const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8');
   assert.ok(serviceWorker.includes("'./data/flashfood-deals.json'"));
 });
+
+
+test('signed-in bridge budget computes remaining Jan 6 buffer and automatic cap rollovers', () => {
+  const baseSummary = library.computeBridgePlanSummary(library.DEFAULT_BRIDGE_PLAN);
+  assert.equal(baseSummary.runningBalance, 445.97);
+  assert.equal(baseSummary.totalCap, 389.55);
+  assert.equal(baseSummary.remainingBuffer, 56.42);
+  assert.equal(baseSummary.isOver, false);
+
+  const rolledPlan = JSON.parse(JSON.stringify(library.DEFAULT_BRIDGE_PLAN));
+  rolledPlan.envelopes.find((e) => e.id === 'pre-move').actual = 15;
+  rolledPlan.envelopes.find((e) => e.id === 'ferry').actual = 15;
+  rolledPlan.envelopes.find((e) => e.id === 'uber-home').actual = 42;
+  const rolledSummary = library.computeBridgePlanSummary(rolledPlan);
+  assert.equal(rolledSummary.rolledOver, 28);
+  assert.equal(rolledSummary.remainingBuffer, 84.42);
+});

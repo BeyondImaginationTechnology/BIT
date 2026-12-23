@@ -1,0 +1,1249 @@
+From 41f412f55336553f0356dfded73b24fd2c3b0d0d Mon Sep 17 00:00:00 2001
+From: Codex <codex@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 16:00:29 -0700
+Subject: [PATCH] Patch Beyond Phone iOS inbox, lines, and data views
+
+---
+ .../Sources/BeyondPhoneStore.swift            | 121 +++--
+ .../BeyondPhoneApple/Sources/RootView.swift   | 424 +++++++++++++-----
+ .../web/beyond-messages/api/inbox-actions.php | 114 +++++
+ .../beyond-phone/api/available-numbers.php    |  59 +++
+ .../web/beyond-phone/api/line-preferences.php |  63 +++
+ .../web/beyond-phone/api/telecom-core.php     |  84 +---
+ frontend/web/beyond-phone/api/voice.php       |  27 +-
+ 7 files changed, 623 insertions(+), 269 deletions(-)
+ create mode 100644 frontend/web/beyond-messages/api/inbox-actions.php
+ create mode 100644 frontend/web/beyond-phone/api/available-numbers.php
+ create mode 100644 frontend/web/beyond-phone/api/line-preferences.php
+
+diff --git a/frontend/IOS/BeyondPhoneApple/Sources/BeyondPhoneStore.swift b/frontend/IOS/BeyondPhoneApple/Sources/BeyondPhoneStore.swift
+index 6db4a275..b5ce6178 100644
+--- a/frontend/IOS/BeyondPhoneApple/Sources/BeyondPhoneStore.swift
++++ b/frontend/IOS/BeyondPhoneApple/Sources/BeyondPhoneStore.swift
+@@ -99,6 +99,17 @@ struct SmsMessageItem: Identifiable, Codable, Equatable {
+     let created_at: String
+ }
+ 
++struct InboxThreadState: Codable {
++    let archived: Bool
++    let deleted_through_id: Int
++}
++
++struct AvailablePhoneNumber: Identifiable, Codable {
++    var id: String { phone_number }
++    let phone_number: String
++    let formatted_number: String
++}
++
+ private final class BeyondNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+     static let shared = BeyondNotificationDelegate()
+ 
+@@ -121,6 +132,8 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+     @Published var incomingCall: CallRecord?
+     @Published var smsThreads: [SmsThreadItem] = []
+     @Published var smsMessages: [SmsMessageItem] = []
++    @Published var inboxStates: [String: InboxThreadState] = [:]
++    @Published var preferredPrimaryNumber: String = ""
+     @Published var isAdmin = false
+     @Published var statusBanner: String = "Toll-Free +1 (833) 777-0504 ┬À West +1 (236) 482-0613 ┬À East +1 (613) 304-7810"
+     @Published var isLoading = false
+@@ -130,9 +143,12 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+ 
+     private let voiceEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/voice.php")!
+     private let smsEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-messages/api/messages.php")!
++    private let inboxEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-messages/api/inbox-actions.php")!
++    private let linePreferencesEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/line-preferences.php")!
++    private let availableNumbersEndpoint = URL(string: "https://beyondimagination.co.technology/beyond-phone/api/available-numbers.php")!
+     private static let retiredSmsNumbers: Set<String> = ["+16135550100", "+16135550199"]
+     private var callTimerTask: Task<Void, Never>?
+-    private var lastRequestError: String?
++    private(set) var lastRequestError: String?
+     private var telnyxClient: TxClient?
+     private var telnyxCall: Call?
+     private var incomingTelnyxCall: Call?
+@@ -584,6 +600,12 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+            let decoded = try? JSONDecoder().decode([VirtualPhoneNumber].self, from: numsData) {
+             numbers = decoded
+         }
++        if auth.isSignedIn,
++           let preferences = await authorizedData(url: linePreferencesEndpoint, auth: auth) {
++            preferredPrimaryNumber = preferences["primary_number"] as? String ?? ""
++        } else {
++            preferredPrimaryNumber = ""
++        }
+         if let catData = try? JSONSerialization.data(withJSONObject: json["esim_catalogue"] ?? []),
+            let decodedCat = try? JSONDecoder().decode([EsimPlanOption].self, from: catData) {
+             esimCatalogue = decodedCat
+@@ -617,6 +639,17 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+     }
+ 
+     func refreshSms(auth: BeyondPhoneAuth) async {
++        if auth.isSignedIn {
++            if let stateJson = await authorizedData(url: inboxEndpoint, auth: auth),
++               let stateData = try? JSONSerialization.data(withJSONObject: stateJson["states"] ?? [:]),
++               let decoded = try? JSONDecoder().decode([String: InboxThreadState].self, from: stateData) {
++                inboxStates = decoded
++            } else {
++                inboxStates = [:]
++            }
++        } else {
++            inboxStates = [:]
++        }
+         guard let json = await authorizedData(url: smsEndpoint, auth: auth) else {
+             return
+         }
+@@ -644,7 +677,29 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+     }
+ 
+     func messages(for threadKey: String) -> [SmsMessageItem] {
+-        smsMessages.filter { $0.thread_key == threadKey }
++        let cutoff = inboxStates[threadKey]?.deleted_through_id ?? 0
++        return smsMessages.filter { $0.thread_key == threadKey && $0.id > cutoff }
++    }
++
++    func threads(on line: String, archived: Bool) -> [SmsThreadItem] {
++        smsThreads.filter { thread in
++            thread.my_line == line && (inboxStates[thread.thread_key]?.archived ?? false) == archived
++                && !messages(for: thread.thread_key).isEmpty
++        }
++    }
++
++    func updateInboxThreads(_ keys: [String], action: String, auth: BeyondPhoneAuth) async -> String? {
++        guard auth.isSignedIn else { return "Sign in to manage conversations." }
++        guard let _ = await authorizedData(
++            url: inboxEndpoint,
++            method: "POST",
++            payload: ["action": action, "thread_keys": keys],
++            auth: auth
++        ) else {
++            return lastRequestError ?? "Could not update conversations."
++        }
++        await refreshSms(auth: auth)
++        return nil
+     }
+ 
+     func placeCall(fromNumber: String, toNumber: String, auth: BeyondPhoneAuth) async {
+@@ -768,20 +823,6 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+         await refreshVoice(auth: auth)
+     }
+ 
+-    func simulateIncomingCall(auth: BeyondPhoneAuth) async {
+-        let ext = numbers.first(where: \.is_primary)?.ext ?? numbers.first?.ext ?? ""
+-        let payload: [String: Any] = [
+-            "action": "simulate_gateway_call",
+-            "routing_type": "gateway_extension",
+-            "extension": ext
+-        ]
+-        if let resp = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
+-            statusBanner = (resp["message"] as? String) ?? "Incoming test call ringing!"
+-            AudioServicesPlaySystemSound(1005)
+-            await refreshVoice(auth: auth)
+-        }
+-    }
+-
+     func endActiveCall(auth: BeyondPhoneAuth) async {
+         guard let current = activeCall else { return }
+         let elapsed = callElapsedSeconds
+@@ -824,29 +865,37 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+         return nil
+     }
+ 
+-    func provisionNumber(areaCode: String, label: String, lineType: String, ext: String, auth: BeyondPhoneAuth) async {
+-        let payload: [String: Any] = [
+-            "action": "generate_number",
+-            "area_code": areaCode,
+-            "label": label,
+-            "line_type": lineType,
+-            "preferred_extension": ext
++    func searchAvailableNumbers(country: String, areaCode: String, auth: BeyondPhoneAuth) async -> [AvailablePhoneNumber]? {
++        guard auth.isSignedIn,
++              var components = URLComponents(url: availableNumbersEndpoint, resolvingAgainstBaseURL: false) else {
++            lastRequestError = "Sign in to search available numbers."
++            return nil
++        }
++        components.queryItems = [
++            URLQueryItem(name: "country", value: country),
++            URLQueryItem(name: "area_code", value: areaCode)
+         ]
+-        if let json = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
+-            statusBanner = (json["message"] as? String) ?? "Virtual line generated"
+-            await refresh(auth: auth)
++        guard let url = components.url,
++              let json = await authorizedData(url: url, auth: auth),
++              let data = try? JSONSerialization.data(withJSONObject: json["numbers"] ?? []),
++              let numbers = try? JSONDecoder().decode([AvailablePhoneNumber].self, from: data) else {
++            return nil
+         }
++        return numbers
+     }
+ 
+-    func setPrimaryNumber(numberId: Int, auth: BeyondPhoneAuth) async {
+-        let payload: [String: Any] = [
+-            "action": "set_primary_number",
+-            "number_id": numberId
+-        ]
+-        if let json = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
+-            statusBanner = (json["message"] as? String) ?? "Primary line updated"
+-            await refreshVoice(auth: auth)
++    func setPrimaryNumber(_ number: String, auth: BeyondPhoneAuth) async -> String? {
++        guard let json = await authorizedData(
++            url: linePreferencesEndpoint,
++            method: "POST",
++            payload: ["primary_number": number],
++            auth: auth
++        ) else {
++            return lastRequestError ?? "Could not update primary line."
+         }
++        preferredPrimaryNumber = json["primary_number"] as? String ?? number
++        statusBanner = "Primary line updated"
++        return nil
+     }
+ 
+     func releaseNumber(numberId: Int, auth: BeyondPhoneAuth) async {
+@@ -854,8 +903,8 @@ final class BeyondPhoneStore: ObservableObject, TxClientDelegate {
+             "action": "release_number",
+             "number_id": numberId
+         ]
+-        if let json = await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) {
+-            statusBanner = (json["message"] as? String) ?? "Virtual number released"
++        if await authorizedData(url: voiceEndpoint, method: "POST", payload: payload, auth: auth) != nil {
++            statusBanner = "Line removed from Beyond Phone. Provider service remains active."
+             await refreshVoice(auth: auth)
+         }
+     }
+diff --git a/frontend/IOS/BeyondPhoneApple/Sources/RootView.swift b/frontend/IOS/BeyondPhoneApple/Sources/RootView.swift
+index dc4342ec..cae0412f 100644
+--- a/frontend/IOS/BeyondPhoneApple/Sources/RootView.swift
++++ b/frontend/IOS/BeyondPhoneApple/Sources/RootView.swift
+@@ -15,12 +15,22 @@ struct RootView: View {
+     @State private var selectedTab: Int = 0
+     @State private var dialDigits: String = ""
+     @State private var selectedCallerE164: String = ""
++    @State private var selectedInboxE164: String = ""
++    @State private var showArchivedMessages = false
++    @State private var isSelectingMessages = false
++    @State private var selectedThreadKeys: Set<String> = []
++    @State private var isManagingMessages = false
++    @State private var showDeleteConfirmation = false
++    @State private var inboxActionError: String?
++    @State private var lineActionError: String?
++    @State private var linePendingRemoval: VirtualPhoneNumber?
+     @State private var showInCallKeypad = false
+ 
+     // Sheets
+     @State private var showNewSmsSheet = false
+     @State private var showProvisionLineSheet = false
+     @State private var showOrderEsimSheet = false
++    @State private var showVoicemailSheet = false
+ 
+     private let keypadRows: [[KeypadKey]] = [
+         [KeypadKey(digit: "1", letters: "VOIP"), KeypadKey(digit: "2", letters: "ABC"), KeypadKey(digit: "3", letters: "DEF")],
+@@ -29,14 +39,43 @@ struct RootView: View {
+         [KeypadKey(digit: "*", letters: "EXT"),  KeypadKey(digit: "0", letters: "+"),   KeypadKey(digit: "#", letters: "SEND")]
+     ]
+ 
++    private var availableLines: [VirtualPhoneNumber] {
++        store.numbers.filter { !$0.isPendingPort }
++    }
++
++    private var defaultLineNumber: String {
++        availableLines.first(where: { $0.e164_number == store.preferredPrimaryNumber })?.e164_number
++            ?? availableLines.first(where: { $0.line_type == "personal" })?.e164_number
++            ?? availableLines.first(where: { $0.is_primary })?.e164_number
++            ?? availableLines.first?.e164_number
++            ?? ""
++    }
++
+     private var activeCallerNumber: String {
+         if !selectedCallerE164.isEmpty,
+-           store.numbers.contains(where: { $0.e164_number == selectedCallerE164 && !$0.isPendingPort }) {
++           availableLines.contains(where: { $0.e164_number == selectedCallerE164 }) {
+             return selectedCallerE164
+         }
+-        return store.numbers.first(where: { $0.is_primary && !$0.isPendingPort })?.e164_number
+-            ?? store.numbers.first(where: { !$0.isPendingPort })?.e164_number
+-            ?? "+12364820613"
++        return defaultLineNumber
++    }
++
++    private var activeInboxNumber: String {
++        if !selectedInboxE164.isEmpty,
++           availableLines.contains(where: { $0.e164_number == selectedInboxE164 }) {
++            return selectedInboxE164
++        }
++        return defaultLineNumber
++    }
++
++    private var visibleSmsThreads: [SmsThreadItem] {
++        store.threads(on: activeInboxNumber, archived: showArchivedMessages)
++    }
++
++    private var isGregProfile: Bool {
++        let name = auth.userName.trimmingCharacters(in: .whitespacesAndNewlines)
++        return auth.isSignedIn && store.isAdmin
++            && (name.caseInsensitiveCompare("Greg Rosier") == .orderedSame
++                || name.caseInsensitiveCompare("Gregoire Rosier") == .orderedSame)
+     }
+ 
+     var body: some View {
+@@ -74,7 +113,7 @@ struct RootView: View {
+         .tint(.cyan)
+         .preferredColorScheme(.dark)
+         .sheet(isPresented: $showNewSmsSheet) {
+-            NewSmsSheetView(defaultFromLine: activeCallerNumber)
++            NewSmsSheetView(defaultFromLine: activeInboxNumber)
+                 .environmentObject(auth)
+                 .environmentObject(store)
+         }
+@@ -91,11 +130,38 @@ struct RootView: View {
+         .sheet(isPresented: $showInCallKeypad) {
+             inCallKeypadSheet
+         }
++        .sheet(isPresented: $showVoicemailSheet) {
++            NavigationStack {
++                ContentUnavailableView(
++                    "Voicemail",
++                    systemImage: "recordingtape",
++                    description: Text("Voicemail playback isn't available in Beyond Phone yet.")
++                )
++                .navigationTitle("Voicemail")
++                .toolbar {
++                    ToolbarItem(placement: .topBarTrailing) {
++                        Button("Done") { showVoicemailSheet = false }
++                    }
++                }
++            }
++        }
+         .onChange(of: store.activeCall?.status) { _, status in
+             if status != "in_progress" {
+                 showInCallKeypad = false
+             }
+         }
++        .onChange(of: auth.isSignedIn) { _, _ in
++            selectedCallerE164 = ""
++            selectedInboxE164 = ""
++        }
++        .onChange(of: auth.userEmail) { _, _ in
++            selectedCallerE164 = ""
++            selectedInboxE164 = ""
++        }
++        .onChange(of: activeInboxNumber) { _, _ in
++            selectedThreadKeys = []
++            isSelectingMessages = false
++        }
+     }
+ 
+     // MARK: - Voice / Keypad Tab
+@@ -128,9 +194,6 @@ struct RootView: View {
+                             .minimumScaleFactor(0.55)
+                             .frame(height: 40)
+ 
+-                        Text("Beyond West Gateway (CAN/US West): +1 (236) 482-0613")
+-                            .font(.caption2)
+-                            .foregroundStyle(.secondary)
+                     }
+ 
+                     Spacer(minLength: 6)
+@@ -174,7 +237,7 @@ struct RootView: View {
+                         .disabled(dialDigits.isEmpty)
+ 
+                         Button {
+-                            guard !dialDigits.isEmpty else { return }
++                            guard !dialDigits.isEmpty, !activeCallerNumber.isEmpty else { return }
+                             let from = activeCallerNumber
+                             let target = dialDigits
+                             Task {
+@@ -191,6 +254,7 @@ struct RootView: View {
+                                 .clipShape(Circle())
+                                 .shadow(color: .green.opacity(0.35), radius: 8, y: 3)
+                         }
++                        .disabled(dialDigits.isEmpty || activeCallerNumber.isEmpty)
+ 
+                         Button {
+                             if !dialDigits.isEmpty {
+@@ -214,16 +278,10 @@ struct RootView: View {
+             .navigationBarTitleDisplayMode(.inline)
+             .toolbar {
+                 ToolbarItem(placement: .topBarLeading) {
+-                    Menu {
+-                        Button {
+-                            store.playKeypadTone("0")
+-                            dialDigits = "0100"
+-                        } label: {
+-                            Label("Switchboard IVR (0100)", systemImage: "waveform")
+-                        }
++                    Button {
++                        showVoicemailSheet = true
+                     } label: {
+-                        Image(systemName: "antenna.radiowaves.left.and.right")
+-                            .font(.subheadline)
++                        Label("Voicemail", systemImage: "recordingtape")
+                     }
+                 }
+                 ToolbarItem(placement: .topBarTrailing) {
+@@ -293,7 +351,7 @@ struct RootView: View {
+                 get: { activeCallerNumber },
+                 set: { selectedCallerE164 = $0 }
+             )) {
+-                ForEach(store.numbers) { (num: VirtualPhoneNumber) in
++                ForEach(store.numbers.filter { !$0.isPendingPort }) { (num: VirtualPhoneNumber) in
+                     Text("\(num.formatted_number) (\(num.label))")
+                         .tag(num.e164_number)
+                 }
+@@ -495,15 +553,46 @@ struct RootView: View {
+     // MARK: - SMS Messages Tab
+     private var messagesTab: some View {
+         NavigationStack {
+-            Group {
+-                if store.smsThreads.isEmpty {
++            VStack(spacing: 0) {
++                if !availableLines.isEmpty {
++                    HStack {
++                        Text("Inbox")
++                            .font(.subheadline.bold())
++                        Spacer()
++                        Picker("Inbox number", selection: Binding(
++                            get: { activeInboxNumber },
++                            set: { selectedInboxE164 = $0 }
++                        )) {
++                            ForEach(availableLines) { (num: VirtualPhoneNumber) in
++                                Text("\(num.formatted_number) (\(num.label))")
++                                    .tag(num.e164_number)
++                            }
++                        }
++                        .pickerStyle(.menu)
++                        .tint(.cyan)
++                    }
++                    .padding(.horizontal, 16)
++                    .padding(.vertical, 8)
++                }
++
++                Picker("Mailbox", selection: $showArchivedMessages) {
++                    Text("Inbox").tag(false)
++                    Text("Archived").tag(true)
++                }
++                .pickerStyle(.segmented)
++                .padding(.horizontal, 16)
++                .padding(.bottom, 8)
++
++                if visibleSmsThreads.isEmpty {
+                     ContentUnavailableView(
+-                        "No Conversations Yet",
++                        showArchivedMessages ? "No Archived Conversations" : "No Conversations Yet",
+                         systemImage: "bubble.left.and.bubble.right.fill",
+-                        description: Text("Tap the compose icon to text a phone number or an active Beyond extension.")
++                        description: Text(showArchivedMessages
++                            ? "Archived conversations on this line will appear here."
++                            : "No messages on this line. Tap the compose icon to start a conversation.")
+                     )
+                 } else {
+-                    List(store.smsThreads) { (thread: SmsThreadItem) in
++                    List(visibleSmsThreads, selection: $selectedThreadKeys) { (thread: SmsThreadItem) in
+                         NavigationLink {
+                             SmsConversationView(thread: thread)
+                         } label: {
+@@ -532,9 +621,48 @@ struct RootView: View {
+                             .padding(.vertical, 4)
+                         }
+                     }
++                    .environment(\.editMode, .constant(isSelectingMessages ? .active : .inactive))
+                 }
+             }
+             .navigationTitle("Messages")
++            .onChange(of: showArchivedMessages) { _, _ in
++                selectedThreadKeys = []
++                isSelectingMessages = false
++            }
++            .safeAreaInset(edge: .bottom) {
++                if isSelectingMessages {
++                    HStack {
++                        Text("\(selectedThreadKeys.count) selected")
++                            .font(.caption)
++                        Spacer()
++                        Button(showArchivedMessages ? "Unarchive" : "Archive") {
++                            performInboxAction(showArchivedMessages ? "unarchive" : "archive")
++                        }
++                        .disabled(selectedThreadKeys.isEmpty || isManagingMessages)
++                        Button("Delete", role: .destructive) {
++                            showDeleteConfirmation = true
++                        }
++                        .disabled(selectedThreadKeys.isEmpty || isManagingMessages)
++                    }
++                    .padding()
++                    .background(.regularMaterial)
++                }
++            }
++            .confirmationDialog("Delete selected conversations?", isPresented: $showDeleteConfirmation) {
++                Button("Delete Conversations", role: .destructive) {
++                    performInboxAction("delete")
++                }
++            } message: {
++                Text("They will be removed from this inbox. New messages can start a new conversation.")
++            }
++            .alert("Inbox Update Failed", isPresented: Binding(
++                get: { inboxActionError != nil },
++                set: { if !$0 { inboxActionError = nil } }
++            )) {
++                Button("OK", role: .cancel) {}
++            } message: {
++                Text(inboxActionError ?? "")
++            }
+             .toolbar {
+                 ToolbarItem(placement: .topBarLeading) {
+                     Button {
+@@ -544,80 +672,48 @@ struct RootView: View {
+                     }
+                 }
+                 ToolbarItem(placement: .topBarTrailing) {
+-                    Button {
+-                        showNewSmsSheet = true
+-                    } label: {
+-                        Image(systemName: "square.and.pencil")
++                    HStack {
++                        Button(isSelectingMessages ? "Done" : "Select") {
++                            isSelectingMessages.toggle()
++                            selectedThreadKeys = []
++                        }
++                        .disabled(visibleSmsThreads.isEmpty || isManagingMessages)
++                        Button {
++                            showNewSmsSheet = true
++                        } label: {
++                            Image(systemName: "square.and.pencil")
++                        }
+                     }
+                 }
+             }
+         }
+     }
+ 
+-    // MARK: - Virtual Lines Tab
++    private func performInboxAction(_ action: String) {
++        let keys = Array(selectedThreadKeys)
++        guard !keys.isEmpty, !isManagingMessages else { return }
++        isManagingMessages = true
++        Task {
++            inboxActionError = await store.updateInboxThreads(keys, action: action, auth: auth)
++            if inboxActionError == nil {
++                selectedThreadKeys = []
++                isSelectingMessages = false
++            }
++            isManagingMessages = false
++        }
++    }
++
++    // MARK: - Lines Tab
+     private var numbersTab: some View {
+         NavigationStack {
+             List {
+-                Section("Head Office & Auto-Attendant") {
+-                    VStack(alignment: .leading, spacing: 8) {
+-                        HStack {
+-                            VStack(alignment: .leading, spacing: 2) {
+-                                Text("+1 (236) 482-0613")
+-                                    .font(.title3.bold())
+-                                Text("Beyond West Gateway ┬À Main Switchboard Line")
+-                                    .font(.caption)
+-                                    .foregroundStyle(.secondary)
+-                            }
+-                            Spacer()
+-                            Text("LIVE")
+-                                .font(.caption2.bold())
+-                                .padding(.horizontal, 8)
+-                                .padding(.vertical, 4)
+-                                .background(Color.green.opacity(0.2))
+-                                .foregroundStyle(.green)
+-                                .clipShape(Capsule())
+-                        }
+-                        Text("Inbound callers hear: 'For Customer Service, press 1. For Technical Support, press 2. Or enter your party's 4-digit extension.'")
+-                            .font(.caption2)
+-                            .foregroundStyle(.secondary)
+-
+-                        HStack(spacing: 12) {
+-                            Button {
+-                                dialDigits = "8337770504"
+-                                selectedTab = 0
+-                            } label: {
+-                                Label("Dial Toll-Free", systemImage: "phone.badge.waveform.fill")
+-                                    .font(.caption.bold())
+-                            }
+-                            .buttonStyle(.borderedProminent)
+-                            .tint(.green)
+-
+-                            if store.isAdmin {
+-                                Button {
+-                                    Task {
+-                                        await store.simulateIncomingCall(auth: auth)
+-                                        selectedTab = 0
+-                                    }
+-                                } label: {
+-                                    Label("Simulate Call", systemImage: "bell.and.waves.left.and.right.fill")
+-                                        .font(.caption.bold())
+-                                }
+-                                .buttonStyle(.bordered)
+-                                .tint(.cyan)
+-                            }
+-                        }
+-                        .padding(.top, 2)
+-                    }
+-                    .padding(.vertical, 4)
+-                }
+-
+-                Section("Your Virtual Numbers & Extensions") {
++                Section("Your Numbers & Extensions") {
+                     ForEach(store.numbers) { (num: VirtualPhoneNumber) in
+                         VStack(alignment: .leading, spacing: 6) {
+                             HStack {
+                                 Text(num.formatted_number)
+                                     .font(.headline)
+-                                if num.is_primary {
++                                if num.e164_number == defaultLineNumber {
+                                     Text("PRIMARY")
+                                         .font(.system(size: 9, weight: .bold))
+                                         .padding(.horizontal, 6)
+@@ -625,6 +721,10 @@ struct RootView: View {
+                                         .background(Color.green.opacity(0.22))
+                                         .foregroundStyle(.green)
+                                         .clipShape(Capsule())
++                                } else {
++                                    Text("SECONDARY")
++                                        .font(.system(size: 9, weight: .bold))
++                                        .foregroundStyle(.secondary)
+                                 }
+                                 Spacer()
+                                 Text("EXT \(num.ext)")
+@@ -640,9 +740,15 @@ struct RootView: View {
+                                     .font(.caption)
+                                     .foregroundStyle(.secondary)
+                                 Spacer()
+-                                if !num.is_primary {
++                                if num.e164_number != defaultLineNumber && !num.isPendingPort && auth.isSignedIn {
+                                     Button("Make Primary") {
+-                                        Task { await store.setPrimaryNumber(numberId: num.id, auth: auth) }
++                                        Task {
++                                            lineActionError = await store.setPrimaryNumber(num.e164_number, auth: auth)
++                                            if lineActionError == nil {
++                                                selectedCallerE164 = ""
++                                                selectedInboxE164 = ""
++                                            }
++                                        }
+                                     }
+                                     .font(.caption2.bold())
+                                     .buttonStyle(.bordered)
+@@ -652,11 +758,11 @@ struct RootView: View {
+                         }
+                         .padding(.vertical, 4)
+                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+-                            if store.numbers.count > 1 {
++                            if num.id < 900000 && !num.isPendingPort {
+                                 Button(role: .destructive) {
+-                                    Task { await store.releaseNumber(numberId: num.id, auth: auth) }
++                                    linePendingRemoval = num
+                                 } label: {
+-                                    Label("Release", systemImage: "trash")
++                                    Label("Remove from app", systemImage: "trash")
+                                 }
+                             }
+                         }
+@@ -664,6 +770,29 @@ struct RootView: View {
+                 }
+             }
+             .navigationTitle("Your Lines")
++            .confirmationDialog(
++                "Remove \(linePendingRemoval?.formatted_number ?? "this line") from Beyond Phone?",
++                isPresented: Binding(
++                    get: { linePendingRemoval != nil },
++                    set: { if !$0 { linePendingRemoval = nil } }
++                )
++            ) {
++                Button("Remove from app", role: .destructive) {
++                    guard let number = linePendingRemoval else { return }
++                    linePendingRemoval = nil
++                    Task { await store.releaseNumber(numberId: number.id, auth: auth) }
++                }
++            } message: {
++                Text("This removes the line from the app. It does not cancel or release the number with your provider.")
++            }
++            .alert("Line Update Failed", isPresented: Binding(
++                get: { lineActionError != nil },
++                set: { if !$0 { lineActionError = nil } }
++            )) {
++                Button("OK", role: .cancel) {}
++            } message: {
++                Text(lineActionError ?? "")
++            }
+             .toolbar {
+                 ToolbarItem(placement: .topBarTrailing) {
+                     Button {
+@@ -680,6 +809,34 @@ struct RootView: View {
+     private var esimTab: some View {
+         NavigationStack {
+             List {
++                if isGregProfile {
++                    Section("My Rogers eSIM") {
++                        VStack(alignment: .leading, spacing: 10) {
++                            HStack {
++                                Text("10 GB / 30 days")
++                                    .font(.headline)
++                                Spacer()
++                                Text("Canada ┬À Rogers Wireless")
++                                    .font(.caption)
++                                    .foregroundStyle(.secondary)
++                            }
++                            ProgressView(value: 4.4, total: 10)
++                                .tint(.green)
++                            HStack {
++                                Text("5.61 GB remaining")
++                                Spacer()
++                                Text("4.4 GB used")
++                            }
++                            .font(.subheadline)
++                            Text("4G/LTE ┬À Expires December 26, 2026")
++                                .font(.caption)
++                            Text("Usage last reported December 10, 2026. Open your provider account for current usage.")
++                                .font(.caption2)
++                                .foregroundStyle(.secondary)
++                        }
++                        .padding(.vertical, 6)
++                    }
++                } else {
+                 Section("Active MegaEsim Data Profiles") {
+                     ForEach(store.esims) { (sim: EsimProfile) in
+                         VStack(alignment: .leading, spacing: 10) {
+@@ -742,6 +899,7 @@ struct RootView: View {
+                         .padding(.vertical, 6)
+                     }
+                 }
++                }
+             }
+             .navigationTitle("Cellular Data")
+             .toolbar {
+@@ -934,8 +1092,8 @@ struct NewSmsSheetView: View {
+     var body: some View {
+         NavigationStack {
+             Form {
+-                Section("Send From Virtual Line") {
+-                    Picker("My Line", selection: $fromLine) {
++                Section("Send From") {
++                    Picker("Number", selection: $fromLine) {
+                         ForEach(store.numbers.filter { !$0.isPendingPort }) { (num: VirtualPhoneNumber) in
+                             Text("\(num.formatted_number) (EXT \(num.ext))")
+                                 .tag(num.e164_number)
+@@ -995,25 +1153,25 @@ struct NewSmsSheetView: View {
+     }
+ }
+ 
+-// MARK: - Provision Virtual Line Sheet
++// MARK: - Find a New Line
+ struct ProvisionLineSheetView: View {
+     @EnvironmentObject var auth: BeyondPhoneAuth
+     @EnvironmentObject var store: BeyondPhoneStore
+     @Environment(\.dismiss) private var dismiss
+ 
+     @State private var countryCode = "CA"
+-    @State private var areaCode = "236"
+-    @State private var label = "BC Direct Line"
+-    @State private var lineType = "standard"
+-    @State private var customExt = ""
+-    @State private var isCreating = false
++    @State private var areaCode = "604"
++    @State private var label = ""
++    @State private var availableNumbers: [AvailablePhoneNumber] = []
++    @State private var isSearching = false
++    @State private var hasSearched = false
++    @State private var searchError: String?
+ 
+     private let areaCodesByCountry: [String: [String]] = [
+         "CA": ["604", "236", "613", "250", "778", "416", "514", "403"],
+         "US": ["833", "310", "212", "415", "305"]
+     ]
+     private var availableAreaCodes: [String] { areaCodesByCountry[countryCode] ?? [] }
+-    private let lineTypes = ["standard", "business", "disposable"]
+ 
+     var body: some View {
+         NavigationStack {
+@@ -1031,45 +1189,63 @@ struct ProvisionLineSheetView: View {
+                 }
+ 
+                 Section("Line Identity") {
+-                    TextField("Line Label (e.g. Primary Mobile, Sales)", text: $label)
+-                    Picker("Line Type", selection: $lineType) {
+-                        ForEach(lineTypes, id: \.self) { t in
+-                            Text(t.capitalized).tag(t)
+-                        }
+-                    }
++                    TextField("Travel Line", text: $label)
++                    Text("Add this label when linking a number after ordering it from the provider.")
++                        .font(.caption)
++                        .foregroundStyle(.secondary)
+                 }
+ 
+-                Section("Custom 4-Digit Gateway Extension (Optional)") {
+-                    TextField("e.g. 7810 (leave blank for random)", text: $customExt)
+-                        .keyboardType(.numberPad)
++                Section("Available Telnyx Numbers") {
++                    if isSearching {
++                        ProgressView("Searching live inventory...")
++                    } else if hasSearched && availableNumbers.isEmpty {
++                        Text("No available numbers found for this area code.")
++                            .foregroundStyle(.secondary)
++                    }
++                    ForEach(availableNumbers) { number in
++                        Text(number.formatted_number)
++                    }
++                    Text("Search shows live inventory. A number is added only after a separate provider order and account setup.")
++                        .font(.caption)
++                        .foregroundStyle(.secondary)
++                    Link("Open Telnyx to review pricing and order", destination: URL(string: "https://portal.telnyx.com/")!)
+                 }
+             }
+             .onChange(of: countryCode) { _, newCountry in
+-                areaCode = areaCodesByCountry[newCountry]?.first ?? "236"
++                areaCode = areaCodesByCountry[newCountry]?.first ?? "604"
++                availableNumbers = []
++                hasSearched = false
++            }
++            .onChange(of: areaCode) { _, _ in
++                availableNumbers = []
++                hasSearched = false
+             }
+-            .navigationTitle("New Virtual Line")
++            .navigationTitle("Find a New Line")
+             .navigationBarTitleDisplayMode(.inline)
++            .alert("Number Search Failed", isPresented: Binding(
++                get: { searchError != nil },
++                set: { if !$0 { searchError = nil } }
++            )) {
++                Button("OK", role: .cancel) {}
++            } message: {
++                Text(searchError ?? "")
++            }
+             .toolbar {
+                 ToolbarItem(placement: .cancellationAction) {
+                     Button("Cancel") { dismiss() }
+                 }
+                 ToolbarItem(placement: .confirmationAction) {
+-                    Button("Generate") {
+-                        isCreating = true
+-                        let cleanExt = String(customExt.filter(\.isNumber).prefix(4))
++                    Button("Find Numbers") {
++                        isSearching = true
+                         Task {
+-                            await store.provisionNumber(
+-                                areaCode: areaCode,
+-                                label: label.isEmpty ? "Virtual Line" : label,
+-                                lineType: lineType,
+-                                ext: cleanExt,
+-                                auth: auth
+-                            )
+-                            isCreating = false
+-                            dismiss()
++                            let result = await store.searchAvailableNumbers(country: countryCode, areaCode: areaCode, auth: auth)
++                            availableNumbers = result ?? []
++                            hasSearched = result != nil
++                            if result == nil { searchError = store.lastRequestError ?? "Could not search Telnyx inventory." }
++                            isSearching = false
+                         }
+                     }
+-                    .disabled(isCreating)
++                    .disabled(isSearching || !auth.isSignedIn)
+                 }
+             }
+         }
+@@ -1099,8 +1275,8 @@ struct OrderEsimSheetView: View {
+                     }
+                 }
+ 
+-                Section("Link to Virtual Number") {
+-                    Picker("Virtual Line", selection: $linkedLine) {
++                Section("Link to Number") {
++                    Picker("Line", selection: $linkedLine) {
+                         ForEach(store.numbers) { (num: VirtualPhoneNumber) in
+                             Text("\(num.formatted_number) ┬À EXT \(num.ext)")
+                                 .tag(num.e164_number)
+diff --git a/frontend/web/beyond-messages/api/inbox-actions.php b/frontend/web/beyond-messages/api/inbox-actions.php
+new file mode 100644
+index 00000000..a927ad45
+--- /dev/null
++++ b/frontend/web/beyond-messages/api/inbox-actions.php
+@@ -0,0 +1,114 @@
++<?php
++declare(strict_types=1);
++
++require_once __DIR__ . '/../../beyond-phone/api/telecom-core.php';
++
++$authHeader = trim((string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''));
++if (stripos($authHeader, 'Bearer ') !== 0) {
++    telecom_reply(401, ['error' => 'Beyond ID sign-in is required.']);
++}
++
++$method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
++if (!in_array($method, ['GET', 'POST'], true)) {
++    header('Allow: GET, POST');
++    telecom_reply(405, ['error' => 'Method not allowed.']);
++}
++
++try {
++    $pdo = beyond_db();
++    telecom_init_schema($pdo);
++    $user = telecom_resolve_user($pdo, false);
++    $userId = (int)$user['user_id'];
++    if ($userId < 1) {
++        telecom_reply(401, ['error' => 'Beyond ID sign-in is required.']);
++    }
++
++    $isSqlite = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
++    if ($isSqlite) {
++        $pdo->exec('CREATE TABLE IF NOT EXISTS beyond_sms_inbox_state (
++            user_id INTEGER NOT NULL,
++            thread_key TEXT NOT NULL,
++            archived INTEGER NOT NULL DEFAULT 0,
++            deleted_through_id INTEGER NOT NULL DEFAULT 0,
++            PRIMARY KEY (user_id, thread_key)
++        )');
++    } else {
++        $pdo->exec('CREATE TABLE IF NOT EXISTS beyond_sms_inbox_state (
++            user_id INT UNSIGNED NOT NULL,
++            thread_key VARCHAR(128) NOT NULL,
++            archived TINYINT(1) NOT NULL DEFAULT 0,
++            deleted_through_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
++            PRIMARY KEY (user_id, thread_key)
++        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
++    }
++
++    $read = $pdo->prepare('SELECT thread_key, archived, deleted_through_id FROM beyond_sms_inbox_state WHERE user_id = ?');
++    if ($method === 'GET') {
++        $read->execute([$userId]);
++        $states = [];
++        foreach ($read->fetchAll(PDO::FETCH_ASSOC) as $row) {
++            $states[(string)$row['thread_key']] = [
++                'archived' => (bool)$row['archived'],
++                'deleted_through_id' => (int)$row['deleted_through_id'],
++            ];
++        }
++        telecom_reply(200, ['states' => (object)$states]);
++    }
++
++    $input = json_decode((string)file_get_contents('php://input'), true);
++    if (!is_array($input)) {
++        telecom_reply(400, ['error' => 'Invalid JSON body.']);
++    }
++    $action = (string)($input['action'] ?? '');
++    $keys = $input['thread_keys'] ?? null;
++    if (!in_array($action, ['archive', 'unarchive', 'delete'], true)
++        || !is_array($keys) || count($keys) < 1 || count($keys) > 100) {
++        telecom_reply(400, ['error' => 'Choose 1ÔÇô100 conversations and a valid action.']);
++    }
++
++    $lines = array_column(telecom_user_numbers($pdo, $userId, false), 'e164_number');
++    $validated = [];
++    foreach ($keys as $key) {
++        if (!is_string($key) || strlen($key) > 128) {
++            telecom_reply(400, ['error' => 'Invalid conversation.']);
++        }
++        $parts = explode('|', $key, 2);
++        if (count($parts) !== 2 || !in_array($parts[0], $lines, true)
++            || !preg_match('/^[^\x00-\x1F|]{1,80}$/u', $parts[1])) {
++            telecom_reply(400, ['error' => 'Conversation does not belong to an available line.']);
++        }
++        $validated[$key] = $parts;
++    }
++
++    $find = $pdo->prepare('SELECT archived, deleted_through_id FROM beyond_sms_inbox_state WHERE user_id = ? AND thread_key = ?');
++    $maxMessage = $pdo->prepare('SELECT MAX(id) FROM beyond_telecom_messages WHERE
++        (sender_user_id = ? AND from_number = ? AND to_number = ?)
++        OR (recipient_user_id = ? AND to_number = ? AND from_number = ?)');
++    $insert = $pdo->prepare('INSERT INTO beyond_sms_inbox_state (user_id, thread_key, archived, deleted_through_id) VALUES (?, ?, ?, ?)');
++    $update = $pdo->prepare('UPDATE beyond_sms_inbox_state SET archived = ?, deleted_through_id = ? WHERE user_id = ? AND thread_key = ?');
++
++    $pdo->beginTransaction();
++    foreach ($validated as $key => [$line, $peer]) {
++        $find->execute([$userId, $key]);
++        $existing = $find->fetch(PDO::FETCH_ASSOC);
++        $archived = $action === 'archive' ? 1 : ($action === 'unarchive' || $action === 'delete' ? 0 : (int)($existing['archived'] ?? 0));
++        $cutoff = (int)($existing['deleted_through_id'] ?? 0);
++        if ($action === 'delete') {
++            $maxMessage->execute([$userId, $line, $peer, $userId, $line, $peer]);
++            $cutoff = max($cutoff, (int)$maxMessage->fetchColumn());
++        }
++        if ($existing) {
++            $update->execute([$archived, $cutoff, $userId, $key]);
++        } else {
++            $insert->execute([$userId, $key, $archived, $cutoff]);
++        }
++    }
++    $pdo->commit();
++    telecom_reply(200, ['updated' => count($validated)]);
++} catch (Throwable $e) {
++    if (isset($pdo) && $pdo->inTransaction()) {
++        $pdo->rollBack();
++    }
++    error_log('Beyond Messages inbox action failed: ' . $e->getMessage());
++    telecom_reply(500, ['error' => 'Could not update conversations.']);
++}
+diff --git a/frontend/web/beyond-phone/api/available-numbers.php b/frontend/web/beyond-phone/api/available-numbers.php
+new file mode 100644
+index 00000000..eab86f10
+--- /dev/null
++++ b/frontend/web/beyond-phone/api/available-numbers.php
+@@ -0,0 +1,59 @@
++<?php
++declare(strict_types=1);
++
++require_once __DIR__ . '/telecom-core.php';
++
++$authHeader = trim((string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''));
++if (stripos($authHeader, 'Bearer ') !== 0) {
++    telecom_reply(401, ['error' => 'Beyond ID sign-in is required.']);
++}
++
++try {
++    $pdo = beyond_db();
++    telecom_init_schema($pdo);
++    $userId = (int)telecom_resolve_user($pdo, false)['user_id'];
++    if ($userId < 1) {
++        telecom_reply(401, ['error' => 'Beyond ID sign-in is required.']);
++    }
++    $country = strtoupper(trim((string)($_GET['country'] ?? 'CA')));
++    $area = trim((string)($_GET['area_code'] ?? ''));
++    if (!in_array($country, ['CA', 'US'], true) || !preg_match('/^\d{3}$/', $area)) {
++        telecom_reply(400, ['error' => 'Choose Canada or the United States and a three-digit area code.']);
++    }
++    $key = trim((string)telecom_config('telnyx_api_key', ''));
++    if ($key === '' || !function_exists('curl_init')) {
++        telecom_reply(503, ['error' => 'Live number search is not configured. No number was created.']);
++    }
++    $query = http_build_query([
++        'filter[country_code]' => $country,
++        'filter[national_destination_code]' => $area,
++        'filter[phone_number_type]' => 'local',
++        'filter[limit]' => 10,
++        'filter[best_effort]' => 'false',
++    ]);
++    $ch = curl_init('https://api.telnyx.com/v2/available_phone_numbers?' . $query);
++    curl_setopt_array($ch, [
++        CURLOPT_RETURNTRANSFER => true,
++        CURLOPT_CONNECTTIMEOUT => 5,
++        CURLOPT_TIMEOUT => 15,
++        CURLOPT_HTTPHEADER => ['Accept: application/json', 'Authorization: Bearer ' . $key],
++    ]);
++    $raw = curl_exec($ch);
++    $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
++    curl_close($ch);
++    $decoded = is_string($raw) ? json_decode($raw, true) : null;
++    if ($status !== 200 || !is_array($decoded) || !is_array($decoded['data'] ?? null)) {
++        telecom_reply(502, ['error' => 'Telnyx number search is unavailable. No number was created.']);
++    }
++    $numbers = [];
++    foreach ($decoded['data'] as $item) {
++        $phone = (string)($item['phone_number'] ?? '');
++        if (preg_match('/^\+1\d{10}$/', $phone) && substr($phone, 2, 3) === $area) {
++            $numbers[] = ['phone_number' => $phone, 'formatted_number' => telecom_format_display($phone)];
++        }
++    }
++    telecom_reply(200, ['numbers' => $numbers]);
++} catch (Throwable $e) {
++    error_log('Beyond Phone available number search failed: ' . $e->getMessage());
++    telecom_reply(500, ['error' => 'Could not search available numbers.']);
++}
+diff --git a/frontend/web/beyond-phone/api/line-preferences.php b/frontend/web/beyond-phone/api/line-preferences.php
+new file mode 100644
+index 00000000..8f902269
+--- /dev/null
++++ b/frontend/web/beyond-phone/api/line-preferences.php
+@@ -0,0 +1,63 @@
++<?php
++declare(strict_types=1);
++
++require_once __DIR__ . '/telecom-core.php';
++
++$authHeader = trim((string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''));
++if (stripos($authHeader, 'Bearer ') !== 0) {
++    telecom_reply(401, ['error' => 'Beyond ID sign-in is required.']);
++}
++
++$method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
++if (!in_array($method, ['GET', 'POST'], true)) {
++    header('Allow: GET, POST');
++    telecom_reply(405, ['error' => 'Method not allowed.']);
++}
++
++try {
++    $pdo = beyond_db();
++    telecom_init_schema($pdo);
++    $userId = (int)telecom_resolve_user($pdo, false)['user_id'];
++    if ($userId < 1) {
++        telecom_reply(401, ['error' => 'Beyond ID sign-in is required.']);
++    }
++
++    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
++        $pdo->exec('CREATE TABLE IF NOT EXISTS beyond_phone_line_preferences (
++            user_id INTEGER PRIMARY KEY,
++            primary_number TEXT NOT NULL
++        )');
++    } else {
++        $pdo->exec('CREATE TABLE IF NOT EXISTS beyond_phone_line_preferences (
++            user_id INT UNSIGNED NOT NULL PRIMARY KEY,
++            primary_number VARCHAR(24) NOT NULL
++        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
++    }
++
++    $available = array_column(telecom_user_numbers($pdo, $userId, false), 'e164_number');
++    $read = $pdo->prepare('SELECT primary_number FROM beyond_phone_line_preferences WHERE user_id = ?');
++    $read->execute([$userId]);
++    $current = (string)($read->fetchColumn() ?: '');
++
++    if ($method === 'GET') {
++        telecom_reply(200, ['primary_number' => in_array($current, $available, true) ? $current : '']);
++    }
++
++    $input = json_decode((string)file_get_contents('php://input'), true);
++    $number = is_array($input) ? (string)($input['primary_number'] ?? '') : '';
++    if (!in_array($number, $available, true)) {
++        telecom_reply(400, ['error' => 'Choose a line available on this account.']);
++    }
++
++    if ($current === '') {
++        $insert = $pdo->prepare('INSERT INTO beyond_phone_line_preferences (user_id, primary_number) VALUES (?, ?)');
++        $insert->execute([$userId, $number]);
++    } else {
++        $update = $pdo->prepare('UPDATE beyond_phone_line_preferences SET primary_number = ? WHERE user_id = ?');
++        $update->execute([$number, $userId]);
++    }
++    telecom_reply(200, ['primary_number' => $number]);
++} catch (Throwable $e) {
++    error_log('Beyond Phone line preference failed: ' . $e->getMessage());
++    telecom_reply(500, ['error' => 'Could not update primary line.']);
++}
+diff --git a/frontend/web/beyond-phone/api/telecom-core.php b/frontend/web/beyond-phone/api/telecom-core.php
+index 64f8657c..0a6c2a6b 100644
+--- a/frontend/web/beyond-phone/api/telecom-core.php
++++ b/frontend/web/beyond-phone/api/telecom-core.php
+@@ -587,89 +587,7 @@ function telecom_provision_number(
+     string $customFirst3 = '',
+     string $simType = 'esim'
+ ): array {
+-    $validCodes = array_column(telecom_area_codes(), 'code');
+-    if (!in_array($areaCode, $validCodes, true)) {
+-        $areaCode = '613';
+-    }
+-
+-    $preferredDigits = preg_replace('/\D+/', '', $preferredSuffix) ?? '';
+-    $first3Digits = preg_replace('/\D+/', '', $customFirst3) ?? '';
+-    $validFirst3 = (strlen($first3Digits) === 3 && !in_array($first3Digits[0], ['0', '1'], true)) ? $first3Digits : '';
+-    $simType = in_array(strtolower($simType), ['esim', 'physical'], true) ? strtolower($simType) : 'esim';
+-    $extension = '';
+-    $e164 = '';
+-
+-    for ($attempt = 0; $attempt < 40; $attempt++) {
+-        if ($attempt === 0 && strlen($preferredDigits) === 4 && !in_array($preferredDigits, ['0000', '0100', '0199', '9911', '1195'], true)) {
+-            $candExt = $preferredDigits;
+-        } else {
+-            $candExt = (string)random_int(1000, 9998);
+-            if (in_array($candExt, ['0100', '0199', '9911', '1195'], true)) {
+-                continue;
+-            }
+-        }
+-
+-        // Standard 10-digit E.164 format (+1 + AreaCode + custom/gateway NXX + 4-digit extension)
+-        $exchange = ($attempt === 0 && $validFirst3 !== '') ? $validFirst3 : (($attempt % 2 === 0) ? '555' : '304');
+-        $candE164 = '+1' . $areaCode . $exchange . $candExt;
+-
+-        $check = $pdo->prepare('SELECT COUNT(*) FROM beyond_telecom_numbers WHERE e164_number = ? OR extension = ?');
+-        $check->execute([$candE164, $candExt]);
+-        if ((int)$check->fetchColumn() === 0) {
+-            $extension = $candExt;
+-            $e164 = $candE164;
+-            break;
+-        }
+-    }
+-
+-    if ($e164 === '' || $extension === '') {
+-        throw new RuntimeException('Unable to allocate a unique 10-digit virtual number and 4-digit extension.');
+-    }
+-
+-    $formatted = telecom_format_display($e164);
+-    $now = gmdate('Y-m-d H:i:s');
+-
+-    $existingStmt = $pdo->prepare('SELECT COUNT(*) FROM beyond_telecom_numbers WHERE user_id = ? AND status = \'active\'');
+-    $existingStmt->execute([$userId]);
+-    $isPrimary = ((int)$existingStmt->fetchColumn() === 0) ? 1 : 0;
+-
+-    $ins = $pdo->prepare('INSERT INTO beyond_telecom_numbers (user_id, e164_number, formatted_number, area_code, extension, label, line_type, is_primary, ivr_greeting, forward_mode, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, \'webrtc_queue\', \'active\', ?)');
+-    $greeting = "Welcome to Beyond Phone on Beyond Gateway " . BEYOND_GATEWAY_DISPLAY . ". Connecting you to extension {$extension}.";
+-    $ins->execute([
+-        $userId,
+-        $e164,
+-        $formatted,
+-        $areaCode,
+-        $extension,
+-        $label !== '' ? $label : 'Virtual Line',
+-        $lineType,
+-        $isPrimary,
+-        $greeting,
+-        $now,
+-    ]);
+-
+-    $id = (int)$pdo->lastInsertId();
+-
+-    return [
+-        'id' => $id,
+-        'user_id' => $userId,
+-        'e164_number' => $e164,
+-        'formatted_number' => $formatted,
+-        'area_code' => $areaCode,
+-        'extension' => $extension,
+-        'label' => $label,
+-        'line_type' => $lineType,
+-        'sim_type' => $simType,
+-        'fee_cad' => 2.00,
+-        'is_primary' => (bool)$isPrimary,
+-        'ivr_greeting' => $greeting,
+-        'forward_mode' => 'webrtc_queue',
+-        'status' => 'active',
+-        'gateway_number' => BEYOND_GATEWAY_E164,
+-        'gateway_display' => BEYOND_GATEWAY_DISPLAY,
+-        'gateway_dial_string' => BEYOND_GATEWAY_DISPLAY . ' ,, ' . $extension,
+-        'created_at' => $now,
+-    ];
++    telecom_reply(501, ['error' => 'Automatic number ordering is not available. No number was created.']);
+ }
+ 
+ function telecom_user_numbers(PDO $pdo, int $userId, bool $autoCreateFirst = true): array
+diff --git a/frontend/web/beyond-phone/api/voice.php b/frontend/web/beyond-phone/api/voice.php
+index f963b3c5..d7edbab6 100644
+--- a/frontend/web/beyond-phone/api/voice.php
++++ b/frontend/web/beyond-phone/api/voice.php
+@@ -184,32 +184,7 @@ try {
+     }
+ 
+     if ($action === 'generate_number' || $action === 'create_number') {
+-        $countStmt = $pdo->prepare("SELECT COUNT(*) FROM beyond_telecom_numbers WHERE user_id = ? AND status = 'active'");
+-        $countStmt->execute([$userId]);
+-        if ((int)$countStmt->fetchColumn() >= 10) {
+-            telecom_reply(400, ['error' => 'Maximum of 10 active virtual numbers reached per account.']);
+-        }
+-
+-        $areaCode = trim((string)($input['area_code'] ?? '250'));
+-        $label = substr(trim((string)($input['label'] ?? 'Business Line')), 0, 60) ?: 'Virtual Line';
+-        $rawLineType = strtolower(trim((string)($input['line_type'] ?? '')));
+-        if (in_array($rawLineType, ['standard', 'business', 'disposable', 'personal'], true)) {
+-            $lineType = $rawLineType;
+-        } elseif (stripos($label, 'personal') !== false) {
+-            $lineType = 'personal';
+-        } else {
+-            $lineType = 'standard';
+-        }
+-        $customFirst3 = trim((string)($input['custom_first3'] ?? ''));
+-        $preferredSuffix = trim((string)($input['custom_last4'] ?? $input['preferred_extension'] ?? $input['extension'] ?? ''));
+-        $simType = trim((string)($input['sim_type'] ?? 'esim'));
+-
+-        $created = telecom_provision_number($pdo, $userId, $areaCode, $label, $lineType, $preferredSuffix, $customFirst3, $simType);
+-        telecom_reply(200, [
+-            'message' => 'Provisioned ' . strtoupper($created['sim_type'] ?? 'eSIM') . ' line ' . $created['formatted_number'] . ' (EXT ' . $created['extension'] . ') ÔÇö $2.00 CAD fee.',
+-            'number' => $created,
+-            'numbers' => telecom_user_numbers($pdo, $userId, false),
+-        ]);
++        telecom_reply(501, ['error' => 'Automatic number ordering is not available. Search live Telnyx inventory and review provider pricing before ordering. No number was created.']);
+     }
+ 
+     if ($action === 'check_port_eligibility') {

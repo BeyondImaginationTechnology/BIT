@@ -527,7 +527,7 @@
 
     const dataPlansGrid = document.getElementById('dataPlansGrid');
     if (dataPlansGrid && state.esimCatalogue && state.esimCatalogue.length > 0) {
-      const termMonths = Number(state.planTermMonths || 1);
+      const termMonths = Number(state.planTermMonths || 12);
       const termDiscountMap = { 1: 1, 3: 0.9, 6: 0.85, 12: 0.75 };
       const termFactor = termDiscountMap[termMonths] || 1;
       const trial = state.trialEsim || {};

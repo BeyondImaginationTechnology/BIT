@@ -255,8 +255,11 @@ def main() -> None:
 
         rendered = False
 
-        # Tier 1: Blender 5.2 3D Chris Studio Render (for Christian/Bible Verse of the Day)
-        if tradition == "bible" and has_narration and os.path.isfile(blend_template):
+        # Tier 1: Blender 5.2 3D Presenter Studio Render (Chris for Bible, Dovi for Torah, Moe for Quran)
+        blender_audio = audio_path if (has_narration and os.path.isfile(audio_path)) else os.path.join(remotion_project, "public", "generated", "dailybreath", "daily-breath-ambient-devotional.wav")
+        if not os.path.isfile(blender_audio):
+            synthesize_ambient_bed(blender_audio, duration_seconds=14)
+        if tradition in ("bible", "torah", "quran") and os.path.isfile(blend_template) and os.path.isfile(blender_audio):
             try:
                 blender_bin = find_blender()
                 cmd = [
@@ -264,10 +267,11 @@ def main() -> None:
                     "--background", blend_template,
                     "--python", chris_script,
                     "--",
-                    "--audio", audio_path,
+                    "--audio", blender_audio,
                     "--output", output_mp4,
                     "--reference", str(payload.get("reference", "")),
                     "--passage", str(payload.get("passage", "")),
+                    "--tradition", tradition,
                 ]
                 if platform.system() == "Linux" and not os.environ.get("DISPLAY") and shutil.which("xvfb-run"):
                     cmd = ["xvfb-run", "-a", "-s", "-screen 0 1920x1080x24"] + cmd

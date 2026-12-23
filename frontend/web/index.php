@@ -252,7 +252,7 @@ $heroWhatsNew = [
 ];
 $renderHeroWhatsNew = static function (array $items, string $variantClass): string {
     $isMobile = str_contains($variantClass, 'mobile-whats-new');
-    $calBtn = '<button type="button" class="hwn-cal" data-hwn-cal aria-label="Cycle release calendar milestones"><span class="hwn-cal-date" data-hwn-cal-date>JAN 1</span><span class="hwn-cal-name" data-hwn-cal-name>Beta Pre-Release</span><span class="hwn-cal-time" data-hwn-cal-time></span></button>';
+    $calBtn = '';
     $html = '<div class="hero-whats-new ' . $variantClass . '" role="region" aria-label="What\'s new updates">';
     if (!$isMobile) {
         $html .= '<div class="hwn-head"><span class="hwn-label">What’s New</span>' . $calBtn . '<div class="hwn-controls"><button type="button" class="hwn-btn" data-hwn-prev aria-label="Previous update">‹</button><div class="hwn-dots" role="tablist" aria-label="Update slides">';

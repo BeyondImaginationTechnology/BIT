@@ -720,3 +720,197 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .flashfood-section { padding: 18px; }
   .flashfood-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Signed-In User Bridge Budget & Two-Pass Execution Card */
+.bridge-plan-card {
+  margin: 18px 0 26px;
+  padding: 24px;
+  border-radius: 22px;
+  border: 1px solid #d5dec8;
+  background: linear-gradient(180deg, #ffffff 0%, #f7f9f2 100%);
+}
+.bridge-plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.bridge-plan-header h3 {
+  margin: 0 0 6px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+}
+.bridge-plan-header p {
+  margin: 0;
+  max-width: 660px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.bridge-buffer-pill {
+  min-width: 190px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid #9ab892;
+  background: #e6f2e1;
+  text-align: right;
+}
+.bridge-buffer-pill.over {
+  border-color: #d68a7b;
+  background: #fbeae6;
+}
+.bridge-buffer-pill span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--green-dark);
+}
+.bridge-buffer-pill strong {
+  display: block;
+  font-size: 22px;
+  color: var(--green-dark);
+  margin: 2px 0;
+}
+.bridge-buffer-pill.over strong { color: #9c3826; }
+.bridge-buffer-pill small { font-size: 11px; color: #475243; }
+.bridge-top-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f2f4eb;
+  border: 1px solid var(--line);
+}
+.bridge-top-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #464e42;
+}
+.bridge-top-controls input[type="number"] {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #d4d7c9;
+  background: var(--white);
+  font-weight: 700;
+}
+.bridge-uber-toggle {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px !important;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--white);
+  border: 1px solid #d4d7c9;
+  cursor: pointer;
+}
+.bridge-uber-toggle span strong { display: block; font-size: 12px; color: var(--green-dark); }
+.bridge-uber-toggle span small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.bridge-envelopes-grid {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.bridge-env-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+.bridge-env-info { flex: 1 1 280px; }
+.bridge-env-info strong { display: block; font-size: 14px; }
+.bridge-env-info small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.bridge-env-inputs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bridge-env-inputs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.bridge-env-inputs input[type="number"] {
+  width: 78px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #d4d7c9;
+  background: #fafaf6;
+  font-weight: 700;
+  color: var(--ink);
+}
+.bridge-env-delta {
+  min-width: 105px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.bridge-env-delta.positive { color: #2f5b37; }
+.bridge-env-delta.negative { color: #9c3826; }
+.bridge-pass-section {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #faf9f3;
+}
+.bridge-pass-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.bridge-pass-head strong { display: block; font-size: 14px; color: var(--green-dark); }
+.bridge-pass-head small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.bridge-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.bridge-checklist li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.bridge-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.bridge-plan-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 680px) {
+  .bridge-plan-card { padding: 16px; }
+  .bridge-buffer-pill { width: 100%; text-align: left; }
+}

@@ -411,7 +411,7 @@
         row.addEventListener('click', () => navigate(item.url));
         els.drawerBody.appendChild(row);
       }
-    } else {
+    } else if (state.drawerTab === 'vpn') {
       const form = document.createElement('form');
       form.className = 'bb-proxy-form';
       form.innerHTML = `

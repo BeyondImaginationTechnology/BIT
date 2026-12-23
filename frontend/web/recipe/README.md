@@ -72,19 +72,12 @@ ignored by Git so daily renders do not block deployments. The manifest includes
 the slide copy, image paths, and a caption draft. Publishing to Instagram is
 manual in this release; the cron prepares the draft.
 
-## Native clients
+## Platform & Ecosystem Integration
 
-- `BeyondKitchenAndroid/` is a native Java Android app. Build on Windows with
-  `gradlew.bat assembleDebug` from that folder. It uses Java 17 and Android SDK
-  37, in line with the repository's current Android project configuration.
-- `BeyondKitchenApple/` is a native SwiftUI iOS app. Generate its Xcode project
-  from that folder with `xcodegen generate`, then build the `BeyondKitchen`
-  scheme in Xcode.
-
-The Android and iOS app projects are separate, as in the rest of the
-repository; there is no shared native UI framework. Store publishing,
-Beyond ID sign-in, cloud recipe sync, and cross-device favorite sync are not
-part of this starter release.
+Beyond Kitchen is a **Web-first PWA** integrated into the Beyond Imagination Technology (BIT) ecosystem through **Beyond ID**:
+- **Beyond ID Connected Health & Kitchen Profile (`/beyond-id/dashboard/health.php`)**: Meal & calorie logging, Flashfood surplus deals, and your signed-in Bridge Budget sync directly with your Beyond ID health profile and Beyond Pay Wallet (`/beyond-id/api/wallet.php`).
+- Standalone iOS (`BeyondKitchenApple/`) has been retired in favor of the unified Web + Beyond ID experience.
+- `BeyondKitchenAndroid/` remains in the repository as an optional legacy starter client.
 
 ## Local check
 

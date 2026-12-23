@@ -77,6 +77,7 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
         <div class="sidebar-header">
           <h2>Conversations</h2>
           <button type="button" id="btnRefreshSms" class="btn btn-outline btn-sm">↻ Sync</button>
+          <button type="button" id="btnClearSmsInbox" class="btn btn-outline btn-sm">Clear SMS inbox</button>
         </div>
         <div id="threadsList" class="threads-list"></div>
       </aside>
@@ -139,6 +140,6 @@ $prefillLine = htmlspecialchars(trim((string)($_GET['line'] ?? '')), ENT_QUOTES,
   </main>
 
   <div id="toastNotice" class="toast hidden" role="status"></div>
-  <script src="assets/app.js?v=1.3.1"></script>
+  <script src="assets/app.js?v=1.3.2"></script>
 </body>
 </html>

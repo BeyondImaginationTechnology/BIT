@@ -77,6 +77,13 @@ function beyond_bank_ensure_schema(PDO $pdo): void
                 updated_at TEXT NOT NULL
             )
         ");
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS wallet_bridge_plans (
+                user_id INTEGER PRIMARY KEY,
+                plan_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        ");
     } else {
         $pdo->exec("
             CREATE TABLE IF NOT EXISTS connected_bank_accounts (
@@ -109,6 +116,13 @@ function beyond_bank_ensure_schema(PDO $pdo): void
                 meal_budget DECIMAL(10,2) NOT NULL DEFAULT 18.00,
                 spent_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
                 currency VARCHAR(8) NOT NULL DEFAULT 'CAD',
+                updated_at VARCHAR(32) NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS wallet_bridge_plans (
+                user_id INT PRIMARY KEY,
+                plan_json LONGTEXT NOT NULL,
                 updated_at VARCHAR(32) NOT NULL
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
@@ -662,4 +676,102 @@ function beyond_grocery_budget_save(PDO $pdo, int $userId, array $input): array
 
     $accounts = beyond_bank_accounts_state($pdo, $userId);
     return beyond_grocery_budget_state($pdo, $userId, $accounts, true);
+}
+
+
+function beyond_bridge_plan_default(): array
+{
+    return [
+        'title' => '$445.97 Bridge Budget (Dec 14 – Jan 6)',
+        'running_balance' => 445.97,
+        'td_balance' => 45.97,
+        'cash_on_hand' => 110.0,
+        'dec16_assistance' => 1060.0,
+        'dec16_deduction' => 20.0,
+        'dec16_rent' => 750.0,
+        'currency' => 'CAD',
+        'uber_one_active' => true,
+        'uber_ride_credit' => 2.15,
+        'grocery_promo_discount' => 35.0,
+        'next_loan_date' => '2026-01-06',
+        'on_hand_food' => [
+            'Reese\'s (3 cup)',
+            'Cheetos Crunchy (64g)',
+            '8 sticks Amooza Twist cheese'
+        ],
+        'envelopes' => [
+            ['id' => 'pre-move', 'label' => 'Pre-Move Days (Dec 13–15)', 'cap' => 30.0, 'actual' => null, 'note' => 'Soft ceiling (~$10/day); unspent rolls into Jan 6 buffer'],
+            ['id' => 'ferry', 'label' => 'BC Ferries (Dec 16)', 'cap' => 20.0, 'actual' => null, 'note' => '$15.00 Saver fare or $21.00 walk-up'],
+            ['id' => 'uber-home', 'label' => 'Uber Home w/ Luggage (Horseshoe Bay → W 32nd)', 'cap' => 50.0, 'actual' => null, 'note' => '~$38–$48 actual + 5% Uber One ride credit'],
+            ['id' => 'wine', 'label' => 'Wine Stop (BCLIQUOR Dunbar St · In-Person)', 'cap' => 33.0, 'actual' => null, 'note' => '1 Manischewitz Kosher (~$18) + 1 Value Red (~$15)'],
+            ['id' => 'run-1', 'label' => 'Run 1 (Dec 16 · Consolidated Superstore/Walmart Uber Eats)', 'cap' => 140.45, 'actual' => null, 'note' => 'Food + $12 cookware + $10 toiletries ($0 delivery w/ Uber One + promo)'],
+            ['id' => 'run-2', 'label' => 'Run 2 (Dec 26 · Mid-Point Restock Uber Eats)', 'cap' => 116.10, 'actual' => null, 'note' => '2nd sausage bag, 10 lb potatoes, beef/pasta, salmon, nacho restock, bread, popcorn'],
+        ],
+        'checked_items' => [],
+        'updated_at' => null,
+    ];
+}
+
+function beyond_bridge_plan_state(PDO $pdo, int $userId): array
+{
+    $default = beyond_bridge_plan_default();
+    if ($userId < 1) {
+        return $default;
+    }
+    beyond_bank_ensure_schema($pdo);
+    $stmt = $pdo->prepare('SELECT plan_json, updated_at FROM wallet_bridge_plans WHERE user_id = ? LIMIT 1');
+    $stmt->execute([$userId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$row || empty($row['plan_json'])) {
+        return $default;
+    }
+    $decoded = json_decode((string)$row['plan_json'], true);
+    if (!is_array($decoded)) {
+        return $default;
+    }
+    return array_merge($default, $decoded, ['updated_at' => $row['updated_at']]);
+}
+
+function beyond_bridge_plan_save(PDO $pdo, int $userId, array $input): array
+{
+    if ($userId < 1) {
+        throw new InvalidArgumentException('Authentication required.');
+    }
+    beyond_bank_ensure_schema($pdo);
+    $current = beyond_bridge_plan_state($pdo, $userId);
+
+    $plan = [
+        'title' => substr(trim((string)($input['title'] ?? $current['title'])), 0, 120),
+        'running_balance' => isset($input['running_balance']) && is_numeric($input['running_balance'])
+            ? round(max(0.0, min(50000.0, (float)$input['running_balance'])), 2)
+            : (float)$current['running_balance'],
+        'currency' => in_array(strtoupper(trim((string)($input['currency'] ?? $current['currency']))), ['CAD', 'USD'], true)
+            ? strtoupper(trim((string)($input['currency'] ?? $current['currency'])))
+            : 'CAD',
+        'uber_one_active' => array_key_exists('uber_one_active', $input) ? (bool)$input['uber_one_active'] : (bool)$current['uber_one_active'],
+        'uber_ride_credit' => isset($input['uber_ride_credit']) && is_numeric($input['uber_ride_credit'])
+            ? round(max(0.0, min(500.0, (float)$input['uber_ride_credit'])), 2)
+            : (float)$current['uber_ride_credit'],
+        'grocery_promo_discount' => isset($input['grocery_promo_discount']) && is_numeric($input['grocery_promo_discount'])
+            ? round(max(0.0, min(500.0, (float)$input['grocery_promo_discount'])), 2)
+            : (float)$current['grocery_promo_discount'],
+        'next_loan_date' => substr(trim((string)($input['next_loan_date'] ?? $current['next_loan_date'])), 0, 20),
+        'envelopes' => is_array($input['envelopes'] ?? null) ? array_values($input['envelopes']) : $current['envelopes'],
+        'checked_items' => is_array($input['checked_items'] ?? null) ? array_values($input['checked_items']) : $current['checked_items'],
+    ];
+
+    $now = beyond_bank_now_iso();
+    $json = json_encode($plan, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $check = $pdo->prepare('SELECT user_id FROM wallet_bridge_plans WHERE user_id = ? LIMIT 1');
+    $check->execute([$userId]);
+    if ($check->fetchColumn() !== false) {
+        $upd = $pdo->prepare('UPDATE wallet_bridge_plans SET plan_json = ?, updated_at = ? WHERE user_id = ?');
+        $upd->execute([$json, $now, $userId]);
+    } else {
+        $ins = $pdo->prepare('INSERT INTO wallet_bridge_plans (user_id, plan_json, updated_at) VALUES (?, ?, ?)');
+        $ins->execute([$userId, $json, $now]);
+    }
+
+    $plan['updated_at'] = $now;
+    return $plan;
 }

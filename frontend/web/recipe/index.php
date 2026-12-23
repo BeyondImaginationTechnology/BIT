@@ -24,7 +24,7 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
   <link rel="canonical" href="https://recipe.beyondimagination.co.technology/">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/kitchen-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/css/app.css?v=0.2.1">
+  <link rel="stylesheet" href="./assets/css/app.css?v=0.2.2">
 </head>
 <body>
   <div class="app-shell">
@@ -70,6 +70,7 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
         <p class="budget-intro">Set your pay schedule and available food money first—or sync your <strong>Scotiabank</strong> and <strong>TD Canada Trust</strong> balances from Beyond Pay Wallet to automatically size your grocery budget and generate a complete cart.</p>
 
         <div class="bank-sync-banner" id="bankSyncBanner" aria-live="polite"></div>
+        <div class="bridge-plan-card" id="bridgePlanCard" aria-live="polite"></div>
 
         <div class="planner-grid">
           <div class="planner-step-card">
@@ -309,8 +310,8 @@ if (!is_array($recipes) || !array_is_list($recipes) || $recipes === []) {
   </dialog>
   <p class="sr-status" id="statusMessage" role="status" aria-live="polite"></p>
 
-  <script src="./assets/js/recipe-library.js?v=0.2.1" defer></script>
-  <script src="./assets/js/app.js?v=0.2.1" defer></script>
+  <script src="./assets/js/recipe-library.js?v=0.2.2" defer></script>
+  <script src="./assets/js/app.js?v=0.2.2" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));

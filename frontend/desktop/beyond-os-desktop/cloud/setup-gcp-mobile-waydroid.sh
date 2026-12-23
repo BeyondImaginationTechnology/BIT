@@ -102,8 +102,14 @@ install_stack() {
     apt-get install -y waydroid
   fi
 
-  echo "[4/6] Initializing Waydroid with official Google Play Services (GAPPS)..."
-  if [[ ! -f /var/lib/waydroid/images/system.img ]]; then
+  echo "[4/6] Initializing Waydroid..."
+  if [[ -f /etc/waydroid-extra/images/system.img && -f /etc/waydroid-extra/images/vendor.img ]]; then
+    echo "    Using custom Beyond Imagination OS Mobile images from /etc/waydroid-extra/images/"
+    waydroid init -f || {
+      echo "⚠️  Waydroid custom init failed, attempting binder check..."
+      setup_binder && waydroid init -f || true
+    }
+  elif [[ ! -f /var/lib/waydroid/images/system.img ]]; then
     waydroid init -s GAPPS -f || {
       echo "⚠️  Waydroid init failed, attempting binder check..."
       setup_binder && waydroid init -s GAPPS -f || true

@@ -96,8 +96,12 @@ function messages_parse_keyword_extension(string $body): array
 try {
     $pdo = beyond_db();
     telecom_init_schema($pdo);
-    $user = telecom_resolve_user($pdo, true);
+    $user = telecom_resolve_user($pdo, false);
     $userId = (int)$user['user_id'];
+
+    $pdo->exec($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite'
+        ? 'CREATE TABLE IF NOT EXISTS beyond_sms_inbox_clear (user_id INTEGER PRIMARY KEY, deleted_through_id INTEGER NOT NULL DEFAULT 0)'
+        : 'CREATE TABLE IF NOT EXISTS beyond_sms_inbox_clear (user_id INT UNSIGNED PRIMARY KEY, deleted_through_id BIGINT UNSIGNED NOT NULL DEFAULT 0) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 
     if ($method === 'GET') {
         $numbers = telecom_user_numbers($pdo, $userId, true);
@@ -106,7 +110,12 @@ try {
             $userE164Map[$n['e164_number']] = $n;
         }
 
-        $rows = array_reverse(telecom_recent_messages($pdo, $userId, 300));
+        $cutoffStmt = $pdo->prepare('SELECT deleted_through_id FROM beyond_sms_inbox_clear WHERE user_id = ?');
+        $cutoffStmt->execute([$userId]);
+        $cutoff = (int)$cutoffStmt->fetchColumn();
+        $rows = array_reverse(array_filter(telecom_recent_messages($pdo, $userId, 300),
+            static fn(array $row): bool => (int)$row['id'] > $cutoff
+                || messages_normalize_channel((string)($row['channel'] ?? ''), (string)$row['routing_mode']) !== 'sms'));
 
         $threadsMap = [];
         $allMessages = [];
@@ -192,6 +201,26 @@ try {
     }
 
     $action = trim((string)($input['action'] ?? ''));
+
+    if ($action === 'clear_sms_inbox') {
+        $maxStmt = $pdo->prepare("SELECT MAX(id) FROM beyond_telecom_messages WHERE
+            (sender_user_id = ? OR recipient_user_id = ?)
+            AND (LOWER(TRIM(channel)) = 'sms' OR channel IS NULL OR TRIM(channel) = '')");
+        $maxStmt->execute([$userId, $userId]);
+        $maxId = (int)$maxStmt->fetchColumn();
+        $existingStmt = $pdo->prepare('SELECT deleted_through_id FROM beyond_sms_inbox_clear WHERE user_id = ?');
+        $existingStmt->execute([$userId]);
+        $existing = $existingStmt->fetchColumn();
+        $cutoff = max($maxId, (int)$existing);
+        if ($existing === false) {
+            $stmt = $pdo->prepare('INSERT INTO beyond_sms_inbox_clear (user_id, deleted_through_id) VALUES (?, ?)');
+            $stmt->execute([$userId, $cutoff]);
+        } else {
+            $stmt = $pdo->prepare('UPDATE beyond_sms_inbox_clear SET deleted_through_id = ? WHERE user_id = ?');
+            $stmt->execute([$cutoff, $userId]);
+        }
+        telecom_reply(200, ['cleared_through_id' => $cutoff]);
+    }
 
     if ($action === 'send_sms' || $action === 'send_message') {
         $numbers = telecom_user_numbers($pdo, $userId, true);

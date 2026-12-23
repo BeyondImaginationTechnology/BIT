@@ -240,6 +240,18 @@
     });
 
     document.getElementById('btnRefreshSms')?.addEventListener('click', refreshState);
+    document.getElementById('btnClearSmsInbox')?.addEventListener('click', async () => {
+      if (!confirm('Clear all SMS conversations from your inbox? This cannot be undone.')) return;
+      try {
+        await apiPost({ action: 'clear_sms_inbox' });
+        state.selectedThreadKey = '';
+        state.selectedPeer = '';
+        await refreshState();
+        showToast('SMS inbox cleared.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
 
     document.getElementById('btnStartThread')?.addEventListener('click', () => {
       const input = document.getElementById('newRecipientInput');

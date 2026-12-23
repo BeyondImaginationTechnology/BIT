@@ -1,6 +1,6 @@
 name: TheDailyBreath
 options:
-  bundleIdPrefix: thedaybreath.technology.co.beyondimagination
+  bundleIdPrefix: technology.co.beyondimagination.thedailybreath
   deploymentTarget:
     iOS: "17.0"
   xcodeVersion: "26.0"
@@ -9,8 +9,8 @@ settings:
   base:
     DEVELOPMENT_TEAM: FK9QM3VUNH
     CODE_SIGN_STYLE: Automatic
-    CURRENT_PROJECT_VERSION: 1
-    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 6
+    MARKETING_VERSION: 2.4.1
     SWIFT_VERSION: 6.0
     GENERATE_INFOPLIST_FILE: YES
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -25,13 +25,13 @@ targets:
       - path: Resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: thedaybreath.technology.co.beyondimagination
-        PRODUCT_NAME: The Day Breath
+        PRODUCT_BUNDLE_IDENTIFIER: technology.co.beyondimagination.thedailybreath
+        PRODUCT_NAME: Daily Breath
         PRODUCT_MODULE_NAME: DailyBreath
         CODE_SIGN_ENTITLEMENTS: Sources/TheDailyBreath.entitlements
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: Sources/Info.plist
-        INFOPLIST_KEY_CFBundleDisplayName: The Day Breath
+        INFOPLIST_KEY_CFBundleDisplayName: Daily Breath
         TARGETED_DEVICE_FAMILY: "1,2"
     scheme:
       testTargets:

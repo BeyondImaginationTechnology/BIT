@@ -638,10 +638,71 @@
     };
   }
 
+  const DEFAULT_BRIDGE_PLAN = {
+    title: '$445.97 Bridge Budget (Dec 14 – Jan 6)',
+    running_balance: 445.97,
+    td_balance: 45.97,
+    cash_on_hand: 110,
+    dec16_assistance: 1060,
+    dec16_deduction: 20,
+    dec16_rent: 750,
+    currency: 'CAD',
+    uber_one_active: true,
+    uber_ride_credit: 2.15,
+    grocery_promo_discount: 35,
+    next_loan_date: '2026-01-06',
+    on_hand_food: ['Reese\'s (3 cup)', 'Cheetos Crunchy (64g)', '8 sticks Amooza Twist cheese'],
+    envelopes: [
+      { id: 'pre-move', label: 'Pre-Move Days (Dec 13–15)', cap: 30, actual: null, note: 'Soft ceiling (~$10/day); unspent rolls into Jan 6 buffer' },
+      { id: 'ferry', label: 'BC Ferries (Dec 16)', cap: 20, actual: null, note: '$15.00 Saver fare or $21.00 walk-up' },
+      { id: 'uber-home', label: 'Uber Home w/ Luggage (Horseshoe Bay → W 32nd)', cap: 50, actual: null, note: '~$38–$48 actual + 5% Uber One ride credit' },
+      { id: 'wine', label: 'Wine Stop (BCLIQUOR Dunbar St · In-Person)', cap: 33, actual: null, note: '1 Manischewitz Kosher (~$18) + 1 Value Red (~$15)' },
+      { id: 'run-1', label: 'Run 1 (Dec 16 · Consolidated Superstore/Walmart Uber Eats)', cap: 140.45, actual: null, note: 'Food + $12 cookware + $10 toiletries ($0 delivery w/ Uber One + promo)' },
+      { id: 'run-2', label: 'Run 2 (Dec 26 · Mid-Point Restock Uber Eats)', cap: 116.10, actual: null, note: '2nd sausage bag, 10 lb potatoes, beef/pasta, salmon, nacho restock, bread, popcorn' }
+    ],
+    checked_items: []
+  };
+
+  function computeBridgePlanSummary(plan = DEFAULT_BRIDGE_PLAN) {
+    const runningBalance = Number.isFinite(Number(plan?.running_balance)) ? Number(plan.running_balance) : 420;
+    const envelopes = Array.isArray(plan?.envelopes) ? plan.envelopes : DEFAULT_BRIDGE_PLAN.envelopes;
+    let totalCap = 0;
+    let totalEffective = 0;
+    let rolledOver = 0;
+
+    const rows = envelopes.map((env) => {
+      const cap = Math.max(0, Number(env.cap) || 0);
+      const hasActual = env.actual !== null && env.actual !== '' && Number.isFinite(Number(env.actual));
+      const actual = hasActual ? Math.max(0, Number(env.actual)) : null;
+      const effective = hasActual ? actual : cap;
+      const delta = Number((cap - effective).toFixed(2));
+      totalCap += cap;
+      totalEffective += effective;
+      if (delta > 0) rolledOver += delta;
+      return { ...env, cap, actual, hasActual, effective, delta };
+    });
+
+    totalCap = Number(totalCap.toFixed(2));
+    totalEffective = Number(totalEffective.toFixed(2));
+    rolledOver = Number(rolledOver.toFixed(2));
+    const remainingBuffer = Number((runningBalance - totalEffective).toFixed(2));
+
+    return {
+      runningBalance,
+      totalCap,
+      totalEffective,
+      rolledOver,
+      remainingBuffer,
+      isOver: remainingBuffer < 0,
+      rows
+    };
+  }
+
   const library = {
     DELIVERY_SERVICES,
     SCHEDULE_SLOTS,
     THRIFTY_SWAPS,
+    DEFAULT_BRIDGE_PLAN,
     featuredRecipe,
     filterRecipes,
     scaledAmount,
@@ -654,7 +715,8 @@
     getFlashfoodCoveredIngredients,
     getFlashfoodDealsForRegion,
     matchRecipesToFlashfoodDeal,
-    computeFlashfoodCartSummary
+    computeFlashfoodCartSummary,
+    computeBridgePlanSummary
   };
   globalThis.BeyondKitchenRecipes = library;
   if (typeof module === 'object' && module.exports) module.exports = library;

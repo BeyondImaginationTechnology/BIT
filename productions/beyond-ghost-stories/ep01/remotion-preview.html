@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Beyond Ghost Stories — EP01 Animatic Preview</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050714;color:#fff;font-family:Inter,system-ui,sans-serif;padding:20px}
+    .stage{width:min(1040px,100%);background:#0b0f24;border:1px solid rgba(168,85,247,.35);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+    .screen{position:relative;aspect-ratio:16/9;background:radial-gradient(circle at 50% 35%,#2b174d,#070914 75%);display:flex;flex-direction:column;justify-content:space-between;padding:36px;overflow:hidden}
+    .badge{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(168,85,247,.25);border:1px solid rgba(168,85,247,.5);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .shot-title{font-size:clamp(24px,4vw,44px);font-weight:900;margin:14px 0 8px}
+    .shot-visual{font-size:16px;color:#cbd5e1;max-width:680px;line-height:1.5}
+    .caption-box{background:rgba(5,7,20,.82);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:16px 20px;backdrop-filter:blur(10px)}
+    .caption-box strong{color:#c084fc;display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+    .caption-box p{margin:0;font-size:18px;line-height:1.4}
+    .controls{display:flex;align-items:center;gap:12px;padding:16px 20px;background:#080b1a;border-top:1px solid rgba(255,255,255,.08)}
+    button{background:#6366f1;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer}
+    button.secondary{background:rgba(255,255,255,.1)}
+    .timeline{flex:1;height:8px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+    .progress{height:100%;width:0%;background:linear-gradient(90deg,#6366f1,#c084fc);transition:width .25s linear}
+    .tc{font-family:monospace;font-size:13px;color:#94a3b8}
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="screen" id="screen">
+      <div>
+        <span class="badge" id="slideBadge">SLIDE 01 · 0:00 – 0:08</span>
+        <h1 class="shot-title" id="shotTitle">Title Card</h1>
+        <p class="shot-visual" id="shotVisual">Dark purple/indigo mist, glowing Beyond Ghost Stories logo.</p>
+      </div>
+      <div class="caption-box">
+        <strong id="speaker">NARRATOR (V.O.)</strong>
+        <p id="dialogue">Beyond After Dark presents: Beyond Ghost Stories — Episode 1: "The Midnight Detention"</p>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="playBtn" type="button">▶ Play Animatic</button>
+      <button id="prevBtn" class="secondary" type="button">← Prev</button>
+      <button id="nextBtn" class="secondary" type="button">Next →</button>
+      <div class="timeline"><div class="progress" id="progress"></div></div>
+      <span class="tc" id="timecode">01 / 08</span>
+    </div>
+  </div>
+  <script>
+    const slides = [
+      { badge: 'SLIDE 01 · 0:00 – 0:08', title: 'Title Card', visual: 'Dark purple/indigo mist, glowing Beyond Ghost Stories logo.', speaker: 'AUDIO / SFX', dialogue: 'Low synth drone + distant thunder.', dur: 8000 },
+      { badge: 'SLIDE 02 · 0:08 – 0:25', title: 'Wide Establishing — 3rd Floor Hallway', visual: 'Rain streaks down tall arched windows. Flickering fluorescent tube.', speaker: 'NARRATOR (V.O.)', dialogue: 'Every school has a rumor. Most of them are about the cafeteria meatloaf. Ours is about Room 304.', dur: 8000 },
+      { badge: 'SLIDE 03 · 0:25 – 0:45', title: 'Medium Two-Shot — Room 304', visual: 'Mika holds a flashlight under her chin; Ren looks at his phone.', speaker: 'REN', dialogue: 'Mika, I got a 42 in algebra. The chalkboard can\'t hurt me more than Mr. Henderson already did.', dur: 8000 },
+      { badge: 'SLIDE 04 · 0:45 – 1:05', title: 'Insert / Close-Up — Doorway', visual: 'Squeaking mop bucket SFX. Mika tosses a soy sauce packet.', speaker: 'MIKA', dialogue: 'It\'s sodium, Ren! It\'s spiritually adjacent!', dur: 7000 },
+      { badge: 'SLIDE 05 · 1:05 – 1:25', title: 'Reveal — The Janitor Ghost', visual: 'Door creaks open. A translucent, glowing blue Janitor Ghost floats in with a spectral mop.', speaker: 'JANITOR GHOST', dialogue: 'Did one of you track mud on the wax I just laid down in 1998?', dur: 8000 },
+      { badge: 'SLIDE 06 · 1:25 – 1:55', title: 'Over-the-Shoulder — Negotiation', visual: 'Ren pulls out a tissue and wipes his shoe. Ghost blinks in surprise.', speaker: 'JANITOR GHOST', dialogue: 'Oh. Really? Usually they just scream and drop their flashlights.', dur: 8000 },
+      { badge: 'SLIDE 07 · 1:55 – 2:15', title: 'Wide Exterior — School Gate', visual: 'Ren and Mika walk out under a streetlight. The 3rd-floor window glows softly.', speaker: 'NARRATOR (V.O.)', dialogue: 'And so, the curse of Room 304 was lifted. Mostly because someone respected the Wet Floor sign.', dur: 8000 },
+      { badge: 'SLIDE 08 · 2:15 – 2:30', title: 'End Card — Beyond After Dark', visual: 'Beyond After Dark bumper + Next Episode tease.', speaker: 'MIKA & REN', dialogue: 'Next week: the haunted vending machine in the gym. / If it steals my dollar, I\'m calling a priest.', dur: 7000 }
+    ];
+    let idx = 0, playing = false, timer = null;
+    function render() {
+      const s = slides[idx];
+      document.getElementById('slideBadge').textContent = s.badge;
+      document.getElementById('shotTitle').textContent = s.title;
+      document.getElementById('shotVisual').textContent = s.visual;
+      document.getElementById('speaker').textContent = s.speaker;
+      document.getElementById('dialogue').textContent = s.dialogue;
+      document.getElementById('timecode').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+      document.getElementById('progress').style.width = (((idx + 1) / slides.length) * 100) + '%';
+    }
+    function step() {
+      if (!playing) return;
+      timer = setTimeout(() => {
+        idx = (idx + 1) % slides.length;
+        render();
+        step();
+      }, slides[idx].dur);
+    }
+    document.getElementById('playBtn').onclick = () => {
+      playing = !playing;
+      document.getElementById('playBtn').textContent = playing ? '⏸ Pause' : '▶ Play Animatic';
+      clearTimeout(timer);
+      if (playing) step();
+    };
+    document.getElementById('prevBtn').onclick = () => { idx = (idx - 1 + slides.length) % slides.length; render(); };
+    document.getElementById('nextBtn').onclick = () => { idx = (idx + 1) % slides.length; render(); };
+    render();
+  </script>
+</body>
+</html>
