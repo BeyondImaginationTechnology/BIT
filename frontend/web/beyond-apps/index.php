@@ -193,7 +193,6 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
     </div>
     <div class="bos-grid">
       <?=bos_app_card('DailyBreath','Bible, Torah, and Quran daily readings with complete local libraries, recovery, breathing, and private reflection.','dailybreath/','DB','Open web app','dailybreath/assets/icons/dailybreath-mark-v2.png')?>
-      <?=bos_app_card('Beyond Kitchen','Discover a fresh daily recipe, search ingredients, adjust servings, and save favourites across web, iOS, and Android.','beyond-kitchen/','BK','Open app','beyond-kitchen/assets/kitchen-mark.svg')?>
       <?=bos_app_card('Beyond Health','Health tools for mindful vitals, body tracking, wellness routines and everyday personal care.','beyond-health/','BH','Open app','assets/icons/app-store/beyond-health.jpg')?>
       <?=bos_app_card('Beyond Tattoo','AI-assisted tattoo ideas, studio stencils, healing milestones and curated artist flash archives.','beyond-tattoo/','BT','Open app','assets/icons/app-store/beyond-tattoo.jpg')?>
       <?=bos_app_card('Baby Names','Explore thousands of baby names, origins, historical meanings, and smart couple matching.','beyond-baby-names/','BN','Open app','assets/icons/app-store/baby-names.jpg')?>
@@ -241,7 +240,7 @@ $wallet = beyond_nav_bootstrap('Beyond Apps');
       <?=bos_app_card('Beyond Games Hub','Explore the complete publisher catalogue, tournament lineups, and connected roadmap.','beyond-games/','🎮','Explore Games','@glyph')?>
       <?=bos_app_card('Bit Runner','Run through Beyond OS, recover bit$, dodge laser barriers, and defeat security viruses.','beyond-games/bit-runner.php','⚡','Play now','@glyph')?>
       <?=bos_app_card('Beyond Hoop','Fast-paced basketball arcade game with responsive shooting physics and streak combos.','beyond-games/beyond-hoop.php','🏀','Play now','@glyph')?>
-      <?=bos_app_card("Zak’s Kitchen Rush",'Prepare timed Haitian and international orders, build combos, and upgrade the kitchen.','beyond-games/zaks-kitchen-rush.php','🍳','Play now','beyond-kitchen/assets/kitchen-mark.svg')?>
+      <?=bos_app_card("Zak’s Kitchen Rush",'Prepare timed Haitian and international orders, build combos, and upgrade the kitchen.','beyond-games/zaks-kitchen-rush.php','🍳','Play now')?>
       <?=bos_app_card('French Quest','RPG-style language learning adventure. Battle word puzzles, earn bit$, and level up vocabulary.','beyond-games/french-quest.php','⚔️','Play now','assets/icons/app-store/beyond-french.jpg')?>
       <?=bos_app_card('Tattoo Master','A creative tattoo-studio simulator connected directly to Beyond Tattoo stencils.','beyond-games/game.php?slug=tattoo-master','✒️','View Game Plan','assets/icons/app-store/beyond-tattoo.jpg')?>
       <?=bos_locked_app_card('Beyond Skate','Tricks, custom parks, board designer, and daily community skating competitions.','🛹','@glyph')?>
