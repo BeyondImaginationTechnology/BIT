@@ -33,7 +33,7 @@
   `https://beyondimagination.co.technology/beyond-id/auth/privacy.php`
 
 * **Copyright:**
-  `2026 Beyond Imagination Technology`
+  `2027 Beyond Imagination Technology`
 
 ---
 
