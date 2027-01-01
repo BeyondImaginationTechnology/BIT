@@ -646,15 +646,13 @@ html[data-theme="light"] #beyond-os-shell .bos-utility-menu>.bos-tool-cluster{
 #beyond-os-shell.bos-nav-compact .bos-nav-menu{position:static!important;width:100%;max-height:none;margin:0 0 5px;padding:4px;border:0;box-shadow:none;background:rgba(255,255,255,.04)}
 @media(hover:hover){#beyond-os-shell.bos-nav-compact .bos-nav-dropdown:not(.is-open):hover .bos-nav-menu{display:none}}
 </style><nav id="beyond-os-shell" aria-label="Beyond Imagination Technology navigation"><div class="bos-row"><a class="bos-home" href="' . $home . '" aria-label="Beyond Imagination Technology" title="Beyond Imagination Technology">' . $homeIcon . '<span class="bos-home-label">BEYOND IMAGINATION TECHNOLOGY</span></a>' . $appIdentity . $siteNavigation . '<div class="bos-actions">' . $searchAction . $appStoreAction . $navTools . $accountActions . '</div></div></nav>'
-    . '<div class="bos-development-notice" role="status" aria-live="polite"><span class="bos-development-icon" aria-hidden="true">⚠</span><span><strong>Under development:</strong> Some pages and features may be incomplete or change while we work on updates. Thanks for your patience.</span><span class="bos-beta-countdown" data-bos-beta-countdown></span></div>'
+    . '<div class="bos-development-notice" role="status" aria-live="polite"><span class="bos-development-icon" aria-hidden="true">⚠</span><span><strong>Beta release:</strong> The Beyond Imagination ecosystem is preparing for its scheduled beta release on October 1, 2027.</span><span class="bos-beta-countdown" data-bos-beta-countdown></span></div>'
     . '<script>
 (function(){
   var betaEl = document.querySelector("[data-bos-beta-countdown]");
   if (betaEl) {
     var betaDates = [
-      { label: "Beta Pre-Release (Jan 1)", ts: Date.parse("2027-01-01T08:00:00Z") },
-      { label: "Beta Soft Release (Feb 1)", ts: Date.parse("2027-02-01T08:00:00Z") },
-      { label: "Seed & Marketing (Oct 1)", ts: Date.parse("2027-10-01T07:00:00Z") }
+      { label: "BETA RELEASE · OCT 1, 2027", ts: Date.parse("2027-10-01T07:00:00Z") }
     ];
     function updateBetaCountdown() {
       var now = Date.now(), target = null;
