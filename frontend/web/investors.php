@@ -532,7 +532,7 @@ html[data-theme="dark"] .participate-tag,html[data-theme="sunset"] .participate-
 </main>
 <footer class="footer wrap">
     <span class="disclosure">Product and strategy overview for discussion purposes. Planned features, revenue paths, and milestones are forward-looking and are not a solicitation or offer of securities.</span>
-    <span>© 2026 Beyond Imagination Technology.</span>
+    <span>© 2027 Beyond Imagination Technology.</span>
 </footer>
 <script src="/assets/js/visitor-analytics.js" defer></script>
 </body>
