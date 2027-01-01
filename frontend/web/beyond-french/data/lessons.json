@@ -2368,7 +2368,7 @@
   },
   {
     "id": 87,
-    "date": "2027-01-02",
+    "date": "2027-01-01",
     "category": "Conversation",
     "module": "greetings",
     "english": "Tell me more.",
@@ -2425,7 +2425,7 @@
   },
   {
     "id": 88,
-    "date": "2027-01-03",
+    "date": "2027-01-02",
     "category": "Conversation",
     "module": "greetings",
     "english": "Could you write it down?",
@@ -2482,7 +2482,7 @@
   },
   {
     "id": 89,
-    "date": "2027-01-04",
+    "date": "2027-01-03",
     "category": "Conversation",
     "module": "greetings",
     "english": "How do you say this in French?",
@@ -2539,7 +2539,7 @@
   },
   {
     "id": 90,
-    "date": "2027-01-05",
+    "date": "2027-01-04",
     "category": "Conversation",
     "module": "greetings",
     "english": "What does this word mean?",
@@ -2596,7 +2596,7 @@
   },
   {
     "id": 91,
-    "date": "2027-01-06",
+    "date": "2027-01-05",
     "category": "Conversation",
     "module": "greetings",
     "english": "I am learning French.",
@@ -2653,7 +2653,7 @@
   },
   {
     "id": 92,
-    "date": "2027-01-07",
+    "date": "2027-01-06",
     "category": "Conversation",
     "module": "greetings",
     "english": "I need more practice.",
@@ -2710,7 +2710,7 @@
   },
   {
     "id": 93,
-    "date": "2027-01-08",
+    "date": "2027-01-07",
     "category": "Conversation",
     "module": "greetings",
     "english": "Please correct me.",
@@ -2767,7 +2767,7 @@
   },
   {
     "id": 94,
-    "date": "2027-01-09",
+    "date": "2027-01-08",
     "category": "Conversation",
     "module": "greetings",
     "english": "Let me think.",
@@ -2824,7 +2824,7 @@
   },
   {
     "id": 95,
-    "date": "2027-01-10",
+    "date": "2027-01-09",
     "category": "Conversation",
     "module": "greetings",
     "english": "I will try again.",
@@ -2881,7 +2881,7 @@
   },
   {
     "id": 96,
-    "date": "2027-01-11",
+    "date": "2027-01-10",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Where is the train station?",
@@ -2938,7 +2938,7 @@
   },
   {
     "id": 97,
-    "date": "2027-01-12",
+    "date": "2027-01-11",
     "category": "Travel",
     "module": "transport-travel",
     "english": "I need a taxi.",
@@ -2995,7 +2995,7 @@
   },
   {
     "id": 98,
-    "date": "2027-01-13",
+    "date": "2027-01-12",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Please take me to this address.",
@@ -3052,7 +3052,7 @@
   },
   {
     "id": 99,
-    "date": "2027-01-14",
+    "date": "2027-01-13",
     "category": "Travel",
     "module": "transport-travel",
     "english": "How long does it take?",
@@ -3109,7 +3109,7 @@
   },
   {
     "id": 100,
-    "date": "2027-01-15",
+    "date": "2027-01-14",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Is it far from here?",
@@ -3166,7 +3166,7 @@
   },
   {
     "id": 101,
-    "date": "2027-01-16",
+    "date": "2027-01-15",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Turn left.",
@@ -3223,7 +3223,7 @@
   },
   {
     "id": 102,
-    "date": "2027-01-17",
+    "date": "2027-01-16",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Turn right.",
@@ -3280,7 +3280,7 @@
   },
   {
     "id": 103,
-    "date": "2027-01-18",
+    "date": "2027-01-17",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Go straight ahead.",
@@ -3337,7 +3337,7 @@
   },
   {
     "id": 104,
-    "date": "2027-01-19",
+    "date": "2027-01-18",
     "category": "Travel",
     "module": "transport-travel",
     "english": "I am lost.",
@@ -3394,7 +3394,7 @@
   },
   {
     "id": 105,
-    "date": "2027-01-20",
+    "date": "2027-01-19",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Can you show me on the map?",
@@ -3451,7 +3451,7 @@
   },
   {
     "id": 106,
-    "date": "2027-01-21",
+    "date": "2027-01-20",
     "category": "Travel",
     "module": "transport-travel",
     "english": "What time does the train leave?",
@@ -3508,7 +3508,7 @@
   },
   {
     "id": 107,
-    "date": "2027-01-22",
+    "date": "2027-01-21",
     "category": "Travel",
     "module": "transport-travel",
     "english": "I would like a ticket.",
@@ -3565,7 +3565,7 @@
   },
   {
     "id": 108,
-    "date": "2027-01-23",
+    "date": "2027-01-22",
     "category": "Travel",
     "module": "transport-travel",
     "english": "One-way or round trip?",
@@ -3622,7 +3622,7 @@
   },
   {
     "id": 109,
-    "date": "2027-01-24",
+    "date": "2027-01-23",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Where can I buy a ticket?",
@@ -3679,7 +3679,7 @@
   },
   {
     "id": 110,
-    "date": "2027-01-25",
+    "date": "2027-01-24",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Is this seat free?",
@@ -3736,7 +3736,7 @@
   },
   {
     "id": 111,
-    "date": "2027-01-26",
+    "date": "2027-01-25",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Please wake me at seven.",
@@ -3793,7 +3793,7 @@
   },
   {
     "id": 112,
-    "date": "2027-01-27",
+    "date": "2027-01-26",
     "category": "Travel",
     "module": "transport-travel",
     "english": "I have a reservation.",
@@ -3850,7 +3850,7 @@
   },
   {
     "id": 113,
-    "date": "2027-01-28",
+    "date": "2027-01-27",
     "category": "Travel",
     "module": "transport-travel",
     "english": "Where is my hotel?",
@@ -3907,7 +3907,7 @@
   },
   {
     "id": 114,
-    "date": "2027-01-29",
+    "date": "2027-01-28",
     "category": "Travel",
     "module": "transport-travel",
     "english": "I need a room for one night.",
@@ -3964,7 +3964,7 @@
   },
   {
     "id": 115,
-    "date": "2027-01-30",
+    "date": "2027-01-29",
     "category": "Travel",
     "module": "transport-travel",
     "english": "What is the Wi-Fi password?",
@@ -4021,7 +4021,7 @@
   },
   {
     "id": 116,
-    "date": "2027-01-31",
+    "date": "2027-01-30",
     "category": "Food",
     "module": "food",
     "english": "A table for two, please.",
@@ -4078,7 +4078,7 @@
   },
   {
     "id": 117,
-    "date": "2027-02-01",
+    "date": "2027-01-31",
     "category": "Food",
     "module": "food",
     "english": "May I see the menu?",
@@ -4135,7 +4135,7 @@
   },
   {
     "id": 118,
-    "date": "2027-02-02",
+    "date": "2027-02-01",
     "category": "Food",
     "module": "food",
     "english": "What do you recommend?",
@@ -4192,7 +4192,7 @@
   },
   {
     "id": 119,
-    "date": "2027-02-03",
+    "date": "2027-02-02",
     "category": "Food",
     "module": "food",
     "english": "I am vegetarian.",
@@ -4249,7 +4249,7 @@
   },
   {
     "id": 120,
-    "date": "2027-02-04",
+    "date": "2027-02-03",
     "category": "Food",
     "module": "food",
     "english": "I am allergic to nuts.",
@@ -4306,7 +4306,7 @@
   },
   {
     "id": 121,
-    "date": "2027-02-05",
+    "date": "2027-02-04",
     "category": "Food",
     "module": "food",
     "english": "No sugar, please.",
@@ -4363,7 +4363,7 @@
   },
   {
     "id": 122,
-    "date": "2027-02-06",
+    "date": "2027-02-05",
     "category": "Food",
     "module": "food",
     "english": "I would like a coffee.",
@@ -4420,7 +4420,7 @@
   },
   {
     "id": 123,
-    "date": "2027-02-07",
+    "date": "2027-02-06",
     "category": "Food",
     "module": "food",
     "english": "The bill, please.",
@@ -4477,7 +4477,7 @@
   },
   {
     "id": 124,
-    "date": "2027-02-08",
+    "date": "2027-02-07",
     "category": "Food",
     "module": "food",
     "english": "This is delicious.",
@@ -4534,7 +4534,7 @@
   },
   {
     "id": 125,
-    "date": "2027-02-09",
+    "date": "2027-02-08",
     "category": "Food",
     "module": "food",
     "english": "It is too spicy.",
@@ -4591,7 +4591,7 @@
   },
   {
     "id": 126,
-    "date": "2027-02-10",
+    "date": "2027-02-09",
     "category": "Food",
     "module": "food",
     "english": "I would like it well done.",
@@ -4648,7 +4648,7 @@
   },
   {
     "id": 127,
-    "date": "2027-02-11",
+    "date": "2027-02-10",
     "category": "Food",
     "module": "food",
     "english": "Can I have more bread?",
@@ -4705,7 +4705,7 @@
   },
   {
     "id": 128,
-    "date": "2027-02-12",
+    "date": "2027-02-11",
     "category": "Food",
     "module": "food",
     "english": "Cheers!",
@@ -4762,7 +4762,7 @@
   },
   {
     "id": 129,
-    "date": "2027-02-13",
+    "date": "2027-02-12",
     "category": "Food",
     "module": "food",
     "english": "I am full.",
@@ -4819,7 +4819,7 @@
   },
   {
     "id": 130,
-    "date": "2027-02-14",
+    "date": "2027-02-13",
     "category": "Food",
     "module": "food",
     "english": "Breakfast is included.",
@@ -4876,7 +4876,7 @@
   },
   {
     "id": 131,
-    "date": "2027-02-15",
+    "date": "2027-02-14",
     "category": "Shopping",
     "module": "everyday",
     "english": "Do you have this in another size?",
@@ -4933,7 +4933,7 @@
   },
   {
     "id": 132,
-    "date": "2027-02-16",
+    "date": "2027-02-15",
     "category": "Shopping",
     "module": "everyday",
     "english": "Can I try it on?",
@@ -4990,7 +4990,7 @@
   },
   {
     "id": 133,
-    "date": "2027-02-17",
+    "date": "2027-02-16",
     "category": "Shopping",
     "module": "everyday",
     "english": "It is too expensive.",
@@ -5047,7 +5047,7 @@
   },
   {
     "id": 134,
-    "date": "2027-02-18",
+    "date": "2027-02-17",
     "category": "Shopping",
     "module": "everyday",
     "english": "Do you have anything cheaper?",
@@ -5104,7 +5104,7 @@
   },
   {
     "id": 135,
-    "date": "2027-02-19",
+    "date": "2027-02-18",
     "category": "Shopping",
     "module": "everyday",
     "english": "I am just looking.",
@@ -5161,7 +5161,7 @@
   },
   {
     "id": 136,
-    "date": "2027-02-20",
+    "date": "2027-02-19",
     "category": "Shopping",
     "module": "everyday",
     "english": "I will take it.",
@@ -5218,7 +5218,7 @@
   },
   {
     "id": 137,
-    "date": "2027-02-21",
+    "date": "2027-02-20",
     "category": "Shopping",
     "module": "everyday",
     "english": "Can I pay in cash?",
@@ -5275,7 +5275,7 @@
   },
   {
     "id": 138,
-    "date": "2027-02-22",
+    "date": "2027-02-21",
     "category": "Shopping",
     "module": "everyday",
     "english": "May I have a receipt?",
@@ -5332,7 +5332,7 @@
   },
   {
     "id": 139,
-    "date": "2027-02-23",
+    "date": "2027-02-22",
     "category": "Shopping",
     "module": "everyday",
     "english": "Where is the market?",
@@ -5389,7 +5389,7 @@
   },
   {
     "id": 140,
-    "date": "2027-02-24",
+    "date": "2027-02-23",
     "category": "Shopping",
     "module": "everyday",
     "english": "What time do you close?",
@@ -5446,7 +5446,7 @@
   },
   {
     "id": 141,
-    "date": "2027-02-25",
+    "date": "2027-02-24",
     "category": "Everyday",
     "module": "everyday",
     "english": "I am ready.",
@@ -5503,7 +5503,7 @@
   },
   {
     "id": 142,
-    "date": "2027-02-26",
+    "date": "2027-02-25",
     "category": "Everyday",
     "module": "everyday",
     "english": "I am tired.",
@@ -5560,7 +5560,7 @@
   },
   {
     "id": 143,
-    "date": "2027-02-27",
+    "date": "2027-02-26",
     "category": "Everyday",
     "module": "everyday",
     "english": "I am hungry.",
@@ -5617,7 +5617,7 @@
   },
   {
     "id": 144,
-    "date": "2027-02-28",
+    "date": "2027-02-27",
     "category": "Everyday",
     "module": "everyday",
     "english": "I am thirsty.",
@@ -5674,7 +5674,7 @@
   },
   {
     "id": 145,
-    "date": "2027-03-01",
+    "date": "2027-02-28",
     "category": "Everyday",
     "module": "everyday",
     "english": "I am busy right now.",
@@ -5731,7 +5731,7 @@
   },
   {
     "id": 146,
-    "date": "2027-03-02",
+    "date": "2027-03-01",
     "category": "Everyday",
     "module": "everyday",
     "english": "I will be there soon.",
@@ -5788,7 +5788,7 @@
   },
   {
     "id": 147,
-    "date": "2027-03-03",
+    "date": "2027-03-02",
     "category": "Everyday",
     "module": "everyday",
     "english": "Wait a moment, please.",
@@ -5845,7 +5845,7 @@
   },
   {
     "id": 148,
-    "date": "2027-03-04",
+    "date": "2027-03-03",
     "category": "Everyday",
     "module": "everyday",
     "english": "I have to go.",
@@ -5902,7 +5902,7 @@
   },
   {
     "id": 149,
-    "date": "2027-03-05",
+    "date": "2027-03-04",
     "category": "Everyday",
     "module": "everyday",
     "english": "What time is it?",
@@ -5959,7 +5959,7 @@
   },
   {
     "id": 150,
-    "date": "2027-03-06",
+    "date": "2027-03-05",
     "category": "Everyday",
     "module": "everyday",
     "english": "It is raining.",
@@ -6016,7 +6016,7 @@
   },
   {
     "id": 151,
-    "date": "2027-03-07",
+    "date": "2027-03-06",
     "category": "Everyday",
     "module": "everyday",
     "english": "The weather is beautiful.",
@@ -6073,7 +6073,7 @@
   },
   {
     "id": 152,
-    "date": "2027-03-08",
+    "date": "2027-03-07",
     "category": "Everyday",
     "module": "everyday",
     "english": "Open the window, please.",
@@ -6130,7 +6130,7 @@
   },
   {
     "id": 153,
-    "date": "2027-03-09",
+    "date": "2027-03-08",
     "category": "Everyday",
     "module": "everyday",
     "english": "Close the door, please.",
@@ -6187,7 +6187,7 @@
   },
   {
     "id": 154,
-    "date": "2027-03-10",
+    "date": "2027-03-09",
     "category": "Everyday",
     "module": "everyday",
     "english": "I am looking for my keys.",
@@ -6244,7 +6244,7 @@
   },
   {
     "id": 155,
-    "date": "2027-03-11",
+    "date": "2027-03-10",
     "category": "Everyday",
     "module": "everyday",
     "english": "My phone is not working.",
@@ -6301,7 +6301,7 @@
   },
   {
     "id": 156,
-    "date": "2027-03-12",
+    "date": "2027-03-11",
     "category": "Encouragement",
     "module": "sports",
     "english": "Believe in yourself.",
@@ -6358,7 +6358,7 @@
   },
   {
     "id": 157,
-    "date": "2027-03-13",
+    "date": "2027-03-12",
     "category": "Encouragement",
     "module": "sports",
     "english": "You are doing great.",
@@ -6415,7 +6415,7 @@
   },
   {
     "id": 158,
-    "date": "2027-03-14",
+    "date": "2027-03-13",
     "category": "Encouragement",
     "module": "sports",
     "english": "One step at a time.",
@@ -6472,7 +6472,7 @@
   },
   {
     "id": 159,
-    "date": "2027-03-15",
+    "date": "2027-03-14",
     "category": "Encouragement",
     "module": "sports",
     "english": "Do not be afraid.",
@@ -6529,7 +6529,7 @@
   },
   {
     "id": 160,
-    "date": "2027-03-16",
+    "date": "2027-03-15",
     "category": "Encouragement",
     "module": "sports",
     "english": "Stay positive.",
@@ -6586,7 +6586,7 @@
   },
   {
     "id": 161,
-    "date": "2027-03-17",
+    "date": "2027-03-16",
     "category": "Encouragement",
     "module": "sports",
     "english": "You have made progress.",
@@ -6643,7 +6643,7 @@
   },
   {
     "id": 162,
-    "date": "2027-03-18",
+    "date": "2027-03-17",
     "category": "Encouragement",
     "module": "sports",
     "english": "Mistakes help us learn.",
@@ -6700,7 +6700,7 @@
   },
   {
     "id": 163,
-    "date": "2027-03-19",
+    "date": "2027-03-18",
     "category": "Encouragement",
     "module": "sports",
     "english": "Keep practicing.",
@@ -6757,7 +6757,7 @@
   },
   {
     "id": 164,
-    "date": "2027-03-20",
+    "date": "2027-03-19",
     "category": "Encouragement",
     "module": "sports",
     "english": "I am proud of my progress.",
@@ -6814,7 +6814,7 @@
   },
   {
     "id": 165,
-    "date": "2027-03-21",
+    "date": "2027-03-20",
     "category": "Encouragement",
     "module": "sports",
     "english": "Today is a new opportunity.",
