@@ -58,7 +58,7 @@ https://beyondimagination.co.technology/privacy.php
 0.1.0
 
 ## Copyright
-2026 Beyond Imagination Technology
+2027 Beyond Imagination Technology
 
 ## Primary Category
 Lifestyle (or Books / Health & Fitness)
