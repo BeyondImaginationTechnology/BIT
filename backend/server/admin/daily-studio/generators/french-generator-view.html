@@ -208,9 +208,20 @@
     if(locale==='ht-HT')return `Byenveni nan Français du Jour. Fraz Kreyòl jodi a se: ${v('kreyol')}. Pwononsyasyon: ${v('kreyolPron')}. An anglè, li vle di: ${v('phrase')}. ${v('culture')}`;
     return `Welcome to Français du Jour. Today’s English phrase is: ${v('phrase')}. In French: ${v('french')}. In Spanish: ${v('spanish')}. Haitian Kreyòl and Jamaican Patois are included on screen as written language guides. ${v('culture')}`;
   }
+  async function loadScheduledMp3(locale=v('narratorLocale')){
+    const label=exportSettings().label;
+    const response=await fetch(scheduledAudioUrlFor(locale),{cache:'no-store'});
+    if(!response.ok)throw new Error(`${label} prerecorded audio could not be loaded (HTTP ${response.status}).`);
+    const blob=await response.blob();
+    const header=new Uint8Array(await blob.slice(0,3).arrayBuffer());
+    const id3=header[0]===0x49&&header[1]===0x44&&header[2]===0x33;
+    const frame=header[0]===0xff&&(header[1]&0xe0)===0xe0;
+    if(blob.size<128||(!id3&&!frame))throw new Error(`${label} prerecorded audio is missing or is not a valid MP3.`);
+    return new Blob([blob],{type:'audio/mpeg'});
+  }
   async function narrationBlob(locale=v('narratorLocale'),{allowUpload=true,preferGenerated=false}={}){
     const file=$('audioFile').files[0];if(allowUpload&&file)return file;
-    if(!preferGenerated&&scheduledAudioMatches(locale)){const response=await fetch(scheduledAudioUrlFor(locale),{cache:'no-store'});const type=response.headers.get('content-type')||'';if(!response.ok||(!type.startsWith('audio/')&&type!=='application/octet-stream'))throw new Error(`${exportSettings().label} prerecorded audio is unavailable.`);const blob=await response.blob();if(blob.size<128)throw new Error(`${exportSettings().label} prerecorded audio is empty.`);return blob}
+    if(!preferGenerated&&scheduledAudioMatches(locale))return await loadScheduledMp3(locale);
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),70000);
     try{
       const response=await fetch('/beyond-id/admin/api/verse-narration.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({text:narrationText(locale),locale,provider:selectedProvider(),voice:selectedVoice()}),signal:controller.signal});
@@ -428,9 +439,7 @@
         return;
       }
       if(scheduledAudioMatches()){
-        const response=await fetch(scheduledAudioUrlFor(),{cache:'force-cache'});
-        if(!response.ok)throw new Error('Today’s prerecorded audio could not be loaded.');
-        const blob=await response.blob();if(blob.size<128)throw new Error('Today’s prerecorded audio is empty.');
+        const blob=await loadScheduledMp3();
         download(blob,baseName()+'.mp3');setStatus('Today’s prerecorded native MP3 downloaded.');return;
       }
       const response=await fetch('/beyond-id/admin/api/french-narration-export.php',{
