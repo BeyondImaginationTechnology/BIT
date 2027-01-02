@@ -60,65 +60,63 @@ function whats_new_card(string $title, string $copy, string $href, string $actio
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#050817">
-  <title>What’s New · December 2026 Dispatch &amp; BIT OS Edition Themes · Beyond Imagination Technology</title>
-  <meta name="description" content="Explore the December 1, 2026 Dispatch (Vol. 1, Issue 2): BIT OS homepage edition themes &amp; Jaguar wallpapers, Beyond Phone WebRTC calling &amp; Vancouver Gateway, Beyond TV Grand Cinema 3D Theater, Numbers &amp; MegaeSIM in Beyond Market, and Daily Breath 2.4 on the Apple App Store.">
+  <title>What’s New · January 2027 Dispatch · Beyond Imagination Technology</title>
+  <meta name="description" content="Read the January 2027 Beyond Dispatch for updates to Beyond TV, Beyond Browser, Beyond-1 Workspace, BIT OS Home, Beyond French, Beyond ID and Beyond Phone.">
   <link rel="canonical" href="https://beyondimagination.co.technology/release-notes.php">
   <meta property="og:site_name" content="Beyond Imagination Technology">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="What’s New · December 2026 Dispatch &amp; BIT OS Edition Themes · Beyond Imagination Technology">
-  <meta property="og:description" content="Explore the December 1, 2026 Dispatch (Vol. 1, Issue 2): BIT OS homepage edition themes &amp; Jaguar wallpapers, Beyond Phone WebRTC calling &amp; Vancouver Gateway, Beyond TV Grand Cinema 3D Theater, Numbers &amp; MegaeSIM in Beyond Market, and Daily Breath 2.4 on the Apple App Store.">
+  <meta property="og:title" content="What’s New · January 2027 Dispatch · Beyond Imagination Technology">
+  <meta property="og:description" content="Read the January 2027 Beyond Dispatch for updates across the Beyond ecosystem.">
   <meta property="og:url" content="https://beyondimagination.co.technology/release-notes.php">
   <meta property="og:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@beyondimaginationtech">
-  <meta name="twitter:title" content="What’s New · December 2026 Dispatch &amp; BIT OS Edition Themes · Beyond Imagination Technology">
-  <meta name="twitter:description" content="Explore the December 1, 2026 Dispatch (Vol. 1, Issue 2): BIT OS homepage edition themes &amp; Jaguar wallpapers, Beyond Phone WebRTC calling &amp; Vancouver Gateway, Beyond TV Grand Cinema 3D Theater, Numbers &amp; MegaeSIM in Beyond Market, and Daily Breath 2.4 on the Apple App Store.">
+  <meta name="twitter:title" content="What’s New · January 2027 Dispatch · Beyond Imagination Technology">
+  <meta name="twitter:description" content="Read the January 2027 Beyond Dispatch for updates across the Beyond ecosystem.">
   <meta name="twitter:image" content="https://beyondimagination.co.technology/assets/icons/app-store/beyond-imagination.jpg">
   <link rel="manifest" href="<?=e(beyond_url('manifest.webmanifest'))?>">
   <link rel="stylesheet" href="<?=e(beyond_url('assets/css/bos-21.css'))?>">
 </head>
 <body class="bos-page">
 <main class="bos-main whats-new-main">
-  <!-- Announcement & Hero -->
+  <!-- January 2027 Edition -->
   <section class="bos-hero whats-new-hero">
-    <div class="newsletter-announcement-pill">
-      <span class="pill-dot"></span>
-      <span>Vol. 1, Issue 2 · Published December 1, 2026 · BIT OS Edition Themes &amp; Beyond Phone</span>
-    </div>
-    <h1>What’s New: December 2026 Dispatch &amp; BIT OS Edition Themes.</h1>
-    <p>Our December 1, 2026 monthly dispatch is live! Explore the new <strong>BIT OS homepage edition themes and Jaguar wallpapers</strong> (Touché Frost, Home emerald, Core, Creator, Cyber, Gaming, and Sentinel), <strong>Beyond Phone</strong> browser and iOS WebRTC calling with the Vancouver Head Office gateway, the <strong>Grand Cinema 3D Theater</strong> on Beyond TV, <strong>Numbers &amp; MegaeSIM</strong> in Beyond Market, and <strong>Daily Breath 2.4</strong> live on the Apple App Store.</p>
-    
+    <div class="newsletter-announcement-pill"><span class="pill-dot"></span><span>Vol. 1, Issue 3 · January 2027 · Beyond Dispatch</span></div>
+    <h1>What’s New: January 2027 Dispatch.</h1>
+    <p>Start the year with updates across Beyond TV, Beyond Browser, Beyond-1 Workspace, BIT OS Home, Beyond French, Beyond ID and Beyond Phone.</p>
     <div class="newsletter-meta-grid">
-      <div class="newsletter-meta-item">
-        <span class="meta-label">MONTHLY ISSUE</span>
-        <strong>December 1, 2026</strong>
-        <small>Vol. 1, Issue 2 · Live Now</small>
-      </div>
-      <div class="newsletter-meta-item">
-        <span class="meta-label">FEATURED RELEASES</span>
-        <strong>BIT OS &amp; Beyond Phone</strong>
-        <small>Edition Themes, WebRTC &amp; 3D Cinema</small>
-      </div>
-      <div class="newsletter-meta-item">
-        <span class="meta-label">NEXT DISPATCH</span>
-        <strong>January 1, 2027</strong>
-        <small>Vol. 1, Issue 3 Schedule</small>
-      </div>
-      <div class="newsletter-meta-item">
-        <span class="meta-label">DELIVERY</span>
-        <strong>Web Hub &amp; Direct Email</strong>
-        <small>Read online or in your inbox</small>
-      </div>
+      <div class="newsletter-meta-item"><span class="meta-label">MONTHLY ISSUE</span><strong>January 1, 2027</strong><small>Vol. 1, Issue 3</small></div>
+      <div class="newsletter-meta-item"><span class="meta-label">FEATURED RELEASES</span><strong>Beyond TV &amp; Browser</strong><small>Discovery, viewing and browsing</small></div>
+      <div class="newsletter-meta-item"><span class="meta-label">IN DEVELOPMENT</span><strong>BIT OS Home</strong><small>Desktop and offline updates</small></div>
+      <div class="newsletter-meta-item"><span class="meta-label">NEXT DISPATCH</span><strong>February 1, 2027</strong><small>Monthly schedule</small></div>
     </div>
-
     <div class="bos-actions">
-      <a class="bos-btn" href="#dec1-edition">Read Dec 1 Dispatch</a>
-      <a class="bos-btn secondary" href="#dailybreath-ios-24">Daily Breath 2.4 iOS</a>
-      <a class="bos-btn secondary" href="#nov1-edition">Nov 1 Archive</a>
-      <a class="bos-btn secondary" href="#newsletter-signup">Subscribe for Jan 1</a>
+      <a class="bos-btn" href="#jan1-edition">Read January Dispatch</a>
+      <a class="bos-btn secondary" href="#dec1-edition">December Archive</a>
+      <a class="bos-btn secondary" href="#newsletter-signup">Subscribe</a>
     </div>
   </section>
-
+  <section class="bos-section" id="jan1-edition">
+    <span class="bos-kicker">Monthly Dispatch · Vol. 1, Issue 3 · January 1, 2027</span>
+    <h2>January 2027 Platform Updates.</h2>
+    <div class="progress-grid">
+      <article class="progress-card complete"><span>BEYOND TV</span><h3>More ways to discover and watch</h3><p>Explore refreshed featured carousels, eight additional Beyond Originals posters, TV and artist search, movie reviews and persistent Mini Picture-in-Picture for movies and episodes.</p></article>
+      <article class="progress-card complete"><span>BEYOND BROWSER</span><h3>Version 1.0.5</h3><p>The desktop browser adds a cleaner toolbar, tools in the menu and visible update status. A separate Linux build was also prepared.</p></article>
+      <article class="progress-card complete"><span>BEYOND-1 WORKSPACE</span><h3>Split view and Jaguar AI</h3><p>Workspace updates include split-view browsing, new BIT themes and additional Jaguar AI model choices.</p></article>
+      <article class="progress-card active"><span>BIT OS HOME · IN DEVELOPMENT</span><h3>Desktop and offline updates</h3><p>Work continued on desktop support and an offline updater. Hardware validation remains part of the release process.</p></article>
+      <article class="progress-card complete"><span>BEYOND FRENCH</span><h3>Expanded lesson narration</h3><p>Additional audio covers everyday conversations, travel and practical vocabulary, with improved narration playback.</p></article>
+      <article class="progress-card complete"><span>BEYOND ID</span><h3>Connected dashboard</h3><p>Dashboard updates bring Beyond Space horoscope and Beyond Faith profile experiences into the account hub.</p></article>
+      <article class="progress-card complete"><span>BEYOND PHONE</span><h3>International calling options</h3><p>Eligible plans include expanded global calling and texting options. Check plan details for destinations and availability.</p></article>
+    </div>
+    <div class="bos-grid" style="margin-top:20px;">
+      <?=whats_new_card('Beyond TV','Browse featured collections and viewing tools.','beyond-tv/','Explore Beyond TV','STREAMING')?>
+      <?=whats_new_card('Beyond Browser','Explore the desktop browser and its updates.','beyond-browser/','Open Beyond Browser','BROWSER')?>
+      <?=whats_new_card('Beyond French','Practice with lessons and narration.','beyond-french/','Open Beyond French','LEARNING')?>
+      <?=whats_new_card('Beyond ID','Visit the connected account dashboard.','beyond-id/','Open Beyond ID','ACCOUNT')?>
+      <?=whats_new_card('Beyond Phone','Review calling and data plan options.','beyond-phone/','Open Beyond Phone','PHONE')?>
+    </div>
+  </section>
+  <!-- December 2026 Archive -->
   <!-- December 1, 2026 Edition (Vol. 1, Issue 2) -->
   <section class="bos-section" id="dec1-edition">
     <span class="bos-kicker">Monthly Dispatch · Vol. 1, Issue 2 · Published December 1, 2026</span>
