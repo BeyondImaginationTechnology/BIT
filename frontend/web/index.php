@@ -243,12 +243,14 @@ if (is_file($frenchLessonsPath)) {
 <?php
 $additionalHeroEditions = ['fall' => 'Academy', 'ocean' => 'Cyber', 'sunset' => 'Creator', 'dark' => 'Gaming', 'sentinel' => 'Sentinel'];
 $heroWhatsNew = [
-    ['tag' => 'NEW', 'title' => 'BIT OS Edition Themes', 'copy' => '8 live editions & Jaguar wallpapers', 'href' => '/release-notes.php#dec1-edition'],
-    ['tag' => 'PHONE', 'title' => 'Beyond Phone WebRTC & SMS', 'copy' => 'Browser & iOS calling + live SMS', 'href' => '/beyond-phone/'],
-    ['tag' => 'BROWSER', 'title' => 'Beyond Browser', 'copy' => 'Chromium desktop & mobile, Beyond VPN ready', 'href' => '/beyond-browser/'],
-    ['tag' => 'TV', 'title' => 'Grand Cinema 3D Theater', 'copy' => 'Immersive 3D streaming on Beyond TV', 'href' => '/beyond-tv/studio.php?set=theater'],
-    ['tag' => 'TRADE-IN', 'title' => 'Virtual Numbers & Beyond eSIMs', 'copy' => 'Claim local numbers & global eSIMs', 'href' => '/beyond-market/numbers/'],
-    ['tag' => 'iOS', 'title' => 'Daily Breath 2.4', 'copy' => 'Live on the Apple App Store', 'href' => '/release-notes.php#dailybreath-ios-24'],
+    ['tag' => 'JAN 2027', 'title' => 'January Beyond Dispatch', 'copy' => 'Explore this month’s platform updates', 'href' => '/release-notes.php#jan1-edition'],
+    ['tag' => 'TV', 'title' => 'Beyond TV', 'copy' => 'New featured collections, search & Mini PiP', 'href' => '/beyond-tv/'],
+    ['tag' => 'BROWSER', 'title' => 'Beyond Browser 1.0.5', 'copy' => 'Cleaner tools and visible update status', 'href' => '/beyond-browser/'],
+    ['tag' => 'WORKSPACE', 'title' => 'Beyond-1 Workspace', 'copy' => 'Split view, BIT themes & Jaguar AI', 'href' => '/release-notes.php#jan1-edition'],
+    ['tag' => 'LEARN', 'title' => 'Beyond French', 'copy' => 'Expanded lesson narration', 'href' => '/beyond-french/'],
+    ['tag' => 'ID', 'title' => 'Beyond ID', 'copy' => 'Connected dashboard updates', 'href' => '/beyond-id/'],
+    ['tag' => 'PHONE', 'title' => 'Beyond Phone', 'copy' => 'Expanded international plan options', 'href' => '/beyond-phone/'],
+    ['tag' => 'IN DEVELOPMENT', 'title' => 'BIT OS Home', 'copy' => 'Desktop and offline updater progress', 'href' => '/release-notes.php#jan1-edition'],
 ];
 $renderHeroWhatsNew = static function (array $items, string $variantClass): string {
     $isMobile = str_contains($variantClass, 'mobile-whats-new');
